@@ -56,3 +56,17 @@ glance what the game is, which is dummies knocking each other off silly vehicles
 ## Screenshots
 
 `screenshots/` has nine real frames with the HUD: five landscape at 1920x1080 and four portrait at 1080x1920, one per road. The bot drove each race.
+
+## Trailers
+
+`store/video/` is gitignored; the scripts rebuild it.
+
+- `scripts/make_trailer.mjs` builds the CrazyGames trailer, in 16:9 and 2:3. It opens on the cover, as CrazyGames asks.
+- `scripts/make_hover_trailer.mjs` builds the Playgama trailer, `trailer_playgama_1920x1080.mp4`, about 16 s long.
+  - The catalog tile plays the trailer's **first six seconds** on mouse-over, cut by Playgama to 568x320 (`orig_length_h320_6so.mp4`). So this trailer opens straight on the fight: the shopping cart batting rivals and slapping one into a car, then the same slap from the roadside at half speed.
+  - After the six seconds come two cuts of a dust-road race and the coast at sunset, and it ends on the cover.
+  - Shots are filmed at 2560x1440 and the middle 1920x1080 is kept, which brings the camera a third closer and leaves the corner HUD out of frame.
+- `scripts/gag_hunt.ts` finds the moments to film. It rides races headless the way `?bot` does and scores each player gag: a shove into a car, a haymaker, a stomp, a bowl, the player's own wipeouts.
+  - The sim is deterministic, so `capture_trailer.mjs --at <tick>` with the same save films the same moment.
+  - `--cine ±1 --speed 0.5` gives the race replay's roadside camera at half speed.
+- The trailer reaches the catalog only through the console. It is uploaded as the game's `trailer`, a human submits it to moderation, and the hover video appears once a moderator publishes it.

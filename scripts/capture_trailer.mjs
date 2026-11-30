@@ -1,4 +1,4 @@
-// One shot of the store trailer: the built game, played by the bot, stepped by hand and saved frame
+// One shot of a store trailer (make_trailer.mjs, make_hover_trailer.mjs): the built game, played by the bot, stepped by hand and saved frame
 // by frame as jpegs. `scripts/make_trailer.mjs` is what strings the shots together; this records one.
 //
 //   node scripts/capture_trailer.mjs dist-cg --frames out/ --start 1 \
@@ -35,6 +35,14 @@ const NEAR = Number(flag('near', 0)); // then wait for this many rivals to be wi
 const MAX_WAIT = Number(flag('maxWait', 40));
 const SAVE = flag('save', ''); // a partial save, JSON: which division, season, garage (src/meta.ts reads it leniently)
 const LEN = flag('len', '');
+// A tick to start on instead (scripts/gag_hunt.ts finds them): ride on unseen until the world reaches it.
+const AT = Number(flag('at', -1));
+// The highlight's roadside camera, on this side of the player (-1 or 1); 0 is the race camera.
+const CINE = Number(flag('cine', 0));
+// Game time per video frame, as a fraction of real time: 0.5 is the replay's half speed.
+const SPEED = Number(flag('speed', 1));
+// Leave the HUD off the frames.
+const CLEAN = argv.includes('--clean');
 
 const CHROME = [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -172,10 +180,18 @@ if (NEAR > 0) {
   process.stdout.write(waited < 0 ? ' (no pack found)' : ` +${waited.toFixed(1)}s to the pack`);
 }
 
+if (AT >= 0) {
+  const got = await evaluate(`(() => { for (let i = 0; i < 400 * 60 && __game.world.tick < ${AT}; i++) __clock.beat(${BEAT}); return __game.world.tick; })()`);
+  const o = JSON.parse(await evaluate('__game.replay()')).opts;
+  process.stdout.write(` at tick ${got} (seed ${o.seed}, div ${o.div}, ride ${o.vehicle})`);
+}
+if (CINE) await evaluate(`__game.view.cine = ${CINE}`);
+if (CLEAN) await evaluate(`(() => { const s = document.createElement('style'); s.textContent = '#app > :not(canvas){visibility:hidden}'; document.head.appendChild(s); })()`);
+
 const total = Math.round(FPS * SECONDS);
 const t0 = Date.now();
 for (let i = 0; i < total; i++) {
-  await beats(perFrame);
+  await evaluate(`__clock.beats(${perFrame}, ${BEAT * SPEED})`);
   const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 95, fromSurface: true });
   writeFileSync(join(FRAMES, `${String(START + i).padStart(5, '0')}.jpg`), Buffer.from(data, 'base64'));
 }
