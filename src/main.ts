@@ -9,6 +9,7 @@ import { botInput } from './sim/ai';
 import { Recorder } from './sim/replay';
 import { RaceView } from './view/scene';
 import { Stage } from './view/stage';
+import { worldAt } from './view/road';
 import { Controls, controlKind, keysReach, riderBounds } from './view/input';
 import { Hud } from './view/hud';
 import { drawTitle } from './view/titleCard';
@@ -474,4 +475,6 @@ boot().catch((e) => { console.error(e); tele.bootFailed(); });
 // For poking at the game from the console while testing.
 Object.assign(window, { __game: { get world() { return world; }, get view() { return view; }, get state() { return state; }, get paused() { return { player: paused, host: hostPaused }; }, hud, get save() { return save; }, botInput, platform, coach, startCoach,
   /** Bug report: this race so far as a replay (seed, options, every input), JSON to paste. */
-  replay: () => JSON.stringify(recorder.finish(world)) } });
+  replay: () => JSON.stringify(recorder.finish(world)),
+  /** Sim (x, y, z) in the bent, hilly world the view draws, so a tool can put a camera somewhere by hand. */
+  worldAt } });

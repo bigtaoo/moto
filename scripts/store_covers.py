@@ -69,17 +69,17 @@ def cover(src, size, crop, logo_h, top, name, lines=('DUMMY', 'BRAWL'), left=Non
     print(path, im.size)
 
 
-# All four are the same moment on Neon Coast, shot close with scripts/capture_cover.mjs: the dummy
-# launched off its scooter and sailing over a van, filling the frame against an orange sky. The old
-# covers were a wide Frost Pass shot -- a pale sky, no focal point and a dummy the size of a thumb,
-# which is nothing at the 448 px the catalog actually serves.
+# All four are the same staged moment, built by scripts/stage_cover.mjs: the player riding the shopping
+# cart, bat through, the comic star on the hit, a rival somersaulting off its scooter, traffic and the
+# pack running away down a blue-sky Rookie Meadow. The earlier covers were real race frames -- a dummy
+# flying with nothing under it, which at the 448 px the catalog serves said nothing about the game.
 
-# landscape 16:9: the whole frame. The body sits right of centre, so the title goes left of it --
-# big, in the empty sky, instead of small and squeezed into the gap above its head.
-cover('dusk_land_fly.png', (1920, 1080), (0, 0, 1920, 1080), 520, 40, 'cover_landscape_1920x1080.png', left=150)
-# square 1:1: the same frame cut to 1080x1080 around the body
-cover('dusk_land_fly.png', (800, 800), (340, 0, 1420, 1080), 260, 12, 'cover_square_800x800.png')
-# portrait 9:16 (Playgama): the same moment shot portrait, the top third left for the title
-cover('dusk_port_fly.png', (1080, 1920), (0, 0, 1080, 1920), 580, 90, 'cover_portrait_1080x1920.png')
-# portrait 2:3: the same frame cut to 1080x1620 from the top, so the body stays whole
-cover('dusk_port_fly.png', (800, 1200), (0, 0, 1080, 1620), 440, 50, 'cover_portrait_800x1200.png')
+# landscape 16:9: the whole frame. The fight sits right of centre, so the title takes the empty sky
+# over the left shoulder.
+cover('cover_land.png', (1920, 1080), (0, 0, 1920, 1080), 470, 45, 'cover_landscape_1920x1080.png', left=75)
+# square 1:1: the same frame cut to 1080x1080 around the fight
+cover('cover_land.png', (800, 800), (470, 0, 1550, 1080), 260, 10, 'cover_square_800x800.png')
+# portrait 9:16 (Playgama): the same moment shot portrait, the top half left for the title
+cover('cover_port.png', (1080, 1920), (60, 0, 1020, 1707), 620, 100, 'cover_portrait_1080x1920.png')
+# portrait 2:3: the portrait frame cut to 1080x1620 from the top, dropping the empty road at the bottom
+cover('cover_port.png', (800, 1200), (0, 0, 1080, 1620), 450, 70, 'cover_portrait_800x1200.png')

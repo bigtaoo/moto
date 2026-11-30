@@ -25,6 +25,14 @@ export function toWorld(x: number, y: number, z: number, out: THREE.Vector3): TH
   return out.set(-(centreX(z) + x), heightAt(z) + y, z);
 }
 
+/**
+ * The same point as plain numbers, for a caller with no THREE vector to hand (the debug handle, so a
+ * capture tool can stand a camera at a spot given in sim coordinates).
+ */
+export function worldAt(x: number, y: number, z: number): { x: number; y: number; z: number } {
+  return { x: -(centreX(z) + x), y: heightAt(z) + y, z };
+}
+
 /** Heading (rotation about y) and pitch of the road at z. */
 export function yawAt(z: number): number {
   return Math.atan(-(centreX(z + 1) - centreX(z - 1)) / 2);
