@@ -56,23 +56,30 @@ def title(size, lines, gap=0.02):
     return res
 
 
-def cover(src, size, crop, logo_h, top, name, lines=('DUMMY', 'BRAWL')):
+def cover(src, size, crop, logo_h, top, name, lines=('DUMMY', 'BRAWL'), left=None):
+    """The frame, cut and resized, with the logo laid on top -- centred unless `left` says where."""
     im = Image.open(os.path.join(shots, src)).convert('RGBA')
     im = im.crop(crop).resize(size, Image.LANCZOS)
     lg = title(100, lines)
     s = logo_h / lg.height
     lg = lg.resize((int(lg.width * s), int(lg.height * s)), Image.LANCZOS)
-    im.alpha_composite(lg, ((size[0] - lg.width) // 2, top))
+    im.alpha_composite(lg, ((size[0] - lg.width) // 2 if left is None else left, top))
     path = os.path.join(out, name)
     im.convert('RGB').save(path, optimize=True)
     print(path, im.size)
 
 
-# landscape 16:9: the snow pass, a dummy flying off its scooter
-cover('d3_land_clean_23.png', (1920, 1080), (0, 0, 1920, 1080), 400, 24, 'cover_landscape_1920x1080.png')
-# square 1:1: the same moment cut around the action
-cover('d3_land_clean_23.png', (800, 800), (300, 0, 1380, 1080), 330, 10, 'cover_square_800x800.png')
-# portrait 9:16 (Playgama): the desert, a KO burst in the middle of the pack
-cover('d1_port_clean_23.png', (1080, 1920), (0, 0, 1080, 1920), 560, 70, 'cover_portrait_1080x1920.png')
-# portrait 2:3: the same frame cut to 1080x1620 from the top
-cover('d1_port_clean_23.png', (800, 1200), (0, 300, 1080, 1920), 340, 20, 'cover_portrait_800x1200.png')
+# All four are the same moment on Neon Coast, shot close with scripts/capture_cover.mjs: the dummy
+# launched off its scooter and sailing over a van, filling the frame against an orange sky. The old
+# covers were a wide Frost Pass shot -- a pale sky, no focal point and a dummy the size of a thumb,
+# which is nothing at the 448 px the catalog actually serves.
+
+# landscape 16:9: the whole frame. The body sits right of centre, so the title goes left of it --
+# big, in the empty sky, instead of small and squeezed into the gap above its head.
+cover('dusk_land_fly.png', (1920, 1080), (0, 0, 1920, 1080), 520, 40, 'cover_landscape_1920x1080.png', left=150)
+# square 1:1: the same frame cut to 1080x1080 around the body
+cover('dusk_land_fly.png', (800, 800), (340, 0, 1420, 1080), 260, 12, 'cover_square_800x800.png')
+# portrait 9:16 (Playgama): the same moment shot portrait, the top third left for the title
+cover('dusk_port_fly.png', (1080, 1920), (0, 0, 1080, 1920), 580, 90, 'cover_portrait_1080x1920.png')
+# portrait 2:3: the same frame cut to 1080x1620 from the top, so the body stays whole
+cover('dusk_port_fly.png', (800, 1200), (0, 0, 1080, 1620), 440, 50, 'cover_portrait_800x1200.png')

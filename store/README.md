@@ -19,18 +19,25 @@ what it wants that we do not have yet.
 
 `covers/` has the title over a real in-game frame. The title is the only text, with no borders, badges or store logos.
 
+All four are one moment on Neon Coast: the dummy launched off its scooter, sailing over a van and
+filling the frame against an orange sky. They replace the first set, which was a wide Frost Pass
+shot -- a pale sky, no focal point and a dummy the size of a thumb. The catalog serves the cover at
+about 448 px wide, and at that size the old one was a grey smear with yellow lettering on it.
+
 | File | Size | Frame |
 |---|---|---|
-| `cover_landscape_1920x1080.png` | 16:9 | Frost Pass, a dummy flying off its scooter |
-| `cover_square_800x800.png` | 1:1 | The same frame, cut around the action |
-| `cover_portrait_1080x1920.png` | 9:16 | Dust Bowl, a KO burst in the pack |
-| `cover_portrait_800x1200.png` | 2:3 | The same frame, cut from 300 px down |
+| `cover_landscape_1920x1080.png` | 16:9 | The whole frame, title left of the body |
+| `cover_square_800x800.png` | 1:1 | The same frame cut to 1080x1080 around the body |
+| `cover_portrait_1080x1920.png` | 9:16 | The same moment shot portrait, title in the top third |
+| `cover_portrait_800x1200.png` | 2:3 | The portrait frame cut to 1080x1620 from the top |
 
-`scripts/store_covers.py` (PIL) composes them: `python -I scripts/store_covers.py <shotsDir> store/covers`.
-- The title is drawn like the in-game logo: the crash-test badge over "DUMMY BRAWL" in Arial Black, yellow `#f2c230` with an ink `#16161a` outline and drop shadow.
-- The background frames came from the dev server at the target size, captured by headless Chrome (playwright-core):
-  - Each capture used `?bot&lang=en` with a save preset in `localStorage['dummy-brawl-v1']`, for example `{"races":20,"div":3,"garage":{"cur":3,"owned":[0,3]}}`.
-  - The style `#app > :not(canvas){visibility:hidden}` hid the HUD for the clean frames.
+`shots/` keeps the two clean frames they are built from, so a re-run reproduces them exactly.
+`scripts/store_covers.py` (PIL) composes them: `python -I scripts/store_covers.py store/shots store/covers`.
+- The title is drawn like the in-game logo: the crash-test badge over "DUMMY BRAWL" in Arial Black, yellow `#f2c230` with an ink `#16161a` outline and drop shadow. `cover(..., left=)` puts it somewhere other than the middle.
+- The frames come from `scripts/capture_cover.mjs`: the built game played by the bot in headless Chrome, stepped by hand, with the chase camera moved in close onto a ragdoll that is still in the air. It shares `capture_trailer.mjs`'s clock shim, so nothing reaches telemetry.
+  - `node scripts/capture_cover.mjs dist-cg --out shots --w 1920 --h 1080 --shots 20 --tag n --save '{"races":40,"div":4,"garage":{"cur":5,"owned":[0,5]}}'`
+  - The save preset picks the road: div 4 is Neon Coast's orange sky, div 0 Rookie Meadow's blue one.
+  - The style `#app > :not(canvas){visibility:hidden}` hides the HUD for the clean frames.
 
 ## Screenshots
 
