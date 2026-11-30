@@ -74,11 +74,12 @@ def cover(src, size, crop, logo_h, top, name, lines=('DUMMY', 'BRAWL'), left=Non
 # pack running away down a blue-sky Rookie Meadow. The earlier covers were real race frames -- a dummy
 # flying with nothing under it, which at the 448 px the catalog serves said nothing about the game.
 
-# landscape 16:9: the whole frame. The fight sits right of centre, so the title takes the empty sky
-# over the left shoulder.
-cover('cover_land.png', (1920, 1080), (0, 0, 1920, 1080), 470, 45, 'cover_landscape_1920x1080.png', left=75)
-# square 1:1: the same frame cut to 1080x1080 around the fight
-cover('cover_land.png', (800, 800), (470, 0, 1550, 1080), 260, 10, 'cover_square_800x800.png')
+# landscape 16:9: the frame trimmed of the dead asphalt along the bottom and the margins, which buys
+# the dummy and the bat about 10% and lifts the title clear of the player's head. The fight sits right
+# of centre, so the title takes the empty sky over the left shoulder.
+cover('cover_land.png', (1920, 1080), (95, 0, 1855, 990), 455, 30, 'cover_landscape_1920x1080.png', left=75)
+# square 1:1: the same frame cut to 1000x1000 around the fight
+cover('cover_land.png', (800, 800), (545, 0, 1545, 1000), 250, 8, 'cover_square_800x800.png')
 # portrait 9:16 (Playgama): the same moment shot portrait, the top half left for the title
 cover('cover_port.png', (1080, 1920), (60, 0, 1020, 1707), 620, 100, 'cover_portrait_1080x1920.png')
 # portrait 2:3: the portrait frame cut to 1080x1620 from the top, dropping the empty road at the bottom

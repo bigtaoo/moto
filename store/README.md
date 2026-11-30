@@ -28,13 +28,19 @@ glance what the game is, which is dummies knocking each other off silly vehicles
 
 | File | Size | Frame |
 |---|---|---|
-| `cover_landscape_1920x1080.png` | 16:9 | The whole frame, title in the sky over the player's left shoulder |
-| `cover_square_800x800.png` | 1:1 | The same frame cut to 1080x1080 around the fight |
+| `cover_landscape_1920x1080.png` | 16:9 | The frame trimmed of the dead asphalt, title in the sky over the player's left shoulder |
+| `cover_square_800x800.png` | 1:1 | The same frame cut to 1000x1000 around the fight |
 | `cover_portrait_1080x1920.png` | 9:16 | The same moment shot portrait, title in the top half |
 | `cover_portrait_800x1200.png` | 2:3 | The portrait frame cut from the top, dropping the empty road |
 
 `shots/` keeps the two clean frames they are built from, so a re-run reproduces them exactly.
 `scripts/store_covers.py` (PIL) composes them: `python -I scripts/store_covers.py store/shots store/covers`.
+- The crops were set by looking at the cover at the 448 px the catalog serves and at 224 and 160: the
+  trim is what buys the dummy and the bat their last 10% and lifts the title clear of the player's head.
+  The camera was left alone -- some thirty variants (lower, pulled back, closer, side-on, front three-quarter)
+  all lose more than they win. The front three-quarter angle is the one worth remembering: it is the only
+  one where the shopping cart reads as a shopping cart, but the dummy and the bat come out small, so it
+  makes a better screenshot than a cover.
 - The title is drawn like the in-game logo: the crash-test badge over "DUMMY BRAWL" in Arial Black, yellow `#f2c230` with an ink `#16161a` outline and drop shadow. `cover(..., left=)` puts it somewhere other than the middle.
 - The frames come from `scripts/stage_cover.mjs`, which builds the moment rather than waiting for it: a real
   race is frozen mid-way, the pieces are moved to their marks, and only the ragdoll, the loose scooter and
