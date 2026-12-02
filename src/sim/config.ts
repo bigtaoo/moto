@@ -314,8 +314,8 @@ export const AI = {
    * 3.3.71, race 1 only (live data: 30 of the 46 who quit race 1 mid-race were in 6th-8th, median 29 s in).
    * Headless beginner (follows the road, reads no traffic), 300 races: 6th or worse at 15 s 44% -> 14%, top
    * three at the line 56% -> 81%.
-   * 3.3.92, races 2 and 3 as well (r55/r56 live: 4 of the 5 who walked out of race 2 or 3 mid-race were in
-   * 6th-8th, while race 1's walkouts under the band had moved into the middle of the pack, 2 of 6). Headless
+   * 3.3.92, races 2 and 3 as well (r55/r56 live: 3 of the 4 walkouts from race 2 or 3 were in 6th-8th,
+   * while race 1's walkouts under the band had moved into the middle of the pack, 2 of 6). Headless
    * beginner, 300 races each: 6th or worse at 15 s, race 2 48% -> 11%, race 3 54% -> 19%; top three at the
    * line 40% -> 67%, 26% -> 61%.
    */
