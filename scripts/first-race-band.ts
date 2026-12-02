@@ -1,16 +1,21 @@
-// Headless beginner (follows the road, reads no traffic) in race 1: place at 15/30 s and at the line. Usage: npx tsx scripts/first-race-band.ts [races] [dropBack] [per] [rivalTop0]
+// Headless beginner (follows the road, reads no traffic) in rookie race `rookie` (0 = race 1): place at 15/30 s and at the line.
+// Usage: npx tsx scripts/first-race-band.ts [races] [dropBack] [per] [rivalTop] [rookie]. No dropBack: the shipped band.
 import { World } from '../src/sim/world';
 import * as C from '../src/sim/config';
 const N = Number(process.argv[2] ?? 200);
-const drop = process.argv[3] !== undefined ? Number(process.argv[3]) : C.AI.band.dropBack;
-const per = process.argv[4] !== undefined ? Number(process.argv[4]) : C.AI.band.per;
-const rival = process.argv[5] !== undefined ? Number(process.argv[5]) : null;
-C.AI.firstRaceBand.dropBack = drop; C.AI.firstRaceBand.per = per;
-if (rival !== null) C.ROOKIE.rivalTop[0] = rival;
+const rk = Number(process.argv[6] ?? 0);
+const F = C.AI.firstCupBand;
+const shipped = rk < F.races ? F : C.AI.band;
+const arg = (i: number) => process.argv[i] !== undefined && process.argv[i] !== '-' ? Number(process.argv[i]) : null;
+const drop = arg(3) ?? shipped.dropBack;
+const per = arg(4) ?? shipped.per;
+const rival = arg(5);
+F.dropBack = drop; F.per = per; F.races = Math.max(F.races, rk + 1);
+if (rival !== null) C.ROOKIE.rivalTop[rk] = rival;
 let s=0x9e3779b9; const rnd=()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};
 const st30: number[] = [], st15: number[] = [], fin: number[] = [], time: number[] = [];
 for (let seed = 1; seed <= N; seed++) {
-  const w = new World({ seed, rookie: 0 });
+  const w = new World({ seed, rookie: rk });
   let want = 0, next = 0;
   let a15 = 0, a30 = 0;
   while (!w.over && w.tick < 200 * C.TICK_HZ) {
@@ -24,4 +29,4 @@ for (let seed = 1; seed <= N; seed++) {
   st15.push(a15); st30.push(a30); fin.push(w.standing); time.push(w.time);
 }
 const pct=(a:number[],f:(x:number)=>boolean)=>Math.round(a.filter(f).length/a.length*100);
-console.log(`drop ${drop} per ${per} rival0 ${C.ROOKIE.rivalTop[0]} | place<=3 @15s ${pct(st15,x=>x<=3)}% @30s ${pct(st30,x=>x<=3)}% | place>=6 @15s ${pct(st15,x=>x>=6)}% @30s ${pct(st30,x=>x>=6)}% | finish top3 ${pct(fin,x=>x<=3)}% win ${pct(fin,x=>x==1)}% last3 ${pct(fin,x=>x>=6)}%`);
+console.log(`race ${rk + 1} drop ${drop} per ${per} rivalTop ${C.ROOKIE.rivalTop[rk]} | place<=3 @15s ${pct(st15,x=>x<=3)}% @30s ${pct(st30,x=>x<=3)}% | place>=6 @15s ${pct(st15,x=>x>=6)}% @30s ${pct(st30,x=>x>=6)}% | finish top3 ${pct(fin,x=>x<=3)}% win ${pct(fin,x=>x==1)}% last3 ${pct(fin,x=>x>=6)}%`);

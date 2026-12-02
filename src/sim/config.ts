@@ -5,7 +5,7 @@
  * Bump on any change to the race rules that alters what a seed plus inputs produce, and record the new
  * golden hash in world.test.ts. Replays and (later) online rooms only mix the same version.
  */
-export const SIM_VERSION = 49;
+export const SIM_VERSION = 50;
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
@@ -309,12 +309,17 @@ export const AI = {
    */
   band: { catchUp: 0.2, dropBack: 0.22, per: 100, downSecs: 20 },
   /**
-   * 3.3.71: a new player's first race rubber-bands harder on the way down only: a rival ahead of them
-   * eases off up to `dropBack` over `per` metres (live data: 30 of the 46 who quit race 1 mid-race were in
-   * 6th-8th, median 29 s in). Headless beginner (follows the road, reads no traffic), 300 races: 6th or
-   * worse at 15 s 44% -> 14%, top three at the line 56% -> 81%. The catch-up side is untouched.
+   * A new player's first cup (`w.rookie` 0 .. `races`-1) rubber-bands harder on the way down only: a rival
+   * ahead of them eases off up to `dropBack` over `per` metres. The catch-up side is untouched.
+   * 3.3.71, race 1 only (live data: 30 of the 46 who quit race 1 mid-race were in 6th-8th, median 29 s in).
+   * Headless beginner (follows the road, reads no traffic), 300 races: 6th or worse at 15 s 44% -> 14%, top
+   * three at the line 56% -> 81%.
+   * 3.3.92, races 2 and 3 as well (r55/r56 live: 4 of the 5 who walked out of race 2 or 3 mid-race were in
+   * 6th-8th, while race 1's walkouts under the band had moved into the middle of the pack, 2 of 6). Headless
+   * beginner, 300 races each: 6th or worse at 15 s, race 2 48% -> 11%, race 3 54% -> 19%; top three at the
+   * line 40% -> 67%, 26% -> 61%.
    */
-  firstRaceBand: { dropBack: 0.5, per: 40 },
+  firstCupBand: { dropBack: 0.5, per: 40, races: 3 },
   calmStart: 3, // seconds after the start with no picking fights
   /** Ticks of the others' past positions each rider remembers (longest reaction it can have). */
   memory: 24,

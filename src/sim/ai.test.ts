@@ -225,7 +225,7 @@ describe('traffic', () => {
   });
 });
 
-describe('the first race eases off the rivals ahead of a new player (3.3.71)', () => {
+describe('the first cup eases off the rivals ahead of a new player (3.3.71, 3.3.92)', () => {
   /** pace / top of the first rival after one tick with it `ahead` metres in front of the player. */
   function paceRatio(rookie: number, ahead: number): number {
     const w = new World({ seed: 1, rookie });
@@ -235,9 +235,12 @@ describe('the first race eases off the rivals ahead of a new player (3.3.71)', (
     w.step();
     return r.pace / r.top;
   }
-  it('slows a rival 40 m ahead more in race 1 than in race 2, and the same one 40 m behind', () => {
-    expect(paceRatio(0, 40)).toBeCloseTo(1 - C.AI.firstRaceBand.dropBack, 1);
-    expect(paceRatio(1, 40)).toBeGreaterThan(paceRatio(0, 40) + 0.2);
-    expect(paceRatio(0, -40)).toBeCloseTo(paceRatio(1, -40), 1);
+  it('slows a rival 40 m ahead more in races 1-3 than in race 4, and the same one 40 m behind', () => {
+    const last = C.AI.firstCupBand.races - 1;
+    for (const rk of [0, last]) {
+      expect(paceRatio(rk, 40)).toBeCloseTo(1 - C.AI.firstCupBand.dropBack, 1);
+      expect(paceRatio(last + 1, 40)).toBeGreaterThan(paceRatio(rk, 40) + 0.2);
+      expect(paceRatio(rk, -40)).toBeCloseTo(paceRatio(last + 1, -40), 1);
+    }
   });
 });
