@@ -4,7 +4,6 @@
 import * as L from '../sim/ladder';
 import { Stage } from '../view/stage';
 import { setMuted, setChannel, preloadAudio } from '../view/audio';
-import { statsOverlay } from '../view/stats';
 import { blocker } from '../view/blocker';
 import { setCalm } from '../view/motion';
 import { storeSave } from '../meta';
@@ -55,7 +54,10 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
     canvas.addEventListener('webglcontextrestored', () => { d.flow.glLost = false; el.remove(); }, { once: true });
   });
   if (params.has('stats')) {
-    d.showStats = statsOverlay(stage.renderer, () => `${d.launch ? 'launch' : d.flow.chase && d.flow.screen === 'race' ? 'shift' : d.flow.screen} d${d.save?.div ?? 0} q${stage.tier}×${stage.resScale.toFixed(2)}`);
+    // its own chunk (S03): only a measuring run asks for it
+    void import('../view/stats').then(({ statsOverlay }) => {
+      d.showStats = statsOverlay(stage.renderer, () => `${d.launch ? 'launch' : d.flow.chase && d.flow.screen === 'race' ? 'shift' : d.flow.screen} d${d.save?.div ?? 0} q${stage.tier}×${stage.resScale.toFixed(2)}`);
+    });
   }
   preloadAudio(); // after the Bridge is up (its required step 2), small and in the background
   const read = await loadSave(); // src/saveBoot.ts: a broken save is set aside, the backup slot kept fresh

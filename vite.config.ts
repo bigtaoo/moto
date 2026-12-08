@@ -39,8 +39,13 @@ export default defineConfig({
   plugins: [phoneStats()],
   define: { __BUILD__: JSON.stringify(version) },
   server: { port: 5180, watch: { ignored: ['**/docs/**', '**/dist/**', '**/store/**'] } },
-  // three.js is one ~700 kB chunk; scripts/checkBundle.mjs holds the real budget
-  build: { chunkSizeWarningLimit: 900 },
+  // three.js is one ~700 kB chunk; scripts/checkBundle.mjs holds the real budget. It goes in a chunk of
+  // its own (S03): the engine changes once a dependency bump, the game every release, so a returning
+  // player's cache keeps the bigger half. The screens a first race doesn't use load on first use.
+  build: {
+    chunkSizeWarningLimit: 900,
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\/]three[\/]/ }] } } },
+  },
   // `npm run coverage`. What is measured is what a node test can actually reach and judge: the
   // simulation, the game flow, the language table lookups, and the two view modules that hold real
   // logic (the audio mixer, the quality ladder). Left out are the entry point, the modules that only
@@ -54,7 +59,8 @@ export default defineConfig({
     // failed CI on separate commits inside one day, each a few hundred ms over, and each time the
     // answer was one more per-test argument; six of those had piled up. So the number is set once,
     // here. A test that really hangs still dies, thirty seconds later. The 90_000s that remain are
-    // the three that genuinely need more than this.
+    // three that only add up what tests before them played out (S03 cut the two AI ones into 20-seed
+    // pieces of their own, which fit inside 30 s even under coverage) and career.test.ts's long one.
     testTimeout: 30_000,
     // A parallel session works in its own checkout under .claude/worktrees/, with its own copy of every
     // test. Picked up from here, the whole suite ran twice on one CPU and seven sim loops blew their
@@ -64,7 +70,14 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/*.ts', 'src/sim/**/*.ts', 'src/i18n/index.ts', 'src/view/audio.ts', 'src/view/quality.ts'],
       exclude: ['src/**/*.test.ts', 'src/main.ts', 'src/platform.ts', 'src/haptics.ts'],
-      reporter: ['text'],
+      reporter: ['text-summary'],
+      // S03: floors a little under what the suite reached on 12-08 (sim 98.9 / 98.3 / 99.4 / 97.6 and
+      // flow 90.1 / 86.1 / 82.7 / 82.9, lines / statements / functions / branches), so a change that
+      // lands untested code in either layer fails `npm run check` instead of slowly wearing them down
+      thresholds: {
+        'src/sim/**/*.ts': { lines: 98, statements: 97, functions: 98, branches: 96 },
+        'src/*.ts': { lines: 89, statements: 85, functions: 81, branches: 81 },
+      },
     },
   },
 });

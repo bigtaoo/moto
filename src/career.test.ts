@@ -291,7 +291,7 @@ describe('career settlement, seasons and the garage', () => {
     const save = parseSave(null);
     save.div = L.DIVISIONS.length - 1;
     save.cup = newCup(); // past the short first cup
-    let s;
+    let s: ReturnType<typeof settleRace> | undefined;
     for (let i = 0; i < CUP_RACES; i++) s = settleRace(save, summary(1));
     expect(s!.end!.champion).toBe(true);
     expect(s!.end!.nextTier).toBe(true);

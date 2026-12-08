@@ -22,7 +22,8 @@ npm run dev
 
 | 命令 | 做什么 |
 |---|---|
-| `npm run check` | 提交前必须全过：前后端类型检查、平衡表是否过期、文件长度（≤ 500 行）、全部测试、正式构建、包体预算 |
+| `npm run check` | 提交前必须全过：前后端类型检查、lint（Biome）、平衡表是否过期、文件长度（≤ 500 行）、全部测试和覆盖率下限、正式构建、包体预算 |
+| `npm run smoke` | 构建之后跑：无头 Chrome 玩一局，走结算、车库和标题卡上每个入口（`scripts/smoke.mjs`）；`CHROME=` 指定浏览器 |
 | `npm test` | vitest；`src/sim/determinism.test.ts` 扫模拟层的禁用 API，`world.test.ts` 比黄金哈希 |
 | `npm run bot` / `first20` / `seasons` | 无头跑模拟：每局时长、名次、经济曲线、开局 20 秒 |
 | `npm run telemetry:pull` / `telemetry:trace` | 拉自己收集器的数据（存在 `telemetry-archive/`，不进 git）；按会话回放事件 |
@@ -70,3 +71,7 @@ npm run dev
 | [docs/多人帧同步方案.md](docs/多人帧同步方案.md) | 将来联网的设想（等留存数据） |
 | [docs/市场调研-2026-11.md](docs/市场调研-2026-11.md) | 平台和竞品调研 |
 | [docs/核心玩法与技术方案.md](docs/核心玩法与技术方案.md) | 旧的总文档，现在只是一张跳转索引 |
+
+## Playgama Bridge 没有锁版本
+
+`index.html` 从 `https://bridge.playgama.com/v2/stable/playgama-bridge.js` 加载 Bridge。这个地址是一个渠道，不是版本：Playgama 给的是它当前的 stable 构建，文档里也没有带版本号的 CDN 路径。唯一能锁版本的办法是用 npm 包（`@playgama/bridge`，2026-12-08 是 2.5.1），通过 `playgamaBridge({ mode: 'local' })` 拷进构建。这会改变上传包里的内容，也会改变平台构建检查找 SDK 的方式，所以要等能配合一次上传一起试（S03）。在那之前，Bridge 的改动可能不经我们发版就到达游戏：如果我们没改任何东西而平台出了问题，先看这里。

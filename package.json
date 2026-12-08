@@ -8,6 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "typecheck:server": "tsc --noEmit -p server/tsconfig.json",
+    "lint": "biome lint",
+    "format": "biome format --write",
+    "format:check": "biome format",
     "bot": "tsx scripts/bot.ts",
     "first20": "tsx scripts/first20.ts",
     "seasons": "tsx scripts/seasons.ts",
@@ -18,14 +21,16 @@
     "check:filelength": "node scripts/checkFileLength.mjs",
     "check:bundle": "node scripts/checkBundle.mjs dist",
     "check:balance": "tsx docs/tools/gen-balance.ts --check",
+    "smoke": "node scripts/smoke.mjs dist",
     "build:playgama": "npm run build && (python3 scripts/pack_playgama.py || python scripts/pack_playgama.py)",
     "build:crazygames": "npm run build && (python3 scripts/pack_crazygames.py || python scripts/pack_crazygames.py)",
-    "check": "npm run typecheck && npm run typecheck:server && npm run check:balance && npm run check:filelength && npm run test && vite build && npm run check:bundle"
+    "check": "npm run typecheck && npm run typecheck:server && npm run lint && npm run check:balance && npm run check:filelength && npm run coverage && vite build && npm run check:bundle"
   },
   "dependencies": {
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@types/node": "^26.6.5",
     "@types/three": "^0.186.0",
     "@vitest/coverage-v8": "^4.1.12",

@@ -1,37 +1,92 @@
-// After `vite build`: fails if the shipped JavaScript (gzipped) or the whole build grows past its budget,
-// so a heavy dependency or an asset dump doesn't slip into the upload unnoticed.
+// After `vite build`: fails if the JavaScript a player downloads grows past its budget, so a heavy
+// dependency or an asset dump doesn't slip into the upload unnoticed.
+//
+// Until S03 this was one number, every .js file gzipped and summed. That could not tell a kilobyte on the
+// way to the first race from one in a screen nobody opens until race 2, so a screen moved out of the first
+// download didn't show at all, and one moved back in didn't either. Now there are three budgets:
+//
+//   first screen  the entry and everything it imports statically (index.html's module script and its
+//                 modulepreloads, followed through their own imports): what stands between the tap and
+//                 the title card. The heaviest language counts on top, because a player who isn't reading
+//                 English waits for exactly one of those too (src/i18n/more.ts).
+//   each lazy     every other chunk on its own: one screen's worth, loaded the first time it is opened.
+//   lazy total    all of those together, so twenty small screens can't add up to a second engine.
+//
+// And the whole build, every file, against the upload limit.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const DIST = process.argv[2] ?? 'dist';
-const JS_GZ_KB = 260;
+const FIRST_GZ_KB = 250;
+const LAZY_EACH_GZ_KB = 12;
+const LAZY_TOTAL_GZ_KB = 40;
 const TOTAL_MB = 6;
 
 // A chunk named after a two-letter language code (src/i18n/more.ts) is one language's words. A player
 // downloads exactly one of them, so only the heaviest counts against the budget, not all fifteen.
 const LANG = /^[a-z]{2}-[A-Za-z0-9_-]+\.js$/;
+// a static import or re-export of a sibling chunk: `from"./x.js"` or `import"./x.js"`. A dynamic
+// `import("./x.js")` has a parenthesis between the two and is not matched, which is the point.
+const STATIC = /(?:\bfrom|\bimport)\s*["']\.\/([^"']+\.js)["']/g;
 
-let js = 0;
-let lang = 0;
-let total = 0;
-function walk(dir) {
+const files = new Map(); // path under dist -> bytes
+function walk(dir, rel) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) { walk(p); continue; }
-    const buf = readFileSync(p);
-    total += buf.length;
-    if (!name.endsWith('.js')) continue;
-    const gz = gzipSync(buf).length;
-    if (LANG.test(name)) lang = Math.max(lang, gz);
-    else js += gz;
+    const r = rel ? `${rel}/${name}` : name;
+    if (statSync(p).isDirectory()) walk(p, r);
+    else files.set(r, readFileSync(p));
   }
 }
-walk(DIST);
-const jsKb = (js + lang) / 1024;
-const totalMb = total / 2 ** 20;
-console.log(`bundle: ${jsKb.toFixed(0)} kB js (gzip, budget ${JS_GZ_KB}; ${(lang / 1024).toFixed(0)} kB of it the heaviest language), ${totalMb.toFixed(2)} MB total (budget ${TOTAL_MB})`);
-if (jsKb > JS_GZ_KB || totalMb > TOTAL_MB) {
-  console.error('bundle over budget');
+walk(DIST, '');
+
+const gz = new Map();
+for (const [r, buf] of files) if (r.endsWith('.js')) gz.set(r, gzipSync(buf).length);
+
+// the entry and its preloads, from the page itself
+const html = files.get('index.html')?.toString() ?? '';
+const roots = [...html.matchAll(/<(?:script[^>]*type="module"[^>]*src|link[^>]*rel="modulepreload"[^>]*href)="\.?\/?([^"]+\.js)"/g)].map((m) => m[1]);
+if (!roots.length) {
+  console.error(`bundle: no module script in ${DIST}/index.html`);
+  process.exit(1);
+}
+const first = new Set();
+const queue = [...roots];
+while (queue.length) {
+  const r = queue.pop();
+  if (first.has(r) || !gz.has(r)) continue;
+  first.add(r);
+  const dir = r.includes('/') ? r.slice(0, r.lastIndexOf('/') + 1) : '';
+  for (const m of files.get(r).toString().matchAll(STATIC)) queue.push(dir + m[1]);
+}
+
+let firstGz = 0;
+let lang = 0;
+let lazyTotal = 0;
+const lazy = [];
+for (const [r, n] of gz) {
+  const name = r.slice(r.lastIndexOf('/') + 1);
+  if (first.has(r)) firstGz += n;
+  else if (LANG.test(name)) lang = Math.max(lang, n);
+  else { lazy.push([name, n]); lazyTotal += n; }
+}
+let total = 0;
+for (const buf of files.values()) total += buf.length;
+
+const kb = (n) => (n / 1024).toFixed(1);
+const firstKb = (firstGz + lang) / 1024;
+const heaviest = lazy.sort((a, b) => b[1] - a[1])[0];
+console.log(`bundle (gzip): first screen ${kb(firstGz)} kB + ${kb(lang)} kB heaviest language = ${firstKb.toFixed(1)} kB (budget ${FIRST_GZ_KB}), ${first.size} chunks`);
+console.log(`  lazy: ${lazy.length} chunks, ${kb(lazyTotal)} kB (budget ${LAZY_TOTAL_GZ_KB}); heaviest ${heaviest ? `${heaviest[0]} ${kb(heaviest[1])}` : 'none'} kB (budget ${LAZY_EACH_GZ_KB} each)`);
+console.log(`  ${lazy.map(([n, s]) => `${n.replace(/-[A-Za-z0-9_-]{8}\.js$/, '')} ${kb(s)}`).join(', ')}`);
+console.log(`  whole build ${(total / 2 ** 20).toFixed(2)} MB (budget ${TOTAL_MB})`);
+const over = [];
+if (firstKb > FIRST_GZ_KB) over.push(`first screen ${firstKb.toFixed(1)} kB > ${FIRST_GZ_KB}`);
+for (const [n, s] of lazy) if (s / 1024 > LAZY_EACH_GZ_KB) over.push(`${n} ${kb(s)} kB > ${LAZY_EACH_GZ_KB}`);
+if (lazyTotal / 1024 > LAZY_TOTAL_GZ_KB) over.push(`lazy total ${kb(lazyTotal)} kB > ${LAZY_TOTAL_GZ_KB}`);
+if (total / 2 ** 20 > TOTAL_MB) over.push(`whole build ${(total / 2 ** 20).toFixed(2)} MB > ${TOTAL_MB}`);
+if (over.length) {
+  console.error(`bundle over budget: ${over.join('; ')}`);
   process.exit(1);
 }

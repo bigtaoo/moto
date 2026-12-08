@@ -2,6 +2,8 @@ node_modules
 dist
 *.zip
 dist-cg
+# npm run check runs the tests with coverage and leaves its report here (S03)
+coverage/
 .dev.vars
 wrangler/.dev.vars
 __pycache__/

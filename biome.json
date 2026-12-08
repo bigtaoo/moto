@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": ["src/**", "scripts/**", "server/**", "docs/tools/**", "vite.config.ts", "!**/*.json"]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120,
+    "lineEnding": "auto"
+  },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  "assist": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "noNonNullAssertion": "off",
+        "useTemplate": "off",
+        "noDescendingSpecificity": "off"
+      },
+      "suspicious": {
+        "noTemplateCurlyInString": "off",
+        "noAssignInExpressions": "off",
+        "useIterableCallbackReturn": "off",
+        "noExportsInTest": "off",
+        "noDuplicateTestHooks": "off"
+      },
+      "complexity": {
+        "noCommaOperator": "off",
+        "useMathMinMax": "off",
+        "noUselessStringRaw": "off"
+      },
+      "correctness": {
+        "noVoidTypeReturn": "off",
+        "noSwitchDeclarations": "warn"
+      }
+    }
+  }
+}

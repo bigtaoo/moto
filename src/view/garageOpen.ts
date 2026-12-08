@@ -1,7 +1,8 @@
 // Opening the garage, and the stop that puts it in front of the next race. Lifted out of main.ts in
 // 3.3.69, which was sitting on the 500-line cap with the free race still to wire in.
 
-import { buyable, gearGap, stopPick, upLevels, type Garage } from './garage';
+import { buyable, gearGap, stopPick, upLevels } from './garage';
+import type { Garage } from './garageScreen';
 import { rung } from '../sim/ladder';
 import * as funnel from '../funnel';
 import type { shopActions } from '../shopping';

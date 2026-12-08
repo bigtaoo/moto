@@ -137,10 +137,17 @@ describe('riders and buggies react like drivers, not mirrors', () => {
 });
 
 describe('a chaser on the shortcut trail (3.3.51)', () => {
+  // Each division's 60 seeds play out in three tests of 20 and are kept, so no one test runs past the 30 s
+  // budget even under coverage (S03); the floors below are still taken over every division together.
+  const PARTS = [0, 1, 2];
+  const seedsOf = (part: number) => Array.from({ length: 20 }, (_, i) => part * 20 + i + 1);
+  const tally = new Map<string, { opps: number; followed: number }>();
   /** Duck-ins where a rival was on the player, and how many of those rivals came across the barrier. */
-  function follows(n: number): { opps: number; followed: number } {
+  function follows(div: number, part: number): { opps: number; followed: number } {
+    const kept = tally.get(`${div}:${part}`);
+    if (kept) return kept;
     let opps = 0, followed = 0;
-    for (const div of [1, 2, 3, 4]) for (let seed = 1; seed <= n; seed++) {
+    for (const seed of seedsOf(part)) {
       const w = new World({ seed, div, upgrades: { top: 4, steer: 4, hp: 2 } });
       let was = false;
       let live: { ids: number[]; left: number; cross: boolean } | null = null;
@@ -162,26 +169,32 @@ describe('a chaser on the shortcut trail (3.3.51)', () => {
         was = on;
       }
     }
-    return { opps, followed };
+    const out = { opps, followed };
+    tally.set(`${div}:${part}`, out);
+    return out;
   }
+
+  for (const div of [1, 2, 3, 4]) for (const part of PARTS) it(`plays out the duck-ins in division ${div}, seeds part ${part + 1}`, () => {
+    expect(follows(div, part).opps).toBeGreaterThanOrEqual(0);
+  }, 30_000);
 
   it('comes across the barrier after the player often enough to matter', () => {
     // 60 seeds a division: the duck-ins are counted in the tens, so 40 left the floor below on the
     // edge of the noise any change to the riders makes (3.3.54)
-    const { opps, followed } = follows(60);
+    let opps = 0, followed = 0;
+    for (const div of [1, 2, 3, 4]) for (const part of PARTS) { const t = follows(div, part); opps += t.opps; followed += t.followed; }
     // the barrier used to end the fight outright: 1 crossing in 98 duck-ins before 3.3.51
     expect(opps).toBeGreaterThan(20);
     expect(followed / opps).toBeGreaterThan(0.1);
   }, 90_000);
 
-  it('does not ride the player own line out on the dirt', () => {
+  const lines = new Map<string, { level: number; stacked: number }>();
+  /** Ticks a rival kept pace on the player's side of the trail, and how many of them it sat on the player's line. */
+  function onLine(div: number, part: number): { level: number; stacked: number } {
+    const kept = lines.get(`${div}:${part}`);
+    if (kept) return kept;
     let level = 0, stacked = 0;
-    // Three divisions, 60 seeds each, not 120 seeds of one: a rival keeping pace on the trail is one long
-    // episode, so a handful of races counts it in the tens and swings by 5x on any change to the riders
-    // (3.3.53). One division's worth of them is thin on its own -- the same 120 seeds count 145 of these
-    // in division 1 and 41 in division 3 -- and the gear is the career's own at each rung (3.3.55), so
-    // retuning the ladder cannot quietly drop the player out of the pack and take the episodes with it.
-    for (const div of [1, 2, 3]) for (let seed = 1; seed <= 60; seed++) {
+    for (const seed of seedsOf(part)) {
       const gear = L.careerGear(div, 0);
       const w = new World({ seed, div, upgrades: gear.up, vehicle: gear.vehicle });
       while (!w.over && w.tick < 400 * C.TICK_HZ) {
@@ -199,6 +212,22 @@ describe('a chaser on the shortcut trail (3.3.51)', () => {
         }
       }
     }
+    lines.set(`${div}:${part}`, { level, stacked });
+    return { level, stacked };
+  }
+
+  for (const div of [1, 2, 3]) for (const part of PARTS) it(`plays out the trail in division ${div}, seeds part ${part + 1}`, () => {
+    expect(onLine(div, part).level).toBeGreaterThanOrEqual(0);
+  }, 30_000);
+
+  it('does not ride the player own line out on the dirt', () => {
+    // Three divisions, 60 seeds each, not 120 seeds of one: a rival keeping pace on the trail is one long
+    // episode, so a handful of races counts it in the tens and swings by 5x on any change to the riders
+    // (3.3.53). One division's worth of them is thin on its own -- the same 120 seeds count 145 of these
+    // in division 1 and 41 in division 3 -- and the gear is the career's own at each rung (3.3.55), so
+    // retuning the ladder cannot quietly drop the player out of the pack and take the episodes with it.
+    let level = 0, stacked = 0;
+    for (const div of [1, 2, 3]) for (const part of PARTS) { const t = onLine(div, part); level += t.level; stacked += t.stacked; }
     expect(level).toBeGreaterThan(60);
     expect(stacked / level).toBeLessThan(0.25);
   }, 90_000);

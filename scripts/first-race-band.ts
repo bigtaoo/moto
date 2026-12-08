@@ -29,4 +29,4 @@ for (let seed = 1; seed <= N; seed++) {
   st15.push(a15); st30.push(a30); fin.push(w.standing); time.push(w.time);
 }
 const pct=(a:number[],f:(x:number)=>boolean)=>Math.round(a.filter(f).length/a.length*100);
-console.log(`race ${rk + 1} drop ${drop} per ${per} rivalTop ${C.ROOKIE.rivalTop[rk]} | place<=3 @15s ${pct(st15,x=>x<=3)}% @30s ${pct(st30,x=>x<=3)}% | place>=6 @15s ${pct(st15,x=>x>=6)}% @30s ${pct(st30,x=>x>=6)}% | finish top3 ${pct(fin,x=>x<=3)}% win ${pct(fin,x=>x==1)}% last3 ${pct(fin,x=>x>=6)}%`);
+console.log(`race ${rk + 1} drop ${drop} per ${per} rivalTop ${C.ROOKIE.rivalTop[rk]} | place<=3 @15s ${pct(st15,x=>x<=3)}% @30s ${pct(st30,x=>x<=3)}% | place>=6 @15s ${pct(st15,x=>x>=6)}% @30s ${pct(st30,x=>x>=6)}% | finish top3 ${pct(fin,x=>x<=3)}% win ${pct(fin,x=>x===1)}% last3 ${pct(fin,x=>x>=6)}%`);

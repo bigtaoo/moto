@@ -1,5 +1,6 @@
-# Every push and pull request runs `npm run check` (typecheck, file length, tests, the build and
-# the bundle gate) and keeps the Playgama zip as a run artifact, for uploading on the portal by
+# Every push and pull request runs `npm run check` (typecheck, lint, file length, the tests with
+# their coverage floors, the build and the bundle gate), then the headless smoke test on that build
+# (scripts/smoke.mjs: a race, the results, the garage and every door on the title card), and keeps the Playgama zip as a run artifact, for uploading on the portal by
 # hand. A push to main that passes then publishes the web build to Cloudflare at
 # dummybrawl.gamestao.com (wrangler/web.jsonc), which is the URL gamestao.com links.
 #
@@ -14,6 +15,7 @@
 #
 #   Secrets    COLLECTOR_DEPLOY_KEY   ssh key that can only run dummy-brawl-ci-deploy.sh on the box
 #                                     (server/README.md says how it is registered)
+#              COLLECTOR_DEPLOY_HOST  the box's address, no longer written into this file (S03)
 #   Variables  COLLECTOR_DEPLOY_ENABLED = true   (unset: skipped, as above)
 #              COLLECTOR_SSH_KNOWN_HOSTS   the box's pinned host key line
 name: ci
@@ -40,6 +42,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # the runner image ships Chrome at /usr/bin/google-chrome; the smoke drives it headless
+      - run: npm run smoke
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -72,16 +76,18 @@ jobs:
         if: steps.tip.outputs.go == '1'
         env:
           DEPLOY_KEY: ${{ secrets.COLLECTOR_DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.COLLECTOR_DEPLOY_HOST }}
           SSH_KNOWN_HOSTS: ${{ vars.COLLECTOR_SSH_KNOWN_HOSTS }}
         run: |
           set -eu
+          if [ -z "$DEPLOY_HOST" ]; then echo "the COLLECTOR_DEPLOY_HOST secret is not set" >&2; exit 1; fi
           install -m 700 -d ~/.ssh
           echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           # pinned, never StrictHostKeyChecking=no: the key and the payload go to this box or nowhere
           echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           tar czf - -C server main.ts index.ts limits.ts wire.ts |
-            ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes deploy@62.238.1.182
+            ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "deploy@$DEPLOY_HOST"
       - name: verify from the outside
         if: steps.tip.outputs.go == '1'
         run: |

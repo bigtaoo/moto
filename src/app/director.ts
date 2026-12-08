@@ -11,9 +11,8 @@ import { openGarage, garageStop } from '../view/garageOpen';
 import { menuSettings } from '../view/wiring';
 import { sfx, unlockAudio, hold, music, raceTrack, shiftTrack, TITLE_TRACK } from '../view/audio';
 import { MOTION } from '../view/motion';
-import { openFree, openStop } from '../view/scenes';
 import { Highlight } from '../view/highlight';
-import { LaunchMode } from './launchMode';
+import type { LaunchMode } from './launchMode';
 import { RaceRun } from './race';
 import { GameFlow, type Screen } from '../gameFlow';
 import { HIGHLIGHT } from '../highlight';
@@ -29,6 +28,9 @@ import { today } from '../daily';
 import * as platform from '../platform';
 import * as funnel from '../funnel';
 import * as tele from '../telemetry';
+
+/** The free race's and the division stop's pickers, fetched the first time either is asked for. */
+const scenes = () => import('../view/scenes');
 
 /** What the screens are drawn with and on. */
 export interface Parts {
@@ -53,6 +55,8 @@ export class Director {
   /** The race's best moment, playing again before the results. */
   cine: Highlight | null = null;
   launch: LaunchMode | null = null;
+  /** Launch mode's chunk is on its way (S03: it, the garage and the side races' pickers load on first use). */
+  private launching = false;
   /** Achievements the boot found won (an older save, a long streak): marked new on the title card. */
   bootAch: Unlocked[] = [];
   /** ?stats: the frame-time overlay. */
@@ -86,6 +90,7 @@ export class Director {
     unlockAudio();
     this.parts.titleEl.classList.add('hidden');
     this.flow.go('race');
+    void this.parts.hud.loadGarage().catch(() => {}); // fetched while racing, so the results never wait on it
     if (this.flow.side) return;
     platform.lifecycle('level_started', { world: world.div.name, level: String(this.save.cup.race + 1) });
     if (!this.parts.bot) tele.raceStart(world);
@@ -141,7 +146,9 @@ export class Director {
 
   /** The garage over the card that asked for it, and the stop before a race (src/view/garageOpen.ts). */
   private garage(acts: ReturnType<typeof shopActions>, back: () => void, from: 'results' | 'title' | 'stop'): void {
-    openGarage(this.parts.hud.garage, this.save, acts, back, from, this.flow.screen);
+    const screen = this.flow.screen;
+    // a chunk that failed to load leaves the player where they were rather than on a dead button
+    this.parts.hud.loadGarage().then((g) => openGarage(g, this.save, acts, back, from, screen), back);
   }
 
   /** The world says the race is over: settle it once, then the highlight and the results. */
@@ -178,7 +185,7 @@ export class Director {
         if (this.flow.screen === 'results') show();
       });
     };
-    const shop = shopActions(save, () => hud.garage.redraw(), (u) => res.ach.push(...u));
+    const shop = shopActions(save, () => hud.garage?.redraw(), (u) => res.ach.push(...u));
     if (this.parts.bot || this.race.moments.score < HIGHLIGHT.min) return show();
     this.cine = new Highlight(this.race.recorder.finish(w), this.race.moments.tick, this.race.view, hud, (skipped) => {
       this.cine = null;
@@ -193,7 +200,7 @@ export class Director {
   private side = (): SideCtx => ({
     save: this.save, results: this.parts.hud.results, shown: () => { this.flow.go('results'); },
     next: this.nextRace, home: this.home, stake: (f) => this.flow.stake(this.save, f),
-    pickFree: (go) => openFree(this.parts.app, this.save, go), shifts: this.flow.shifts,
+    pickFree: (go) => void scenes().then((s) => s.openFree(this.parts.app, this.save, go)), shifts: this.flow.shifts,
   });
 
   /** The title card and its buttons. */
@@ -203,18 +210,30 @@ export class Director {
     drawTitle(save, {
       ach: this.bootAch, app, onTitle: () => this.flow.screen === 'title',
       garage: () => {
-        const acts = shopActions(save, () => hud.garage.redraw(), (u) => this.bootAch = [...this.bootAch, ...u]);
+        const acts = shopActions(save, () => hud.garage?.redraw(), (u) => this.bootAch = [...this.bootAch, ...u]);
         titleEl.classList.add('hidden');
         this.garage(acts, () => { titleEl.classList.remove('hidden'); this.showTitle(); }, 'title');
       },
       shift: () => { this.flow.pick('shift'); this.race.build(save); this.startRace(); },
       dailyRace: () => { this.flow.pick('daily'); this.race.build(save); this.startRace(); funnel.event('drace_start', { day: today() }); },
-      free: () => openFree(app, save, (f) => { this.flow.stake(save, f); this.race.build(save); this.startRace(); }),
-      stop: () => openStop(app, save, (d) => { if (pickDiv(save, d)) { storeSave(save); this.race.build(save); } this.showTitle(); }),
-      launch: () => { if (!this.launch) this.launch = new LaunchMode(this.stage, this.race.view.group, save, app, () => { this.launch = null; this.showTitle(); }); },
+      free: () => void scenes().then((s) => s.openFree(app, save, (f) => { this.flow.stake(save, f); this.race.build(save); this.startRace(); })),
+      stop: () => void scenes().then((s) => s.openStop(app, save, (d) => { if (pickDiv(save, d)) { storeSave(save); this.race.build(save); } this.showTitle(); })),
+      launch: () => this.openLaunch(),
       opts: () => hud.menu.show(true, menuSettings(save), 'settings'),
     });
   };
+
+  /** Launch mode over the title card, once its chunk is in; a second tap while it loads does nothing. */
+  private openLaunch(): void {
+    if (this.launch || this.launching) return;
+    this.launching = true;
+    const done = () => { this.launching = false; };
+    void import('./launchMode').then(({ LaunchMode }) => {
+      done();
+      if (this.launch || this.flow.screen !== 'title' || this.parts.titleEl.classList.contains('hidden')) return;
+      this.launch = new LaunchMode(this.stage, this.race.view.group, this.save, this.parts.app, () => { this.launch = null; this.showTitle(); });
+    }, done);
+  }
 
   /** One animation frame: the pauses and the waits first, then the race's time, ticks and drawing. */
   readonly step = (now: number): void => {

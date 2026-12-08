@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Garage, garageButton, firstUpInReach, gearGap, stopStack, stopPick, upLevels } from './garage';
+import { Garage } from './garageScreen';
+import { garageButton, firstUpInReach, gearGap, stopStack, stopPick, upLevels } from './garage';
 import { garageStop } from './garageOpen';
 import { careerGear } from '../sim/ladder';
 import { parseSave } from '../meta';

@@ -9,7 +9,7 @@ import type { RaceView } from './scene';
 import { BREAK_AT, type Nemesis } from '../career';
 import { Results } from './results';
 import { Menu } from './menu';
-import { Garage } from './garage';
+import type { Garage } from './garageScreen';
 import { Tags } from './hudtags';
 import { t, money } from '../i18n';
 import { riderLabel } from '../names';
@@ -78,8 +78,11 @@ export class Hud {
   private tellT: number[] = [];
   readonly results: Results;
   readonly menu: Menu;
-  /** Upgrades, rides and looks: reached from the title card and from the results. */
-  readonly garage: Garage;
+  /** Upgrades, rides and looks: reached from the title card and from the results. Null until the first
+   *  `loadGarage`, which fetches the screen's own chunk (S03). */
+  garage: Garage | null = null;
+  private garageEl: HTMLElement;
+  private garageLoad: Promise<Garage> | null = null;
   readonly pauseBtn: HTMLButtonElement;
   /** The player's sound switch, on every screen. */
   readonly muteBtn: HTMLButtonElement;
@@ -147,7 +150,7 @@ export class Hud {
     this.brakeBtn = $(this.root, '.brakebtn');
     this.results = new Results($(host, '#results'));
     this.menu = new Menu($(host, '#paused'));
-    this.garage = new Garage($(host, '#garage'));
+    this.garageEl = $(host, '#garage');
     this.pauseBtn = $(this.root, '.pausebtn');
     this.muteBtn = host.appendChild(document.createElement('button'));
     this.muteBtn.className = 'mutebtn';
@@ -169,7 +172,16 @@ export class Hud {
     this.brakeBtn.textContent = t('brake');
     this.setSound(!this.soundOff);
     this.menu.localize();
-    this.garage.redraw();
+    this.garage?.redraw();
+  }
+
+  /** The garage screen, loaded once: a race start asks for it early so the results never wait on it. */
+  loadGarage(): Promise<Garage> {
+    this.garageLoad ??= import('./garageScreen').then(
+      ({ Garage }) => (this.garage = new Garage(this.garageEl)),
+      (e: unknown) => { this.garageLoad = null; throw e; }, // a dropped chunk: the next open tries again
+    );
+    return this.garageLoad;
   }
 
   /** Show the sound switch as on or off. */
