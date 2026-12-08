@@ -81,7 +81,8 @@ const { frame } = guardFrames(d.step, { onThrow: tele.frameThrew, onCrash: (e, n
   blocker(app, 'crashed');
 } });
 
-boot(d, { canvas, params, localize, frame, bot: BOT }).catch((e) => { console.error(e); tele.bootFailed(); });
+// a boot that fails before its localize() still puts words on the title (the page holds only blanks)
+boot(d, { canvas, params, localize, frame, bot: BOT }).catch((e) => { console.error(e); localize(); tele.bootFailed(); });
 
 // For poking at the game from the console while testing, and for the capture scripts (?bot); not in a
 // player's build (S01)

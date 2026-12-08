@@ -41,7 +41,7 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
   const res: RaceResult = {
     place, total: w.racers, prize: s.prize, kos: w.kos, koBonus: s.koBonus, grudgeKos: w.grudgeKos, grudgeBonus: s.grudgeBonus,
     shoves: w.shoves, shoveBonus: s.shoveBonus, flair: { ...w.flair }, fines: s.fines, earned: s.earned, show: s.show, time: w.time, grudges: save.grudges.map((id) => riderLabel(w.riders[id].name)),
-    league: { div: stageLabel(w.div), race: s.cupRace, races: s.cupOf, table, end: s.end, goal: s.end ? undefined : goalOf(save), next: stageName(save.div, save.tier, save.endless), season: tierName(save.tier) },
+    league: { div: stageLabel(w.div, w.divIndex), race: s.cupRace, races: s.cupOf, table, end: s.end, goal: s.end ? undefined : goalOf(save), next: stageName(save.div, save.tier, save.endless), season: tierName(save.tier) },
     feud: { out: s.feud, nemesis: save.feud.nemesis, name: riderName },
     daily,
     ach,

@@ -90,5 +90,5 @@ export interface FreeResult {
 export function settleFree(save: Save, w: World, f: Free): FreeResult {
   const paid = freePay(f.stake, w.player.place, freeEdge(w.div.prize, careerPrize(save)));
   save.cash += paid;
-  return { place: w.player.place, stake: f.stake, paid, name: stageLabel(w.div), kos: w.kos, time: w.time };
+  return { place: w.player.place, stake: f.stake, paid, name: stageLabel(w.div, w.divIndex), kos: w.kos, time: w.time };
 }

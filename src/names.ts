@@ -19,9 +19,12 @@ export function stageName(div: number, tier: number, plus = 0): string {
   return (ti ? t('stageOf', { t: tierName(ti), d: divName(div) }) : divName(div)) + (n ? ` +${n}` : '');
 }
 
-/** The name of a stage the sim already built (a world's `div`). */
-export function stageLabel(st: L.Stage): string {
-  const div = Math.max(0, L.DIVISIONS.findIndex((d) => d.env === st.env));
+/**
+ * The name of a stage the sim already built (a world's `div`), with the division index the world keeps
+ * (`divIndex`) rather than a guess from the stage. The endless count is the ` +n` that `L.stage` puts on the
+ * name; names.test pins that format for every stage, so a change to it fails there, not on the screen.
+ */
+export function stageLabel(st: L.Stage, div: number): string {
   const plus = / \+(\d+)$/.exec(st.name);
   return stageName(div, st.tier, plus ? Number(plus[1]) : 0);
 }

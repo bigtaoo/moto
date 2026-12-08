@@ -169,6 +169,8 @@ export class Results {
     el.addEventListener('scroll', fit, { passive: true });
     el.addEventListener('toggle', fit, true); // the details fold opening or closing
     window.addEventListener('resize', fit);
+    // the card can change height with no scroll or resize (a late font, a redraw): the hint follows it
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(el.querySelector('.card') as HTMLElement);
   }
 
   /** Whether there is more of the card under the screen's bottom edge, shown by the hint. */
@@ -179,6 +181,8 @@ export class Results {
 
   private reveal(): void {
     this.hint.innerHTML = `${icon('up')} ${t('moreBelow')}`;
+    // a new card starts at its top; a redraw after a purchase keeps the place the player scrolled to
+    if (!this.open) this.el.scrollTop = 0;
     this.el.classList.remove('hidden');
     this.fit();
   }

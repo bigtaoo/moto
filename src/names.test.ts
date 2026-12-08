@@ -15,7 +15,7 @@ describe('names (S05)', () => {
         for (const plus of [0, 3]) {
           const st = L.stage(div, tier, plus);
           expect(stageName(div, tier, plus)).toBe(st.name);
-          expect(stageLabel(st)).toBe(st.name);
+          expect(stageLabel(st, div)).toBe(st.name);
         }
       }
     }
@@ -26,9 +26,9 @@ describe('names (S05)', () => {
   it('shows no English zone or season name in Chinese', async () => {
     await loadLang('zh');
     const st = L.stage(4, 2, 2);
-    expect(stageLabel(st)).toBe(stageName(4, 2, 2));
-    expect(stageLabel(st)).not.toMatch(/Neon|Coast|Legend/);
-    expect(stageLabel(st)).toMatch(/ \+2$/);
+    expect(stageLabel(st, 4)).toBe(stageName(4, 2, 2));
+    expect(stageLabel(st, 4)).not.toMatch(/Neon|Coast|Legend/);
+    expect(stageLabel(st, 4)).toMatch(/ \+2$/);
     expect(riderLabel('You')).toBe('你');
     expect(riderLabel(C.GANG.name)).not.toBe(C.GANG.name);
   });
