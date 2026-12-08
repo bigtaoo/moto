@@ -8,7 +8,7 @@ import { Recorder, playReplay, type InputRow, type Replay } from './replay';
 import { World } from './world';
 import type { WorldOpts } from './types';
 
-// 3.3.82: the hashes and endTick both moved -- the countdown is steerable now (World.gridSteer), so a bot
+// 3.3.82: the hashes and endTick both moved -- the countdown is steerable now (gridSteer, src/sim/control.ts), so a bot
 // race that steers from tick 0 reaches GO a little across from where it used to sit.
 // 3.3.67/3.3.68/3.3.73: the hashes moved but endTick did not. A bot race steers by targetX and never touches
 // the keys, so what a press is worth changes nothing it does; what the hash picked up is the fields the key

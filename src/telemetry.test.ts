@@ -32,6 +32,7 @@ vi.mock('./platform', () => ({
 vi.mock('./view/audio', () => ({ loadErrors: { n: 0 }, sfx: {} }));
 
 const tele = await import('./telemetry');
+const errs = await import('./errorReport');
 
 const canvas = { width: 1280, height: 720, addEventListener: () => {} } as unknown as HTMLCanvasElement;
 const named = (name: string) => host.sent.filter((e) => e.name === name);
@@ -82,7 +83,7 @@ describe('the session the analytics see', () => {
   });
 
   it('reports an error kind three times and then stops', () => {
-    for (let i = 0; i < 5; i++) tele.noWebgl();
+    for (let i = 0; i < 5; i++) errs.noWebgl();
     const es = named('error_report');
     expect(es.length).toBe(3);
     expect(es.map((e) => e.data.n)).toEqual([1, 2, 3]);

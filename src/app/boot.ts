@@ -16,6 +16,7 @@ import { today } from '../daily';
 import * as platform from '../platform';
 import * as funnel from '../funnel';
 import * as tele from '../telemetry';
+import * as errs from '../errorReport';
 import { loadErrors } from '../loadErrors';
 import type { Director } from './director';
 
@@ -34,7 +35,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   const { canvas, params, localize, bot } = b;
   const { app, titleEl, hud } = d.parts;
   await platform.initPlatform();
-  tele.bootMark('bridge');
+  errs.bootMark('bridge');
   // the language's words are their own chunk (3.3.39): fetch it before the first screen is drawn
   await loadLang(params.get('lang') ?? platform.language());
   localize();
@@ -44,7 +45,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
     console.error(e);
     titleEl.classList.add('hidden');
     blocker(app, 'noGl');
-    tele.noWebgl();
+    errs.noWebgl();
     return;
   }
   const stage = d.stage;
@@ -65,7 +66,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   const save = d.save = read.save;
   // the player's own pick beats the platform's language; ?lang=xx beats both (3.3.38)
   if (save.lang && !params.has('lang')) { await loadLang(save.lang); localize(); }
-  tele.bootMark('save');
+  errs.bootMark('save');
   tele.begin(save, canvas, () => stage.tier);
   stage.setQualityMode(save.quality);
   stage.onQuality = (tier, prev) => tele.qualityChanged(tier, prev, stage.qualityMode);
@@ -102,5 +103,5 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   if (!bot && save.races === 0) funnel.startTutorial();
   // ready once the shaders are built and a frame of it is on the screen (3.4: game_ready at the first playable frame)
   platform.gameReady();
-  tele.bootDone();
+  errs.bootDone();
 }

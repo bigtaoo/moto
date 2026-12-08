@@ -5,7 +5,7 @@
 
 import type { Save } from './meta';
 import * as platform from './platform';
-import * as tele from './telemetry';
+import * as errs from './errorReport';
 
 /** Takedowns in one cup race: the field is a handful of riders, so this is many times anything seen. */
 export const KO_RACE_MAX = 80;
@@ -34,6 +34,6 @@ export function dailyWrong(save: Save, run: number, day: number): string | null 
 
 /** Send the score, or keep it off the board and say why. */
 export function submitSane(board: 'takedowns' | 'daily_points', score: number, wrong: string | null): void {
-  if (wrong) tele.boardCapped(board, score, wrong);
+  if (wrong) errs.boardCapped(board, score, wrong);
   else platform.submitScore(board, score);
 }

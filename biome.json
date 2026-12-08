@@ -12,6 +12,7 @@
     "lineEnding": "auto"
   },
   "javascript": { "formatter": { "quoteStyle": "single" } },
+  "css": { "formatter": { "enabled": false } },
   "assist": { "enabled": false },
   "linter": {
     "enabled": true,

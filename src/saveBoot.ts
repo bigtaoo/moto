@@ -9,7 +9,7 @@
 
 import { readSave, type Save } from './meta';
 import * as platform from './platform';
-import * as tele from './telemetry';
+import * as errs from './errorReport';
 
 export interface SaveChoice {
   save: Save;
@@ -40,13 +40,13 @@ export function chooseSave(read: { ok: boolean; data: string | null; backup: str
 
 /** Read the save through the platform and settle the session on one. `off`: saves are off this session. */
 export async function loadSave(): Promise<{ save: Save; off: boolean }> {
-  platform.saves.onWriteFailed = tele.saveWriteFailed;
+  platform.saves.onWriteFailed = errs.saveWriteFailed;
   const read = await platform.loadData();
   const c = chooseSave(read);
-  if (!read.ok) tele.saveReadFailed();
+  if (!read.ok) errs.saveReadFailed();
   if (c.broken !== undefined) platform.saveSlot('broken', c.broken);
   if (c.backup !== undefined) platform.saveSlot('bak', c.backup);
-  if (c.corrupt) tele.saveCorrupt(c.restored, c.broken?.length ?? 0);
+  if (c.corrupt) errs.saveCorrupt(c.restored, c.broken?.length ?? 0);
   if (c.off) platform.holdSaves();
   return { save: c.save, off: c.off };
 }

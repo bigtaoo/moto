@@ -4,9 +4,8 @@
 // - `progression_started/completed/failed` per race (step_id a division of a season, step_index the race on
 //   the whole ladder), `failed{reason:'abandon'}` when the page goes in the middle of one, and the career's
 //   milestones (cup, division, season, title, nemesis, ride unlocked)
-// - `error_report{kind}` (js_error, unhandled_rejection, webgl_lost, no_webgl, save_read, stall, boot_fail,
-//   boot_slow), 3 a kind
-// - the boot's stages on `game_loaded`, `boot_left{stage}` for a page left before it was up
+// - `error_report{kind}`, 3 a kind, and the boot's stages on `game_loaded`: src/errorReport.ts
+// - `boot_left{stage}` for a page left before it was up
 // - `idle{screen}` when nobody has touched anything for a while, `ad_offer` for the rewarded offers,
 //   `ad_interstitial{state}` for the between-races ad (platform.ts), `ad_open` on session_end
 // - common fields on every event: device, orientation, language, build, career bucket, session number,
@@ -24,8 +23,7 @@ import { track, setCommonFields, flushEarly, deviceType, interstitialOpen } from
 import { identify } from './collect';
 import * as funnel from './funnel';
 import { getLang } from './i18n';
-import { loadErrors } from './loadErrors';
-import { errInfo } from './errInfo';
+import { report, glLost, countLongTasks, takeWindow, bootStage, on } from './errorReport';
 import { PerfSampler, RunStutter, careerBucket, stepId, stepIndex, deviceFields, dayOf, STALL_MS, GAP_MS, type Props } from './metrics';
 
 declare const __BUILD__: string;
@@ -36,89 +34,6 @@ const sampler = new PerfSampler(BUILD, now);
 const stutter = new RunStutter();
 let save: Save | null = null;
 let canvas: HTMLCanvasElement | null = null;
-
-// ---- errors ------------------------------------------------------------------------------------
-
-type ErrKind = 'js_error' | 'unhandled_rejection' | 'webgl_lost' | 'no_webgl' | 'save_read' | 'stall' | 'boot_fail' | 'boot_slow'
-  | 'save_corrupt' | 'save_write' | 'frame_crash' | 'board_cap';
-const reported = new Map<ErrKind, number>();
-/** Counts since the last performance_sample (the guide wants them per window). */
-const win = { js: 0, rej: 0, gl: 0, lt: 0, ltMs: 0, ltMax: 0, assets: loadErrors.n };
-
-/**
- * One report per kind and occurrence, at most 3 of a kind a session: the kind and where. Since S01 a thrown
- * error also says what it was (src/errInfo.ts: the message cut short and the first stack frame, no URLs).
- */
-function report(kind: ErrKind, extra: Props = {}): void {
-  const n = reported.get(kind) ?? 0;
-  if (n >= 3) return;
-  reported.set(kind, n + 1);
-  track('error_report', { kind, screen: funnel.currentScreen(), stage: bootStage, n: n + 1, ...extra });
-}
-
-/**
- * Wire a page listener, if there is a page. Everything here is wired at module scope, so without this
- * guard merely importing this file -- or anything that imports it, which is most of the game's flow --
- * throws outside a browser, and none of it can be unit-tested (doc 3.3.32).
- */
-const on = (ev: string, f: (e: never) => void, opts?: boolean | AddEventListenerOptions): void => {
-  if (typeof addEventListener === 'function') addEventListener(ev, f as EventListener, opts);
-};
-
-on('error', (e: ErrorEvent) => {
-  if (e instanceof ErrorEvent) { win.js++; report('js_error', errInfo(e.error, e.message, { file: e.filename, line: e.lineno, col: e.colno })); }
-}, true);
-on('unhandledrejection', (e: PromiseRejectionEvent) => { win.rej++; report('unhandled_rejection', errInfo(e.reason)); });
-
-// long main-thread tasks (Chromium): counted only while racing, as the sample's window is the race's
-if (typeof PerformanceObserver === 'function' && PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
-  new PerformanceObserver((list) => {
-    if (!racingNow) return;
-    for (const e of list.getEntries()) { win.lt++; win.ltMs += e.duration; win.ltMax = Math.max(win.ltMax, e.duration); }
-  }).observe({ type: 'longtask', buffered: false });
-}
-
-// ---- boot --------------------------------------------------------------------------------------
-
-/** Where the boot is: script (this file ran), bridge (the Bridge is up), save (the save is read), ready. */
-let bootStage = 'script';
-const boot: Record<string, number> = { script_ms: Math.round(now()) };
-
-/** The boot reached a stage; ms since the page started loading. */
-export function bootMark(stage: 'bridge' | 'save'): void {
-  bootStage = stage;
-  boot[`${stage}_ms`] = Math.round(now());
-}
-const slow = setTimeout(() => report('boot_slow'), 20_000);
-
-/** The game is up: the boot's stages go on game_loaded. */
-export function bootDone(): void {
-  bootStage = 'ready';
-  clearTimeout(slow);
-  funnel.loaded({ ...boot, ready_ms: Math.round(now()) });
-}
-/** The browser has no WebGL: the game can't run here. */
-export function noWebgl(): void {
-  report('no_webgl');
-  flushEarly();
-}
-/** The save couldn't be read (so this session won't write over it). */
-export const saveReadFailed = (): void => report('save_read');
-/** The save was there but was not JSON: `restored` when the backup slot took its place, `len` its size. */
-export const saveCorrupt = (restored: boolean, len: number): void => report('save_corrupt', { restored, len });
-/** A save write ran out of retries (it goes again with the next save). */
-export const saveWriteFailed = (): void => report('save_write');
-/** A frame threw (the first of a streak; src/frameGuard.ts catches them, so the page's error listener doesn't). */
-export const frameThrew = (thrown: unknown): void => report('js_error', { ...errInfo(thrown), frame: true });
-/** The frame loop kept throwing and was stopped behind the crash screen (src/frameGuard.ts). */
-export const frameCrashed = (thrown: unknown, frames: number): void => report('frame_crash', { ...errInfo(thrown), frames });
-/** A score past what a race can make was kept off the board (src/boardGuard.ts). */
-export const boardCapped = (board: string, score: number, why: string): void => report('board_cap', { board, score, why });
-/** The boot threw; whatever got through to the Bridge goes out with it. */
-export function bootFailed(): void {
-  report('boot_fail');
-  flushEarly();
-}
 
 // ---- the session -------------------------------------------------------------------------------
 
@@ -146,7 +61,7 @@ export function begin(s: Save, c: HTMLCanvasElement, gfx: () => number): void {
     focus: document.hasFocus(),
     gfx: gfx(),
   }));
-  c.addEventListener('webglcontextlost', () => { win.gl++; report('webgl_lost'); });
+  c.addEventListener('webglcontextlost', glLost);
   // The id our own collector joins a returning player's sessions on; the batches sent before this
   // (the boot marks, a boot error) carry the session id alone and join by that.
   identify(s.uid);
@@ -172,7 +87,6 @@ let race: Race | null = null;
 /** When the last results screen came up, and what was bought on it. */
 let resultsAt = 0;
 let buys = 0;
-let racingNow = false;
 
 /**
  * The ladder position strides CUP_RACES per rung whatever the cup's length, so an index means the same
@@ -298,7 +212,7 @@ for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'
  */
 export function frame(ms: number, racing: boolean, active: boolean): void {
   const on = racing && active && !document.hidden;
-  racingNow = on;
+  countLongTasks(on);
   if (on) {
     if (ms >= STALL_MS && ms < GAP_MS) report('stall', { ms: Math.min(4900, Math.round(ms / 100) * 100) });
     sendSample(sampler.frame(ms));
@@ -334,17 +248,17 @@ function idle(player: boolean): void {
 function sendSample(p: Props | null): void {
   if (!p) return;
   const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+  const win = takeWindow();
   const extra: Props = {
     long_task_count: win.lt, long_task_total_ms: Math.round(win.ltMs), long_task_max_ms: Math.round(win.ltMax),
     memory_measurement_supported: !!mem,
     js_error_count: win.js, unhandled_rejection_count: win.rej, webgl_context_loss_count: win.gl,
-    asset_load_error_count: loadErrors.n - win.assets,
+    asset_load_error_count: win.assets,
     dpr: Math.round(devicePixelRatio * 4) / 4,
     mpix: canvas ? Math.round((canvas.width * canvas.height) / 1e5) / 10 : 0,
   };
   if (mem) { extra.memory_used_mb = Math.round(mem.usedJSHeapSize / 1048576); extra.memory_measurement_type = 'js_heap'; }
   if (race) Object.assign(extra, { step_id: race.step.step_id, racers: race.world.racers });
-  Object.assign(win, { js: 0, rej: 0, gl: 0, lt: 0, ltMs: 0, ltMax: 0, assets: loadErrors.n });
   track('performance_sample', { ...p, ...extra });
 }
 
@@ -360,7 +274,7 @@ if (typeof document !== 'undefined') document.addEventListener('visibilitychange
 
 // what the player was in the middle of goes on session_end; a race left half-run is an abandon
 funnel.onLeave(() => {
-  if (bootStage !== 'ready') return { boot_stage: bootStage };
+  if (bootStage() !== 'ready') return { boot_stage: bootStage() };
   const s = save;
   if (!s) return {};
   const out: Props = { cash: s.cash };
@@ -374,7 +288,7 @@ funnel.onLeave(() => {
   return out;
 });
 on('pagehide', () => {
-  if (bootStage !== 'ready') { track('boot_left', { stage: bootStage, ms: Math.round(now()) }); return; }
+  if (bootStage() !== 'ready') { track('boot_left', { stage: bootStage(), ms: Math.round(now()) }); return; }
   sendSample(sampler.flush());
   if (race && funnel.currentScreen() === 'race') {
     track('progression_failed', { ...raceFields(race), reason: 'abandon', started: race.world.countdown <= 0 });

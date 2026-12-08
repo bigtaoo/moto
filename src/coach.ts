@@ -95,7 +95,7 @@ export class SlapCoach {
 // never sent a single input event and left in 2-23 s, and merged over 11-23/11-24 only 65% of the people
 // dropped into race 1 ever steered once (n=136, +-8). Everything the rounds before this one changed sits
 // downstream of that: of the players who do touch the controls, 89% finish race 1 and 84% start race 2.
-// So the countdown now stops on its last beat and asks, and the grid is steerable (World.gridSteer) so the
+// So the countdown now stops on its last beat and asks, and the grid is steerable (gridSteer, src/sim/control.ts) so the
 // ask has an answer the bike gives back immediately. It lets go on the first steer, or after START_LIMIT_S
 // either way -- nobody is held on a screen they did not ask for.
 

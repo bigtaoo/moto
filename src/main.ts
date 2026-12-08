@@ -15,7 +15,7 @@ import { blocker } from './view/blocker';
 import { Director } from './app/director';
 import { boot } from './app/boot';
 import * as funnel from './funnel';
-import * as tele from './telemetry';
+import * as errs from './errorReport';
 import { guardFrames } from './frameGuard';
 import * as platform from './platform';
 import { setLang, t } from './i18n';
@@ -76,13 +76,13 @@ wireMenu(wiring);
 wireChrome(wiring);
 
 // S01: a frame that throws is caught; half a second of them in a row and the crash screen takes over
-const { frame } = guardFrames(d.step, { onThrow: tele.frameThrew, onCrash: (e, n) => {
-  tele.frameCrashed(e, n);
+const { frame } = guardFrames(d.step, { onThrow: errs.frameThrew, onCrash: (e, n) => {
+  errs.frameCrashed(e, n);
   blocker(app, 'crashed');
 } });
 
 // a boot that fails before its localize() still puts words on the title (the page holds only blanks)
-boot(d, { canvas, params, localize, frame, bot: BOT }).catch((e) => { console.error(e); localize(); tele.bootFailed(); });
+boot(d, { canvas, params, localize, frame, bot: BOT }).catch((e) => { console.error(e); localize(); errs.bootFailed(); });
 
 // For poking at the game from the console while testing, and for the capture scripts (?bot); not in a
 // player's build (S01)
