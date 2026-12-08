@@ -346,4 +346,6 @@ export const TR: Table = {
   stopTip: 'Sonraki kupa nerede koşulacak. Bu sezon gittiğin her yer.',
   nextStop: 'Sonraki durak',
   swap: 'Değiştir',
+  // S01
+  crashed: 'Bir sorun oluştu ve oyun durdu.',
 };

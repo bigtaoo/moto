@@ -346,4 +346,6 @@ export const PT: Table = {
   stopTip: 'Onde a próxima copa corre. Qualquer lugar aonde a temporada já chegou.',
   nextStop: 'Próxima parada',
   swap: 'Trocar',
+  // S01
+  crashed: 'Algo deu errado e o jogo parou.',
 };

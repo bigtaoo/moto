@@ -106,26 +106,34 @@ export function lifecycle(msg: string, data?: Record<string, string>): void {
 
 // ---- saves -------------------------------------------------------------------------------------
 
+// Three slots (S01): the save; the last save that was read whole, copied once a session (`bak`); and a save
+// that could not be read, set aside before anything is written over it (`broken`). On a real platform all
+// three are Bridge storage keys -- Playgama 3.2.1 allows no other storage -- so a write that fails is tried
+// again through the Bridge, never parked in localStorage.
 const LOCAL_KEY = 'dummy-brawl-v1';
 const KEY = 'save';
+const SLOT = { bak: 'save_bak', broken: 'save_broken' } as const;
+type Slot = keyof typeof SLOT;
 
 /** Our own localStorage is only for runs without the Bridge, or its local mock (an older save there);
  *  on a real platform every byte goes through Bridge storage (Playgama 3.2.1). */
 const ownStorage = (): boolean => !bridge || bridge.platform.id === 'mock';
+const localKey = (slot: Slot | null) => (slot ? `${LOCAL_KEY}-${slot}` : LOCAL_KEY);
+const str = (v: unknown): string | null => (v === null || v === undefined || v === '' ? null : typeof v === 'string' ? v : JSON.stringify(v));
 
 /**
- * The saved game as JSON (null: there is none yet), or `ok: false` when it could not be read. A read that
- * failed is not an empty save: writing a fresh career over it would wipe the player's progress, so the game
- * then plays without writing (`savesOff`).
+ * The saved game as JSON (null: there is none yet) and the backup slot's, or `ok: false` when they could not
+ * be read. A read that failed is not an empty save: writing a fresh career over it would wipe the player's
+ * progress, so the game then plays without writing (`savesOff`).
  */
-export async function loadData(): Promise<{ ok: boolean; data: string | null }> {
+export async function loadData(): Promise<{ ok: boolean; data: string | null; backup: string | null }> {
   if (bridge) {
     let failed = false;
     for (let i = 0; i < 3; i++) {
       try {
-        const [v] = await within<unknown[]>(bridge.storage.get([KEY]), READ_MS, 'storage read');
+        const [v, b] = await within<unknown[]>(bridge.storage.get([KEY, SLOT.bak]), READ_MS, 'storage read');
         failed = false;
-        if (v !== null && v !== undefined && v !== '') return { ok: true, data: typeof v === 'string' ? v : JSON.stringify(v) };
+        if (str(v) !== null || str(b) !== null) return { ok: true, data: str(v), backup: str(b) };
         break;
       } catch (e) {
         failed = true;
@@ -133,18 +141,26 @@ export async function loadData(): Promise<{ ok: boolean; data: string | null }> 
         await new Promise((r) => setTimeout(r, 400 * (i + 1)));
       }
     }
-    if (failed && !ownStorage()) return (writable = false), { ok: false, data: null };
+    if (failed && !ownStorage()) return (writable = false), { ok: false, data: null, backup: null };
   }
-  if (!ownStorage()) return { ok: true, data: null };
-  try { return { ok: true, data: localStorage.getItem(LOCAL_KEY) }; } catch { return { ok: true, data: null }; }
+  if (!ownStorage()) return { ok: true, data: null, backup: null };
+  try { return { ok: true, data: localStorage.getItem(localKey(null)), backup: localStorage.getItem(localKey('bak')) }; } catch { return { ok: true, data: null, backup: null }; }
 }
 
 /** False when the save could not be read this session: nothing is written over it. */
 let writable = true;
 export const savesOff = (): boolean => !writable;
+/** Write nothing to the save for the rest of this session (a save that could not be read, and no backup). */
+export const holdSaves = (): void => { writable = false; };
 /** The newest snapshot waiting for the write in flight: writes go one at a time, so an older one never lands last. */
 let queued: string | null = null;
 let writing = false;
+/** A write ran out of retries this session: `onWriteFailed` has been told, and is told once. */
+let writeFailed = false;
+export const saves = { onWriteFailed: () => {} };
+const WRITE_MS = 10_000;
+/** Waits before each retry of a failed write. Past the last one the snapshot waits for the next save. */
+export const WRITE_RETRY_MS = [1000, 3000, 9000];
 
 export function saveData(json: string): void {
   if (!writable) return;
@@ -153,15 +169,39 @@ export function saveData(json: string): void {
     if (!writing) void drain();
     return;
   }
-  try { localStorage.setItem(LOCAL_KEY, json); } catch { /* private mode: progress lasts for this page */ }
+  try { localStorage.setItem(localKey(null), json); } catch { /* private mode: progress lasts for this page */ }
+}
+
+/** One of the side slots, written once: they are not on the save's queue, and a failure there costs nothing. */
+export function saveSlot(slot: Slot, json: string): void {
+  if (!bridge) {
+    try { localStorage.setItem(localKey(slot), json); } catch { /* private mode */ }
+    return;
+  }
+  try {
+    within(bridge.storage.set([SLOT[slot]], [json]), WRITE_MS, 'storage write').catch((e: unknown) => console.warn(`Bridge storage ${slot} write failed`, e));
+  } catch (e) { console.warn(`Bridge storage ${slot} write failed`, e); }
 }
 
 async function drain(): Promise<void> {
   writing = true;
+  let tries = 0;
   while (queued !== null) {
     const json = queued;
     queued = null;
-    try { await bridge.storage.set([KEY], [json]); } catch (e) { console.warn('Bridge storage write failed', e); }
+    try {
+      await within(bridge.storage.set([KEY], [json]), WRITE_MS, 'storage write');
+      tries = 0;
+    } catch (e) {
+      console.warn('Bridge storage write failed', e);
+      queued ??= json; // a newer snapshot that came in meanwhile goes instead
+      if (tries >= WRITE_RETRY_MS.length) {
+        // out of retries: it goes with the next save, and the player is told once
+        if (!writeFailed) { writeFailed = true; saves.onWriteFailed(); }
+        break;
+      }
+      await new Promise((r) => setTimeout(r, WRITE_RETRY_MS[tries++]));
+    }
   }
   writing = false;
 }

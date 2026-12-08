@@ -346,4 +346,6 @@ export const ID: Table = {
   stopTip: 'Tempat piala berikutnya dilombakan. Ke mana pun musim ini membawamu.',
   nextStop: 'Perhentian berikutnya',
   swap: 'Ganti',
+  // S01
+  crashed: 'Terjadi kesalahan dan game berhenti.',
 };

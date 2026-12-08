@@ -20,7 +20,9 @@ import { installIconCss } from './view/icons';
 import { statsOverlay } from './view/stats';
 import * as funnel from './funnel';
 import * as tele from './telemetry';
-import { parseSave, storeSave, type Save } from './meta';
+import { storeSave, type Save } from './meta';
+import { loadSave } from './saveBoot';
+import { guardFrames } from './frameGuard';
 import { cupRaces, FIRST_CUP, isFinale, pickDiv, riderName, REVENGE_PAY } from './career';
 import { settleWorld } from './raceEnd';
 import { BOSS } from './sim/fun';
@@ -338,8 +340,12 @@ wireMenu(wiring);
 wireChrome(wiring);
 
 let lastT = performance.now();
-function frame(now: number): void {
-  requestAnimationFrame(frame);
+// S01: a frame that throws is caught; half a second of them in a row and the crash screen takes over
+const { frame } = guardFrames(step, { onThrow: tele.frameThrew, onCrash: (e, n) => {
+  tele.frameCrashed(e, n);
+  blocker(app, 'crashed');
+} });
+function step(now: number): void {
   const ms = now - lastT;
   const dt = Math.min(0.1, ms / 1000);
   lastT = now;
@@ -424,8 +430,8 @@ async function boot(): Promise<void> {
   });
   if (params.has('stats')) showStats = statsOverlay(stage.renderer, () => `${launch ? 'launch' : chase && state === 'race' ? 'shift' : state} d${save?.div ?? 0} q${stage.tier}×${stage.resScale.toFixed(2)}`);
   preloadAudio(); // after the Bridge is up (its required step 2), small and in the background
-  const read = await platform.loadData();
-  save = parseSave(read.data);
+  const read = await loadSave(); // src/saveBoot.ts: a broken save is set aside, the backup slot kept fresh
+  save = read.save;
   // the player's own pick beats the platform's language; ?lang=xx beats both (3.3.38)
   if (save.lang && !params.has('lang')) { await loadLang(save.lang); localize(); }
   tele.bootMark('save');
@@ -438,11 +444,8 @@ async function boot(): Promise<void> {
   if (streakPay) funnel.event('streak', { n: save.streak.n, cash: streakPay });
   bootAch = counted(save, unlock(save));
   // a save that couldn't be read is left alone: this session plays on a fresh one and writes nothing
-  if (read.ok) storeSave(save);
-  else {
-    tele.saveReadFailed();
-    hud.flash(t('savesOff'), 'warn');
-  }
+  if (!read.off) storeSave(save);
+  else hud.flash(t('savesOff'), 'warn');
   setMuted('host', !platform.audioEnabled());
   setMuted('player', save.muted);
   setChannel('music', !save.musicOff);
@@ -472,8 +475,9 @@ async function boot(): Promise<void> {
 }
 boot().catch((e) => { console.error(e); tele.bootFailed(); });
 
-// For poking at the game from the console while testing.
-Object.assign(window, { __game: { get world() { return world; }, get view() { return view; }, get state() { return state; }, get paused() { return { player: paused, host: hostPaused }; }, hud, get save() { return save; }, botInput, platform, coach, startCoach,
+// For poking at the game from the console while testing, and for the capture scripts (?bot); not in a
+// player's build (S01)
+if (import.meta.env.DEV || BOT) Object.assign(window, { __game: { get world() { return world; }, get view() { return view; }, get state() { return state; }, get paused() { return { player: paused, host: hostPaused }; }, hud, get save() { return save; }, botInput, platform, coach, startCoach,
   /** Bug report: this race so far as a replay (seed, options, every input), JSON to paste. */
   replay: () => JSON.stringify(recorder.finish(world)),
   /** Sim (x, y, z) in the bent, hilly world the view draws, so a tool can put a camera somewhere by hand. */

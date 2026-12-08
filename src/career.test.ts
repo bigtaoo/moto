@@ -138,7 +138,7 @@ describe('the first cup', () => {
   });
 
   it('gives a save an older build stored before the first race the short cup too', () => {
-    const old = { ...parseSave(null), cup: { race: 0, pts: newCup().pts }, sessions: 1 };
+    const old = { ...parseSave(null), v: undefined, cup: { race: 0, pts: newCup().pts }, sessions: 1 };
     expect(cupRaces(parseSave(JSON.stringify(old)).cup)).toBe(FIRST_CUP);
   });
 });

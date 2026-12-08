@@ -346,4 +346,6 @@ export const ZH: Table = {
   stopTip: '下一轮杯赛在哪里开跑。本赛季去过的地方随便挑。',
   nextStop: '下一站',
   swap: '更换',
+  // S01
+  crashed: '出了点问题，游戏已停止。',
 };

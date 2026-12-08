@@ -2,7 +2,7 @@
 // platform (src/platform.ts) as one JSON string.
 
 import type { Upgrades } from './sim/types';
-import { upgradeCost, ROSTER, WEAPON, type WeaponKind } from './sim/config';
+import { ROSTER, WEAPON, type WeaponKind } from './sim/config';
 import { DIVISIONS, TIERS, VEHICLES, UPGRADE_MAX } from './sim/ladder';
 import { PAINTS, HATS } from './shop';
 import { newCup, newFeud, GATE_AT, FIRST_CUP, CUP_RACES, type Cup, type Feud } from './career';
@@ -14,8 +14,11 @@ import { newDailyRace, readDailyRace, type DailyRace } from './dailyRace';
 import type { QualityMode } from './view/quality';
 import { isLang, type Lang } from './i18n';
 import { newStreak, ACH_IDS, type Streak, type Life } from './rewards';
+import { migrate, SAVE_V, type RawSave } from './saveVersions';
 
 export interface Save {
+  /** The save's format version (src/saveVersions.ts); a save without one is v0. */
+  v: number;
   cash: number;
   /**
    * The wardrobe's own purse (3.3.79): what showing off pays -- near misses, KO chains, riders bowled over,
@@ -102,36 +105,31 @@ function readFeud(f: Partial<Feud> | undefined): Feud {
 }
 
 /** The save from its JSON (null or junk: a fresh one). */
-export function parseSave(raw: string | null): Save {
-  /** 3.3.35 renamed two knockdown achievements with their targets: an old save keeps what it won. */
-const WAS: Record<string, string> = { koRace: 'kos25', koLife: 'kos1000' };
+export const parseSave = (raw: string | null): Save => readSave(raw).save;
 
-const fresh: Save = {
-    cash: 0, show: 0, up: { top: 0, steer: 0, hp: 0 }, grudges: [], races: 0, best: 0, div: 0, reach: 0, cup: newCup(FIRST_CUP), titles: 0, gate: 0, endless: 0, feud: newFeud(), tier: 0,
+/**
+ * The save from its JSON, and whether that JSON could be read. `ok` is false only for a save that was there
+ * and is not JSON (or not an object): no save at all is a new player, `ok`. A field holding junk is not a
+ * broken save -- it falls back to its default and the rest is kept.
+ */
+export function readSave(raw: string | null): { save: Save; ok: boolean } {
+  const fresh: Save = {
+    v: SAVE_V, cash: 0, show: 0, up: { top: 0, steer: 0, hp: 0 }, grudges: [], races: 0, best: 0, div: 0, reach: 0, cup: newCup(FIRST_CUP), titles: 0, gate: 0, endless: 0, feud: newFeud(), tier: 0,
     garage: { cur: 0, owned: [0] }, paint: { cur: 0, owned: [0] }, hat: { cur: 0, owned: [0] }, launchBest: 0, carry: null, tune: { top: 0, steer: 0, hp: 0 }, wear: 0, muted: false, sessions: 0, firstDay: 0, uid: newPlayerId(), musicOff: false, sfxOff: false, hapticsOff: false, quality: 'auto', lang: null, calm: null, daily: readDaily(null, today()), drace: newDailyRace(today()), dpts: 0,
     streak: newStreak(), ach: [], life: { kos: 0, wins: 0 },
   };
+  if (!raw) return { save: fresh, ok: true };
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch { return { save: fresh, ok: false }; }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { save: fresh, ok: false };
   try {
-    if (!raw) return fresh;
-    const s = JSON.parse(raw) as Partial<Save>;
-    // a career that has not finished a race yet starts on the short first cup, also when an older build
-    // stored its save before that race (3.3.60)
-    const cup = newCup(s.cup?.of === FIRST_CUP || (!num(s.races) && !num(s.cup?.race)) ? FIRST_CUP : CUP_RACES);
+    const s = migrate(parsed as RawSave) as Partial<Save>;
+    const cup = newCup(s.cup?.of === FIRST_CUP ? FIRST_CUP : CUP_RACES);
     if (s.cup && Array.isArray(s.cup.pts)) {
       cup.race = Math.max(0, Math.floor(Number(s.cup.race) || 0));
       s.cup.pts.forEach((p, i) => { if (i < cup.pts.length) cup.pts[i] = Number(p) || 0; });
     }
     const lvl = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.floor(num(v))));
-    /**
-     * A level that no longer exists is paid back. 3.3.42 cut toughness from six levels to three, and a
-     * save from before that has up to three levels the garage will not sell any more: taking them away
-     * without the money back would be a silent $4,000 fine on the players who had got furthest.
-     */
-    const refund = (v: unknown, max: number) => {
-      let back = 0;
-      for (let k = max; k < Math.min(99, Math.floor(num(v))); k++) back += upgradeCost(k);
-      return back;
-    };
     const owned = [0];
     if (Array.isArray(s.garage?.owned)) for (const v of s.garage.owned) if (Number.isInteger(v) && v > 0 && v < VEHICLES.length && !owned.includes(v)) owned.push(v);
     const cur = Number(s.garage?.cur);
@@ -147,8 +145,9 @@ const fresh: Save = {
     // a rival id the race can look up: anything else would throw at the finish, after the race had paid out
     const grudges = Array.isArray(s.grudges) ? s.grudges.filter((n, i, a) => Number.isInteger(n) && n >= 1 && n <= ROSTER.length && a.indexOf(n) === i) : [];
     const div = Math.max(0, Math.min(DIVISIONS.length - 1, Math.floor(num(s.div))));
-    return {
-      cash: count(s.cash) + refund(s.up?.top, UPGRADE_MAX.top) + refund(s.up?.steer, UPGRADE_MAX.steer) + refund(s.up?.hp, UPGRADE_MAX.hp),
+    const save: Save = {
+      v: Math.max(SAVE_V, count(s.v)),
+      cash: count(s.cash),
       // a save from before 3.3.79 has its flair money already spent or sitting in `cash`: the show purse
       // starts empty rather than being paid twice
       show: count(s.show),
@@ -157,7 +156,7 @@ const fresh: Save = {
       races: count(s.races),
       best: count(s.best),
       div,
-      // a save from before 3.3.69 has been everywhere up to where it stands
+      // never short of where it stands (a save from before 3.3.69 has no reach: it has been everywhere up to there)
       reach: Math.max(div, Math.min(DIVISIONS.length - 1, count(s.reach))),
       cup,
       titles: count(s.titles),
@@ -186,11 +185,13 @@ const fresh: Save = {
       drace: readDailyRace(s.drace, today()),
       dpts: count(s.dpts),
       streak: { day: count(s.streak?.day), n: count(s.streak?.n), pay: count(s.streak?.pay), doubled: s.streak?.doubled === true },
-      ach: Array.isArray(s.ach) ? ACH_IDS.filter((id) => s.ach!.includes(id) || s.ach!.includes(WAS[id])) : [],
+      ach: Array.isArray(s.ach) ? ACH_IDS.filter((id) => s.ach!.includes(id)) : [],
       life: { kos: count(s.life?.kos), wins: count(s.life?.wins) },
     };
+    return { save, ok: true };
   } catch {
-    return fresh;
+    // JSON that parsed but that a check above tripped on: still the player's, so it counts as unreadable
+    return { save: fresh, ok: false };
   }
 }
 

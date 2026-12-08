@@ -346,4 +346,6 @@ export const JA: Table = {
   stopTip: '次のカップが走る場所。今シーズン行ったところから選べる。',
   nextStop: '次の開催地',
   swap: '変更',
+  // S01
+  crashed: '問題が発生し、ゲームが停止しました。',
 };

@@ -10,6 +10,7 @@ import { cupGoal, goalText, riderName, settleRace } from './career';
 import { dailyFor, scoreDaily, today } from './daily';
 import { afterRace, dayMult } from './rewards';
 import { counted } from './shopping';
+import { submitSane, takedownsWrong } from './boardGuard';
 import type { RaceResult } from './view/results';
 import * as platform from './platform';
 import * as funnel from './funnel';
@@ -29,7 +30,7 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
   const daily = scoreDaily(save.daily, { place, kos: w.kos, shoves: w.shoves, near: w.flair.near, chain: w.flair.best, grudge: w.grudgeKos + w.revenge }, dayMult(w.div.prize));
   save.cash += daily.cash + daily.firstWin;
   const ach = afterRace(save, { place, falls, kos: w.kos, near: w.flair.near, chain: w.flair.best });
-  platform.submitScore('takedowns', save.life.kos);
+  submitSane('takedowns', save.life.kos, takedownsWrong(save, w.kos));
   storeSave(save);
   funnel.raceDone(place);
   tele.raceEnd(s);

@@ -347,4 +347,6 @@ export const KO: Table = {
   stopTip: '다음 컵이 열리는 곳. 이번 시즌에 가 본 곳 중에서 고른다.',
   nextStop: '다음 무대',
   swap: '변경',
+  // S01
+  crashed: '문제가 발생하여 게임이 멈췄습니다.',
 };

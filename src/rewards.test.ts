@@ -56,7 +56,7 @@ describe('achievements', () => {
   });
 
   it('carries the two renamed knockdown badges over from an old save, and does not pay them again', () => {
-    const back = parseSave(JSON.stringify({ ...parseSave(null), ach: ['kos25', 'kos1000'], cash: 0 }));
+    const back = parseSave(JSON.stringify({ ...parseSave(null), v: undefined, ach: ['kos25', 'kos1000'], cash: 0 }));
     expect(back.ach).toEqual(['koRace', 'koLife']);
     back.life.kos = 9999;
     const again = unlock(back, { place: 9, falls: 0, kos: 99, near: 0, chain: 0 }).map((a) => a.id);

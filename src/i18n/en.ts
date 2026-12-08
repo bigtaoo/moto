@@ -352,6 +352,8 @@ export const EN = {
   stopTip: 'Where the next cup runs. Anywhere this season has taken you.',
   nextStop: 'Next stop',
   swap: 'Change',
+  // S01
+  crashed: 'Something went wrong and the game stopped.',
 };
 
 export type Key = keyof typeof EN;

@@ -1,0 +1,52 @@
+// Which save a session plays on (S01), and what it writes before it starts.
+//
+// - The save reads: play on it, and copy it into the backup slot when the slot holds something else, so the
+//   slot is always the last save that read whole (one extra write a session at most).
+// - The save is there but broken: set the text aside in its own slot, report it, and play on the backup if
+//   that reads. With no good backup, play on a fresh career and write nothing over the broken one this
+//   session -- before S01 the boot wrote the fresh career straight over it.
+// - It could not be read at all (the platform's storage failed): a fresh career, nothing written, as before.
+
+import { readSave, type Save } from './meta';
+import * as platform from './platform';
+import * as tele from './telemetry';
+
+export interface SaveChoice {
+  save: Save;
+  /** Nothing is to be written to the save this session. */
+  off: boolean;
+  /** The save was broken and the backup took its place. */
+  restored: boolean;
+  /** The save was there and was not readable JSON. */
+  corrupt: boolean;
+  /** Text to put in the backup slot, or the broken save's text to set aside. */
+  backup?: string;
+  broken?: string;
+}
+
+/** The choice, from what the platform read; no side effects. */
+export function chooseSave(read: { ok: boolean; data: string | null; backup: string | null }): SaveChoice {
+  const main = readSave(read.data);
+  if (!read.ok) return { save: main.save, off: true, restored: false, corrupt: false };
+  if (main.ok) {
+    const backup = read.data && read.data !== read.backup ? read.data : undefined;
+    return { save: main.save, off: false, restored: false, corrupt: false, ...(backup ? { backup } : {}) };
+  }
+  const bak = read.backup ? readSave(read.backup) : null;
+  const broken = read.data ?? undefined;
+  if (bak?.ok) return { save: bak.save, off: false, restored: true, corrupt: true, broken };
+  return { save: main.save, off: true, restored: false, corrupt: true, broken };
+}
+
+/** Read the save through the platform and settle the session on one. `off`: saves are off this session. */
+export async function loadSave(): Promise<{ save: Save; off: boolean }> {
+  platform.saves.onWriteFailed = tele.saveWriteFailed;
+  const read = await platform.loadData();
+  const c = chooseSave(read);
+  if (!read.ok) tele.saveReadFailed();
+  if (c.broken !== undefined) platform.saveSlot('broken', c.broken);
+  if (c.backup !== undefined) platform.saveSlot('bak', c.backup);
+  if (c.corrupt) tele.saveCorrupt(c.restored, c.broken?.length ?? 0);
+  if (c.off) platform.holdSaves();
+  return { save: c.save, off: c.off };
+}

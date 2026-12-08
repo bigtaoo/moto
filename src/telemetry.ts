@@ -25,6 +25,7 @@ import { identify } from './collect';
 import * as funnel from './funnel';
 import { getLang } from './i18n';
 import { loadErrors } from './view/audio';
+import { errInfo } from './errInfo';
 import { PerfSampler, RunStutter, careerBucket, stepId, stepIndex, deviceFields, dayOf, STALL_MS, GAP_MS, type Props } from './metrics';
 
 declare const __BUILD__: string;
@@ -38,12 +39,16 @@ let canvas: HTMLCanvasElement | null = null;
 
 // ---- errors ------------------------------------------------------------------------------------
 
-type ErrKind = 'js_error' | 'unhandled_rejection' | 'webgl_lost' | 'no_webgl' | 'save_read' | 'stall' | 'boot_fail' | 'boot_slow';
+type ErrKind = 'js_error' | 'unhandled_rejection' | 'webgl_lost' | 'no_webgl' | 'save_read' | 'stall' | 'boot_fail' | 'boot_slow'
+  | 'save_corrupt' | 'save_write' | 'frame_crash' | 'board_cap';
 const reported = new Map<ErrKind, number>();
 /** Counts since the last performance_sample (the guide wants them per window). */
 const win = { js: 0, rej: 0, gl: 0, lt: 0, ltMs: 0, ltMax: 0, assets: loadErrors.n };
 
-/** One report per kind and occurrence, at most 3 of a kind a session; the kind and where, never a message. */
+/**
+ * One report per kind and occurrence, at most 3 of a kind a session: the kind and where. Since S01 a thrown
+ * error also says what it was (src/errInfo.ts: the message cut short and the first stack frame, no URLs).
+ */
 function report(kind: ErrKind, extra: Props = {}): void {
   const n = reported.get(kind) ?? 0;
   if (n >= 3) return;
@@ -61,9 +66,9 @@ const on = (ev: string, f: (e: never) => void, opts?: boolean | AddEventListener
 };
 
 on('error', (e: ErrorEvent) => {
-  if (e instanceof ErrorEvent) { win.js++; report('js_error'); }
+  if (e instanceof ErrorEvent) { win.js++; report('js_error', errInfo(e.error, e.message, { file: e.filename, line: e.lineno, col: e.colno })); }
 }, true);
-on('unhandledrejection', () => { win.rej++; report('unhandled_rejection'); });
+on('unhandledrejection', (e: PromiseRejectionEvent) => { win.rej++; report('unhandled_rejection', errInfo(e.reason)); });
 
 // long main-thread tasks (Chromium): counted only while racing, as the sample's window is the race's
 if (typeof PerformanceObserver === 'function' && PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
@@ -99,6 +104,16 @@ export function noWebgl(): void {
 }
 /** The save couldn't be read (so this session won't write over it). */
 export const saveReadFailed = (): void => report('save_read');
+/** The save was there but was not JSON: `restored` when the backup slot took its place, `len` its size. */
+export const saveCorrupt = (restored: boolean, len: number): void => report('save_corrupt', { restored, len });
+/** A save write ran out of retries (it goes again with the next save). */
+export const saveWriteFailed = (): void => report('save_write');
+/** A frame threw (the first of a streak; src/frameGuard.ts catches them, so the page's error listener doesn't). */
+export const frameThrew = (thrown: unknown): void => report('js_error', { ...errInfo(thrown), frame: true });
+/** The frame loop kept throwing and was stopped behind the crash screen (src/frameGuard.ts). */
+export const frameCrashed = (thrown: unknown, frames: number): void => report('frame_crash', { ...errInfo(thrown), frames });
+/** A score past what a race can make was kept off the board (src/boardGuard.ts). */
+export const boardCapped = (board: string, score: number, why: string): void => report('board_cap', { board, score, why });
 /** The boot threw; whatever got through to the Bridge goes out with it. */
 export function bootFailed(): void {
   report('boot_fail');

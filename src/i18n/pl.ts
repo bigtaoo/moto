@@ -346,4 +346,6 @@ export const PL: Table = {
   stopTip: 'Gdzie pojedzie następny puchar. Wszędzie, gdzie zabrał cię ten sezon.',
   nextStop: 'Następny przystanek',
   swap: 'Zmień',
+  // S01
+  crashed: 'Coś poszło nie tak i gra się zatrzymała.',
 };

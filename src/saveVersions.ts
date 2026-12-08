@@ -1,0 +1,57 @@
+// The save's format versions (S01). A save carries `v`; one written before versions existed has none and
+// is v0. Reading one runs every step from its version up to SAVE_V, once, on the raw JSON, and src/meta.ts
+// then only checks what it finds. Before this the reader guessed an old save's age from its shape on
+// every read, and each guess stayed in it for good.
+//
+// Adding a format change: push one step here and bump nothing else -- SAVE_V is the table's length.
+
+import { upgradeCost } from './sim/config';
+import { UPGRADE_MAX } from './sim/ladder';
+import { FIRST_CUP } from './career';
+
+/** A save as JSON.parse gave it: nothing in it is trusted yet. */
+export type RawSave = Record<string, unknown>;
+
+const num = (v: unknown): number => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+
+/** 3.3.35 renamed two knockdown achievements with their targets: old id -> today's. */
+const ACH_WAS: Record<string, string> = { kos25: 'koRace', kos1000: 'koLife' };
+
+/** Step `i` takes a save from version `i` to `i + 1`, in place. */
+const STEPS: ((s: RawSave) => void)[] = [
+  // v0 -> v1: the three guesses the reader used to make on every read
+  (s) => {
+    // 3.3.60: a career that has not finished a race yet starts on the short first cup, also when an older
+    // build stored its save before that race
+    const cup = obj(s.cup);
+    if (cup?.of !== FIRST_CUP && !num(s.races) && !num(cup?.race)) s.cup = { ...(cup ?? {}), of: FIRST_CUP };
+    // 3.3.42 cut toughness from six levels to three: a level that no longer exists is paid back, or it
+    // would be a silent fine on the players who had got furthest
+    const up = obj(s.up);
+    if (up) {
+      let back = 0;
+      for (const k of ['top', 'steer', 'hp'] as const) {
+        for (let l = UPGRADE_MAX[k]; l < Math.min(99, Math.floor(num(up[k]))); l++) back += upgradeCost(l);
+      }
+      if (back) s.cash = num(s.cash) + back;
+    }
+    // 3.3.35: an old save keeps the achievements it won under their old names
+    if (Array.isArray(s.ach)) s.ach = s.ach.map((id) => (typeof id === 'string' && id in ACH_WAS ? ACH_WAS[id] : id));
+  },
+];
+
+/** The version a save written by this build carries. */
+export const SAVE_V = STEPS.length;
+
+/**
+ * The save brought up to SAVE_V. A save from a newer build than this one (a player who went back a version)
+ * is read as it stands: its version is kept, so this build's writes don't claim to have migrated it.
+ */
+export function migrate(s: RawSave): RawSave {
+  const from = Math.max(0, Math.floor(num(s.v)));
+  if (from >= SAVE_V) return s;
+  for (let v = from; v < SAVE_V; v++) STEPS[v](s);
+  s.v = SAVE_V;
+  return s;
+}

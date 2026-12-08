@@ -346,4 +346,6 @@ export const DE: Table = {
   stopTip: 'Wo der nächste Cup läuft. Überall, wo diese Saison schon war.',
   nextStop: 'Nächste Station',
   swap: 'Wechseln',
+  // S01
+  crashed: 'Etwas ist schiefgelaufen, das Spiel wurde angehalten.',
 };

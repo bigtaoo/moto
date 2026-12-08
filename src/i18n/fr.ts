@@ -346,4 +346,6 @@ export const FR: Table = {
   stopTip: 'Où se court la prochaine coupe. Partout où la saison t\'a mené.',
   nextStop: 'Prochaine étape',
   swap: 'Changer',
+  // S01
+  crashed: "Un problème est survenu et le jeu s'est arrêté.",
 };

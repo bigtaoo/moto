@@ -15,6 +15,18 @@ const MIN_GAIN = 8;
 /** Keys the page around the game would scroll on: in a portal's iframe they must only drive the game. */
 const NO_SCROLL = new Set([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
 
+/**
+ * The game's keys by where they sit on the keyboard (S01): `e.code` names the key at the US layout's spot,
+ * so A/D/S/J/T/P are found on a Russian, Thai, Korean or French keyboard too, where `e.key` is 'ф', 'ฟ',
+ * 'ㅁ' or 'q'. A key that is none of ours by position falls back to what it prints, so a French player
+ * pressing the key marked A (code KeyQ) still steers left.
+ */
+const CODES: Record<string, string> = {
+  KeyA: 'a', KeyD: 'd', KeyS: 's', KeyJ: 'j', KeyT: 't', KeyP: 'p', Space: ' ',
+  ArrowLeft: 'arrowleft', ArrowRight: 'arrowright', ArrowUp: 'arrowup', ArrowDown: 'arrowdown',
+};
+export const keyOf = (e: { code?: string; key?: string }): string => CODES[e.code ?? ''] ?? (e.key ?? '').toLowerCase();
+
 /** A mouse (and so most likely a keyboard) is the main pointer: a desktop, not a phone or tablet. */
 export const DESKTOP = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
 
@@ -178,7 +190,7 @@ export class Controls {
   };
 
   private readonly key = (e: KeyboardEvent): void => {
-    const k = e.key.toLowerCase();
+    const k = keyOf(e);
     // arrows and Space must not scroll a portal page around the game's iframe
     if (NO_SCROLL.has(k)) e.preventDefault();
     if (e.type === 'keydown') {

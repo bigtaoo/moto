@@ -346,4 +346,6 @@ export const VI: Table = {
   stopTip: 'Nơi cúp kế tiếp sẽ chạy. Bất cứ đâu mùa này đã đưa bạn tới.',
   nextStop: 'Chặng tiếp theo',
   swap: 'Đổi',
+  // S01
+  crashed: 'Đã xảy ra lỗi và trò chơi đã dừng.',
 };
