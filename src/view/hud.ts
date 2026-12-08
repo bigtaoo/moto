@@ -13,6 +13,7 @@ import type { Garage } from './garageScreen';
 import { Tags } from './hudtags';
 import { t, money } from '../i18n';
 import { riderLabel } from '../names';
+import { loadErrors } from '../loadErrors';
 import '../style.coach.css';
 
 const $ = <T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
@@ -179,7 +180,8 @@ export class Hud {
   loadGarage(): Promise<Garage> {
     this.garageLoad ??= import('./garageScreen').then(
       ({ Garage }) => (this.garage = new Garage(this.garageEl)),
-      (e: unknown) => { this.garageLoad = null; throw e; }, // a dropped chunk: the next open tries again
+      // a dropped chunk is counted with the other failed loads, and the next open tries again
+      (e: unknown) => { this.garageLoad = null; loadErrors.n++; throw e; },
     );
     return this.garageLoad;
   }

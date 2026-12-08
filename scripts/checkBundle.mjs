@@ -23,9 +23,12 @@ const LAZY_EACH_GZ_KB = 12;
 const LAZY_TOTAL_GZ_KB = 40;
 const TOTAL_MB = 6;
 
-// A chunk named after a two-letter language code (src/i18n/more.ts) is one language's words. A player
-// downloads exactly one of them, so only the heaviest counts against the budget, not all fifteen.
-const LANG = /^[a-z]{2}-[A-Za-z0-9_-]+\.js$/;
+// A chunk named after one of the language codes src/i18n/more.ts loads is one language's words. A player
+// downloads exactly one of them, so only the heaviest counts against the budget, not all fifteen. The codes
+// are read from more.ts itself, so a new lazy chunk with a two-letter name is not taken for a language.
+const CODES = [...readFileSync(new URL('../src/i18n/more.ts', import.meta.url), 'utf8').matchAll(/^\s*([a-z]{2}): \(\) => import\(/gm)].map((m) => m[1]);
+if (!CODES.length) throw new Error('read no language codes out of src/i18n/more.ts');
+const LANG = new RegExp(`^(?:${CODES.join('|')})-[A-Za-z0-9_-]+\\.js$`);
 // a static import or re-export of a sibling chunk: `from"./x.js"` or `import"./x.js"`. A dynamic
 // `import("./x.js")` has a parenthesis between the two and is not matched, which is the point.
 const STATIC = /(?:\bfrom|\bimport)\s*["']\.\/([^"']+\.js)["']/g;

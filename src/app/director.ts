@@ -28,6 +28,7 @@ import { today } from '../daily';
 import * as platform from '../platform';
 import * as funnel from '../funnel';
 import * as tele from '../telemetry';
+import { loadErrors } from '../loadErrors';
 
 /** The free race's and the division stop's pickers, fetched the first time either is asked for. */
 const scenes = () => import('../view/scenes');
@@ -55,8 +56,8 @@ export class Director {
   /** The race's best moment, playing again before the results. */
   cine: Highlight | null = null;
   launch: LaunchMode | null = null;
-  /** Launch mode's chunk is on its way (S03: it, the garage and the side races' pickers load on first use). */
-  private launching = false;
+  /** A picker's or launch mode's chunk is on its way (S03: they and the garage load on first use). */
+  private loading = false;
   /** Achievements the boot found won (an older save, a long streak): marked new on the title card. */
   bootAch: Unlocked[] = [];
   /** ?stats: the frame-time overlay. */
@@ -200,7 +201,8 @@ export class Director {
   private side = (): SideCtx => ({
     save: this.save, results: this.parts.hud.results, shown: () => { this.flow.go('results'); },
     next: this.nextRace, home: this.home, stake: (f) => this.flow.stake(this.save, f),
-    pickFree: (go) => void scenes().then((s) => s.openFree(this.parts.app, this.save, go)), shifts: this.flow.shifts,
+    pickFree: (go) => this.lazy(scenes, () => this.flow.screen === 'results', (s) => s.openFree(this.parts.app, this.save, go)),
+    shifts: this.flow.shifts,
   });
 
   /** The title card and its buttons. */
@@ -216,23 +218,39 @@ export class Director {
       },
       shift: () => { this.flow.pick('shift'); this.race.build(save); this.startRace(); },
       dailyRace: () => { this.flow.pick('daily'); this.race.build(save); this.startRace(); funnel.event('drace_start', { day: today() }); },
-      free: () => void scenes().then((s) => s.openFree(app, save, (f) => { this.flow.stake(save, f); this.race.build(save); this.startRace(); })),
-      stop: () => void scenes().then((s) => s.openStop(app, save, (d) => { if (pickDiv(save, d)) { storeSave(save); this.race.build(save); } this.showTitle(); })),
+      free: () => this.lazy(scenes, this.onTitle, (s) => s.openFree(app, save, (f) => { this.flow.stake(save, f); this.race.build(save); this.startRace(); })),
+      stop: () => this.lazy(scenes, this.onTitle, (s) => s.openStop(app, save, (d) => { if (pickDiv(save, d)) { storeSave(save); this.race.build(save); } this.showTitle(); })),
       launch: () => this.openLaunch(),
       opts: () => hud.menu.show(true, menuSettings(save), 'settings'),
     });
   };
 
-  /** Launch mode over the title card, once its chunk is in; a second tap while it loads does nothing. */
+  /** Launch mode over the title card, once its chunk is in. */
   private openLaunch(): void {
-    if (this.launch || this.launching) return;
-    this.launching = true;
-    const done = () => { this.launching = false; };
-    void import('./launchMode').then(({ LaunchMode }) => {
-      done();
-      if (this.launch || this.flow.screen !== 'title' || this.parts.titleEl.classList.contains('hidden')) return;
+    if (this.launch) return;
+    this.lazy(() => import('./launchMode'), this.onTitle, ({ LaunchMode }) => {
       this.launch = new LaunchMode(this.stage, this.race.view.group, this.save, this.parts.app, () => { this.launch = null; this.showTitle(); });
-    }, done);
+    });
+  }
+
+  /** The title card is up with nothing over it: what a picker that was waiting on its chunk asks before it opens. */
+  private readonly onTitle = (): boolean =>
+    this.flow.screen === 'title' && !this.launch && !this.parts.titleEl.classList.contains('hidden');
+
+  /**
+   * A screen that loads on first use (S03). One at a time: a second tap while a chunk is on its way does
+   * nothing, so two pickers can't stack. `still` is asked once it lands, so a race started in the meantime
+   * (Enter, the shift tile) doesn't get a picker on top of it. A chunk that fails is counted with the other
+   * failed loads (telemetry's asset_load_error_count) and leaves the player where they were; the next tap
+   * tries again.
+   */
+  private lazy<M>(chunk: () => Promise<M>, still: () => boolean, open: (m: M) => void): void {
+    if (this.loading) return;
+    this.loading = true;
+    chunk().then(
+      (m) => { this.loading = false; if (still()) open(m); },
+      () => { this.loading = false; loadErrors.n++; },
+    );
   }
 
   /** One animation frame: the pauses and the waits first, then the race's time, ticks and drawing. */

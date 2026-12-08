@@ -119,7 +119,7 @@ install the file on the box again).
 ## Deploying
 
 ```sh
-tar czf - -C server main.ts index.ts limits.ts wire.ts | ssh -i <deploy key> deploy@62.238.1.182
+tar czf - -C server main.ts index.ts limits.ts wire.ts | ssh -i <deploy key> deploy@<COLLECTOR_DEPLOY_HOST>
 ```
 
 The forced command is the only thing that key can run: it unpacks those four files and nothing else,

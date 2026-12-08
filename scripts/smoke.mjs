@@ -55,7 +55,8 @@ const SHIM = `(() => {
   Object.defineProperty(performance, 'now', { value: () => t, configurable: true });
   window.__clock = {
     get t() { return t; },
-    beat(ms) { t += ms; const due = q; q = []; for (const cb of due) cb(t); },
+    // a frame that throws is reported as uncaught, as the browser would, and the rest of the frame still runs
+    beat(ms) { t += ms; const due = q; q = []; for (const cb of due) { try { cb(t); } catch (e) { reportError(e); } } },
     beats(n, ms) { for (let i = 0; i < n; i++) this.beat(ms); },
   };
   try { localStorage.setItem('dummy-brawl-v1', ${JSON.stringify(SAVE)}); } catch (e) {}
@@ -117,26 +118,34 @@ async function quit(code) {
 
 let ws = null;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const portFile = join(profile, 'DevToolsActivePort');
-let DEBUG_PORT = 0;
-for (let i = 0; i < 400 && !DEBUG_PORT; i++) {
-  if (chrome.exitCode !== null) throw new Error(`Chrome exited (${chrome.exitCode}) without opening a debugging port`);
-  try { DEBUG_PORT = Number(readFileSync(portFile, 'utf8').split('\n')[0]) || 0; } catch { /* not written yet */ }
-  if (!DEBUG_PORT) await sleep(50);
-}
-if (!DEBUG_PORT) throw new Error('Chrome never wrote DevToolsActivePort');
-
-const json = async (path) => {
-  for (let i = 0; i < 100; i++) {
-    try { return await (await fetch(`http://127.0.0.1:${DEBUG_PORT}${path}`)).json(); }
-    catch { await sleep(100); }
+/** Chrome's debugging port, once it has written it; null if it died or never did. */
+async function debugPort() {
+  const portFile = join(profile, 'DevToolsActivePort');
+  for (let i = 0; i < 400; i++) {
+    if (chrome.exitCode !== null) throw new Error(`Chrome exited (${chrome.exitCode}) without opening a debugging port`);
+    try { const p = Number(readFileSync(portFile, 'utf8').split('\n')[0]); if (p) return p; } catch { /* not written yet */ }
+    await sleep(50);
   }
-  throw new Error('Chrome never answered on the debugging port');
-};
-const target = (await json('/json/list')).find((t) => t.type === 'page');
-if (!target) throw new Error('Chrome opened no page to drive');
-ws = new WebSocket(target.webSocketDebuggerUrl);
-await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  throw new Error('Chrome never wrote DevToolsActivePort');
+}
+// a setup that fails still takes Chrome and its profile down with it
+try {
+  const port = await debugPort();
+  const json = async (path) => {
+    for (let i = 0; i < 100; i++) {
+      try { return await (await fetch(`http://127.0.0.1:${port}${path}`)).json(); }
+      catch { await sleep(100); }
+    }
+    throw new Error('Chrome never answered on the debugging port');
+  };
+  const target = (await json('/json/list')).find((t) => t.type === 'page');
+  if (!target) throw new Error('Chrome opened no page to drive');
+  ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error('the debugging socket would not open')); });
+} catch (e) {
+  console.log(`FAIL  setup: ${e instanceof Error ? e.message : e}`);
+  await quit(1);
+}
 
 /** Everything that went wrong in the page: uncaught throws and rejections, console.error, and our own
  *  origin's failed loads (a missing chunk). The blocked Bridge and collector are not ours. */
@@ -172,13 +181,16 @@ const evaluate = async (expression) => {
 const BEAT = 1000 / 60;
 const beats = (n) => evaluate(`__clock.beats(${n}, ${BEAT})`);
 
+/** A failed evaluate that only means the page is between documents, not that something in it threw. */
+const between = (e) => /context|navigat|target closed|session closed/i.test(e instanceof Error ? e.message : String(e));
 /** Step the clock `n` frames at a time, with real time in between for chunks and promises, until `expr`
- *  holds in the page. False if it never did within `tries`. */
+ *  holds in the page. False if it never did within `tries`. A throw out of the stepping (one the shim did
+ *  not catch) is the page's error, and is counted as one. */
 async function until(expr, { n = 4, tries = 200, real = 15 } = {}) {
   for (let i = 0; i < tries; i++) {
-    try { if (await evaluate(expr)) return true; } catch { /* the page is between documents */ }
+    try { if (await evaluate(expr)) return true; } catch { /* the page is between documents, or not there yet */ }
     await sleep(real);
-    try { await beats(n); } catch { /* as above */ }
+    try { await beats(n); } catch (e) { if (!between(e)) errors.push(`stepping: ${e instanceof Error ? e.message : e}`); }
   }
   return false;
 }
@@ -299,6 +311,15 @@ try {
     && await press('free: track', '.pick', PAGE) && await raceToResults('free')) await resultsHome('free');
   if (await press('daily', '#titleinfo .dailygo') && await reach('daily: page', SUBPAGE)
     && await press('daily: race', '.dracego', PAGE) && await raceToResults('daily')) await resultsHome('daily');
+
+  // a career race off the card, and "next race" on its results: the save is under-geared with cash to
+  // spend, so the garage stop stands in front of the next race, and its foot button goes racing
+  if (await press('career again', '#title button') && await raceToResults('career 2')
+    && await press('results: next race', '#results .again')
+    && await reach('stop: garage', `${SHOWN('#garage')} && !!document.querySelector('#garage .gfirst, #garage .primary.gback')`)
+    && await press('stop: go', '#garage .gfirst, #garage .primary.gback')) {
+    await reach('stop: racing', RACING, { n: 30, tries: 100 });
+  }
 
   await sleep(200); // a late rejection still lands in the log
 } catch (e) {

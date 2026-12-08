@@ -67,8 +67,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: still main's tip?
         id: tip
+        env:
+          DEPLOY_HOST: ${{ secrets.COLLECTOR_DEPLOY_HOST }}
         run: |
           set -eu
+          # the address moved out of this file into a secret (S03): until it is set the deploy is skipped
+          # with a warning, not failed, so main stays green and the box keeps the version it has
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "::warning::COLLECTOR_DEPLOY_HOST is not set; the collector was not deployed"
+            echo "collector deploy skipped: the COLLECTOR_DEPLOY_HOST secret is not set" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           git fetch -q --depth=1 origin main
           if [ "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA" ]; then echo "go=1" >> "$GITHUB_OUTPUT"
           else echo "main has moved on from $GITHUB_SHA; its own run deploys" | tee -a "$GITHUB_STEP_SUMMARY"; fi
@@ -80,7 +89,6 @@ jobs:
           SSH_KNOWN_HOSTS: ${{ vars.COLLECTOR_SSH_KNOWN_HOSTS }}
         run: |
           set -eu
-          if [ -z "$DEPLOY_HOST" ]; then echo "the COLLECTOR_DEPLOY_HOST secret is not set" >&2; exit 1; fi
           install -m 700 -d ~/.ssh
           echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key

@@ -16,6 +16,7 @@ import { today } from '../daily';
 import * as platform from '../platform';
 import * as funnel from '../funnel';
 import * as tele from '../telemetry';
+import { loadErrors } from '../loadErrors';
 import type { Director } from './director';
 
 /** What the boot is handed by main.ts. */
@@ -57,7 +58,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
     // its own chunk (S03): only a measuring run asks for it
     void import('../view/stats').then(({ statsOverlay }) => {
       d.showStats = statsOverlay(stage.renderer, () => `${d.launch ? 'launch' : d.flow.chase && d.flow.screen === 'race' ? 'shift' : d.flow.screen} d${d.save?.div ?? 0} q${stage.tier}×${stage.resScale.toFixed(2)}`);
-    });
+    }, () => { loadErrors.n++; }); // the run goes on without its overlay
   }
   preloadAudio(); // after the Bridge is up (its required step 2), small and in the background
   const read = await loadSave(); // src/saveBoot.ts: a broken save is set aside, the backup slot kept fresh
