@@ -6,7 +6,8 @@ import { sfx, unlockAudio, hold, setChannel, setMuted } from './audio';
 import { setCalm, MOTION } from './motion';
 import { setHaptics } from '../haptics';
 import * as funnel from '../funnel';
-import { storeSave, type Save } from '../meta';
+import type { Save } from '../meta';
+import { change } from '../settings';
 import { cupRaces } from '../career';
 import { loadLang, resolve } from '../i18n';
 import * as platform from '../platform';
@@ -35,35 +36,27 @@ export interface Wiring {
   relocalize: () => void;
 }
 
-/** A pause-menu setting changed: into the save and the analytics. */
-function setting(save: Save, name: string, value: string | boolean): void {
-  storeSave(save);
-  funnel.event('settings_changed', { setting: name, value });
-}
-
 /** The player's own sound switch, kept in the save (out of main.ts in 3.3.64, to make room). */
 function toggleSound(w: Wiring): void {
   const save = w.save();
   if (!save) return;
-  save.muted = !save.muted;
+  change.sound(save, save.muted); // muted: the sound comes on
   setMuted('player', save.muted);
   w.hud.setSound(!save.muted);
-  setting(save, 'sound', !save.muted);
 }
 
 /** The pause menu's buttons: resume, restart, the switches, how-to and the way home. */
 export function wireMenu(w: Wiring): void {
-  const set = (name: string, value: string | boolean) => setting(w.save(), name, value);
   w.hud.menu.on = {
     resume: () => w.setPaused(false),
     restart: w.restart,
-    music: (on) => { w.save().musicOff = !on; setChannel('music', on); set('music', on); },
-    sfx: (on) => { w.save().sfxOff = !on; setChannel('sfx', on); set('sfx', on); },
-    haptics: (on) => { w.save().hapticsOff = !on; setHaptics(on); set('haptics', on); },
-    shake: (on) => { w.save().calm = !on; setCalm(w.save().calm); set('shake', on); },
-    quality: (q) => { w.save().quality = q; w.stage()?.setQualityMode(q); set('quality', q); },
+    music: (on) => { change.music(w.save(), on); setChannel('music', on); },
+    sfx: (on) => { change.sfx(w.save(), on); setChannel('sfx', on); },
+    haptics: (on) => { change.haptics(w.save(), on); setHaptics(on); },
+    shake: (on) => { change.shake(w.save(), on); setCalm(w.save().calm); },
+    quality: (q) => { change.quality(w.save(), q); w.stage()?.setQualityMode(q); },
     // the words arrive in their own chunk, so the screens redraw once it is here (3.3.39)
-    lang: (l) => { w.save().lang = l; set('lang', l ?? 'auto'); void loadLang(l ?? platform.language()).then(() => w.relocalize()); },
+    lang: (l) => { change.lang(w.save(), l); void loadLang(l ?? platform.language()).then(() => w.relocalize()); },
     home: w.home,
   };
 }

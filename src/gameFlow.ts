@@ -1,0 +1,109 @@
+// The game's screens and the moves between them, which kind of race is on, and the pauses (S02: lifted
+// out of main.ts, where they were a dozen loose variables). No view in here: what a screen looks like is
+// the app layer's (src/app/), which hears of every move through `onScreen`.
+
+import { storeSave, type Save } from './meta';
+import * as funnel from './funnel';
+import type { Free } from './free';
+import type { RaceMode } from './raceOpts';
+import type { World } from './sim/world';
+
+export type Screen = 'title' | 'race' | 'results';
+/** The race being run: the cup's next one, a security shift (src/shift.ts), the free race the player
+ *  picked (src/free.ts) or today's daily challenge (src/dailyRace.ts), which is the same for everybody. */
+export type Kind = 'cup' | 'shift' | 'free' | 'daily';
+
+/**
+ * Which screen may follow which. The title card starts a race (launch mode and the garage open over the
+ * card without leaving it); a race ends in its results, restarts, or goes home; the results go on to the
+ * next race or home. A move not in here is refused and says so in the console.
+ */
+export const MOVES: Readonly<Record<Screen, readonly Screen[]>> = {
+  title: ['race'],
+  race: ['results', 'race', 'title'],
+  results: ['race', 'title'],
+};
+
+export class GameFlow {
+  screen: Screen = 'title';
+  kind: Kind = 'cup';
+  /** The free race's stage and stake, while `kind` is 'free'. */
+  free: Free | null = null;
+  /** Security shifts and free races this session has run: each gets a seed of its own. */
+  shifts = 0;
+  frees = 0;
+  /** The player's own pause and its menu. */
+  paused = false;
+  /** The host (or an ad) has the game paused; separate from the player's own. */
+  hostPaused = false;
+  /** The WebGL context is gone: nothing runs until it is back. */
+  glLost = false;
+  /** The world whose race was settled: a race pays out once, whatever happens after. */
+  private settled: World | null = null;
+  /** Every move, after it is made (and the boot's first screen). */
+  onScreen: (s: Screen) => void = () => {};
+
+  get chase(): boolean { return this.kind === 'shift'; }
+  get daily(): boolean { return this.kind === 'daily'; }
+  /** A race beside the cup: it moves nothing in the career and tells the platform of no level. */
+  get side(): boolean { return this.kind !== 'cup'; }
+  /** Nothing steps: one of the three pauses holds. */
+  get stopped(): boolean { return this.paused || this.hostPaused || this.glLost; }
+
+  /** Move to `to`: false, and nothing changes, when the table has no such move. */
+  go(to: Screen): boolean {
+    if (!MOVES[this.screen].includes(to)) {
+      console.warn(`flow: no move ${this.screen} -> ${to}`);
+      return false;
+    }
+    this.screen = to;
+    this.onScreen(to);
+    return true;
+  }
+
+  /** Tell `onScreen` the screen it is on (the boot's first, once a race waits behind the card). */
+  announce(): void { this.onScreen(this.screen); }
+
+  /** The next race's mode for src/raceOpts.ts, counting the shift or free race it is. */
+  lineUp(length?: number): RaceMode {
+    return { chase: this.chase, free: this.free, daily: this.daily, n: this.chase ? ++this.shifts : this.free ? ++this.frees : 0, length };
+  }
+
+  /** From the results (or a restart): `shift` for a security shift; otherwise a shift goes back to the cup
+   *  and a free race or the daily rides again. */
+  again(shift: boolean): void {
+    this.kind = shift ? 'shift' : this.kind === 'shift' ? 'cup' : this.kind;
+  }
+
+  /** From the title card: a security shift, or today's daily. */
+  pick(kind: 'shift' | 'daily'): void { this.kind = kind; }
+
+  /** Take the stake and line up the free race the player picked. */
+  stake(save: Save, f: Free): void {
+    this.kind = 'free';
+    this.free = f;
+    save.cash -= f.stake;
+    storeSave(save);
+    funnel.event('free_start', { div: f.div, tier: f.tier, stake: f.stake, cash: save.cash });
+  }
+
+  /** Back to the title card: the next race is the cup's. */
+  home(): void {
+    this.kind = 'cup';
+    this.free = null;
+  }
+
+  /** The player's pause: only in a race, and true only when it changed. */
+  pause(on: boolean): boolean {
+    if (this.screen !== 'race' || this.paused === on) return false;
+    this.paused = on;
+    return true;
+  }
+
+  /** True the first time a world's race is settled, false every time after. */
+  settle(w: World): boolean {
+    if (this.settled === w) return false;
+    this.settled = w;
+    return true;
+  }
+}

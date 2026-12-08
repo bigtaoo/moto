@@ -6,6 +6,7 @@
 // a keyboard player's keys don't reach it (keysReach).
 
 import * as C from '../sim/config';
+import { DESKTOP } from '../device';
 import type { World } from '../sim/world';
 
 const TAP_MS = 230;
@@ -26,9 +27,6 @@ const CODES: Record<string, string> = {
   ArrowLeft: 'arrowleft', ArrowRight: 'arrowright', ArrowUp: 'arrowup', ArrowDown: 'arrowdown',
 };
 export const keyOf = (e: { code?: string; key?: string }): string => CODES[e.code ?? ''] ?? (e.key ?? '').toLowerCase();
-
-/** A mouse (and so most likely a keyboard) is the main pointer: a desktop, not a phone or tablet. */
-export const DESKTOP = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
 
 /** What the player is driving the bike with. */
 export type ControlKind = 'key' | 'mouse' | 'touch';

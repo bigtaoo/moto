@@ -1,0 +1,258 @@
+// The screens the game moves through, drawn: the title card, a race, its results, the garage over them,
+// and the frame that runs it all. Which moves there are, and what kind of race is on, is src/gameFlow.ts's;
+// one race's objects and its tick are src/app/race.ts's. Lifted out of main.ts in S02.
+
+import * as L from '../sim/ladder';
+import type { Stage } from '../view/stage';
+import { controlKind, keysReach, type Controls } from '../view/input';
+import type { Hud } from '../view/hud';
+import { drawTitle } from '../view/titleCard';
+import { openGarage, garageStop } from '../view/garageOpen';
+import { menuSettings } from '../view/wiring';
+import { sfx, unlockAudio, hold, music, raceTrack, shiftTrack, TITLE_TRACK } from '../view/audio';
+import { MOTION } from '../view/motion';
+import { openFree, openStop } from '../view/scenes';
+import { Highlight } from '../view/highlight';
+import { LaunchMode } from './launchMode';
+import { RaceRun } from './race';
+import { GameFlow, type Screen } from '../gameFlow';
+import { HIGHLIGHT } from '../highlight';
+import { storeSave, type Save } from '../meta';
+import { FIRST_CUP, isFinale, pickDiv } from '../career';
+import { settleWorld } from '../raceEnd';
+import { shopActions } from '../shopping';
+import { finishFree, finishShift, finishDaily, type SideCtx } from '../sideRaces';
+import { hintNeed, type SlapCoach, type StartCoach } from '../coach';
+import type { KeyWait } from '../keyWait';
+import type { Unlocked } from '../rewards';
+import { today } from '../daily';
+import * as platform from '../platform';
+import * as funnel from '../funnel';
+import * as tele from '../telemetry';
+
+/** What the screens are drawn with and on. */
+export interface Parts {
+  app: HTMLElement;
+  titleEl: HTMLElement;
+  hud: Hud;
+  controls: Controls;
+  coach: SlapCoach;
+  startCoach: StartCoach;
+  /** The countdown's wait for a keyboard player's click (src/keyWait.ts). */
+  keys: KeyWait;
+  bot: boolean;
+  len?: number;
+}
+
+export class Director {
+  readonly flow = new GameFlow();
+  readonly race: RaceRun;
+  /** Both set in the boot, once the Bridge is up. */
+  save!: Save;
+  stage!: Stage;
+  /** The race's best moment, playing again before the results. */
+  cine: Highlight | null = null;
+  launch: LaunchMode | null = null;
+  /** Achievements the boot found won (an older save, a long streak): marked new on the title card. */
+  bootAch: Unlocked[] = [];
+  /** ?stats: the frame-time overlay. */
+  showStats: ((dt: number) => void) | null = null;
+
+  constructor(readonly parts: Parts) {
+    const p = parts;
+    this.race = new RaceRun({
+      stage: () => this.stage, hud: p.hud, controls: p.controls, flow: this.flow, coach: p.coach,
+      startCoach: p.startCoach, bot: p.bot, len: p.len, over: () => this.finishRace(),
+    }, performance.now());
+    this.flow.onScreen = (s) => this.screenChanged(s);
+  }
+
+  /** A new screen: the HUD layout and the music follow. */
+  private screenChanged(s: Screen): void {
+    if (s === 'results') this.parts.coach.stop(); // not on 'title': the boot's build() armed it for the race behind the card
+    funnel.setScreen(s);
+    this.parts.app.classList.toggle('racing', s === 'race');
+    const save = this.save;
+    music(s !== 'race' ? TITLE_TRACK : this.flow.chase ? shiftTrack(this.flow.shifts) : raceTrack(save.div, save.tier, save.cup.race, isFinale(save.cup)));
+  }
+
+  /** From the title card into the race waiting behind it. */
+  readonly startRace = (): void => {
+    const world = this.race.world;
+    if (!world || this.flow.screen !== 'title') return; // still booting, or already gone
+    this.race.intro(this.save); // the first race's ran behind the title
+    this.parts.controls.grab();
+    this.stage.raceStart();
+    unlockAudio();
+    this.parts.titleEl.classList.add('hidden');
+    this.flow.go('race');
+    if (this.flow.side) return;
+    platform.lifecycle('level_started', { world: world.div.name, level: String(this.save.cup.race + 1) });
+    if (!this.parts.bot) tele.raceStart(world);
+  };
+
+  /** From the results (or a restart): the next race, straight into its countdown. */
+  readonly nextRace = (placement: string, shift = false): void => {
+    // 3.3.59: no ad inside a new player's first cup; it is the stretch where the sandbox loses them.
+    // 3.3.83: nor on the beat that ends it. `>=` put the career's first interstitial exactly between the
+    // cup ceremony and the first race of the new division -- the one race r53 lost 10 of 16 players in the
+    // middle of -- and the garage stop now stands there too. The first ad waits until that race is behind them.
+    if (this.save.races > FIRST_CUP) platform.interstitial(placement);
+    this.flow.again(shift);
+    this.race.build(this.save);
+    this.stage.raceStart();
+    this.flow.go('race');
+    if (this.flow.side) return;
+    platform.lifecycle('level_started', { world: this.race.world.div.name, level: String(this.save.cup.race + 1) });
+    tele.raceStart(this.race.world);
+  };
+
+  /** Out of a race or the results and back to the title card (3.3.33: nothing ever went back, so the launch
+   * game, the achievements, the board and the streak's ad all sat where a reload was the only way to them). */
+  readonly home = (): void => {
+    if (this.flow.screen === 'title' || this.launch) return;
+    this.setPaused(false);
+    this.flow.home();
+    this.race.build(this.save); // the next race waits behind the card, as it does on a boot
+    this.flow.go('title');
+    this.parts.titleEl.classList.remove('hidden');
+    this.showTitle();
+  };
+
+  /** The pause menu's restart: the same kind of race again, from its countdown. */
+  readonly restart = (): void => {
+    if (this.flow.screen !== 'race') return;
+    const w = this.race.world;
+    if (!w.chase && !this.flow.free && !this.flow.daily) {
+      tele.raceRestart();
+      platform.lifecycle('level_failed', { world: w.div.name, level: String(this.save.cup.race + 1) });
+    }
+    this.setPaused(false);
+    this.nextRace('restart', w.chase);
+  };
+
+  /** The player's own pause and its menu. */
+  readonly setPaused = (on: boolean): void => {
+    if (!this.flow.pause(on)) return;
+    if (on && !document.hidden) tele.paused();
+    this.parts.hud.menu.show(on, menuSettings(this.save));
+    hold('pause', on);
+  };
+
+  /** The garage over the card that asked for it, and the stop before a race (src/view/garageOpen.ts). */
+  private garage(acts: ReturnType<typeof shopActions>, back: () => void, from: 'results' | 'title' | 'stop'): void {
+    openGarage(this.parts.hud.garage, this.save, acts, back, from, this.flow.screen);
+  }
+
+  /** The world says the race is over: settle it once, then the highlight and the results. */
+  private finishRace(): void {
+    const w = this.race.world;
+    if (!this.flow.settle(w)) return;
+    const { free, daily } = this.flow;
+    if (free) return finishFree(this.side(), w, free);
+    if (daily) return finishDaily(this.side(), w, this.race.falls);
+    if (w.chase) return finishShift(this.side(), w);
+    const { hud } = this.parts;
+    const save = this.save;
+    const res = settleWorld(save, w, this.race.falls);
+    const place = res.place;
+    this.flow.go('results');
+    platform.lifecycle(place <= L.PROMOTE ? 'level_completed' : 'level_failed', { world: w.div.name, level: String(res.league.race) });
+    const show = () => hud.results.show(res, save, {
+      garage: () => { hud.results.hide(); this.garage(shop, show, 'results'); },
+      double, again: () => {
+        if (!garageStop(save)) return this.nextRace('race_end');
+        hud.results.hide();
+        this.garage(shop, () => this.nextRace('race_end'), 'stop');
+      }, shift: () => this.nextRace('race_end', true), home: this.home,
+    });
+    const double = () => {
+      void platform.showRewarded('double_cash').then((ok) => {
+        if (ok && !res.doubled) {
+          save.cash += res.earned;
+          res.earned *= 2;
+          res.doubled = true;
+          storeSave(save);
+          sfx.coin();
+        }
+        if (this.flow.screen === 'results') show();
+      });
+    };
+    const shop = shopActions(save, () => hud.garage.redraw(), (u) => res.ach.push(...u));
+    if (this.parts.bot || this.race.moments.score < HIGHLIGHT.min) return show();
+    this.cine = new Highlight(this.race.recorder.finish(w), this.race.moments.tick, this.race.view, hud, (skipped) => {
+      this.cine = null;
+      this.race.view.cine = 0;
+      this.race.view.rebind(w);
+      funnel.event('highlight', { skipped });
+      show();
+    });
+  }
+
+  /** What the side races are settled with (src/sideRaces.ts). */
+  private side = (): SideCtx => ({
+    save: this.save, results: this.parts.hud.results, shown: () => { this.flow.go('results'); },
+    next: this.nextRace, home: this.home, stake: (f) => this.flow.stake(this.save, f),
+    pickFree: (go) => openFree(this.parts.app, this.save, go), shifts: this.flow.shifts,
+  });
+
+  /** The title card and its buttons. */
+  readonly showTitle = (): void => {
+    const { app, hud, titleEl } = this.parts;
+    const save = this.save;
+    drawTitle(save, {
+      ach: this.bootAch, app, onTitle: () => this.flow.screen === 'title',
+      garage: () => {
+        const acts = shopActions(save, () => hud.garage.redraw(), (u) => this.bootAch = [...this.bootAch, ...u]);
+        titleEl.classList.add('hidden');
+        this.garage(acts, () => { titleEl.classList.remove('hidden'); this.showTitle(); }, 'title');
+      },
+      shift: () => { this.flow.pick('shift'); this.race.build(save); this.startRace(); },
+      dailyRace: () => { this.flow.pick('daily'); this.race.build(save); this.startRace(); funnel.event('drace_start', { day: today() }); },
+      free: () => openFree(app, save, (f) => { this.flow.stake(save, f); this.race.build(save); this.startRace(); }),
+      stop: () => openStop(app, save, (d) => { if (pickDiv(save, d)) { storeSave(save); this.race.build(save); } this.showTitle(); }),
+      launch: () => { if (!this.launch) this.launch = new LaunchMode(this.stage, this.race.view.group, save, app, () => { this.launch = null; this.showTitle(); }); },
+      opts: () => hud.menu.show(true, menuSettings(save), 'settings'),
+    });
+  };
+
+  /** One animation frame: the pauses and the waits first, then the race's time, ticks and drawing. */
+  readonly step = (now: number): void => {
+    const { hud, controls, coach, startCoach, keys, bot } = this.parts;
+    const { flow, race, save } = this;
+    const { ms, dt } = race.loop.clock(now);
+    const racing = flow.screen === 'race';
+    // the HUD asks a keyboard player in a portal's iframe for the click that gets them the keys, paused or
+    // not, and the countdown waits for it so the race doesn't start without them (src/keyWait.ts)
+    const reach = keysReach();
+    const askKeys = racing && !bot && !flow.paused && controlKind() === 'key' && !reach;
+    // 3.3.82: the countdown stops on its last beat and asks a new player for one steer, and the grid is
+    // steerable so the answer shows. Read from `controls` rather than from the tick, since this is settled
+    // before the world steps. It lets go on that steer or after START_LIMIT_S, whichever comes first.
+    const steerNow = controls.steer !== 0 || controls.targetX !== null;
+    race.world.holdCount = startCoach.frame(dt, racing && !bot && !flow.paused && !askKeys, race.world.countdown, steerNow);
+    hud.coach(startCoach.on && racing, 'steer');
+    // the line yields to either big card, which asks for the same control in bigger letters (src/coach.ts)
+    hud.showHint(askKeys ? null : hintNeed(racing && !bot && !flow.paused && save.races < 2 && !coach.on && !startCoach.on));
+    const waiting = keys.frame(dt, reach, askKeys && race.world.countdown > 0);
+    const stopped = flow.stopped;
+    tele.frame(ms, racing && !bot, !stopped && !waiting);
+    this.stage.frame(ms, racing && !stopped && !waiting && !document.hidden);
+    if (stopped) return;
+    if (this.cine) return this.cine.frame(dt);
+    if (this.launch) return this.launch.frame(dt);
+    let simDt = race.loop.scale(dt, race.feel, MOTION.calm);
+    // the slap card holds the race nearly still until the key (src/coach.ts); it slows rather than freezes, so
+    // the rival it points at is still seen moving alongside
+    const w = race.world;
+    if (flow.screen === 'race' && !waiting && w.countdown <= 0 && !w.player.finished) {
+      simDt *= coach.frame(dt, w.player.state === 'ride' && w.targetFor(w.player, 0.3) !== null);
+    }
+    if (!startCoach.on) hud.coach(coach.on && flow.screen === 'race');
+    if (flow.screen !== 'title' && !waiting) race.loop.run(simDt, () => race.tick());
+    race.view.update(simDt, race.loop.alpha);
+    hud.update(race.world, race.view, save.cash, dt);
+    if (flow.screen === 'race' && !bot) funnel.playing(dt);
+    this.showStats?.(dt);
+  };
+}

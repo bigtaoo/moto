@@ -1,0 +1,61 @@
+// The layers (S02): the game flow (src/*.ts) never reaches into the view (src/view/) or the app layer
+// (src/app/) at run time, and the view never reaches into the app layer. src/app/ wires the flow to the
+// view; main.ts makes the parts and hands them over. A type-only import couples nothing and is allowed.
+// The sim's own rule (no view, no DOM) is src/sim/determinism.test.ts's.
+
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+/** Flow-layer files that may import the view anyway: the entry, which wires everything. */
+const WIRES = ['main.ts'];
+
+interface Imp { path: string; typeOnly: boolean }
+
+/** Every static import and re-export, and every dynamic import, of a source file. */
+export function importsOf(text: string): Imp[] {
+  const out: Imp[] = [];
+  for (const m of text.matchAll(/^[ \t]*(?:import|export)\b([^;'"]*?)\bfrom\s*['"]([^'"]+)['"]/gm)) {
+    out.push({ path: m[2], typeOnly: /^\s+type\b/.test(m[1]) });
+  }
+  for (const m of text.matchAll(/^[ \t]*import\s*['"]([^'"]+)['"]/gm)) out.push({ path: m[1], typeOnly: false });
+  for (const m of text.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)) out.push({ path: m[1], typeOnly: false });
+  return out;
+}
+
+const read = (dir: string) => readdirSync(join(__dirname, dir))
+  .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+  .map((f) => ({ rel: dir === '.' ? f : `${dir}/${f}`, imps: importsOf(readFileSync(join(__dirname, dir, f), 'utf8')) }));
+
+const flow = read('.');
+const view = read('view');
+
+describe('layers', () => {
+  it('scans the flow and the view', () => {
+    expect(flow.map((f) => f.rel)).toEqual(expect.arrayContaining(['gameFlow.ts', 'loop.ts', 'shopping.ts', 'telemetry.ts', 'main.ts']));
+    expect(view.map((f) => f.rel)).toEqual(expect.arrayContaining(['view/hud.ts', 'view/react.ts', 'view/wiring.ts']));
+  });
+
+  it('keeps the flow out of the view and the app layer', () => {
+    const leaks = flow.filter((f) => !WIRES.includes(f.rel)).flatMap((f) => f.imps
+      .filter((i) => !i.typeOnly && /^\.\/(view|app)\//.test(i.path)).map((i) => `${f.rel}: ${i.path}`));
+    expect(leaks).toEqual([]);
+  });
+
+  it('keeps the view out of the app layer', () => {
+    const leaks = view.flatMap((f) => f.imps.filter((i) => !i.typeOnly && /^\.\.\/app\//.test(i.path)).map((i) => `${f.rel}: ${i.path}`));
+    expect(leaks).toEqual([]);
+  });
+
+  it('keeps every wiring exception in use', () => {
+    for (const w of WIRES) expect(flow.find((f) => f.rel === w)?.imps.some((i) => i.path.startsWith('./view/'))).toBe(true);
+  });
+
+  it('reads imports, type-only ones apart', () => {
+    const src = "import './style.css';\nimport type { A } from './view/a';\nimport {\n  b,\n  type C,\n} from './view/b';\nexport { d } from './d';\nconst e = await import('./view/e');\n// import { f } from './view/f';\n";
+    expect(importsOf(src)).toEqual([
+      { path: './view/a', typeOnly: true }, { path: './view/b', typeOnly: false }, { path: './d', typeOnly: false },
+      { path: './style.css', typeOnly: false }, { path: './view/e', typeOnly: false },
+    ]);
+  });
+});

@@ -3,21 +3,21 @@
 // the end, which pays the cash into the save. One round at a time; Again starts another on a new field.
 
 import * as THREE from 'three';
-import * as C from './sim/config';
-import * as L from './sim/ladder';
-import { LAUNCH, Launch, launchCash } from './sim/launch';
-import { LaunchView } from './view/launch';
-import { ENVS } from './view/env';
-import type { Stage } from './view/stage';
-import { PAINTS, HATS } from './shop';
-import { type Save, storeSave } from './meta';
-import { sfx, music, raceTrack, TITLE_TRACK } from './view/audio';
-import { buzz } from './haptics';
-import { t, money } from './i18n';
-import { icon } from './view/icons';
-import * as platform from './platform';
-import * as tele from './telemetry';
-import * as funnel from './funnel';
+import * as C from '../sim/config';
+import * as L from '../sim/ladder';
+import { LAUNCH, Launch, launchCash } from '../sim/launch';
+import { LaunchView } from '../view/launch';
+import { ENVS } from '../view/env';
+import type { Stage } from '../view/stage';
+import { PAINTS, HATS } from '../shop';
+import { type Save, storeSave } from '../meta';
+import { sfx, music, raceTrack, TITLE_TRACK } from '../view/audio';
+import { buzz } from '../haptics';
+import { t, money } from '../i18n';
+import { icon } from '../view/icons';
+import * as platform from '../platform';
+import * as tele from '../telemetry';
+import * as funnel from '../funnel';
 
 /** Ticks at most per frame (a slow frame catches up, a long stall doesn't). */
 const MAX_STEPS = 8;

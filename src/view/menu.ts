@@ -3,7 +3,8 @@
 // start a race and pause it to reach the sound switches, the graphics setting or how to play.
 
 import { icon } from './icons';
-import { DESKTOP, controlKind, STEER_WORD, SLAP_WORD } from './input';
+import { controlKind, STEER_WORD, SLAP_WORD } from './input';
+import { DESKTOP } from '../device';
 import { CAN_BUZZ } from '../haptics';
 import type { QualityMode } from './quality';
 import { CUP_RACES } from '../career';

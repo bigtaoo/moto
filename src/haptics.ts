@@ -1,7 +1,7 @@
 // Short buzzes on phones for the hits that matter: the player's blows, being hit, KOs and crashes. Off on
 // desktops and where the browser has no vibration (iOS Safari); the pause menu switches it off (saved).
 
-import { DESKTOP } from './view/input';
+import { DESKTOP } from './device';
 
 /** The device can buzz at all (the pause menu shows the switch only then). */
 export const CAN_BUZZ = !DESKTOP && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';

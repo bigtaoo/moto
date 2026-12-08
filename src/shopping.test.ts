@@ -17,10 +17,12 @@ vi.mock('./platform', () => ({
   saveData: (json: string) => { host.saved.push(json); },
   showRewarded: () => Promise.resolve(host.ad),
 }));
-vi.mock('./view/audio', () => ({ sfx: { coin: () => { host.coins++; } } }));
 vi.mock('./telemetry', () => ({ bought: () => { host.bought++; } }));
 
 const { counted, shopActions, streakDouble } = await import('./shopping');
+// the coin is a cue (src/cues.ts): the test listens where the view's audio would
+const { hear } = await import('./cues');
+hear((c) => { if (c === 'coin') host.coins++; });
 
 /** Just enough of a button for `streakDouble` to wire itself to. */
 function button() {

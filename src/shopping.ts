@@ -10,14 +10,14 @@ import type { WeaponKind } from './sim/config';
 import * as funnel from './funnel';
 import * as platform from './platform';
 import * as tele from './telemetry';
-import { sfx } from './view/audio';
+import { cue } from './cues';
 
 type Fields = Record<string, string | number | boolean>;
 
 /** Count achievements just won (the caller shows them). */
 export function counted(save: Save, got: Unlocked[]): Unlocked[] {
   for (const a of got) funnel.event('achievement', { id: a.id, n: save.ach.length, cash: a.pay });
-  if (got.length) sfx.coin();
+  if (got.length) cue('coin');
   return got;
 }
 
@@ -30,7 +30,7 @@ export function streakDouble(save: Save, btn: HTMLButtonElement, redraw: () => v
         save.cash += save.streak.pay;
         save.streak.doubled = true;
         storeSave(save);
-        sfx.coin();
+        cue('coin');
       }
       redraw();
     });
@@ -47,7 +47,7 @@ export function shopActions(save: Save, redraw: () => void, gotAch: (u: Unlocked
     if (!act()) return;
     const price = had - save.cash - save.show;
     funnel.event(event, { ...fields(price), price, cash: save.cash, show: save.show });
-    if (price > 0) { tele.bought(); sfx.coin(); }
+    if (price > 0) { tele.bought(); cue('coin'); }
     gotAch(counted(save, unlock(save)));
     storeSave(save);
     redraw();
@@ -68,7 +68,7 @@ export function shopActions(save: Save, redraw: () => void, gotAch: (u: Unlocked
         tele.bought();
       }
       if (!got) return;
-      sfx.coin();
+      cue('coin');
       gotAch(counted(save, unlock(save)));
       storeSave(save);
       redraw();

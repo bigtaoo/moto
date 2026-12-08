@@ -24,7 +24,7 @@ import { track, setCommonFields, flushEarly, deviceType, interstitialOpen } from
 import { identify } from './collect';
 import * as funnel from './funnel';
 import { getLang } from './i18n';
-import { loadErrors } from './view/audio';
+import { loadErrors } from './loadErrors';
 import { errInfo } from './errInfo';
 import { PerfSampler, RunStutter, careerBucket, stepId, stepIndex, deviceFields, dayOf, STALL_MS, GAP_MS, type Props } from './metrics';
 

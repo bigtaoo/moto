@@ -10,14 +10,14 @@ import { today } from './daily';
 import { dailyWrong, submitSane } from './boardGuard';
 import { storeSave, type Save } from './meta';
 import * as funnel from './funnel';
-import { openFree } from './view/scenes';
 import type { Results } from './view/results';
 import type { World } from './sim/world';
 
-/** What a side race needs of main.ts: the save, where to draw, and the three ways out of the card. */
+/** What a side race needs of the app (src/app/director.ts): the save, the card, and the ways out of it. */
 export interface SideCtx {
   save: Save;
-  app: HTMLElement;
+  /** Open the free-race picker (src/view/scenes.ts); `go` runs with the race picked. */
+  pickFree: (go: (f: Free) => void) => void;
   results: Results;
   /** The screen is now the results card. */
   shown: () => void;
@@ -38,7 +38,7 @@ export function finishFree(c: SideCtx, w: World, f: Free): void {
   c.shown();
   c.results.showFree(r, c.save, {
     again: () => { if (c.save.cash >= f.stake) { c.stake(f); c.next('free_end'); } },
-    pick: () => openFree(c.app, c.save, (n) => { c.stake(n); c.next('free_end'); }),
+    pick: () => c.pickFree((n) => { c.stake(n); c.next('free_end'); }),
     home: c.home,
   });
 }

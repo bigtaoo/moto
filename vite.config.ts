@@ -56,10 +56,14 @@ export default defineConfig({
     // here. A test that really hangs still dies, thirty seconds later. The 90_000s that remain are
     // the three that genuinely need more than this.
     testTimeout: 30_000,
+    // A parallel session works in its own checkout under .claude/worktrees/, with its own copy of every
+    // test. Picked up from here, the whole suite ran twice on one CPU and seven sim loops blew their
+    // budgets (3.3.94). Each checkout runs its own tests.
+    exclude: ['**/node_modules/**', '**/.git/**', '.claude/**'],
     coverage: {
       provider: 'v8',
       include: ['src/*.ts', 'src/sim/**/*.ts', 'src/i18n/index.ts', 'src/view/audio.ts', 'src/view/quality.ts'],
-      exclude: ['src/**/*.test.ts', 'src/main.ts', 'src/events.ts', 'src/launchMode.ts', 'src/platform.ts', 'src/haptics.ts'],
+      exclude: ['src/**/*.test.ts', 'src/main.ts', 'src/platform.ts', 'src/haptics.ts'],
       reporter: ['text'],
     },
   },

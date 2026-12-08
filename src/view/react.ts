@@ -1,5 +1,5 @@
 // What each sim event looks and sounds like: the HUD's call-outs, the hit effects, the camera's shake, the
-// hitstop and the slow-motion beat. The race's end ('over') is the game flow's, in main.ts.
+// hitstop and the slow-motion beat. The race's end ('over') is the game flow's, in src/app/director.ts.
 //
 // Two call-out lanes, and which one a message takes matters (round 13's measurement, doc 3.3.28):
 // `hud.flash` is the one banner, so a second flash wipes the first; `hud.pop` stacks up to three, each
@@ -7,34 +7,20 @@
 // you ride -- a fall, security, a hunt, the nemesis -- and everything that repeats (a KO, a dodge, a
 // weapon picked up, a jump) goes to the pops, where it can be read next to the one before it.
 
-import type { World } from './sim/world';
-import type { SimEvent } from './sim/types';
-import * as C from './sim/config';
-import type { RaceView } from './view/scene';
-import type { Hud } from './view/hud';
-import { sfx } from './view/audio';
-import * as tele from './telemetry';
-import { REVENGE_PAY } from './career';
-import { FIRST_KO_PAY } from './rewards';
-import { t, ord } from './i18n';
-import { buzz } from './haptics';
-import { BOWL } from './sim/fun';
-import { bountyPay } from './shift';
-
-/** The game-feel state the events set and the frame loop runs down. */
-export interface Feel {
-  /** Seconds the sim stands still after a hit. */
-  hitstop: number;
-  /** Seconds of slow motion. */
-  slow: number;
-  /** Grudge KOs already called out this race. */
-  lastGrudgeKos: number;
-  /**
-   * The player has never knocked anyone off: the first one is called out on the road with what it pays
-   * (3.7.2 -- a new player needs something to show for the race well before the finish line).
-   */
-  firstKo: boolean;
-}
+import type { World } from '../sim/world';
+import type { SimEvent } from '../sim/types';
+import * as C from '../sim/config';
+import type { RaceView } from './scene';
+import type { Hud } from './hud';
+import { sfx } from './audio';
+import * as tele from '../telemetry';
+import { REVENGE_PAY } from '../career';
+import { FIRST_KO_PAY } from '../rewards';
+import { t, ord } from '../i18n';
+import { buzz } from '../haptics';
+import { BOWL } from '../sim/fun';
+import { bountyPay } from '../shift';
+import type { Feel } from '../loop';
 
 const WEAPON = { pan: ['stolePan', 'tookPan', 'fryingPan'], bat: ['stoleBat', 'tookBat', 'baseballBat'], oil: ['stoleOil', 'tookOil', 'oilCan'] } as const;
 const INTO = { car: 'intoTraffic', cones: 'intoCones', wall: 'intoWall', oil: 'intoOil', cow: 'intoCow' } as const;
@@ -42,8 +28,6 @@ const FELL = { ko: 'knockedOff', car: 'wipeout', wall: 'slammed', cones: 'cones'
 
 /** Falls this session the bowling tip was shown on (it stops at 2, or once the player has bowled someone). */
 let bowlTips = 0;
-
-export const newFeel = (firstKo = false): Feel => ({ hitstop: 0, slow: 0, lastGrudgeKos: 0, firstKo });
 
 export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Feel): void {
   const near = (id: number) => id === 0 || Math.abs(w.riders[id].z - w.player.z) < 28;

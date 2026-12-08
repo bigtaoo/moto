@@ -7,6 +7,8 @@
 // download and means no screen is on the same loop twice in a career.
 
 import { SYNTHS, type SynthName } from './synth';
+import { loadErrors } from '../loadErrors';
+import { hear } from '../cues';
 import { compose, Renderer } from './tune';
 
 /** A tune made in code (./tune) from a seed: `gen12`, or a boss race's faster minor one, `boss12`. */
@@ -79,8 +81,6 @@ const channels = { music: true, sfx: true };
 let wanted: Track | null = null;
 let playing: { track: Track; src: AudioBufferSourceNode; gain: GainNode } | null = null;
 
-/** Sound files that failed to load (for the asset_load_error_count in src/telemetry.ts). */
-export const loadErrors = { n: 0 };
 const failed = () => (loadErrors.n++, null);
 
 function fetchRaw(n: Name): Promise<ArrayBuffer | null> {
@@ -356,3 +356,6 @@ export const sfx = {
     else { play('crash', 0.9); play('clang', 0.3, 0.6, 0.03); }
   },
 };
+
+// the flow layer's sounds (src/cues.ts): a purchase or a payout cues the coin
+hear((c) => sfx[c]());

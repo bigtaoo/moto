@@ -1,7 +1,8 @@
 // DOM overlay. Per-frame changes go through transform/opacity only; text is touched only when it changes.
 
 import { icon } from './icons';
-import { DESKTOP, controlKind, STEER_WORD as STEER, SLAP_WORD as SLAP, SLAP_BIG_WORD as SLAP_BIG, STEER_BIG_WORD as STEER_BIG } from './input';
+import { controlKind, STEER_WORD as STEER, SLAP_WORD as SLAP, SLAP_BIG_WORD as SLAP_BIG, STEER_BIG_WORD as STEER_BIG } from './input';
+import { DESKTOP } from '../device';
 import type { World } from '../sim/world';
 import { ATTACK, WEAPON } from '../sim/config';
 import type { RaceView } from './scene';
