@@ -348,4 +348,23 @@ export const VI: Table = {
   swap: 'Đổi',
   // S01
   crashed: 'Đã xảy ra lỗi và trò chơi đã dừng.',
+  // S05: names the player reads; the sim keeps the English ones as ids (src/names.ts)
+  div0: 'Đồng cỏ tân binh',
+  div1: 'Lòng chảo bụi',
+  div2: 'Đường lá phong',
+  div3: 'Đèo băng giá',
+  div4: 'Bờ biển neon',
+  tier0: 'Nghiệp dư',
+  tier1: 'Chuyên nghiệp',
+  tier2: 'Huyền thoại',
+  stageOf: '{d} ({t})',
+  rival0: 'Bumper',
+  rival1: 'Wobbles',
+  rival2: 'Dent',
+  rival3: 'Sticker',
+  rival4: 'Nugget',
+  rival5: 'Torque',
+  rival6: 'Crumple',
+  thugName: 'Côn đồ',
+  moreBelow: 'Còn nữa bên dưới',
 };

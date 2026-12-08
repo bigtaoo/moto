@@ -9,6 +9,7 @@ import * as L from './sim/ladder';
 import type { World } from './sim/world';
 import type { Save } from './meta';
 import { reached } from './career';
+import { stageLabel, stageName } from './names';
 
 /** A track the player can ride: a division of a season they have been in. */
 export interface Scene {
@@ -52,7 +53,7 @@ export function scenes(save: Save): Scene[] {
     const last = tier < save.tier ? L.DIVISIONS.length - 1 : reached(save);
     for (let div = 0; div <= last; div++) {
       const st = L.stage(div, tier, tier === save.tier ? save.endless : 0);
-      out.push({ div, tier, name: st.name, prize: st.prize, edge: freeEdge(st.prize, at), here: tier === save.tier && div === save.div });
+      out.push({ div, tier, name: stageName(div, tier, tier === save.tier ? save.endless : 0), prize: st.prize, edge: freeEdge(st.prize, at), here: tier === save.tier && div === save.div });
     }
   }
   return out;
@@ -89,5 +90,5 @@ export interface FreeResult {
 export function settleFree(save: Save, w: World, f: Free): FreeResult {
   const paid = freePay(f.stake, w.player.place, freeEdge(w.div.prize, careerPrize(save)));
   save.cash += paid;
-  return { place: w.player.place, stake: f.stake, paid, name: w.div.name, kos: w.kos, time: w.time };
+  return { place: w.player.place, stake: f.stake, paid, name: stageLabel(w.div), kos: w.kos, time: w.time };
 }

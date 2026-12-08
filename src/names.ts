@@ -1,0 +1,35 @@
+// What the player reads for a division, a season, a stage and a rider (S05). The sim keeps its English
+// names as ids: telemetry and the platform's level events still send those, so old data lines up.
+// Everything the player sees goes through here and the language packs.
+
+import { t, type Key } from './i18n';
+import * as C from './sim/config';
+import * as L from './sim/ladder';
+
+/** A division (zone) by index, in the player's language. */
+export const divName = (div: number): string => t(`div${Math.max(0, Math.min(L.DIVISIONS.length - 1, div))}` as Key);
+
+/** A season (tier) by index, in the player's language. */
+export const tierName = (tier: number): string => t(`tier${Math.max(0, Math.min(L.TIERS.length - 1, tier))}` as Key);
+
+/** A stage as `L.stage(div, tier, plus)` would name it: the zone, its season after the first, and the endless `+n`. */
+export function stageName(div: number, tier: number, plus = 0): string {
+  const ti = Math.max(0, Math.min(L.TIERS.length - 1, tier));
+  const n = ti === L.TIERS.length - 1 ? Math.max(0, Math.floor(plus)) : 0;
+  return (ti ? t('stageOf', { t: tierName(ti), d: divName(div) }) : divName(div)) + (n ? ` +${n}` : '');
+}
+
+/** The name of a stage the sim already built (a world's `div`). */
+export function stageLabel(st: L.Stage): string {
+  const div = Math.max(0, L.DIVISIONS.findIndex((d) => d.env === st.env));
+  const plus = / \+(\d+)$/.exec(st.name);
+  return stageName(div, st.tier, plus ? Number(plus[1]) : 0);
+}
+
+/** A rider's name as the sim has it ('You', a rival from the roster, the gang's 'Thug'), for the screen. */
+export function riderLabel(name: string): string {
+  if (name === 'You') return t('you');
+  if (name === C.GANG.name) return t('thugName');
+  const i = C.ROSTER.findIndex((r) => r.name === name);
+  return i < 0 ? name : t(`rival${i}` as Key);
+}

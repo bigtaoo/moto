@@ -1,12 +1,12 @@
 // A cup race is over: pay it into the save (the race, the day's challenges, achievements, the leaderboard)
 // and put together what the results screen shows. The screen and its ads are main.ts'.
 
-import * as L from './sim/ladder';
 import type { World } from './sim/world';
 import { stuntPay } from './sim/flair';
 import type { Save } from './meta';
 import { storeSave } from './meta';
 import { cupGoal, goalText, riderName, settleRace } from './career';
+import { riderLabel, stageLabel, stageName, tierName } from './names';
 import { dailyFor, scoreDaily, today } from './daily';
 import { afterRace, dayMult } from './rewards';
 import { counted } from './shopping';
@@ -40,8 +40,8 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
   const table = s.table.map((r) => ({ name: riderName(r.id), pts: r.pts, rank: r.rank, me: r.id === 0 }));
   const res: RaceResult = {
     place, total: w.racers, prize: s.prize, kos: w.kos, koBonus: s.koBonus, grudgeKos: w.grudgeKos, grudgeBonus: s.grudgeBonus,
-    shoves: w.shoves, shoveBonus: s.shoveBonus, flair: { ...w.flair }, fines: s.fines, earned: s.earned, show: s.show, time: w.time, grudges: save.grudges.map((id) => w.riders[id].name),
-    league: { div: w.div.name, race: s.cupRace, races: s.cupOf, table, end: s.end, goal: s.end ? undefined : goalOf(save), next: L.stage(save.div, save.tier, save.endless).name, season: L.TIERS[save.tier].name },
+    shoves: w.shoves, shoveBonus: s.shoveBonus, flair: { ...w.flair }, fines: s.fines, earned: s.earned, show: s.show, time: w.time, grudges: save.grudges.map((id) => riderLabel(w.riders[id].name)),
+    league: { div: stageLabel(w.div), race: s.cupRace, races: s.cupOf, table, end: s.end, goal: s.end ? undefined : goalOf(save), next: stageName(save.div, save.tier, save.endless), season: tierName(save.tier) },
     feud: { out: s.feud, nemesis: save.feud.nemesis, name: riderName },
     daily,
     ach,

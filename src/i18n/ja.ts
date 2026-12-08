@@ -348,4 +348,23 @@ export const JA: Table = {
   swap: '変更',
   // S01
   crashed: '問題が発生し、ゲームが停止しました。',
+  // S05: names the player reads; the sim keeps the English ones as ids (src/names.ts)
+  div0: 'ルーキー草原',
+  div1: '砂塵ボウル',
+  div2: 'メープルラン',
+  div3: 'フロスト峠',
+  div4: 'ネオン海岸',
+  tier0: 'アマチュア',
+  tier1: 'プロ',
+  tier2: 'レジェンド',
+  stageOf: '{t}・{d}',
+  rival0: 'Bumper',
+  rival1: 'Wobbles',
+  rival2: 'Dent',
+  rival3: 'Sticker',
+  rival4: 'Nugget',
+  rival5: 'Torque',
+  rival6: 'Crumple',
+  thugName: 'チンピラ',
+  moreBelow: '下にまだあります',
 };

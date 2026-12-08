@@ -17,6 +17,7 @@ import * as tele from '../telemetry';
 import { REVENGE_PAY } from '../career';
 import { FIRST_KO_PAY } from '../rewards';
 import { t, ord } from '../i18n';
+import { riderLabel } from '../names';
 import { buzz } from '../haptics';
 import { BOWL } from '../sim/fun';
 import { bountyPay } from '../shift';
@@ -54,7 +55,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       if (e.from === 0) {
         hud.pop(t(!e.took ? 'knockedLoose' : WEAPON[e.kind][0]));
         sfx.pickup();
-      } else if (e.to === 0) hud.flash(t(!e.took ? 'weaponLoose' : WEAPON[e.kind][1], { name: w.riders[e.from].name }), 'bad');
+      } else if (e.to === 0) hud.flash(t(!e.took ? 'weaponLoose' : WEAPON[e.kind][1], { name: riderLabel(w.riders[e.from].name) }), 'bad');
       break;
     case 'shove':
       if (e.from === 0) {
@@ -150,7 +151,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       buzz(30);
       break;
     case 'hunt':
-      hud.flash(t('hunting', { name: w.riders[e.rider].name }), 'warn');
+      hud.flash(t('hunting', { name: riderLabel(w.riders[e.rider].name) }), 'warn');
       sfx.alarm();
       break;
     case 'ambush':
@@ -158,11 +159,11 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       sfx.alarm();
       break;
     case 'caught':
-      hud.flash(t('caught', { name: w.riders[e.rider].name, n: bountyPay(w.div.prize) }), 'ko');
+      hud.flash(t('caught', { name: riderLabel(w.riders[e.rider].name), n: bountyPay(w.div.prize) }), 'ko');
       buzz(25);
       break;
     case 'grudge':
-      hud.flash(t('holdsGrudge', { name: w.riders[e.rider].name }), 'warn');
+      hud.flash(t('holdsGrudge', { name: riderLabel(w.riders[e.rider].name) }), 'warn');
       break;
     case 'finish':
       if (e.rider === 0) {
@@ -238,10 +239,10 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         feel.hitstop = 0.1;
         buzz(45);
         if (e.stomp === w.nemesis) feel.slow = 0.5;
-        hud.flash(e.stomp === w.nemesis ? t('revenge', { n: Math.round(REVENGE_PAY * w.div.prize) + C.KO_BONUS }) : t('stomped', { name: w.riders[e.stomp].name, n: C.KO_BONUS }), 'ko');
+        hud.flash(e.stomp === w.nemesis ? t('revenge', { n: Math.round(REVENGE_PAY * w.div.prize) + C.KO_BONUS }) : t('stomped', { name: riderLabel(w.riders[e.stomp].name), n: C.KO_BONUS }), 'ko');
       } else if (e.stomp === 0) {
         buzz(60);
-        hud.flash(t('landedOn', { name: w.riders[e.rider].name }), 'bad');
+        hud.flash(t('landedOn', { name: riderLabel(w.riders[e.rider].name) }), 'bad');
       }
       break;
   }

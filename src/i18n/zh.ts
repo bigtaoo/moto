@@ -348,4 +348,23 @@ export const ZH: Table = {
   swap: '更换',
   // S01
   crashed: '出了点问题，游戏已停止。',
+  // S05: names the player reads; the sim keeps the English ones as ids (src/names.ts)
+  div0: '新手草原',
+  div1: '沙尘盆地',
+  div2: '枫叶道',
+  div3: '霜冻山口',
+  div4: '霓虹海岸',
+  tier0: '业余',
+  tier1: '职业',
+  tier2: '传奇',
+  stageOf: '{t}·{d}',
+  rival0: 'Bumper',
+  rival1: 'Wobbles',
+  rival2: 'Dent',
+  rival3: 'Sticker',
+  rival4: 'Nugget',
+  rival5: 'Torque',
+  rival6: 'Crumple',
+  thugName: '打手',
+  moreBelow: '下面还有',
 };

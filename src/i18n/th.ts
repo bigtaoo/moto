@@ -348,4 +348,23 @@ export const TH: Table = {
   swap: 'เปลี่ยน',
   // S01
   crashed: 'เกิดข้อผิดพลาด เกมหยุดทำงาน',
+  // S05: names the player reads; the sim keeps the English ones as ids (src/names.ts)
+  div0: 'ทุ่งมือใหม่',
+  div1: 'แอ่งฝุ่น',
+  div2: 'ทางสายเมเปิล',
+  div3: 'ช่องเขาน้ำแข็ง',
+  div4: 'ชายฝั่งนีออน',
+  tier0: 'สมัครเล่น',
+  tier1: 'โปร',
+  tier2: 'ตำนาน',
+  stageOf: '{d} ({t})',
+  rival0: 'Bumper',
+  rival1: 'Wobbles',
+  rival2: 'Dent',
+  rival3: 'Sticker',
+  rival4: 'Nugget',
+  rival5: 'Torque',
+  rival6: 'Crumple',
+  thugName: 'อันธพาล',
+  moreBelow: 'มีต่อด้านล่าง',
 };

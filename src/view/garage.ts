@@ -5,12 +5,13 @@
 import { icon } from './icons';
 import { t, money, type Key } from '../i18n';
 import { upgradeCost, type WeaponKind } from '../sim/config';
-import { UPGRADE_MAX, UPGRADE_CAP, VEHICLES, DIVISIONS, stage, careerGear, type Vehicle } from '../sim/ladder';
+import { UPGRADE_MAX, UPGRADE_CAP, VEHICLES, DIVISIONS, careerGear, type Vehicle } from '../sim/ladder';
 import { rideState, upgradeLock, upgradePrice, type UpKey } from '../career';
 import { PAINTS, HATS, wearState, wearPrice } from '../shop';
 import { tunePrice, repairPrice, WEAR_AT, TUNE_MAX } from '../tune';
 import { shopHtml, bindShop } from './shop';
 import { rideThumb } from './thumbs';
+import { stageName } from '../names';
 import type { Save } from '../meta';
 
 /** From which race each tab opens; upgrades are there from the first one. */
@@ -184,7 +185,7 @@ function ridesHtml(save: Save): string {
   const cards = VEHICLES.map((v, i) => {
     const st = rideState(save, i);
     const label = st === 'riding' ? t('riding') : st === 'owned' ? t('rideIt') : st === 'buy' ? money(v.price)
-      : locked(stage(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length)).name);
+      : locked(stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length)));
     const off = st === 'riding' || st === 'locked' || (st === 'buy' && save.cash < v.price);
     // the ride in the player's own paint, so the card shows the thing they would be riding (3.3.66)
     return `<button class="ride ${st}" data-v="${i}" ${off ? 'disabled' : ''}>${rideThumb(i, PAINTS[save.paint.cur].ride)}
@@ -291,7 +292,7 @@ export class Garage {
     // 3.3.83: at a division step it names the division, because that is the whole of the player's news --
     // the field just got 7 m/s faster and nothing on the results card said so.
     const hint = !on.next || !pick ? ''
-      : `<div class="ghint">${pick === 'top' ? t('gearUp', { d: stage(save.div, save.tier).name }) : t('firstUp')}</div>`;
+      : `<div class="ghint">${pick === 'top' ? t('gearUp', { d: stageName(save.div, save.tier) }) : t('firstUp')}</div>`;
     // 3.3.66: leaving is not what this screen is for, so Back is a small white button at the top, where
     // every second-level page keeps it. The big yellow button at the foot is left for the one case where
     // going on IS the point: the stop that stands between the results and the next race.

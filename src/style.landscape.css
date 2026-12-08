@@ -31,8 +31,11 @@
      past a 360 px-tall screen. Side by side they are three rows, inside the column the card gives them. */
   #title .card .tiles { grid-template-columns: 1fr 1fr; }
   /* the card's own two-column rule above pins every .shift to its column 2; inside the tile grid that
-     would stack all six in the right-hand track with the left one empty */
-  #title .card .tiles .shift { grid-column: auto; }
+     would stack all six in the right-hand track with the left one empty -- and on the results (S05) it
+     opened a phantom second track in a one-track grid and pushed the garage off the screen */
+  .overlay .card .tiles .shift { grid-column: auto; }
+  /* S05: the results' buttons are one block (.acts) at the top of the right-hand column, held in view */
+  .overlay .card .acts { display: block; grid-column: 2; grid-row: 1 / span 12; position: sticky; top: 0; }
   #title .card .tiles .shift small { font-size: 10px; }
   #garage .card { display: block; max-width: 560px; }
   #garage .gbody { min-height: 0; }
@@ -64,4 +67,16 @@
   #title .card .mini .shift { min-height: 38px; }
   #title .card .mini .shift span { font-size: 12px; }
   #title .card .mini .shift small { font-size: 10px; }
+  /* S05: the results take the same halves -- what the race paid on the left, where to go next on the right,
+     so at 1280x720 and 900x520 the garage and the menu are on the first screen with the next race */
+  #results .card { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; max-width: 700px; align-items: start; }
+  #results .card > * { grid-column: 1; }
+  #results .card > .acts { display: block; grid-column: 2; grid-row: 1 / span 12; position: sticky; top: 0; }
+}
+
+/* S05: in the right-hand column the next-race button no longer floats over the rows, so it drops the sticky
+   paper band that went with floating -- the band lay over the top edge of the garage tile under it. */
+@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (min-width: 560px) {
+  #results .card .acts .again, #results .card .acts .again:disabled:active { position: static; box-shadow: 0 5px 0 var(--ink); }
+  #results .card .acts .again:active { box-shadow: 0 1px 0 var(--ink); }
 }

@@ -10,6 +10,7 @@ import * as C from './sim/config';
 import * as L from './sim/ladder';
 import { MUTATORS, type Mutator } from './sim/fun';
 import { dayMult } from './rewards';
+import { stageLabel } from './names';
 import type { World } from './sim/world';
 import type { WorldOpts } from './sim/types';
 import type { Save } from './meta';
@@ -172,5 +173,5 @@ export function settleDailyRace(save: Save, w: World, falls: number, day: number
   // only what this run added to today's best, so a second run cannot bank the same day twice
   save.dpts += Math.max(0, score.total - was);
   save.cash += paid;
-  return { score, was, best: score.total > was, runs: d.runs, paid, name: w.div.name, mutator: w.mutator, pts: save.dpts };
+  return { score, was, best: score.total > was, runs: d.runs, paid, name: stageLabel(w.div), mutator: w.mutator, pts: save.dpts };
 }

@@ -348,4 +348,23 @@ export const ID: Table = {
   swap: 'Ganti',
   // S01
   crashed: 'Terjadi kesalahan dan game berhenti.',
+  // S05: names the player reads; the sim keeps the English ones as ids (src/names.ts)
+  div0: 'Padang Pemula',
+  div1: 'Cekungan Debu',
+  div2: 'Jalur Maple',
+  div3: 'Celah Beku',
+  div4: 'Pantai Neon',
+  tier0: 'Amatir',
+  tier1: 'Pro',
+  tier2: 'Legenda',
+  stageOf: '{d} ({t})',
+  rival0: 'Bumper',
+  rival1: 'Wobbles',
+  rival2: 'Dent',
+  rival3: 'Sticker',
+  rival4: 'Nugget',
+  rival5: 'Torque',
+  rival6: 'Crumple',
+  thugName: 'Preman',
+  moreBelow: 'Masih ada di bawah',
 };

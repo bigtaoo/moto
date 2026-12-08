@@ -31,10 +31,11 @@
   font: inherit; font-size: 22px; background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; cursor: pointer;
 }
 /* Something worth a tap in there (an upgrade in reach, a challenge done): a dot. A yellow tile put it
-   level with the Race button, which is the one thing on the card that should be shouting. */
+   level with the Race button, which is the one thing on the card that should be shouting. S05: the dot
+   straddles the corner, outside the text box; inside it, it sat on "4/17" of a narrow tile. */
 .shift.has { position: relative; }
 .shift.has::after {
-  content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px;
+  content: ''; position: absolute; top: -6px; right: -6px; width: 9px; height: 9px;
   border-radius: 50%; background: var(--yellow); border: 2px solid var(--ink);
 }
 /* The first upgrade in reach (3.3.59): the tile bobs, and keeps its yellow -- 3.3.64 measured that this

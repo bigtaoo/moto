@@ -6,6 +6,7 @@ import * as L from './sim/ladder';
 import { MUTATOR } from './sim/fun';
 import type { Save } from './meta';
 import { t } from './i18n';
+import { riderLabel, tierName } from './names';
 import { dent } from './tune';
 
 export const CUP_RACES = 4;
@@ -35,7 +36,7 @@ export const newCup = (of = CUP_RACES): Cup => ({ race: 0, pts: Array.from({ len
 /** How many races this cup runs to. */
 export const cupRaces = (cup: Cup) => cup.of ?? CUP_RACES;
 
-export const riderName = (id: number) => (id === 0 ? t('you') : C.ROSTER[id - 1]?.name ?? '?');
+export const riderName = (id: number) => (id === 0 ? t('you') : riderLabel(C.ROSTER[id - 1]?.name ?? '?'));
 
 /**
  * The cup's last race -- the boss race, the one the game dresses up as the finale -- scores double. On
@@ -247,7 +248,7 @@ export const upgradePrice = (save: Save, k: UpKey): number | null =>
 export function upgradeLock(save: Save, k: UpKey): string | null {
   if (save.up[k] >= L.UPGRADE_MAX[k] || save.up[k] < L.UPGRADE_CAP[save.tier][k]) return null;
   const t = L.UPGRADE_CAP.findIndex((c) => c[k] > save.up[k]);
-  return L.TIERS[t].name;
+  return tierName(t);
 }
 
 export function buyUpgrade(save: Save, k: UpKey): boolean {

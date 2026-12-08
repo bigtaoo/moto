@@ -12,6 +12,7 @@ import { Menu } from './menu';
 import { Garage } from './garage';
 import { Tags } from './hudtags';
 import { t, money } from '../i18n';
+import { riderLabel } from '../names';
 import '../style.coach.css';
 
 const $ = <T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
@@ -382,7 +383,7 @@ export class Hud {
     if (p.state !== 'away') {
       for (const r of w.riders) {
         const back = p.z - r.z;
-        if (r.huntT > 0 && r.state === 'ride' && back > 4) { chase = `${r.name} ${icon('up')} ${Math.round(back)} m`; break; }
+        if (r.huntT > 0 && r.state === 'ride' && back > 4) { chase = `${riderLabel(r.name)} ${icon('up')} ${Math.round(back)} m`; break; }
       }
     }
     if (chase !== this.last.chaser) {

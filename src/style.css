@@ -125,9 +125,9 @@ html, body {
 }
 .nemcard b { color: var(--red-lt); font-size: 17px; }
 .nemcard.show { animation: league 5s ease-out forwards; }
-.double {
-  display: flex; flex-direction: column; align-items: center; border: 0; border-radius: 999px; cursor: pointer;
-  background: var(--green); color: var(--paper); font: 900 18px var(--font); padding: 10px 22px;
+.double { /* S05: an outline, so the next-race button is the card's one solid shout (3.3.66's open item) */
+  display: flex; flex-direction: column; align-items: center; border: 3px solid var(--green); border-radius: 999px; cursor: pointer;
+  background: var(--paper); color: var(--ink); font: 900 17px var(--font); padding: 8px 22px; box-shadow: 0 3px 0 var(--green);
 }
 .double small { font-size: 12px; font-weight: 600; opacity: 0.8; }
 @keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.07); } }

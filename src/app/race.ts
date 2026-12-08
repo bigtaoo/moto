@@ -22,6 +22,7 @@ import { PAINTS, HATS } from '../shop';
 import { cupRaces, riderName, REVENGE_PAY } from '../career';
 import { usedControl, type SlapCoach, type StartCoach } from '../coach';
 import { t, money } from '../i18n';
+import { stageLabel } from '../names';
 import * as funnel from '../funnel';
 import type { GameFlow } from '../gameFlow';
 import type { Save } from '../meta';
@@ -92,9 +93,9 @@ export class RaceRun {
       : w.mutator ? t('mutPill', { name: t(`mut_${w.mutator}`) }) : w.boss >= 0 ? `${t('bossPill', { n: Math.round(BOSS.pay * w.div.prize) })} · ${t('x2pts')}` : '';
     // a free race is nobody's cup: the stage's name and the stake, not "race 1 of 4" (3.3.69)
     const league = w.chase ? t('shiftPill')
-      : daily ? `${w.div.name} · ${t('dRace')}`
-      : free ? `${w.div.name} · ${t('freeStake')} ${money(free.stake)}`
-      : t('pill', { div: w.div.name, n: save.cup.race + 1, m: cupRaces(save.cup) });
+      : daily ? `${stageLabel(w.div)} · ${t('dRace')}`
+      : free ? `${stageLabel(w.div)} · ${t('freeStake')} ${money(free.stake)}`
+      : t('pill', { div: stageLabel(w.div), n: save.cup.race + 1, m: cupRaces(save.cup) });
     this.p.hud.setLeague(league, extra);
     this.p.hud.setNemesis(nem, nem ? riderName(nem.id) : '', Math.round(REVENGE_PAY * w.div.prize));
   }

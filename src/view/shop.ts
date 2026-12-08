@@ -6,8 +6,8 @@ import type { Save } from '../meta';
 import { PAINTS, HATS, wearState, wearPrice, wearTier, carryPrice } from '../shop';
 import { hatThumb, weaponThumb } from './thumbs';
 import { type WeaponKind } from '../sim/config';
-import { TIERS } from '../sim/ladder';
 import { icon } from './icons';
+import { tierName } from '../names';
 import { t, money, type Key } from '../i18n';
 
 const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
@@ -20,7 +20,7 @@ function tag(save: Save, k: 'paint' | 'hat', i: number): { st: string; off: bool
   const price = wearPrice(k, i);
   const off = st === 'on' || st === 'locked' || (st === 'buy' && save.show < price);
   const label = st === 'on' ? t('wearing') : st === 'owned' ? t('wearIt')
-    : st === 'locked' ? `${icon('lock')} ${TIERS[wearTier(k, i)].name}` : money(price);
+    : st === 'locked' ? `${icon('lock')} ${tierName(wearTier(k, i))}` : money(price);
   return { st, off, label };
 }
 

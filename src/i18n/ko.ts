@@ -349,4 +349,23 @@ export const KO: Table = {
   swap: '변경',
   // S01
   crashed: '문제가 발생하여 게임이 멈췄습니다.',
+  // S05: names the player reads; the sim keeps the English ones as ids (src/names.ts)
+  div0: '신참 초원',
+  div1: '먼지 분지',
+  div2: '단풍길',
+  div3: '서리 고개',
+  div4: '네온 해안',
+  tier0: '아마추어',
+  tier1: '프로',
+  tier2: '레전드',
+  stageOf: '{t} {d}',
+  rival0: 'Bumper',
+  rival1: 'Wobbles',
+  rival2: 'Dent',
+  rival3: 'Sticker',
+  rival4: 'Nugget',
+  rival5: 'Torque',
+  rival6: 'Crumple',
+  thugName: '깡패',
+  moreBelow: '아래에 더 있어요',
 };

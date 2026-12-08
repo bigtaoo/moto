@@ -17,6 +17,7 @@ import { dailyRaceOpen } from '../dailyRace';
 import { shiftButton } from './results';
 import { boardButton, dailyBoardButton } from './board';
 import { LAUNCH } from '../sim/launch';
+import { stageName } from '../names';
 
 /** The button into the dummy launch, once it's open: its best score under it. */
 const launchButton = (save: Save): string =>
@@ -35,7 +36,7 @@ function nextRide(save: Save): string {
   const v = VEHICLES[i];
   const st = rideState(save, i);
   const how = st === 'locked'
-    ? `${icon('lock')} ${t('rideAt', { d: stage(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length)).name })}`
+    ? `${icon('lock')} ${t('rideAt', { d: stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length)) })}`
     : save.cash >= v.price ? `<em>${t('readyToBuy')}</em>` : t('toGo', { n: v.price - save.cash });
   return `<div class="tl"><span>${t('nextRide', { name: `<b>${rideName(i)}</b>` })}</span><span>${how}</span></div>`;
 }
@@ -47,7 +48,7 @@ const freeTile = (save: Save): string =>
 /** Where the next cup starts, and the way to move it (3.3.69). Mid-cup the stage is settled, so it hides. */
 function nextStop(save: Save): string {
   if (save.cup.race > 0 || reached(save) === 0) return '';
-  const here = stage(save.div, save.tier, save.endless).name;
+  const here = stageName(save.div, save.tier, save.endless);
   return `<div class="tl"><span>${icon('flag')} ${t('nextStop')}</span><span><b>${here}</b><button class="x2 stopgo">${t('swap')}</button></span></div>`;
 }
 

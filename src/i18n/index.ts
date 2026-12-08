@@ -1,7 +1,7 @@
 // UI text in the player's language. The language comes from the platform (Playgama Bridge
 // `platform.language`, else the browser), the settings card overrides it, `?lang=xx` overrides both for
-// testing, and anything not listed falls back to English. Division, season, rider and ride names are
-// proper nouns and stay as they are. English is in the main bundle; the rest load on demand (./more).
+// testing, and anything not listed falls back to English. Division, season, rider and ride names go
+// through the packs too (src/names.ts); the sim keeps the English ones as ids. English is in the main bundle; the rest load on demand (./more).
 
 import { EN, type Key, type Table } from './en';
 import { MORE } from './more';

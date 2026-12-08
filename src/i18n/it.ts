@@ -348,4 +348,23 @@ export const IT: Table = {
   swap: 'Cambia',
   // S01
   crashed: 'Qualcosa è andato storto e il gioco si è fermato.',
+  // S05: names the player reads; the sim keeps the English ones as ids (src/names.ts)
+  div0: 'Prato dei novellini',
+  div1: 'Conca polverosa',
+  div2: 'Pista degli aceri',
+  div3: 'Passo del gelo',
+  div4: 'Costa neon',
+  tier0: 'Dilettanti',
+  tier1: 'Pro',
+  tier2: 'Leggenda',
+  stageOf: '{d} ({t})',
+  rival0: 'Bumper',
+  rival1: 'Wobbles',
+  rival2: 'Dent',
+  rival3: 'Sticker',
+  rival4: 'Nugget',
+  rival5: 'Torque',
+  rival6: 'Crumple',
+  thugName: 'Teppista',
+  moreBelow: 'Altro più sotto',
 };

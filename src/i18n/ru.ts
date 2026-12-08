@@ -348,4 +348,23 @@ export const RU: Table = {
   swap: 'Сменить',
   // S01
   crashed: 'Что-то пошло не так, и игра остановилась.',
+  // S05: names the player reads; the sim keeps the English ones as ids (src/names.ts)
+  div0: 'Луг новичков',
+  div1: 'Пыльная чаша',
+  div2: 'Кленовая трасса',
+  div3: 'Морозный перевал',
+  div4: 'Неоновый берег',
+  tier0: 'Любители',
+  tier1: 'Профи',
+  tier2: 'Легенда',
+  stageOf: '{d} ({t})',
+  rival0: 'Bumper',
+  rival1: 'Wobbles',
+  rival2: 'Dent',
+  rival3: 'Sticker',
+  rival4: 'Nugget',
+  rival5: 'Torque',
+  rival6: 'Crumple',
+  thugName: 'Громила',
+  moreBelow: 'Ниже ещё',
 };

@@ -159,7 +159,29 @@ export class Results {
   private shownAt = 0;
   private again: (() => void) | null = null;
 
-  constructor(private readonly el: HTMLElement) {}
+  /** S05: a pill at the bottom of the screen while the card runs on below it. */
+  private readonly hint: HTMLElement;
+
+  constructor(private readonly el: HTMLElement) {
+    this.hint = el.appendChild(document.createElement('div'));
+    this.hint.className = 'scrollhint';
+    const fit = () => this.fit();
+    el.addEventListener('scroll', fit, { passive: true });
+    el.addEventListener('toggle', fit, true); // the details fold opening or closing
+    window.addEventListener('resize', fit);
+  }
+
+  /** Whether there is more of the card under the screen's bottom edge, shown by the hint. */
+  private fit(): void {
+    const el = this.el;
+    el.classList.toggle('more-below', this.open && el.scrollHeight - el.clientHeight - el.scrollTop > 8);
+  }
+
+  private reveal(): void {
+    this.hint.innerHTML = `${icon('up')} ${t('moreBelow')}`;
+    this.el.classList.remove('hidden');
+    this.fit();
+  }
 
   get open(): boolean {
     return !this.el.classList.contains('hidden');
@@ -191,7 +213,7 @@ export class Results {
     (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
     (card.querySelector('.shiftgo') as HTMLButtonElement).onclick = guard(on.shift);
     (card.querySelector('.home') as HTMLButtonElement).onclick = guard(on.home);
-    this.el.classList.remove('hidden');
+    this.reveal();
   }
 
   /** A finished free race. */
@@ -205,7 +227,7 @@ export class Results {
     (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
     (card.querySelector('.freego') as HTMLButtonElement).onclick = guard(on.pick);
     (card.querySelector('.home') as HTMLButtonElement).onclick = guard(on.home);
-    this.el.classList.remove('hidden');
+    this.reveal();
   }
 
   /** A finished daily challenge. */
@@ -217,7 +239,7 @@ export class Results {
     this.again = on.again;
     (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
     (card.querySelector('.home') as HTMLButtonElement).onclick = guard(on.home);
-    this.el.classList.remove('hidden');
+    this.reveal();
   }
 
   /** Show (or redraw, after a purchase) the screen; a redraw keeps the time it came up. */
@@ -247,8 +269,8 @@ export class Results {
       ${n >= NEW.double && res.double > 0 && !res.doubled ? `<button class="double"><span>${icon('play')} ${t('double', { n: res.double })}</span><small>${t('watchAd')}</small></button>` : ''}
       ${more(res, d, n)}
       <div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.show ? ` <em>${t('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>
-      <button class="primary again">${againLabel(res.league)}</button>
-      <div class="tiles">${garageButton(save)}${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${t('toMenu')}</button>` : ''}</div>`;
+      <div class="acts"><button class="primary again">${againLabel(res.league)}</button>
+      <div class="tiles">${garageButton(save)}${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${t('toMenu')}</button>` : ''}</div></div>`;
     const guard = (f: () => void) => () => { if (this.armed) f(); };
     (card.querySelector('.garagego') as HTMLButtonElement).onclick = guard(on.garage);
     this.again = on.again;
@@ -259,7 +281,7 @@ export class Results {
     if (hm) hm.onclick = guard(on.home);
     const dbl = card.querySelector<HTMLButtonElement>('.double');
     if (dbl) dbl.onclick = guard(() => { dbl.disabled = true; on.double(); });
-    this.el.classList.remove('hidden');
+    this.reveal();
   }
 }
 
@@ -274,9 +296,9 @@ export function shiftHtml(r: ShiftResult, save: Save): string {
       ${row(t('earned'), money(r.earned), 'total')}
     </div>
     <div class="cashline">${t('cash')} <b>${money(save.cash)}</b></div>
-    <button class="primary again">${t('backToCup')}</button>
+    <div class="acts"><button class="primary again">${t('backToCup')}</button>
     ${shiftButton(save, 'shift shiftgo')}
-    <button class="shift home">${t('toMenu')}</button>`;
+    <button class="shift home">${t('toMenu')}</button></div>`;
 }
 
 /** A finished free race: the stake, what the place brought back, and nothing else (3.3.69). */
@@ -295,9 +317,9 @@ export function freeHtml(r: FreeResult, save: Save, again: boolean): string {
     <div class="sub">${r.name} · ${r.time.toFixed(1)} s</div>
     ${rows}
     <div class="cashline">${t('cash')} <b>${money(save.cash)}</b></div>
-    <button class="primary again"${again ? '' : ' disabled'}>${r.stake === 0 ? t('freeAgainFree') : t('freeAgain', { n: money(r.stake) })}</button>
+    <div class="acts"><button class="primary again"${again ? '' : ' disabled'}>${r.stake === 0 ? t('freeAgainFree') : t('freeAgain', { n: money(r.stake) })}</button>
     <div class="tiles"><button class="shift freego">${icon('flag')} ${t('freeRace')}</button>
-      <button class="shift home">${t('toMenu')}</button></div>`;
+      <button class="shift home">${t('toMenu')}</button></div></div>`;
 }
 
 /**
@@ -323,8 +345,8 @@ export function dailyRaceHtml(r: DailyRaceResult, save: Save): string {
     </div>
     <div class="rows">${r.paid ? row(t('dRacePay'), money(r.paid), 'good') : ''}${row(t('boardDaily'), num(r.pts), 'total')}</div>
     <div class="cashline">${t('cash')} <b>${money(save.cash)}</b></div>
-    <button class="primary again">${t('dRaceAgain')}</button>
-    <button class="shift home">${t('toMenu')}</button>`;
+    <div class="acts"><button class="primary again">${t('dRaceAgain')}</button>
+    <button class="shift home">${t('toMenu')}</button></div>`;
 }
 
 /**

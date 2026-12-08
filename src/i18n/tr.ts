@@ -348,4 +348,23 @@ export const TR: Table = {
   swap: 'Değiştir',
   // S01
   crashed: 'Bir sorun oluştu ve oyun durdu.',
+  // S05: names the player reads; the sim keeps the English ones as ids (src/names.ts)
+  div0: 'Çaylak Çayırı',
+  div1: 'Toz Çanağı',
+  div2: 'Akçaağaç Yolu',
+  div3: 'Ayaz Geçidi',
+  div4: 'Neon Sahili',
+  tier0: 'Amatör',
+  tier1: 'Profesyonel',
+  tier2: 'Efsane',
+  stageOf: '{t} {d}',
+  rival0: 'Bumper',
+  rival1: 'Wobbles',
+  rival2: 'Dent',
+  rival3: 'Sticker',
+  rival4: 'Nugget',
+  rival5: 'Torque',
+  rival6: 'Crumple',
+  thugName: 'Kabadayı',
+  moreBelow: 'Aşağıda devamı var',
 };

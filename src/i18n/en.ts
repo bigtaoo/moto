@@ -354,6 +354,25 @@ export const EN = {
   swap: 'Change',
   // S01
   crashed: 'Something went wrong and the game stopped.',
+  // S05: names the player reads; the sim keeps the English ones as ids (src/names.ts)
+  div0: 'Rookie Meadow',
+  div1: 'Dust Bowl',
+  div2: 'Maple Run',
+  div3: 'Frost Pass',
+  div4: 'Neon Coast',
+  tier0: 'Amateur',
+  tier1: 'Pro',
+  tier2: 'Legend',
+  stageOf: '{t} {d}',
+  rival0: 'Bumper',
+  rival1: 'Wobbles',
+  rival2: 'Dent',
+  rival3: 'Sticker',
+  rival4: 'Nugget',
+  rival5: 'Torque',
+  rival6: 'Crumple',
+  thugName: 'Thug',
+  moreBelow: 'More below',
 };
 
 export type Key = keyof typeof EN;

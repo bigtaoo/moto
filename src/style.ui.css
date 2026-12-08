@@ -112,3 +112,19 @@
 .subpage .shift.pick.on { background: var(--panel-warm); }
 /* the lobby's "next stop" line: the name, then the way to move it */
 .tl .stopgo { margin-left: 6px; }
+
+/* S05: the results card's buttons travel as one block. In one column it is no box at all, so the next-race
+   button stays sticky against the card; landscape gives the block the right-hand column (style.landscape.css). */
+.acts { display: contents; }
+/* The tiles come after the sticky button, so they are never under it while it floats: they paint over its paper
+   band, which otherwise sat on their top edge and on the garage tile's dot. */
+#results .acts .tiles { position: relative; z-index: 2; }
+/* While the card runs on under the screen's edge, a pill says so, and the sticky button steps up over it. */
+.scrollhint {
+  display: none; position: fixed; left: 50%; bottom: max(6px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 3; align-items: center; gap: 4px; padding: 3px 12px; border-radius: 999px; pointer-events: none;
+  background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 800; white-space: nowrap;
+}
+.scrollhint svg { transform: rotate(180deg); }
+.more-below > .scrollhint { display: inline-flex; }
+#results.more-below .card .again { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 30px); }

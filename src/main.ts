@@ -42,7 +42,6 @@ function localize(): void {
   titleEl.querySelector('button')!.textContent = t('race');
   hud.localize();
 }
-localize();
 
 /** The countdown's wait for a keyboard player's click, and the telemetry for it (src/keyWait.ts). */
 const keys = new KeyWait((seconds, held) => funnel.event('keys_wait', { seconds, held: held ? 1 : 0 }));

@@ -348,4 +348,23 @@ export const ES: Table = {
   swap: 'Cambiar',
   // S01
   crashed: 'Algo salió mal y el juego se detuvo.',
+  // S05: names the player reads; the sim keeps the English ones as ids (src/names.ts)
+  div0: 'Prado novato',
+  div1: 'Cuenca polvorienta',
+  div2: 'Ruta del arce',
+  div3: 'Paso helado',
+  div4: 'Costa neón',
+  tier0: 'Aficionado',
+  tier1: 'Pro',
+  tier2: 'Leyenda',
+  stageOf: '{d} ({t})',
+  rival0: 'Bumper',
+  rival1: 'Wobbles',
+  rival2: 'Dent',
+  rival3: 'Sticker',
+  rival4: 'Nugget',
+  rival5: 'Torque',
+  rival6: 'Crumple',
+  thugName: 'Matón',
+  moreBelow: 'Más abajo',
 };
