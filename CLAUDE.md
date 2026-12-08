@@ -21,7 +21,7 @@
 - 新的玩家可见文字必须 15 种语言全加（`src/i18n/`）。每个会话把自己的键放在文件末尾一个连续块里，块首注释 `// Sxx`。
 - 新功能有自己的界面，不往标题卡片里再塞一行。赛中反馈不放在视线正中，也不钉在玩家身上。
 - 花钱口要能重复、能随进度涨价，不做一次性的。
-- 数值改了以后重新生成平衡表：`npx tsx docs/tools/gen-balance.ts`。
+- 数值改了以后重新生成平衡表：`npx tsx docs/tools/gen-balance.ts`（忘了的话 `npm run check` 里的 `check:balance` 会红）。
 - 提交前 `npm run check` 必须全过。
 
 ## 验收

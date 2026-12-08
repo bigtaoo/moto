@@ -22,7 +22,7 @@ npm run dev
 
 | 命令 | 做什么 |
 |---|---|
-| `npm run check` | 提交前必须全过：前后端类型检查、文件长度（≤ 500 行）、全部测试、正式构建、包体预算 |
+| `npm run check` | 提交前必须全过：前后端类型检查、平衡表是否过期、文件长度（≤ 500 行）、全部测试、正式构建、包体预算 |
 | `npm test` | vitest；`src/sim/determinism.test.ts` 扫模拟层的禁用 API，`world.test.ts` 比黄金哈希 |
 | `npm run bot` / `first20` / `seasons` | 无头跑模拟：每局时长、名次、经济曲线、开局 20 秒 |
 | `npm run telemetry:pull` / `telemetry:trace` | 拉自己收集器的数据（存在 `telemetry-archive/`，不进 git）；按会话回放事件 |

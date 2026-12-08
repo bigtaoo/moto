@@ -4,8 +4,7 @@
 //   npx tsx docs/tools/gen-balance.ts            (writes docs/平衡表.md)
 //   npx tsx docs/tools/gen-balance.ts --check    (exits 1 if the file on disk is out of date)
 //
-// It lives under docs/ because S04 (docs reorganisation) was not allowed to touch scripts/ or package.json;
-// moving it next to the other scripts and adding an npm script is left to whoever owns scripts/.
+// `npm run check` runs it with --check (`check:balance`), and tsconfig includes docs/tools so it is typechecked.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -20,7 +19,12 @@ const md: string[] = [];
 const p = (...l: string[]) => md.push(...l);
 const row = (...c: (string | number)[]) => `| ${c.join(' | ')} |`;
 const head = (...c: string[]) => [row(...c), row(...c.map(() => '---'))];
-const n = (x: number, d = 2) => (Number.isInteger(x) ? String(x) : x.toFixed(d).replace(/0+$/, '').replace(/\.$/, ''));
+// Two decimals, but never round a small non-zero value away to "0": that gets two significant digits instead.
+const n = (x: number, d = 2): string => {
+  if (Number.isInteger(x)) return String(x);
+  const f = x.toFixed(d);
+  return Number(f) === 0 ? String(Number(x.toPrecision(2))) : f.replace(/0+$/, '').replace(/\.$/, '');
+};
 const money = (x: number) => `$${Math.round(x).toLocaleString('en-US')}`;
 const sgn = (x: number) => (x > 0 ? `+${n(x)}` : n(x));
 
@@ -44,7 +48,8 @@ p(...head('第几局', '长度倍数', '车流倍数', '对手极速'));
 for (let i = 0; i < C.ROOKIE.rivalTop.length; i++) {
   p(row(i + 1, n(C.rookieEase(i, 'len')), n(C.rookieEase(i, 'traffic')), `${sgn(C.rookieTop(i))} m/s`));
 }
-p(row(`${C.ROOKIE.rivalTop.length + 1} 起`, 1, 1, '0'));
+const after = C.ROOKIE.rivalTop.length;
+p(row(`${after + 1} 起`, n(C.rookieEase(after, 'len')), n(C.rookieEase(after, 'traffic')), `${sgn(C.rookieTop(after))} m/s`));
 p('');
 
 p('## 玩家', '');
@@ -53,7 +58,7 @@ for (const k of ['top', 'steer', 'hp'] as const) {
   p(row(k, n(C.PLAYER_BASE[k]), `+${n(L.UPGRADE_STEP[k])}`, L.UPGRADE_MAX[k], L.UPGRADE_CAP.map((c, i) => `${L.TIERS[i].name} ${c[k]}`).join(' / ')));
 }
 p(row('accel', n(C.PLAYER_BASE.accel), '—', '—', '—'), '');
-p('升级价格 `upgradeCost(level) = round(250 × 1.6^level)`，level 是当前等级（买第 level+1 级）：', '');
+p('升级价格是 `upgradeCost(level)`（`src/sim/config.ts`），level 是当前等级（买第 level+1 级）：', '');
 const maxLv = Math.max(L.UPGRADE_MAX.top, L.UPGRADE_MAX.steer, L.UPGRADE_MAX.hp);
 p(...head('当前等级', ...Array.from({ length: maxLv }, (_, i) => String(i))));
 p(row('价格', ...Array.from({ length: maxLv }, (_, i) => money(C.upgradeCost(i)))));
@@ -127,8 +132,9 @@ p(`带进场的武器（每局一件，价格 = 基价 × 奖金倍数^${S.CARRY
 const kinds = Object.keys(S.CARRY) as C.WeaponKind[];
 p(...head('站', ...kinds));
 for (let t = 0; t < L.TIERS.length; t++) for (let d = 0; d < L.DIVISIONS.length; d++) {
-  const pr = L.stage(d, t).prize;
-  p(row(L.stage(d, t).name, ...kinds.map((k) => money(Math.round((S.CARRY[k] * pr ** S.CARRY_CURVE) / 10) * 10))));
+  // carryPrice reads only div, tier and endless from the save.
+  const at = { div: d, tier: t, endless: 0 } as Parameters<typeof S.carryPrice>[0];
+  p(row(L.stage(d, t).name, ...kinds.map((k) => money(S.carryPrice(at, k)))));
 }
 p('', '外观（只用表演奖金 `save.show` 买，§3.3.79）：', '');
 p(...head('涂装', '价格', '开卖赛季'));

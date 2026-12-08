@@ -69,7 +69,7 @@ glance what the game is, which is dummies knocking each other off silly vehicles
 - `scripts/gag_hunt.ts` finds the moments to film. It rides races headless the way `?bot` does and scores each player gag: a shove into a car, a haymaker, a stomp, a bowl, the player's own wipeouts.
   - The sim is deterministic, so `capture_trailer.mjs --at <tick>` with the same save films the same moment.
   - `--cine ±1 --speed 0.5` gives the race replay's roadside camera at half speed.
-- Getting the trailer into the catalog is not solved yet (design doc §3.3.91).
+- Getting the trailer into the catalog is not solved yet ([round log §3.3.91](../docs/轮次/3.3.91-100.md)).
   - According to Playgama, the trailer reaches the catalog only with a submit that a **moderator** publishes.
   - Dummy Brawl is already live in the catalog, so a console submit is auto-reviewed and published within seconds. It never reaches a moderator, and the trailer did not reach the catalog on 11-30.
   - A catalog update (`send_playgama_catalog_update`) does not carry the trailer either. Worse, it counts as the last submit, which locks the console's submit until the form changes again.
