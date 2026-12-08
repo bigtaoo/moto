@@ -62,7 +62,9 @@ function configured(): string {
     const asked = new URLSearchParams(location.search).get('telemetry');
     if (asked === 'off') return '';
     if (asked) return asked;
-  } catch { /* no location (tests): fall through */ }
+  } catch {
+    /* no location (tests): fall through */
+  }
   return url;
 }
 
@@ -103,12 +105,24 @@ export function post(evs: WireEvent[], extra: { uid?: string } = {}, leaving = f
     // sendBeacon is capped (64 KB in Chrome) and refuses when the queue is full; fetch then still has
     // a chance while the page lives.
     if (leaving && navigator.sendBeacon?.(to, new Blob([body], { type: WIRE_TYPE }))) return true;
-    void fetch(to, { method: 'POST', body, keepalive: true, headers: { 'content-type': WIRE_TYPE }, mode: 'cors', credentials: 'omit' })
+    void fetch(to, {
+      method: 'POST',
+      body,
+      keepalive: true,
+      headers: { 'content-type': WIRE_TYPE },
+      mode: 'cors',
+      credentials: 'omit',
+    })
       // Handed to the browser is not arrived: a dropped connection, a blocked address, a collector that
       // is down -- all of them land here, and until this they took the batch with them. Back in the
       // queue it goes. A 4xx other than 429 is the one exception: the server read this body and refused
       // it on purpose, and sending the same bytes again would only be refused again.
-      .then((r) => { if (r.status === 429 || r.status >= 500) requeue(evs); }, () => requeue(evs));
+      .then(
+        (r) => {
+          if (r.status === 429 || r.status >= 500) requeue(evs);
+        },
+        () => requeue(evs),
+      );
     return true;
   } catch {
     batches--;
@@ -128,7 +142,9 @@ let hold = 0;
 /** The marker that stands where the cap threw events away. */
 const DROPPED = 'telemetry_dropped';
 
-const onHide = (): void => { if (document.visibilityState === 'hidden') flush(true); };
+const onHide = (): void => {
+  if (document.visibilityState === 'hidden') flush(true);
+};
 const onLeave = (): void => flush(true);
 
 /**
@@ -154,8 +170,17 @@ export function identify(id: string): void {
 export function collect(event: string, data?: Record<string, string | number | boolean>): void {
   if (!telemetryUrl()) return;
   listen();
-  if (queue.length >= MAX_QUEUE) { dropped++; return; }
-  queue.push({ e: event, i: seq++, s: Math.round(performance.now()) / 1000, t: Date.now(), ...(data ? { d: { ...data } } : {}) });
+  if (queue.length >= MAX_QUEUE) {
+    dropped++;
+    return;
+  }
+  queue.push({
+    e: event,
+    i: seq++,
+    s: Math.round(performance.now()) / 1000,
+    t: Date.now(),
+    ...(data ? { d: { ...data } } : {}),
+  });
   if (queue.length >= MAX_BATCH) flush();
   else if (!timer) timer = setTimeout(() => flush(), FLUSH_MS);
 }
@@ -196,7 +221,10 @@ function trim(): void {
  * all that survives it. A send the browser refused leaves the events queued for the next try.
  */
 export function flush(leaving = false): void {
-  if (timer) { clearTimeout(timer); timer = null; }
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
   if (!queue.length) return;
   // Inside the cooldown after a failure nothing goes out, but nothing is abandoned either: one timer,
   // set for the far side of it. The page going away is the exception -- that send is the last there is.
@@ -223,7 +251,10 @@ export function flush(leaving = false): void {
 
 /** Test seam: drop the queue, the timer and the listeners. */
 export function resetCollector(): void {
-  if (timer) { clearTimeout(timer); timer = null; }
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
   queue.length = 0;
   seq = 0;
   dropped = 0;

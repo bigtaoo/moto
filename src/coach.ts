@@ -9,9 +9,13 @@ import type { Hint } from './view/hud';
 // 3.3.65: each half of the controls line stays up until that control has been used, not for six seconds from
 // GO: on r46 a tenth of desktop players took over 28 s to steer and over 34 s to slap, so the whole tail went
 // hunting after the line had gone.
-let usedSteer = false, usedSlap = false;
+let usedSteer = false,
+  usedSlap = false;
 /** The player drove the bike with this control, so its half of the line has done its job. */
-export const usedControl = (k: 'steer' | 'slap'): void => { if (k === 'steer') usedSteer = true; else usedSlap = true; };
+export const usedControl = (k: 'steer' | 'slap'): void => {
+  if (k === 'steer') usedSteer = true;
+  else usedSlap = true;
+};
 /** What the controls line should say while `teach` (a rookie racing, with no bigger card up). */
 export const hintNeed = (teach: boolean): Hint | 'off' =>
   teach && (!usedSteer || !usedSlap) ? { steer: !usedSteer, slap: !usedSlap } : 'off';
@@ -135,7 +139,8 @@ export class StartCoach {
    */
   frame(dt: number, live: boolean, countdown: number, steered: boolean): boolean {
     if (this.phase === 'off' || this.phase === 'done') return false;
-    if (countdown <= 0) { // GO came without us: nothing left to teach here
+    if (countdown <= 0) {
+      // GO came without us: nothing left to teach here
       if (this.phase === 'on') this.end(false);
       else this.phase = 'off';
       return false;

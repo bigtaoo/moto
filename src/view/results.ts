@@ -105,17 +105,27 @@ export interface DailyRaceActions {
 export const shiftButton = (save: Save, cls = 'shift'): string =>
   `<button class="${cls}"><span>${icon('target')} ${t('shiftGo')}</span><small>${t('shiftTip', { n: bountyPay(stage(save.div, save.tier, save.endless).prize) })}</small></button>`;
 
-const DAILY_NAMES: Record<Kind, Key> = { kos: 'dKos', shoves: 'dShoves', podium: 'dPodium', near: 'dNear', races: 'dRaces', chain: 'dChain', grudge: 'dGrudge' };
+const DAILY_NAMES: Record<Kind, Key> = {
+  kos: 'dKos',
+  shoves: 'dShoves',
+  podium: 'dPodium',
+  near: 'dNear',
+  races: 'dRaces',
+  chain: 'dChain',
+  grudge: 'dGrudge',
+};
 /** How long the screen is up before a tap or key on it counts. */
 const ARM_MS = 600;
 
 /** The day's challenges as a list: done ones ticked, the others with their progress. */
 export function dailyHtml(rows: DailyRow[], fresh: Kind[] = [], pay = 0, extra = ''): string {
-  const items = rows.map((r) => {
-    const cls = r.done ? (fresh.includes(r.kind) ? 'done new' : 'done') : '';
-    const right = fresh.includes(r.kind) ? `+${money(pay)}` : r.done ? icon('star') : `${r.prog}/${r.goal}`;
-    return `<div class="dc ${cls}"><span>${t(DAILY_NAMES[r.kind], { n: r.goal })}</span><b>${right}</b></div>`;
-  }).join('');
+  const items = rows
+    .map((r) => {
+      const cls = r.done ? (fresh.includes(r.kind) ? 'done new' : 'done') : '';
+      const right = fresh.includes(r.kind) ? `+${money(pay)}` : r.done ? icon('star') : `${r.prog}/${r.goal}`;
+      return `<div class="dc ${cls}"><span>${t(DAILY_NAMES[r.kind], { n: r.goal })}</span><b>${right}</b></div>`;
+    })
+    .join('');
   return `<div class="daily"><div class="cuphead">${t('daily')}</div>${items}${extra}</div>`;
 }
 
@@ -148,9 +158,13 @@ function newsLine(res: RaceResult): string {
 
 /** The race's background -- cup, challenges, feud, grudges -- one tap away under the pay. */
 function more(res: RaceResult, d: DailyOutcome, n: number): string {
-  const body = feudCard(res) + leagueHtml(res.league)
-    + (n >= NEW.daily ? dailyHtml(d.rows, d.done, d.done.length ? d.cash / d.done.length : 0) : '')
-    + (res.grudges.length ? `<div class="grudges">${t('holding')} <b>${res.grudges.join(', ')}</b><br><small>${t('grudgeTip', { n: GRUDGE_BONUS })}</small></div>` : '');
+  const body =
+    feudCard(res) +
+    leagueHtml(res.league) +
+    (n >= NEW.daily ? dailyHtml(d.rows, d.done, d.done.length ? d.cash / d.done.length : 0) : '') +
+    (res.grudges.length
+      ? `<div class="grudges">${t('holding')} <b>${res.grudges.join(', ')}</b><br><small>${t('grudgeTip', { n: GRUDGE_BONUS })}</small></div>`
+      : '');
   const news = newsLine(res);
   return `<details class="more"><summary><span>${t('details')}</span>${news ? `<em>${news}</em>` : ''}</summary>${body}</details>`;
 }
@@ -170,7 +184,8 @@ export class Results {
     el.addEventListener('toggle', fit, true); // the details fold opening or closing
     window.addEventListener('resize', fit);
     // the card can change height with no scroll or resize (a late font, a redraw): the hint follows it
-    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(el.querySelector('.card') as HTMLElement);
+    if (typeof ResizeObserver !== 'undefined')
+      new ResizeObserver(fit).observe(el.querySelector('.card') as HTMLElement);
   }
 
   /** Whether there is more of the card under the screen's bottom edge, shown by the hint. */
@@ -212,7 +227,9 @@ export class Results {
     this.shownAt = performance.now();
     const card = this.el.querySelector('.card') as HTMLElement;
     card.innerHTML = shiftHtml(r, save);
-    const guard = (f: () => void) => () => { if (this.armed) f(); };
+    const guard = (f: () => void) => () => {
+      if (this.armed) f();
+    };
     this.again = on.again;
     (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
     (card.querySelector('.shiftgo') as HTMLButtonElement).onclick = guard(on.shift);
@@ -226,7 +243,9 @@ export class Results {
     const card = this.el.querySelector('.card') as HTMLElement;
     const can = save.cash >= r.stake;
     card.innerHTML = freeHtml(r, save, can);
-    const guard = (f: () => void) => () => { if (this.armed) f(); };
+    const guard = (f: () => void) => () => {
+      if (this.armed) f();
+    };
     this.again = can ? on.again : on.pick;
     (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
     (card.querySelector('.freego') as HTMLButtonElement).onclick = guard(on.pick);
@@ -239,7 +258,9 @@ export class Results {
     this.shownAt = performance.now();
     const card = this.el.querySelector('.card') as HTMLElement;
     card.innerHTML = dailyRaceHtml(r, save);
-    const guard = (f: () => void) => () => { if (this.armed) f(); };
+    const guard = (f: () => void) => () => {
+      if (this.armed) f();
+    };
     this.again = on.again;
     (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
     (card.querySelector('.home') as HTMLButtonElement).onclick = guard(on.home);
@@ -275,7 +296,9 @@ export class Results {
       <div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.show ? ` <em>${t('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>
       <div class="acts"><button class="primary again">${againLabel(res.league)}</button>
       <div class="tiles">${garageButton(save)}${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${t('toMenu')}</button>` : ''}</div></div>`;
-    const guard = (f: () => void) => () => { if (this.armed) f(); };
+    const guard = (f: () => void) => () => {
+      if (this.armed) f();
+    };
     (card.querySelector('.garagego') as HTMLButtonElement).onclick = guard(on.garage);
     this.again = on.again;
     (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
@@ -284,7 +307,11 @@ export class Results {
     const hm = card.querySelector<HTMLButtonElement>('.home');
     if (hm) hm.onclick = guard(on.home);
     const dbl = card.querySelector<HTMLButtonElement>('.double');
-    if (dbl) dbl.onclick = guard(() => { dbl.disabled = true; on.double(); });
+    if (dbl)
+      dbl.onclick = guard(() => {
+        dbl.disabled = true;
+        on.double();
+      });
     this.reveal();
   }
 }
@@ -310,7 +337,10 @@ export function freeHtml(r: FreeResult, save: Save, again: boolean): string {
   const net = r.paid - r.stake;
   // Nothing staked, nothing to settle: a ride for its own sake shows the place and the time, and the win
   // is a win. With a stake the three rows are the whole story, and only a profit is called one.
-  const rows = r.stake === 0 ? '' : `
+  const rows =
+    r.stake === 0
+      ? ''
+      : `
     <div class="rows">
       ${row(t('freeStake'), money(-r.stake), 'bad')}
       ${row(t('prize', { o: ord(r.place) }), money(r.paid), r.paid ? 'good' : '')}
@@ -397,23 +427,33 @@ function feudRows(res: RaceResult): string {
 function feudCard(res: RaceResult): string {
   const { out, nemesis, name } = res.feud;
   if (out.broken) return `<div class="nemres win">${icon('skull')} ${t('brokenCard', { name: name(out.vs!) })}</div>`;
-  if (out.fresh !== null) return `<div class="nemres">${icon('skull')} ${t('newNem')} <b>${name(out.fresh)}</b><small>${t('newNemTip', { n: BREAK_AT })}</small></div>`;
-  if (nemesis) return `<div class="nemres small">${icon('skull')} ${t('nem')} <b>${name(nemesis.id)}</b> · ${t('nemBeaten', { p: nemesis.paid, n: BREAK_AT })}<small>${t('nemTip')}</small></div>`;
+  if (out.fresh !== null)
+    return `<div class="nemres">${icon('skull')} ${t('newNem')} <b>${name(out.fresh)}</b><small>${t('newNemTip', { n: BREAK_AT })}</small></div>`;
+  if (nemesis)
+    return `<div class="nemres small">${icon('skull')} ${t('nem')} <b>${name(nemesis.id)}</b> · ${t('nemBeaten', { p: nemesis.paid, n: BREAK_AT })}<small>${t('nemTip')}</small></div>`;
   return '';
 }
 
 /** The cup table after this race (the top 3 and the player), and how the cup ended if it did. */
 function leagueHtml(l: League): string {
-  const rows = l.table.filter((r) => r.rank <= 3 || r.me).map((r) =>
-    `<div class="st ${r.me ? 'me' : ''} ${r.rank <= 3 ? 'up' : ''}"><span>${r.rank}. ${r.name}</span><b>${r.pts}</b></div>`).join('');
+  const rows = l.table
+    .filter((r) => r.rank <= 3 || r.me)
+    .map(
+      (r) =>
+        `<div class="st ${r.me ? 'me' : ''} ${r.rank <= 3 ? 'up' : ''}"><span>${r.rank}. ${r.name}</span><b>${r.pts}</b></div>`,
+    )
+    .join('');
   const e = l.end;
   const bonus = e?.bonus ? ` +${money(e.bonus)}` : '';
   // the last division promotes nobody, so "top 3 go up" would be a lie there: say what it really takes
   const head = e
-    ? e.onGate ? `<div class="cupend win">${t('through', { o: ord(e.rank), n: e.bonus })}</div>`
-      : e.champion ? `<div class="cupend win">${t('champion', { n: e.bonus })}</div>`
-      : e.promoted ? `<div class="cupend win">${t('promoted', { o: ord(e.rank) })}${bonus}</div>`
-      : `<div class="cupend">${t('cupRank', { o: ord(e.rank) })}${bonus} · ${t(e.last ? (e.gateNext ? 'topAgain' : 'topWin') : 'top3')}</div>`
+    ? e.onGate
+      ? `<div class="cupend win">${t('through', { o: ord(e.rank), n: e.bonus })}</div>`
+      : e.champion
+        ? `<div class="cupend win">${t('champion', { n: e.bonus })}</div>`
+        : e.promoted
+          ? `<div class="cupend win">${t('promoted', { o: ord(e.rank) })}${bonus}</div>`
+          : `<div class="cupend">${t('cupRank', { o: ord(e.rank) })}${bonus} · ${t(e.last ? (e.gateNext ? 'topAgain' : 'topWin') : 'top3')}</div>`
     : '';
   // after the second-to-last race, say what is coming: the finale scores double (career.ts FINALE_PTS)
   // and, while it runs, the one thing the next race is for: the points to the places that go up (3.3.59)

@@ -13,16 +13,26 @@ const host = vi.hoisted(() => ({
 }));
 
 vi.mock('./platform', () => ({
-  track: (name: string, data?: Record<string, unknown>) => { host.sent.push({ name, data: data ?? {} }); },
-  saveData: (json: string) => { host.saved.push(json); },
+  track: (name: string, data?: Record<string, unknown>) => {
+    host.sent.push({ name, data: data ?? {} });
+  },
+  saveData: (json: string) => {
+    host.saved.push(json);
+  },
   showRewarded: () => Promise.resolve(host.ad),
 }));
-vi.mock('./telemetry', () => ({ bought: () => { host.bought++; } }));
+vi.mock('./telemetry', () => ({
+  bought: () => {
+    host.bought++;
+  },
+}));
 
 const { counted, shopActions, streakDouble } = await import('./shopping');
 // the coin is a cue (src/cues.ts): the test listens where the view's audio would
 const { hear } = await import('./cues');
-hear((c) => { if (c === 'coin') host.coins++; });
+hear((c) => {
+  if (c === 'coin') host.coins++;
+});
 
 /** Just enough of a button for `streakDouble` to wire itself to. */
 function button() {
@@ -39,7 +49,13 @@ function shop(cash = 10_000) {
   save.show = cash;
   let redraws = 0;
   const won: { id: string; pay: number }[] = [];
-  const act = shopActions(save, () => { redraws++; }, (u) => won.push(...u));
+  const act = shopActions(
+    save,
+    () => {
+      redraws++;
+    },
+    (u) => won.push(...u),
+  );
   return { save, act, won, redraws: () => redraws };
 }
 
@@ -154,7 +170,10 @@ describe('the results screen does the shopping', () => {
   it('counts the achievements a purchase won, with one jingle for the lot', () => {
     const save = parseSave(null);
     save.ach = ['a', 'b'];
-    const got = counted(save, [{ id: 'rich', pay: 250 }, { id: 'stylish', pay: 100 }]);
+    const got = counted(save, [
+      { id: 'rich', pay: 250 },
+      { id: 'stylish', pay: 100 },
+    ]);
 
     expect(got.length).toBe(2);
     expect(named('achievement').map((e) => e.data)).toEqual([
@@ -201,7 +220,9 @@ describe('the results screen does the shopping', () => {
       save.streak.pay = 300;
       const btn = button();
       let redraws = 0;
-      streakDouble(save, btn, () => { redraws++; });
+      streakDouble(save, btn, () => {
+        redraws++;
+      });
       host.ad = true;
 
       click(btn);
@@ -224,7 +245,9 @@ describe('the results screen does the shopping', () => {
       save.streak.pay = 300;
       const btn = button();
       let redraws = 0;
-      streakDouble(save, btn, () => { redraws++; });
+      streakDouble(save, btn, () => {
+        redraws++;
+      });
 
       click(btn);
       await vi.waitFor(() => expect(redraws).toBe(1));

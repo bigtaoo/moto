@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 type Sent = { name: string; data: Record<string, unknown> };
 
-async function boot(board: { setScore: (id: string, s: number) => Promise<unknown>; getEntries?: (id: string) => Promise<unknown> }) {
+async function boot(board: {
+  setScore: (id: string, s: number) => Promise<unknown>;
+  getEntries?: (id: string) => Promise<unknown>;
+}) {
   vi.resetModules();
   const sent: Sent[] = [];
   const bridge = {
@@ -26,7 +29,10 @@ async function boot(board: { setScore: (id: string, s: number) => Promise<unknow
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
 describe('leaderboard analytics', () => {
-  beforeEach(() => { vi.unstubAllGlobals(); vi.spyOn(console, 'warn').mockImplementation(() => {}); });
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
 
   it('says a write landed', async () => {
     const { p, sent } = await boot({ setScore: () => Promise.resolve() });
@@ -39,7 +45,12 @@ describe('leaderboard analytics', () => {
 
   it('says a write failed, and tries that score again after the next race', async () => {
     const calls: number[] = [];
-    const { p, sent } = await boot({ setScore: (_id, s) => { calls.push(s); return Promise.reject(new Error('nope')); } });
+    const { p, sent } = await boot({
+      setScore: (_id, s) => {
+        calls.push(s);
+        return Promise.reject(new Error('nope'));
+      },
+    });
     p.submitScore('takedowns', 12);
     await settle();
     p.submitScore('takedowns', 12);
@@ -53,18 +64,30 @@ describe('leaderboard analytics', () => {
 
   it('keeps the two boards apart: the same number lands on each of them', async () => {
     const calls: [string, number][] = [];
-    const { p } = await boot({ setScore: (id, s) => { calls.push([id, s]); return Promise.resolve(); } });
+    const { p } = await boot({
+      setScore: (id, s) => {
+        calls.push([id, s]);
+        return Promise.resolve();
+      },
+    });
     p.submitScore('takedowns', 12);
     p.submitScore('daily_points', 12);
     p.submitScore('takedowns', 12); // the same score again on the same board: not sent
     await settle();
-    expect(calls).toEqual([['takedowns', 12], ['daily_points', 12]]);
+    expect(calls).toEqual([
+      ['takedowns', 12],
+      ['daily_points', 12],
+    ]);
   });
 
   it('says a read came back, how long it was and whether the player was on it', async () => {
     const { p, sent } = await boot({
       setScore: () => Promise.resolve(),
-      getEntries: () => Promise.resolve([{ id: 'p0', name: 'A', score: 40, rank: 1 }, { id: 'p1', name: 'Me', score: 12, rank: 2 }]),
+      getEntries: () =>
+        Promise.resolve([
+          { id: 'p0', name: 'A', score: 40, rank: 1 },
+          { id: 'p1', name: 'Me', score: 12, rank: 2 },
+        ]),
     });
     const list = await p.boardEntries('takedowns');
     expect(list.map((e) => e.me)).toEqual([false, true]);
@@ -72,7 +95,10 @@ describe('leaderboard analytics', () => {
   });
 
   it('says a read failed, and still rejects for the board card', async () => {
-    const { p, sent } = await boot({ setScore: () => Promise.resolve(), getEntries: () => Promise.reject(new Error('down')) });
+    const { p, sent } = await boot({
+      setScore: () => Promise.resolve(),
+      getEntries: () => Promise.reject(new Error('down')),
+    });
     await expect(p.boardEntries('daily_points')).rejects.toThrow('down');
     expect(sent.find((e) => e.name === 'board_read')!.data).toMatchObject({ ok: false, err: 'error' });
   });

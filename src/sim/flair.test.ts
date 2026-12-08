@@ -7,7 +7,12 @@ function quiet(): World {
   const w = new World({ seed: 3 });
   while (w.countdown > 0) w.step();
   w.cars.length = 0;
-  for (const r of w.riders) if (!r.isPlayer) { r.z = w.player.z - 300; r.speed = 0; r.aggr = 0; }
+  for (const r of w.riders)
+    if (!r.isPlayer) {
+      r.z = w.player.z - 300;
+      r.speed = 0;
+      r.aggr = 0;
+    }
   return w;
 }
 
@@ -22,7 +27,10 @@ function carBeside(w: World, gap: number): void {
 
 describe('flair', () => {
   it('pays a near miss once per car, and only when it was close', () => {
-    for (const [gap, want] of [[0.4, 1], [2.5, 0]] as const) {
+    for (const [gap, want] of [
+      [0.4, 1],
+      [2.5, 0],
+    ] as const) {
       const w = quiet();
       carBeside(w, gap);
       for (let i = 0; i < 30; i++) w.step();

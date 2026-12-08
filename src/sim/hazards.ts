@@ -31,9 +31,11 @@ export function placeHazards(w: World): void {
     for (const r of w.road.ramps) if (Math.abs(r.z - z) < 22) z = r.z + 26;
     const side: Side = rng.float() < 0.5 ? -1 : 1;
     const phase = rng.int(1000);
-    const h = (o: Partial<Hazard>) => w.hazards.push({ id: w.nextId++, kind, x: 0, px: 0, z, cx: 0, w: 0, side, phase, t: 0, ...o });
+    const h = (o: Partial<Hazard>) =>
+      w.hazards.push({ id: w.nextId++, kind, x: 0, px: 0, z, cx: 0, w: 0, side, phase, t: 0, ...o });
     if (kind === 'cow') h({ cx: (rng.float() - 0.5) * 3 });
-    else if (kind === 'weed') for (let j = 0; j < H.weed.n; j++) h({ z: z + j * 7, phase: phase + Math.round((j * weedPeriod) / H.weed.n) });
+    else if (kind === 'weed')
+      for (let j = 0; j < H.weed.n; j++) h({ z: z + j * 7, phase: phase + Math.round((j * weedPeriod) / H.weed.n) });
     else if (kind === 'hydrant') h({ x: side * (C.ROAD_HALF + 0.3) });
     else h({ cx: [-3.5, 0, 3.5][rng.int(3)], w: 7 });
   }
@@ -59,7 +61,13 @@ function moveHazards(w: World): void {
 /** The slippery patch under (x, z), if any. */
 export function patchAt(w: World, x: number, z: number): Hazard | null {
   for (const h of w.hazards) {
-    if ((h.kind === 'leaves' || h.kind === 'ice') && z >= h.z && z < h.z + H[h.kind].len && Math.abs(x - h.cx) < h.w / 2) return h;
+    if (
+      (h.kind === 'leaves' || h.kind === 'ice') &&
+      z >= h.z &&
+      z < h.z + H[h.kind].len &&
+      Math.abs(x - h.cx) < h.w / 2
+    )
+      return h;
   }
   return null;
 }
@@ -104,16 +112,23 @@ export function pour(w: World, r: Rider): boolean {
 /** Each tick, after the pickups: hazards move and catch riders, slicks catch riders. */
 export function updateHazards(w: World): void {
   moveHazards(w);
-  if (w.tick % 6 === 0) for (const r of w.riders) if (!r.isPlayer && r.weapon === 'oil' && r.state === 'ride' && r.airT === 0) aiPour(w, r);
+  if (w.tick % 6 === 0)
+    for (const r of w.riders) if (!r.isPlayer && r.weapon === 'oil' && r.state === 'ride' && r.airT === 0) aiPour(w, r);
   for (let i = w.slicks.length - 1; i >= 0; i--) {
     const s = w.slicks[i];
-    if (--s.t <= 0) { w.slicks.splice(i, 1); continue; }
+    if (--s.t <= 0) {
+      w.slicks.splice(i, 1);
+      continue;
+    }
     for (const r of w.riders) {
       if (r.state !== 'ride' || r.airT > 0 || r.invT > 0) continue;
       if (Math.abs(r.x - s.x) > OIL.halfW || Math.abs(r.z - s.z) > OIL.halfZ) continue;
       const own = r.id === s.by;
       if (own && OIL.life - s.t < OIL.grace) continue;
-      if (!own) { r.hitBy = s.by; r.shoveT = Math.max(r.shoveT, 1); }
+      if (!own) {
+        r.hitBy = s.by;
+        r.shoveT = Math.max(r.shoveT, 1);
+      }
       w.slicks.splice(i, 1);
       crash(w, r, 'oil', r.x >= s.x ? OIL.kick : -OIL.kick);
       break;
@@ -123,7 +138,8 @@ export function updateHazards(w: World): void {
     if (h.kind === 'cow') {
       for (const r of w.riders) {
         if (r.state !== 'ride' || r.airT > 0 || r.invT > 0) continue;
-        if (Math.abs(r.x - h.x) < H.cow.halfW + 0.4 && Math.abs(r.z - h.z) < H.cow.halfL + 0.5) crash(w, r, 'cow', r.x >= h.x ? 3 : -3);
+        if (Math.abs(r.x - h.x) < H.cow.halfW + 0.4 && Math.abs(r.z - h.z) < H.cow.halfL + 0.5)
+          crash(w, r, 'cow', r.x >= h.x ? 3 : -3);
       }
     } else if (h.kind === 'weed' && h.t === 0) {
       for (const r of w.riders) {

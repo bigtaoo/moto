@@ -35,9 +35,7 @@ export function sessions(lines: Iterable<string>): Session[] {
     // A batch the browser refused is queued again and sent later, so the same event can arrive twice.
     // `i` counts from 0 within the session and is never reused (src/collect.ts), so it is the identity.
     const seen = new Set<number>();
-    s.evs = s.evs
-      .filter((e) => (seen.has(e.i) ? false : (seen.add(e.i), true)))
-      .sort((a, b) => a.i - b.i || a.s - b.s);
+    s.evs = s.evs.filter((e) => (seen.has(e.i) ? false : (seen.add(e.i), true))).sort((a, b) => a.i - b.i || a.s - b.s);
   }
   return [...by.values()];
 }
@@ -58,8 +56,19 @@ export const facts = (s: Session): Fields => s.evs.find((e) => e.d && 'build' in
 
 /** Those thirteen by name, so an event's own fields can be told from the ones it merely carries. */
 export const COMMON: ReadonlySet<string> = new Set([
-  'device', 'form', 'touch', 'orient', 'lang', 'build', 'new_player', 'career', 'rung', 'session_n',
-  'days', 'focus', 'gfx',
+  'device',
+  'form',
+  'touch',
+  'orient',
+  'lang',
+  'build',
+  'new_player',
+  'career',
+  'rung',
+  'session_n',
+  'days',
+  'focus',
+  'gfx',
 ]);
 
 /** What this event says that every other event does not: `facts` would swallow its own fields too. */
@@ -82,8 +91,7 @@ export function bot(s: Session): boolean {
  * read-up). They do reach a first frame, so the bot rule above does not catch them, and they are not
  * a person giving up either: they are counted apart.
  */
-export const unfocused = (s: Session): boolean =>
-  'focus' in facts(s) && !s.evs.some((e) => e.d?.focus === true);
+export const unfocused = (s: Session): boolean => 'focus' in facts(s) && !s.evs.some((e) => e.d?.focus === true);
 
 /** Batches are numbered from 0: a gap means a send that never arrived, and the events in it. */
 export function lost(s: Session): number {
@@ -139,7 +147,10 @@ export const STEPS: { label: string; reached: (s: Session) => WireEvent | undefi
   { label: 'slapped', reached: (s) => tut(s, 'slap') },
   { label: 'landed a hit', reached: (s) => tut(s, 'hit') },
   { label: '30s racing', reached: (s) => at(s, 'play_30s') },
-  { label: 'race 1 done', reached: (s) => s.evs.find((e) => e.e === 'progression_completed' || e.e === 'tutorial_completed') },
+  {
+    label: 'race 1 done',
+    reached: (s) => s.evs.find((e) => e.e === 'progression_completed' || e.e === 'tutorial_completed'),
+  },
   { label: 'race 2 start', reached: (s) => s.evs.filter((e) => e.e === 'progression_started')[1] },
   { label: '60s racing', reached: (s) => at(s, 'play_60s') },
   { label: '3min racing', reached: (s) => at(s, 'play_180s') },

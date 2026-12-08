@@ -6,7 +6,12 @@ import * as C from './config';
 function quiet(): World {
   const w = new World({ seed: 5 });
   while (w.countdown > 0) w.step();
-  for (const r of w.riders) if (!r.isPlayer) { r.z = w.player.z - 300; r.speed = 0; r.aggr = 0; }
+  for (const r of w.riders)
+    if (!r.isPlayer) {
+      r.z = w.player.z - 300;
+      r.speed = 0;
+      r.aggr = 0;
+    }
   return w;
 }
 
@@ -16,8 +21,17 @@ describe('traffic sway', () => {
     w.cars.length = 0;
     const id = w.nextId;
     const lane = 2;
-    w.cars.push({ id, x: C.LANE_X[lane], z: w.player.z + 200, pz: w.player.z + 200,
-      speed: 12, cruise: 12, lane, color: 0, brushed: false });
+    w.cars.push({
+      id,
+      x: C.LANE_X[lane],
+      z: w.player.z + 200,
+      pz: w.player.z + 200,
+      speed: 12,
+      cruise: 12,
+      lane,
+      color: 0,
+      brushed: false,
+    });
     const boundary = (C.LANE_X[1] + C.LANE_X[2]) / 2; // the line the player would ride
     const hit = C.CAR.halfW + C.CAR.riderHalfW;
     let nearest = Infinity;

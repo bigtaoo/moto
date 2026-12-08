@@ -33,20 +33,41 @@ describe('the pack in front', () => {
     expect(packHide([{ x: 0, z: 12 }])).toBe(0);
     // Two abreast cover 0.456, three 0.684 -- the three the player reported, which land at 0.43 of a
     // possible 1, or the 0.36 the screen reads once `ghost` has had its 0.85 of it.
-    expect(packHide([{ x: -1.1, z: 12 }, { x: 0.1, z: 13.6 }])).toBeCloseTo(0.173, 3);
-    const three = [{ x: -1.1, z: 12 }, { x: 0.1, z: 13.6 }, { x: 1.2, z: 15.2 }];
+    expect(
+      packHide([
+        { x: -1.1, z: 12 },
+        { x: 0.1, z: 13.6 },
+      ]),
+    ).toBeCloseTo(0.173, 3);
+    const three = [
+      { x: -1.1, z: 12 },
+      { x: 0.1, z: 13.6 },
+      { x: 1.2, z: 15.2 },
+    ];
     for (const n of [1, 2, 3]) expect(packHide(three, n)).toBeCloseTo(0.4267, 3);
   });
 
   it('follows the player across the road rather than the middle of it', () => {
     // The same three, with the player steered a lane and a half over: two of them are now off the side
     // of the band he is reading, and what is left of the wall is a fraction of it.
-    const three = [{ x: -1.1, z: 12 }, { x: 0.1, z: 13.6 }, { x: 1.2, z: 15.2 }];
+    const three = [
+      { x: -1.1, z: 12 },
+      { x: 0.1, z: 13.6 },
+      { x: 1.2, z: 15.2 },
+    ];
     expect(packHide(three, 3, 2.2)).toBeLessThan(0.2);
   });
 
   it('has no step in it at any edge', () => {
-    const at = (x: number, z: number) => packHide([{ x: -1.1, z: 12 }, { x: 0.1, z: 13.6 }, { x: x, z }], 3);
+    const at = (x: number, z: number) =>
+      packHide(
+        [
+          { x: -1.1, z: 12 },
+          { x: 0.1, z: 13.6 },
+          { x: x, z },
+        ],
+        3,
+      );
     // Sideways out of the band: a body whose last sliver is over the edge counts for that sliver, not
     // for a whole one, so riding out of the band costs a hair a frame rather than a jump.
     expect(at(3.06, 15.2)).toBeLessThan(0.01);
@@ -66,6 +87,15 @@ describe('the pack in front', () => {
     ];
     expect(packHide(three(true), 1)).toBeLessThan(packHide(three(false), 1));
     // Nearer than 4 m is the fight, not the road: that one is read as a rival, not as a wall.
-    expect(packHide([{ x: -1.1, z: 2 }, { x: 0.1, z: 3 }, { x: 1.2, z: 3.5 }], 1)).toBe(0);
+    expect(
+      packHide(
+        [
+          { x: -1.1, z: 2 },
+          { x: 0.1, z: 3 },
+          { x: 1.2, z: 3.5 },
+        ],
+        1,
+      ),
+    ).toBe(0);
   });
 });

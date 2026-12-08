@@ -104,7 +104,10 @@ function bestLane(w: World, r: Rider, want: number, lanes: readonly number[] = l
     const x = C.LANE_X[i];
     const t = Math.min(lanes[i], crossing(r, x, lanes), 6);
     const s = t - Math.abs(x - r.x) * 0.12 - (i === C.ONCOMING_LANE ? 1.5 : 0);
-    if (s > score) { score = s; pick = i; }
+    if (s > score) {
+      score = s;
+      pick = i;
+    }
   }
   return pick;
 }
@@ -315,8 +318,15 @@ export function rivalThink(w: World, r: Rider): void {
       harass(w, r, f, Math.round(roll(w, C.AI.harassTime) * (0.6 + r.aggr) * C.TICK_HZ));
       want = shadow(w, r, f);
     } else {
-      const slow = w.riders.some((o) => o !== r && o.state === 'ride' && o.z > r.z && o.z - r.z < 12 &&
-        Math.abs(o.x - C.LANE_X[r.lane]) < 1.2 && o.speed < r.speed - 0.5);
+      const slow = w.riders.some(
+        (o) =>
+          o !== r &&
+          o.state === 'ride' &&
+          o.z > r.z &&
+          o.z - r.z < 12 &&
+          Math.abs(o.x - C.LANE_X[r.lane]) < 1.2 &&
+          o.speed < r.speed - 0.5,
+      );
       if (slow || w.aiRng.float() < 0.08) {
         const l = r.lane === 1 ? 2 : r.lane === 3 ? 2 : w.aiRng.float() < 0.5 ? 1 : 3;
         if (laneClearance(w, r, C.LANE_X[l]) > 2) r.lane = l;
@@ -328,7 +338,13 @@ export function rivalThink(w: World, r: Rider): void {
   const side = w.road.trailAt(r.x, r.z);
   const onPlayer = r.huntT > 0 || ((r.intent === 'harass' || r.intent === 'back') && r.foe === 0);
   const cut = w.road.cutAt(r.z);
-  if (side !== 0 && w.road.trailAt(p.x, p.z) === side && Math.abs(p.z - r.z) < 14 && cut && r.z < cut.z1 - C.CUT.merge) {
+  if (
+    side !== 0 &&
+    w.road.trailAt(p.x, p.z) === side &&
+    Math.abs(p.z - r.z) < 14 &&
+    cut &&
+    r.z < cut.z1 - C.CUT.merge
+  ) {
     // Both out on the dirt. The trail used to be ridden single file down its middle, which put every rider
     // on the player's own line -- too close together for a blow to land, so nobody could be touched out here.
     const K = C.CUT;
@@ -358,7 +374,10 @@ function thugThink(w: World, r: Rider): void {
   let want = r.x;
   if (r.gang === 'lurk') {
     r.pace = w.seen(p, r.react).speed * G.lurk;
-    if (ahead < G.engageAt) { r.gang = 'attack'; r.gangT = 0; }
+    if (ahead < G.engageAt) {
+      r.gang = 'attack';
+      r.gangT = 0;
+    }
   } else r.gangT++;
   const over = r.gangT > G.attackTime * C.TICK_HZ || p.state !== 'ride' || p.finished || ahead < -12;
   if ((r.gang === 'attack' || r.gang === 'back') && over) r.gang = 'leave';
@@ -408,7 +427,12 @@ export function botInput(w: World, skill = 1, fight = true, comply = false): voi
   w.input.brake = false;
   if (p.state !== 'ride') return;
   const pt = w.patrol;
-  if (comply && pt.active && (pt.mode === 'squeeze' || pt.mode === 'block' || pt.mode === 'halt') && Math.abs(pt.z - p.z) < 15) {
+  if (
+    comply &&
+    pt.active &&
+    (pt.mode === 'squeeze' || pt.mode === 'block' || pt.mode === 'halt') &&
+    Math.abs(pt.z - p.z) < 15
+  ) {
     w.input.brake = true;
     return;
   }

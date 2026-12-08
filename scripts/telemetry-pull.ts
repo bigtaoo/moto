@@ -31,7 +31,10 @@ const asked = args.filter((a) => !a.startsWith('--'));
 async function fetchText(path: string): Promise<string> {
   const res = await fetch(`${base}${path}`, { headers: { authorization: `Bearer ${token}` } });
   // A wrong token answers 404 on purpose (server/index.ts), so say both things it can mean.
-  if (!res.ok) throw new Error(`${path}: ${res.status} ${res.statusText}${res.status === 404 ? ' (wrong token, or no such day)' : ''}`);
+  if (!res.ok)
+    throw new Error(
+      `${path}: ${res.status} ${res.statusText}${res.status === 404 ? ' (wrong token, or no such day)' : ''}`,
+    );
   return res.text();
 }
 
@@ -42,7 +45,10 @@ if (asked.length && asked[0] !== 'all') {
   days = asked;
   for (const d of days) if (!DAY.test(d)) throw new Error(`not a day: ${d}`);
 } else {
-  days = (await fetchText('/days')).split('\n').map((l) => l.trim()).filter((l) => DAY.test(l));
+  days = (await fetchText('/days'))
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => DAY.test(l));
   if (!asked.length) days = days.slice(-1);
 }
 if (!days.length) {
@@ -63,7 +69,9 @@ for (const day of days) {
   const broken = lines.filter((l) => l.startsWith('{"error"'));
   writeFileSync(file, lines.length ? `${lines.join('\n')}\n` : '');
   const sessions = new Set(lines.map((l) => (JSON.parse(l) as { sid?: string }).sid).filter(Boolean)).size;
-  console.log(`${day}  ${lines.length} batches, ${sessions} sessions -> ${file}${broken.length ? `  ${broken[0]}` : ''}`);
+  console.log(
+    `${day}  ${lines.length} batches, ${sessions} sessions -> ${file}${broken.length ? `  ${broken[0]}` : ''}`,
+  );
   if (broken.length) process.exitCode = 1;
 }
 

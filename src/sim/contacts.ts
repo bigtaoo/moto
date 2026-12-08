@@ -45,7 +45,13 @@ export function contacts(w: World): void {
         if (movedA < pen * 0.5 - 1e-4) a.speed *= 0.99;
         if (movedB < pen * 0.5 - 1e-4) b.speed *= 0.99;
         if ((w.tick + i + j) % C.CONTACT.rubEvery === 0) {
-          w.events.push({ type: 'rub', x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, side: s, player: a.isPlayer || b.isPlayer });
+          w.events.push({
+            type: 'rub',
+            x: (a.x + b.x) / 2,
+            z: (a.z + b.z) / 2,
+            side: s,
+            player: a.isPlayer || b.isPlayer,
+          });
         }
       }
     }

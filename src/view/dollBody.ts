@@ -8,20 +8,46 @@ import { HEAD, SH_L, SH_R, PELVIS, EL_L, HAND_L, EL_R, HAND_R, KNEE_L, FOOT_L, K
 
 /** Rest pose, roughly as it stands on the scooter. Sim -x is the dummy's left. */
 export const REST: [number, number, number][] = [
-  [0, 1.94, 0.12], [-0.27, 1.64, 0.05], [0.27, 1.64, 0.05], [0, 1.1, -0.05],
-  [-0.3, 1.45, 0.3], [-0.3, 1.3, 0.6], [0.3, 1.45, 0.3], [0.3, 1.3, 0.6],
-  [-0.11, 0.66, 0], [-0.11, 0.25, 0], [0.11, 0.66, 0], [0.11, 0.25, 0],
+  [0, 1.94, 0.12],
+  [-0.27, 1.64, 0.05],
+  [0.27, 1.64, 0.05],
+  [0, 1.1, -0.05],
+  [-0.3, 1.45, 0.3],
+  [-0.3, 1.3, 0.6],
+  [0.3, 1.45, 0.3],
+  [0.3, 1.3, 0.6],
+  [-0.11, 0.66, 0],
+  [-0.11, 0.25, 0],
+  [0.11, 0.66, 0],
+  [0.11, 0.25, 0],
 ];
 /** Ground contact radius per point. */
 const RAD = [0.18, 0.12, 0.12, 0.15, 0.08, 0.08, 0.08, 0.08, 0.08, 0.1, 0.08, 0.1];
 // [a, b, stiffness, kind]: 0 holds the rest length, 1 only stops the pair getting closer than `min` x rest
 // (elbows and knees can bend but not fold flat; legs and feet don't pass through each other).
 const STICKS: [number, number, number, number, number][] = [
-  [SH_L, SH_R, 1, 0, 0], [SH_L, PELVIS, 1, 0, 0], [SH_R, PELVIS, 1, 0, 0], [HEAD, SH_L, 1, 0, 0], [HEAD, SH_R, 1, 0, 0], [HEAD, PELVIS, 0.5, 0, 0],
-  [SH_L, EL_L, 1, 0, 0], [EL_L, HAND_L, 1, 0, 0], [SH_R, EL_R, 1, 0, 0], [EL_R, HAND_R, 1, 0, 0],
-  [PELVIS, KNEE_L, 1, 0, 0], [KNEE_L, FOOT_L, 1, 0, 0], [PELVIS, KNEE_R, 1, 0, 0], [KNEE_R, FOOT_R, 1, 0, 0],
-  [SH_L, HAND_L, 0.6, 1, 0.55], [SH_R, HAND_R, 0.6, 1, 0.55], [PELVIS, FOOT_L, 0.6, 1, 0.6], [PELVIS, FOOT_R, 0.6, 1, 0.6],
-  [KNEE_L, KNEE_R, 0.5, 1, 0.9], [FOOT_L, FOOT_R, 0.5, 1, 0.9], [HAND_L, PELVIS, 0.3, 1, 0.7], [HAND_R, PELVIS, 0.3, 1, 0.7],
+  [SH_L, SH_R, 1, 0, 0],
+  [SH_L, PELVIS, 1, 0, 0],
+  [SH_R, PELVIS, 1, 0, 0],
+  [HEAD, SH_L, 1, 0, 0],
+  [HEAD, SH_R, 1, 0, 0],
+  [HEAD, PELVIS, 0.5, 0, 0],
+  [SH_L, EL_L, 1, 0, 0],
+  [EL_L, HAND_L, 1, 0, 0],
+  [SH_R, EL_R, 1, 0, 0],
+  [EL_R, HAND_R, 1, 0, 0],
+  [PELVIS, KNEE_L, 1, 0, 0],
+  [KNEE_L, FOOT_L, 1, 0, 0],
+  [PELVIS, KNEE_R, 1, 0, 0],
+  [KNEE_R, FOOT_R, 1, 0, 0],
+  [SH_L, HAND_L, 0.6, 1, 0.55],
+  [SH_R, HAND_R, 0.6, 1, 0.55],
+  [PELVIS, FOOT_L, 0.6, 1, 0.6],
+  [PELVIS, FOOT_R, 0.6, 1, 0.6],
+  [KNEE_L, KNEE_R, 0.5, 1, 0.9],
+  [FOOT_L, FOOT_R, 0.5, 1, 0.9],
+  [HAND_L, PELVIS, 0.3, 1, 0.7],
+  [HAND_R, PELVIS, 0.3, 1, 0.7],
 ];
 const GRAVITY = -20;
 const STEP = 1 / 60;
@@ -64,7 +90,16 @@ export class DollBody {
    * Put the body in its rest pose about sim (x, y, z) and throw it: every point gets velocity (vx, vy, vz)
    * plus `spin` about a point `pivot` metres up the rest pose, so the whole thing tumbles.
    */
-  launch(x: number, y: number, z: number, vx: number, vy: number, vz: number, spin: THREE.Vector3, pivot: number): void {
+  launch(
+    x: number,
+    y: number,
+    z: number,
+    vx: number,
+    vy: number,
+    vz: number,
+    spin: THREE.Vector3,
+    pivot: number,
+  ): void {
     for (let i = 0; i < REST.length; i++) {
       const [rx, ry, rz] = REST[i];
       this.p[i].set(x + rx, y + ry, z + rz);

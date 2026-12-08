@@ -17,8 +17,13 @@ async function boot(opts: { show?: () => void } = {}) {
     analytics: { send: (name: string, data: Record<string, unknown>) => sent.push({ name, data }) },
     advertisement: {
       interstitialState: 'closed',
-      on: (_e: string, h: (s: string) => void) => { handlers.push(h); },
-      showInterstitial: (p: string) => { shown.push(p); opts.show?.(); },
+      on: (_e: string, h: (s: string) => void) => {
+        handlers.push(h);
+      },
+      showInterstitial: (p: string) => {
+        shown.push(p);
+        opts.show?.();
+      },
     },
   };
   vi.stubGlobal('window', { bridge });
@@ -30,8 +35,13 @@ async function boot(opts: { show?: () => void } = {}) {
 }
 
 describe('interstitial analytics', () => {
-  beforeEach(() => { vi.useFakeTimers(); vi.unstubAllGlobals(); });
-  afterEach(() => { vi.useRealTimers(); });
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.unstubAllGlobals();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it('says it asked, then each state the Bridge reports, with the seconds since the ask', async () => {
     const { p, ads, shown, say } = await boot();
@@ -59,13 +69,25 @@ describe('interstitial analytics', () => {
     p.interstitial('restart');
     say('loading');
     vi.advanceTimersByTime(5000);
-    expect(ads().filter((d) => d.placement === 'restart').map((d) => d.state)).toEqual(['asked', 'loading']);
+    expect(
+      ads()
+        .filter((d) => d.placement === 'restart')
+        .map((d) => d.state),
+    ).toEqual(['asked', 'loading']);
   });
 
   it('says error when asking throws', async () => {
-    const { p, ads } = await boot({ show: () => { throw new Error('no'); } });
+    const { p, ads } = await boot({
+      show: () => {
+        throw new Error('no');
+      },
+    });
     p.interstitial('race_end');
-    expect(ads().map((d) => d.state).slice(0, 2)).toEqual(['asked', 'error']);
+    expect(
+      ads()
+        .map((d) => d.state)
+        .slice(0, 2),
+    ).toEqual(['asked', 'error']);
   });
 
   it('stays silent where there is no Bridge', async () => {

@@ -43,12 +43,20 @@ export class GameFlow {
   /** Every move, after it is made (and the boot's first screen). */
   onScreen: (s: Screen) => void = () => {};
 
-  get chase(): boolean { return this.kind === 'shift'; }
-  get daily(): boolean { return this.kind === 'daily'; }
+  get chase(): boolean {
+    return this.kind === 'shift';
+  }
+  get daily(): boolean {
+    return this.kind === 'daily';
+  }
   /** A race beside the cup: it moves nothing in the career and tells the platform of no level. */
-  get side(): boolean { return this.kind !== 'cup'; }
+  get side(): boolean {
+    return this.kind !== 'cup';
+  }
   /** Nothing steps: one of the three pauses holds. */
-  get stopped(): boolean { return this.paused || this.hostPaused || this.glLost; }
+  get stopped(): boolean {
+    return this.paused || this.hostPaused || this.glLost;
+  }
 
   /** Move to `to`: false, and nothing changes, when the table has no such move. */
   go(to: Screen): boolean {
@@ -62,11 +70,19 @@ export class GameFlow {
   }
 
   /** Tell `onScreen` the screen it is on (the boot's first, once a race waits behind the card). */
-  announce(): void { this.onScreen(this.screen); }
+  announce(): void {
+    this.onScreen(this.screen);
+  }
 
   /** The next race's mode for src/raceOpts.ts, counting the shift or free race it is. */
   lineUp(length?: number): RaceMode {
-    return { chase: this.chase, free: this.free, daily: this.daily, n: this.chase ? ++this.shifts : this.free ? ++this.frees : 0, length };
+    return {
+      chase: this.chase,
+      free: this.free,
+      daily: this.daily,
+      n: this.chase ? ++this.shifts : this.free ? ++this.frees : 0,
+      length,
+    };
   }
 
   /** From the results (or a restart): `shift` for a security shift; otherwise a shift goes back to the cup
@@ -76,7 +92,9 @@ export class GameFlow {
   }
 
   /** From the title card: a security shift, or today's daily. */
-  pick(kind: 'shift' | 'daily'): void { this.kind = kind; }
+  pick(kind: 'shift' | 'daily'): void {
+    this.kind = kind;
+  }
 
   /** Take the stake and line up the free race the player picked. */
   stake(save: Save, f: Free): void {

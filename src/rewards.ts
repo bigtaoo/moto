@@ -40,7 +40,10 @@ export function visit(s: Streak, day: number, mult: number, pays: boolean): numb
 }
 
 /** Lifetime counts the achievements need that the save doesn't keep otherwise. */
-export interface Life { kos: number; wins: number; }
+export interface Life {
+  kos: number;
+  wins: number;
+}
 
 /** What a finished race shows the achievements. */
 export interface RaceFacts {
@@ -94,7 +97,10 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
 ];
 export const ACH_IDS = ACHIEVEMENTS.map((a) => a.id);
 
-export interface Unlocked { id: string; pay: number; }
+export interface Unlocked {
+  id: string;
+  pay: number;
+}
 
 /** Award (and pay) every achievement the save, and the race if there is one, now meets. */
 export function unlock(save: Save, r?: RaceFacts): Unlocked[] {

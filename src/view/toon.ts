@@ -53,17 +53,27 @@ export function roundedBox(w: number, h: number, d: number, radius: number): THR
   const n = src.length;
   const pos = new Float32Array(n);
   const nor = new Float32Array(n);
-  const bx = w / 2 - r, by = h / 2 - r, bz = d / 2 - r;
+  const bx = w / 2 - r,
+    by = h / 2 - r,
+    bz = d / 2 - r;
   const half = 0.5 / 3; // the unit box's segment size: pulls a vertex off its face before normalising
   for (let i = 0; i < n; i += 3) {
-    const px = src[i], py = src[i + 1], pz = src[i + 2];
-    let nx = px - Math.sign(px) * half, ny = py - Math.sign(py) * half, nz = pz - Math.sign(pz) * half;
+    const px = src[i],
+      py = src[i + 1],
+      pz = src[i + 2];
+    let nx = px - Math.sign(px) * half,
+      ny = py - Math.sign(py) * half,
+      nz = pz - Math.sign(pz) * half;
     const len = Math.hypot(nx, ny, nz) || 1;
-    nx /= len; ny /= len; nz /= len;
+    nx /= len;
+    ny /= len;
+    nz /= len;
     pos[i] = bx * Math.sign(px) + nx * r;
     pos[i + 1] = by * Math.sign(py) + ny * r;
     pos[i + 2] = bz * Math.sign(pz) + nz * r;
-    nor[i] = nx; nor[i + 1] = ny; nor[i + 2] = nz;
+    nor[i] = nx;
+    nor[i + 1] = ny;
+    nor[i + 2] = nz;
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -119,12 +129,15 @@ export function paintedMaterial(): THREE.MeshToonMaterial {
   painted.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace('#include <color_pars_vertex>', '#include <color_pars_vertex>\nattribute float paint;')
-      .replace('#include <color_vertex>', `
+      .replace(
+        '#include <color_vertex>',
+        `
         vColor = vec4(1.0);
         vColor.rgb *= color;
         #ifdef USE_INSTANCING_COLOR
           vColor.rgb *= mix(vec3(1.0), instanceColor.rgb, paint);
-        #endif`);
+        #endif`,
+      );
   };
   painted.customProgramCacheKey = () => 'painted';
   return painted;
@@ -152,12 +165,19 @@ export class Kit {
   private readonly hull: THREE.BufferGeometry[] = [];
 
   /** @param ink outline thickness in metres (0: none) */
-  constructor(private readonly ink = 0.03, private readonly inkColor = INK) {}
+  constructor(
+    private readonly ink = 0.03,
+    private readonly inkColor = INK,
+  ) {}
 
   add(geo: THREE.BufferGeometry, color: number, o: PartOpts = {}): this {
-    const g = (geo.index ? geo.toNonIndexed() : geo.clone());
+    const g = geo.index ? geo.toNonIndexed() : geo.clone();
     g.deleteAttribute('uv');
-    m4.compose(v.set(...(o.at ?? [0, 0, 0])), q.setFromEuler(e.set(...(o.rot ?? [0, 0, 0]))), s.set(...(o.scale ?? [1, 1, 1])));
+    m4.compose(
+      v.set(...(o.at ?? [0, 0, 0])),
+      q.setFromEuler(e.set(...(o.rot ?? [0, 0, 0]))),
+      s.set(...(o.scale ?? [1, 1, 1])),
+    );
     g.applyMatrix4(m4);
     this.body.push(paintAttrs(g, color, o.paint ?? 0));
     if ((o.ink ?? true) && this.ink > 0) this.hull.push(hullOf(g, this.ink, this.inkColor));
@@ -185,7 +205,6 @@ export class Kit {
   }
 }
 
-
 /** Colour every vertex (color < 0 keeps existing colours) and set the paint mask. */
 function paintAttrs(g: THREE.BufferGeometry, color: number, paint: number): THREE.BufferGeometry {
   const n = g.attributes.position.count;
@@ -195,7 +214,11 @@ function paintAttrs(g: THREE.BufferGeometry, color: number, paint: number): THRE
     // written straight into the array: `col.set([r, g, b], i * 3)` allocates a three-element array per
     // vertex, and a race's models are hundreds of thousands of vertices (3.3.57)
     const { r, g: gr, b } = c;
-    for (let i = 0; i < n * 3; i += 3) { col[i] = r; col[i + 1] = gr; col[i + 2] = b; }
+    for (let i = 0; i < n * 3; i += 3) {
+      col[i] = r;
+      col[i + 1] = gr;
+      col[i + 2] = b;
+    }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   }
   g.setAttribute('paint', new THREE.BufferAttribute(new Float32Array(n).fill(paint), 1));
@@ -221,36 +244,61 @@ function hullOf(g: THREE.BufferGeometry, ink: number, color: number): THREE.Buff
   // weld: a quantised position to its slot in the normal accumulator
   const slot = new Int32Array(n);
   const at = new Map<number, number[]>();
-  const qx = new Int32Array(n), qy = new Int32Array(n), qz = new Int32Array(n);
+  const qx = new Int32Array(n),
+    qy = new Int32Array(n),
+    qz = new Int32Array(n);
   let slots = 0;
   for (let i = 0; i < n; i++) {
-    const a = Math.round(src[i * 3] / WELD), b = Math.round(src[i * 3 + 1] / WELD), d = Math.round(src[i * 3 + 2] / WELD);
+    const a = Math.round(src[i * 3] / WELD),
+      b = Math.round(src[i * 3 + 1] / WELD),
+      d = Math.round(src[i * 3 + 2] / WELD);
     const key = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(d, 83492791)) | 0;
     const bucket = at.get(key);
     let found = -1;
-    if (bucket) { for (const s of bucket) if (qx[s] === a && qy[s] === b && qz[s] === d) { found = s; break; } }
+    if (bucket) {
+      for (const s of bucket)
+        if (qx[s] === a && qy[s] === b && qz[s] === d) {
+          found = s;
+          break;
+        }
+    }
     if (found < 0) {
       found = slots++;
-      qx[found] = a; qy[found] = b; qz[found] = d;
-      if (bucket) bucket.push(found); else at.set(key, [found]);
+      qx[found] = a;
+      qy[found] = b;
+      qz[found] = d;
+      if (bucket) bucket.push(found);
+      else at.set(key, [found]);
     }
     slot[i] = found;
   }
   // every face's normal (cross product, so its length is twice the area) summed onto its three corners
   const acc = new Float32Array(slots * 3);
   for (let t = 0; t < n; t += 3) {
-    const i0 = t * 3, i1 = i0 + 3, i2 = i0 + 6;
-    const ax = src[i1] - src[i0], ay = src[i1 + 1] - src[i0 + 1], az = src[i1 + 2] - src[i0 + 2];
-    const bx = src[i2] - src[i0], by = src[i2 + 1] - src[i0 + 1], bz = src[i2 + 2] - src[i0 + 2];
-    const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+    const i0 = t * 3,
+      i1 = i0 + 3,
+      i2 = i0 + 6;
+    const ax = src[i1] - src[i0],
+      ay = src[i1 + 1] - src[i0 + 1],
+      az = src[i1 + 2] - src[i0 + 2];
+    const bx = src[i2] - src[i0],
+      by = src[i2 + 1] - src[i0 + 1],
+      bz = src[i2 + 2] - src[i0 + 2];
+    const nx = ay * bz - az * by,
+      ny = az * bx - ax * bz,
+      nz = ax * by - ay * bx;
     for (let k = 0; k < 3; k++) {
       const s = slot[t + k] * 3;
-      acc[s] += nx; acc[s + 1] += ny; acc[s + 2] += nz;
+      acc[s] += nx;
+      acc[s + 1] += ny;
+      acc[s + 2] += nz;
     }
   }
   for (let s = 0; s < slots * 3; s += 3) {
     const len = Math.hypot(acc[s], acc[s + 1], acc[s + 2]) || 1;
-    acc[s] /= len; acc[s + 1] /= len; acc[s + 2] /= len;
+    acc[s] /= len;
+    acc[s + 1] /= len;
+    acc[s + 2] /= len;
   }
   // push out along the smoothed normal, flip the normal and swap the 2nd and 3rd vertex of every triangle
   const pos = new Float32Array(n * 3);
@@ -263,7 +311,9 @@ function hullOf(g: THREE.BufferGeometry, ink: number, color: number): THREE.Buff
       pos[to] = src[from * 3] + acc[s] * ink;
       pos[to + 1] = src[from * 3 + 1] + acc[s + 1] * ink;
       pos[to + 2] = src[from * 3 + 2] + acc[s + 2] * ink;
-      nor[to] = -acc[s]; nor[to + 1] = -acc[s + 1]; nor[to + 2] = -acc[s + 2];
+      nor[to] = -acc[s];
+      nor[to + 1] = -acc[s + 1];
+      nor[to + 2] = -acc[s + 2];
     }
   }
   const h = new THREE.BufferGeometry();
@@ -277,16 +327,21 @@ function hullOf(g: THREE.BufferGeometry, ink: number, color: number): THREE.Buff
  * parts move apart (a rider's torso and arms, a ragdoll's limbs) in one draw call instead of one each.
  */
 export function rigidParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
-  const merged = mergeGeometries(parts.map((p, k) => {
-    const g = p.clone();
-    const n = g.attributes.position.count;
-    const idx = new Uint8Array(n * 4);
-    const wt = new Uint8Array(n * 4);
-    for (let i = 0; i < n; i++) { idx[i * 4] = k; wt[i * 4] = 255; }
-    g.setAttribute('skinIndex', new THREE.BufferAttribute(idx, 4));
-    g.setAttribute('skinWeight', new THREE.BufferAttribute(wt, 4, true));
-    return g;
-  }))!;
+  const merged = mergeGeometries(
+    parts.map((p, k) => {
+      const g = p.clone();
+      const n = g.attributes.position.count;
+      const idx = new Uint8Array(n * 4);
+      const wt = new Uint8Array(n * 4);
+      for (let i = 0; i < n; i++) {
+        idx[i * 4] = k;
+        wt[i * 4] = 255;
+      }
+      g.setAttribute('skinIndex', new THREE.BufferAttribute(idx, 4));
+      g.setAttribute('skinWeight', new THREE.BufferAttribute(wt, 4, true));
+      return g;
+    }),
+  )!;
   return merged;
 }
 
@@ -295,9 +350,20 @@ export function rigidParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry 
  * `bones[k]` (identity bind and inverse matrices). three computes a skinned mesh's bounding sphere once
  * and lets it go stale, so the caller passes one (in the mesh's frame) and keeps it where the body is.
  */
-export function rigidMesh(geo: THREE.BufferGeometry, mat: THREE.Material, bones: THREE.Object3D[], sphere: THREE.Sphere): THREE.SkinnedMesh {
+export function rigidMesh(
+  geo: THREE.BufferGeometry,
+  mat: THREE.Material,
+  bones: THREE.Object3D[],
+  sphere: THREE.Sphere,
+): THREE.SkinnedMesh {
   const m = new THREE.SkinnedMesh(geo, mat);
-  m.bind(new THREE.Skeleton(bones as THREE.Bone[], bones.map(() => new THREE.Matrix4())), new THREE.Matrix4());
+  m.bind(
+    new THREE.Skeleton(
+      bones as THREE.Bone[],
+      bones.map(() => new THREE.Matrix4()),
+    ),
+    new THREE.Matrix4(),
+  );
   m.boundingSphere = sphere;
   return m;
 }

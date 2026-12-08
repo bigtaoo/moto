@@ -46,13 +46,21 @@ function localize(): void {
 /** The countdown's wait for a keyboard player's click, and the telemetry for it (src/keyWait.ts). */
 const keys = new KeyWait((seconds, held) => funnel.event('keys_wait', { seconds, held: held ? 1 : 0 }));
 /** The first slap, taught by force in a rookie's first race (3.3.64, src/coach.ts). */
-const coach = new SlapCoach((r) => funnel.event('slap_coach', { slapped: r.slapped, ms: r.ms, n: r.n, early: r.early, kind: controlKind() }));
+const coach = new SlapCoach((r) =>
+  funnel.event('slap_coach', { slapped: r.slapped, ms: r.ms, n: r.n, early: r.early, kind: controlKind() }),
+);
 /** The first steer, asked for on the last beat of a new player's first countdown (3.3.82, src/coach.ts). */
-const startCoach = new StartCoach((r) => funnel.event('start_coach', { steered: r.steered, ms: r.ms, shown: r.shown, kind: controlKind() }));
+const startCoach = new StartCoach((r) =>
+  funnel.event('start_coach', { steered: r.steered, ms: r.ms, shown: r.shown, kind: controlKind() }),
+);
 
 // the race's world and view are read when the input asks, never while it is being made
-const controls = new Controls(canvas, () => (d.race.world ? d.race.world.player.x : 0),
-  () => (d.race.world ? riderBounds(d.race.world) : [-C.EDGE, C.EDGE]), () => (d.race.view ? d.race.view.steerPxPerMetre() : 0));
+const controls = new Controls(
+  canvas,
+  () => (d.race.world ? d.race.world.player.x : 0),
+  () => (d.race.world ? riderBounds(d.race.world) : [-C.EDGE, C.EDGE]),
+  () => (d.race.view ? d.race.view.steerPxPerMetre() : 0),
+);
 
 const d = new Director({ app, titleEl, hud, controls, coach, startCoach, keys, bot: BOT, len: LEN });
 
@@ -67,29 +75,71 @@ platform.host.onAudio = (on) => setMuted('host', !on);
 
 /** Everything the pause menu and the page chrome reach back into (src/view/wiring.ts). */
 const wiring: Wiring = {
-  save: () => d.save, hud, controls, stage: () => d.stage, titleEl,
-  at: () => d.flow.screen, paused: () => d.flow.paused, setPaused: d.setPaused, home: d.home, start: d.startRace,
-  relocalize: () => { localize(); if (d.flow.screen === 'title' && !d.launch) d.showTitle(); },
+  save: () => d.save,
+  hud,
+  controls,
+  stage: () => d.stage,
+  titleEl,
+  at: () => d.flow.screen,
+  paused: () => d.flow.paused,
+  setPaused: d.setPaused,
+  home: d.home,
+  start: d.startRace,
+  relocalize: () => {
+    localize();
+    if (d.flow.screen === 'title' && !d.launch) d.showTitle();
+  },
   restart: d.restart,
 };
 wireMenu(wiring);
 wireChrome(wiring);
 
 // S01: a frame that throws is caught; half a second of them in a row and the crash screen takes over
-const { frame } = guardFrames(d.step, { onThrow: errs.frameThrew, onCrash: (e, n) => {
-  errs.frameCrashed(e, n);
-  blocker(app, 'crashed');
-} });
+const { frame } = guardFrames(d.step, {
+  onThrow: errs.frameThrew,
+  onCrash: (e, n) => {
+    errs.frameCrashed(e, n);
+    blocker(app, 'crashed');
+  },
+});
 
 // a boot that fails before its localize() still puts words on the title (the page holds only blanks)
-boot(d, { canvas, params, localize, frame, bot: BOT }).catch((e) => { console.error(e); localize(); errs.bootFailed(); });
+boot(d, { canvas, params, localize, frame, bot: BOT }).catch((e) => {
+  console.error(e);
+  localize();
+  errs.bootFailed();
+});
 
 // For poking at the game from the console while testing, and for the capture scripts (?bot); not in a
 // player's build (S01)
-if (import.meta.env.DEV || BOT) Object.assign(window, { __game: { get world() { return d.race.world; }, get view() { return d.race.view; }, get state() { return d.flow.screen; }, get paused() { return { player: d.flow.paused, host: d.flow.hostPaused }; }, hud, get save() { return d.save; }, botInput, platform, coach, startCoach,
-  /** The screens, the race kind and the pauses (src/gameFlow.ts). */
-  flow: d.flow,
-  /** Bug report: this race so far as a replay (seed, options, every input), JSON to paste. */
-  replay: () => JSON.stringify(d.race.recorder.finish(d.race.world)),
-  /** Sim (x, y, z) in the bent, hilly world the view draws, so a tool can put a camera somewhere by hand. */
-  worldAt } });
+if (import.meta.env.DEV || BOT)
+  Object.assign(window, {
+    __game: {
+      get world() {
+        return d.race.world;
+      },
+      get view() {
+        return d.race.view;
+      },
+      get state() {
+        return d.flow.screen;
+      },
+      get paused() {
+        return { player: d.flow.paused, host: d.flow.hostPaused };
+      },
+      hud,
+      get save() {
+        return d.save;
+      },
+      botInput,
+      platform,
+      coach,
+      startCoach,
+      /** The screens, the race kind and the pauses (src/gameFlow.ts). */
+      flow: d.flow,
+      /** Bug report: this race so far as a replay (seed, options, every input), JSON to paste. */
+      replay: () => JSON.stringify(d.race.recorder.finish(d.race.world)),
+      /** Sim (x, y, z) in the bent, hilly world the view draws, so a tool can put a camera somewhere by hand. */
+      worldAt,
+    },
+  });

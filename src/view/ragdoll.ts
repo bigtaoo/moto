@@ -11,7 +11,23 @@ import * as THREE from 'three';
 import { DollBody, REST } from './dollBody';
 import { DollRig } from './dollRig';
 import { TARGET } from './rider';
-import { SH_L, SH_R, PELVIS, EL_L, HAND_L, EL_R, HAND_R, KNEE_L, FOOT_L, KNEE_R, FOOT_R, L, GagState, nextGag, getUpPose } from './getup';
+import {
+  SH_L,
+  SH_R,
+  PELVIS,
+  EL_L,
+  HAND_L,
+  EL_R,
+  HAND_R,
+  KNEE_L,
+  FOOT_L,
+  KNEE_R,
+  FOOT_R,
+  L,
+  GagState,
+  nextGag,
+  getUpPose,
+} from './getup';
 import { RunState, nextRun, gaitOf, runArm } from './runback';
 
 const a = new THREE.Vector3();
@@ -160,7 +176,13 @@ export class Ragdoll {
     let fx = tx - ox;
     let fz = tz - oz;
     const n = Math.hypot(fx, fz);
-    if (n > 0.2) { fx /= n; fz /= n; } else { fx = 0; fz = 1; }
+    if (n > 0.2) {
+      fx /= n;
+      fz /= n;
+    } else {
+      fx = 0;
+      fz = 1;
+    }
     const k = this.upT * this.upT * (3 - 2 * this.upT);
     const ph = this.stride;
     const sw = Math.sin(ph);
@@ -177,8 +199,13 @@ export class Ragdoll {
         // high knees, short steps; a limp keeps the sore (right) leg stiff and its step short
         const sore = gait.limp && leg > 0 ? 1 - gait.limp : 1;
         const s = Math.sin(ph + leg);
-        if (i === KNEE_L || i === KNEE_R) { lz += 0.08 + s * 0.2 * sore; ly += Math.max(0, s) * 0.26 * gait.knee * sore; }
-        else { lz += Math.sin(ph + leg - 0.7) * 0.26 * sore; ly += Math.max(0, -Math.cos(ph + leg)) * 0.3 * gait.knee * sore; }
+        if (i === KNEE_L || i === KNEE_R) {
+          lz += 0.08 + s * 0.2 * sore;
+          ly += Math.max(0, s) * 0.26 * gait.knee * sore;
+        } else {
+          lz += Math.sin(ph + leg - 0.7) * 0.26 * sore;
+          ly += Math.max(0, -Math.cos(ph + leg)) * 0.3 * gait.knee * sore;
+        }
       } else if (side) {
         // whichever arms this run uses (runback.ts): windmilling, pumping, clutching its head, trailing...
         const arm = runArm(this.run_.run, side, ph);
@@ -186,7 +213,10 @@ export class Ragdoll {
         [lx, ly, lz] = [arm[o], arm[o + 1], arm[o + 2]];
       }
       // the body rocks from side to side with each step
-      if (i <= PELVIS) { lx += sw * (i === PELVIS ? 0.04 : 0.09); if (i === SH_L || i === SH_R) ly += sw * 0.05 * (i === SH_L ? 1 : -1); }
+      if (i <= PELVIS) {
+        lx += sw * (i === PELVIS ? 0.04 : 0.09);
+        if (i === SH_L || i === SH_R) ly += sw * 0.05 * (i === SH_L ? 1 : -1);
+      }
       ly += bob;
       lz += Math.max(0, ly - 1) * lean; // lean into it
       const wx = ox + fz * lx + fx * lz;

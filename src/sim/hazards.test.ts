@@ -93,7 +93,7 @@ describe('a burst hydrant', () => {
   /** Wind the clock to a tick where `h` is spraying (or holding off, with `on` false). */
   function phase(w: World, h: Hazard, on: boolean): void {
     const Y = H.hydrant;
-    w.tick = (((on ? 0 : Y.on) - h.phase) % Y.cycle + Y.cycle) % Y.cycle;
+    w.tick = ((((on ? 0 : Y.on) - h.phase) % Y.cycle) + Y.cycle) % Y.cycle;
     expect(spraying(w, h)).toBe(on);
   }
 

@@ -19,10 +19,12 @@ export const INK_W = 0.024;
  */
 const GHOST = 0.85;
 
-export const rbox = (w: number, h: number, d: number, r = Math.min(w, h, d) * 0.3) => prim(`rb:${w},${h},${d},${r}`, () => roundedBox(w, h, d, r));
+export const rbox = (w: number, h: number, d: number, r = Math.min(w, h, d) * 0.3) =>
+  prim(`rb:${w},${h},${d},${r}`, () => roundedBox(w, h, d, r));
 export const ball = (r: number, seg = 8) => new THREE.SphereGeometry(r, seg, Math.round(seg * 0.75));
 /** A capsule along z. */
-export const rod = (r: number, len: number) => new THREE.CapsuleGeometry(r, Math.max(0.001, len - 2 * r), 2, 8).rotateX(Math.PI / 2);
+export const rod = (r: number, len: number) =>
+  new THREE.CapsuleGeometry(r, Math.max(0.001, len - 2 * r), 2, 8).rotateX(Math.PI / 2);
 
 import { buildRide } from './rides';
 
@@ -42,17 +44,28 @@ export function makeWeapon(kind: WeaponKind): THREE.Group {
     const k = new Kit(0.02);
     if (kind === 'pan') {
       k.add(new THREE.CylinderGeometry(0.2, 0.17, 0.06, 14), 0x3a3e46, { at: [0, 0, 0.44], rot: [Math.PI / 2, 0, 0] })
-        .add(new THREE.CylinderGeometry(0.15, 0.15, 0.065, 14), 0x5a606a, { at: [0, 0, 0.44], rot: [Math.PI / 2, 0, 0], ink: false })
+        .add(new THREE.CylinderGeometry(0.15, 0.15, 0.065, 14), 0x5a606a, {
+          at: [0, 0, 0.44],
+          rot: [Math.PI / 2, 0, 0],
+          ink: false,
+        })
         .add(rbox(0.05, 0.05, 0.34), 0x7a4a2a, { at: [0, 0, 0.12] });
     } else if (kind === 'oil') {
       // an oil can, spout forward
       k.add(new THREE.CylinderGeometry(0.13, 0.13, 0.3, 12), 0x3f8a3a, { at: [0, 0, 0.2] })
         .add(new THREE.CylinderGeometry(0.135, 0.135, 0.05, 12), 0xd8c23a, { at: [0, 0.06, 0.2], ink: false })
         .add(new THREE.CylinderGeometry(0.02, 0.035, 0.32, 6), 0x9aa0a8, { at: [0, 0.2, 0.32], rot: [0.9, 0, 0] })
-        .add(new THREE.TorusGeometry(0.08, 0.018, 4, 10, Math.PI), 0x2a2a30, { at: [0, 0.15, 0.13], rot: [0, Math.PI / 2, 0], ink: false });
+        .add(new THREE.TorusGeometry(0.08, 0.018, 4, 10, Math.PI), 0x2a2a30, {
+          at: [0, 0.15, 0.13],
+          rot: [0, Math.PI / 2, 0],
+          ink: false,
+        });
     } else {
-      k.add(new THREE.CylinderGeometry(0.06, 0.032, 0.82, 10).rotateX(Math.PI / 2), 0xd0a060, { at: [0, 0, 0.4] })
-        .add(new THREE.CylinderGeometry(0.036, 0.036, 0.16, 8).rotateX(Math.PI / 2), 0x2a2a30, { at: [0, 0, 0.06], ink: false });
+      k.add(new THREE.CylinderGeometry(0.06, 0.032, 0.82, 10).rotateX(Math.PI / 2), 0xd0a060, { at: [0, 0, 0.4] }).add(
+        new THREE.CylinderGeometry(0.036, 0.036, 0.16, 8).rotateX(Math.PI / 2),
+        0x2a2a30,
+        { at: [0, 0, 0.06], ink: false },
+      );
     }
     weaponGeo.set(kind, (geo = shared(k.build())));
   }
@@ -62,7 +75,11 @@ export function makeWeapon(kind: WeaponKind): THREE.Group {
 }
 
 /** The rider as one skinned geometry, bones: ride, legs, torso, left arm, right arm. `reach`: bounding radius about BODY_C. */
-interface Parts { skin: THREE.BufferGeometry; reach: number; torsoY: number }
+interface Parts {
+  skin: THREE.BufferGeometry;
+  reach: number;
+  torsoY: number;
+}
 const BODY_C = new THREE.Vector3(0, 0.9, 0);
 const partsBuilt = new Map<string, Parts>();
 
@@ -81,7 +98,8 @@ function riderParts(vehicle: number, body: number, ride: number, mark: number): 
   let torsoY: number;
   if (seat === null) {
     for (const x of [-0.11, 0.11]) {
-      legs.add(rod(0.08, 0.44), body, { at: [x, 0.88, -0.08], rot: [Math.PI / 2, 0, 0] })
+      legs
+        .add(rod(0.08, 0.44), body, { at: [x, 0.88, -0.08], rot: [Math.PI / 2, 0, 0] })
         .add(rod(0.07, 0.42), body, { at: [x, 0.45, -0.04], rot: [Math.PI / 2, 0, 0] })
         .add(ball(0.072), JOINT, { at: [x, 0.66, -0.03], ink: false })
         .add(rbox(0.15, 0.1, 0.28, 0.04), JOINT, { at: [x, 0.28, 0] });
@@ -91,7 +109,8 @@ function riderParts(vehicle: number, body: number, ride: number, mark: number): 
   } else {
     const kn = seat + 0.03;
     for (const x of [-0.12, 0.12]) {
-      legs.add(rod(0.08, 0.44), body, { at: [x, seat + 0.04, 0.12] })
+      legs
+        .add(rod(0.08, 0.44), body, { at: [x, seat + 0.04, 0.12] })
         .add(ball(0.072), JOINT, { at: [x, kn, 0.34], ink: false })
         .add(rod(0.07, 0.42), body, { at: [x, kn - 0.2, 0.38], rot: [Math.PI / 2 - 0.12, 0, 0] })
         .add(rbox(0.15, 0.1, 0.28, 0.04), JOINT, { at: [x, kn - 0.42, 0.46] });
@@ -121,13 +140,20 @@ function riderParts(vehicle: number, body: number, ride: number, mark: number): 
   const rideG = sc.build();
   const armG = arm.build();
   const rs = rideG.boundingSphere!;
-  const p = { skin: shared(rigidParts([rideG, legs.build(), top.build(), armG, armG])), reach: Math.max(2.2, rs.center.distanceTo(BODY_C) + rs.radius), torsoY };
+  const p = {
+    skin: shared(rigidParts([rideG, legs.build(), top.build(), armG, armG])),
+    reach: Math.max(2.2, rs.center.distanceTo(BODY_C) + rs.radius),
+    torsoY,
+  };
   partsBuilt.set(key, p);
   return p;
 }
 
 let trail: THREE.BufferGeometry | null = null;
-const trailGeo = () => (trail ??= shared(new THREE.RingGeometry(0.35, 1.5, 14, 1, Math.PI - 0.35, Math.PI / 2 + 0.75).rotateX(-Math.PI / 2)));
+const trailGeo = () =>
+  (trail ??= shared(
+    new THREE.RingGeometry(0.35, 1.5, 14, 1, Math.PI - 0.35, Math.PI / 2 + 0.75).rotateX(-Math.PI / 2),
+  ));
 
 export class RiderView {
   readonly root = new THREE.Group();
@@ -167,7 +193,12 @@ export class RiderView {
   private readonly torsoY: number;
 
   /** `vehicle`: C.VEHICLES index of the ride drawn; `mark`: the colour of the target marks. */
-  constructor(readonly body: number, readonly ride: number, readonly vehicle = 0, readonly mark = TARGET) {
+  constructor(
+    readonly body: number,
+    readonly ride: number,
+    readonly vehicle = 0,
+    readonly mark = TARGET,
+  ) {
     // Transparent from the start although it is drawn solid: `ghost` thins a rider standing between the
     // player and the road, and turning the flag on there instead would rebuild the shader mid-race --
     // exactly the stall prewarm exists to keep out of a crash.
@@ -194,12 +225,24 @@ export class RiderView {
     this.hands = [lh, rh];
     // Swing swoosh: a flat arc round the right shoulder from in front out to the side, at hand height.
     // Flat, so one pass is enough even though it is see-through and two-sided.
-    this.trailMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true });
+    this.trailMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      forceSinglePass: true,
+    });
     this.trail = new THREE.Mesh(trailGeo(), this.trailMat);
     this.trail.visible = false;
     this.dummy.add(this.torso, this.trail);
     this.lean.add(this.dummy);
-    const skin = rigidMesh(p.skin, this.mat, [this.lean, this.dummy, this.torso, l, r], new THREE.Sphere(BODY_C.clone(), p.reach));
+    const skin = rigidMesh(
+      p.skin,
+      this.mat,
+      [this.lean, this.dummy, this.torso, l, r],
+      new THREE.Sphere(BODY_C.clone(), p.reach),
+    );
     this.root.add(this.lean, skin);
     this.restArms();
   }
@@ -215,7 +258,12 @@ export class RiderView {
     const g = new THREE.Group();
     g.position.set(0, 0.76, 0.01);
     if (scale !== 1) {
-      g.add(new THREE.Mesh(cached(`rag-head:${this.body}:${this.mark}`, () => headKit(this.body, this.mark).build()), this.mat));
+      g.add(
+        new THREE.Mesh(
+          cached(`rag-head:${this.body}:${this.mark}`, () => headKit(this.body, this.mark).build()),
+          this.mat,
+        ),
+      );
       g.scale.setScalar(scale);
     }
     if (hat) {
@@ -300,10 +348,14 @@ export class RiderView {
       const shake = Math.sin(this.holdT * 55) * 0.06 * k;
       this.arms[sw === 1 ? 1 : 0].rotation.set(0.55 - 1.55 * k + shake, sw * 0.75 * k, 0, 'YXZ');
       twist = sw * 0.55 * k;
-      if (this.holdT >= this.holdFor) { this.holdFor = 0; this.swingT = 0.2; }
+      if (this.holdT >= this.holdFor) {
+        this.holdFor = 0;
+        this.swingT = 0.2;
+      }
     } else if (this.charge > 0 && this.swingT === 0) {
       const k = easeOut(this.charge);
-      const shake = Math.sin(performance.now() * (this.charge >= 1 ? 0.09 : 0.05)) * (this.charge >= 1 ? 0.12 : 0.05) * k;
+      const shake =
+        Math.sin(performance.now() * (this.charge >= 1 ? 0.09 : 0.05)) * (this.charge >= 1 ? 0.12 : 0.05) * k;
       this.arms[sw === 1 ? 1 : 0].rotation.set(0.55 - 1.7 * k + shake, sw * 0.9 * k, 0, 'YXZ');
       twist = sw * 0.65 * k;
     } else if (this.swingT > 0) {
@@ -352,7 +404,8 @@ export class RiderView {
     this.kick += this.kickV * dt;
     this.squash = Math.max(0, this.squash - dt * 7);
     const sq = this.squash * this.squash;
-    if (this.down) this.dummy.scale.setScalar(0); // off the ride: the ragdoll is drawn instead
+    if (this.down)
+      this.dummy.scale.setScalar(0); // off the ride: the ragdoll is drawn instead
     else this.dummy.scale.set(1 + 0.16 * sq, 1 - 0.2 * sq, 1 + 0.16 * sq);
     this.torso.rotation.x = 0.18 - 0.4 * sq + 0.12 * lunge;
     this.lean.rotation.z = this.bank + this.tip + this.kick - sw * 0.12 * lunge;

@@ -47,13 +47,21 @@ export function shopActions(save: Save, redraw: () => void, gotAch: (u: Unlocked
     if (!act()) return;
     const price = had - save.cash - save.show;
     funnel.event(event, { ...fields(price), price, cash: save.cash, show: save.show });
-    if (price > 0) { tele.bought(); cue('coin'); }
+    if (price > 0) {
+      tele.bought();
+      cue('coin');
+    }
     gotAch(counted(save, unlock(save)));
     storeSave(save);
     redraw();
   };
   return {
-    buy: (k: UpKey) => spend('upgrade_purchased', () => buyUpgrade(save, k), () => ({ upgrade_id: k, level: save.up[k] })),
+    buy: (k: UpKey) =>
+      spend(
+        'upgrade_purchased',
+        () => buyUpgrade(save, k),
+        () => ({ upgrade_id: k, level: save.up[k] }),
+      ),
     // 3.3.83: the division stop fits a whole stack of top speed on one tap. Each level is its own
     // `upgrade_purchased` -- that is how the next read tells speed from toughness -- but the coin, the
     // save and the redraw happen once: five `buy` calls in a row played five copies of one sample on the
@@ -64,7 +72,13 @@ export function shopActions(save: Save, redraw: () => void, gotAch: (u: Unlocked
         const had = save.cash;
         if (!buyUpgrade(save, k)) break;
         got++;
-        funnel.event('upgrade_purchased', { upgrade_id: k, level: save.up[k], price: had - save.cash, cash: save.cash, show: save.show });
+        funnel.event('upgrade_purchased', {
+          upgrade_id: k,
+          level: save.up[k],
+          price: had - save.cash,
+          cash: save.cash,
+          show: save.show,
+        });
         tele.bought();
       }
       if (!got) return;
@@ -73,11 +87,41 @@ export function shopActions(save: Save, redraw: () => void, gotAch: (u: Unlocked
       storeSave(save);
       redraw();
     },
-    ride: (v: number) => spend('ride_chosen', () => chooseRide(save, v), (p) => ({ ride: v, bought: p > 0 })),
-    paint: (i: number) => spend('paint_chosen', () => choosePaint(save, i), (p) => ({ paint: i, bought: p > 0 })),
-    hat: (i: number) => spend('hat_chosen', () => chooseHat(save, i), (p) => ({ hat: i, bought: p > 0 })),
-    carry: (k: WeaponKind) => spend('weapon_bought', () => buyCarry(save, k), () => ({ weapon: k })),
-    tune: (k: UpKey) => spend('tune_bought', () => buyTune(save, k), () => ({ upgrade_id: k, level: save.up[k] })),
-    repair: () => spend('repair_bought', () => repair(save), () => ({ wear: 0 })),
+    ride: (v: number) =>
+      spend(
+        'ride_chosen',
+        () => chooseRide(save, v),
+        (p) => ({ ride: v, bought: p > 0 }),
+      ),
+    paint: (i: number) =>
+      spend(
+        'paint_chosen',
+        () => choosePaint(save, i),
+        (p) => ({ paint: i, bought: p > 0 }),
+      ),
+    hat: (i: number) =>
+      spend(
+        'hat_chosen',
+        () => chooseHat(save, i),
+        (p) => ({ hat: i, bought: p > 0 }),
+      ),
+    carry: (k: WeaponKind) =>
+      spend(
+        'weapon_bought',
+        () => buyCarry(save, k),
+        () => ({ weapon: k }),
+      ),
+    tune: (k: UpKey) =>
+      spend(
+        'tune_bought',
+        () => buyTune(save, k),
+        () => ({ upgrade_id: k, level: save.up[k] }),
+      ),
+    repair: () =>
+      spend(
+        'repair_bought',
+        () => repair(save),
+        () => ({ wear: 0 }),
+      ),
   };
 }

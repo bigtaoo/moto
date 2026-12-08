@@ -53,7 +53,14 @@ export function scenes(save: Save): Scene[] {
     const last = tier < save.tier ? L.DIVISIONS.length - 1 : reached(save);
     for (let div = 0; div <= last; div++) {
       const st = L.stage(div, tier, tier === save.tier ? save.endless : 0);
-      out.push({ div, tier, name: stageName(div, tier, tier === save.tier ? save.endless : 0), prize: st.prize, edge: freeEdge(st.prize, at), here: tier === save.tier && div === save.div });
+      out.push({
+        div,
+        tier,
+        name: stageName(div, tier, tier === save.tier ? save.endless : 0),
+        prize: st.prize,
+        edge: freeEdge(st.prize, at),
+        here: tier === save.tier && div === save.div,
+      });
     }
   }
   return out;
@@ -67,7 +74,9 @@ export const STAKE_MIN = 100;
 /** The three stakes on offer, in cash: a share of what the player has, so the bet keeps up with the
  *  career without ever being the whole of it. */
 export const stakes = (cash: number): number[] =>
-  STAKES.map((p) => Math.max(STAKE_MIN, Math.round((cash * p) / 100) * 100)).filter((s, i, a) => s <= cash && a.indexOf(s) === i);
+  STAKES.map((p) => Math.max(STAKE_MIN, Math.round((cash * p) / 100) * 100)).filter(
+    (s, i, a) => s <= cash && a.indexOf(s) === i,
+  );
 
 /** What a place gives back, as a multiple of the stake. Below third the stake is gone. */
 export const FREE_BACK = [1.8, 1.1, 0.7];

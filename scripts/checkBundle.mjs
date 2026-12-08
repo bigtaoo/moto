@@ -26,7 +26,11 @@ const TOTAL_MB = 6;
 // A chunk named after one of the language codes src/i18n/more.ts loads is one language's words. A player
 // downloads exactly one of them, so only the heaviest counts against the budget, not all fifteen. The codes
 // are read from more.ts itself, so a new lazy chunk with a two-letter name is not taken for a language.
-const CODES = [...readFileSync(new URL('../src/i18n/more.ts', import.meta.url), 'utf8').matchAll(/^\s*([a-z]{2}): \(\) => import\(/gm)].map((m) => m[1]);
+const CODES = [
+  ...readFileSync(new URL('../src/i18n/more.ts', import.meta.url), 'utf8').matchAll(
+    /^\s*([a-z]{2}): \(\) => import\(/gm,
+  ),
+].map((m) => m[1]);
 if (!CODES.length) throw new Error('read no language codes out of src/i18n/more.ts');
 const LANG = new RegExp(`^(?:${CODES.join('|')})-[A-Za-z0-9_-]+\\.js$`);
 // a static import or re-export of a sibling chunk: `from"./x.js"` or `import"./x.js"`. A dynamic
@@ -49,7 +53,9 @@ for (const [r, buf] of files) if (r.endsWith('.js')) gz.set(r, gzipSync(buf).len
 
 // the entry and its preloads, from the page itself
 const html = files.get('index.html')?.toString() ?? '';
-const roots = [...html.matchAll(/<(?:script[^>]*type="module"[^>]*src|link[^>]*rel="modulepreload"[^>]*href)="\.?\/?([^"]+\.js)"/g)].map((m) => m[1]);
+const roots = [
+  ...html.matchAll(/<(?:script[^>]*type="module"[^>]*src|link[^>]*rel="modulepreload"[^>]*href)="\.?\/?([^"]+\.js)"/g),
+].map((m) => m[1]);
 if (!roots.length) {
   console.error(`bundle: no module script in ${DIST}/index.html`);
   process.exit(1);
@@ -72,7 +78,10 @@ for (const [r, n] of gz) {
   const name = r.slice(r.lastIndexOf('/') + 1);
   if (first.has(r)) firstGz += n;
   else if (LANG.test(name)) lang = Math.max(lang, n);
-  else { lazy.push([name, n]); lazyTotal += n; }
+  else {
+    lazy.push([name, n]);
+    lazyTotal += n;
+  }
 }
 let total = 0;
 for (const buf of files.values()) total += buf.length;
@@ -80,8 +89,12 @@ for (const buf of files.values()) total += buf.length;
 const kb = (n) => (n / 1024).toFixed(1);
 const firstKb = (firstGz + lang) / 1024;
 const heaviest = lazy.sort((a, b) => b[1] - a[1])[0];
-console.log(`bundle (gzip): first screen ${kb(firstGz)} kB + ${kb(lang)} kB heaviest language = ${firstKb.toFixed(1)} kB (budget ${FIRST_GZ_KB}), ${first.size} chunks`);
-console.log(`  lazy: ${lazy.length} chunks, ${kb(lazyTotal)} kB (budget ${LAZY_TOTAL_GZ_KB}); heaviest ${heaviest ? `${heaviest[0]} ${kb(heaviest[1])}` : 'none'} kB (budget ${LAZY_EACH_GZ_KB} each)`);
+console.log(
+  `bundle (gzip): first screen ${kb(firstGz)} kB + ${kb(lang)} kB heaviest language = ${firstKb.toFixed(1)} kB (budget ${FIRST_GZ_KB}), ${first.size} chunks`,
+);
+console.log(
+  `  lazy: ${lazy.length} chunks, ${kb(lazyTotal)} kB (budget ${LAZY_TOTAL_GZ_KB}); heaviest ${heaviest ? `${heaviest[0]} ${kb(heaviest[1])}` : 'none'} kB (budget ${LAZY_EACH_GZ_KB} each)`,
+);
 console.log(`  ${lazy.map(([n, s]) => `${n.replace(/-[A-Za-z0-9_-]{8}\.js$/, '')} ${kb(s)}`).join(', ')}`);
 console.log(`  whole build ${(total / 2 ** 20).toFixed(2)} MB (budget ${TOTAL_MB})`);
 const over = [];

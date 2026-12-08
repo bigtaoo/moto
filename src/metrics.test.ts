@@ -20,7 +20,18 @@ describe('PerfSampler', () => {
     expect(p.frames_over_100ms).toBeGreaterThan(0);
     expect(p.frames_over_250ms).toBe(0);
     expect(p.build_version).toBe('1.0');
-    for (const k of ['window_ms', 'frame_count', 'fps_avg', 'fps_p10', 'frame_time_p95_ms', 'frame_time_p99_ms', 'frames_over_50ms', 'frames_over_500ms', 'frames_over_1000ms']) expect(p).toHaveProperty(k);
+    for (const k of [
+      'window_ms',
+      'frame_count',
+      'fps_avg',
+      'fps_p10',
+      'frame_time_p95_ms',
+      'frame_time_p99_ms',
+      'frames_over_50ms',
+      'frames_over_500ms',
+      'frames_over_1000ms',
+    ])
+      expect(p).toHaveProperty(k);
   });
 
   it('drops gaps, sends a short window only past 5 s, and skips the frame after a flush', () => {
@@ -30,7 +41,10 @@ describe('PerfSampler', () => {
     for (let i = 0; i < 100; i++) s.frame(16);
     expect(s.flush()).toBeNull(); // 1.6 s: too short
     s.frame(800); // spans the time away: skipped
-    for (let i = 0; i < 400; i++) { t += 16; s.frame(16); }
+    for (let i = 0; i < 400; i++) {
+      t += 16;
+      s.frame(16);
+    }
     const p = s.flush()!;
     expect(p.frame_count).toBe(400);
     expect(p.frame_time_max_ms).toBe(16);
@@ -44,7 +58,7 @@ describe('PerfSampler', () => {
 });
 
 describe('RunStutter', () => {
-  it('counts a race\'s long frames and leaves out the one after time away', () => {
+  it("counts a race's long frames and leaves out the one after time away", () => {
     const r = new RunStutter();
     r.frame(16);
     r.frame(300);
@@ -65,7 +79,17 @@ describe('RunStutter', () => {
 
 describe('dimensions', () => {
   it('buckets the career', () => {
-    expect([0, 1, 4, 5, 19, 20, 99, 100, 5000].map(careerBucket)).toEqual(['0', '1-4', '1-4', '5-19', '5-19', '20-49', '50-99', '100+', '100+']);
+    expect([0, 1, 4, 5, 19, 20, 99, 100, 5000].map(careerBucket)).toEqual([
+      '0',
+      '1-4',
+      '1-4',
+      '5-19',
+      '5-19',
+      '20-49',
+      '50-99',
+      '100+',
+      '100+',
+    ]);
   });
 
   it('names 15 bounded steps and orders every race on the ladder', () => {
@@ -80,8 +104,16 @@ describe('dimensions', () => {
   });
 
   it('tells the device family, an iPad by its touch points', () => {
-    expect(deviceFields('Mozilla/5.0 (Windows NT 10.0)', 0, 'desktop')).toEqual({ device: 'desktop', form: 'desktop', touch: false });
-    expect(deviceFields('Mozilla/5.0 (Macintosh; Intel Mac OS X)', 5, null)).toEqual({ device: 'ios', form: 'unknown', touch: true });
+    expect(deviceFields('Mozilla/5.0 (Windows NT 10.0)', 0, 'desktop')).toEqual({
+      device: 'desktop',
+      form: 'desktop',
+      touch: false,
+    });
+    expect(deviceFields('Mozilla/5.0 (Macintosh; Intel Mac OS X)', 5, null)).toEqual({
+      device: 'ios',
+      form: 'unknown',
+      touch: true,
+    });
     expect(deviceFields('Mozilla/5.0 (Linux; Android 14)', 5, 'mobile').device).toBe('android');
   });
 });

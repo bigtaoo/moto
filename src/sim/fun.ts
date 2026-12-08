@@ -40,7 +40,8 @@ export const BOSS = { hp: 2, top: 1.2, aggr: 0.25, push: 0.5, pay: 300 };
  *   `cycle` ticks; the spray pushes riders away from it.
  */
 export const HAZARD = {
-  from: 0.18, to: 0.88,
+  from: 0.18,
+  to: 0.88,
   cow: { count: 3, halfW: 0.9, halfL: 1.1, roam: 4.2, speed: 0.9 },
   weed: { count: 3, n: 3, r: 0.6, speed: 5.5, push: 7, regrow: 90 },
   leaves: { count: 3, len: 26, grip: 0.45, carry: 0.93 },

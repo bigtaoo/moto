@@ -26,7 +26,11 @@ function seedWith(div: number, has: (w: World) => boolean): World {
 function clear(w: World, keep: Rider[] = [], cars = true): void {
   if (cars) w.cars.length = 0;
   w.patrol.active = false;
-  for (const r of w.riders) if (!r.isPlayer && !keep.includes(r)) { r.z = w.player.z - 300; r.speed = 0; }
+  for (const r of w.riders)
+    if (!r.isPlayer && !keep.includes(r)) {
+      r.z = w.player.z - 300;
+      r.speed = 0;
+    }
 }
 function place(w: World, x: number, z: number): void {
   const p = w.player;
@@ -120,14 +124,41 @@ describe('road features and divisions', () => {
       place(w, 0, start - 60);
       w.player.speed = 0;
       w.input.brake = true;
-      const car = { id: 900, x: C.LANE_X[3], z: start - 50, pz: start - 50, speed: 15, cruise: 15, lane: 3, color: 0, brushed: false };
+      const car = {
+        id: 900,
+        x: C.LANE_X[3],
+        z: start - 50,
+        pz: start - 50,
+        speed: 15,
+        cruise: 15,
+        lane: 3,
+        color: 0,
+        brushed: false,
+      };
       w.cars.push(car);
-      if (boxedIn) w.cars.push({ id: 901, x: C.LANE_X[2], z: start - 50, pz: start - 50, speed: 15, cruise: 15, lane: 2, color: 0, brushed: false });
+      if (boxedIn)
+        w.cars.push({
+          id: 901,
+          x: C.LANE_X[2],
+          z: start - 50,
+          pz: start - 50,
+          speed: 15,
+          cruise: 15,
+          lane: 2,
+          color: 0,
+          brushed: false,
+        });
       let intoCones = false;
-      run(w, () => car.z > wk.z1 || !w.cars.includes(car), () => {
-        w.cars.splice(0, w.cars.length, ...w.cars.filter((c) => c.id >= 900));
-        if (car.lane === 3 && car.z + C.CAR.halfL > start - 1 && car.z < wk.z1 + C.WORKS.out) intoCones = true;
-      }, [], false);
+      run(
+        w,
+        () => car.z > wk.z1 || !w.cars.includes(car),
+        () => {
+          w.cars.splice(0, w.cars.length, ...w.cars.filter((c) => c.id >= 900));
+          if (car.lane === 3 && car.z + C.CAR.halfL > start - 1 && car.z < wk.z1 + C.WORKS.out) intoCones = true;
+        },
+        [],
+        false,
+      );
       expect(intoCones).toBe(false);
       expect(car.lane).toBe(2);
     }
@@ -139,13 +170,29 @@ describe('road features and divisions', () => {
       const w = world(4, 11);
       const z = w.player.z + 150;
       w.cars.length = 0;
-      for (const lane of taken) w.cars.push({ id: 900 + lane, x: C.LANE_X[lane], z, pz: z, speed: 15, cruise: 15, lane, color: 0, brushed: false });
+      for (const lane of taken)
+        w.cars.push({
+          id: 900 + lane,
+          x: C.LANE_X[lane],
+          z,
+          pz: z,
+          speed: 15,
+          cruise: 15,
+          lane,
+          color: 0,
+          brushed: false,
+        });
       for (let i = 0; i < 300; i++) spawnCar(w, z);
       // the oncoming lane is never a way through, so the rule doesn't hold it open either
       return w.cars.filter((c) => c.lane !== C.ONCOMING_LANE && !taken.includes(c.lane)).map((c) => c.lane);
     };
     // one lane left open: no car may take it, whichever lane the roll picks
-    for (const taken of [[1, 2], [1, 3], [2, 3]]) expect(tries(taken)).toEqual([]);
+    for (const taken of [
+      [1, 2],
+      [1, 3],
+      [2, 3],
+    ])
+      expect(tries(taken)).toEqual([]);
     // two still open: the rule is the wall, not the spawn, so cars do land
     expect(tries([1]).length).toBeGreaterThan(0);
   });
@@ -160,18 +207,22 @@ describe('road features and divisions', () => {
       let held = true;
       let onTrail = false;
       let n = 0;
-      const ev = run(w, () => w.player.z > c.z1 + 10 || w.player.state !== 'ride', () => {
-        n++;
-        const p = w.player;
-        if (!take) return;
-        const mid = p.z > c.z0 + C.CUT.gap + 20 && p.z < c.z1 - C.CUT.merge - 20;
-        if (w.road.trailAt(p.x, p.z) !== 0) onTrail = true;
-        if (mid) {
-          // try to steer back onto the road through the barrier
-          w.input.targetX = 0;
-          if (p.x * s < C.CUT.inner - 1e-6) held = false;
-        } else w.input.targetX = p.z > c.z1 - C.CUT.merge ? s * C.LANE_X[2] : s * C.CUT.mid;
-      });
+      const ev = run(
+        w,
+        () => w.player.z > c.z1 + 10 || w.player.state !== 'ride',
+        () => {
+          n++;
+          const p = w.player;
+          if (!take) return;
+          const mid = p.z > c.z0 + C.CUT.gap + 20 && p.z < c.z1 - C.CUT.merge - 20;
+          if (w.road.trailAt(p.x, p.z) !== 0) onTrail = true;
+          if (mid) {
+            // try to steer back onto the road through the barrier
+            w.input.targetX = 0;
+            if (p.x * s < C.CUT.inner - 1e-6) held = false;
+          } else w.input.targetX = p.z > c.z1 - C.CUT.merge ? s * C.LANE_X[2] : s * C.CUT.mid;
+        },
+      );
       expect(crashOf(ev)).toBe(null);
       if (take) {
         expect(onTrail).toBe(true);
@@ -198,21 +249,26 @@ describe('road features and divisions', () => {
     place(w, ramp.x, ramp.z - 15);
     let before = 0;
     let swung: boolean | null = null;
-    const ev = run(w, () => (before > 0 && p.airT === 0) || p.z > ramp.z + 80, () => {
-      if (p.airT === 0) return;
-      before = p.speed;
-      if (swung === null) swung = w.tryAttack(p);
-      if (p.airT === 2) {
-        // someone right where it comes down
-        r.state = 'ride';
-        r.x = r.px = r.wantX = p.x;
-        r.z = r.pz = p.z; // level with it: both move on alike till it comes down
-        r.speed = p.speed;
-        r.latV = r.vx = 0;
-        r.latAcc = 0;
-        r.invT = 0;
-      }
-    }, [r]);
+    const ev = run(
+      w,
+      () => (before > 0 && p.airT === 0) || p.z > ramp.z + 80,
+      () => {
+        if (p.airT === 0) return;
+        before = p.speed;
+        if (swung === null) swung = w.tryAttack(p);
+        if (p.airT === 2) {
+          // someone right where it comes down
+          r.state = 'ride';
+          r.x = r.px = r.wantX = p.x;
+          r.z = r.pz = p.z; // level with it: both move on alike till it comes down
+          r.speed = p.speed;
+          r.latV = r.vx = 0;
+          r.latAcc = 0;
+          r.invT = 0;
+        }
+      },
+      [r],
+    );
     expect(ev.some((e) => e.type === 'jump' && e.rider === 0)).toBe(true);
     expect(swung).toBe(false);
     const land = ev.find((e) => e.type === 'land');
@@ -229,12 +285,16 @@ describe('road features and divisions', () => {
       place(w, ramp.x, ramp.z - 15);
       let x0 = NaN;
       let ticks = 0;
-      run(w, () => !isNaN(x0) && p.airT === 0, () => {
-        if (p.airT === 0) return;
-        if (isNaN(x0)) x0 = p.x;
-        ticks++;
-        w.input.targetX = ramp.x + lean; // leaning that way for the whole flight
-      });
+      run(
+        w,
+        () => !isNaN(x0) && p.airT === 0,
+        () => {
+          if (p.airT === 0) return;
+          if (isNaN(x0)) x0 = p.x;
+          ticks++;
+          w.input.targetX = ramp.x + lean; // leaning that way for the whole flight
+        },
+      );
       return { moved: p.x - x0, ticks, steer: p.steer };
     };
     const held = fly(6);

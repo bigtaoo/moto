@@ -42,7 +42,11 @@ afterEach(async () => {
 const today = (): string => new Date().toISOString().slice(0, 10);
 const dayFile = (day = today()): string => join(dir, `events-${day}.ndjson`);
 const lines = (day = today()): Stored[] =>
-  readFileSync(dayFile(day), 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l) as Stored);
+  readFileSync(dayFile(day), 'utf8')
+    .trim()
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => JSON.parse(l) as Stored);
 
 const body = (over: Record<string, unknown> = {}): string =>
   JSON.stringify({ sid: 'ab12cd34ef5', v: '0.0.42', n: 0, t: 1, evs: [{ e: 'load', i: 0, s: 1, t: 1 }], ...over });

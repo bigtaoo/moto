@@ -17,7 +17,11 @@ const { parseSave } = await import('../meta');
 const { dailyRaceOpen } = await import('../dailyRace');
 
 /** A save that has ridden `races` races. */
-const after = (races: number) => { const s = parseSave(null); s.races = races; return s; };
+const after = (races: number) => {
+  const s = parseSave(null);
+  s.races = races;
+  return s;
+};
 
 describe("the day's page", () => {
   it('carries the race and, where there is a board, the board under it', () => {
@@ -47,8 +51,30 @@ describe("the day's page", () => {
 
 describe('the daily results card', () => {
   const result = (pts: number, paid: number) => ({
-    score: { place: 1, placePts: 900, kos: 0, koPts: 0, shoves: 0, shovePts: 0, near: 0, nearPts: 0, chain: 0, chainPts: 0, falls: 0, fallPts: 0, time: 30, timePts: -150, total: 750 },
-    was: 0, best: true, runs: 1, paid, name: 'Rookie', mutator: null, pts,
+    score: {
+      place: 1,
+      placePts: 900,
+      kos: 0,
+      koPts: 0,
+      shoves: 0,
+      shovePts: 0,
+      near: 0,
+      nearPts: 0,
+      chain: 0,
+      chainPts: 0,
+      falls: 0,
+      fallPts: 0,
+      time: 30,
+      timePts: -150,
+      total: 750,
+    },
+    was: 0,
+    best: true,
+    runs: 1,
+    paid,
+    name: 'Rookie',
+    mutator: null,
+    pts,
   });
 
   it('always says where the board stands, with or without the day’s pay', () => {

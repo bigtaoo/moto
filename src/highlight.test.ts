@@ -6,8 +6,17 @@ import { HIGHLIGHT, Moments } from './highlight';
 /** `note` reads only the tick and who the nemesis is. */
 const at = (tick: number, nemesis = 3): World => ({ tick, nemesis }) as World;
 
-const ko = (opts: Partial<Extract<SimEvent, { type: 'hit' }>> = {}): SimEvent =>
-  ({ type: 'hit', from: 0, to: 1, side: 1, dmg: 1, ko: true, counter: false, power: 0, ...opts });
+const ko = (opts: Partial<Extract<SimEvent, { type: 'hit' }>> = {}): SimEvent => ({
+  type: 'hit',
+  from: 0,
+  to: 1,
+  side: 1,
+  dmg: 1,
+  ko: true,
+  counter: false,
+  power: 0,
+  ...opts,
+});
 
 describe('the race picks its best moment', () => {
   it('scores a knock-off, and pays more for the nemesis and for a full haymaker', () => {

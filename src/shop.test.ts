@@ -1,7 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { settleRace, type RaceSummary } from './career';
 import { parseSave } from './meta';
-import { PAINTS, HATS, HAT_PRICE, PAINT_TIER, HAT_TIER, choosePaint, chooseHat, wearState, buyCarry, carryPrice } from './shop';
+import {
+  PAINTS,
+  HATS,
+  HAT_PRICE,
+  PAINT_TIER,
+  HAT_TIER,
+  choosePaint,
+  chooseHat,
+  wearState,
+  buyCarry,
+  carryPrice,
+} from './shop';
 import { World } from './sim/world';
 import * as C from './sim/config';
 
@@ -17,7 +28,19 @@ function summary(place: number): RaceSummary {
     places.push(p++);
   }
   const none = () => Array(C.ROSTER.length + 1).fill(0);
-  return { place, kos: 0, grudgeKos: 0, shoves: 0, nearPay: 0, chainPay: 0, fines: 0, grudges: [], places, koPlayer: none(), koByPlayer: none() };
+  return {
+    place,
+    kos: 0,
+    grudgeKos: 0,
+    shoves: 0,
+    nearPay: 0,
+    chainPay: 0,
+    fines: 0,
+    grudges: [],
+    places,
+    koPlayer: none(),
+    koByPlayer: none(),
+  };
 }
 
 describe('the shop', () => {

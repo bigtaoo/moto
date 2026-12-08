@@ -63,17 +63,29 @@ export interface RaceStats {
 
 function amount(k: Kind, r: RaceStats): number {
   switch (k) {
-    case 'kos': return r.kos;
-    case 'shoves': return r.shoves;
-    case 'podium': return r.place <= 3 ? 1 : 0;
-    case 'near': return r.near;
-    case 'races': return 1;
-    case 'chain': return r.chain >= CHAIN_LINKS ? 1 : 0;
-    case 'grudge': return r.grudge;
+    case 'kos':
+      return r.kos;
+    case 'shoves':
+      return r.shoves;
+    case 'podium':
+      return r.place <= 3 ? 1 : 0;
+    case 'near':
+      return r.near;
+    case 'races':
+      return 1;
+    case 'chain':
+      return r.chain >= CHAIN_LINKS ? 1 : 0;
+    case 'grudge':
+      return r.grudge;
   }
 }
 
-export interface DailyRow { kind: Kind; goal: number; prog: number; done: boolean; }
+export interface DailyRow {
+  kind: Kind;
+  goal: number;
+  prog: number;
+  done: boolean;
+}
 export interface DailyOutcome {
   /** Challenges this race completed. */
   done: Kind[];

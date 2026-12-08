@@ -9,20 +9,57 @@ import { MORE } from './more';
 export type { Key };
 
 /** The fifteen languages the game speaks, in the order the settings card lists them. */
-export const CODES = ['en', 'zh', 'de', 'fr', 'es', 'it', 'pt', 'pl', 'ru', 'ja', 'ko', 'vi', 'tr', 'th', 'id'] as const;
+export const CODES = [
+  'en',
+  'zh',
+  'de',
+  'fr',
+  'es',
+  'it',
+  'pt',
+  'pl',
+  'ru',
+  'ja',
+  'ko',
+  'vi',
+  'tr',
+  'th',
+  'id',
+] as const;
 export type Lang = (typeof CODES)[number];
 
 export const isLang = (c: unknown): c is Lang => typeof c === 'string' && (CODES as readonly string[]).includes(c);
 
 /** What each language calls itself: a player who opened the wrong one has to read their own name. */
 export const NATIVE: Record<Lang, string> = {
-  en: 'English', zh: '简体中文', de: 'Deutsch', fr: 'Français', es: 'Español', it: 'Italiano', pt: 'Português',
-  pl: 'Polski', ru: 'Русский', ja: '日本語', ko: '한국어', vi: 'Tiếng Việt', tr: 'Türkçe', th: 'ไทย', id: 'Bahasa Indonesia',
+  en: 'English',
+  zh: '简体中文',
+  de: 'Deutsch',
+  fr: 'Français',
+  es: 'Español',
+  it: 'Italiano',
+  pt: 'Português',
+  pl: 'Polski',
+  ru: 'Русский',
+  ja: '日本語',
+  ko: '한국어',
+  vi: 'Tiếng Việt',
+  tr: 'Türkçe',
+  th: 'ไทย',
+  id: 'Bahasa Indonesia',
 };
 
 /** Ordinal numbers as each language writes a race place. */
 const ORD: Record<Lang, (n: number) => string> = {
-  en: (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'),
+  en: (n) =>
+    n +
+    (n % 10 === 1 && n % 100 !== 11
+      ? 'st'
+      : n % 10 === 2 && n % 100 !== 12
+        ? 'nd'
+        : n % 10 === 3 && n % 100 !== 13
+          ? 'rd'
+          : 'th'),
   zh: (n) => `第${n}名`,
   de: (n) => `${n}.`,
   fr: (n) => (n === 1 ? '1re' : `${n}e`),
@@ -46,7 +83,9 @@ let lang: Lang = 'en';
 
 /** The language a code like "ru" or "pt-BR" names; unknown codes give English. */
 export function resolve(code: string | null | undefined): Lang {
-  const c = String(code ?? '').slice(0, 2).toLowerCase();
+  const c = String(code ?? '')
+    .slice(0, 2)
+    .toLowerCase();
   // "in" is Indonesian's old ISO code, and some platforms still send it
   const l = c === 'in' ? 'id' : c;
   return isLang(l) ? l : 'en';

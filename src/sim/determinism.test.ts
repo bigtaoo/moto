@@ -10,19 +10,45 @@ import { describe, expect, it } from 'vitest';
 const BANNED: readonly { pattern: RegExp; why: string }[] = [
   { pattern: /\bMath\.random\s*\(/, why: 'use a Prng stream' },
   { pattern: /\bMath\.(?:sqrt|cbrt|hypot)\s*\(/, why: 'keep to + - * /: compare squared distances' },
-  { pattern: /\bMath\.(?:sin|cos|tan|asin|acos|atan2?|sinh|cosh|tanh)\s*\(/, why: 'trig is not bit-identical across engines' },
-  { pattern: /\bMath\.(?:log2?|log10|log1p|exp|expm1|pow)\s*\(/, why: 'transcendental: not bit-identical across engines' },
+  {
+    pattern: /\bMath\.(?:sin|cos|tan|asin|acos|atan2?|sinh|cosh|tanh)\s*\(/,
+    why: 'trig is not bit-identical across engines',
+  },
+  {
+    pattern: /\bMath\.(?:log2?|log10|log1p|exp|expm1|pow)\s*\(/,
+    why: 'transcendental: not bit-identical across engines',
+  },
   { pattern: /\*\*/, why: 'exponentiation goes through pow: multiply instead' },
-  { pattern: /\bDate\b|\bperformance\b|\bsetTimeout\b|\bsetInterval\b|\brequestAnimationFrame\b/, why: 'clocks: the sim advances on ticks' },
-  { pattern: /\bwindow\b|\bdocument\b|\bnavigator\b|\blocalStorage\b/, why: 'browser: the sim knows nothing of the host' },
-  { pattern: /\bfor\s*\(\s*(?:const|let|var)\s+[\w$]+\s+in\b/, why: 'for…in walks keys in insertion order: loop over an array' },
+  {
+    pattern: /\bDate\b|\bperformance\b|\bsetTimeout\b|\bsetInterval\b|\brequestAnimationFrame\b/,
+    why: 'clocks: the sim advances on ticks',
+  },
+  {
+    pattern: /\bwindow\b|\bdocument\b|\bnavigator\b|\blocalStorage\b/,
+    why: 'browser: the sim knows nothing of the host',
+  },
+  {
+    pattern: /\bfor\s*\(\s*(?:const|let|var)\s+[\w$]+\s+in\b/,
+    why: 'for…in walks keys in insertion order: loop over an array',
+  },
   { pattern: /\bObject\.(?:keys|values|entries)\s*\(/, why: 'key order is insertion order: loop over an array' },
-  { pattern: /\.sort\s*\(/, why: 'a sort needs a comparator with a total order (a last tiebreak): allowlist it with the reason' },
+  {
+    pattern: /\.sort\s*\(/,
+    why: 'a sort needs a comparator with a total order (a last tiebreak): allowlist it with the reason',
+  },
 ];
 
 const ALLOWED: readonly { file: string; pattern: RegExp; why: string }[] = [
-  { file: 'config.ts', pattern: /upgradeCost = .*1\.6 \*\* level/, why: 'a shop price between races, never race state' },
-  { file: 'hash.ts', pattern: /Object\.keys\(v as object\)/, why: 'the state hash walks fields in creation order, which the code that builds them fixes' },
+  {
+    file: 'config.ts',
+    pattern: /upgradeCost = .*1\.6 \*\* level/,
+    why: 'a shop price between races, never race state',
+  },
+  {
+    file: 'hash.ts',
+    pattern: /Object\.keys\(v as object\)/,
+    why: 'the state hash walks fields in creation order, which the code that builds them fixes',
+  },
   { file: 'world.ts', pattern: /\.sort\(\(a, b\) => b\.z - a\.z \|\| a\.id - b\.id\)/, why: 'ties broken by rider id' },
 ];
 
@@ -60,7 +86,9 @@ const files = readdirSync(__dirname)
 
 describe('determinism lint', () => {
   it('scans the sim sources', () => {
-    expect(files.map((f) => f.rel)).toEqual(expect.arrayContaining(['world.ts', 'ai.ts', 'config.ts', 'rng.ts', 'hash.ts', 'replay.ts']));
+    expect(files.map((f) => f.rel)).toEqual(
+      expect.arrayContaining(['world.ts', 'ai.ts', 'config.ts', 'rng.ts', 'hash.ts', 'replay.ts']),
+    );
   });
 
   it('finds no banned call outside the allowlist', () => {
@@ -79,7 +107,11 @@ describe('determinism lint', () => {
 
   it('imports only from the sim itself (no three, no view, no DOM code)', () => {
     const outside = files.flatMap((f) =>
-      [...f.text.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((m) => !m.startsWith('./')).map((m) => `${f.rel}: ${m}`));
+      [...f.text.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)]
+        .map((m) => m[1])
+        .filter((m) => !m.startsWith('./'))
+        .map((m) => `${f.rel}: ${m}`),
+    );
     expect(outside).toEqual([]);
   });
 

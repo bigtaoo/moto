@@ -17,7 +17,16 @@
 //   GET  /days          which days hold data (bearer EXPORT_TOKEN)
 //   GET  /health        200 while the disk takes writes -- for the container healthcheck
 //   GET  /              one line saying what this is
-import { appendFileSync, createReadStream, existsSync, mkdirSync, readdirSync, statfsSync, statSync, unlinkSync } from 'node:fs';
+import {
+  appendFileSync,
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  statfsSync,
+  statSync,
+  unlinkSync,
+} from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { addressOf, Budget, countryOf, readBody } from './limits.ts';
@@ -96,7 +105,11 @@ export function collector({ dir, token = '', maxFile = MAX_FILE, keepDays = KEEP
   }
 
   /** Store one batch, or say why not. Throws only if the disk does, which the caller turns into a 500. */
-  function store(body: string, req: IncomingMessage, now: number): { ok: true } | { ok: false; why: string; status: number } {
+  function store(
+    body: string,
+    req: IncomingMessage,
+    now: number,
+  ): { ok: true } | { ok: false; why: string; status: number } {
     const parsed = parseBatch(body);
     if (!parsed.ok) return { ok: false, why: parsed.why, status: 400 };
     const day = dayOf(now);

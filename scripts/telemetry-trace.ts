@@ -13,7 +13,20 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  STEPS, bot, dur, ending, facts, lost, machine, median, names, own, quantile, secs, sessions, unfocused,
+  STEPS,
+  bot,
+  dur,
+  ending,
+  facts,
+  lost,
+  machine,
+  median,
+  names,
+  own,
+  quantile,
+  secs,
+  sessions,
+  unfocused,
   type Session,
 } from './telemetry-read.ts';
 
@@ -43,8 +56,14 @@ function load(): Session[] {
 
 /** The columns `line` fills, padded the same way, so the two cannot drift out of alignment. */
 const HEAD = [
-  'sid'.padEnd(12), 'build'.padEnd(10), 'player'.padEnd(12), 'time'.padStart(5),
-  'events'.padEnd(7), 'lost'.padEnd(8), 'machine'.padEnd(38), 'ended',
+  'sid'.padEnd(12),
+  'build'.padEnd(10),
+  'player'.padEnd(12),
+  'time'.padStart(5),
+  'events'.padEnd(7),
+  'lost'.padEnd(8),
+  'machine'.padEnd(38),
+  'ended',
 ].join('  ');
 
 function line(s: Session): string {
@@ -76,7 +95,10 @@ function funnel(all: Session[]): void {
   console.log(`\nfunnel (${all.length} sessions)`);
   let prev = all.length;
   for (const { label, reached } of STEPS) {
-    const times = all.map(reached).filter((e) => !!e).map((e) => e.s);
+    const times = all
+      .map(reached)
+      .filter((e) => !!e)
+      .map((e) => e.s);
     const pct = Math.round((times.length * 100) / all.length);
     // The drop is against the step above, which is where a change has to be aimed.
     const drop = prev - times.length;

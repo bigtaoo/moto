@@ -23,13 +23,22 @@ const FPS = 30;
 const COVER = 'store/covers/cover_landscape_1920x1080.png';
 const COVER_SECONDS = 1.5;
 
-const CAP = [{ top: 6, steer: 6, hp: 1 }, { top: 8, steer: 7, hp: 2 }, { top: 10, steer: 8, hp: 3 }];
+const CAP = [
+  { top: 6, steer: 6, hp: 1 },
+  { top: 8, steer: 7, hp: 2 },
+  { top: 10, steer: 8, hp: 3 },
+];
 // gag_hunt.ts's saves: a division, a season, a ride and a hat, and the race count the seed comes from
-const save = (div, tier, vehicle, hat, races) => JSON.stringify({
-  div, tier, races, cash: 12000, up: CAP[tier],
-  garage: { cur: vehicle, owned: [0, 1, 2, 3, 4, 5] },
-  hat: { cur: hat, owned: [0, 1, 2, 3, 4, 5, 6] },
-});
+const save = (div, tier, vehicle, hat, races) =>
+  JSON.stringify({
+    div,
+    tier,
+    races,
+    cash: 12000,
+    up: CAP[tier],
+    garage: { cur: vehicle, owned: [0, 1, 2, 3, 4, 5] },
+    hat: { cur: hat, owned: [0, 1, 2, 3, 4, 5, 6] },
+  });
 
 const SHOTS = [
   // -- the six seconds the catalog plays on hover --
@@ -46,10 +55,11 @@ const SHOTS = [
   { at: 2924, seconds: 3, save: save(4, 2, 5, 2, 19) },
 ];
 
-const run = (cmd, args) => new Promise((res, rej) => {
-  const p = spawn(cmd, args, { stdio: ['ignore', 'inherit', 'inherit'], shell: false });
-  p.on('exit', (c) => (c === 0 ? res() : rej(new Error(`${cmd} exited ${c}`))));
-});
+const run = (cmd, args) =>
+  new Promise((res, rej) => {
+    const p = spawn(cmd, args, { stdio: ['ignore', 'inherit', 'inherit'], shell: false });
+    p.on('exit', (c) => (c === 0 ? res() : rej(new Error(`${cmd} exited ${c}`))));
+  });
 
 rmSync(WORK, { recursive: true, force: true });
 mkdirSync(WORK, { recursive: true });
@@ -57,21 +67,70 @@ mkdirSync(resolve('store/video'), { recursive: true });
 
 let start = 1;
 for (const s of SHOTS) {
-  await run(process.execPath, ['scripts/capture_trailer.mjs', DIR, '--frames', WORK, '--start', String(start),
-    '--w', '2560', '--h', '1440', '--fps', String(FPS), '--seconds', String(s.seconds), '--at', String(s.at),
-    ...(s.cine ? ['--cine', String(s.cine)] : []), ...(s.speed ? ['--speed', String(s.speed)] : []),
-    '--save', s.save]);
+  await run(process.execPath, [
+    'scripts/capture_trailer.mjs',
+    DIR,
+    '--frames',
+    WORK,
+    '--start',
+    String(start),
+    '--w',
+    '2560',
+    '--h',
+    '1440',
+    '--fps',
+    String(FPS),
+    '--seconds',
+    String(s.seconds),
+    '--at',
+    String(s.at),
+    ...(s.cine ? ['--cine', String(s.cine)] : []),
+    ...(s.speed ? ['--speed', String(s.speed)] : []),
+    '--save',
+    s.save,
+  ]);
   start += Math.round(FPS * s.seconds);
 }
 
 // the shots cut to their middle 1920x1080 (a little low: the fight is on the road, the sky is empty),
 // then the cover held at the end
-await run('ffmpeg', ['-y', '-loglevel', 'error',
-  '-framerate', String(FPS), '-i', join(WORK, '%05d.jpg'),
-  '-loop', '1', '-framerate', String(FPS), '-t', String(COVER_SECONDS), '-i', resolve(COVER),
-  '-filter_complex', '[0]crop=1920:1080:400:300,setsar=1[a];[1]scale=1920:1080,setsar=1,format=yuvj420p[b];[a][b]concat=n=2:v=1[v]',
-  '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
-  '-r', String(FPS), '-an', '-movflags', '+faststart', OUT]);
+await run('ffmpeg', [
+  '-y',
+  '-loglevel',
+  'error',
+  '-framerate',
+  String(FPS),
+  '-i',
+  join(WORK, '%05d.jpg'),
+  '-loop',
+  '1',
+  '-framerate',
+  String(FPS),
+  '-t',
+  String(COVER_SECONDS),
+  '-i',
+  resolve(COVER),
+  '-filter_complex',
+  '[0]crop=1920:1080:400:300,setsar=1[a];[1]scale=1920:1080,setsar=1,format=yuvj420p[b];[a][b]concat=n=2:v=1[v]',
+  '-map',
+  '[v]',
+  '-c:v',
+  'libx264',
+  '-preset',
+  'slow',
+  '-crf',
+  '20',
+  '-pix_fmt',
+  'yuv420p',
+  '-profile:v',
+  'high',
+  '-r',
+  String(FPS),
+  '-an',
+  '-movflags',
+  '+faststart',
+  OUT,
+]);
 const secs = (start - 1) / FPS + COVER_SECONDS;
 console.log(`${OUT}  ${secs.toFixed(1)}s  ${(statSync(OUT).size / 1e6).toFixed(1)} MB`);
 rmSync(WORK, { recursive: true, force: true });

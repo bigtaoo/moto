@@ -39,7 +39,11 @@ export class Road {
   /** Per lane: stretches [from, to] a car can't drive through. */
   private readonly blocks: [number, number][][] = [[], [], [], []];
 
-  constructor(readonly length: number, div: L.Division, rng: Prng) {
+  constructor(
+    readonly length: number,
+    div: L.Division,
+    rng: Prng,
+  ) {
     const kinds: Kind[] = [];
     for (let i = 0; i < div.works; i++) kinds.push('works');
     for (let i = 0; i < div.cuts; i++) kinds.push('cut');
@@ -77,7 +81,13 @@ export class Road {
         free = z1 + C.WORKS.out + 20;
       } else {
         this.cuts.push({ z0, z1, side });
-        this.ramps.push({ x: side * C.CUT.mid, z: (z0 + C.CUT.gap + z1 - C.CUT.merge) / 2, halfW: C.RAMP.trailHalfW, lane: -1, trail: true });
+        this.ramps.push({
+          x: side * C.CUT.mid,
+          z: (z0 + C.CUT.gap + z1 - C.CUT.merge) / 2,
+          halfW: C.RAMP.trailHalfW,
+          lane: -1,
+          trail: true,
+        });
         free = z1 + 20;
       }
     }

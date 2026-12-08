@@ -40,7 +40,13 @@ export class LaunchMode {
   private readonly env0;
 
   /** `hide`: the race's view, put away while this runs; `done` is called after it has cleaned up. */
-  constructor(private readonly stage: Stage, private readonly hide: THREE.Object3D, private readonly save: Save, app: HTMLElement, private readonly done: () => void) {
+  constructor(
+    private readonly stage: Stage,
+    private readonly hide: THREE.Object3D,
+    private readonly save: Save,
+    app: HTMLElement,
+    private readonly done: () => void,
+  ) {
     this.env0 = stage.envNow;
     this.root = document.createElement('div');
     this.root.className = 'launch';
@@ -66,7 +72,15 @@ export class LaunchMode {
     const seed = (this.save.races * 131 + ++this.round * 977) % 99991;
     this.l = new Launch(seed);
     const paint = PAINTS[this.save.paint.cur];
-    this.view = new LaunchView(this.stage, this.l, seed, ENVS[this.div.env], paint, HATS[this.save.hat.cur], this.save.garage.cur);
+    this.view = new LaunchView(
+      this.stage,
+      this.l,
+      seed,
+      ENVS[this.div.env],
+      paint,
+      HATS[this.save.hat.cur],
+      this.save.garage.cur,
+    );
     this.acc = 0;
     this.overT = 0;
     this.root.innerHTML = `<button class="lx" aria-label="${t('back')}">✕</button>
@@ -84,7 +98,11 @@ export class LaunchMode {
     const down = e.type === 'keydown';
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.keys.left = down;
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') this.keys.right = down;
-    else if (down && !e.repeat && (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Enter')) {
+    else if (
+      down &&
+      !e.repeat &&
+      (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Enter')
+    ) {
       if (this.l.phase === 'run') this.l.input.release = true;
       else if (this.l.phase === 'done' && this.overT > 1) this.start();
     } else if (down && e.code === 'Escape') this.exit();
@@ -126,7 +144,13 @@ export class LaunchMode {
 
   private event(e: Launch['events'][number]): void {
     if (e.type === 'release') {
-      const key = !e.timed ? (this.l.z >= LAUNCH.lip ? 'launchLate' : 'launchEarly') : e.power >= 0.92 ? 'launchPerfect' : 'launchGood';
+      const key = !e.timed
+        ? this.l.z >= LAUNCH.lip
+          ? 'launchLate'
+          : 'launchEarly'
+        : e.power >= 0.92
+          ? 'launchPerfect'
+          : 'launchGood';
       this.judge(t(key), e.timed && e.power >= 0.92 ? 'perfect' : e.timed ? 'good' : 'miss');
       this.root.querySelector('.lmeter')?.classList.add('off');
       this.root.querySelector('.lhint')?.classList.add('off');
@@ -195,14 +219,21 @@ export class LaunchMode {
       el.querySelector<HTMLButtonElement>('.lagain')!.onclick = () => this.start();
       el.querySelector<HTMLButtonElement>('.lback')!.onclick = () => this.exit();
       const d = el.querySelector<HTMLButtonElement>('.double');
-      if (d) d.onclick = () => {
-        d.disabled = true;
-        void platform.showRewarded('launch_double').then((ok) => {
-          if (ok) { s.cash += cash; cash *= 2; doubled = true; storeSave(s); sfx.coin(); }
-          dbl = false;
-          draw();
-        });
-      };
+      if (d)
+        d.onclick = () => {
+          d.disabled = true;
+          void platform.showRewarded('launch_double').then((ok) => {
+            if (ok) {
+              s.cash += cash;
+              cash *= 2;
+              doubled = true;
+              storeSave(s);
+              sfx.coin();
+            }
+            dbl = false;
+            draw();
+          });
+        };
     };
     if (dbl) tele.adOffer('launch_double');
     draw();

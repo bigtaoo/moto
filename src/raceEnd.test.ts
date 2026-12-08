@@ -11,8 +11,12 @@ const host = vi.hoisted(() => ({ scores: [] as number[], saved: [] as string[], 
 vi.mock('./platform', async (orig) => ({
   ...(await orig<typeof import('./platform')>()),
   track: () => {},
-  submitScore: (_b: string, n: number) => { host.scores.push(n); },
-  saveData: (json: string) => { host.saved.push(json); },
+  submitScore: (_b: string, n: number) => {
+    host.scores.push(n);
+  },
+  saveData: (json: string) => {
+    host.saved.push(json);
+  },
   rewardedReady: () => host.ad,
 }));
 
@@ -94,8 +98,13 @@ describe('a cup race settles into the save', () => {
     // to be `some(p > 0)` whenever the player landed a hit, which only held while a day happened to draw a
     // challenge the race fed: seed 7 lands 18 knockdowns on a day asking for grudges, shoves and near misses.)
     const got: Record<string, number> = {
-      kos: w.kos, shoves: w.shoves, podium: w.player.place <= 3 ? 1 : 0, near: w.flair.near,
-      races: 1, chain: w.flair.best >= CHAIN_LINKS ? 1 : 0, grudge: w.grudgeKos + w.revenge,
+      kos: w.kos,
+      shoves: w.shoves,
+      podium: w.player.place <= 3 ? 1 : 0,
+      near: w.flair.near,
+      races: 1,
+      chain: w.flair.best >= CHAIN_LINKS ? 1 : 0,
+      grudge: w.grudgeKos + w.revenge,
     };
     for (const r of res.daily.rows) expect(r.prog).toBe(Math.min(r.goal, got[r.kind]));
   });
@@ -108,7 +117,9 @@ describe('a cup race settles into the save', () => {
     const res = settleWorld(save, two.w, 0);
     expect(save.races).toBe(2);
     expect(res.league.race).toBe(2);
-    expect(save.cash).toBe(cashAfterOne + res.earned + res.daily.cash + res.daily.firstWin + res.ach.reduce((n, a) => n + a.pay, 0));
+    expect(save.cash).toBe(
+      cashAfterOne + res.earned + res.daily.cash + res.daily.firstWin + res.ach.reduce((n, a) => n + a.pay, 0),
+    );
     expect(save.life.kos).toBe(one.kos + res.kos);
   });
 });

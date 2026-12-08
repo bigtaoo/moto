@@ -21,7 +21,19 @@ export interface Flair {
   bossPay: number;
 }
 
-export const newFlair = (): Flair => ({ near: 0, nearPay: 0, chain: 0, chainT: 0, best: 0, chainPay: 0, bowls: 0, bowlPay: 0, taunts: 0, tauntPay: 0, bossPay: 0 });
+export const newFlair = (): Flair => ({
+  near: 0,
+  nearPay: 0,
+  chain: 0,
+  chainT: 0,
+  best: 0,
+  chainPay: 0,
+  bowls: 0,
+  bowlPay: 0,
+  taunts: 0,
+  tauntPay: 0,
+  bossPay: 0,
+});
 
 /** Cash from the player's stunts this race (bowling, taunts, the boss' bounty). */
 export const stuntPay = (f: Flair): number => f.bowlPay + f.tauntPay + f.bossPay;
@@ -45,7 +57,7 @@ export function updateFlair(w: World): void {
   const p = w.player;
   if (p.state !== 'ride' || p.airT > 0 || p.invT > 0 || p.speed < C.FLAIR.nearSpeed) return;
   for (const c of w.cars) {
-    if (c.brushed || (c.pz > p.pz) === (c.z > p.z)) continue;
+    if (c.brushed || c.pz > p.pz === c.z > p.z) continue;
     const gap = Math.abs(p.x - c.x) - C.CAR.halfW - C.CAR.riderHalfW;
     if (gap < 0 || gap > C.FLAIR.nearGap) continue;
     c.brushed = true;

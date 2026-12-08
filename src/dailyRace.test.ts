@@ -5,8 +5,16 @@ import { MUTATORS } from './sim/fun';
 import { World } from './sim/world';
 import { parseSave } from './meta';
 import {
-  dailyOpts, dailyStage, dailyMutator, dailyScore, settleDailyRace, readDailyRace,
-  dailyRaceOpen, newDailyRace, SCORE, DAILY_PAY,
+  dailyOpts,
+  dailyStage,
+  dailyMutator,
+  dailyScore,
+  settleDailyRace,
+  readDailyRace,
+  dailyRaceOpen,
+  newDailyRace,
+  SCORE,
+  DAILY_PAY,
 } from './dailyRace';
 
 const DAY = 20780;
@@ -21,7 +29,8 @@ describe('the day picks the race', () => {
     for (let d = DAY; d < DAY + 40; d++) days.push(dailyOpts(d));
     expect(new Set(days.map((o) => o.seed)).size).toBeGreaterThan(35);
     // neighbouring days never land on the same rung
-    for (let i = 1; i < days.length; i++) expect(`${days[i].div}/${days[i].tier}`).not.toBe(`${days[i - 1].div}/${days[i - 1].tier}`);
+    for (let i = 1; i < days.length; i++)
+      expect(`${days[i].div}/${days[i].tier}`).not.toBe(`${days[i - 1].div}/${days[i - 1].tier}`);
   });
 
   it('stays inside the ladder and the mutator list', () => {
@@ -39,7 +48,10 @@ describe('the day picks the race', () => {
   it('visits every rung of the ladder once a fortnight', () => {
     const n = L.DIVISIONS.length * L.TIERS.length;
     const rungs = new Set<string>();
-    for (let d = DAY; d < DAY + n; d++) { const s = dailyStage(d); rungs.add(`${s.div}/${s.tier}`); }
+    for (let d = DAY; d < DAY + n; d++) {
+      const s = dailyStage(d);
+      rungs.add(`${s.div}/${s.tier}`);
+    }
     expect(rungs.size).toBe(n);
   });
 
@@ -62,11 +74,16 @@ describe('the day picks the race', () => {
 });
 
 describe('the score', () => {
-  const world = (over: Partial<{ place: number; kos: number; shoves: number; near: number; best: number; time: number }> = {}) => ({
-    player: { place: over.place ?? 1 },
-    kos: over.kos ?? 0, shoves: over.shoves ?? 0, time: over.time ?? 0,
-    flair: { near: over.near ?? 0, best: over.best ?? 0 },
-  } as unknown as Parameters<typeof dailyScore>[0]);
+  const world = (
+    over: Partial<{ place: number; kos: number; shoves: number; near: number; best: number; time: number }> = {},
+  ) =>
+    ({
+      player: { place: over.place ?? 1 },
+      kos: over.kos ?? 0,
+      shoves: over.shoves ?? 0,
+      time: over.time ?? 0,
+      flair: { near: over.near ?? 0, best: over.best ?? 0 },
+    }) as unknown as Parameters<typeof dailyScore>[0];
 
   it('adds its own rows up', () => {
     const s = dailyScore(world({ place: 2, kos: 3, shoves: 1, near: 4, best: 3, time: 60 }), 2);
@@ -96,7 +113,20 @@ describe('the score', () => {
 
 describe('the day’s best and its pay', () => {
   const run = (save: ReturnType<typeof parseSave>, place: number, day = DAY) =>
-    settleDailyRace(save, { player: { place }, kos: 0, shoves: 0, time: 30, flair: { near: 0, best: 0 }, div: { name: 'X' }, mutator: null } as never, 0, day);
+    settleDailyRace(
+      save,
+      {
+        player: { place },
+        kos: 0,
+        shoves: 0,
+        time: 30,
+        flair: { near: 0, best: 0 },
+        div: { name: 'X' },
+        mutator: null,
+      } as never,
+      0,
+      day,
+    );
 
   it('keeps the best of the day and counts the runs', () => {
     const save = parseSave(null);

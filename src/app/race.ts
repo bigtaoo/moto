@@ -56,7 +56,10 @@ export class RaceRun {
   private atkBuffer = 0;
   private lastCount = -1;
 
-  constructor(private readonly p: RaceParts, now: number) {
+  constructor(
+    private readonly p: RaceParts,
+    now: number,
+  ) {
     this.loop = new Loop(now);
   }
 
@@ -89,13 +92,23 @@ export class RaceRun {
     const { free, daily } = this.p.flow;
     const nem = w.chase || free || daily ? null : save.feud.nemesis;
     // the daily's twist is the day's, and it pays no purse: "this week · prize ×1.25" would be two lies
-    const extra = daily ? (w.mutator ? t('dRaceMut', { name: t(`mut_${w.mutator}`) }) : '')
-      : w.mutator ? t('mutPill', { name: t(`mut_${w.mutator}`) }) : w.boss >= 0 ? `${t('bossPill', { n: Math.round(BOSS.pay * w.div.prize) })} · ${t('x2pts')}` : '';
+    const extra = daily
+      ? w.mutator
+        ? t('dRaceMut', { name: t(`mut_${w.mutator}`) })
+        : ''
+      : w.mutator
+        ? t('mutPill', { name: t(`mut_${w.mutator}`) })
+        : w.boss >= 0
+          ? `${t('bossPill', { n: Math.round(BOSS.pay * w.div.prize) })} · ${t('x2pts')}`
+          : '';
     // a free race is nobody's cup: the stage's name and the stake, not "race 1 of 4" (3.3.69)
-    const league = w.chase ? t('shiftPill')
-      : daily ? `${stageLabel(w.div, w.divIndex)} · ${t('dRace')}`
-      : free ? `${stageLabel(w.div, w.divIndex)} · ${t('freeStake')} ${money(free.stake)}`
-      : t('pill', { div: stageLabel(w.div, w.divIndex), n: save.cup.race + 1, m: cupRaces(save.cup) });
+    const league = w.chase
+      ? t('shiftPill')
+      : daily
+        ? `${stageLabel(w.div, w.divIndex)} · ${t('dRace')}`
+        : free
+          ? `${stageLabel(w.div, w.divIndex)} · ${t('freeStake')} ${money(free.stake)}`
+          : t('pill', { div: stageLabel(w.div, w.divIndex), n: save.cup.race + 1, m: cupRaces(save.cup) });
     this.p.hud.setLeague(league, extra);
     this.p.hud.setNemesis(nem, nem ? riderName(nem.id) : '', Math.round(REVENGE_PAY * w.div.prize));
   }
@@ -109,9 +122,15 @@ export class RaceRun {
     } else if (flow.screen === 'race') {
       inp.targetX = controls.targetX;
       inp.steer = controls.steer;
-      if (controls.steer !== 0 || controls.targetX !== null) { usedControl('steer'); funnel.tutorialStep('steer'); }
+      if (controls.steer !== 0 || controls.targetX !== null) {
+        usedControl('steer');
+        funnel.tutorialStep('steer');
+      }
       inp.brake = controls.brake;
-      if (controls.attack) { this.atkBuffer = 8; controls.attack = false; }
+      if (controls.attack) {
+        this.atkBuffer = 8;
+        controls.attack = false;
+      }
       inp.attack = this.atkBuffer > 0;
       inp.charge = controls.charge;
       inp.taunt = controls.taunt;
@@ -130,12 +149,24 @@ export class RaceRun {
     // taken off the world before any is handled: one that throws must not leave the rest, the race's end
     // above all, to be handled again on every tick after
     for (const e of this.world.events.splice(0)) {
-      if (e.type === 'swing' && e.rider === 0) { swung = true; usedControl('slap'); funnel.tutorialStep('slap'); this.p.coach.swung(); }
+      if (e.type === 'swing' && e.rider === 0) {
+        swung = true;
+        usedControl('slap');
+        funnel.tutorialStep('slap');
+        this.p.coach.swung();
+      }
       if (e.type === 'hit' && e.from === 0) funnel.tutorialStep('hit');
       if (e.type === 'crash' && e.rider === 0) this.falls++;
       if (flow.screen === 'race') this.moments.note(e, this.world);
       if (e.type === 'over') over = true;
-      else try { react(e, this.world, this.view, hud, this.feel); } catch (err) { setTimeout(() => { throw err; }); } // reported as any other error, the race goes on
+      else
+        try {
+          react(e, this.world, this.view, hud, this.feel);
+        } catch (err) {
+          setTimeout(() => {
+            throw err;
+          });
+        } // reported as any other error, the race goes on
     }
     if (over) this.p.over();
     if (swung) this.atkBuffer = 0;

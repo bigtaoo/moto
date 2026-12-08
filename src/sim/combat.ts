@@ -22,7 +22,10 @@ export function targetFor(w: World, r: Rider, tol = 0): Rider | null {
     if (dz > C.ATTACK.reachZ + tol || dx > reach || dx < C.ATTACK.minX) continue;
     if (w.road.apart(r.x, r.z, o.x, o.z)) continue;
     const d = dx + dz;
-    if (d < bestD) { bestD = d; best = o; }
+    if (d < bestD) {
+      bestD = d;
+      best = o;
+    }
   }
   return best;
 }
@@ -76,7 +79,8 @@ export function resolveAttack(w: World, r: Rider): void {
   if (!r.isPlayer && r.aim >= 0) {
     const t = w.riders[r.aim];
     const k = A.windupAI * C.DT;
-    if (Math.abs(t.x - (r.aimX + r.aimVx * k)) > A.dodgeX || Math.abs(t.z - (r.aimZ + r.aimV * k)) > A.dodgeZ) dodged = t;
+    if (Math.abs(t.x - (r.aimX + r.aimVx * k)) > A.dodgeX || Math.abs(t.z - (r.aimZ + r.aimV * k)) > A.dodgeZ)
+      dodged = t;
   }
   let victim: Rider | null = null;
   let bestD = Infinity;
@@ -86,7 +90,10 @@ export function resolveAttack(w: World, r: Rider): void {
     const dx = (o.x - r.x) * r.atkSide;
     const dz = Math.abs(o.z - r.z);
     if (dx < A.minX - 0.2 || dx > reach || dz > A.reachZ + 0.4) continue;
-    if (dx + dz < bestD) { bestD = dx + dz; victim = o; }
+    if (dx + dz < bestD) {
+      bestD = dx + dz;
+      victim = o;
+    }
   }
   if (!victim) {
     // swung at the player and missed: overbalanced and wide open for a moment
@@ -99,9 +106,19 @@ export function resolveAttack(w: World, r: Rider): void {
   }
   const counter = r.isPlayer && victim.openT > 0;
   // the boss is armoured: a blow does one damage (a full haymaker two) and barely moves it
-  const dmg = victim.boss ? (r.power >= 1 ? 2 : 1) : (r.weapon ? C.WEAPON[r.weapon].dmg : 1) + r.hit + (counter ? A.counterDmg : 0) + (r.power >= 1 ? C.CHARGE.dmg : 0);
+  const dmg = victim.boss
+    ? r.power >= 1
+      ? 2
+      : 1
+    : (r.weapon ? C.WEAPON[r.weapon].dmg : 1) +
+      r.hit +
+      (counter ? A.counterDmg : 0) +
+      (r.power >= 1 ? C.CHARGE.dmg : 0);
   victim.hp -= dmg;
-  victim.vx += r.atkSide * (A.push + (r.weapon ? C.WEAPON[r.weapon].push : 0) + r.power * C.CHARGE.push) * (victim.boss ? BOSS.push : 1);
+  victim.vx +=
+    r.atkSide *
+    (A.push + (r.weapon ? C.WEAPON[r.weapon].push : 0) + r.power * C.CHARGE.push) *
+    (victim.boss ? BOSS.push : 1);
   victim.latV = 0;
   victim.stagT = victim.isPlayer ? A.stagger.player : A.stagger.ai;
   victim.shoveT = C.SHOVE.ticks;
@@ -120,7 +137,13 @@ export function resolveAttack(w: World, r: Rider): void {
     victim.strap = false; // knocked clean out of their hands, strapped on or not
     const took = r.weapon === null && !r.thug;
     if (took) r.weapon = kind;
-    else w.pickups.push({ id: w.nextId++, x: w.road.clampX(victim.x + r.atkSide * 1.2, victim.z + 6), z: victim.z + 6, kind });
+    else
+      w.pickups.push({
+        id: w.nextId++,
+        x: w.road.clampX(victim.x + r.atkSide * 1.2, victim.z + 6),
+        z: victim.z + 6,
+        kind,
+      });
     w.events.push({ type: 'steal', from: r.id, to: victim.id, kind, took });
   }
 }
@@ -136,7 +159,10 @@ export function addHeat(w: World, v: number): void {
 
 /** Whoever put `v` down gets the credit: the player's settle grudges, a rival's on the player starts one. */
 export function credit(w: World, v: Rider, by: Rider): void {
-  if (by.isPlayer && w.grudges.has(v.id)) { w.grudgeKos++; w.grudges.delete(v.id); }
+  if (by.isPlayer && w.grudges.has(v.id)) {
+    w.grudgeKos++;
+    w.grudges.delete(v.id);
+  }
   if (by.isPlayer) {
     chainKo(w);
     playerDowned(w, v);
@@ -176,7 +202,10 @@ export function crash(w: World, r: Rider, c: CrashCause, vx: number): void {
   r.airT = 0;
   r.slide = 0;
   r.bowled = 0;
-  if (!r.thug) { r.intent = 'race'; r.intentT = 0; }
+  if (!r.thug) {
+    r.intent = 'race';
+    r.intentT = 0;
+  }
   if (r.isPlayer) {
     w.crashes++;
     w.threatCd = Math.max(w.threatCd, Math.round(C.LEADER.mercy * C.TICK_HZ));
@@ -196,7 +225,12 @@ export function crash(w: World, r: Rider, c: CrashCause, vx: number): void {
   // What they bought is strapped to the scooter and goes down with them; anything picked up off the road
   // flies out of their hands.
   if (r.weapon && !r.strap) {
-    const p: Pickup = { id: w.nextId++, x: w.road.clampX(r.x + Math.sign(vx || 1) * 1.2, r.z + 6), z: r.z + 6, kind: r.weapon };
+    const p: Pickup = {
+      id: w.nextId++,
+      x: w.road.clampX(r.x + Math.sign(vx || 1) * 1.2, r.z + 6),
+      z: r.z + 6,
+      kind: r.weapon,
+    };
     w.pickups.push(p);
     r.weapon = null;
   }

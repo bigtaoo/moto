@@ -13,15 +13,36 @@ function emptyRoad(): World {
 }
 function clearRoad(w: World): void {
   w.cars.length = 0;
-  for (const r of w.riders) if (!r.isPlayer) { r.z = w.player.z - 300; r.speed = 0; }
+  for (const r of w.riders)
+    if (!r.isPlayer) {
+      r.z = w.player.z - 300;
+      r.speed = 0;
+    }
 }
 /** Put a buggy in front of the player, blocking in the player's lane. */
 function blockAhead(w: World, react: number): void {
   const p = w.player;
   Object.assign(w.patrol, {
-    active: true, mode: 'block', from: 'ahead', move: 'block', t: 0, hold: 0, press: 9999,
-    x: C.LANE_X[2], z: p.z + 9, speed: p.speed, vx: 0, laneX: C.LANE_X[2], laneT: 99,
-    react, top: 40, blockAhead: 9, pace: 0.8, slowT: 0, haltT: 0, resume: 'block',
+    active: true,
+    mode: 'block',
+    from: 'ahead',
+    move: 'block',
+    t: 0,
+    hold: 0,
+    press: 9999,
+    x: C.LANE_X[2],
+    z: p.z + 9,
+    speed: p.speed,
+    vx: 0,
+    laneX: C.LANE_X[2],
+    laneT: 99,
+    react,
+    top: 40,
+    blockAhead: 9,
+    pace: 0.8,
+    slowT: 0,
+    haltT: 0,
+    resume: 'block',
   });
   w.patrol.px = w.patrol.x;
   w.patrol.pz = w.patrol.z;
@@ -33,9 +54,17 @@ describe('riders and buggies react like drivers, not mirrors', () => {
     const p = w.player;
     const xs: number[] = [];
     w.input.targetX = C.LANE_X[2];
-    for (let i = 0; i < 40; i++) { clearRoad(w); w.step(); xs.push(p.x); }
+    for (let i = 0; i < 40; i++) {
+      clearRoad(w);
+      w.step();
+      xs.push(p.x);
+    }
     w.input.targetX = C.LANE_X[3];
-    for (let i = 0; i < 12; i++) { clearRoad(w); w.step(); xs.push(p.x); }
+    for (let i = 0; i < 12; i++) {
+      clearRoad(w);
+      w.step();
+      xs.push(p.x);
+    }
     const s = w.seen(p, 10);
     const then = xs[xs.length - 11];
     // somewhere between where they were 10 ticks ago and where they are now, short of now
@@ -49,7 +78,10 @@ describe('riders and buggies react like drivers, not mirrors', () => {
     let w = emptyRoad();
     let p = w.player;
     w.input.targetX = C.LANE_X[2];
-    for (let i = 0; i < 40; i++) { clearRoad(w); w.step(); }
+    for (let i = 0; i < 40; i++) {
+      clearRoad(w);
+      w.step();
+    }
     blockAhead(w, react);
     w.input.targetX = C.LANE_X[3];
     let crossed = -1;
@@ -67,7 +99,10 @@ describe('riders and buggies react like drivers, not mirrors', () => {
     w = emptyRoad();
     p = w.player;
     w.input.targetX = C.LANE_X[2];
-    for (let i = 0; i < 40; i++) { clearRoad(w); w.step(); }
+    for (let i = 0; i < 40; i++) {
+      clearRoad(w);
+      w.step();
+    }
     blockAhead(w, react);
     w.input.targetX = C.LANE_X[3];
     let fooled = 0;
@@ -93,13 +128,17 @@ describe('riders and buggies react like drivers, not mirrors', () => {
         botInput(w, 1, false, true);
         const was = w.patrol.mode;
         w.step();
-        for (const e of w.events) if (e.type === 'patrolLetGo') {
-          letGo++;
-          if (haltAt >= 0) slow = Math.max(slow, w.tick - haltAt);
-        }
+        for (const e of w.events)
+          if (e.type === 'patrolLetGo') {
+            letGo++;
+            if (haltAt >= 0) slow = Math.max(slow, w.tick - haltAt);
+          }
         w.events.length = 0;
         const pt = w.patrol;
-        if (pt.active && pt.mode === 'halt' && was !== 'halt') { halts++; haltAt = w.tick; }
+        if (pt.active && pt.mode === 'halt' && was !== 'halt') {
+          halts++;
+          haltAt = w.tick;
+        }
         // a stopped player is never still being pressed a couple of seconds on
         const pressing = pt.active && (pt.mode === 'squeeze' || pt.mode === 'block');
         stoppedUnderIt = pressing && w.player.speed < 3 && Math.abs(w.player.z - pt.z) < 15 ? stoppedUnderIt + 1 : 0;
@@ -150,7 +189,8 @@ describe('a chaser on the shortcut trail (3.3.51)', () => {
   function follows(div: number, part: number): { opps: number; followed: number } {
     const kept = tally.get(`${div}:${part}`);
     if (kept) return kept;
-    let opps = 0, followed = 0;
+    let opps = 0,
+      followed = 0;
     for (const seed of seedsOf(part)) {
       const w = new World({ seed, div, upgrades: { top: 4, steer: 4, hp: 2 } });
       let was = false;
@@ -160,15 +200,31 @@ describe('a chaser on the shortcut trail (3.3.51)', () => {
         w.step();
         w.events.length = 0;
         const p = w.player;
-        if (p.state !== 'ride') { live = null; was = false; continue; }
+        if (p.state !== 'ride') {
+          live = null;
+          was = false;
+          continue;
+        }
         const side = w.road.trailAt(p.x, p.z);
         const on = side !== 0;
-        const foes = w.riders.filter((r) => !r.isPlayer && r.state === 'ride' && !r.thug && Math.abs(r.z - p.z) < 30 &&
-          (r.huntT > 0 || ((r.intent === 'harass' || r.intent === 'back') && r.foe === 0)));
-        if (on && !was && foes.length) { opps++; live = { ids: foes.map((r) => r.id), left: 2 * C.TICK_HZ, cross: false }; }
+        const foes = w.riders.filter(
+          (r) =>
+            !r.isPlayer &&
+            r.state === 'ride' &&
+            !r.thug &&
+            Math.abs(r.z - p.z) < 30 &&
+            (r.huntT > 0 || ((r.intent === 'harass' || r.intent === 'back') && r.foe === 0)),
+        );
+        if (on && !was && foes.length) {
+          opps++;
+          live = { ids: foes.map((r) => r.id), left: 2 * C.TICK_HZ, cross: false };
+        }
         if (live) {
           if (on && live.ids.some((id) => w.road.trailAt(w.riders[id].x, w.riders[id].z) === side)) live.cross = true;
-          if (--live.left <= 0) { if (live.cross) followed++; live = null; }
+          if (--live.left <= 0) {
+            if (live.cross) followed++;
+            live = null;
+          }
         }
         was = on;
       }
@@ -179,27 +235,44 @@ describe('a chaser on the shortcut trail (3.3.51)', () => {
   }
 
   const DUCK_DIVS = [1, 2, 3, 4];
-  for (const div of DUCK_DIVS) for (const part of PARTS) it(`plays out the duck-ins in division ${div}, seeds part ${part + 1}`, () => {
-    const t = follows(div, part);
-    expect(t.followed).toBeLessThanOrEqual(t.opps);
-  }, PART_MS);
+  for (const div of DUCK_DIVS)
+    for (const part of PARTS)
+      it(
+        `plays out the duck-ins in division ${div}, seeds part ${part + 1}`,
+        () => {
+          const t = follows(div, part);
+          expect(t.followed).toBeLessThanOrEqual(t.opps);
+        },
+        PART_MS,
+      );
 
-  it('comes across the barrier after the player often enough to matter', () => {
-    // 60 seeds a division: the duck-ins are counted in the tens, so 40 left the floor below on the
-    // edge of the noise any change to the riders makes (3.3.54)
-    let opps = 0, followed = 0;
-    for (const div of DUCK_DIVS) for (const part of PARTS) { const t = follows(div, part); opps += t.opps; followed += t.followed; }
-    // the barrier used to end the fight outright: 1 crossing in 98 duck-ins before 3.3.51
-    expect(opps).toBeGreaterThan(20);
-    expect(followed / opps).toBeGreaterThan(0.1);
-  }, DUCK_DIVS.length * PARTS.length * PART_MS);
+  it(
+    'comes across the barrier after the player often enough to matter',
+    () => {
+      // 60 seeds a division: the duck-ins are counted in the tens, so 40 left the floor below on the
+      // edge of the noise any change to the riders makes (3.3.54)
+      let opps = 0,
+        followed = 0;
+      for (const div of DUCK_DIVS)
+        for (const part of PARTS) {
+          const t = follows(div, part);
+          opps += t.opps;
+          followed += t.followed;
+        }
+      // the barrier used to end the fight outright: 1 crossing in 98 duck-ins before 3.3.51
+      expect(opps).toBeGreaterThan(20);
+      expect(followed / opps).toBeGreaterThan(0.1);
+    },
+    DUCK_DIVS.length * PARTS.length * PART_MS,
+  );
 
   const lines = new Map<string, { level: number; stacked: number }>();
   /** Ticks a rival kept pace on the player's side of the trail, and how many of them it sat on the player's line. */
   function onLine(div: number, part: number): { level: number; stacked: number } {
     const kept = lines.get(`${div}:${part}`);
     if (kept) return kept;
-    let level = 0, stacked = 0;
+    let level = 0,
+      stacked = 0;
     for (const seed of seedsOf(part)) {
       const gear = L.careerGear(div, 0);
       const w = new World({ seed, div, upgrades: gear.up, vehicle: gear.vehicle });
@@ -223,22 +296,38 @@ describe('a chaser on the shortcut trail (3.3.51)', () => {
   }
 
   const TRAIL_DIVS = [1, 2, 3];
-  for (const div of TRAIL_DIVS) for (const part of PARTS) it(`plays out the trail in division ${div}, seeds part ${part + 1}`, () => {
-    const t = onLine(div, part);
-    expect(t.stacked).toBeLessThanOrEqual(t.level);
-  }, PART_MS);
+  for (const div of TRAIL_DIVS)
+    for (const part of PARTS)
+      it(
+        `plays out the trail in division ${div}, seeds part ${part + 1}`,
+        () => {
+          const t = onLine(div, part);
+          expect(t.stacked).toBeLessThanOrEqual(t.level);
+        },
+        PART_MS,
+      );
 
-  it('does not ride the player own line out on the dirt', () => {
-    // Three divisions, 60 seeds each, not 120 seeds of one: a rival keeping pace on the trail is one long
-    // episode, so a handful of races counts it in the tens and swings by 5x on any change to the riders
-    // (3.3.53). One division's worth of them is thin on its own -- the same 120 seeds count 145 of these
-    // in division 1 and 41 in division 3 -- and the gear is the career's own at each rung (3.3.55), so
-    // retuning the ladder cannot quietly drop the player out of the pack and take the episodes with it.
-    let level = 0, stacked = 0;
-    for (const div of TRAIL_DIVS) for (const part of PARTS) { const t = onLine(div, part); level += t.level; stacked += t.stacked; }
-    expect(level).toBeGreaterThan(60);
-    expect(stacked / level).toBeLessThan(0.25);
-  }, TRAIL_DIVS.length * PARTS.length * PART_MS);
+  it(
+    'does not ride the player own line out on the dirt',
+    () => {
+      // Three divisions, 60 seeds each, not 120 seeds of one: a rival keeping pace on the trail is one long
+      // episode, so a handful of races counts it in the tens and swings by 5x on any change to the riders
+      // (3.3.53). One division's worth of them is thin on its own -- the same 120 seeds count 145 of these
+      // in division 1 and 41 in division 3 -- and the gear is the career's own at each rung (3.3.55), so
+      // retuning the ladder cannot quietly drop the player out of the pack and take the episodes with it.
+      let level = 0,
+        stacked = 0;
+      for (const div of TRAIL_DIVS)
+        for (const part of PARTS) {
+          const t = onLine(div, part);
+          level += t.level;
+          stacked += t.stacked;
+        }
+      expect(level).toBeGreaterThan(60);
+      expect(stacked / level).toBeLessThan(0.25);
+    },
+    TRAIL_DIVS.length * PARTS.length * PART_MS,
+  );
 });
 
 describe('traffic', () => {

@@ -23,9 +23,13 @@ function statLine(v: Vehicle): string {
   const sg = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
   if (!v.top && !v.steer && !v.hp && !v.accel) return t('baseline');
   return [
-    v.top ? `${sg(Math.round(v.top * 3.6))} ${t('kmh')}` : '', v.accel ? `${sg(v.accel)} ${t('kick')}` : '',
-    v.steer ? `${sg(v.steer)} ${t('grip')}` : '', v.hp ? `${sg(v.hp)} ${t('tough')}` : '',
-  ].filter(Boolean).join(' · ');
+    v.top ? `${sg(Math.round(v.top * 3.6))} ${t('kmh')}` : '',
+    v.accel ? `${sg(v.accel)} ${t('kick')}` : '',
+    v.steer ? `${sg(v.steer)} ${t('grip')}` : '',
+    v.hp ? `${sg(v.hp)} ${t('tough')}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 /**
@@ -34,26 +38,32 @@ function statLine(v: Vehicle): string {
  * -- the row that says "unlocks: Pro" is the row that can also say "$600, just for this race".
  */
 function upsHtml(save: Save, pick: UpKey | null): string {
-  return (Object.keys(UP_NAMES) as UpKey[]).map((k) => {
-    const lvl = save.up[k];
-    const cost = upgradePrice(save, k);
-    const lock = upgradeLock(save, k);
-    const cap = UPGRADE_CAP[save.tier][k];
-    const pips = Array.from({ length: UPGRADE_MAX[k] }, (_, i) => `<i class="${i < lvl ? 'on' : i >= cap ? 'lock' : ''}"></i>`).join('')
-      + '<i class="fit"></i>'.repeat(save.tune[k]);
-    const label = cost !== null ? money(cost) : lock ? locked(lock) : t('max');
-    // 3.3.78: the tune-up stacks to TUNE_MAX, so the button sells the next level rather than the only
-    // one, and says which it is -- `+2` after one is on. It only reads "fitted" once there is no more.
-    const fit = save.tune[k];
-    const full = fit >= TUNE_MAX;
-    const tp = tunePrice(save, k);
-    const tune = !tuneOpen(save) ? ''
-      : `<button class="tune${fit ? ' on' : ''}" data-t="${k}"${full || save.cash < tp ? ' disabled' : ''}>${full ? t('tuneOn') : `+${fit + 1} · ${money(tp)}`}</button>`;
-    const first = pick !== null && k === pick;
-    const rec = first ? ` <em class="rec">${t('recUp')}</em>` : '';
-    return `<div class="up${first ? ' rec' : ''}"><div class="upname">${t(UP_NAMES[k])}${rec}<div class="pips">${pips}</div>${pick ? `<small class="what">${t(UP_WHAT[k])}</small>` : ''}</div>
+  return (Object.keys(UP_NAMES) as UpKey[])
+    .map((k) => {
+      const lvl = save.up[k];
+      const cost = upgradePrice(save, k);
+      const lock = upgradeLock(save, k);
+      const cap = UPGRADE_CAP[save.tier][k];
+      const pips =
+        Array.from(
+          { length: UPGRADE_MAX[k] },
+          (_, i) => `<i class="${i < lvl ? 'on' : i >= cap ? 'lock' : ''}"></i>`,
+        ).join('') + '<i class="fit"></i>'.repeat(save.tune[k]);
+      const label = cost !== null ? money(cost) : lock ? locked(lock) : t('max');
+      // 3.3.78: the tune-up stacks to TUNE_MAX, so the button sells the next level rather than the only
+      // one, and says which it is -- `+2` after one is on. It only reads "fitted" once there is no more.
+      const fit = save.tune[k];
+      const full = fit >= TUNE_MAX;
+      const tp = tunePrice(save, k);
+      const tune = !tuneOpen(save)
+        ? ''
+        : `<button class="tune${fit ? ' on' : ''}" data-t="${k}"${full || save.cash < tp ? ' disabled' : ''}>${full ? t('tuneOn') : `+${fit + 1} · ${money(tp)}`}</button>`;
+      const first = pick !== null && k === pick;
+      const rec = first ? ` <em class="rec">${t('recUp')}</em>` : '';
+      return `<div class="up${first ? ' rec' : ''}"><div class="upname">${t(UP_NAMES[k])}${rec}<div class="pips">${pips}</div>${pick ? `<small class="what">${t(UP_WHAT[k])}</small>` : ''}</div>
       ${tune}<button data-k="${k}" ${cost === null || save.cash < cost ? 'disabled' : ''}>${label}</button></div>`;
-  }).join('');
+    })
+    .join('');
 }
 
 /** How dented the ride is and what beating it out costs; it only starts marking in the second season. */
@@ -69,8 +79,14 @@ function condHtml(save: Save): string {
 function ridesHtml(save: Save): string {
   const cards = VEHICLES.map((v, i) => {
     const st = rideState(save, i);
-    const label = st === 'riding' ? t('riding') : st === 'owned' ? t('rideIt') : st === 'buy' ? money(v.price)
-      : locked(stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length)));
+    const label =
+      st === 'riding'
+        ? t('riding')
+        : st === 'owned'
+          ? t('rideIt')
+          : st === 'buy'
+            ? money(v.price)
+            : locked(stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length)));
     const off = st === 'riding' || st === 'locked' || (st === 'buy' && save.cash < v.price);
     // the ride in the player's own paint, so the card shows the thing they would be riding (3.3.66)
     return `<button class="ride ${st}" data-v="${i}" ${off ? 'disabled' : ''}>${rideThumb(i, PAINTS[save.paint.cur].ride)}
@@ -169,15 +185,26 @@ export class Garage {
     // one tab is not a choice: on the race-1 stop the lone "Upgrades" tab was a 60 px black slab above
     // the three rows it labelled, on the one screen that should read as a single step (3.3.72)
     const open = this.tabs(save);
-    const tabs = open.length < 2 ? '' : open.map((x) => `<button class="tab ${x === this.tab ? 'on' : ''}" data-tab="${x}">${t(names[x])}</button>`).join('');
+    const tabs =
+      open.length < 2
+        ? ''
+        : open
+            .map((x) => `<button class="tab ${x === this.tab ? 'on' : ''}" data-tab="${x}">${t(names[x])}</button>`)
+            .join('');
     const pick = this.mustBuy ? stopPick(save) : null;
-    const body = this.tab === 'up' ? `<div class="ups">${upsHtml(save, pick)}${condHtml(save)}${tuneOpen(save) ? `<small class="tip">${t('tuneTip')}</small>` : ''}</div>`
-      : this.tab === 'rides' ? ridesHtml(save) : shopHtml(save);
+    const body =
+      this.tab === 'up'
+        ? `<div class="ups">${upsHtml(save, pick)}${condHtml(save)}${tuneOpen(save) ? `<small class="tip">${t('tuneTip')}</small>` : ''}</div>`
+        : this.tab === 'rides'
+          ? ridesHtml(save)
+          : shopHtml(save);
     // on the stop before a race, the line says why the garage came up, and the upgrades in reach move.
     // 3.3.83: at a division step it names the division, because that is the whole of the player's news --
     // the field just got 7 m/s faster and nothing on the results card said so.
-    const hint = !on.next || !pick ? ''
-      : `<div class="ghint">${pick === 'top' ? t('gearUp', { d: stageName(save.div, save.tier) }) : t('firstUp')}</div>`;
+    const hint =
+      !on.next || !pick
+        ? ''
+        : `<div class="ghint">${pick === 'top' ? t('gearUp', { d: stageName(save.div, save.tier) }) : t('firstUp')}</div>`;
     // 3.3.66: leaving is not what this screen is for, so Back is a small white button at the top, where
     // every second-level page keeps it. The big yellow button at the foot is left for the one case where
     // going on IS the point: the stop that stands between the results and the next race.
@@ -187,12 +214,16 @@ export class Garage {
     // 3.3.64 watched ten of eleven players tap once and leave, so there is never one: with nothing left
     // to sell `pick` is null and the button is the race.
     const stack = pick === 'top' ? stopStack(save) : null;
-    const sell = !pick ? null
-      : stack ? { s: `${t('upTop')} ×${stack.n}`, n: money(stack.cost) }
-      : { s: t(UP_NAMES[pick]), n: money(upgradePrice(save, pick) ?? 0) };
-    const go = !on.next ? ''
-      : sell ? `<button class="primary gfirst">${t('firstBuy', sell)}</button>`
-      : `<button class="primary gback">${t('nextRace')} ${icon('play')}</button>`;
+    const sell = !pick
+      ? null
+      : stack
+        ? { s: `${t('upTop')} ×${stack.n}`, n: money(stack.cost) }
+        : { s: t(UP_NAMES[pick]), n: money(upgradePrice(save, pick) ?? 0) };
+    const go = !on.next
+      ? ''
+      : sell
+        ? `<button class="primary gfirst">${t('firstBuy', sell)}</button>`
+        : `<button class="primary gback">${t('nextRace')} ${icon('play')}</button>`;
     // both purses once the looks are open, because from there on half of what is on sale is priced in the
     // other one and a player looking at a $400 paint needs to see which $400 the game means (3.3.79)
     const purses = `<div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.races >= TAB_AT.looks ? ` <em>${t('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>`;
@@ -202,12 +233,21 @@ export class Garage {
       ${go}`;
     const pass = (f: () => void) => () => f();
     card.querySelectorAll<HTMLButtonElement>('.up button').forEach((b) => {
-      b.onclick = b.dataset.t ? () => on.tune(b.dataset.t as UpKey) : b.dataset.r ? () => on.repair() : () => on.buy(b.dataset.k as UpKey);
+      b.onclick = b.dataset.t
+        ? () => on.tune(b.dataset.t as UpKey)
+        : b.dataset.r
+          ? () => on.repair()
+          : () => on.buy(b.dataset.k as UpKey);
     });
-    card.querySelectorAll<HTMLButtonElement>('.ride').forEach((b) => { b.onclick = () => on.ride(Number(b.dataset.v)); });
+    card.querySelectorAll<HTMLButtonElement>('.ride').forEach((b) => {
+      b.onclick = () => on.ride(Number(b.dataset.v));
+    });
     bindShop(card, pass, on);
     const gb = card.querySelector<HTMLButtonElement>('.gback');
-    if (gb) gb.onclick = () => { if (!this.mustBuy) on.close(); };
+    if (gb)
+      gb.onclick = () => {
+        if (!this.mustBuy) on.close();
+      };
     const gf = card.querySelector<HTMLButtonElement>('.gfirst');
     if (gf) gf.onclick = () => this.firstBuy();
   }

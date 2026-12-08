@@ -37,8 +37,17 @@ export function finishFree(c: SideCtx, w: World, f: Free): void {
   funnel.event('free_end', { place: r.place, stake: r.stake, paid: r.paid, div: f.div, tier: f.tier });
   c.shown();
   c.results.showFree(r, c.save, {
-    again: () => { if (c.save.cash >= f.stake) { c.stake(f); c.next('free_end'); } },
-    pick: () => c.pickFree((n) => { c.stake(n); c.next('free_end'); }),
+    again: () => {
+      if (c.save.cash >= f.stake) {
+        c.stake(f);
+        c.next('free_end');
+      }
+    },
+    pick: () =>
+      c.pickFree((n) => {
+        c.stake(n);
+        c.next('free_end');
+      }),
     home: c.home,
   });
 }
@@ -49,7 +58,11 @@ export function finishShift(c: SideCtx, w: World): void {
   storeSave(c.save);
   funnel.event('shift_end', { caught: r.caught, of: r.of, cash: r.earned, n: c.shifts });
   c.shown();
-  c.results.showShift(r, c.save, { again: () => c.next('shift_end'), shift: () => c.next('shift_end', true), home: c.home });
+  c.results.showShift(r, c.save, {
+    again: () => c.next('shift_end'),
+    shift: () => c.next('shift_end', true),
+    home: c.home,
+  });
 }
 
 /** Today's challenge is over: one score, today's best kept, and the first run of the day paid. */

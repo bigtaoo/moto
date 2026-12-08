@@ -33,7 +33,8 @@ function fakeOverlay() {
   const back = { onclick: null as null | (() => void) };
   const first = { onclick: null as null | (() => void) };
   const card = {
-    innerHTML: '', querySelectorAll: () => [],
+    innerHTML: '',
+    querySelectorAll: () => [],
     // the stop's foot button is the purchase since 3.3.72, and `.gback` is what the other ways out use
     querySelector: (q: string) => (q === '.gfirst' ? (card.innerHTML.includes('gfirst') ? first : null) : back),
   };
@@ -41,14 +42,26 @@ function fakeOverlay() {
   const el = {
     addEventListener: () => {},
     querySelector: () => card,
-    classList: { contains: (c: string) => shown.has(c), add: (c: string) => shown.add(c), remove: (c: string) => shown.delete(c) },
+    classList: {
+      contains: (c: string) => shown.has(c),
+      add: (c: string) => shown.add(c),
+      remove: (c: string) => shown.delete(c),
+    },
   };
   return { el: el as unknown as HTMLElement, card, back, first };
 }
 
 describe('the garage stop before a race (3.3.64)', () => {
   const acts = (closed: string[]) => ({
-    buy: () => {}, buyLevels: () => {}, ride: () => {}, paint: () => {}, hat: () => {}, carry: () => {}, tune: () => {}, repair: () => {}, close: () => closed.push('close'),
+    buy: () => {},
+    buyLevels: () => {},
+    ride: () => {},
+    paint: () => {},
+    hat: () => {},
+    carry: () => {},
+    tune: () => {},
+    repair: () => {},
+    close: () => closed.push('close'),
   });
 
   it('will not go on to the race until the first upgrade is bought', () => {
@@ -84,8 +97,14 @@ describe('the garage stop before a race (3.3.64)', () => {
     const closed: string[] = [];
     const bought: string[] = [];
     g.show(save, {
-      ...acts(closed), next: true,
-      buy: (k) => { bought.push(k); save.up[k] = 1; save.cash = 0; g.redraw(); },
+      ...acts(closed),
+      next: true,
+      buy: (k) => {
+        bought.push(k);
+        save.up[k] = 1;
+        save.cash = 0;
+        g.redraw();
+      },
     });
     expect(card.innerHTML).toContain('class="primary gfirst"');
     expect(card.innerHTML).toContain('Takes a hit and stays on'); // every row says what it does
@@ -105,7 +124,15 @@ describe('the garage stop before a race (3.3.64)', () => {
     save.cash = upgradePrice(save, 'hp')!;
     const closed: string[] = [];
     const bought: string[] = [];
-    g.show(save, { ...acts(closed), next: true, buy: (k) => { bought.push(k); save.up[k] = 1; g.redraw(); } });
+    g.show(save, {
+      ...acts(closed),
+      next: true,
+      buy: (k) => {
+        bought.push(k);
+        save.up[k] = 1;
+        g.redraw();
+      },
+    });
     expect(g.continue()).toBe(true); // too soon: the screen has not been up long enough to read
     expect(bought).toEqual([]);
     now.mockReturnValue(5000);
@@ -134,7 +161,15 @@ describe('the garage stop before a race (3.3.64)', () => {
 // at all, their median finish was 7th, and 10 of them quit in the middle of that race.
 describe('the gear check in front of a new division (3.3.83)', () => {
   const acts = (closed: string[] = []) => ({
-    buy: () => {}, buyLevels: () => {}, ride: () => {}, paint: () => {}, hat: () => {}, carry: () => {}, tune: () => {}, repair: () => {}, close: () => closed.push('close'),
+    buy: () => {},
+    buyLevels: () => {},
+    ride: () => {},
+    paint: () => {},
+    hat: () => {},
+    carry: () => {},
+    tune: () => {},
+    repair: () => {},
+    close: () => closed.push('close'),
   });
   it('asks careerGear what the field is riding, so the two cannot drift apart', () => {
     const save = parseSave(null);
@@ -215,9 +250,14 @@ describe('the gear check in front of a new division (3.3.83)', () => {
     const closed: string[] = [];
     const bought: string[] = [];
     g.show(save, {
-      ...acts(closed), next: true,
+      ...acts(closed),
+      next: true,
       buyLevels: (k, n) => {
-        for (let i = 0; i < n; i++) { bought.push(k); save.cash -= upgradePrice(save, k) ?? 0; save.up[k]++; }
+        for (let i = 0; i < n; i++) {
+          bought.push(k);
+          save.cash -= upgradePrice(save, k) ?? 0;
+          save.up[k]++;
+        }
         g.redraw();
       },
     });

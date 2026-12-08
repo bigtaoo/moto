@@ -4,12 +4,15 @@ import { LIMITS } from '../server/wire';
 
 describe('error details', () => {
   it('takes the first frame of a V8 stack, file name only', () => {
-    const stack = 'TypeError: x is undefined\n    at Hud.update (https://games.example.com/g/123/assets/index-Ab12.js?player=42#x:1:4567)\n    at frame (https://h/assets/index-Ab12.js:1:99)';
+    const stack =
+      'TypeError: x is undefined\n    at Hud.update (https://games.example.com/g/123/assets/index-Ab12.js?player=42#x:1:4567)\n    at frame (https://h/assets/index-Ab12.js:1:99)';
     expect(firstFrame(stack)).toBe('Hud.update index-Ab12.js:1:4567');
   });
 
   it('takes the first frame of a Firefox or Safari stack', () => {
-    expect(firstFrame('update@https://h.example/a/index-Q.js:1:200\nframe@https://h.example/a/index-Q.js:1:9')).toBe('update index-Q.js:1:200');
+    expect(firstFrame('update@https://h.example/a/index-Q.js:1:200\nframe@https://h.example/a/index-Q.js:1:9')).toBe(
+      'update index-Q.js:1:200',
+    );
   });
 
   it('copes with anonymous frames and no stack', () => {
@@ -19,7 +22,9 @@ describe('error details', () => {
   });
 
   it('strips addresses and e-mails out of a message', () => {
-    expect(redact('Failed to fetch https://cdn.example.com/p/lang-zh.js?token=secret')).toBe('Failed to fetch lang-zh.js');
+    expect(redact('Failed to fetch https://cdn.example.com/p/lang-zh.js?token=secret')).toBe(
+      'Failed to fetch lang-zh.js',
+    );
     expect(redact('no player a.b@example.org here')).toBe('no player <email> here');
   });
 
@@ -32,7 +37,10 @@ describe('error details', () => {
   });
 
   it('falls back to the event message and position when nothing with a stack was thrown', () => {
-    expect(errInfo(null, 'Script error.', { file: 'https://h/a/index-Q.js?x=1', line: 1, col: 5 })).toEqual({ msg: 'Script error.', at: 'index-Q.js:1:5' });
+    expect(errInfo(null, 'Script error.', { file: 'https://h/a/index-Q.js?x=1', line: 1, col: 5 })).toEqual({
+      msg: 'Script error.',
+      at: 'index-Q.js:1:5',
+    });
     expect(errInfo('a string reason')).toEqual({ msg: 'a string reason' });
     expect(errInfo({})).toEqual({ msg: 'object' });
   });

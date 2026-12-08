@@ -11,7 +11,12 @@ let last = 0;
 
 export function setHaptics(enabled: boolean): void {
   on = enabled;
-  if (!enabled && CAN_BUZZ) try { navigator.vibrate(0); } catch { /* ignore */ }
+  if (!enabled && CAN_BUZZ)
+    try {
+      navigator.vibrate(0);
+    } catch {
+      /* ignore */
+    }
 }
 
 /** One buzz of `ms` (or a pattern); buzzes closer than 60 ms apart are dropped so a brawl doesn't drone. */
@@ -23,5 +28,9 @@ export function buzz(ms: number | number[]): void {
   if (now - last < 60) return;
   last = now;
   // a cross-origin iframe may refuse without a gesture: harmless
-  try { navigator.vibrate(ms); } catch { /* ignore */ }
+  try {
+    navigator.vibrate(ms);
+  } catch {
+    /* ignore */
+  }
 }

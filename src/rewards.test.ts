@@ -49,7 +49,9 @@ describe('achievements', () => {
     const save = parseSave(null);
     save.tier = L.TIERS.length - 1;
     unlock(save);
-    const back = parseSave(JSON.stringify({ ...save, ach: [...save.ach, 'nope', 7], streak: { day: 9, n: -3, pay: 'x' } }));
+    const back = parseSave(
+      JSON.stringify({ ...save, ach: [...save.ach, 'nope', 7], streak: { day: 9, n: -3, pay: 'x' } }),
+    );
     expect(back.ach).toEqual(['promo', 'legend']);
     expect(back.streak).toEqual({ day: 9, n: 0, pay: 0, doubled: false });
     expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(ACHIEVEMENTS.length);

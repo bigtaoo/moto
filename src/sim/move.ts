@@ -77,7 +77,13 @@ export function moveRider(w: World, r: Rider): void {
   r.lo = lo;
   r.hi = hi;
   // riding into the cones of a construction zone at speed throws them off (not just after getting back on)
-  const cones = !air && r.invT === 0 && r.speed > C.WORKS.crashSpeed && r.x > hi + 0.05 && hi < C.EDGE - 1e-6 && R.worksHi(r.z) <= hi + 1e-6;
+  const cones =
+    !air &&
+    r.invT === 0 &&
+    r.speed > C.WORKS.crashSpeed &&
+    r.x > hi + 0.05 &&
+    hi < C.EDGE - 1e-6 &&
+    R.worksHi(r.z) <= hi + 1e-6;
   let slam = false;
   if (r.x > hi || r.x < lo) {
     // knocked into the barrier hard enough, it throws them off; otherwise they scrape along it
@@ -96,7 +102,10 @@ export function moveRider(w: World, r: Rider): void {
   if (r.speed > C.WORKS.crashSpeed && R.postHit(r.x, r.pz, r.z)) return crash(w, r, 'wall', r.x > 0 ? -3 : 3);
   const ramp = R.rampHit(r.x, r.pz, r.z);
   if (ramp && r.speed > C.RAMP.minSpeed) {
-    r.airT = r.airMax = Math.max(2, Math.round(r.speed * C.RAMP.air * C.TICK_HZ * (w.mutator === 'lowgrav' ? MUTATOR.air : 1)));
+    r.airT = r.airMax = Math.max(
+      2,
+      Math.round(r.speed * C.RAMP.air * C.TICK_HZ * (w.mutator === 'lowgrav' ? MUTATOR.air : 1)),
+    );
     r.atkT = 0;
     w.events.push({ type: 'jump', rider: r.id });
   }

@@ -31,7 +31,11 @@ export interface Cup {
   of?: number;
 }
 
-export const newCup = (of = CUP_RACES): Cup => ({ race: 0, pts: Array.from({ length: C.ROSTER.length + 1 }, () => 0), ...(of !== CUP_RACES ? { of } : {}) });
+export const newCup = (of = CUP_RACES): Cup => ({
+  race: 0,
+  pts: Array.from({ length: C.ROSTER.length + 1 }, () => 0),
+  ...(of !== CUP_RACES ? { of } : {}),
+});
 
 /** How many races this cup runs to. */
 export const cupRaces = (cup: Cup) => cup.of ?? CUP_RACES;
@@ -102,7 +106,13 @@ export interface CupGoal {
 
 /** The goal as the card says it. */
 export const goalText = (g: CupGoal): string =>
-  g.line === 1 ? (g.gap ? t('goalWin', { n: g.gap }) : t('goalLead')) : g.gap ? t('goalUp', { n: g.gap }) : t('goalHold');
+  g.line === 1
+    ? g.gap
+      ? t('goalWin', { n: g.gap })
+      : t('goalLead')
+    : g.gap
+      ? t('goalUp', { n: g.gap })
+      : t('goalHold');
 
 export interface CupEnd {
   rank: number;
@@ -136,7 +146,16 @@ export function endCup(cup: Cup, div: number, tier = 0, plus = 0, gate = 0): Cup
   const onGate = last && rank > 1 && top && gate + 1 >= GATE_AT;
   const champion = last && (rank === 1 || onGate);
   const gateNext = last && top && !champion ? gate + 1 : 0;
-  return { rank, promoted: top && !last, champion, nextTier: champion && tier < L.TIERS.length - 1, bonus, last, onGate, gateNext };
+  return {
+    rank,
+    promoted: top && !last,
+    champion,
+    nextTier: champion && tier < L.TIERS.length - 1,
+    bonus,
+    last,
+    onGate,
+    gateNext,
+  };
 }
 
 /** What the race left behind, per rider id where it is a list (0 the player). Thugs are not in the lists. */
@@ -231,9 +250,30 @@ export function settleRace(save: Save, s: RaceSummary): Settlement {
   save.grudges = [...s.grudges];
   save.carry = null;
   // the tune-up rode in this race and the ride took what it took: both are settled here, with the money
-  dent(save, s.koPlayer.reduce((a, b) => a + b, 0));
+  dent(
+    save,
+    s.koPlayer.reduce((a, b) => a + b, 0),
+  );
   save.tune = { top: 0, steer: 0, hp: 0 };
-  return { prize, koBonus, grudgeBonus, shoveBonus, nearPay: s.nearPay, chainPay: s.chainPay, stuntPay, show, fines: s.fines, feud, cupRace, cupOf, div, tier, table, end, earned };
+  return {
+    prize,
+    koBonus,
+    grudgeBonus,
+    shoveBonus,
+    nearPay: s.nearPay,
+    chainPay: s.chainPay,
+    stuntPay,
+    show,
+    fines: s.fines,
+    feud,
+    cupRace,
+    cupOf,
+    div,
+    tier,
+    table,
+    end,
+    earned,
+  };
 }
 
 // ---- the garage --------------------------------------------------------------------------------
@@ -336,7 +376,11 @@ export interface Feud {
   broken: number;
 }
 
-export const newFeud = (): Feud => ({ beef: Array.from({ length: C.ROSTER.length + 1 }, () => 0), nemesis: null, broken: 0 });
+export const newFeud = (): Feud => ({
+  beef: Array.from({ length: C.ROSTER.length + 1 }, () => 0),
+  nemesis: null,
+  broken: 0,
+});
 
 /** One race, per rider id: KOs on the player, KOs by the player, finishing place (0: did not finish). */
 export interface RaceFeud {

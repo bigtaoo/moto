@@ -33,7 +33,9 @@ export class Loop {
   acc = 0;
   private last: number;
 
-  constructor(now: number) { this.last = now; }
+  constructor(now: number) {
+    this.last = now;
+  }
 
   /** The real time since the last frame: `ms` as measured, `dt` in seconds and capped. */
   clock(now: number): { ms: number; dt: number } {
@@ -44,8 +46,14 @@ export class Loop {
 
   /** A frame's `dt` as the sim sees it: nothing during a hitstop, slowed in slow motion (not when calm). */
   scale(dt: number, feel: Feel, calm: boolean): number {
-    if (feel.hitstop > 0) { feel.hitstop -= dt; return 0; }
-    if (feel.slow > 0) { feel.slow -= dt; if (!calm) return dt * SLOW; }
+    if (feel.hitstop > 0) {
+      feel.hitstop -= dt;
+      return 0;
+    }
+    if (feel.slow > 0) {
+      feel.slow -= dt;
+      if (!calm) return dt * SLOW;
+    }
     return dt;
   }
 
@@ -53,12 +61,19 @@ export class Loop {
   run(simDt: number, tick: () => void): void {
     this.acc += simDt;
     let n = 0;
-    while (this.acc >= C.DT && n++ < MAX_TICKS) { this.acc -= C.DT; tick(); }
+    while (this.acc >= C.DT && n++ < MAX_TICKS) {
+      this.acc -= C.DT;
+      tick();
+    }
   }
 
   /** How far the view is between the last tick and the next, 0 to 1. */
-  get alpha(): number { return Math.min(1, this.acc / C.DT); }
+  get alpha(): number {
+    return Math.min(1, this.acc / C.DT);
+  }
 
   /** A new race owes nothing. */
-  reset(): void { this.acc = 0; }
+  reset(): void {
+    this.acc = 0;
+  }
 }

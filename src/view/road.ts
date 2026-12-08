@@ -8,16 +8,28 @@ import type { Ramp } from '../sim/road';
 let phase = 0;
 /** The bends' phase, which the last Track built set: the launch mode builds its own road and puts this back after. */
 export const roadPhase = (): number => phase;
-export const setRoadPhase = (p: number): void => { phase = p; };
+export const setRoadPhase = (p: number): void => {
+  phase = p;
+};
 
 /** Sideways offset of the road centre at distance z. */
 export function centreX(z: number): number {
-  return 34 * Math.sin(z / 230 + phase) + 14 * Math.sin(z / 87 + phase * 2.3) - 34 * Math.sin(phase) - 14 * Math.sin(phase * 2.3);
+  return (
+    34 * Math.sin(z / 230 + phase) +
+    14 * Math.sin(z / 87 + phase * 2.3) -
+    34 * Math.sin(phase) -
+    14 * Math.sin(phase * 2.3)
+  );
 }
 
 /** Road height at distance z. */
 export function heightAt(z: number): number {
-  return 7 * Math.sin(z / 170 + phase * 1.7) + 2.2 * Math.sin(z / 57 + phase) - 7 * Math.sin(phase * 1.7) - 2.2 * Math.sin(phase);
+  return (
+    7 * Math.sin(z / 170 + phase * 1.7) +
+    2.2 * Math.sin(z / 57 + phase) -
+    7 * Math.sin(phase * 1.7) -
+    2.2 * Math.sin(phase)
+  );
 }
 
 /** Sim (x across, y up, z along) to world. Sim +x is the screen's right when looking down the road (+z). */
@@ -64,7 +76,12 @@ export function rampLift(ramps: readonly Ramp[], x: number, z: number): number {
 /** A wedge rising along +z from 0 at z = -len to h at z = 0, 2*halfW wide. Non-indexed, flat-shaded. */
 export function wedge(halfW: number, len: number, h: number): THREE.BufferGeometry {
   const w = halfW;
-  const A = [-w, 0, -len], B = [w, 0, -len], Cc = [-w, h, 0], D = [w, h, 0], E = [-w, 0, 0], F = [w, 0, 0];
+  const A = [-w, 0, -len],
+    B = [w, 0, -len],
+    Cc = [-w, h, 0],
+    D = [w, h, 0],
+    E = [-w, 0, 0],
+    F = [w, 0, 0];
   const tris = [A, D, B, A, Cc, D, E, F, D, E, D, Cc, A, E, Cc, B, D, F];
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(tris.flat()), 3));

@@ -2,8 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { admit, type Voice } from './audio';
 
 /** A voice of length `len` starting at `start`; `n` is cast because the test names needn't be real samples. */
-const v = (n: string, start: number, vol = 1, len = 0.5): Voice =>
-  ({ n: n as Voice['n'], start, end: start + len, vol });
+const v = (n: string, start: number, vol = 1, len = 0.5): Voice => ({
+  n: n as Voice['n'],
+  start,
+  end: start + len,
+  vol,
+});
 
 describe('how many effects may sound at once', () => {
   it('lets ordinary traffic through', () => {

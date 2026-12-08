@@ -17,7 +17,23 @@ import { TH } from './th';
 import { ID } from './id';
 
 // the game loads these one chunk at a time (src/i18n/more.ts); the test wants them all at once
-const ALL = { en: EN, zh: ZH, de: DE, fr: FR, es: ES, it: IT, pt: PT, pl: PL, ru: RU, ja: JA, ko: KO, vi: VI, tr: TR, th: TH, id: ID };
+const ALL = {
+  en: EN,
+  zh: ZH,
+  de: DE,
+  fr: FR,
+  es: ES,
+  it: IT,
+  pt: PT,
+  pl: PL,
+  ru: RU,
+  ja: JA,
+  ko: KO,
+  vi: VI,
+  tr: TR,
+  th: TH,
+  id: ID,
+};
 
 const holes = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
@@ -58,7 +74,17 @@ describe('i18n', () => {
   it('fills placeholders and writes ordinals per language', () => {
     expect(t('fined', { n: 40 })).toBe('FINED $40 · MOVE ALONG');
     expect(t('finished', { o: ord(2) })).toBe('2nd place!');
-    expect([1, 2, 3, 4, 11, 12, 13, 21, 22].map(ord)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd']);
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22].map(ord)).toEqual([
+      '1st',
+      '2nd',
+      '3rd',
+      '4th',
+      '11th',
+      '12th',
+      '13th',
+      '21st',
+      '22nd',
+    ]);
     setLang('ru');
     expect(ord(3)).toBe('3-е');
     expect(t('fined', { n: 40 })).toContain('40');
@@ -69,8 +95,21 @@ describe('i18n', () => {
   it('writes an ordinal in every language, not just the ones with rules', () => {
     // one per language, so a new language cannot be added with a hole where its places go
     const second: Record<Lang, string> = {
-      en: '2nd', zh: '第2名', de: '2.', fr: '2e', es: '2.º', it: '2º', pt: '2º', pl: '2.',
-      ru: '2-е', ja: '2位', ko: '2위', vi: '2', tr: '2.', th: '2', id: '2',
+      en: '2nd',
+      zh: '第2名',
+      de: '2.',
+      fr: '2e',
+      es: '2.º',
+      it: '2º',
+      pt: '2º',
+      pl: '2.',
+      ru: '2-е',
+      ja: '2位',
+      ko: '2위',
+      vi: '2',
+      tr: '2.',
+      th: '2',
+      id: '2',
     };
     for (const [code, want] of Object.entries(second)) {
       setLang(code);

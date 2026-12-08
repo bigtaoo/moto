@@ -21,7 +21,9 @@ import { stageName } from '../names';
 
 /** The button into the dummy launch, once it's open: its best score under it. */
 const launchButton = (save: Save): string =>
-  save.races < LAUNCH.unlock ? '' : `<button class="shift launchgo"><span>${icon('burst')} ${t('launchGo')}</span><small>${save.launchBest ? t('launchBest', { n: save.launchBest }) : t('launchTip')}</small></button>`;
+  save.races < LAUNCH.unlock
+    ? ''
+    : `<button class="shift launchgo"><span>${icon('burst')} ${t('launchGo')}</span><small>${save.launchBest ? t('launchBest', { n: save.launchBest }) : t('launchTip')}</small></button>`;
 
 /** Sound, graphics and how to play, off the road: the pause menu used to be the only way in.
  *  3.3.67: a corner icon rather than a tile -- settings is not a place the player is meant to go next,
@@ -31,19 +33,27 @@ const optsButton = (): string =>
 
 /** The next ride the player doesn't own, and how far off it is. */
 function nextRide(save: Save): string {
-  const i = VEHICLES.findIndex((_, v) => { const st = rideState(save, v); return st === 'buy' || st === 'locked'; });
+  const i = VEHICLES.findIndex((_, v) => {
+    const st = rideState(save, v);
+    return st === 'buy' || st === 'locked';
+  });
   if (i < 0) return '';
   const v = VEHICLES[i];
   const st = rideState(save, i);
-  const how = st === 'locked'
-    ? `${icon('lock')} ${t('rideAt', { d: stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length)) })}`
-    : save.cash >= v.price ? `<em>${t('readyToBuy')}</em>` : t('toGo', { n: v.price - save.cash });
+  const how =
+    st === 'locked'
+      ? `${icon('lock')} ${t('rideAt', { d: stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length)) })}`
+      : save.cash >= v.price
+        ? `<em>${t('readyToBuy')}</em>`
+        : t('toGo', { n: v.price - save.cash });
   return `<div class="tl"><span>${t('nextRide', { name: `<b>${rideName(i)}</b>` })}</span><span>${how}</span></div>`;
 }
 
 /** The free race, once it is open: a stage of the player's choosing, for a stake (3.3.69). */
 const freeTile = (save: Save): string =>
-  !freeOpen(save) ? '' : `<button class="shift freego"><span>${icon('flag')} ${t('freeRace')}</span><small>${t('freeTip')}</small></button>`;
+  !freeOpen(save)
+    ? ''
+    : `<button class="shift freego"><span>${icon('flag')} ${t('freeRace')}</span><small>${t('freeTip')}</small></button>`;
 
 /** Where the next cup starts, and the way to move it (3.3.69). Mid-cup the stage is settled, so it hides. */
 function nextStop(save: Save): string {
@@ -90,7 +100,8 @@ function dailyRaceBox(save: Save): { race: boolean; html: string } {
   const best = d.runs ? `<small>${t('dRaceBest', { n: d.best })}</small>` : `<small>${t('dRaceTip')}</small>`;
   // the board goes under the race that feeds it, not on the lobby beside the takedowns one: two tiles
   // called "board" a thumb apart would have been two of the same thing (3.3.77)
-  const html = `<button class="shift dracego"><span>${icon('flag')} ${t('dRace')}</span>${best}</button>` + dailyBoardButton();
+  const html =
+    `<button class="shift dracego"><span>${icon('flag')} ${t('dRace')}</span>${best}</button>` + dailyBoardButton();
   return { race: d.runs === 0, html };
 }
 
@@ -98,9 +109,16 @@ function dailyRaceBox(save: Save): { race: boolean; html: string } {
 export function dailyPage(save: Save): { done: number; of: number; race: boolean; body: string } {
   const rs = rows(save.daily);
   const mult = dayMult(stage(save.div, save.tier, save.endless).prize);
-  const win = save.daily.won ? '' : `<div class="dc"><span>${t('firstWin')}</span><b>+${money(Math.round(FIRST_WIN_PAY * mult))}</b></div>`;
+  const win = save.daily.won
+    ? ''
+    : `<div class="dc"><span>${t('firstWin')}</span><b>+${money(Math.round(FIRST_WIN_PAY * mult))}</b></div>`;
   const dr = dailyRaceBox(save);
-  return { done: rs.filter((r) => r.done).length, of: rs.length, race: dr.race, body: dailyHtml(rs, [], 0, win) + dr.html };
+  return {
+    done: rs.filter((r) => r.done).length,
+    of: rs.length,
+    race: dr.race,
+    body: dailyHtml(rs, [], 0, win) + dr.html,
+  };
 }
 
 /** The returning player's goals, as HTML for the title card; `ad`: the streak's doubling ad is on offer. */
@@ -113,9 +131,18 @@ export function titleInfo(save: Save, fresh: Unlocked[] = [], ad = false): strin
   // come first; the four side screens are small tiles under them. One flat grid of six made every
   // destination look as important as the next, and four of them could turn the same yellow as Race.
   const dests = garageButton(save) + (shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : '');
-  const side = `<button class="shift dailygo${d.done < d.of ? '' : ' has'}"><span>${icon('bang')} ${t('daily')}</span><small>${d.done}/${d.of}${d.race ? ` · ${t('dRace')}` : ''}</small></button>`
-    + `<button class="shift achsgo${fresh.length ? ' has' : ''}"><span>${icon('star')} ${t('achievements', { n: got, m: ACHIEVEMENTS.length })}</span><small>${fresh.length ? t('achNew', { n: fresh.length }) : t('achTip')}</small></button>`
-    + boardButton() + launchButton(save) + freeTile(save);
-  return optsButton() + streak(save, ad) + nextStop(save) + nextRide(save) + nemesis(save)
-    + `<div class="tiles dests">${dests}</div><div class="tiles mini">${side}</div>`;
+  const side =
+    `<button class="shift dailygo${d.done < d.of ? '' : ' has'}"><span>${icon('bang')} ${t('daily')}</span><small>${d.done}/${d.of}${d.race ? ` · ${t('dRace')}` : ''}</small></button>` +
+    `<button class="shift achsgo${fresh.length ? ' has' : ''}"><span>${icon('star')} ${t('achievements', { n: got, m: ACHIEVEMENTS.length })}</span><small>${fresh.length ? t('achNew', { n: fresh.length }) : t('achTip')}</small></button>` +
+    boardButton() +
+    launchButton(save) +
+    freeTile(save);
+  return (
+    optsButton() +
+    streak(save, ad) +
+    nextStop(save) +
+    nextRide(save) +
+    nemesis(save) +
+    `<div class="tiles dests">${dests}</div><div class="tiles mini">${side}</div>`
+  );
 }

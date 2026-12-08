@@ -2,7 +2,20 @@
 // The server's half of the same contract is checked in server/wire.test.ts.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { collect, flush, identify, post, resetCollector, setTelemetryUrl, waiting, MAX_BATCH, MAX_QUEUE, MAX_SEND, RETRY_MS, SID } from './collect';
+import {
+  collect,
+  flush,
+  identify,
+  post,
+  resetCollector,
+  setTelemetryUrl,
+  waiting,
+  MAX_BATCH,
+  MAX_QUEUE,
+  MAX_SEND,
+  RETRY_MS,
+  SID,
+} from './collect';
 import { parseBatch } from '../server/wire';
 
 const URL_ = 'https://dx.example.test/c';
@@ -71,12 +84,18 @@ describe('our own collector', () => {
     expect(batch.batch.uid).toBe('abc123');
     expect(batch.batch.n).toBe(0);
     expect(batch.batch.v.length).toBeGreaterThan(0);
-    expect(batch.batch.evs[0]).toMatchObject({ e: 'progression_started', i: 0, d: { career_race: 2, boss: false, mutator: 'none' } });
+    expect(batch.batch.evs[0]).toMatchObject({
+      e: 'progression_started',
+      i: 0,
+      d: { career_race: 2, boss: false, mutator: 'none' },
+    });
   });
 
   it('numbers batches in order so a lost one can be seen', () => {
-    collect('a_one'); flush();
-    collect('a_two'); flush();
+    collect('a_one');
+    flush();
+    collect('a_two');
+    flush();
     expect(sent(fetchMock).map((b) => (b.ok ? b.batch.n : -1))).toEqual([0, 1]);
   });
 
@@ -95,7 +114,9 @@ describe('our own collector', () => {
   });
 
   it('keeps the events when nothing could be handed over', () => {
-    fetchMock.mockImplementation(() => { throw new Error('offline'); });
+    fetchMock.mockImplementation(() => {
+      throw new Error('offline');
+    });
     beacon.mockReturnValue(false);
     collect('game_loaded');
     flush();
@@ -103,7 +124,9 @@ describe('our own collector', () => {
   });
 
   it('caps the queue, keeps the opening, and says how many it dropped', () => {
-    fetchMock.mockImplementation(() => { throw new Error('offline'); });
+    fetchMock.mockImplementation(() => {
+      throw new Error('offline');
+    });
     beacon.mockReturnValue(false);
     for (let i = 0; i < MAX_QUEUE + 10; i++) collect('idle', { n: i });
     expect(waiting()).toBe(MAX_QUEUE);
@@ -142,7 +165,9 @@ describe('our own collector', () => {
   });
 
   it('never loses the count of what it dropped, not even with the batch carrying it', async () => {
-    fetchMock.mockImplementation(() => { throw new Error('offline'); });
+    fetchMock.mockImplementation(() => {
+      throw new Error('offline');
+    });
     beacon.mockReturnValue(false);
     for (let i = 0; i < MAX_QUEUE + 10; i++) collect('idle', { n: i });
     expect(waiting()).toBe(MAX_QUEUE);

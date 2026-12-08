@@ -67,7 +67,7 @@ function shot(key: string, make: () => THREE.Object3D | null): string {
         const box = new THREE.Box3().setFromObject(obj);
         const c = box.getCenter(new THREE.Vector3());
         // far enough back that the bounding sphere fits the 30 degree frame, from three quarters above
-        const d = (box.getSize(new THREE.Vector3()).length() / 2) / Math.sin((cam!.fov * Math.PI) / 360) * 0.98;
+        const d = (box.getSize(new THREE.Vector3()).length() / 2 / Math.sin((cam!.fov * Math.PI) / 360)) * 0.98;
         cam!.position.set(c.x + d * 0.62, c.y + d * 0.42, c.z + d * 0.66);
         cam!.lookAt(c);
         gl!.render(scene!, cam!);
@@ -88,14 +88,28 @@ function shot(key: string, make: () => THREE.Object3D | null): string {
 }
 
 /** `<img>` markup for a thumbnail, or '' where there is nothing to show. */
-const img = (url: string, cls: string): string => (url ? `<img class="${cls}" src="${url}" alt="" loading="lazy">` : '');
+const img = (url: string, cls: string): string =>
+  url ? `<img class="${cls}" src="${url}" alt="" loading="lazy">` : '';
 
 /** The vehicle as it is ridden (the player's current ride number picks the wheels and the frame). */
 export const rideThumb = (v: number, ride: number): string =>
-  img(shot(`ride:${v}:${ride}`, () => new THREE.Mesh(buildRide(v, ride).kit.build(), kitMaterial())), 'thumb');
+  img(
+    shot(`ride:${v}:${ride}`, () => new THREE.Mesh(buildRide(v, ride).kit.build(), kitMaterial())),
+    'thumb',
+  );
 
 /** A hat on its own; 'none' has nothing to draw. */
-export const hatThumb = (h: Hat): string => (h === 'none' ? '' : img(shot(`hat:${h}`, () => makeHat(h)), 'thumb sm'));
+export const hatThumb = (h: Hat): string =>
+  h === 'none'
+    ? ''
+    : img(
+        shot(`hat:${h}`, () => makeHat(h)),
+        'thumb sm',
+      );
 
 /** A weapon on its own. */
-export const weaponThumb = (k: WeaponKind): string => img(shot(`wep:${k}`, () => makeWeapon(k)), 'thumb sm');
+export const weaponThumb = (k: WeaponKind): string =>
+  img(
+    shot(`wep:${k}`, () => makeWeapon(k)),
+    'thumb sm',
+  );

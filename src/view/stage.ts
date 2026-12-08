@@ -35,16 +35,24 @@ export class Stage {
     const dev = probeDevice();
     this.gpu = dev.gpu;
     // MSAA multiplies the pixels a phone fills and crawls on a CPU renderer; desktops keep it
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !dev.touch && !isSoftware(dev.gpu), powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: !dev.touch && !isSoftware(dev.gpu),
+      powerPreference: 'high-performance',
+    });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     // reading program logs blocks on each compile (~350 ms of a Mali phone's first frame); dev keeps the checks
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV;
     this.start = startTier(dev);
     // the dev server shows the best picture (a hidden preview pane would talk the governor down); ?quality=auto there still lets it run
-    this.forced = forcedTier(location.search) ?? (import.meta.env.DEV && !/[?&]quality=auto\b/.test(location.search) ? TOP : null);
+    this.forced =
+      forcedTier(location.search) ?? (import.meta.env.DEV && !/[?&]quality=auto\b/.test(location.search) ? TOP : null);
     // two tiers are the same here when both caps are above the screen's own ratio (and fx and view match)
     const cap = (t: number) => Math.min(TIERS[t].dpr, window.devicePixelRatio || 1);
-    this.gov = new Governor(this.forced ?? this.start, (a, b) => cap(a) === cap(b) && TIERS[a].fx === TIERS[b].fx && TIERS[a].view === TIERS[b].view);
+    this.gov = new Governor(
+      this.forced ?? this.start,
+      (a, b) => cap(a) === cap(b) && TIERS[a].fx === TIERS[b].fx && TIERS[a].view === TIERS[b].view,
+    );
     this.applied = this.gov.tier;
     this.scene.background = new THREE.Color();
     this.scene.fog = new THREE.Fog(0xffffff, 110, 330);

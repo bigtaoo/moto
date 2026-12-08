@@ -30,7 +30,10 @@ export function guardFrames(
       step(now);
       state.streak = 0;
     } catch (e) {
-      if (state.streak++ === 0) { console.error(e); on.onThrow(e); }
+      if (state.streak++ === 0) {
+        console.error(e);
+        on.onThrow(e);
+      }
       if (state.streak >= limit) {
         state.stopped = true;
         on.onCrash(e, state.streak);

@@ -40,10 +40,16 @@ function walk(h: Hasher, v: unknown): void {
   if (v === undefined) return h.word(T.undef);
   if (v === null) return h.word(T.nul);
   switch (typeof v) {
-    case 'boolean': return h.word(v ? T.t : T.f);
-    case 'number': h.word(T.num); return h.num(v);
-    case 'string': h.word(T.str); return h.str(v);
-    case 'function': return;
+    case 'boolean':
+      return h.word(v ? T.t : T.f);
+    case 'number':
+      h.word(T.num);
+      return h.num(v);
+    case 'string':
+      h.word(T.str);
+      return h.str(v);
+    case 'function':
+      return;
   }
   if (Array.isArray(v)) {
     h.word(T.arr);
@@ -61,7 +67,10 @@ function walk(h: Hasher, v: unknown): void {
   if (v instanceof Map) {
     h.word(T.map);
     h.word(v.size);
-    for (const [k, x] of v) { walk(h, k); walk(h, x); }
+    for (const [k, x] of v) {
+      walk(h, k);
+      walk(h, x);
+    }
     return;
   }
   h.word(T.obj);

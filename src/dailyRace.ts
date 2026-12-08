@@ -73,8 +73,14 @@ export function dailyOpts(day: number): WorldOpts {
   const gear = L.careerGear(div, tier);
   return {
     seed: (spin(day, 4) % 99991) + 1,
-    upgrades: gear.up, vehicle: gear.vehicle, div, tier, endless: 0,
-    grudges: [], rookie: -1, mutator: dailyMutator(day),
+    upgrades: gear.up,
+    vehicle: gear.vehicle,
+    div,
+    tier,
+    endless: 0,
+    grudges: [],
+    rookie: -1,
+    mutator: dailyMutator(day),
   };
 }
 
@@ -121,13 +127,20 @@ export interface DailyScore {
 export function dailyScore(w: World, falls: number): DailyScore {
   const chain = Math.max(0, w.flair.best - 1);
   const s = {
-    place: w.player.place, placePts: SCORE.place[w.player.place - 1] ?? 0,
-    kos: w.kos, koPts: w.kos * SCORE.ko,
-    shoves: w.shoves, shovePts: w.shoves * SCORE.shove,
-    near: w.flair.near, nearPts: w.flair.near * SCORE.near,
-    chain, chainPts: chain * SCORE.chain,
-    falls, fallPts: -falls * SCORE.fall,
-    time: w.time, timePts: -Math.round(w.time) * SCORE.sec,
+    place: w.player.place,
+    placePts: SCORE.place[w.player.place - 1] ?? 0,
+    kos: w.kos,
+    koPts: w.kos * SCORE.ko,
+    shoves: w.shoves,
+    shovePts: w.shoves * SCORE.shove,
+    near: w.flair.near,
+    nearPts: w.flair.near * SCORE.near,
+    chain,
+    chainPts: chain * SCORE.chain,
+    falls,
+    fallPts: -falls * SCORE.fall,
+    time: w.time,
+    timePts: -Math.round(w.time) * SCORE.sec,
   };
   const sum = s.placePts + s.koPts + s.shovePts + s.nearPts + s.chainPts + s.fallPts + s.timePts;
   return { ...s, total: Math.max(0, sum) };
@@ -173,5 +186,14 @@ export function settleDailyRace(save: Save, w: World, falls: number, day: number
   // only what this run added to today's best, so a second run cannot bank the same day twice
   save.dpts += Math.max(0, score.total - was);
   save.cash += paid;
-  return { score, was, best: score.total > was, runs: d.runs, paid, name: stageLabel(w.div, w.divIndex), mutator: w.mutator, pts: save.dpts };
+  return {
+    score,
+    was,
+    best: score.total > was,
+    runs: d.runs,
+    paid,
+    name: stageLabel(w.div, w.divIndex),
+    mutator: w.mutator,
+    pts: save.dpts,
+  };
 }

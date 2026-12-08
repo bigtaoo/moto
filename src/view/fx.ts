@@ -29,13 +29,26 @@ function burst(fill: number): THREE.BufferGeometry {
     .build();
 }
 
-interface Pow { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; life: number; size: number; spin: number }
+interface Pow {
+  mesh: THREE.Mesh;
+  mat: THREE.MeshBasicMaterial;
+  life: number;
+  size: number;
+  spin: number;
+}
 
 /** One particle; a fixed pool of these is reused, so a hit allocates nothing. */
 interface Bit {
-  x: number; y: number; z: number;
-  vx: number; vy: number; vz: number;
-  life: number; max: number; size: number; color: number;
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  life: number;
+  max: number;
+  size: number;
+  color: number;
 }
 
 let cube: THREE.BufferGeometry | null = null;
@@ -58,14 +71,21 @@ export class Fx {
     this.powGeo = [cached('pow', () => burst(0xffd23a)), cached('pow-ko', () => burst(0xff5a2a))];
     for (let i = 0; i < POWS; i++) {
       // flat and facing the camera: one pass is enough although it is see-through and two-sided
-      const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthTest: false, side: THREE.DoubleSide, forceSinglePass: true });
+      const mat = new THREE.MeshBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        depthTest: false,
+        side: THREE.DoubleSide,
+        forceSinglePass: true,
+      });
       const mesh = new THREE.Mesh(this.powGeo[0], mat);
       mesh.renderOrder = 10;
       mesh.visible = false;
       this.pows.add(mesh);
       this.powList.push({ mesh, mat, life: POW_LIFE, size: 1, spin: 0 });
     }
-    for (let i = 0; i < MAX; i++) this.bits.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 1, max: 0, size: 0, color: 0 });
+    for (let i = 0; i < MAX; i++)
+      this.bits.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 1, max: 0, size: 0, color: 0 });
     cube ??= shared(new THREE.BoxGeometry(1, 1, 1));
     this.mesh = new THREE.InstancedMesh(cube, new THREE.MeshBasicMaterial(), MAX);
     this.mesh.count = 0;
@@ -83,8 +103,17 @@ export class Fx {
     const n = this.many(big ? 22 : 12);
     for (let i = 0; i < n; i++) {
       const sp = (big ? 7 : 5) * (0.5 + rnd());
-      this.add(x, y, z, side * sp * (0.4 + rnd()), 1 + rnd() * 5, (rnd() - 0.3) * 6,
-        0.25 + rnd() * 0.3, 0.09 + rnd() * 0.08, rnd() < 0.5 ? 0xffe066 : 0xffffff);
+      this.add(
+        x,
+        y,
+        z,
+        side * sp * (0.4 + rnd()),
+        1 + rnd() * 5,
+        (rnd() - 0.3) * 6,
+        0.25 + rnd() * 0.3,
+        0.09 + rnd() * 0.08,
+        rnd() < 0.5 ? 0xffe066 : 0xffffff,
+      );
     }
   }
 
@@ -105,8 +134,17 @@ export class Fx {
     for (let i = 0; i < n; i++) {
       const a = rnd() * Math.PI * 2;
       const sp = 1.5 + rnd() * 2.5;
-      this.add(x, 0.15, z, Math.cos(a) * sp, 1 + rnd() * 2, Math.sin(a) * sp,
-        0.35 + rnd() * 0.3, 0.2 + rnd() * 0.2, rnd() < 0.5 ? 0xc9c4b8 : 0xa8a49a);
+      this.add(
+        x,
+        0.15,
+        z,
+        Math.cos(a) * sp,
+        1 + rnd() * 2,
+        Math.sin(a) * sp,
+        0.35 + rnd() * 0.3,
+        0.2 + rnd() * 0.2,
+        rnd() < 0.5 ? 0xc9c4b8 : 0xa8a49a,
+      );
     }
   }
 
@@ -114,8 +152,17 @@ export class Fx {
   scrape(x: number, z: number, rnd: () => number): void {
     const n = this.many(5);
     for (let i = 0; i < n; i++) {
-      this.add(x + (rnd() - 0.5) * 0.2, 0.25, z + rnd() * 0.6, (rnd() - 0.5) * 4, 0.5 + rnd() * 2.5, rnd() * 3,
-        0.15 + rnd() * 0.15, 0.05 + rnd() * 0.05, rnd() < 0.6 ? 0xffd040 : 0xff8a30);
+      this.add(
+        x + (rnd() - 0.5) * 0.2,
+        0.25,
+        z + rnd() * 0.6,
+        (rnd() - 0.5) * 4,
+        0.5 + rnd() * 2.5,
+        rnd() * 3,
+        0.15 + rnd() * 0.15,
+        0.05 + rnd() * 0.05,
+        rnd() < 0.6 ? 0xffd040 : 0xff8a30,
+      );
     }
   }
 
@@ -123,27 +170,61 @@ export class Fx {
   dust(x: number, z: number, speed: number, rnd: () => number): void {
     const n = this.many(14);
     for (let i = 0; i < n; i++) {
-      this.add(x + (rnd() - 0.5) * 1.2, 0.2, z + (rnd() - 0.5) * 1.5, (rnd() - 0.5) * 4, 1 + rnd() * 2.5, speed * 0.5 + (rnd() - 0.5) * 3,
-        0.5 + rnd() * 0.4, 0.25 + rnd() * 0.25, rnd() < 0.5 ? 0xb9b4a8 : 0x9a968c);
+      this.add(
+        x + (rnd() - 0.5) * 1.2,
+        0.2,
+        z + (rnd() - 0.5) * 1.5,
+        (rnd() - 0.5) * 4,
+        1 + rnd() * 2.5,
+        speed * 0.5 + (rnd() - 0.5) * 3,
+        0.5 + rnd() * 0.4,
+        0.25 + rnd() * 0.25,
+        rnd() < 0.5 ? 0xb9b4a8 : 0x9a968c,
+      );
     }
   }
 
-  private add(x: number, y: number, z: number, vx: number, vy: number, vz: number, max: number, size: number, color: number): void {
+  private add(
+    x: number,
+    y: number,
+    z: number,
+    vx: number,
+    vy: number,
+    vz: number,
+    max: number,
+    size: number,
+    color: number,
+  ): void {
     const b = this.bits[this.next];
     this.next = (this.next + 1) % MAX;
-    b.x = x; b.y = y; b.z = z;
-    b.vx = vx; b.vy = vy; b.vz = vz;
-    b.life = 0; b.max = max; b.size = size; b.color = color;
+    b.x = x;
+    b.y = y;
+    b.z = z;
+    b.vx = vx;
+    b.vy = vy;
+    b.vz = vz;
+    b.life = 0;
+    b.max = max;
+    b.size = size;
+    b.color = color;
   }
 
   update(dt: number, cam: THREE.Camera): void {
     for (const p of this.powList) {
       if (!p.mesh.visible) continue;
       p.life += dt;
-      if (p.life >= POW_LIFE) { p.mesh.visible = false; continue; }
+      if (p.life >= POW_LIFE) {
+        p.mesh.visible = false;
+        continue;
+      }
       const t = p.life;
       // pop past full size, settle, then shrink away
-      const k = t < 0.05 ? (t / 0.05) * 1.3 : t < 0.12 ? 1.3 - ((t - 0.05) / 0.07) * 0.3 : 1 - ((t - 0.12) / (POW_LIFE - 0.12)) * 0.6;
+      const k =
+        t < 0.05
+          ? (t / 0.05) * 1.3
+          : t < 0.12
+            ? 1.3 - ((t - 0.05) / 0.07) * 0.3
+            : 1 - ((t - 0.12) / (POW_LIFE - 0.12)) * 0.6;
       p.mesh.scale.setScalar(p.size * k);
       p.mat.opacity = t < 0.16 ? 1 : 1 - (t - 0.16) / (POW_LIFE - 0.16);
       p.mesh.quaternion.copy(cam.quaternion);

@@ -1,7 +1,13 @@
 // DOM overlay. Per-frame changes go through transform/opacity only; text is touched only when it changes.
 
 import { icon } from './icons';
-import { controlKind, STEER_WORD as STEER, SLAP_WORD as SLAP, SLAP_BIG_WORD as SLAP_BIG, STEER_BIG_WORD as STEER_BIG } from './input';
+import {
+  controlKind,
+  STEER_WORD as STEER,
+  SLAP_WORD as SLAP,
+  SLAP_BIG_WORD as SLAP_BIG,
+  STEER_BIG_WORD as STEER_BIG,
+} from './input';
 import { DESKTOP } from '../device';
 import type { World } from '../sim/world';
 import { ATTACK, WEAPON } from '../sim/config';
@@ -89,11 +95,24 @@ export class Hud {
   readonly muteBtn: HTMLButtonElement;
   private soundOff = false;
   private barW = 200;
-  private last = { place: '', hp: '', cash: -1, fill: -1, slapL: false, slapR: false, chaser: '', incL: false, incR: false, heat: '' };
+  private last = {
+    place: '',
+    hp: '',
+    cash: -1,
+    fill: -1,
+    slapL: false,
+    slapR: false,
+    chaser: '',
+    incL: false,
+    incR: false,
+    heat: '',
+  };
   private bannerT = 0;
 
   constructor(host: HTMLElement) {
-    host.insertAdjacentHTML('beforeend', `
+    host.insertAdjacentHTML(
+      'beforeend',
+      `
       <div id="hud">
         <div class="top">
           <div class="place"><b>8</b><span>/8</span></div>
@@ -125,7 +144,8 @@ export class Hud {
       <div id="results" class="overlay hidden"><div class="card"></div></div>
       <div id="garage" class="overlay hidden"><div class="card"></div></div>
       <div id="paused" class="overlay hidden"><div class="card small"></div></div>
-    `);
+    `,
+    );
     this.root = $(host, '#hud');
     this.placeEl = $(this.root, '.place');
     this.hpEl = $(this.root, '.hp');
@@ -181,7 +201,11 @@ export class Hud {
     this.garageLoad ??= import('./garageScreen').then(
       ({ Garage }) => (this.garage = new Garage(this.garageEl)),
       // a dropped chunk is counted with the other failed loads, and the next open tries again
-      (e: unknown) => { this.garageLoad = null; loadErrors.n++; throw e; },
+      (e: unknown) => {
+        this.garageLoad = null;
+        loadErrors.n++;
+        throw e;
+      },
     );
     return this.garageLoad;
   }
@@ -214,7 +238,18 @@ export class Hud {
       this.dots.push(d);
     }
     this.tags.setup(w);
-    this.last = { place: '', hp: '', cash: -1, fill: -1, slapL: false, slapR: false, chaser: '', incL: false, incR: false, heat: '' };
+    this.last = {
+      place: '',
+      hp: '',
+      cash: -1,
+      fill: -1,
+      slapL: false,
+      slapR: false,
+      chaser: '',
+      incL: false,
+      incR: false,
+      heat: '',
+    };
     this.speedT = 0;
     this.tellT = w.riders.map(() => 0);
     this.dotPx = w.riders.map(() => -1);
@@ -323,15 +358,25 @@ export class Hud {
   update(w: World, view: RaceView, cash: number, dt: number): void {
     const p = w.player;
     // on a security shift: runners caught out of the field
-    const place = w.chase ? `${icon('target')}<b>${w.caught}</b><span>/${w.racers - 1}</span>` : `<b>${w.standing}</b><span>/${w.racers}</span>`;
-    if (place !== this.last.place) { this.placeEl.innerHTML = place; this.last.place = place; }
+    const place = w.chase
+      ? `${icon('target')}<b>${w.caught}</b><span>/${w.racers - 1}</span>`
+      : `<b>${w.standing}</b><span>/${w.racers}</span>`;
+    if (place !== this.last.place) {
+      this.placeEl.innerHTML = place;
+      this.last.place = place;
+    }
     const hp = `${p.state === 'down' ? 0 : p.hp}/${p.maxHp}`;
     if (hp !== this.last.hp) {
       this.last.hp = hp;
       const cur = p.state === 'down' ? 0 : p.hp;
-      this.hpEl.innerHTML = Array.from({ length: p.maxHp }, (_, i) => `<i class="${i < cur ? 'on' : ''}"></i>`).join('');
+      this.hpEl.innerHTML = Array.from({ length: p.maxHp }, (_, i) => `<i class="${i < cur ? 'on' : ''}"></i>`).join(
+        '',
+      );
     }
-    if (cash !== this.last.cash) { this.cashEl.textContent = money(cash); this.last.cash = cash; }
+    if (cash !== this.last.cash) {
+      this.cashEl.textContent = money(cash);
+      this.last.cash = cash;
+    }
     // speedometer: 0 while off the scooter; yellow past the scooter's top speed (a ramp's boost)
     this.speedT -= dt;
     if (this.speedT <= 0) {
@@ -346,7 +391,10 @@ export class Hud {
     const len = w.length;
     // in thousandths of the bar: a finer step than a phone can show, and the write is skipped between them
     const prog = Math.round(Math.min(1, Math.max(0, p.z / len)) * 1000);
-    if (prog !== this.last.fill) { this.last.fill = prog; this.fill.style.transform = `scaleX(${prog / 1000})`; }
+    if (prog !== this.last.fill) {
+      this.last.fill = prog;
+      this.fill.style.transform = `scaleX(${prog / 1000})`;
+    }
     for (let i = 0; i < w.riders.length; i++) {
       if (w.chase) this.dots[i].classList.toggle('gone', w.riders[i].state === 'away'); // a runner caught
       const px = Math.round(Math.min(1, Math.max(0, w.riders[i].z / len)) * this.barW);
@@ -368,8 +416,14 @@ export class Hud {
         else left = true;
       }
     }
-    if (left !== this.last.slapL) { this.slapL.classList.toggle('on', left); this.last.slapL = left; }
-    if (right !== this.last.slapR) { this.slapR.classList.toggle('on', right); this.last.slapR = right; }
+    if (left !== this.last.slapL) {
+      this.slapL.classList.toggle('on', left);
+      this.last.slapL = left;
+    }
+    if (right !== this.last.slapR) {
+      this.slapR.classList.toggle('on', right);
+      this.last.slapR = right;
+    }
     // a swing coming in: which side to get away from
     let incL = false;
     let incR = false;
@@ -377,19 +431,34 @@ export class Hud {
       if (this.tellT[i] <= 0) continue;
       this.tellT[i] -= dt;
       const r = w.riders[i];
-      if (r.state !== 'ride' || p.state !== 'ride') { this.tellT[i] = 0; continue; }
+      if (r.state !== 'ride' || p.state !== 'ride') {
+        this.tellT[i] = 0;
+        continue;
+      }
       if (r.x > p.x) incR = true;
       else incL = true;
     }
-    if (incL !== this.last.incL) { this.incL.classList.toggle('on', incL); this.last.incL = incL; }
-    if (incR !== this.last.incR) { this.incR.classList.toggle('on', incR); this.last.incR = incR; }
+    if (incL !== this.last.incL) {
+      this.incL.classList.toggle('on', incL);
+      this.last.incL = incL;
+    }
+    if (incR !== this.last.incR) {
+      this.incR.classList.toggle('on', incR);
+      this.last.incR = incR;
+    }
     // heat: a star per level, the next one filling in
     const lit = Math.floor(w.heat);
     const heat = w.heat < 0.05 ? '' : `${lit}:${Math.round((w.heat - lit) * 4)}`;
     if (heat !== this.last.heat) {
       this.last.heat = heat;
-      this.heatEl.innerHTML = heat === '' ? '' : Array.from({ length: 3 }, (_, i) =>
-        `<i style="opacity:${i < lit ? 1 : i === lit ? 0.2 + 0.6 * (w.heat - lit) : 0.15}">${icon('star')}</i>`).join('');
+      this.heatEl.innerHTML =
+        heat === ''
+          ? ''
+          : Array.from(
+              { length: 3 },
+              (_, i) =>
+                `<i style="opacity:${i < lit ? 1 : i === lit ? 0.2 + 0.6 * (w.heat - lit) : 0.15}">${icon('star')}</i>`,
+            ).join('');
       this.heatEl.classList.toggle('hot', lit >= 2);
     }
     // a rival hunting the leader from behind: who and how far back
@@ -397,7 +466,10 @@ export class Hud {
     if (p.state !== 'away') {
       for (const r of w.riders) {
         const back = p.z - r.z;
-        if (r.huntT > 0 && r.state === 'ride' && back > 4) { chase = `${riderLabel(r.name)} ${icon('up')} ${Math.round(back)} m`; break; }
+        if (r.huntT > 0 && r.state === 'ride' && back > 4) {
+          chase = `${riderLabel(r.name)} ${icon('up')} ${Math.round(back)} m`;
+          break;
+        }
       }
     }
     if (chase !== this.last.chaser) {
@@ -406,14 +478,23 @@ export class Hud {
       this.chaser.classList.toggle('on', chase !== '');
     }
     const taunt = w.tauntT > 0 && p.state === 'ride';
-    if (taunt !== this.tauntOn) { this.tauntOn = taunt; this.tauntBtn.classList.toggle('on', taunt); }
+    if (taunt !== this.tauntOn) {
+      this.tauntOn = taunt;
+      this.tauntBtn.classList.toggle('on', taunt);
+    }
     // the brake button follows what the player is actually pressing, not what the device could do: a
     // keyboard player has S and Down and needs no button, a finger or a mouse has nothing else
     const brake = p.state === 'ride' && controlKind() !== 'key';
-    if (brake !== this.brakeOn) { this.brakeOn = brake; this.brakeBtn.classList.toggle('on', brake); }
+    if (brake !== this.brakeOn) {
+      this.brakeOn = brake;
+      this.brakeBtn.classList.toggle('on', brake);
+    }
     if (this.bannerT > 0) {
       this.bannerT -= dt;
-      if (this.bannerT <= 0) { this.banner.className = 'banner'; this.root.classList.remove('flashing'); }
+      if (this.bannerT <= 0) {
+        this.banner.className = 'banner';
+        this.root.classList.remove('flashing');
+      }
     }
   }
 }

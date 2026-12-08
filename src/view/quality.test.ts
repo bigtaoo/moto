@@ -113,11 +113,15 @@ describe('Governor', () => {
 
 describe('start tier', () => {
   it('puts software GL at the bottom and phones below desktops', () => {
-    expect(isSoftware('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)')).toBe(true);
+    expect(
+      isSoftware('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)'),
+    ).toBe(true);
     expect(isSoftware('llvmpipe (LLVM 15.0.7, 256 bits)')).toBe(true);
     expect(isSoftware('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)')).toBe(false);
     expect(startTier({ touch: false, gpu: 'Google SwiftShader' })).toBe(0);
-    expect(startTier({ touch: true, gpu: 'Adreno (TM) 610' })).toBeLessThan(startTier({ touch: false, gpu: 'Apple M1' }));
+    expect(startTier({ touch: true, gpu: 'Adreno (TM) 610' })).toBeLessThan(
+      startTier({ touch: false, gpu: 'Apple M1' }),
+    );
   });
 
   it('reads ?quality= and rejects anything else', () => {

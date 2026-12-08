@@ -20,7 +20,17 @@ import { MUTATOR, MUTATORS } from '../src/sim/fun';
 import { dailyFor, scoreDaily } from '../src/daily';
 import { afterRace, unlock, visit, dayMult } from '../src/rewards';
 import { PAINTS, HATS, HAT_PRICE, wear, wearState, wearPrice } from '../src/shop';
-import { buyTune, tunePrice, repair, repairPrice, TUNE_MAX, OVER_WEAR, REPAIR_FULL, TUNE_CURVE, fitted } from '../src/tune';
+import {
+  buyTune,
+  tunePrice,
+  repair,
+  repairPrice,
+  TUNE_MAX,
+  OVER_WEAR,
+  REPAIR_FULL,
+  TUNE_CURVE,
+  fitted,
+} from '../src/tune';
 
 const careers = Number(process.argv[2] ?? 3);
 const skill = Number(process.argv[3] ?? 0.8);
@@ -32,8 +42,11 @@ const OVERHEAD_S = 20;
 const WARDROBE = PAINTS.reduce((a, p) => a + p.price, 0) + HAT_PRICE.reduce((a, p) => a + p, 0);
 /** Everything on sale in the looks tab, cheapest first: what the show purse is for (3.3.79). */
 const LOOKS: readonly (readonly ['paint' | 'hat', number])[] = [
-  ...PAINTS.map((_, i) => ['paint', i] as const), ...HATS.map((_, i) => ['hat', i] as const),
-].filter(([, i]) => i > 0).sort((a, b) => wearPrice(a[0], a[1]) - wearPrice(b[0], b[1]));
+  ...PAINTS.map((_, i) => ['paint', i] as const),
+  ...HATS.map((_, i) => ['hat', i] as const),
+]
+  .filter(([, i]) => i > 0)
+  .sort((a, b) => wearPrice(a[0], a[1]) - wearPrice(b[0], b[1]));
 
 const src: Record<string, number> = {};
 const add = (k: string, v: number) => (src[k] = (src[k] ?? 0) + v);
@@ -58,12 +71,26 @@ for (let run = 0; run < careers; run++) {
       const sp = visit(save.streak, day++, dayMult(L.stage(save.div, save.tier, save.endless).prize), save.races > 0);
       save.cash += sp;
       add('streak', sp);
-      add('achievements', unlock(save).reduce((a, u) => a + u.pay, 0));
+      add(
+        'achievements',
+        unlock(save).reduce((a, u) => a + u.pay, 0),
+      );
     }
     const seed = ((save.races * 7919 + 17 + run * 104729) % 99991) + 1;
-    const mutator = save.cup.race === MUTATOR.race ? MUTATORS[Math.floor(save.races / 20) % MUTATORS.length] : undefined;
-    const w = new World({ seed, upgrades: fitted(save, false), grudges: save.grudges, div: save.div, tier: save.tier, endless: save.endless, vehicle: save.garage.cur,
-      nemesis: save.feud.nemesis?.id, boss: save.cup.race === CUP_RACES - 1, mutator });
+    const mutator =
+      save.cup.race === MUTATOR.race ? MUTATORS[Math.floor(save.races / 20) % MUTATORS.length] : undefined;
+    const w = new World({
+      seed,
+      upgrades: fitted(save, false),
+      grudges: save.grudges,
+      div: save.div,
+      tier: save.tier,
+      endless: save.endless,
+      vehicle: save.garage.cur,
+      nemesis: save.feud.nemesis?.id,
+      boss: save.cup.race === CUP_RACES - 1,
+      mutator,
+    });
     let falls = 0;
     while (!w.over && w.tick < 400 * C.TICK_HZ) {
       botInput(w, skill, fight);
@@ -77,9 +104,19 @@ for (let run = 0; run < careers; run++) {
     edge = w.player.top - (C.PLAYER_BASE.top + w.div.top);
     raceSecs = Math.max(raceSecs, w.time);
     const s = settleRace(save, {
-      place: w.player.place, kos: w.kos, grudgeKos: w.grudgeKos, shoves: w.shoves, nearPay: w.flair.nearPay, chainPay: w.flair.chainPay, stuntPay: stuntPay(w.flair),
-      mutator: w.mutator !== null, fines: w.fines, grudges: [...w.grudges],
-      places: of((r) => r.place), koPlayer: of((r) => r.koPlayer), koByPlayer: of((r) => r.koByPlayer),
+      place: w.player.place,
+      kos: w.kos,
+      grudgeKos: w.grudgeKos,
+      shoves: w.shoves,
+      nearPay: w.flair.nearPay,
+      chainPay: w.flair.chainPay,
+      stuntPay: stuntPay(w.flair),
+      mutator: w.mutator !== null,
+      fines: w.fines,
+      grudges: [...w.grudges],
+      places: of((r) => r.place),
+      koPlayer: of((r) => r.koPlayer),
+      koByPlayer: of((r) => r.koByPlayer),
     });
     const base = Math.round(s.prize / (w.mutator ? MUTATOR.prize : 1));
     add('prize', base);
@@ -93,18 +130,38 @@ for (let run = 0; run < careers; run++) {
     show('taunt', w.flair.tauntPay);
     show('boss', w.flair.bossPay);
     save.daily = dailyFor(save.daily, day);
-    const daily = scoreDaily(save.daily, { place: w.player.place, kos: w.kos, shoves: w.shoves, near: w.flair.near, chain: w.flair.best, grudge: w.grudgeKos + w.revenge }, dayMult(w.div.prize));
+    const daily = scoreDaily(
+      save.daily,
+      {
+        place: w.player.place,
+        kos: w.kos,
+        shoves: w.shoves,
+        near: w.flair.near,
+        chain: w.flair.best,
+        grudge: w.grudgeKos + w.revenge,
+      },
+      dayMult(w.div.prize),
+    );
     save.cash += daily.cash + daily.firstWin;
     add('daily', daily.cash);
     add('first win', daily.firstWin);
-    add('achievements', afterRace(save, { place: w.player.place, falls, kos: w.kos, near: w.flair.near, chain: w.flair.best }).reduce((a, u) => a + u.pay, 0));
+    add(
+      'achievements',
+      afterRace(save, { place: w.player.place, falls, kos: w.kos, near: w.flair.near, chain: w.flair.best }).reduce(
+        (a, u) => a + u.pay,
+        0,
+      ),
+    );
     const m = (w.time + OVERHEAD_S) / 60;
     mins += m;
     cupMins += m;
     // spend: the next ride first, then the cheapest upgrade, until nothing is affordable
     for (let v = L.VEHICLES.length - 1; v > save.garage.cur; v--) {
       const st = rideState(save, v);
-      if (st === 'owned' || (st === 'buy' && save.cash >= L.VEHICLES[v].price)) { chooseRide(save, v); break; }
+      if (st === 'owned' || (st === 'buy' && save.cash >= L.VEHICLES[v].price)) {
+        chooseRide(save, v);
+        break;
+      }
     }
     const nextRide = L.VEHICLES.findIndex((_, i) => i > save.garage.cur && rideState(save, i) === 'buy');
     const saving = nextRide > 0 ? L.VEHICLES[nextRide].price : 0;
@@ -112,21 +169,32 @@ for (let run = 0; run < careers; run++) {
     const keep = saving && saving - save.cash < s.earned * 2 ? saving : 0;
     for (;;) {
       const keys: UpKey[] = ['top', 'steer', 'hp'];
-      const k = keys.map((k) => [k, upgradePrice(save, k)] as const).filter(([, p]) => p !== null).sort((a, b) => a[1]! - b[1]!)[0];
+      const k = keys
+        .map((k) => [k, upgradePrice(save, k)] as const)
+        .filter(([, p]) => p !== null)
+        .sort((a, b) => a[1]! - b[1]!)[0];
       if (!k || save.cash - k[1]! < keep || !buyUpgrade(save, k[0])) break;
     }
     // 3.3.78: the per-race sinks, in the order a player meets them. The dents first -- a dented ride
     // costs levels, so beating them out is worth more than any tune-up -- then tune-ups, cheapest stat
     // first, for as long as the money holds. This is what the bot used to walk past: before this round it
     // raced on `save.up` and spent on nothing else, which is why its careers ended six figures up.
-    if (save.wear > 0 && save.cash - repairPrice(save) >= keep) { add('repairs', -repairPrice(save)); repair(save); }
+    if (save.wear > 0 && save.cash - repairPrice(save) >= keep) {
+      add('repairs', -repairPrice(save));
+      repair(save);
+    }
     for (;;) {
       const keys: UpKey[] = ['top', 'steer', 'hp'];
-      const k = keys.filter((j) => save.tune[j] < TUNE_MAX).map((j) => [j, tunePrice(save, j)] as const).sort((a, b) => a[1] - b[1])[0];
+      const k = keys
+        .filter((j) => save.tune[j] < TUNE_MAX)
+        .map((j) => [j, tunePrice(save, j)] as const)
+        .sort((a, b) => a[1] - b[1])[0];
       // held back: what beating out the dents this tune-up is about to put in will cost next race. Without
       // it the bot tuned itself broke, raced the next one dented -- which costs levels -- and went slower
       // for the money, which is not a trade any player would make twice.
-      const mend = Math.round(REPAIR_FULL * OVER_WEAR * 2 * L.stage(save.div, save.tier, save.endless).prize ** TUNE_CURVE);
+      const mend = Math.round(
+        REPAIR_FULL * OVER_WEAR * 2 * L.stage(save.div, save.tier, save.endless).prize ** TUNE_CURVE,
+      );
       if (!k || save.cash - k[1] < keep + mend || !buyTune(save, k[0])) break;
       add('tune-ups', -k[1]);
     }
@@ -140,7 +208,9 @@ for (let run = 0; run < careers; run++) {
     }
     if (s.end) {
       const e = s.end;
-      console.log(`${at.padEnd(22)} cup ${e.rank}${e.promoted ? ' ↑' : e.champion ? ' ★' : '  '} [${cupPlaces}] edge ${edge.toFixed(1).padStart(4)} max ${raceSecs.toFixed(0)}s ${cupMins.toFixed(0).padStart(3)} min | total ${save.races} races ${mins.toFixed(0)} min | $${save.cash} up ${save.up.top}/${save.up.steer}/${save.up.hp} ride ${L.VEHICLES[save.garage.cur].name} | nemeses broken ${save.feud.broken}`);
+      console.log(
+        `${at.padEnd(22)} cup ${e.rank}${e.promoted ? ' ↑' : e.champion ? ' ★' : '  '} [${cupPlaces}] edge ${edge.toFixed(1).padStart(4)} max ${raceSecs.toFixed(0)}s ${cupMins.toFixed(0).padStart(3)} min | total ${save.races} races ${mins.toFixed(0)} min | $${save.cash} up ${save.up.top}/${save.up.steer}/${save.up.hp} ride ${L.VEHICLES[save.garage.cur].name} | nemeses broken ${save.feud.broken}`,
+      );
       cupMins = 0;
       cupPlaces = '';
       raceSecs = 0;
@@ -148,10 +218,16 @@ for (let run = 0; run < careers; run++) {
     }
   }
   totals.push(mins);
-  console.log(`career ${run + 1}: ${save.races} races, ${mins.toFixed(0)} min${done ? '' : ' (not finished)'}, ${day - 1000} days; looks bought ${looks}/${LOOKS.length} of the $${WARDROBE} wardrobe, $${save.show} show money left over`);
+  console.log(
+    `career ${run + 1}: ${save.races} races, ${mins.toFixed(0)} min${done ? '' : ' (not finished)'}, ${day - 1000} days; looks bought ${looks}/${LOOKS.length} of the $${WARDROBE} wardrobe, $${save.show} show money left over`,
+  );
 }
 const all = Object.values(src).reduce((a, b) => a + b, 0);
-for (const [k, v] of Object.entries(src).sort((a, b) => b[1] - a[1])) console.log(`${k.padEnd(16)} ${String(Math.round(v / careers)).padStart(8)}  ${((v / all) * 100).toFixed(1).padStart(5)}%`);
+for (const [k, v] of Object.entries(src).sort((a, b) => b[1] - a[1]))
+  console.log(
+    `${k.padEnd(16)} ${String(Math.round(v / careers)).padStart(8)}  ${((v / all) * 100).toFixed(1).padStart(5)}%`,
+  );
 console.log('-- the show purse, which only paint and hats can spend:');
-for (const [k, v] of Object.entries(shown).sort((a, b) => b[1] - a[1])) console.log(`${k.padEnd(16)} ${String(Math.round(v / careers)).padStart(8)}`);
+for (const [k, v] of Object.entries(shown).sort((a, b) => b[1] - a[1]))
+  console.log(`${k.padEnd(16)} ${String(Math.round(v / careers)).padStart(8)}`);
 console.log(`average ${(totals.reduce((a, b) => a + b, 0) / totals.length).toFixed(0)} min`);

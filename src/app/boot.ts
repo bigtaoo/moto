@@ -53,25 +53,49 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
     d.flow.glLost = true;
     d.setPaused(true);
     const el = blocker(app, 'glLost');
-    canvas.addEventListener('webglcontextrestored', () => { d.flow.glLost = false; el.remove(); }, { once: true });
+    canvas.addEventListener(
+      'webglcontextrestored',
+      () => {
+        d.flow.glLost = false;
+        el.remove();
+      },
+      { once: true },
+    );
   });
   if (params.has('stats')) {
     // its own chunk (S03): only a measuring run asks for it
-    void import('../view/stats').then(({ statsOverlay }) => {
-      d.showStats = statsOverlay(stage.renderer, () => `${d.launch ? 'launch' : d.flow.chase && d.flow.screen === 'race' ? 'shift' : d.flow.screen} d${d.save?.div ?? 0} q${stage.tier}×${stage.resScale.toFixed(2)}`);
-    }, () => { loadErrors.n++; }); // the run goes on without its overlay
+    void import('../view/stats').then(
+      ({ statsOverlay }) => {
+        d.showStats = statsOverlay(
+          stage.renderer,
+          () =>
+            `${d.launch ? 'launch' : d.flow.chase && d.flow.screen === 'race' ? 'shift' : d.flow.screen} d${d.save?.div ?? 0} q${stage.tier}×${stage.resScale.toFixed(2)}`,
+        );
+      },
+      () => {
+        loadErrors.n++;
+      },
+    ); // the run goes on without its overlay
   }
   preloadAudio(); // after the Bridge is up (its required step 2), small and in the background
   const read = await loadSave(); // src/saveBoot.ts: a broken save is set aside, the backup slot kept fresh
-  const save = d.save = read.save;
+  const save = (d.save = read.save);
   // the player's own pick beats the platform's language; ?lang=xx beats both (3.3.38)
-  if (save.lang && !params.has('lang')) { await loadLang(save.lang); localize(); }
+  if (save.lang && !params.has('lang')) {
+    await loadLang(save.lang);
+    localize();
+  }
   errs.bootMark('save');
   tele.begin(save, canvas, () => stage.tier);
   stage.setQualityMode(save.quality);
   stage.onQuality = (tier, prev) => tele.qualityChanged(tier, prev, stage.qualityMode);
   // the day's visit: the streak goes on or starts over; a new player's first is their tutorial and pays nothing
-  const streakPay = visit(save.streak, today(), dayMult(L.stage(save.div, save.tier, save.endless).prize), save.races > 0);
+  const streakPay = visit(
+    save.streak,
+    today(),
+    dayMult(L.stage(save.div, save.tier, save.endless).prize),
+    save.races > 0,
+  );
   save.cash += streakPay;
   if (streakPay) funnel.event('streak', { n: save.streak.n, cash: streakPay });
   d.bootAch = counted(save, unlock(save));

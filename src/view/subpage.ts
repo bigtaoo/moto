@@ -20,10 +20,14 @@ export function openPage(app: HTMLElement, title: string, body: string): { el: H
     el.remove();
     document.removeEventListener('keydown', key);
   };
-  const key = (e: KeyboardEvent): void => { if (e.key === 'Escape') close(); };
+  const key = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') close();
+  };
   el.querySelector<HTMLButtonElement>('.back')!.onclick = close;
   // a tap on the backdrop, not on the card
-  el.onclick = (e) => { if (e.target === el) close(); };
+  el.onclick = (e) => {
+    if (e.target === el) close();
+  };
   document.addEventListener('keydown', key);
   app.appendChild(el);
   return { el, close };

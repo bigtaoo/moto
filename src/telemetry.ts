@@ -24,7 +24,18 @@ import { identify } from './collect';
 import * as funnel from './funnel';
 import { getLang } from './i18n';
 import { report, glLost, countLongTasks, takeWindow, bootStage, on } from './errorReport';
-import { PerfSampler, RunStutter, careerBucket, stepId, stepIndex, deviceFields, dayOf, STALL_MS, GAP_MS, type Props } from './metrics';
+import {
+  PerfSampler,
+  RunStutter,
+  careerBucket,
+  stepId,
+  stepIndex,
+  deviceFields,
+  dayOf,
+  STALL_MS,
+  GAP_MS,
+  type Props,
+} from './metrics';
 
 declare const __BUILD__: string;
 export const BUILD = typeof __BUILD__ === 'string' ? __BUILD__ : 'dev';
@@ -93,19 +104,46 @@ let buys = 0;
  * place in every build: a new career's three-race first cup (3.3.59) leaves rung 0's fourth index unused.
  */
 function stepOf(div: number, tier: number, cupRace: number, ride: number): Props {
-  return { step_id: stepId(div, tier), step_index: stepIndex(div, tier, cupRace, CUP_RACES), tier, div, cup_race: cupRace, ride };
+  return {
+    step_id: stepId(div, tier),
+    step_index: stepIndex(div, tier, cupRace, CUP_RACES),
+    tier,
+    div,
+    cup_race: cupRace,
+    ride,
+  };
 }
 
 /** A race starts (the first, or the next from the results). */
 export function raceStart(w: World): void {
   if (!save) return;
   const step = stepOf(save.div, save.tier, save.cup.race + 1, save.garage.cur);
-  race = { world: w, step, falls: 0, presses: { key: 0, mouse: 0, touch: 0 }, by: { ko: 0, car: 0, wall: 0, cones: 0, oil: 0, cow: 0 }, downMs: 0, wasDown: false, pauses: 0, hides: 0 };
+  race = {
+    world: w,
+    step,
+    falls: 0,
+    presses: { key: 0, mouse: 0, touch: 0 },
+    by: { ko: 0, car: 0, wall: 0, cones: 0, oil: 0, cow: 0 },
+    downMs: 0,
+    wasDown: false,
+    pauses: 0,
+    hides: 0,
+  };
   stutter.reset();
   const between: Props = resultsAt ? { results_sec: Math.round((now() - resultsAt) / 1000), buys } : {};
   resultsAt = 0;
   buys = 0;
-  track('progression_started', { ...step, career_race: save.races + 1, cash: save.cash, up_total: upTotal(save), up_top: save.up.top, nemesis: w.nemesis > 0, mutator: w.mutator ?? 'none', boss: w.boss >= 0, ...between });
+  track('progression_started', {
+    ...step,
+    career_race: save.races + 1,
+    cash: save.cash,
+    up_total: upTotal(save),
+    up_top: save.up.top,
+    nemesis: w.nemesis > 0,
+    mutator: w.mutator ?? 'none',
+    boss: w.boss >= 0,
+    ...between,
+  });
 }
 
 /** The way the race was played: the kind of most presses, or none. */
@@ -113,8 +151,20 @@ function inputKind(p: Race['presses']): string {
   const [k, n] = Object.entries(p).sort((a, b) => b[1] - a[1])[0];
   return n > 0 ? k : 'none';
 }
-on('keydown', (e: KeyboardEvent) => { if (race && !e.repeat) race.presses.key++; }, { capture: true, passive: true });
-on('pointerdown', (e: PointerEvent) => { if (race) race.presses[e.pointerType === 'mouse' ? 'mouse' : 'touch']++; }, { capture: true, passive: true });
+on(
+  'keydown',
+  (e: KeyboardEvent) => {
+    if (race && !e.repeat) race.presses.key++;
+  },
+  { capture: true, passive: true },
+);
+on(
+  'pointerdown',
+  (e: PointerEvent) => {
+    if (race) race.presses[e.pointerType === 'mouse' ? 'mouse' : 'touch']++;
+  },
+  { capture: true, passive: true },
+);
 
 const upTotal = (s: Save) => s.up.top + s.up.steer + s.up.hp;
 
@@ -122,10 +172,31 @@ const upTotal = (s: Save) => s.up.top + s.up.steer + s.up.hp;
 function raceFields(r: Race): Props {
   const w = r.world;
   return {
-    ...r.step, place: w.standing, racers: w.racers, kos: w.kos, grudge_kos: w.grudgeKos, shoves: w.shoves, fines: w.fines,
-    near_misses: w.flair.near, best_chain: w.flair.best, flair_cash: w.flair.nearPay + w.flair.chainPay,
-    falls: r.falls, falls_ko: r.by.ko, falls_car: r.by.car, falls_wall: r.by.wall, falls_cones: r.by.cones, falls_oil: r.by.oil, falls_cow: r.by.cow, down_s: Math.round(r.downMs / 1000), time_s: Math.round(w.time), pauses: r.pauses, hides: r.hides,
-    revenge: w.revenge, input: inputKind(r.presses), capped: w.time >= C.TIME_CAP_S, ...stutter.fields(),
+    ...r.step,
+    place: w.standing,
+    racers: w.racers,
+    kos: w.kos,
+    grudge_kos: w.grudgeKos,
+    shoves: w.shoves,
+    fines: w.fines,
+    near_misses: w.flair.near,
+    best_chain: w.flair.best,
+    flair_cash: w.flair.nearPay + w.flair.chainPay,
+    falls: r.falls,
+    falls_ko: r.by.ko,
+    falls_car: r.by.car,
+    falls_wall: r.by.wall,
+    falls_cones: r.by.cones,
+    falls_oil: r.by.oil,
+    falls_cow: r.by.cow,
+    down_s: Math.round(r.downMs / 1000),
+    time_s: Math.round(w.time),
+    pauses: r.pauses,
+    hides: r.hides,
+    revenge: w.revenge,
+    input: inputKind(r.presses),
+    capped: w.time >= C.TIME_CAP_S,
+    ...stutter.fields(),
   };
 }
 
@@ -138,7 +209,13 @@ export function raceEnd(s: Settlement): void {
   const place = r.world.standing;
   const done = place <= L.PROMOTE;
   track(done ? 'progression_completed' : 'progression_failed', {
-    ...raceFields(r), ...(done ? {} : { reason: 'place' }), career_race: save.races, earned: s.earned, cash: save.cash, up_total: upTotal(save), up_top: save.up.top,
+    ...raceFields(r),
+    ...(done ? {} : { reason: 'place' }),
+    career_race: save.races,
+    earned: s.earned,
+    cash: save.cash,
+    up_total: upTotal(save),
+    up_top: save.up.top,
   });
   milestones(s);
   resultsAt = now();
@@ -149,17 +226,29 @@ function milestones(s: Settlement): void {
   const from = stepId(s.div, s.tier);
   const e = s.end;
   if (e) {
-    track('cup_completed', { step_id: from, rank: e.rank, promoted: e.promoted, champion: e.champion, next_tier: e.nextTier, bonus: e.bonus });
-    if (e.promoted) track('division_reached', { step_id: stepId(save.div, save.tier), rung: L.rung(save.div, save.tier) });
+    track('cup_completed', {
+      step_id: from,
+      rank: e.rank,
+      promoted: e.promoted,
+      champion: e.champion,
+      next_tier: e.nextTier,
+      bonus: e.bonus,
+    });
+    if (e.promoted)
+      track('division_reached', { step_id: stepId(save.div, save.tier), rung: L.rung(save.div, save.tier) });
     if (e.champion) track('title_won', { step_id: from, tier: s.tier, titles: save.titles, endless: save.endless });
     if (e.nextTier) track('season_reached', { tier: save.tier, season: L.TIERS[save.tier].name.toLowerCase() });
     const was = L.rung(s.div, s.tier);
     const is = L.rung(save.div, save.tier);
-    L.VEHICLES.forEach((v, i) => { if (i > 0 && v.rung > was && v.rung <= is) track('ride_unlocked', { ride: i, rung: v.rung, cash: save!.cash, affordable: save!.cash >= v.price }); });
+    L.VEHICLES.forEach((v, i) => {
+      if (i > 0 && v.rung > was && v.rung <= is)
+        track('ride_unlocked', { ride: i, rung: v.rung, cash: save!.cash, affordable: save!.cash >= v.price });
+    });
   }
   const f = s.feud;
   if (f.fresh !== null) track('nemesis', { result: 'new', step_id: from });
-  if (f.beaten) track('nemesis', { result: f.broken ? 'broken' : 'beaten', step_id: from, revenge: f.revenge, cash: f.cash });
+  if (f.beaten)
+    track('nemesis', { result: f.broken ? 'broken' : 'beaten', step_id: from, revenge: f.revenge, cash: f.cash });
 }
 
 /** The player restarted the race from the pause menu: it ends as a failure with that reason. */
@@ -204,7 +293,14 @@ let idleScreen = '';
 let idleSent = 0;
 let idleWas = false;
 const IDLE_S: Record<string, number> = { race: 30, results: 45, title: 30 }; // the scooter rides itself: 15 s of straight road with no input is still playing
-for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) on(ev, () => { lastInput = now(); }, { capture: true, passive: true });
+for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'])
+  on(
+    ev,
+    () => {
+      lastInput = now();
+    },
+    { capture: true, passive: true },
+  );
 
 /**
  * One animation frame: `ms` its real length (before any clamp), `racing` a player's race on screen (no
@@ -235,13 +331,19 @@ export function frame(ms: number, racing: boolean, active: boolean): void {
 /** Nobody has touched the game for a while on this screen: once a screen visit, 5 a session. */
 function idle(player: boolean): void {
   const scr = funnel.currentScreen();
-  if (scr !== idleScreen) { idleScreen = scr; lastInput = now(); idleWas = false; }
+  if (scr !== idleScreen) {
+    idleScreen = scr;
+    lastInput = now();
+    idleWas = false;
+  }
   const limit = IDLE_S[scr];
   if (!player || !limit || idleWas || idleSent >= 5 || document.hidden) return;
   if (now() - lastInput < limit * 1000) return;
   idleWas = true;
   idleSent++;
-  const extra: Props = race ? { step_id: race.step.step_id as string, place: race.world.standing, race_t: Math.round(race.world.time) } : {};
+  const extra: Props = race
+    ? { step_id: race.step.step_id as string, place: race.world.standing, race_t: Math.round(race.world.time) }
+    : {};
   track('idle', { screen: scr, sec: limit, ...extra });
 }
 
@@ -250,27 +352,35 @@ function sendSample(p: Props | null): void {
   const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
   const win = takeWindow();
   const extra: Props = {
-    long_task_count: win.lt, long_task_total_ms: Math.round(win.ltMs), long_task_max_ms: Math.round(win.ltMax),
+    long_task_count: win.lt,
+    long_task_total_ms: Math.round(win.ltMs),
+    long_task_max_ms: Math.round(win.ltMax),
     memory_measurement_supported: !!mem,
-    js_error_count: win.js, unhandled_rejection_count: win.rej, webgl_context_loss_count: win.gl,
+    js_error_count: win.js,
+    unhandled_rejection_count: win.rej,
+    webgl_context_loss_count: win.gl,
     asset_load_error_count: win.assets,
     dpr: Math.round(devicePixelRatio * 4) / 4,
     mpix: canvas ? Math.round((canvas.width * canvas.height) / 1e5) / 10 : 0,
   };
-  if (mem) { extra.memory_used_mb = Math.round(mem.usedJSHeapSize / 1048576); extra.memory_measurement_type = 'js_heap'; }
+  if (mem) {
+    extra.memory_used_mb = Math.round(mem.usedJSHeapSize / 1048576);
+    extra.memory_measurement_type = 'js_heap';
+  }
   if (race) Object.assign(extra, { step_id: race.step.step_id, racers: race.world.racers });
   track('performance_sample', { ...p, ...extra });
 }
 
 // ---- leaving -----------------------------------------------------------------------------------
 
-if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    if (race) race.hides++;
-    sendSample(sampler.flush());
-    stutter.away();
-  }
-});
+if (typeof document !== 'undefined')
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (race) race.hides++;
+      sendSample(sampler.flush());
+      stutter.away();
+    }
+  });
 
 // what the player was in the middle of goes on session_end; a race left half-run is an abandon
 funnel.onLeave(() => {
@@ -280,15 +390,28 @@ funnel.onLeave(() => {
   const out: Props = { cash: s.cash };
   if (interstitialOpen()) out.ad_open = true; // gone with an ad on screen (3.3.71)
   const scr = funnel.currentScreen();
-  if (scr === 'results') out.can_buy = (['top', 'steer', 'hp'] as UpKey[]).some((k) => { const p = upgradePrice(s, k); return p !== null && p <= s.cash; });
+  if (scr === 'results')
+    out.can_buy = (['top', 'steer', 'hp'] as UpKey[]).some((k) => {
+      const p = upgradePrice(s, k);
+      return p !== null && p <= s.cash;
+    });
   if (race && scr === 'race') {
     const w = race.world;
-    Object.assign(out, { step_id: race.step.step_id, race_t: Math.round(w.time), place: w.standing, down: w.player.state === 'down', started: w.countdown <= 0 });
+    Object.assign(out, {
+      step_id: race.step.step_id,
+      race_t: Math.round(w.time),
+      place: w.standing,
+      down: w.player.state === 'down',
+      started: w.countdown <= 0,
+    });
   }
   return out;
 });
 on('pagehide', () => {
-  if (bootStage() !== 'ready') { track('boot_left', { stage: bootStage(), ms: Math.round(now()) }); return; }
+  if (bootStage() !== 'ready') {
+    track('boot_left', { stage: bootStage(), ms: Math.round(now()) });
+    return;
+  }
   sendSample(sampler.flush());
   if (race && funnel.currentScreen() === 'race') {
     track('progression_failed', { ...raceFields(race), reason: 'abandon', started: race.world.countdown <= 0 });

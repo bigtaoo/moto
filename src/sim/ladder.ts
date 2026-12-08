@@ -15,7 +15,11 @@ export const UPGRADE_MAX = { top: 10, steer: 8, hp: 3 };
  * the first season maxes everything and the rivals of the later ones never catch up. Toughness is one
  * level a season for the same reason: bought outright it ends the fight for the rest of the career.
  */
-export const UPGRADE_CAP: readonly { top: number; steer: number; hp: number }[] = [{ top: 6, steer: 6, hp: 1 }, { top: 8, steer: 7, hp: 2 }, UPGRADE_MAX];
+export const UPGRADE_CAP: readonly { top: number; steer: number; hp: number }[] = [
+  { top: 6, steer: 6, hp: 1 },
+  { top: 8, steer: 7, hp: 2 },
+  UPGRADE_MAX,
+];
 
 /**
  * The ladder: finish in the top PROMOTE places to move up a division. Each is somewhere else and harder:
@@ -96,9 +100,42 @@ export interface Tier {
 export const LEAD = [2, 0.6] as const;
 
 export const TIERS: readonly Tier[] = [
-  { name: 'Amateur', top: [-2.5, 4.6, 7.0, 7.0, 8.3], mind: 0, hp: 0, dmg: 0, traffic: 1, flow: 0, patrol: 0, prize: 1, len: 1 },
-  { name: 'Pro', top: [11.1, 12.5, 12.6, 12.7, 14.6], mind: 0.12, hp: 1, dmg: 0.8, traffic: 1.15, flow: 1, patrol: 1, prize: 2, len: 1.12 },
-  { name: 'Legend', top: [17.5, 17.6, 19.4, 19.5, 19.6], mind: 0.24, hp: 2, dmg: 1.6, traffic: 1.3, flow: 5, patrol: 1, prize: 3, len: 1.18 },
+  {
+    name: 'Amateur',
+    top: [-2.5, 4.6, 7.0, 7.0, 8.3],
+    mind: 0,
+    hp: 0,
+    dmg: 0,
+    traffic: 1,
+    flow: 0,
+    patrol: 0,
+    prize: 1,
+    len: 1,
+  },
+  {
+    name: 'Pro',
+    top: [11.1, 12.5, 12.6, 12.7, 14.6],
+    mind: 0.12,
+    hp: 1,
+    dmg: 0.8,
+    traffic: 1.15,
+    flow: 1,
+    patrol: 1,
+    prize: 2,
+    len: 1.12,
+  },
+  {
+    name: 'Legend',
+    top: [17.5, 17.6, 19.4, 19.5, 19.6],
+    mind: 0.24,
+    hp: 2,
+    dmg: 1.6,
+    traffic: 1.3,
+    flow: 5,
+    patrol: 1,
+    prize: 3,
+    len: 1.18,
+  },
 ];
 
 /** A division as raced in a tier. */
@@ -130,10 +167,18 @@ export function stage(div: number, tier: number, plus = 0): Stage {
   const n = ti === TIERS.length - 1 ? Math.max(0, Math.floor(plus)) : 0;
   const E = ENDLESS;
   return {
-    ...d, name: (ti ? `${t.name} ${d.name}` : d.name) + (n ? ` +${n}` : ''), tier: ti, top: t.top[DIVISIONS.indexOf(d)] + n * E.top,
-    mind: d.mind + t.mind + Math.min(E.mindMax, n * E.mind), hp: t.hp + Math.floor(n / E.hpEvery), dmg: t.dmg,
-    traffic: d.traffic * t.traffic * (1 + Math.min(n, E.trafficMax) * E.traffic), flow: t.flow, patrol: d.patrol + t.patrol,
-    prize: d.prize * t.prize * (1 + n * E.prize), len: t.len,
+    ...d,
+    name: (ti ? `${t.name} ${d.name}` : d.name) + (n ? ` +${n}` : ''),
+    tier: ti,
+    top: t.top[DIVISIONS.indexOf(d)] + n * E.top,
+    mind: d.mind + t.mind + Math.min(E.mindMax, n * E.mind),
+    hp: t.hp + Math.floor(n / E.hpEvery),
+    dmg: t.dmg,
+    traffic: d.traffic * t.traffic * (1 + Math.min(n, E.trafficMax) * E.traffic),
+    flow: t.flow,
+    patrol: d.patrol + t.patrol,
+    prize: d.prize * t.prize * (1 + n * E.prize),
+    len: t.len,
   };
 }
 
@@ -158,12 +203,66 @@ export interface Vehicle {
 }
 
 export const VEHICLES: readonly Vehicle[] = [
-  { name: 'Test Scooter', price: 0, rung: 0, top: 0, steer: 0, hp: 0, accel: 0, blurb: 'Standard issue. Kick to start.' },
-  { name: 'Shopping Cart', price: 3500, rung: 2, top: 0.85, steer: -0.6, hp: 2, accel: 0, blurb: 'Heavy, rattly, hard to knock over.' },
-  { name: 'Office Chair', price: 9000, rung: 4, top: 1.95, steer: 2, hp: 0, accel: 1.5, blurb: 'Spins on a dime. Swivel to win.' },
-  { name: 'Mobility Scooter', price: 20000, rung: 6, top: 3.25, steer: 0.5, hp: 2, accel: 0.5, blurb: 'Top speed of a sports car. Probably illegal.' },
-  { name: 'Toilet Rocket', price: 45000, rung: 9, top: 5, steer: 0, hp: 1, accel: 2.5, blurb: 'Do not ask how it works.' },
-  { name: 'Jet Bathtub', price: 55000, rung: 12, top: 6.7, steer: 1, hp: 2, accel: 3, blurb: 'Bubbles not included. Top of the line.' },
+  {
+    name: 'Test Scooter',
+    price: 0,
+    rung: 0,
+    top: 0,
+    steer: 0,
+    hp: 0,
+    accel: 0,
+    blurb: 'Standard issue. Kick to start.',
+  },
+  {
+    name: 'Shopping Cart',
+    price: 3500,
+    rung: 2,
+    top: 0.85,
+    steer: -0.6,
+    hp: 2,
+    accel: 0,
+    blurb: 'Heavy, rattly, hard to knock over.',
+  },
+  {
+    name: 'Office Chair',
+    price: 9000,
+    rung: 4,
+    top: 1.95,
+    steer: 2,
+    hp: 0,
+    accel: 1.5,
+    blurb: 'Spins on a dime. Swivel to win.',
+  },
+  {
+    name: 'Mobility Scooter',
+    price: 20000,
+    rung: 6,
+    top: 3.25,
+    steer: 0.5,
+    hp: 2,
+    accel: 0.5,
+    blurb: 'Top speed of a sports car. Probably illegal.',
+  },
+  {
+    name: 'Toilet Rocket',
+    price: 45000,
+    rung: 9,
+    top: 5,
+    steer: 0,
+    hp: 1,
+    accel: 2.5,
+    blurb: 'Do not ask how it works.',
+  },
+  {
+    name: 'Jet Bathtub',
+    price: 55000,
+    rung: 12,
+    top: 6.7,
+    steer: 1,
+    hp: 2,
+    accel: 3,
+    blurb: 'Bubbles not included. Top of the line.',
+  },
 ];
 
 /**
@@ -173,7 +272,10 @@ export const VEHICLES: readonly Vehicle[] = [
  * every rung but the first two (3.3.55 measured 0 5 / 6 6 6 / 8 8 8 8 8 / 10 10 10 10 10 top levels). The
  * rivals' `top` table is set from this (3.3.54), and a test checks the lead it actually leaves.
  */
-export function careerGear(div: number, tier: number): { vehicle: number; up: { top: number; steer: number; hp: number } } {
+export function careerGear(
+  div: number,
+  tier: number,
+): { vehicle: number; up: { top: number; steer: number; hp: number } } {
   const rg = rung(div, tier);
   let vehicle = 0;
   for (let i = 0; i < VEHICLES.length; i++) if (VEHICLES[i].rung <= rg) vehicle = i;

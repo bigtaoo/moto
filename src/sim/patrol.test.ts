@@ -17,7 +17,11 @@ describe('security buggy', () => {
         const pt = w.patrol;
         if (!pt.active) continue;
         for (const c of w.cars) {
-          if (Math.abs(c.x - pt.x) < C.CAR.halfW + LAW.PATROL.halfW && Math.abs(c.z - pt.z) < C.CAR.halfL + LAW.PATROL.halfL) overlaps++;
+          if (
+            Math.abs(c.x - pt.x) < C.CAR.halfW + LAW.PATROL.halfW &&
+            Math.abs(c.z - pt.z) < C.CAR.halfL + LAW.PATROL.halfL
+          )
+            overlaps++;
         }
       }
     }
@@ -40,7 +44,11 @@ describe('security buggy', () => {
         if (pt.mode === 'block' || pt.mode === 'squeeze') pressTicks++;
         for (const r of w.riders) {
           if (r.state !== 'ride' || r.airT > 0) continue; // off a ramp, riders fly over it
-          if (Math.abs(r.x - pt.x) < LAW.PATROL.halfW + LAW.PATROL.riderHalfW - 0.01 && Math.abs(r.z - pt.z) < LAW.PATROL.halfL + 0.59) inside++;
+          if (
+            Math.abs(r.x - pt.x) < LAW.PATROL.halfW + LAW.PATROL.riderHalfW - 0.01 &&
+            Math.abs(r.z - pt.z) < LAW.PATROL.halfL + 0.59
+          )
+            inside++;
         }
       }
     }
@@ -80,7 +88,10 @@ describe('security buggy', () => {
     const run = { tickets: 0, letGo: 0, fines: 0 };
     const stop = { tickets: 0, letGo: 0, fines: 0 };
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
-      for (const [comply, acc] of [[false, run], [true, stop]] as const) {
+      for (const [comply, acc] of [
+        [false, run],
+        [true, stop],
+      ] as const) {
         const w = new World({ seed, upgrades: { top: 3, steer: 3, hp: 1 } });
         while (!w.over && w.tick < 300 * C.TICK_HZ) {
           botInput(w, 0.6, true, comply);
@@ -121,7 +132,13 @@ describe('security buggy', () => {
         w.step();
         w.events.length = 0;
         const p = w.player;
-        if (w.patrol.active && w.patrol.mode === 'squeeze' && p.state === 'ride' && p.rubT === C.CONTACT.rubTicks && Math.abs(p.x - w.patrol.x) < 1.5) {
+        if (
+          w.patrol.active &&
+          w.patrol.mode === 'squeeze' &&
+          p.state === 'ride' &&
+          p.rubT === C.CONTACT.rubTicks &&
+          Math.abs(p.x - w.patrol.x) < 1.5
+        ) {
           squeezed++;
           lost += before - p.speed;
         }
@@ -151,7 +168,9 @@ describe('security buggy', () => {
               total += e.fine;
               // never less than the base, never more than the base with every star, times the purse
               expect(e.fine).toBeGreaterThanOrEqual(Math.round(LAW.PATROL.ticket * w.div.prize));
-              expect(e.fine).toBeLessThanOrEqual(Math.round((LAW.PATROL.ticket + LAW.HEAT.max * LAW.PATROL.ticketStar) * w.div.prize));
+              expect(e.fine).toBeLessThanOrEqual(
+                Math.round((LAW.PATROL.ticket + LAW.HEAT.max * LAW.PATROL.ticketStar) * w.div.prize),
+              );
             }
           }
           w.events.length = 0;

@@ -45,7 +45,19 @@ if (!CHROME) throw new Error('no Chrome found (set CHROME=)');
 if (!existsSync(join(DIR, 'index.html'))) throw new Error(`${DIR} has no index.html -- build first`);
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.ogg': 'audio/ogg',
+  '.mp3': 'audio/mpeg',
+  '.woff2': 'font/woff2',
+};
 
 const SHIM = `(() => {
   let t = 0;
@@ -86,7 +98,10 @@ const LIT = `(() => {
 const server = createServer((req, res) => {
   const rel = decodeURIComponent((req.url || '/').split('?')[0]).replace(/^\/+/, '') || 'index.html';
   const path = join(DIR, rel);
-  if (!path.startsWith(DIR) || !existsSync(path)) { res.writeHead(404).end(); return; }
+  if (!path.startsWith(DIR) || !existsSync(path)) {
+    res.writeHead(404).end();
+    return;
+  }
   res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' });
   createReadStream(path).pipe(res);
 });
@@ -95,24 +110,45 @@ const ORIGIN = `http://127.0.0.1:${server.address().port}`;
 
 const profile = mkdtempSync(join(tmpdir(), 'smoke-'));
 const linux = process.platform === 'linux';
-const chrome = spawn(CHROME, [
-  '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-  '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars',
-  `--window-size=${W},${H}`, '--force-device-scale-factor=1', '--autoplay-policy=no-user-gesture-required',
-  '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
-  '--disable-backgrounding-occluded-windows', '--enable-unsafe-swiftshader',
-  process.platform === 'win32' ? '--use-angle=d3d11' : '--use-angle=swiftshader',
-  ...(linux ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
-  'about:blank',
-], { stdio: 'ignore' });
+const chrome = spawn(
+  CHROME,
+  [
+    '--headless=new',
+    '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`,
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--mute-audio',
+    '--hide-scrollbars',
+    `--window-size=${W},${H}`,
+    '--force-device-scale-factor=1',
+    '--autoplay-policy=no-user-gesture-required',
+    '--disable-background-timer-throttling',
+    '--disable-renderer-backgrounding',
+    '--disable-backgrounding-occluded-windows',
+    '--enable-unsafe-swiftshader',
+    process.platform === 'win32' ? '--use-angle=d3d11' : '--use-angle=swiftshader',
+    ...(linux ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
+    'about:blank',
+  ],
+  { stdio: 'ignore' },
+);
 
 /** Shut everything down; the run's verdict is the exit code. */
 async function quit(code) {
-  try { ws?.close(); } catch { /* already gone */ }
+  try {
+    ws?.close();
+  } catch {
+    /* already gone */
+  }
   server.close();
   chrome.kill();
   if (chrome.exitCode === null) await new Promise((r) => chrome.on('exit', r));
-  try { rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); } catch { /* the OS will */ }
+  try {
+    rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  } catch {
+    /* the OS will */
+  }
   process.exit(code);
 }
 
@@ -122,8 +158,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function debugPort() {
   const portFile = join(profile, 'DevToolsActivePort');
   for (let i = 0; i < 400; i++) {
-    if (chrome.exitCode !== null) throw new Error(`Chrome exited (${chrome.exitCode}) without opening a debugging port`);
-    try { const p = Number(readFileSync(portFile, 'utf8').split('\n')[0]); if (p) return p; } catch { /* not written yet */ }
+    if (chrome.exitCode !== null)
+      throw new Error(`Chrome exited (${chrome.exitCode}) without opening a debugging port`);
+    try {
+      const p = Number(readFileSync(portFile, 'utf8').split('\n')[0]);
+      if (p) return p;
+    } catch {
+      /* not written yet */
+    }
     await sleep(50);
   }
   throw new Error('Chrome never wrote DevToolsActivePort');
@@ -133,15 +175,21 @@ try {
   const port = await debugPort();
   const json = async (path) => {
     for (let i = 0; i < 100; i++) {
-      try { return await (await fetch(`http://127.0.0.1:${port}${path}`)).json(); }
-      catch { await sleep(100); }
+      try {
+        return await (await fetch(`http://127.0.0.1:${port}${path}`)).json();
+      } catch {
+        await sleep(100);
+      }
     }
     throw new Error('Chrome never answered on the debugging port');
   };
   const target = (await json('/json/list')).find((t) => t.type === 'page');
   if (!target) throw new Error('Chrome opened no page to drive');
   ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error('the debugging socket would not open')); });
+  await new Promise((r, j) => {
+    ws.onopen = r;
+    ws.onerror = () => j(new Error('the debugging socket would not open'));
+  });
 } catch (e) {
   console.log(`FAIL  setup: ${e instanceof Error ? e.message : e}`);
   await quit(1);
@@ -159,7 +207,11 @@ ws.onmessage = (e) => {
     errors.push(`uncaught: ${d.exception?.description ?? d.text}`);
   } else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') {
     errors.push(`console.error: ${m.params.args.map((a) => a.value ?? a.description ?? a.type).join(' ')}`);
-  } else if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && String(m.params.entry.url ?? '').startsWith(ORIGIN)) {
+  } else if (
+    m.method === 'Log.entryAdded' &&
+    m.params.entry.level === 'error' &&
+    String(m.params.entry.url ?? '').startsWith(ORIGIN)
+  ) {
     errors.push(`log: ${m.params.entry.text} (${m.params.entry.url})`);
   }
   const w = waiting.get(m.id);
@@ -167,14 +219,16 @@ ws.onmessage = (e) => {
   waiting.delete(m.id);
   m.error ? w.reject(new Error(m.error.message)) : w.resolve(m.result);
 };
-const cdp = (method, params = {}) => new Promise((res, rej) => {
-  const id = ++nextId;
-  waiting.set(id, { resolve: res, reject: rej });
-  ws.send(JSON.stringify({ id, method, params }));
-});
+const cdp = (method, params = {}) =>
+  new Promise((res, rej) => {
+    const id = ++nextId;
+    waiting.set(id, { resolve: res, reject: rej });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
 const evaluate = async (expression) => {
   const r = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-  if (r.exceptionDetails) throw new Error(`in the page: ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`);
+  if (r.exceptionDetails)
+    throw new Error(`in the page: ${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`);
   return r.result.value;
 };
 
@@ -188,9 +242,17 @@ const between = (e) => /context|navigat|target closed|session closed/i.test(e in
  *  not catch) is the page's error, and is counted as one. */
 async function until(expr, { n = 4, tries = 200, real = 15 } = {}) {
   for (let i = 0; i < tries; i++) {
-    try { if (await evaluate(expr)) return true; } catch { /* the page is between documents, or not there yet */ }
+    try {
+      if (await evaluate(expr)) return true;
+    } catch {
+      /* the page is between documents, or not there yet */
+    }
     await sleep(real);
-    try { await beats(n); } catch (e) { if (!between(e)) errors.push(`stepping: ${e instanceof Error ? e.message : e}`); }
+    try {
+      await beats(n);
+    } catch (e) {
+      if (!between(e)) errors.push(`stepping: ${e instanceof Error ? e.message : e}`);
+    }
   }
   return false;
 }
@@ -205,13 +267,18 @@ async function reach(name, expr, opts) {
   console.log(`${ok ? '  ok ' : 'FAIL '} ${name}`);
   if (ok && SHOTS) {
     const { data } = await cdp('Page.captureScreenshot', { format: 'png', fromSurface: true });
-    writeFileSync(join(SHOTS, `${String(++shot).padStart(2, '0')}_${name.replace(/[^a-z0-9]+/gi, '_')}.png`), Buffer.from(data, 'base64'));
+    writeFileSync(
+      join(SHOTS, `${String(++shot).padStart(2, '0')}_${name.replace(/[^a-z0-9]+/gi, '_')}.png`),
+      Buffer.from(data, 'base64'),
+    );
   }
   return ok;
 }
 /** Click the first `sel` in the page (inside `within`, if given); false if there is none. */
 const click = (sel, within = 'document') =>
-  evaluate(`(() => { const b = (${within}).querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`);
+  evaluate(
+    `(() => { const b = (${within}).querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`,
+  );
 /** Click, and count a missing button as a failed checkpoint. */
 async function press(name, sel, within) {
   if (await click(sel, within)) return true;
@@ -226,7 +293,8 @@ async function lit(name, floor = 0.05) {
   console.log(`${ok ? '  ok ' : 'FAIL '} ${name}: ${(f * 100).toFixed(0)}% of the canvas lit`);
 }
 
-const SHOWN = (id) => `!!document.querySelector('${id}') && !document.querySelector('${id}').classList.contains('hidden')`;
+const SHOWN = (id) =>
+  `!!document.querySelector('${id}') && !document.querySelector('${id}').classList.contains('hidden')`;
 const TITLE = `__game.state === 'title' && ${SHOWN('#title')} && !document.querySelector('.launch') && !document.querySelector('.overlay.subpage')`;
 const RESULTS = `__game.state === 'results' && ${SHOWN('#results')}`;
 const RACING = `__game.state === 'race' && !!__game.world && __game.world.countdown <= 0`;
@@ -237,23 +305,23 @@ const armResults = () => beats(70);
 
 /** A race from its countdown to its results, the bot riding it. */
 async function raceToResults(kind) {
-  if (!await reach(`${kind}: racing`, RACING, { n: 30, tries: 100 })) return false;
+  if (!(await reach(`${kind}: racing`, RACING, { n: 30, tries: 100 }))) return false;
   await lit(`${kind} race`);
-  if (!await reach(`${kind}: results`, RESULTS, { n: 120, tries: 200, real: 2 })) return false;
+  if (!(await reach(`${kind}: results`, RESULTS, { n: 120, tries: 200, real: 2 }))) return false;
   await armResults();
   return true;
 }
 /** From the results back to the title card. */
 async function resultsHome(kind) {
   await armResults();
-  if (!await press(`${kind}: home`, '#results .home')) return;
+  if (!(await press(`${kind}: home`, '#results .home'))) return;
   await reach(`${kind}: back on the title`, TITLE);
 }
 
 /** A title tile that opens a page over the card, closed by its Back. */
 async function subpage(name, tile) {
-  if (!await press(name, `#titleinfo ${tile}`)) return;
-  if (!await reach(`${name}: page`, SUBPAGE)) return;
+  if (!(await press(name, `#titleinfo ${tile}`))) return;
+  if (!(await reach(`${name}: page`, SUBPAGE))) return;
   await press(`${name}: back`, '.back', PAGE);
   await reach(`${name}: closed`, TITLE);
 }
@@ -270,8 +338,14 @@ try {
   await cdp('Page.navigate', { url: `${ORIGIN}/?bot&lang=en&len=500` });
 
   // the career race the bot starts at boot, its results, and the garage off them
-  if (await reach('boot', `!!(window.__game && __game.world && __game.state === 'race')`, { n: 2, tries: 600, real: 50 })
-    && await raceToResults('career')) {
+  if (
+    (await reach('boot', `!!(window.__game && __game.world && __game.state === 'race')`, {
+      n: 2,
+      tries: 600,
+      real: 50,
+    })) &&
+    (await raceToResults('career'))
+  ) {
     if (await press('results: garage', '#results .garagego')) {
       await reach('results: garage open', `${SHOWN('#garage')} && !!document.querySelector('#garage .gback')`);
       await press('results: garage back', '#garage .gback');
@@ -306,18 +380,34 @@ try {
   }
 
   // the three side races, each to its results and home
-  if (await press('shift', '#titleinfo .shiftgo') && await raceToResults('shift')) await resultsHome('shift');
-  if (await press('free race', '#titleinfo .freego') && await reach('free: picker', SUBPAGE)
-    && await press('free: track', '.pick', PAGE) && await raceToResults('free')) await resultsHome('free');
-  if (await press('daily', '#titleinfo .dailygo') && await reach('daily: page', SUBPAGE)
-    && await press('daily: race', '.dracego', PAGE) && await raceToResults('daily')) await resultsHome('daily');
+  if ((await press('shift', '#titleinfo .shiftgo')) && (await raceToResults('shift'))) await resultsHome('shift');
+  if (
+    (await press('free race', '#titleinfo .freego')) &&
+    (await reach('free: picker', SUBPAGE)) &&
+    (await press('free: track', '.pick', PAGE)) &&
+    (await raceToResults('free'))
+  )
+    await resultsHome('free');
+  if (
+    (await press('daily', '#titleinfo .dailygo')) &&
+    (await reach('daily: page', SUBPAGE)) &&
+    (await press('daily: race', '.dracego', PAGE)) &&
+    (await raceToResults('daily'))
+  )
+    await resultsHome('daily');
 
   // a career race off the card, and "next race" on its results: the save is under-geared with cash to
   // spend, so the garage stop stands in front of the next race, and its foot button goes racing
-  if (await press('career again', '#title button') && await raceToResults('career 2')
-    && await press('results: next race', '#results .again')
-    && await reach('stop: garage', `${SHOWN('#garage')} && !!document.querySelector('#garage .gfirst, #garage .primary.gback')`)
-    && await press('stop: go', '#garage .gfirst, #garage .primary.gback')) {
+  if (
+    (await press('career again', '#title button')) &&
+    (await raceToResults('career 2')) &&
+    (await press('results: next race', '#results .again')) &&
+    (await reach(
+      'stop: garage',
+      `${SHOWN('#garage')} && !!document.querySelector('#garage .gfirst, #garage .primary.gback')`,
+    )) &&
+    (await press('stop: go', '#garage .gfirst, #garage .primary.gback'))
+  ) {
     await reach('stop: racing', RACING, { n: 30, tries: 100 });
   }
 

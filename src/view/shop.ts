@@ -19,8 +19,14 @@ function tag(save: Save, k: 'paint' | 'hat', i: number): { st: string; off: bool
   const st = wearState(save, k, i);
   const price = wearPrice(k, i);
   const off = st === 'on' || st === 'locked' || (st === 'buy' && save.show < price);
-  const label = st === 'on' ? t('wearing') : st === 'owned' ? t('wearIt')
-    : st === 'locked' ? `${icon('lock')} ${tierName(wearTier(k, i))}` : money(price);
+  const label =
+    st === 'on'
+      ? t('wearing')
+      : st === 'owned'
+        ? t('wearIt')
+        : st === 'locked'
+          ? `${icon('lock')} ${tierName(wearTier(k, i))}`
+          : money(price);
   return { st, off, label };
 }
 
@@ -29,14 +35,30 @@ function tag(save: Save, k: 'paint' | 'hat', i: number): { st: string; off: bool
  * of hunting for where "On" sits against "$1,000" on the card beside it. The tag's own class says which
  * of the three it is, so owning something looks nothing like paying for it.
  */
-const wearCard = (cls: string, data: string, off: boolean, art: string, name: string, st: string, label: string): string =>
+const wearCard = (
+  cls: string,
+  data: string,
+  off: boolean,
+  art: string,
+  name: string,
+  st: string,
+  label: string,
+): string =>
   `<button class="${cls} ${st}" ${data} ${off ? 'disabled' : ''}>${art}<b>${name}</b><i class="tagline ${st}">${label}</i></button>`;
 
 export function shopHtml(save: Save): string {
   const paints = PAINTS.map((p, i) => {
     const { st, off, label } = tag(save, 'paint', i);
     const sw = `<span class="sw" style="background:linear-gradient(135deg, ${hex(p.body)} 0 55%, ${hex(p.ride)} 55%)"><i style="background:${hex(p.mark)}"></i></span>`;
-    return wearCard('paint', `data-p="${i}" title="${t(`paint${i}` as Key)}"`, off, sw, t(`paint${i}` as Key), st, label);
+    return wearCard(
+      'paint',
+      `data-p="${i}" title="${t(`paint${i}` as Key)}"`,
+      off,
+      sw,
+      t(`paint${i}` as Key),
+      st,
+      label,
+    );
   }).join('');
   const hats = HATS.map((h, i) => {
     const { st, off, label } = tag(save, 'hat', i);
@@ -48,7 +70,15 @@ export function shopHtml(save: Save): string {
     const price = carryPrice(save, k);
     const mine = save.carry === k;
     const off = save.carry !== null || save.cash < price;
-    return wearCard('carry', `data-w="${k}"`, off, weaponThumb(k), t(CARRY_KEY[k]), mine ? 'on' : 'buy', mine ? t('packed') : money(price));
+    return wearCard(
+      'carry',
+      `data-w="${k}"`,
+      off,
+      weaponThumb(k),
+      t(CARRY_KEY[k]),
+      mine ? 'on' : 'buy',
+      mine ? t('packed') : money(price),
+    );
   }).join('');
   return `<div class="shop"><div class="cuphead">${t('paintShop')}</div><div class="paints">${paints}</div>
     <div class="cuphead">${t('hatShop')}</div><div class="paints">${hats}</div>
@@ -57,8 +87,18 @@ export function shopHtml(save: Save): string {
 }
 
 /** Wire the shop's buttons; `guard` holds taps until the screen can be read. */
-export function bindShop(card: HTMLElement, guard: (f: () => void) => () => void, on: { paint: (i: number) => void; hat: (i: number) => void; carry: (k: WeaponKind) => void }): void {
-  card.querySelectorAll<HTMLButtonElement>('.hat').forEach((b) => { b.onclick = guard(() => on.hat(Number(b.dataset.h))); });
-  card.querySelectorAll<HTMLButtonElement>('.paint:not(.hat)').forEach((b) => { b.onclick = guard(() => on.paint(Number(b.dataset.p))); });
-  card.querySelectorAll<HTMLButtonElement>('.carry').forEach((b) => { b.onclick = guard(() => on.carry(b.dataset.w as WeaponKind)); });
+export function bindShop(
+  card: HTMLElement,
+  guard: (f: () => void) => () => void,
+  on: { paint: (i: number) => void; hat: (i: number) => void; carry: (k: WeaponKind) => void },
+): void {
+  card.querySelectorAll<HTMLButtonElement>('.hat').forEach((b) => {
+    b.onclick = guard(() => on.hat(Number(b.dataset.h)));
+  });
+  card.querySelectorAll<HTMLButtonElement>('.paint:not(.hat)').forEach((b) => {
+    b.onclick = guard(() => on.paint(Number(b.dataset.p)));
+  });
+  card.querySelectorAll<HTMLButtonElement>('.carry').forEach((b) => {
+    b.onclick = guard(() => on.carry(b.dataset.w as WeaponKind));
+  });
 }

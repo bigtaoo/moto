@@ -2,7 +2,11 @@
 
 import * as THREE from 'three';
 
-export function makeCanvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void): THREE.CanvasTexture {
+export function makeCanvasTexture(
+  w: number,
+  h: number,
+  draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
+): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -13,7 +17,13 @@ export function makeCanvasTexture(w: number, h: number, draw: (g: CanvasRenderin
 }
 
 /** The crash-test target: a circle split into quarters, black and yellow. */
-export function drawTestSymbol(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, light = '#f2c230'): void {
+export function drawTestSymbol(
+  g: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  light = '#f2c230',
+): void {
   for (let q = 0; q < 4; q++) {
     g.beginPath();
     g.moveTo(cx, cy);

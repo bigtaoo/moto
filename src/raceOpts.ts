@@ -31,12 +31,18 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
   const nem = side ? null : save.feud.nemesis;
   return {
     seed: m.chase ? seed + 5003 * m.n : m.free ? seed + 7919 * m.n : seed,
-    chase: m.chase, upgrades: fitted(save, side), grudges: side ? [] : save.grudges, length: m.length,
-    div: m.free ? m.free.div : save.div, tier: m.free ? m.free.tier : save.tier,
+    chase: m.chase,
+    upgrades: fitted(save, side),
+    grudges: side ? [] : save.grudges,
+    length: m.length,
+    div: m.free ? m.free.div : save.div,
+    tier: m.free ? m.free.tier : save.tier,
     // the "+N" levels past the career belong to its own top stage, not to a season ridden back through
     endless: m.free && m.free.tier < save.tier ? 0 : save.endless,
-    rookie: side ? -1 : save.races, vehicle: save.garage.cur, nemesis: nem?.id,
-    weapon: side ? undefined : save.carry ?? undefined,
+    rookie: side ? -1 : save.races,
+    vehicle: save.garage.cur,
+    nemesis: nem?.id,
+    weapon: side ? undefined : (save.carry ?? undefined),
     boss: !side && isFinale(save.cup),
     mutator: side ? undefined : raceMutator(save.cup.race, save.races, Date.now()),
   };

@@ -36,13 +36,21 @@ describe('race tunes made in code', () => {
     for (const boss of [false, true]) {
       const r = new Renderer(compose({ seed: 3, boss }), 22050);
       let slices = 0;
-      while (!r.done) { r.step(24); slices++; }
+      while (!r.done) {
+        r.step(24);
+        slices++;
+      }
       expect(slices).toBeGreaterThan(10);
       let m = 0;
       let sq = 0;
       let bad = 0;
       let hot = 0;
-      for (const v of r.out) { if (!Number.isFinite(v)) bad++; m = Math.max(m, Math.abs(v)); sq += v * v; if (Math.abs(v) > 0.7) hot++; }
+      for (const v of r.out) {
+        if (!Number.isFinite(v)) bad++;
+        m = Math.max(m, Math.abs(v));
+        sq += v * v;
+        if (Math.abs(v) > 0.7) hot++;
+      }
       expect(bad).toBe(0);
       expect(m).toBeLessThanOrEqual(PEAK_CEIL + 0.01);
       // 3.3.74: the level is whichever of the two limits bites first, and for a band with this crest factor

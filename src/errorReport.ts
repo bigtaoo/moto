@@ -14,8 +14,19 @@ import type { Props } from './metrics';
 
 const now = () => performance.now();
 
-type ErrKind = 'js_error' | 'unhandled_rejection' | 'webgl_lost' | 'no_webgl' | 'save_read' | 'stall' | 'boot_fail' | 'boot_slow'
-  | 'save_corrupt' | 'save_write' | 'frame_crash' | 'board_cap';
+type ErrKind =
+  | 'js_error'
+  | 'unhandled_rejection'
+  | 'webgl_lost'
+  | 'no_webgl'
+  | 'save_read'
+  | 'stall'
+  | 'boot_fail'
+  | 'boot_slow'
+  | 'save_corrupt'
+  | 'save_write'
+  | 'frame_crash'
+  | 'board_cap';
 const reported = new Map<ErrKind, number>();
 /** Counts since the last performance_sample (the guide wants them per window). */
 const win = { js: 0, rej: 0, gl: 0, lt: 0, ltMs: 0, ltMax: 0, assets: loadErrors.n };
@@ -60,16 +71,30 @@ export const on = (ev: string, f: (e: never) => void, opts?: boolean | AddEventL
   if (typeof addEventListener === 'function') addEventListener(ev, f as EventListener, opts);
 };
 
-on('error', (e: ErrorEvent) => {
-  if (e instanceof ErrorEvent) { win.js++; report('js_error', errInfo(e.error, e.message, { file: e.filename, line: e.lineno, col: e.colno })); }
-}, true);
-on('unhandledrejection', (e: PromiseRejectionEvent) => { win.rej++; report('unhandled_rejection', errInfo(e.reason)); });
+on(
+  'error',
+  (e: ErrorEvent) => {
+    if (e instanceof ErrorEvent) {
+      win.js++;
+      report('js_error', errInfo(e.error, e.message, { file: e.filename, line: e.lineno, col: e.colno }));
+    }
+  },
+  true,
+);
+on('unhandledrejection', (e: PromiseRejectionEvent) => {
+  win.rej++;
+  report('unhandled_rejection', errInfo(e.reason));
+});
 
 // long main-thread tasks (Chromium): counted only while racing, as the sample's window is the race's
 if (typeof PerformanceObserver === 'function' && PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
   new PerformanceObserver((list) => {
     if (!racing) return;
-    for (const e of list.getEntries()) { win.lt++; win.ltMs += e.duration; win.ltMax = Math.max(win.ltMax, e.duration); }
+    for (const e of list.getEntries()) {
+      win.lt++;
+      win.ltMs += e.duration;
+      win.ltMax = Math.max(win.ltMax, e.duration);
+    }
   }).observe({ type: 'longtask', buffered: false });
 }
 
@@ -108,9 +133,11 @@ export const saveWriteFailed = (): void => report('save_write');
 /** A frame threw (the first of a streak; src/frameGuard.ts catches them, so the page's error listener doesn't). */
 export const frameThrew = (thrown: unknown): void => report('js_error', { ...errInfo(thrown), frame: true });
 /** The frame loop kept throwing and was stopped behind the crash screen (src/frameGuard.ts). */
-export const frameCrashed = (thrown: unknown, frames: number): void => report('frame_crash', { ...errInfo(thrown), frames });
+export const frameCrashed = (thrown: unknown, frames: number): void =>
+  report('frame_crash', { ...errInfo(thrown), frames });
 /** A score past what a race can make was kept off the board (src/boardGuard.ts). */
-export const boardCapped = (board: string, score: number, why: string): void => report('board_cap', { board, score, why });
+export const boardCapped = (board: string, score: number, why: string): void =>
+  report('board_cap', { board, score, why });
 /** The boot threw; whatever got through to the Bridge goes out with it. */
 export function bootFailed(): void {
   report('boot_fail');

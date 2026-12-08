@@ -45,7 +45,11 @@ describe('sim determinism', () => {
 
   it('matches the golden hash for this SIM_VERSION', () => {
     expect(SIM_VERSION).toBe(GOLDEN.version);
-    expect({ mid: a.mid, end: a.end, endTick: a.tick }).toEqual({ mid: GOLDEN.mid, end: GOLDEN.end, endTick: GOLDEN.endTick });
+    expect({ mid: a.mid, end: a.end, endTick: a.tick }).toEqual({
+      mid: GOLDEN.mid,
+      end: GOLDEN.end,
+      endTick: GOLDEN.endTick,
+    });
   });
 
   it('runs the same seed to the same state', () => {
@@ -104,7 +108,10 @@ describe('steering keys (3.3.67, 3.3.73)', () => {
     };
     run(-1, ms / 1000);
     run(0, 0.2);
-    if (again) { run(-1, again / 1000); run(0, 0.2); }
+    if (again) {
+      run(-1, again / 1000);
+      run(0, 0.2);
+    }
     return x0 - w.player.x;
   }
   /** Metres a second of holding the key is worth on the bike `press` rides. */
@@ -163,7 +170,9 @@ describe('the sweep', () => {
     expect(swept).toBeCloseTo(lastRival, 1);
     expect(w.time - swept).toBeCloseTo(C.SWEEP_S, 0);
     // and everyone still has a place
-    expect(new Set(w.riders.filter((r) => !r.thug).map((r) => r.place)).size).toBe(w.riders.filter((r) => !r.thug).length);
+    expect(new Set(w.riders.filter((r) => !r.thug).map((r) => r.place)).size).toBe(
+      w.riders.filter((r) => !r.thug).length,
+    );
   });
 
   it('leaves a normal race alone: the player finishing still ends it', () => {

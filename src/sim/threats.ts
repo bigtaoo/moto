@@ -43,7 +43,10 @@ export function startHunt(w: World): boolean {
     const gap = p.z - r.z;
     if (gap < 8 || gap > C.HUNT.range) continue;
     const s = (w.hates(r.id) ? 2 : 0) + r.aggr + w.aiRng.float() * 0.6;
-    if (s > bestS) { bestS = s; best = r; }
+    if (s > bestS) {
+      bestS = s;
+      best = r;
+    }
   }
   if (!best) return false;
   best.huntT = Math.round((C.HUNT.chase + C.HUNT.attack) * C.TICK_HZ);

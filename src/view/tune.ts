@@ -23,15 +23,35 @@ function rng(seed: number): () => number {
 }
 
 type Voice = 'lead' | 'arp' | 'kick' | 'snare' | 'hat';
-export interface Note { v: Voice; at: number; len: number; midi: number; vel: number }
-export interface Song { bpm: number; secs: number; notes: Note[] }
+export interface Note {
+  v: Voice;
+  at: number;
+  len: number;
+  midi: number;
+  vel: number;
+}
+export interface Song {
+  bpm: number;
+  secs: number;
+  notes: Note[];
+}
 
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 const MINOR = [0, 2, 3, 5, 7, 8, 10];
 /** Chord loops as scale degrees (0 = the tonic), two bars each... four chords, eight bars, twice. */
 const LOOPS: Record<'major' | 'minor', number[][]> = {
-  major: [[0, 4, 5, 3], [0, 5, 3, 4], [3, 4, 0, 5], [0, 3, 4, 4]],
-  minor: [[0, 5, 2, 6], [0, 6, 5, 6], [0, 3, 6, 2], [0, 5, 3, 4]],
+  major: [
+    [0, 4, 5, 3],
+    [0, 5, 3, 4],
+    [3, 4, 0, 5],
+    [0, 3, 4, 4],
+  ],
+  minor: [
+    [0, 5, 2, 6],
+    [0, 6, 5, 6],
+    [0, 3, 6, 2],
+    [0, 5, 3, 4],
+  ],
 };
 /** One-bar lead rhythms in eighths: 1 starts a note, 0 holds or rests (the note runs to the next 1, max 3). */
 const RHYTHMS = [
@@ -43,15 +63,12 @@ const RHYTHMS = [
 ];
 /** Drum bars in sixteenths: k kick, s snare, h hat, x snare and hat. Sparse first, busy last: the loop's
  *  first half draws from the calm end (3.3.68), so there is somewhere for the second half to go. */
-const BEATS = [
-  'k...s...k...s...',
-  'k.h.s...k.h.s.h.',
-  'k.h.s.h.k.hkx.h.',
-  'k.h.s.hkk.h.s.hh',
-  'k.hhs.h.k.k.s.h.',
-];
+const BEATS = ['k...s...k...s...', 'k.h.s...k.h.s.h.', 'k.h.s.h.k.hkx.h.', 'k.h.s.hkk.h.s.hh', 'k.hhs.h.k.k.s.h.'];
 
-export interface TuneOpts { seed: number; /** a boss race: faster and in minor */ boss?: boolean }
+export interface TuneOpts {
+  seed: number /** a boss race: faster and in minor */;
+  boss?: boolean;
+}
 
 export function compose({ seed, boss }: TuneOpts): Song {
   const r = rng(seed * 2654435761 + 1);
@@ -78,10 +95,16 @@ export function compose({ seed, boss }: TuneOpts): Song {
     const rh = pick(RHYTHMS);
     const steps: number[] = [];
     let d = 0;
-    for (let i = 0; i < 8; i++) if (rh[i]) { steps.push(d); d += pick([-2, -1, -1, 1, 1, 2, 0]); }
+    for (let i = 0; i < 8; i++)
+      if (rh[i]) {
+        steps.push(d);
+        d += pick([-2, -1, -1, 1, 1, 2, 0]);
+      }
     return { rh, steps };
   };
-  const a = motif(), b = motif(), c = motif();
+  const a = motif(),
+    b = motif(),
+    c = motif();
   const plan = [a, b, a, c, a, b, c, a];
   let prev = -1;
   for (let bi = 0; bi < 16; bi++) {
@@ -109,11 +132,18 @@ export function compose({ seed, boss }: TuneOpts): Song {
       for (let k = -3; k <= 3; k++) {
         const m = deg(d + 7 * k);
         if (m < root + 7 || m > root + 31) continue;
-        if (deg(best) < root + 7 || deg(best) > root + 31 || Math.abs(m - aim) < Math.abs(deg(best) - aim)) best = d + 7 * k;
+        if (deg(best) < root + 7 || deg(best) > root + 31 || Math.abs(m - aim) < Math.abs(deg(best) - aim))
+          best = d + 7 * k;
       }
       d = best;
       prev = deg(d);
-      notes.push({ v: 'lead', at: t0 + i * eighth, len: (end ? 8 - i : j - i) * eighth * (end ? 0.9 : 0.82), midi: prev, vel: end ? 0.9 : i % 4 === 0 ? 1.0 : 0.8 });
+      notes.push({
+        v: 'lead',
+        at: t0 + i * eighth,
+        len: (end ? 8 - i : j - i) * eighth * (end ? 0.9 : 0.82),
+        midi: prev,
+        vel: end ? 0.9 : i % 4 === 0 ? 1.0 : 0.8,
+      });
       if (end) break;
     }
     // No bass. The circus band had a tuba playing oom-pah on the quarters, and that bounce is what the
@@ -123,17 +153,19 @@ export function compose({ seed, boss }: TuneOpts): Song {
     // they chose after hearing both. `git show 8ecdb08^:src/view/tune.ts` has the tuba if it is ever wanted.
     // arpeggio over the climb: chord tones up in sixteenths. It used to run from bar 8, which put
     // sixteenths under the lead for half of every loop; four bars make it the lift it was meant to be.
-    if (bi >= 12) for (let i = 0; i < 16; i++) {
-      const d = ch + [0, 2, 4, 7][i % 4];
-      notes.push({ v: 'arp', at: t0 + (i * eighth) / 2, len: eighth * 0.4, midi: deg(d, root + 12), vel: 0.5 });
-    }
+    if (bi >= 12)
+      for (let i = 0; i < 16; i++) {
+        const d = ch + [0, 2, 4, 7][i % 4];
+        notes.push({ v: 'arp', at: t0 + (i * eighth) / 2, len: eighth * 0.4, midi: deg(d, root + 12), vel: 0.5 });
+      }
     // drums: the second half's pattern from bar 8, a fill on each half's last bar
     const pat = bi >= 8 ? beatB : beat;
     for (let i = 0; i < 16; i++) {
       const at = t0 + (i * eighth) / 2;
       const ch2 = bi % 8 === 7 && i >= 12 ? 's' : pat[i];
       if (ch2 === 'k') notes.push({ v: 'kick', at, len: 0.18, midi: 0, vel: 1 });
-      if (ch2 === 's' || ch2 === 'x') notes.push({ v: 'snare', at, len: 0.14, midi: 0, vel: bi % 8 === 7 && i >= 12 ? 0.6 + 0.1 * (i - 12) : 1 });
+      if (ch2 === 's' || ch2 === 'x')
+        notes.push({ v: 'snare', at, len: 0.14, midi: 0, vel: bi % 8 === 7 && i >= 12 ? 0.6 + 0.1 * (i - 12) : 1 });
       // the hat is a woodblock now, and a woodblock on the sixteenth off-beats is a rattle: only on eighths.
       if ((ch2 === 'h' || ch2 === 'x') && i % 2 === 0) notes.push({ v: 'hat', at, len: 0.04, midi: 0, vel: 0.55 });
     }
@@ -187,7 +219,10 @@ export class Renderer {
   private pk = 0;
   private gain = 0;
   private noise = rng(7);
-  constructor(private readonly song: Song, private readonly sr: number) {
+  constructor(
+    private readonly song: Song,
+    private readonly sr: number,
+  ) {
     this.out = new Float32Array(Math.round(song.secs * sr));
   }
 
@@ -240,18 +275,24 @@ export class Renderer {
     const g = GAIN[nt.v] * nt.vel;
     const f = hz(nt.midi);
     let ph = 0;
-    let lp1 = 0, hp = 0;
+    let lp1 = 0,
+      hp = 0;
     for (let k = 0; k < len; k++) {
       const t = k / sr;
       let v = 0;
       switch (nt.v) {
-        case 'lead': { // piccolo: a bright pipe with a little breath on top and a late vibrato
+        case 'lead': {
+          // piccolo: a bright pipe with a little breath on top and a late vibrato
           const vib = t > 0.09 ? 0.006 * Math.sin(2 * Math.PI * 5.5 * t) : 0;
-          v = Math.sin(2 * Math.PI * f * t * (1 + vib)) + 0.18 * Math.sin(4 * Math.PI * f * t) + (this.noise() * 2 - 1) * 0.05;
+          v =
+            Math.sin(2 * Math.PI * f * t * (1 + vib)) +
+            0.18 * Math.sin(4 * Math.PI * f * t) +
+            (this.noise() * 2 - 1) * 0.05;
           v *= Math.min(1, t / 0.02) * (t < nt.len ? 1 : Math.max(0, 1 - (t - nt.len) / 0.05));
           break;
         }
-        case 'arp': { // banjo: a plucked string whose filter closes as it dies
+        case 'arp': {
+          // banjo: a plucked string whose filter closes as it dies
           ph += f / sr;
           if (ph >= 1) ph -= 1;
           v = 2 * ph - 1;
@@ -265,13 +306,15 @@ export class Renderer {
           v = Math.sin(2 * Math.PI * ph) * Math.exp(-t * 14) * Math.min(1, t / 0.002);
           break;
         }
-        case 'snare': { // a marching snare: tighter and drier than the kit one it replaces
+        case 'snare': {
+          // a marching snare: tighter and drier than the kit one it replaces
           const n0 = this.noise() * 2 - 1;
           hp += 0.65 * (n0 - hp);
-          v = ((n0 - hp) + Math.sin(2 * Math.PI * 240 * t) * 0.3) * Math.exp(-t * 30);
+          v = (n0 - hp + Math.sin(2 * Math.PI * 240 * t) * 0.3) * Math.exp(-t * 30);
           break;
         }
-        case 'hat': { // woodblock: the cartoon tick
+        case 'hat': {
+          // woodblock: the cartoon tick
           v = (Math.sin(2 * Math.PI * 1150 * t) + 0.5 * Math.sin(2 * Math.PI * 2300 * t)) * Math.exp(-t * 75);
           v += (this.noise() * 2 - 1) * Math.exp(-t * 300) * 0.4;
           break;

@@ -24,8 +24,12 @@ const host = vi.hoisted(() => ({
   common: null as null | (() => Record<string, unknown>),
 }));
 vi.mock('./platform', () => ({
-  track: (name: string, data?: Record<string, unknown>) => { host.sent.push({ name, data: data ?? {} }); },
-  setCommonFields: (f: () => Record<string, unknown>) => { host.common = f; },
+  track: (name: string, data?: Record<string, unknown>) => {
+    host.sent.push({ name, data: data ?? {} });
+  },
+  setCommonFields: (f: () => Record<string, unknown>) => {
+    host.common = f;
+  },
   flushEarly: () => {},
   deviceType: () => 'desktop',
 }));
@@ -45,7 +49,10 @@ const one = (name: string) => {
 /** A race run to the finish by nobody: the fields are what is under test, not the riding. */
 function raced(seed = 5): World {
   const w = new World({ seed });
-  while (!w.over && w.tick < 400 * C.TICK_HZ) { w.step(); w.events.length = 0; }
+  while (!w.over && w.tick < 400 * C.TICK_HZ) {
+    w.step();
+    w.events.length = 0;
+  }
   return w;
 }
 
@@ -53,9 +60,17 @@ function raced(seed = 5): World {
 function settled(save: Save, w: World): Settlement {
   const of = (f: (r: (typeof w.riders)[number]) => number) => w.riders.map((r) => (r.thug ? 0 : f(r)));
   return settleRace(save, {
-    place: w.standing, kos: w.kos, grudgeKos: w.grudgeKos, shoves: w.shoves,
-    nearPay: w.flair.nearPay, chainPay: w.flair.chainPay, fines: w.fines, grudges: [...w.grudges],
-    places: of((r) => r.place), koPlayer: of((r) => r.koPlayer), koByPlayer: of((r) => r.koByPlayer),
+    place: w.standing,
+    kos: w.kos,
+    grudgeKos: w.grudgeKos,
+    shoves: w.shoves,
+    nearPay: w.flair.nearPay,
+    chainPay: w.flair.chainPay,
+    fines: w.fines,
+    grudges: [...w.grudges],
+    places: of((r) => r.place),
+    koPlayer: of((r) => r.koPlayer),
+    koByPlayer: of((r) => r.koByPlayer),
   });
 }
 
@@ -75,7 +90,15 @@ describe('the session the analytics see', () => {
     expect(s.firstDay).toBeGreaterThan(0);
 
     const f = host.common!();
-    expect(f).toMatchObject({ build: tele.BUILD, new_player: true, session_n: 1, days: 0, gfx: 1, orient: 'land', focus: true });
+    expect(f).toMatchObject({
+      build: tele.BUILD,
+      new_player: true,
+      session_n: 1,
+      days: 0,
+      gfx: 1,
+      orient: 'land',
+      focus: true,
+    });
     expect(f.rung).toBe(L.rung(s.div, s.tier));
 
     s.sessions = 40; // the field is capped, so the bucket stays a bucket
@@ -96,7 +119,16 @@ describe('a race, start to finish', () => {
     const w = raced();
     tele.raceStart(w);
     const d = one('progression_started');
-    expect(d).toMatchObject({ tier: 0, div: 0, cup_race: 1, ride: 0, career_race: 1, cash: save.cash, up_total: 0, mutator: 'none' });
+    expect(d).toMatchObject({
+      tier: 0,
+      div: 0,
+      cup_race: 1,
+      ride: 0,
+      career_race: 1,
+      cash: save.cash,
+      up_total: 0,
+      mutator: 'none',
+    });
     expect(typeof d.step_id).toBe('string');
     expect(d.step_index).toBeGreaterThanOrEqual(0);
   });
@@ -116,9 +148,17 @@ describe('a race, start to finish', () => {
     const name = w.standing <= L.PROMOTE ? 'progression_completed' : 'progression_failed';
     const d = one(name);
     expect(d).toMatchObject({
-      place: w.standing, racers: w.racers, kos: w.kos, shoves: w.shoves,
-      falls_car: 1, falls_ko: 1, pauses: 1, time_s: Math.round(w.time),
-      input: 'none', earned: s.earned, cash: save.cash,
+      place: w.standing,
+      racers: w.racers,
+      kos: w.kos,
+      shoves: w.shoves,
+      falls_car: 1,
+      falls_ko: 1,
+      pauses: 1,
+      time_s: Math.round(w.time),
+      input: 'none',
+      earned: s.earned,
+      cash: save.cash,
     });
     const p = one('performance_sample');
     expect(p).toMatchObject({ js_error_count: 0, webgl_context_loss_count: 0, dpr: 2, mpix: 0.9, frame_count: 400 });
@@ -158,8 +198,15 @@ describe('the career milestones', () => {
 
     const s = settled(save, w);
     tele.raceEnd(s);
-    if (!s.end) { expect(named('cup_completed')).toEqual([]); return; } // the bot did not finish the cup: nothing to report
-    expect(one('cup_completed')).toMatchObject({ rank: s.end.rank, promoted: s.end.promoted, champion: s.end.champion });
+    if (!s.end) {
+      expect(named('cup_completed')).toEqual([]);
+      return;
+    } // the bot did not finish the cup: nothing to report
+    expect(one('cup_completed')).toMatchObject({
+      rank: s.end.rank,
+      promoted: s.end.promoted,
+      champion: s.end.champion,
+    });
     expect(named('division_reached').length).toBe(s.end.promoted ? 1 : 0);
     expect(named('season_reached').length).toBe(s.end.nextTier ? 1 : 0);
     for (const e of named('ride_unlocked')) expect(typeof e.data.affordable).toBe('boolean');

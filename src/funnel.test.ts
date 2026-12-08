@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 /** Every `track` call the funnel made, newest last. */
 const sent = vi.hoisted(() => [] as { name: string; data: Record<string, unknown> }[]);
 vi.mock('./platform', () => ({
-  track: (name: string, data?: Record<string, unknown>) => { sent.push({ name, data: data ?? {} }); },
+  track: (name: string, data?: Record<string, unknown>) => {
+    sent.push({ name, data: data ?? {} });
+  },
 }));
 
 /** A funnel with its session state untouched: it counts a session, so each test needs its own. */

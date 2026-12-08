@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { Stored, WireEvent } from '../server/wire.ts';
 import {
-  STEPS, bot, dur, ending, facts, lost, machine, median, own, quantile, secs, sessions, unfocused,
+  STEPS,
+  bot,
+  dur,
+  ending,
+  facts,
+  lost,
+  machine,
+  median,
+  own,
+  quantile,
+  secs,
+  sessions,
+  unfocused,
   type Fields,
 } from './telemetry-read.ts';
 
@@ -11,14 +23,30 @@ import {
 
 /** The fields every event carries once the save has been read (src/telemetry.ts's `begin`). */
 const C: Fields = {
-  build: 'test', device: 'desktop', form: 'desktop', touch: false, orient: 'land',
-  lang: 'en', new_player: true, career: 'new', session_n: 1, days: 0, focus: true, gfx: 2,
+  build: 'test',
+  device: 'desktop',
+  form: 'desktop',
+  touch: false,
+  orient: 'land',
+  lang: 'en',
+  new_player: true,
+  career: 'new',
+  session_n: 1,
+  days: 0,
+  focus: true,
+  gfx: 2,
 };
 
 let seq = 0;
 const ev = (e: string, s: number, d: Fields = C): WireEvent => ({ e, i: seq++, s, t: 1764000000000 + s * 1000, d });
 /** An event from before the save was read: the boot marks carry no common fields. */
-const early = (e: string, s: number, d?: Fields): WireEvent => ({ e, i: seq++, s, ...(d ? { d } : {}) , t: 1764000000000 });
+const early = (e: string, s: number, d?: Fields): WireEvent => ({
+  e,
+  i: seq++,
+  s,
+  ...(d ? { d } : {}),
+  t: 1764000000000,
+});
 const line = (b: Partial<Stored> & Pick<Stored, 'sid' | 'evs'>): string =>
   JSON.stringify({ v: '0.2.0', n: 0, t: 1764000000000, rt: 1764000000001, ...b } satisfies Stored);
 const one = (evs: WireEvent[], b: Partial<Stored> = {}): ReturnType<typeof sessions>[number] =>
@@ -49,10 +77,7 @@ describe('joining the lines back into sessions', () => {
 
   it('sees the hole where a batch never arrived', () => {
     seq = 0;
-    const s = sessions([
-      line({ sid: 's1', n: 0, evs: [ev('a', 1)] }),
-      line({ sid: 's1', n: 2, evs: [ev('c', 3)] }),
-    ])[0];
+    const s = sessions([line({ sid: 's1', n: 0, evs: [ev('a', 1)] }), line({ sid: 's1', n: 2, evs: [ev('c', 3)] })])[0];
     expect(lost(s)).toBe(1);
     expect(lost(one([ev('a', 1)]))).toBe(0);
   });
@@ -94,7 +119,13 @@ describe('who was behind it', () => {
 
   it('reads the common fields past the events that were sent before the save was', () => {
     seq = 0;
-    const s = one([early('boot', 0.2), ev('game_loaded', 1.4, { ...C, device: 'android', form: 'mobile', touch: true, orient: 'port' })], { c: 'FI' });
+    const s = one(
+      [
+        early('boot', 0.2),
+        ev('game_loaded', 1.4, { ...C, device: 'android', form: 'mobile', touch: true, orient: 'port' }),
+      ],
+      { c: 'FI' },
+    );
     expect(facts(s).device).toBe('android');
     expect(machine(s)).toBe('FI android form:mobile port touch en gfx2');
   });
@@ -138,15 +169,29 @@ describe('the opening funnel', () => {
   it('is monotone over a session that got as far as a second race', () => {
     seq = 0;
     const s = one([
-      ev('game_loaded', 1.4), ev('first_input', 3), ev('progression_started', 5),
-      ev('tutorial_step', 6, { ...C, step: 'steer' }), ev('tutorial_step', 9, { ...C, step: 'slap' }),
-      ev('progression_completed', 70), ev('play_30s', 40), ev('progression_started', 80),
+      ev('game_loaded', 1.4),
+      ev('first_input', 3),
+      ev('progression_started', 5),
+      ev('tutorial_step', 6, { ...C, step: 'steer' }),
+      ev('tutorial_step', 9, { ...C, step: 'slap' }),
+      ev('progression_completed', 70),
+      ev('play_30s', 40),
+      ev('progression_started', 80),
     ]);
     const reached = STEPS.map(({ label, reached: r }) => [label, !!r(s)] as const);
     expect(reached).toEqual([
-      ['first frame', true], ['first input', true], ['race 1 start', true], ['steered', true],
-      ['slapped', true], ['landed a hit', false], ['30s racing', true], ['race 1 done', true],
-      ['race 2 start', true], ['60s racing', false], ['3min racing', false], ['10min racing', false],
+      ['first frame', true],
+      ['first input', true],
+      ['race 1 start', true],
+      ['steered', true],
+      ['slapped', true],
+      ['landed a hit', false],
+      ['30s racing', true],
+      ['race 1 done', true],
+      ['race 2 start', true],
+      ['60s racing', false],
+      ['3min racing', false],
+      ['10min racing', false],
     ]);
   });
 

@@ -54,8 +54,7 @@ export function buyTune(save: Save, k: UpKey): boolean {
 }
 
 /** How many levels of tune-up are fitted for the next race, for the garage's badge and the analytics. */
-export const tuneSpent = (save: Save): number =>
-  (Object.keys(TUNE) as UpKey[]).reduce((n, k) => n + save.tune[k], 0);
+export const tuneSpent = (save: Save): number => (Object.keys(TUNE) as UpKey[]).reduce((n, k) => n + save.tune[k], 0);
 
 // ---- the dents ---------------------------------------------------------------------------------
 /**

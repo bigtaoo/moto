@@ -23,7 +23,13 @@ export class Track {
   readonly group: THREE.Group;
 
   /** `startGate`: the arch 12 m past the line. The dummy launch has its ramp there, so it asks for none. */
-  constructor(readonly length: number, seed: number, private readonly env: Env, private readonly R: Road, startGate = true) {
+  constructor(
+    readonly length: number,
+    seed: number,
+    private readonly env: Env,
+    private readonly R: Road,
+    startGate = true,
+  ) {
     this.group = this.C.group;
     setRoadPhase((seed % 97) * 0.37);
     const from = -60;
@@ -62,36 +68,38 @@ export class Track {
 
   private road(from: number, to: number): void {
     const w = ROAD_HALF + SHOULDER;
-    const tex = this.C.keep(makeCanvasTexture(256, 256, (g, W, H) => {
-      g.fillStyle = '#4a4e57';
-      g.fillRect(0, 0, W, H);
-      const rnd = new Prng(3);
-      for (let i = 0; i < 1400; i++) {
-        const s = 60 + rnd.int(40);
-        g.fillStyle = `rgba(${s},${s},${s + 6},0.35)`;
-        g.fillRect(rnd.int(W), rnd.int(H), 2, 2);
-      }
-      const u = (x: number) => ((x + w) / (2 * w)) * W;
-      // shoulders
-      g.fillStyle = '#5d5f63';
-      g.fillRect(0, 0, u(-ROAD_HALF), H);
-      g.fillRect(u(ROAD_HALF), 0, W - u(ROAD_HALF), H);
-      // edge lines
-      g.fillStyle = '#f4f4f0';
-      g.fillRect(u(-ROAD_HALF) - 2, 0, 4, H);
-      g.fillRect(u(ROAD_HALF) - 2, 0, 4, H);
-      // double yellow between the oncoming lane and the rest
-      const sep = (LANE_X[0] + LANE_X[1]) / 2;
-      g.fillStyle = '#f2c230';
-      g.fillRect(u(sep) - 5, 0, 3, H);
-      g.fillRect(u(sep) + 2, 0, 3, H);
-      // white dashes between the other lanes
-      g.fillStyle = '#f4f4f0';
-      for (let i = 1; i < LANE_X.length - 1; i++) {
-        const x = (LANE_X[i] + LANE_X[i + 1]) / 2;
-        g.fillRect(u(x) - 2, 0, 4, H * 0.5);
-      }
-    }));
+    const tex = this.C.keep(
+      makeCanvasTexture(256, 256, (g, W, H) => {
+        g.fillStyle = '#4a4e57';
+        g.fillRect(0, 0, W, H);
+        const rnd = new Prng(3);
+        for (let i = 0; i < 1400; i++) {
+          const s = 60 + rnd.int(40);
+          g.fillStyle = `rgba(${s},${s},${s + 6},0.35)`;
+          g.fillRect(rnd.int(W), rnd.int(H), 2, 2);
+        }
+        const u = (x: number) => ((x + w) / (2 * w)) * W;
+        // shoulders
+        g.fillStyle = '#5d5f63';
+        g.fillRect(0, 0, u(-ROAD_HALF), H);
+        g.fillRect(u(ROAD_HALF), 0, W - u(ROAD_HALF), H);
+        // edge lines
+        g.fillStyle = '#f4f4f0';
+        g.fillRect(u(-ROAD_HALF) - 2, 0, 4, H);
+        g.fillRect(u(ROAD_HALF) - 2, 0, 4, H);
+        // double yellow between the oncoming lane and the rest
+        const sep = (LANE_X[0] + LANE_X[1]) / 2;
+        g.fillStyle = '#f2c230';
+        g.fillRect(u(sep) - 5, 0, 3, H);
+        g.fillRect(u(sep) + 2, 0, 3, H);
+        // white dashes between the other lanes
+        g.fillStyle = '#f4f4f0';
+        for (let i = 1; i < LANE_X.length - 1; i++) {
+          const x = (LANE_X[i] + LANE_X[i + 1]) / 2;
+          g.fillRect(u(x) - 2, 0, 4, H * 0.5);
+        }
+      }),
+    );
     tex.wrapT = THREE.RepeatWrapping;
     tex.anisotropy = 4;
     this.C.strips(from, to, this.C.keep(new THREE.MeshLambertMaterial({ map: tex })), [-w, w], () => 0);
@@ -102,10 +110,17 @@ export class Track {
     const a = new THREE.Color(this.env.ground[0]);
     const b = new THREE.Color(this.env.ground[1]);
     const k = new THREE.Color();
-    this.C.strips(from, to, this.C.keep(new THREE.MeshLambertMaterial({ vertexColors: true })), xs, (x) => -0.04 + Math.max(0, Math.abs(x) - 20) * 0.08, (x, z) => {
-      const n = 0.5 + 0.5 * Math.sin(z * 0.05 + x * 0.11) * Math.sin(z * 0.013 - x * 0.07);
-      return k.copy(a).lerp(b, n);
-    });
+    this.C.strips(
+      from,
+      to,
+      this.C.keep(new THREE.MeshLambertMaterial({ vertexColors: true })),
+      xs,
+      (x) => -0.04 + Math.max(0, Math.abs(x) - 20) * 0.08,
+      (x, z) => {
+        const n = 0.5 + 0.5 * Math.sin(z * 0.05 + x * 0.11) * Math.sin(z * 0.013 - x * 0.07);
+        return k.copy(a).lerp(b, n);
+      },
+    );
   }
 
   /** Yellow/black crash barriers along both edges, instanced per course slice. */
@@ -118,7 +133,9 @@ export class Track {
     const items: { z: number; m: THREE.Matrix4; c: THREE.Color }[] = [];
     // open where a trail leaves the road and where it comes back
     const open = (s: number, z0: number, z1: number) =>
-      this.R.cuts.some((c) => c.side === s && ((z1 > c.z0 && z0 < c.z0 + CUT.gap) || (z1 > c.z1 - CUT.merge && z0 < c.z1)));
+      this.R.cuts.some(
+        (c) => c.side === s && ((z1 > c.z0 && z0 < c.z0 + CUT.gap) || (z1 > c.z1 - CUT.merge && z0 < c.z1)),
+      );
     for (let z = from, j = 0; z < to; z += step, j++) {
       for (const s of [-1, 1]) {
         if (open(s, z, z + step)) continue;
@@ -152,7 +169,11 @@ export class Track {
       o.updateMatrix();
       items.push({ z, m: o.matrix.clone(), c: greens[rnd.int(greens.length)] });
     }
-    this.C.sliced(trunkGeo, this.C.keep(toonMaterial({ color: this.env.trunk })), items.map(({ z, m }) => ({ z, m })));
+    this.C.sliced(
+      trunkGeo,
+      this.C.keep(toonMaterial({ color: this.env.trunk })),
+      items.map(({ z, m }) => ({ z, m })),
+    );
     this.C.sliced(leafGeo, this.C.keep(toonMaterial({ color: 0xffffff })), items);
   }
 
@@ -164,7 +185,11 @@ export class Track {
     const boardGeo = this.C.keep(new THREE.PlaneGeometry(3.2, 3.2));
     boardGeo.translate(0, 5.2, 0);
     const poles = new THREE.InstancedMesh(poleGeo, this.C.keep(toonMaterial({ color: 0x2a2a2e })), n * 2);
-    const board = new THREE.InstancedMesh(boardGeo, this.C.keep(new THREE.MeshBasicMaterial({ map: this.C.keep(testSymbolTexture()), side: THREE.DoubleSide })), n);
+    const board = new THREE.InstancedMesh(
+      boardGeo,
+      this.C.keep(new THREE.MeshBasicMaterial({ map: this.C.keep(testSymbolTexture()), side: THREE.DoubleSide })),
+      n,
+    );
     const o = new THREE.Object3D();
     let k = 0;
     for (let i = 0; i < n; i++) {
@@ -192,7 +217,12 @@ export class Track {
     const spots: [number, number][] = [];
     for (const c of this.R.cuts) {
       const xs = c.side > 0 ? [ROAD_HALF + 0.9, CUT.outer + 0.9] : [-CUT.outer - 0.9, -ROAD_HALF - 0.9];
-      this.C.add(new THREE.Mesh(this.C.strip(c.z0 - 4, c.z1 + 4, xs, () => 0.015), mat));
+      this.C.add(
+        new THREE.Mesh(
+          this.C.strip(c.z0 - 4, c.z1 + 4, xs, () => 0.015),
+          mat,
+        ),
+      );
       for (let z = c.z0 + CUT.gap; z <= c.z1 - CUT.merge; z += 3) spots.push([c.side * (CUT.outer + 1.1), z]);
     }
     const tyres = new THREE.InstancedMesh(tyre, this.C.keep(toonMaterial({ color: 0x26262b })), spots.length);
@@ -209,17 +239,22 @@ export class Track {
   private ramps(): void {
     const road = this.C.keep(wedge(RAMP.halfW, RAMP_LOOK.roadL, RAMP_LOOK.roadH));
     const mound = this.C.keep(wedge(RAMP.trailHalfW, RAMP_LOOK.trailL, RAMP_LOOK.trailH));
-    const stripes = this.C.keep(makeCanvasTexture(64, 64, (g, W, H) => {
-      g.fillStyle = '#f2c230';
-      g.fillRect(0, 0, W, H);
-      g.fillStyle = '#16161a';
-      for (let i = -1; i < 4; i++) {
-        g.beginPath();
-        g.moveTo(i * 24, H); g.lineTo(i * 24 + 12, H); g.lineTo(i * 24 + 12 + H, 0); g.lineTo(i * 24 + H, 0);
-        g.closePath();
-        g.fill();
-      }
-    }));
+    const stripes = this.C.keep(
+      makeCanvasTexture(64, 64, (g, W, H) => {
+        g.fillStyle = '#f2c230';
+        g.fillRect(0, 0, W, H);
+        g.fillStyle = '#16161a';
+        for (let i = -1; i < 4; i++) {
+          g.beginPath();
+          g.moveTo(i * 24, H);
+          g.lineTo(i * 24 + 12, H);
+          g.lineTo(i * 24 + 12 + H, 0);
+          g.lineTo(i * 24 + H, 0);
+          g.closePath();
+          g.fill();
+        }
+      }),
+    );
     stripes.wrapS = stripes.wrapT = THREE.RepeatWrapping;
     // planar uvs over the wedge's footprint so the stripes run across the slope
     const pos = road.getAttribute('position');
@@ -227,7 +262,9 @@ export class Track {
     for (let i = 0; i < pos.count; i++) uv.set([pos.getX(i) / 1.2, pos.getZ(i) / 1.2], i * 2);
     road.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     const roadMat = this.C.keep(new THREE.MeshLambertMaterial({ map: stripes }));
-    const moundMat = this.C.keep(new THREE.MeshLambertMaterial({ color: new THREE.Color(this.env.dirt).multiplyScalar(0.85) }));
+    const moundMat = this.C.keep(
+      new THREE.MeshLambertMaterial({ color: new THREE.Color(this.env.dirt).multiplyScalar(0.85) }),
+    );
     for (const r of this.R.ramps) {
       const m = new THREE.Mesh(r.trail ? mound : road, r.trail ? moundMat : roadMat);
       place(m, r.x, 0, r.z);
@@ -236,15 +273,21 @@ export class Track {
   }
 
   private gate(z: number, finish: boolean): void {
-    const checker = this.C.keep(makeCanvasTexture(256, 32, (g, W, H) => {
-      const s = H / 2;
-      for (let x = 0; x < W / s; x++) for (let y = 0; y < 2; y++) {
-        g.fillStyle = (x + y) % 2 ? '#111' : '#f4f4f0';
-        g.fillRect(x * s, y * s, s, s);
-      }
-    }));
+    const checker = this.C.keep(
+      makeCanvasTexture(256, 32, (g, W, H) => {
+        const s = H / 2;
+        for (let x = 0; x < W / s; x++)
+          for (let y = 0; y < 2; y++) {
+            g.fillStyle = (x + y) % 2 ? '#111' : '#f4f4f0';
+            g.fillRect(x * s, y * s, s, s);
+          }
+      }),
+    );
     const span = 2 * (ROAD_HALF + SHOULDER);
-    const line = new THREE.Mesh(this.C.keep(new THREE.PlaneGeometry(span, 1.6)), this.C.keep(new THREE.MeshLambertMaterial({ map: checker })));
+    const line = new THREE.Mesh(
+      this.C.keep(new THREE.PlaneGeometry(span, 1.6)),
+      this.C.keep(new THREE.MeshLambertMaterial({ map: checker })),
+    );
     line.rotation.x = -Math.PI / 2;
     const lineHolder = new THREE.Group();
     lineHolder.add(line);
@@ -258,7 +301,10 @@ export class Track {
     const OUT = 2.6;
     const post = this.C.keep(new THREE.BoxGeometry(0.6, 6, 0.6));
     post.translate(0, 3, 0);
-    const beam = new THREE.Mesh(this.C.keep(new THREE.BoxGeometry(span + 2 * OUT + 1.2, 1.4, 0.5)), this.C.keep(toonMaterial({ map: checker })));
+    const beam = new THREE.Mesh(
+      this.C.keep(new THREE.BoxGeometry(span + 2 * OUT + 1.2, 1.4, 0.5)),
+      this.C.keep(toonMaterial({ map: checker })),
+    );
     beam.position.y = 6.2;
     const g = new THREE.Group();
     const l = new THREE.Mesh(post, mat);

@@ -7,7 +7,12 @@ const MSG = 80;
 const AT = 90;
 
 /** A URL down to its file name. */
-const fileOf = (u: string): string => u.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop() || '?';
+const fileOf = (u: string): string =>
+  u
+    .replace(/[?#].*$/, '')
+    .replace(/\/+$/, '')
+    .split('/')
+    .pop() || '?';
 const URL_RE = /\b(?:https?|blob|file|data|chrome-extension|moz-extension|safari-web-extension):\/{0,2}[^\s)'"<>]+/g;
 
 /** Text with its URLs cut to file names, e-mail addresses blanked and its whitespace folded. */
@@ -35,10 +40,16 @@ export function firstFrame(stack: string | undefined): string | undefined {
  * The report's `msg` and `at` for something thrown. `message` is the event's own, when there is one (an
  * ErrorEvent's); `where` is the event's file and line, used when the thing thrown carries no stack.
  */
-export function errInfo(thrown: unknown, message?: string, where?: { file?: string; line?: number; col?: number }): { msg: string; at?: string } {
+export function errInfo(
+  thrown: unknown,
+  message?: string,
+  where?: { file?: string; line?: number; col?: number },
+): { msg: string; at?: string } {
   const e = thrown instanceof Error ? thrown : null;
   const text = message || e?.message || (typeof thrown === 'string' ? thrown : '') || e?.name || typeof thrown;
   const msg = redact(text).slice(0, MSG);
-  const at = firstFrame(e?.stack) ?? (where?.file ? `${fileOf(where.file)}:${where.line ?? 0}:${where.col ?? 0}`.slice(0, AT) : undefined);
+  const at =
+    firstFrame(e?.stack) ??
+    (where?.file ? `${fileOf(where.file)}:${where.line ?? 0}:${where.col ?? 0}`.slice(0, AT) : undefined);
   return at ? { msg, at } : { msg };
 }

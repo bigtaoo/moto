@@ -20,7 +20,13 @@ describe('parseBatch', () => {
     expect(r.batch.sid).toBe('ab12cd34ef5');
     expect(r.batch.uid).toBe('zz99yy88xx7');
     // `s` keeps two decimals: enough to order events inside one frame, not enough to be a clock.
-    expect(r.batch.evs[0]).toEqual({ e: 'funnel_first_cast', i: 7, s: 12.35, t: good.t, d: { wave: 2, stuck: 'done', ok: true } });
+    expect(r.batch.evs[0]).toEqual({
+      e: 'funnel_first_cast',
+      i: 7,
+      s: 12.35,
+      t: good.t,
+      d: { wave: 2, stuck: 'done', ok: true },
+    });
   });
 
   it('refuses junk without throwing', () => {
@@ -66,7 +72,15 @@ describe('parseBatch', () => {
   it('keeps free text out: long strings, nesting and odd keys go', () => {
     const r = send({
       ...good,
-      evs: [{ e: 'boot_error', i: 0, s: 1, t: 1, d: { msg: 'x'.repeat(LIMITS.value + 1), inner: { a: 1 }, list: [1], 'not a key': 1, gpu: 'Mali-G52' } }],
+      evs: [
+        {
+          e: 'boot_error',
+          i: 0,
+          s: 1,
+          t: 1,
+          d: { msg: 'x'.repeat(LIMITS.value + 1), inner: { a: 1 }, list: [1], 'not a key': 1, gpu: 'Mali-G52' },
+        },
+      ],
     });
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.batch.evs[0].d).toEqual({ gpu: 'Mali-G52' });

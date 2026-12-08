@@ -18,7 +18,10 @@ function build(kind: Hat | 'crown'): THREE.BufferGeometry {
       break;
     case 'party':
       k.add(new THREE.ConeGeometry(0.13, 0.36, 14), 0xe8408a, { at: [0, 0.15, 0] })
-        .add(new THREE.TorusGeometry(0.115, 0.02, 4, 14).rotateX(Math.PI / 2), 0xf4d23c, { at: [0, 0.05, 0], ink: false })
+        .add(new THREE.TorusGeometry(0.115, 0.02, 4, 14).rotateX(Math.PI / 2), 0xf4d23c, {
+          at: [0, 0.05, 0],
+          ink: false,
+        })
         .add(ball(0.045), 0x5fd0ff, { at: [0, 0.34, 0] });
       break;
     case 'top':
@@ -30,14 +33,21 @@ function build(kind: Hat | 'crown'): THREE.BufferGeometry {
       k.add(cyl(0.34, 0.34, 0.025, 20).scale(1, 1, 0.85), 0x9a6a3a, { at: [0, -0.01, 0] })
         .add(rbox(0.26, 0.18, 0.3, 0.07), 0x9a6a3a, { at: [0, 0.08, 0] })
         .add(cyl(0.15, 0.15, 0.04, 14), 0x4a3020, { at: [0, 0.02, 0], ink: false });
-      for (const s of [-1, 1]) k.add(rbox(0.06, 0.04, 0.6, 0.02), 0x9a6a3a, { at: [s * 0.3, 0.035, 0], rot: [0, 0, s * 0.5] });
+      for (const s of [-1, 1])
+        k.add(rbox(0.06, 0.04, 0.6, 0.02), 0x9a6a3a, { at: [s * 0.3, 0.035, 0], rot: [0, 0, s * 0.5] });
       break;
     case 'viking':
-      k.add(ball(0.2, 14).scale(1, 0.7, 1), 0x9aa2ac, { at: [0, -0.05, 0] })
-        .add(new THREE.TorusGeometry(0.19, 0.025, 4, 16).rotateX(Math.PI / 2), 0xc8a040, { at: [0, -0.06, 0], ink: false });
+      k.add(ball(0.2, 14).scale(1, 0.7, 1), 0x9aa2ac, { at: [0, -0.05, 0] }).add(
+        new THREE.TorusGeometry(0.19, 0.025, 4, 16).rotateX(Math.PI / 2),
+        0xc8a040,
+        { at: [0, -0.06, 0], ink: false },
+      );
       for (const s of [-1, 1]) {
-        k.add(new THREE.ConeGeometry(0.05, 0.24, 8), 0xf0e6c8, { at: [s * 0.22, 0.06, 0], rot: [0, 0, -s * 0.9] })
-          .add(new THREE.ConeGeometry(0.035, 0.14, 8), 0xf0e6c8, { at: [s * 0.29, 0.2, 0], rot: [0, 0, -s * 0.2] });
+        k.add(new THREE.ConeGeometry(0.05, 0.24, 8), 0xf0e6c8, { at: [s * 0.22, 0.06, 0], rot: [0, 0, -s * 0.9] }).add(
+          new THREE.ConeGeometry(0.035, 0.14, 8),
+          0xf0e6c8,
+          { at: [s * 0.29, 0.2, 0], rot: [0, 0, -s * 0.2] },
+        );
       }
       break;
     case 'cone':
@@ -49,8 +59,12 @@ function build(kind: Hat | 'crown'): THREE.BufferGeometry {
       k.add(cyl(0.17, 0.15, 0.12, 16), 0xf2c230, { at: [0, 0.04, 0] });
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI * 2;
-        k.add(new THREE.ConeGeometry(0.045, 0.12, 6), 0xf2c230, { at: [Math.sin(a) * 0.15, 0.15, Math.cos(a) * 0.15] })
-          .add(ball(0.025), i % 2 ? 0xe23b3b : 0x3b7be2, { at: [Math.sin(a) * 0.165, 0.05, Math.cos(a) * 0.165], ink: false });
+        k.add(new THREE.ConeGeometry(0.045, 0.12, 6), 0xf2c230, {
+          at: [Math.sin(a) * 0.15, 0.15, Math.cos(a) * 0.15],
+        }).add(ball(0.025), i % 2 ? 0xe23b3b : 0x3b7be2, {
+          at: [Math.sin(a) * 0.165, 0.05, Math.cos(a) * 0.165],
+          ink: false,
+        });
       }
       break;
     default:
@@ -62,7 +76,10 @@ function build(kind: Hat | 'crown'): THREE.BufferGeometry {
 /** A hat to put on a head (null: bare-headed). */
 export function makeHat(kind: Hat | 'crown'): THREE.Object3D | null {
   if (kind === 'none') return null;
-  return new THREE.Mesh(cached(`hat:${kind}`, () => build(kind)), kitMaterial());
+  return new THREE.Mesh(
+    cached(`hat:${kind}`, () => build(kind)),
+    kitMaterial(),
+  );
 }
 
 /** A hat's wobble: a spring on its tilt, kicked by the head's sideways and forward jolts. */

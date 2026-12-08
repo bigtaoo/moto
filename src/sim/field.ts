@@ -22,25 +22,57 @@ export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): vo
   const grid = (i: number) => ({ x: C.LANE_X[1 + (i % 3)] + (i >= 3 ? -0.9 : 0.9), z: 14 - Math.floor(i / 3) * 6 });
   // Player starts at the back of the grid so the first fight comes within seconds.
   addRider(w, {
-    name: 'You', isPlayer: true, x: C.LANE_X[2], z: 2,
+    name: 'You',
+    isPlayer: true,
+    x: C.LANE_X[2],
+    z: 2,
     top: C.PLAYER_BASE.top + v.top + up.top * L.UPGRADE_STEP.top,
     steer: C.PLAYER_BASE.steer + v.steer + up.steer * L.UPGRADE_STEP.steer,
-    hp: C.PLAYER_BASE.hp + v.hp + up.hp * L.UPGRADE_STEP.hp, accel: C.PLAYER_BASE.accel + v.accel,
-    aggr: 0, aware: 1, body: C.PLAYER_BODY, ride: C.PLAYER_RIDE, weapon: opts.weapon ?? (bats ? 'bat' : undefined), strap: opts.weapon !== undefined,
+    hp: C.PLAYER_BASE.hp + v.hp + up.hp * L.UPGRADE_STEP.hp,
+    accel: C.PLAYER_BASE.accel + v.accel,
+    aggr: 0,
+    aware: 1,
+    body: C.PLAYER_BODY,
+    ride: C.PLAYER_RIDE,
+    weapon: opts.weapon ?? (bats ? 'bat' : undefined),
+    strap: opts.weapon !== undefined,
   });
   C.ROSTER.forEach((s, i) => {
     const g = grid(i);
     const d = w.div;
     const nem = i + 1 === w.nemesis;
     addRider(w, {
-      name: s.name, isPlayer: false, x: g.x, z: g.z, top: s.top + d.top + C.rookieTop(rk) + (nem ? C.NEMESIS.top : 0), steer: L.RIVAL_STEER * (s.top + d.top) / L.RIVAL_SPEED, hp: C.RIVAL_HP + d.hp + (nem ? C.NEMESIS.hp : 0), hit: d.dmg,
-      aggr: Math.min(1, s.aggr + d.mind + (nem ? C.NEMESIS.aggr : 0)), aware: Math.min(1, s.aware + d.mind), body: s.body, ride: s.ride, weapon: bats ? 'bat' : s.weapon,
+      name: s.name,
+      isPlayer: false,
+      x: g.x,
+      z: g.z,
+      top: s.top + d.top + C.rookieTop(rk) + (nem ? C.NEMESIS.top : 0),
+      steer: (L.RIVAL_STEER * (s.top + d.top)) / L.RIVAL_SPEED,
+      hp: C.RIVAL_HP + d.hp + (nem ? C.NEMESIS.hp : 0),
+      hit: d.dmg,
+      aggr: Math.min(1, s.aggr + d.mind + (nem ? C.NEMESIS.aggr : 0)),
+      aware: Math.min(1, s.aware + d.mind),
+      body: s.body,
+      ride: s.ride,
+      weapon: bats ? 'bat' : s.weapon,
     });
   });
   // Two thugs, off the road until an ambush calls them.
   for (let i = 0; i < 2; i++) {
     const G = C.GANG;
-    addRider(w, { name: G.name, isPlayer: false, x: 0, z: -1000, top: G.top, steer: G.steer, hp: G.hp, aggr: G.aggr, aware: G.aware, body: G.body, ride: G.ride });
+    addRider(w, {
+      name: G.name,
+      isPlayer: false,
+      x: 0,
+      z: -1000,
+      top: G.top,
+      steer: G.steer,
+      hp: G.hp,
+      aggr: G.aggr,
+      aware: G.aware,
+      body: G.body,
+      ride: G.ride,
+    });
     const t = w.riders[w.riders.length - 1];
     t.thug = true;
     t.state = 'away';

@@ -16,7 +16,11 @@ function quietRoad(seed = 1): World {
 }
 function clear(w: World, keep: Rider[] = []): void {
   w.cars.length = 0;
-  for (const r of w.riders) if (!r.isPlayer && !keep.includes(r)) { r.z = w.player.z - 300; r.speed = 0; }
+  for (const r of w.riders)
+    if (!r.isPlayer && !keep.includes(r)) {
+      r.z = w.player.z - 300;
+      r.speed = 0;
+    }
 }
 /** Put `r` level with the player at `x`, the player at `px`, both riding straight at the same pace. */
 function alongside(w: World, r: Rider, x: number, px: number): void {
@@ -46,23 +50,28 @@ describe('fights: shoves, dodges, counters, steals', () => {
   it.each([
     ['a bat, the rider in the outer lane', 'bat', C.LANE_X[3]],
     ['a fist, the rider riding wide', null, C.LANE_X[3] + 0.5],
-  ] as const)('a blow carries the rider sideways and into the barrier (%s); that counts for the striker', (_, weapon, x) => {
-    const w = quietRoad();
-    const r = w.riders[1];
-    alongside(w, r, x, x - 2);
-    r.latAcc = 0; // holding its line
-    w.player.weapon = weapon;
-    expect(w.tryAttack(w.player)).toBe(true);
-    let steered = 0;
-    const ev = run(w, 20, [r], () => { if (r.stagT > 0 && Math.abs(r.latV) > 0) steered++; });
-    const hit = ev.find((e) => e.type === 'hit');
-    expect(hit && hit.type === 'hit' && hit.ko).toBe(false);
-    expect(steered).toBe(0);
-    const crash = ev.find((e) => e.type === 'crash');
-    expect(crash && crash.type === 'crash' && crash.cause).toBe('wall');
-    expect(ev.some((e) => e.type === 'shove' && e.from === 0 && e.to === r.id && e.into === 'wall')).toBe(true);
-    expect(w.shoves).toBe(1);
-  });
+  ] as const)(
+    'a blow carries the rider sideways and into the barrier (%s); that counts for the striker',
+    (_, weapon, x) => {
+      const w = quietRoad();
+      const r = w.riders[1];
+      alongside(w, r, x, x - 2);
+      r.latAcc = 0; // holding its line
+      w.player.weapon = weapon;
+      expect(w.tryAttack(w.player)).toBe(true);
+      let steered = 0;
+      const ev = run(w, 20, [r], () => {
+        if (r.stagT > 0 && Math.abs(r.latV) > 0) steered++;
+      });
+      const hit = ev.find((e) => e.type === 'hit');
+      expect(hit && hit.type === 'hit' && hit.ko).toBe(false);
+      expect(steered).toBe(0);
+      const crash = ev.find((e) => e.type === 'crash');
+      expect(crash && crash.type === 'crash' && crash.cause).toBe('wall');
+      expect(ev.some((e) => e.type === 'shove' && e.from === 0 && e.to === r.id && e.into === 'wall')).toBe(true);
+      expect(w.shoves).toBe(1);
+    },
+  );
 
   it('mid-road the same blow only knocks them off line', () => {
     const w = quietRoad();
@@ -83,7 +92,12 @@ describe('fights: shoves, dodges, counters, steals', () => {
     const far = x + C.ATTACK.reachX + 0.4 + C.CHARGE.reach * 0.6; // past a slap's reach, inside a full haymaker's
     alongside(w, r, far, x);
     r.latAcc = 0;
-    const keep = () => { r.x = r.px = r.wantX = far; r.z = r.pz = p.z; r.speed = p.speed; r.latV = r.vx = 0; };
+    const keep = () => {
+      r.x = r.px = r.wantX = far;
+      r.z = r.pz = p.z;
+      r.speed = p.speed;
+      r.latV = r.vx = 0;
+    };
     // let go too soon: nothing thrown
     w.input.charge = true;
     let ev = run(w, C.CHARGE.min - 2, [r], keep);
@@ -124,7 +138,12 @@ describe('fights: shoves, dodges, counters, steals', () => {
     const r2 = w2.riders[1];
     alongside(w2, r2, C.LANE_X[1], C.LANE_X[1] + 2);
     w2.tryAttack(r2);
-    while (!w2.events.some((e) => e.type === 'hit') && ticks < 30) { w2.events.length = 0; clear(w2, [r2]); w2.step(); ticks++; }
+    while (!w2.events.some((e) => e.type === 'hit') && ticks < 30) {
+      w2.events.length = 0;
+      clear(w2, [r2]);
+      w2.step();
+      ticks++;
+    }
     expect(ticks).toBe(C.ATTACK.windupAI);
   });
 
@@ -165,7 +184,10 @@ describe('fights: shoves, dodges, counters, steals', () => {
     r.openT = C.ATTACK.open;
     r.intent = 'harass';
     r.foe = 0;
-    const ev = run(w, C.ATTACK.open - 2, [r], () => { w.player.z = r.z; w.player.x = r.x + 1.8; });
+    const ev = run(w, C.ATTACK.open - 2, [r], () => {
+      w.player.z = r.z;
+      w.player.x = r.x + 1.8;
+    });
     expect(ev.some((e) => e.type === 'swing' && e.rider === r.id)).toBe(false);
   });
 });
@@ -231,13 +253,14 @@ describe('heat and fines', () => {
         botInput(w, 1, false, true);
         const before = w.heat;
         w.step();
-        for (const e of w.events) if (e.type === 'patrolLetGo') {
-          letGo++;
-          paid += e.fine;
-          expect(e.fine).toBeGreaterThanOrEqual(LAW.PATROL.fine);
-          expect((e.fine - LAW.PATROL.fine) % LAW.PATROL.fineStar).toBe(0);
-          expect(w.heat).toBeLessThanOrEqual(Math.max(0, before - LAW.HEAT.comply) + 0.01);
-        }
+        for (const e of w.events)
+          if (e.type === 'patrolLetGo') {
+            letGo++;
+            paid += e.fine;
+            expect(e.fine).toBeGreaterThanOrEqual(LAW.PATROL.fine);
+            expect((e.fine - LAW.PATROL.fine) % LAW.PATROL.fineStar).toBe(0);
+            expect(w.heat).toBeLessThanOrEqual(Math.max(0, before - LAW.HEAT.comply) + 0.01);
+          }
         w.events.length = 0;
       }
       expect(w.fines).toBe(paid);

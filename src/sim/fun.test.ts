@@ -19,7 +19,11 @@ function run(w: World, ticks: number, keep: Rider[], each?: () => void): SimEven
   const out: SimEvent[] = [];
   for (let i = 0; i < ticks; i++) {
     w.cars.length = 0;
-    for (const r of w.riders) if (!r.isPlayer && !keep.includes(r)) { r.z = w.player.z - 300; r.speed = 0; }
+    for (const r of w.riders)
+      if (!r.isPlayer && !keep.includes(r)) {
+        r.z = w.player.z - 300;
+        r.speed = 0;
+      }
     each?.();
     w.step();
     out.push(...w.events);
@@ -42,7 +46,10 @@ describe('bowling', () => {
     r.latV = r.vx = 0;
     r.invT = 0;
     w.input.targetX = 6; // lean right, into its line
-    const ev = run(w, 20, [r], () => { r.wantX = 1.6; r.latAcc = 0; });
+    const ev = run(w, 20, [r], () => {
+      r.wantX = 1.6;
+      r.latAcc = 0;
+    });
     expect(ev.some((e) => e.type === 'bowl' && e.rider === r.id)).toBe(true);
     expect(r.state).toBe('down');
     expect(w.flair.bowls).toBe(1);
@@ -80,7 +87,10 @@ describe('the oil can', () => {
     r.z = r.pz = w.slicks[0].z - 8;
     r.speed = p.speed + 4;
     r.invT = 0;
-    const ev = run(w, 40, [r], () => { r.wantX = w.slicks[0]?.x ?? r.x; r.latAcc = 0; });
+    const ev = run(w, 40, [r], () => {
+      r.wantX = w.slicks[0]?.x ?? r.x;
+      r.latAcc = 0;
+    });
     const c = ev.find((e) => e.type === 'crash' && e.rider === r.id);
     expect(c && c.type === 'crash' && c.cause).toBe('oil');
     expect(ev.some((e) => e.type === 'shove' && e.from === p.id && e.to === r.id && e.into === 'oil')).toBe(true);
@@ -136,7 +146,10 @@ describe('roadside hazards', () => {
       w.input.steer = 0;
       p.vx = 6;
       const x0 = p.x;
-      for (let i = 0; i < 8; i++) { w.cars.length = 0; w.step(); }
+      for (let i = 0; i < 8; i++) {
+        w.cars.length = 0;
+        w.step();
+      }
       return p.x - x0;
     };
     expect(drift(true)).toBeGreaterThan(drift(false) * 1.5);
@@ -257,7 +270,10 @@ describe('the weekly mutator', () => {
           w.step();
           w.events.length = 0;
           const r = w.riders.find((o) => o.airMax > 0);
-          if (r) { total += r.airMax / r.speed; break; }
+          if (r) {
+            total += r.airMax / r.speed;
+            break;
+          }
         }
       }
       return total;

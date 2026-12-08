@@ -16,10 +16,15 @@ async function start(store: Store, set?: (keys: string[], values: string[]) => P
     analytics: { send: () => {} },
     storage: {
       get: (keys: string[]) => Promise.resolve(keys.map((k) => store[k] ?? null)),
-      set: set ?? ((keys: string[], values: string[]) => {
-        keys.forEach((k, i) => { writes.push([k, values[i]]); store[k] = values[i]; });
-        return Promise.resolve();
-      }),
+      set:
+        set ??
+        ((keys: string[], values: string[]) => {
+          keys.forEach((k, i) => {
+            writes.push([k, values[i]]);
+            store[k] = values[i];
+          });
+          return Promise.resolve();
+        }),
     },
   };
   vi.stubGlobal('window', { bridge, addEventListener: () => {} });
@@ -33,7 +38,10 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 const good = (cash: number) => JSON.stringify({ v: 1, cash, races: 3, cup: { of: 4, race: 1, pts: [] } });
 
 describe('the save at boot', () => {
-  beforeEach(() => { vi.unstubAllGlobals(); vi.spyOn(console, 'warn').mockImplementation(() => {}); });
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
   afterEach(() => vi.useRealTimers());
 
   it('plays on a save that reads, and copies it into the backup slot', async () => {
@@ -93,13 +101,18 @@ describe('the save at boot', () => {
 });
 
 describe('a failed save write', () => {
-  beforeEach(() => { vi.unstubAllGlobals(); vi.spyOn(console, 'warn').mockImplementation(() => {}); });
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
   afterEach(() => vi.useRealTimers());
 
   it('is tried again with backoff until it lands', async () => {
     let fails = 2;
     const landed: string[] = [];
-    const { p } = await start({}, (_k, v) => (fails-- > 0 ? Promise.reject(new Error('busy')) : (landed.push(v[0]), Promise.resolve())));
+    const { p } = await start({}, (_k, v) =>
+      fails-- > 0 ? Promise.reject(new Error('busy')) : (landed.push(v[0]), Promise.resolve()),
+    );
     vi.useFakeTimers();
     p.saveData(good(5));
     await vi.advanceTimersByTimeAsync(999);
@@ -111,7 +124,9 @@ describe('a failed save write', () => {
   it('sends the newest snapshot, not the one that failed', async () => {
     let fails = 1;
     const landed: string[] = [];
-    const { p } = await start({}, (_k, v) => (fails-- > 0 ? Promise.reject(new Error('busy')) : (landed.push(v[0]), Promise.resolve())));
+    const { p } = await start({}, (_k, v) =>
+      fails-- > 0 ? Promise.reject(new Error('busy')) : (landed.push(v[0]), Promise.resolve()),
+    );
     vi.useFakeTimers();
     p.saveData(good(1));
     await vi.advanceTimersByTimeAsync(10);
@@ -123,7 +138,9 @@ describe('a failed save write', () => {
   it('tells the game once when the retries run out, and goes again with the next save', async () => {
     let up = false;
     const landed: string[] = [];
-    const { p } = await start({}, (_k, v) => (up ? (landed.push(v[0]), Promise.resolve()) : Promise.reject(new Error('down'))));
+    const { p } = await start({}, (_k, v) =>
+      up ? (landed.push(v[0]), Promise.resolve()) : Promise.reject(new Error('down')),
+    );
     const told = vi.fn();
     p.saves.onWriteFailed = told;
     vi.useFakeTimers();

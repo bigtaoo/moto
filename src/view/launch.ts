@@ -31,43 +31,65 @@ function rampGeo(): THREE.BufferGeometry {
     const { rampL: L, rampH: H } = LAUNCH;
     const W = 5;
     const sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(L, 0), new THREE.Vector2(L, H)]);
-    const wedge = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false }).translate(0, 0, -W / 2).rotateY(-Math.PI / 2);
+    const wedge = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false })
+      .translate(0, 0, -W / 2)
+      .rotateY(-Math.PI / 2);
     const k = new Kit(0.04).add(wedge, 0xd9b27a);
     for (let i = 0; i < 6; i++) {
-      k.add(rbox(W / 6, 0.12, 0.3, 0.02), i % 2 ? 0x1b1b22 : 0xf2c230, { at: [-W / 2 + W / 12 + (i * W) / 6, H + 0.02, L - 0.15], ink: false });
+      k.add(rbox(W / 6, 0.12, 0.3, 0.02), i % 2 ? 0x1b1b22 : 0xf2c230, {
+        at: [-W / 2 + W / 12 + (i * W) / 6, H + 0.02, L - 0.15],
+        ink: false,
+      });
     }
-    for (const s of [-1, 1]) k.decal(0.55, TARGET, { at: [s * (W / 2 + 0.01), H * 0.45, L * 0.75], rot: [0, (s * Math.PI) / 2, 0] });
+    for (const s of [-1, 1])
+      k.decal(0.55, TARGET, { at: [s * (W / 2 + 0.01), H * 0.45, L * 0.75], rot: [0, (s * Math.PI) / 2, 0] });
     return k.build();
   });
 }
 
-const crateGeo = () => cached('launch-crate', () => {
-  const k = new Kit(0.03).add(rbox(1.25, 1.25, 1.25, 0.06), 0xc0904e, { at: [0, 0.63, 0] });
-  for (const s of [-1, 1]) {
-    k.add(rbox(1.3, 0.16, 0.1, 0.02), 0x8e6634, { at: [0, 0.63 + s * 0.4, 0.63], ink: false })
-      .add(rbox(1.3, 0.16, 0.1, 0.02), 0x8e6634, { at: [0, 0.63 + s * 0.4, -0.63], ink: false });
-  }
-  return k.build();
-});
+const crateGeo = () =>
+  cached('launch-crate', () => {
+    const k = new Kit(0.03).add(rbox(1.25, 1.25, 1.25, 0.06), 0xc0904e, { at: [0, 0.63, 0] });
+    for (const s of [-1, 1]) {
+      k.add(rbox(1.3, 0.16, 0.1, 0.02), 0x8e6634, { at: [0, 0.63 + s * 0.4, 0.63], ink: false }).add(
+        rbox(1.3, 0.16, 0.1, 0.02),
+        0x8e6634,
+        { at: [0, 0.63 + s * 0.4, -0.63], ink: false },
+      );
+    }
+    return k.build();
+  });
 
-const barrelGeo = () => cached('launch-barrel', () => {
-  const k = new Kit(0.03).add(new THREE.CylinderGeometry(0.58, 0.58, 1.4, 14), 0xd8322a, { at: [0, 0.7, 0] });
-  for (const y of [0.25, 1.15]) k.add(new THREE.CylinderGeometry(0.6, 0.6, 0.1, 14), 0x8c1c18, { at: [0, y, 0], ink: false });
-  return k.add(new THREE.CylinderGeometry(0.6, 0.6, 0.3, 14), 0xf2c230, { at: [0, 0.7, 0], ink: false }).build();
-});
+const barrelGeo = () =>
+  cached('launch-barrel', () => {
+    const k = new Kit(0.03).add(new THREE.CylinderGeometry(0.58, 0.58, 1.4, 14), 0xd8322a, { at: [0, 0.7, 0] });
+    for (const y of [0.25, 1.15])
+      k.add(new THREE.CylinderGeometry(0.6, 0.6, 0.1, 14), 0x8c1c18, { at: [0, y, 0], ink: false });
+    return k.add(new THREE.CylinderGeometry(0.6, 0.6, 0.3, 14), 0xf2c230, { at: [0, 0.7, 0], ink: false }).build();
+  });
 
 /** A distance board's pole and flag, every 25 m past the lip. */
-const flagGeo = () => cached('launch-flag', () => new Kit(0.025)
-  .add(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), 0xf0f0ea, { at: [0, 1.2, 0] })
-  .add(rbox(0.05, 0.5, 0.8, 0.02), 0xe8408a, { at: [0, 2.1, 0.4] })
-  .build());
+const flagGeo = () =>
+  cached('launch-flag', () =>
+    new Kit(0.025)
+      .add(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), 0xf0f0ea, { at: [0, 1.2, 0] })
+      .add(rbox(0.05, 0.5, 0.8, 0.02), 0xe8408a, { at: [0, 2.1, 0.4] })
+      .build(),
+  );
 
 interface PropView {
   obj: THREE.Object3D;
   kind: PropKind;
-  x: number; y: number; z: number;
-  vx: number; vy: number; vz: number;
-  rx: number; rz: number; sx: number; sz: number;
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  rx: number;
+  rz: number;
+  sx: number;
+  sz: number;
   yaw: number;
   flying: boolean;
 }
@@ -91,7 +113,15 @@ export class LaunchView {
   private first = true;
   private shakeAmp = 0;
 
-  constructor(private readonly stage: Stage, private readonly l: Launch, seed: number, env: Env, paint: Paint, hat: Hat, vehicle: number) {
+  constructor(
+    private readonly stage: Stage,
+    private readonly l: Launch,
+    seed: number,
+    env: Env,
+    paint: Paint,
+    hat: Hat,
+    vehicle: number,
+  ) {
     stage.setEnv(env);
     this.track = new Track(LAUNCH.field.to + 30, seed, env, NO_ROAD, false);
     this.rider = new RiderView(paint.body, paint.ride, vehicle, paint.mark);
@@ -112,7 +142,22 @@ export class LaunchView {
     for (const p of l.props) {
       const obj = this.propMesh(p.kind, p.id);
       const yaw = p.kind === 'car' ? Math.PI / 2 : (p.id * 0.7) % 1.2;
-      this.props.push({ obj, kind: p.kind, x: p.x, y: 0, z: p.z, vx: 0, vy: 0, vz: 0, rx: 0, rz: 0, sx: 0, sz: 0, yaw, flying: false });
+      this.props.push({
+        obj,
+        kind: p.kind,
+        x: p.x,
+        y: 0,
+        z: p.z,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        rx: 0,
+        rz: 0,
+        sx: 0,
+        sz: 0,
+        yaw,
+        flying: false,
+      });
       place(obj, p.x, 0, p.z, yaw);
       this.group.add(obj);
     }
@@ -208,10 +253,17 @@ export class LaunchView {
     b.z += b.v * dt;
     if (!b.air && b.z < LAUNCH.lip) b.y = Launch.ramp(b.z);
     else {
-      if (!b.air && b.y > 0) { b.air = true; b.vy = b.v * 0.3; }
+      if (!b.air && b.y > 0) {
+        b.air = true;
+        b.vy = b.v * 0.3;
+      }
       b.vy -= LAUNCH.gravity * dt;
       b.y = Math.max(0, b.y + b.vy * dt);
-      if (b.y === 0 && b.air) { b.air = false; b.v *= 0.4; this.fx.dust(b.x, b.z, b.v, Math.random); }
+      if (b.y === 0 && b.air) {
+        b.air = false;
+        b.v *= 0.4;
+        this.fx.dust(b.x, b.z, b.v, Math.random);
+      }
     }
     place(this.rider.root, b.x, b.y, b.z);
     if (b.y > 0 && b.z < LAUNCH.lip) this.rider.root.rotateX(-SLOPE);

@@ -7,7 +7,19 @@ import * as L from './ladder';
 import * as LAW from './law';
 import { rivalThink, laneClearance } from './ai';
 import { Road } from './road';
-import { clamp, type Rider, type Car, type Pickup, type Patrol, type SimEvent, type Input, type WorldOpts, type Seen, type Hazard, type Slick } from './types';
+import {
+  clamp,
+  type Rider,
+  type Car,
+  type Pickup,
+  type Patrol,
+  type SimEvent,
+  type Input,
+  type WorldOpts,
+  type Seen,
+  type Hazard,
+  type Slick,
+} from './types';
 import { targetFor, tryAttack, resolveAttack, updatePickups } from './combat';
 import { chaseSetup, chaseEnd } from './chase';
 import { contacts } from './contacts';
@@ -30,9 +42,33 @@ export class World {
   readonly cars: Car[] = [];
   readonly pickups: Pickup[] = [];
   readonly patrol: Patrol = {
-    active: false, mode: 'leave', t: 0, side: 1, units: 0, wait: 0, push: 1, hold: 0, x: 0, z: 0, px: 0, pz: 0, speed: 0,
-    from: 'behind', move: 'block', press: 0, blockAhead: 0, pullOutAt: 0, pace: 0,
-    react: 10, top: 32, vx: 0, laneX: 0, laneT: 0, slowT: 0, haltT: 0, resume: 'block',
+    active: false,
+    mode: 'leave',
+    t: 0,
+    side: 1,
+    units: 0,
+    wait: 0,
+    push: 1,
+    hold: 0,
+    x: 0,
+    z: 0,
+    px: 0,
+    pz: 0,
+    speed: 0,
+    from: 'behind',
+    move: 'block',
+    press: 0,
+    blockAhead: 0,
+    pullOutAt: 0,
+    pace: 0,
+    react: 10,
+    top: 32,
+    vx: 0,
+    laneX: 0,
+    laneT: 0,
+    slowT: 0,
+    haltT: 0,
+    resume: 'block',
   };
   /** Patrol dice: their own stream, so they don't shift traffic or AI. Busy-ness and first arrival are per race. */
   readonly patrolRng: Prng;
@@ -125,13 +161,15 @@ export class World {
     this.funRng = new Prng(opts.seed * 29 + 13);
     const [lo, hi] = LAW.PATROL.count;
     const count = lo + this.patrolRng.int(hi - lo + 1);
-    this.patrolRate = LAW.PATROL.busyGap[0] + (LAW.PATROL.busyGap[1] - LAW.PATROL.busyGap[0]) * (count - lo) / (hi - lo);
+    this.patrolRate =
+      LAW.PATROL.busyGap[0] + ((LAW.PATROL.busyGap[1] - LAW.PATROL.busyGap[0]) * (count - lo)) / (hi - lo);
     const busy = (count - lo) / (hi - lo);
     this.patrolCount = count + this.div.patrol + (mut === 'police' ? MUTATOR.patrol : 0);
     const [s0, s1] = LAW.PATROL.startAt;
     this.patrolFrom = this.length * clamp(s1 - (s1 - s0) * busy + (this.patrolRng.float() - 0.5) * 0.1, s0, s1);
     this.grudges = new Set(opts.grudges ?? []);
-    this.nemesis = opts.nemesis !== undefined && opts.nemesis >= 1 && opts.nemesis <= C.ROSTER.length ? opts.nemesis : -1;
+    this.nemesis =
+      opts.nemesis !== undefined && opts.nemesis >= 1 && opts.nemesis <= C.ROSTER.length ? opts.nemesis : -1;
     lineUp(this, opts, rk, bats);
     this.gridX = this.player.x;
     if (this.chase) chaseSetup(this);
@@ -157,7 +195,11 @@ export class World {
   /** Note where everyone ended this tick, for the others' late view of them. */
   private remember(): void {
     const i = this.tick % C.AI.memory;
-    for (const r of this.riders) { r.hx[i] = r.x; r.hz[i] = r.z; r.hv[i] = r.speed; }
+    for (const r of this.riders) {
+      r.hx[i] = r.x;
+      r.hz[i] = r.z;
+      r.hv[i] = r.speed;
+    }
   }
 
   /**
@@ -201,7 +243,12 @@ export class World {
 
   step(): void {
     this.tick++;
-    for (const r of this.riders) { r.px = r.x; r.pz = r.z; r.bikePX = r.bikeX; r.bikePZ = r.bikeZ; }
+    for (const r of this.riders) {
+      r.px = r.x;
+      r.pz = r.z;
+      r.bikePX = r.bikeX;
+      r.bikePZ = r.bikeZ;
+    }
     for (const c of this.cars) c.pz = c.z;
     this.patrol.px = this.patrol.x;
     this.patrol.pz = this.patrol.z;
@@ -221,7 +268,10 @@ export class World {
     updatePickups(this);
     updateHazards(this);
     // on a security shift the player is the security: no buggies, hunters or thugs
-    if (!this.chase) { updatePatrol(this); leaderThreats(this); }
+    if (!this.chase) {
+      updatePatrol(this);
+      leaderThreats(this);
+    }
     this.checkFinish();
     this.remember();
   }

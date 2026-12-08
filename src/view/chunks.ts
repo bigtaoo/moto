@@ -50,18 +50,35 @@ export class Chunks {
     }
     for (const list of buckets.values()) {
       const mesh = new THREE.InstancedMesh(geo, mat, list.length);
-      list.forEach((it, i) => { mesh.setMatrixAt(i, it.m); if (it.c) mesh.setColorAt(i, it.c); });
+      list.forEach((it, i) => {
+        mesh.setMatrixAt(i, it.m);
+        if (it.c) mesh.setColorAt(i, it.c);
+      });
       this.group.add(mesh);
     }
   }
 
   /** A strip in slices sharing one material. */
-  strips(from: number, to: number, mat: THREE.Material, xs: number[], yOff: (x: number, z: number) => number, color?: (x: number, z: number) => THREE.Color): void {
-    for (let z = from; z < to; z += CHUNK) this.group.add(new THREE.Mesh(this.strip(z, Math.min(z + CHUNK, to), xs, yOff, color), mat));
+  strips(
+    from: number,
+    to: number,
+    mat: THREE.Material,
+    xs: number[],
+    yOff: (x: number, z: number) => number,
+    color?: (x: number, z: number) => THREE.Color,
+  ): void {
+    for (let z = from; z < to; z += CHUNK)
+      this.group.add(new THREE.Mesh(this.strip(z, Math.min(z + CHUNK, to), xs, yOff, color), mat));
   }
 
   /** One slice of a strip: a row of vertices every SEG m, bent onto the road by toWorld. */
-  strip(from: number, to: number, xs: number[], yOff: (x: number, z: number) => number, color?: (x: number, z: number) => THREE.Color): THREE.BufferGeometry {
+  strip(
+    from: number,
+    to: number,
+    xs: number[],
+    yOff: (x: number, z: number) => number,
+    color?: (x: number, z: number) => THREE.Color,
+  ): THREE.BufferGeometry {
     const rows = Math.ceil((to - from) / SEG) + 1;
     const cols = xs.length;
     const pos = new Float32Array(rows * cols * 3);
@@ -75,7 +92,10 @@ export class Chunks {
         toWorld(xs[c], yOff(xs[c], z), z, v);
         pos.set([v.x, v.y, v.z], i * 3);
         uv.set([c / (cols - 1), z / 8], i * 2);
-        if (col && color) { const k = color(xs[c], z); col.set([k.r, k.g, k.b], i * 3); }
+        if (col && color) {
+          const k = color(xs[c], z);
+          col.set([k.r, k.g, k.b], i * 3);
+        }
       }
     }
     const idx: number[] = [];
@@ -110,7 +130,12 @@ export class Chunks {
    * renderer recomposes nothing, which is all the saving the old line was after.
    */
   seal(): void {
-    this.group.traverse((o) => { if (o !== this.group) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
+    this.group.traverse((o) => {
+      if (o !== this.group) {
+        o.updateMatrix();
+        o.matrixAutoUpdate = false;
+      }
+    });
     this.group.updateMatrixWorld(true);
   }
 }

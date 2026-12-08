@@ -110,7 +110,11 @@ export const WEAPON = {
  * Knocked into something: a rider who hits a car or slams the barrier (still moving sideways at wallVx or
  * more) within `ticks` ticks of a blow goes down, and it counts for whoever struck them. A bat or pan carries a rider in the outer lane into it; a fist only one already riding the barrier.
  */
-export const SHOVE = { ticks: 24, wallVx: 1, carry: 0.88 /* sideways speed kept per tick while staggered (0.82 otherwise) */ };
+export const SHOVE = {
+  ticks: 24,
+  wallVx: 1,
+  carry: 0.88 /* sideways speed kept per tick while staggered (0.82 otherwise) */,
+};
 
 /** A blow on an armed rider can knock the weapon loose: an empty-handed striker takes it, an armed one knocks it to the road. */
 export const STEAL = { player: 0.35, ai: 0.15 };
@@ -195,7 +199,17 @@ export const CAR = { halfW: 0.95, halfL: 2.2, riderHalfW: 0.4, minSpeed: 9, maxS
  * boundary, so without the wander the painted lines would be rails no car could ever touch you on. Half a
  * metre of it closes that gap now and then, which makes riding the line a gamble rather than a free ride.
  */
-export const TRAFFIC = { ahead: 260, behind: 50, spawnFrom: 170, base: 9, extra: 6, gap: 14, wall: 34, sway: 0.5, swayS: 7 };
+export const TRAFFIC = {
+  ahead: 260,
+  behind: 50,
+  spawnFrom: 170,
+  base: 9,
+  extra: 6,
+  gap: 14,
+  wall: 34,
+  sway: 0.5,
+  swayS: 7,
+};
 
 /**
  * Whoever leads gets company: after a short breather, either a rival hunts them down from behind or
@@ -377,8 +391,18 @@ export const WORKS = { len: [90, 150] as const, taper: 26, out: 14, edge: 3.1, c
  * once per trail whether to take it: take[0] + take[1] * awareness.
  */
 export const CUT = {
-  len: [150, 210] as const, gap: 24, merge: 22, split: 8.2, inner: 9.9, outer: 13.3, mid: 11.6,
-  gain: 1.3, top: 0.9, take: [0.3, 0.55] as const, look: 90, lineUp: 60,
+  len: [150, 210] as const,
+  gap: 24,
+  merge: 22,
+  split: 8.2,
+  inner: 9.9,
+  outer: 13.3,
+  mid: 11.6,
+  gain: 1.3,
+  top: 0.9,
+  take: [0.3, 0.55] as const,
+  look: 90,
+  lineUp: 60,
 };
 
 /**
@@ -391,7 +415,18 @@ export const CUT = {
  * ramp pointed them at and ate the car standing in it. At 0.45 the base bike moves 3.8 m/s up there: enough
  * to pick which lane to come down in, not enough to cross the road. It is a lean, not a carve.
  */
-export const RAMP = { halfW: 1.2, trailHalfW: 1.7, air: 0.035, airSteer: 0.45, minSpeed: 10, boost: 1.08, stompX: 1.1, stompZ: 1.6, before: 10, after: 3 };
+export const RAMP = {
+  halfW: 1.2,
+  trailHalfW: 1.7,
+  air: 0.035,
+  airSteer: 0.45,
+  minSpeed: 10,
+  boost: 1.08,
+  stompX: 1.1,
+  stompZ: 1.6,
+  before: 10,
+  after: 3,
+};
 
 export const PLAYER_BODY = 0xf2c230;
 export const PLAYER_RIDE = 0x2a6fdb;

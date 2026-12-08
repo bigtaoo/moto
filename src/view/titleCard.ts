@@ -39,8 +39,13 @@ export interface TitleCardActions {
 export function drawTitle(save: Save, on: TitleCardActions): void {
   const best = document.getElementById('best');
   if (best && save.races > 0) {
-    best.textContent = t('best', { div: stageName(save.div, save.tier, save.endless), n: save.cup.race + 1, m: cupRaces(save.cup), cash: save.cash })
-      + (save.titles ? t('champs', { n: save.titles }) : '');
+    best.textContent =
+      t('best', {
+        div: stageName(save.div, save.tier, save.endless),
+        n: save.cup.race + 1,
+        m: cupRaces(save.cup),
+        cash: save.cash,
+      }) + (save.titles ? t('champs', { n: save.titles }) : '');
     const g = cupGoal(save.cup, save.div, save.gate);
     if (g) best.textContent += ` · ${goalText(g)}`;
   }
@@ -54,32 +59,60 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   info.innerHTML = titleInfo(save, on.ach, ad);
   if (ad) tele.adOffer('streak_double');
   const x2 = info.querySelector<HTMLButtonElement>('.x2');
-  if (x2) streakDouble(save, x2, () => { if (on.onTitle()) drawTitle(save, on); });
+  if (x2)
+    streakDouble(save, x2, () => {
+      if (on.onTitle()) drawTitle(save, on);
+    });
   const sh = info.querySelector<HTMLButtonElement>('.shiftgo');
-  if (sh) sh.onclick = () => { if (on.onTitle()) on.shift(); };
+  if (sh)
+    sh.onclick = () => {
+      if (on.onTitle()) on.shift();
+    };
   const fr = info.querySelector<HTMLButtonElement>('.freego');
-  if (fr) fr.onclick = () => { if (on.onTitle()) on.free(); };
+  if (fr)
+    fr.onclick = () => {
+      if (on.onTitle()) on.free();
+    };
   const st = info.querySelector<HTMLButtonElement>('.stopgo');
-  if (st) st.onclick = () => { if (on.onTitle()) on.stop(); };
+  if (st)
+    st.onclick = () => {
+      if (on.onTitle()) on.stop();
+    };
   const lg = info.querySelector<HTMLButtonElement>('.launchgo');
-  if (lg) lg.onclick = () => { if (on.onTitle()) on.launch(); };
+  if (lg)
+    lg.onclick = () => {
+      if (on.onTitle()) on.launch();
+    };
   const gg = info.querySelector<HTMLButtonElement>('.garagego');
-  if (gg) gg.onclick = () => { if (on.onTitle()) on.garage(); };
+  if (gg)
+    gg.onclick = () => {
+      if (on.onTitle()) on.garage();
+    };
   const og = info.querySelector<HTMLButtonElement>('.optsgo');
-  if (og) og.onclick = () => { if (on.onTitle()) on.opts(); };
+  if (og)
+    og.onclick = () => {
+      if (on.onTitle()) on.opts();
+    };
   // 3.3.66: the two folds are pages of their own now, so the card itself stays one screen
   const dl = info.querySelector<HTMLButtonElement>('.dailygo');
-  if (dl) dl.onclick = () => {
-    if (!on.onTitle()) return;
-    const page = openPage(on.app, t('daily'), dailyPage(save).body);
-    const dr = page.el.querySelector<HTMLButtonElement>('.dracego');
-    if (dr) dr.onclick = () => { page.close(); if (on.onTitle()) on.dailyRace(); };
-    const db = page.el.querySelector<HTMLButtonElement>('.dboardgo');
-    if (db) db.onclick = () => openBoard(on.app, 'daily_points');
-  };
+  if (dl)
+    dl.onclick = () => {
+      if (!on.onTitle()) return;
+      const page = openPage(on.app, t('daily'), dailyPage(save).body);
+      const dr = page.el.querySelector<HTMLButtonElement>('.dracego');
+      if (dr)
+        dr.onclick = () => {
+          page.close();
+          if (on.onTitle()) on.dailyRace();
+        };
+      const db = page.el.querySelector<HTMLButtonElement>('.dboardgo');
+      if (db) db.onclick = () => openBoard(on.app, 'daily_points');
+    };
   const ac = info.querySelector<HTMLButtonElement>('.achsgo');
-  if (ac) ac.onclick = () => {
-    if (on.onTitle()) openPage(on.app, t('achievements', { n: save.ach.length, m: ACHIEVEMENTS.length }), achHtml(save, on.ach));
-  };
+  if (ac)
+    ac.onclick = () => {
+      if (on.onTitle())
+        openPage(on.app, t('achievements', { n: save.ach.length, m: ACHIEVEMENTS.length }), achHtml(save, on.ach));
+    };
   wireBoard(info, on.app);
 }

@@ -46,7 +46,7 @@ export class PerfSampler {
 
   /** One race frame's length; the full sample once SAMPLE_MS of them are in, else null. */
   frame(ms: number): Props | null {
-    if (this.skip) return (this.skip = false), null;
+    if (this.skip) return ((this.skip = false), null);
     if (!(ms > 0) || ms >= GAP_MS) return null;
     if (this.frames.length === 0) this.start = this.now() - ms;
     this.frames.push(ms);
@@ -115,7 +115,10 @@ export class RunStutter {
     if (!(ms > 0) || ms >= GAP_MS) return;
     this.count++;
     this.active += ms;
-    if (ms > this.max) { this.max = ms; this.maxAt = this.active; }
+    if (ms > this.max) {
+      this.max = ms;
+      this.maxAt = this.active;
+    }
     OVER.forEach((o, i) => ms >= o && this.over[i]++);
   }
 
@@ -139,7 +142,17 @@ export class RunStutter {
 
 /** Races in the career as a bounded bucket: the cohort on every event. */
 export function careerBucket(races: number): string {
-  return races <= 0 ? '0' : races < 5 ? '1-4' : races < 20 ? '5-19' : races < 50 ? '20-49' : races < 100 ? '50-99' : '100+';
+  return races <= 0
+    ? '0'
+    : races < 5
+      ? '1-4'
+      : races < 20
+        ? '5-19'
+        : races < 50
+          ? '20-49'
+          : races < 100
+            ? '50-99'
+            : '100+';
 }
 
 /** A division of a season as one bounded step: `amateur_rookie_meadow`, `legend_neon_coast` (15 of them). */
@@ -161,10 +174,14 @@ export function stepIndex(div: number, tier: number, cupRace: number, cupRaces: 
  */
 export function deviceFields(ua: string, touchPoints: number, bridgeType: string | null): Props {
   const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
-  const device = ipad || /iPhone|iPod/.test(ua) ? 'ios'
-    : /Android/.test(ua) ? 'android'
-    : /Windows|Macintosh|Linux|CrOS/.test(ua) ? 'desktop'
-    : 'other';
+  const device =
+    ipad || /iPhone|iPod/.test(ua)
+      ? 'ios'
+      : /Android/.test(ua)
+        ? 'android'
+        : /Windows|Macintosh|Linux|CrOS/.test(ua)
+          ? 'desktop'
+          : 'other';
   const form = bridgeType === 'mobile' || bridgeType === 'tablet' || bridgeType === 'desktop' ? bridgeType : 'unknown';
   return { device, form, touch: touchPoints > 0 };
 }

@@ -23,8 +23,17 @@ const NO_SCROLL = new Set([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright
  * pressing the key marked A (code KeyQ) still steers left.
  */
 const CODES: Record<string, string> = {
-  KeyA: 'a', KeyD: 'd', KeyS: 's', KeyJ: 'j', KeyT: 't', KeyP: 'p', Space: ' ',
-  ArrowLeft: 'arrowleft', ArrowRight: 'arrowright', ArrowUp: 'arrowup', ArrowDown: 'arrowdown',
+  KeyA: 'a',
+  KeyD: 'd',
+  KeyS: 's',
+  KeyJ: 'j',
+  KeyT: 't',
+  KeyP: 'p',
+  Space: ' ',
+  ArrowLeft: 'arrowleft',
+  ArrowRight: 'arrowright',
+  ArrowUp: 'arrowup',
+  ArrowDown: 'arrowdown',
 };
 export const keyOf = (e: { code?: string; key?: string }): string => CODES[e.code ?? ''] ?? (e.key ?? '').toLowerCase();
 
@@ -40,7 +49,9 @@ let seenKind: ControlKind | null = null;
  */
 export const controlKind = (): ControlKind => seenKind ?? (DESKTOP ? 'key' : 'touch');
 /** Called from the handlers that drive the bike, so a click only to give the iframe focus does not count. */
-const sawKind = (k: ControlKind): void => { seenKind = k; };
+const sawKind = (k: ControlKind): void => {
+  seenKind = k;
+};
 
 /** What to call each control, in the words of whatever the player is actually pressing. */
 export const STEER_WORD = { key: 'hintSteerKeys', mouse: 'hintSteerDrag', touch: 'hintSteerDrag' } as const;
@@ -110,7 +121,12 @@ export class Controls {
    *   against the barrier (to slip into a trail's opening when it comes) doesn't leave the next drag offset
    * @param gain screen px the bike moves per metre across the road (0 before a race has a view)
    */
-  constructor(private readonly el: HTMLElement, private readonly playerX: () => number, private readonly reach: () => [number, number], private readonly gain: () => number = () => 0) {
+  constructor(
+    private readonly el: HTMLElement,
+    private readonly playerX: () => number,
+    private readonly reach: () => [number, number],
+    private readonly gain: () => number = () => 0,
+  ) {
     // focusable without a tab stop, so grab() has something inside the document to put the focus on
     el.tabIndex = -1;
     el.style.outline = 'none';
@@ -123,7 +139,10 @@ export class Controls {
     window.addEventListener('pointercancel', this.up);
     window.addEventListener('keydown', this.key);
     window.addEventListener('keyup', this.key);
-    window.addEventListener('blur', () => { this.keys.clear(); this.syncKeys(); });
+    window.addEventListener('blur', () => {
+      this.keys.clear();
+      this.syncKeys();
+    });
   }
 
   /**
@@ -137,7 +156,11 @@ export class Controls {
    */
   grab(): void {
     window.focus();
-    try { this.el.focus({ preventScroll: true }); } catch { /* not focusable yet */ }
+    try {
+      this.el.focus({ preventScroll: true });
+    } catch {
+      /* not focusable yet */
+    }
   }
 
   reset(): void {
@@ -161,7 +184,15 @@ export class Controls {
     }
     const [lo, hi] = this.reach();
     const anchor = Math.max(lo, Math.min(hi, this.targetX ?? this.playerX()));
-    this.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false, anchor, gain: this.gain() };
+    this.drag = {
+      id: e.pointerId,
+      x0: e.clientX,
+      y0: e.clientY,
+      t0: performance.now(),
+      moved: false,
+      anchor,
+      gain: this.gain(),
+    };
   };
 
   private readonly move = (e: PointerEvent): void => {
@@ -193,7 +224,10 @@ export class Controls {
     if (NO_SCROLL.has(k)) e.preventDefault();
     if (e.type === 'keydown') {
       this.onAny?.();
-      if (k === 'p') { this.onPause?.(); return; }
+      if (k === 'p') {
+        this.onPause?.();
+        return;
+      }
       if (k === 't' && !e.repeat) this.taunt = true;
       if ((k === ' ' || k === 'j') && !e.repeat) this.attack = true;
       if (NO_SCROLL.has(k) || k === 'a' || k === 'd' || k === 'j' || k === 's') sawKind('key');

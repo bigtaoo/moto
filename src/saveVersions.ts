@@ -12,8 +12,12 @@ import { FIRST_CUP } from './career';
 /** A save as JSON.parse gave it: nothing in it is trusted yet. */
 export type RawSave = Record<string, unknown>;
 
-const num = (v: unknown): number => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
-const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+const num = (v: unknown): number => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+const obj = (v: unknown): Record<string, unknown> | null =>
+  v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 
 /** 3.3.35 renamed two knockdown achievements with their targets: old id -> today's. */
 const ACH_WAS: Record<string, string> = { kos25: 'koRace', kos1000: 'koLife' };

@@ -45,7 +45,8 @@ export function buildRide(v: number, ride: number): { kit: Kit; seat: number | n
         .add(rbox(0.63, 0.4, 0.03, 0.01), STEEL, { at: [0, 0.83, 0.56] })
         .add(rbox(0.52, 0.03, 0.78, 0.01), STEEL, { at: [0, 0.2, 0.97] })
         .add(rbox(0.34, 0.04, 0.44, 0.015), ride, { at: [0, 0.21, -0.04] });
-      for (const z of [0.72, 0.9, 1.08, 1.26]) k.add(rbox(0.65, 0.02, 0.02, 0.008), JOINT, { at: [0, 0.82, z], ink: false });
+      for (const z of [0.72, 0.9, 1.08, 1.26])
+        k.add(rbox(0.65, 0.02, 0.02, 0.008), JOINT, { at: [0, 0.82, z], ink: false });
       pole(0.02, [-0.12, 0.2, 0.15], [-0.12, 0.2, 0.58]);
       pole(0.02, [0.12, 0.2, 0.15], [0.12, 0.2, 0.58]);
       return { kit: k, seat: null };
@@ -65,8 +66,9 @@ export function buildRide(v: number, ride: number): { kit: Kit; seat: number | n
         caster(x, z, 0.05);
       }
       for (const x of [-0.29, 0.29]) {
-        k.add(rbox(0.06, 0.04, 0.3, 0.015), JOINT, { at: [x, 0.8, 0.02] })
-          .add(rbox(0.04, 0.22, 0.04, 0.01), JOINT, { at: [x, 0.68, -0.06] });
+        k.add(rbox(0.06, 0.04, 0.3, 0.015), JOINT, { at: [x, 0.8, 0.02] }).add(rbox(0.04, 0.22, 0.04, 0.01), JOINT, {
+          at: [x, 0.68, -0.06],
+        });
       }
       return { kit: k, seat: 0.62 };
     }
@@ -83,21 +85,32 @@ export function buildRide(v: number, ride: number): { kit: Kit; seat: number | n
       pole(0.035, [0, 0.62, 0.74], [0, 1.0, 0.52]);
       for (const x of [-0.3, 0.3]) for (const z of [-0.36, 0.62]) caster(x, z, 0.16);
       pole(0.012, [-0.24, 0.38, -0.5], [-0.24, 1.75, -0.56]);
-      k.add(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -0.2, 0), new THREE.Vector3(0, -0.1, -0.3)]).toNonIndexed(),
-        FLAME, { at: [-0.24, 1.75, -0.56], ink: false });
+      k.add(
+        new THREE.BufferGeometry()
+          .setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -0.2, 0), new THREE.Vector3(0, -0.1, -0.3)])
+          .toNonIndexed(),
+        FLAME,
+        { at: [-0.24, 1.75, -0.56], ink: false },
+      );
       return { kit: k, seat: 0.72 };
     }
     case 4: {
       // toilet rocket: bowl and seat, the tank as the backrest, a booster underneath with its flame
       k.add(new THREE.CylinderGeometry(0.27, 0.19, 0.4, 14), PORCELAIN, { at: [0, 0.36, 0.08], scale: [0.9, 1, 1.15] })
-        .add(new THREE.TorusGeometry(0.22, 0.045, 6, 16).rotateX(Math.PI / 2), ride, { at: [0, 0.58, 0.08], scale: [0.9, 1, 1.15] })
+        .add(new THREE.TorusGeometry(0.22, 0.045, 6, 16).rotateX(Math.PI / 2), ride, {
+          at: [0, 0.58, 0.08],
+          scale: [0.9, 1, 1.15],
+        })
         .add(rbox(0.5, 0.46, 0.2, 0.06), PORCELAIN, { at: [0, 0.84, -0.36] })
         .add(rbox(0.54, 0.05, 0.24, 0.02), ride, { at: [0, 1.08, -0.36] })
         .add(rbox(0.08, 0.03, 0.03, 0.01), STEEL, { at: [0.2, 0.98, -0.25], ink: false })
         .add(new THREE.CylinderGeometry(0.16, 0.16, 0.8, 12).rotateX(Math.PI / 2), STEEL, { at: [0, 0.22, -0.3] })
         .add(new THREE.CylinderGeometry(0.12, 0.17, 0.18, 12).rotateX(Math.PI / 2), JOINT, { at: [0, 0.22, -0.78] })
         .add(new THREE.ConeGeometry(0.12, 0.55, 10).rotateX(-Math.PI / 2), FLAME, { at: [0, 0.22, -1.14], ink: false })
-        .add(new THREE.ConeGeometry(0.06, 0.32, 8).rotateX(-Math.PI / 2), 0xfff0a0, { at: [0, 0.22, -1.0], ink: false });
+        .add(new THREE.ConeGeometry(0.06, 0.32, 8).rotateX(-Math.PI / 2), 0xfff0a0, {
+          at: [0, 0.22, -1.0],
+          ink: false,
+        });
       for (const x of [-0.22, 0.22]) caster(x, 0.3, 0.09);
       caster(0, -0.62, 0.08);
       return { kit: k, seat: 0.62 };
@@ -108,7 +121,10 @@ export function buildRide(v: number, ride: number): { kit: Kit; seat: number | n
         .add(rbox(0.86, 0.06, 1.54, 0.03), ride, { at: [0, 0.76, 0.06] })
         .add(rbox(0.68, 0.02, 1.34, 0.01), 0x6ec6f0, { at: [0, 0.795, 0.06], ink: false })
         .add(new THREE.CylinderGeometry(0.2, 0.25, 0.8, 12).rotateX(Math.PI / 2), STEEL, { at: [0, 0.62, -0.98] })
-        .add(new THREE.CylinderGeometry(0.15, 0.15, 0.02, 12).rotateX(Math.PI / 2), JOINT, { at: [0, 0.62, -0.57], ink: false })
+        .add(new THREE.CylinderGeometry(0.15, 0.15, 0.02, 12).rotateX(Math.PI / 2), JOINT, {
+          at: [0, 0.62, -0.57],
+          ink: false,
+        })
         .add(new THREE.ConeGeometry(0.17, 0.7, 10).rotateX(-Math.PI / 2), FLAME, { at: [0, 0.62, -1.73], ink: false })
         .add(new THREE.ConeGeometry(0.08, 0.4, 8).rotateX(-Math.PI / 2), 0xfff0a0, { at: [0, 0.62, -1.55], ink: false })
         .add(ball(0.07), TARGET, { at: [0.26, 0.86, 0.66] })
@@ -116,7 +132,8 @@ export function buildRide(v: number, ride: number): { kit: Kit; seat: number | n
         .add(rbox(0.04, 0.02, 0.05, 0.01), FLAME, { at: [0.26, 0.95, 0.75], ink: false });
       pole(0.025, [0, 0.76, 0.76], [0, 0.98, 0.76]);
       pole(0.025, [0, 0.98, 0.76], [0, 0.95, 0.6]);
-      for (const x of [-0.3, 0.3]) for (const z of [-0.5, 0.62]) k.add(ball(0.08), BRASS, { at: [x, 0.13, z], scale: [1, 1.4, 1] });
+      for (const x of [-0.3, 0.3])
+        for (const z of [-0.5, 0.62]) k.add(ball(0.08), BRASS, { at: [x, 0.13, z], scale: [1, 1.4, 1] });
       return { kit: k, seat: 0.6 };
     }
     default: {
@@ -127,10 +144,13 @@ export function buildRide(v: number, ride: number): { kit: Kit; seat: number | n
         .add(rbox(0.12, 0.12, 0.08, 0.03), ride, { at: [0, 1.0, 0.5], rot: [-0.12, 0, 0] })
         .add(new THREE.CircleGeometry(0.035, 8), 0xfff4c0, { at: [0, 1.0, 0.545], ink: false })
         .add(new THREE.CylinderGeometry(0.03, 0.03, 0.62, 8).rotateZ(Math.PI / 2), STEEL, { at: [0, 1.18, 0.5] });
-      for (const x of [-0.27, 0.27]) k.add(new THREE.CylinderGeometry(0.042, 0.042, 0.13, 8).rotateZ(Math.PI / 2), JOINT, { at: [x, 1.18, 0.5] });
+      for (const x of [-0.27, 0.27])
+        k.add(new THREE.CylinderGeometry(0.042, 0.042, 0.13, 8).rotateZ(Math.PI / 2), JOINT, { at: [x, 1.18, 0.5] });
       for (const z of [-0.44, 0.47]) {
-        k.add(wheel(0.15, 0.1), TYRE, { at: [0, 0.15, z] })
-          .add(wheel(0.07, 0.11), HUB, { at: [0, 0.15, z], ink: false });
+        k.add(wheel(0.15, 0.1), TYRE, { at: [0, 0.15, z] }).add(wheel(0.07, 0.11), HUB, {
+          at: [0, 0.15, z],
+          ink: false,
+        });
       }
       k.add(rbox(0.14, 0.04, 0.3, 0.015), ride, { at: [0, 0.31, -0.42], rot: [0.25, 0, 0] });
       return { kit: k, seat: null };

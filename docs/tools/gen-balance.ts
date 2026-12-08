@@ -29,8 +29,12 @@ const money = (x: number) => `$${Math.round(x).toLocaleString('en-US')}`;
 const sgn = (x: number) => (x > 0 ? `+${n(x)}` : n(x));
 
 p('# 平衡表', '');
-p('> **以代码为准，本表由脚本生成，不要手改。** 改数值请改 `src/sim/config.ts`、`src/sim/ladder.ts`、`src/sim/law.ts`、`src/shop.ts`，');
-p('> 然后运行 `npx tsx docs/tools/gen-balance.ts` 重新生成（`--check` 只检查是否过期）。每个数为什么是这个值，看代码里的注释和它引用的 `§3.3.xx`（在 [轮次/](轮次/README.md) 里）。');
+p(
+  '> **以代码为准，本表由脚本生成，不要手改。** 改数值请改 `src/sim/config.ts`、`src/sim/ladder.ts`、`src/sim/law.ts`、`src/shop.ts`，',
+);
+p(
+  '> 然后运行 `npx tsx docs/tools/gen-balance.ts` 重新生成（`--check` 只检查是否过期）。每个数为什么是这个值，看代码里的注释和它引用的 `§3.3.xx`（在 [轮次/](轮次/README.md) 里）。',
+);
 p('', `模拟版本 \`SIM_VERSION\` = ${C.SIM_VERSION}，${C.TICK_HZ} Hz 定步长。`, '');
 
 p('## 一局', '');
@@ -40,7 +44,13 @@ p(row('超时', `${C.TIME_CAP_S} s`, '`TIME_CAP_S`'));
 p(row('倒计时', `${C.COUNTDOWN_S} s`, '`COUNTDOWN_S`'));
 p(row('第一名过线后收尾', `${C.SWEEP_S} s`, '`SWEEP_S`'));
 p(row('道具点（赛道比例）', C.PICKUP_AT.join(' / '), '`PICKUP_AT`'));
-p(row('路宽 / 车道', `半宽 ${C.ROAD_HALF} m，车道 x = ${C.LANE_X.join(' / ')}，第 ${C.ONCOMING_LANE} 道对向`, '`ROAD_HALF` `LANE_X`'));
+p(
+  row(
+    '路宽 / 车道',
+    `半宽 ${C.ROAD_HALF} m，车道 x = ${C.LANE_X.join(' / ')}，第 ${C.ONCOMING_LANE} 道对向`,
+    '`ROAD_HALF` `LANE_X`',
+  ),
+);
 p('');
 
 p('## 新手前几局（按已完成局数）', '');
@@ -49,20 +59,36 @@ for (let i = 0; i < C.ROOKIE.rivalTop.length; i++) {
   p(row(i + 1, n(C.rookieEase(i, 'len')), n(C.rookieEase(i, 'traffic')), `${sgn(C.rookieTop(i))} m/s`));
 }
 const after = C.ROOKIE.rivalTop.length;
-p(row(`${after + 1} 起`, n(C.rookieEase(after, 'len')), n(C.rookieEase(after, 'traffic')), `${sgn(C.rookieTop(after))} m/s`));
+p(
+  row(
+    `${after + 1} 起`,
+    n(C.rookieEase(after, 'len')),
+    n(C.rookieEase(after, 'traffic')),
+    `${sgn(C.rookieTop(after))} m/s`,
+  ),
+);
 p('');
 
 p('## 玩家', '');
 p(...head('属性', '基础值', '每级', '上限（级）', '各赛季开放到'));
 for (const k of ['top', 'steer', 'hp'] as const) {
-  p(row(k, n(C.PLAYER_BASE[k]), `+${n(L.UPGRADE_STEP[k])}`, L.UPGRADE_MAX[k], L.UPGRADE_CAP.map((c, i) => `${L.TIERS[i].name} ${c[k]}`).join(' / ')));
+  p(
+    row(
+      k,
+      n(C.PLAYER_BASE[k]),
+      `+${n(L.UPGRADE_STEP[k])}`,
+      L.UPGRADE_MAX[k],
+      L.UPGRADE_CAP.map((c, i) => `${L.TIERS[i].name} ${c[k]}`).join(' / '),
+    ),
+  );
 }
 p(row('accel', n(C.PLAYER_BASE.accel), '—', '—', '—'), '');
 p('升级价格是 `upgradeCost(level)`（`src/sim/config.ts`），level 是当前等级（买第 level+1 级）：', '');
 const maxLv = Math.max(L.UPGRADE_MAX.top, L.UPGRADE_MAX.steer, L.UPGRADE_MAX.hp);
 p(...head('当前等级', ...Array.from({ length: maxLv }, (_, i) => String(i))));
 p(row('价格', ...Array.from({ length: maxLv }, (_, i) => money(C.upgradeCost(i)))));
-const total = (k: 'top' | 'steer' | 'hp') => Array.from({ length: L.UPGRADE_MAX[k] }, (_, i) => C.upgradeCost(i)).reduce((a, b) => a + b, 0);
+const total = (k: 'top' | 'steer' | 'hp') =>
+  Array.from({ length: L.UPGRADE_MAX[k] }, (_, i) => C.upgradeCost(i)).reduce((a, b) => a + b, 0);
 p('', `全部买满：top ${money(total('top'))}，steer ${money(total('steer'))}，hp ${money(total('hp'))}。`, '');
 
 p('## 载具', '');
@@ -73,21 +99,85 @@ p('', `rung = 赛季 × ${L.DIVISIONS.length} + 级别，0 是生涯第一站。
 p('## 生涯：级别 × 赛季', '');
 p(`前 ${L.PROMOTE} 名升级别；赢下最高级别的杯进入下一赛季、回到第一个级别。`, '');
 p(...head('级别', '场景', 'mind', '车流', '保安车', '奖金倍数', '坡道', '施工', '近道'));
-for (const d of L.DIVISIONS) p(row(d.name, d.env, n(d.mind), n(d.traffic), d.patrol, n(d.prize), d.ramps, d.works, d.cuts));
+for (const d of L.DIVISIONS)
+  p(row(d.name, d.env, n(d.mind), n(d.traffic), d.patrol, n(d.prize), d.ramps, d.works, d.cuts));
 p('');
-p(...head('赛季', '对手加速 m/s（各级别）', 'mind', '对手 hp', '对手伤害', '车流', '车速 +m/s', '保安车', '奖金倍数', '长度'));
-for (const t of L.TIERS) p(row(t.name, t.top.map((x) => sgn(x)).join(' / '), sgn(t.mind), sgn(t.hp), sgn(t.dmg), n(t.traffic), sgn(t.flow), sgn(t.patrol), n(t.prize), n(t.len)));
-p('', `领先量 \`LEAD\`：玩家在第一阶领先 ${L.LEAD[0]} m/s，最后一阶 ${L.LEAD[1]} m/s。对手横移 \`RIVAL_STEER\` ${L.RIVAL_STEER} m/s（按极速 ${L.RIVAL_SPEED} 等比缩放）。`, '');
+p(
+  ...head(
+    '赛季',
+    '对手加速 m/s（各级别）',
+    'mind',
+    '对手 hp',
+    '对手伤害',
+    '车流',
+    '车速 +m/s',
+    '保安车',
+    '奖金倍数',
+    '长度',
+  ),
+);
+for (const t of L.TIERS)
+  p(
+    row(
+      t.name,
+      t.top.map((x) => sgn(x)).join(' / '),
+      sgn(t.mind),
+      sgn(t.hp),
+      sgn(t.dmg),
+      n(t.traffic),
+      sgn(t.flow),
+      sgn(t.patrol),
+      n(t.prize),
+      n(t.len),
+    ),
+  );
+p(
+  '',
+  `领先量 \`LEAD\`：玩家在第一阶领先 ${L.LEAD[0]} m/s，最后一阶 ${L.LEAD[1]} m/s。对手横移 \`RIVAL_STEER\` ${L.RIVAL_STEER} m/s（按极速 ${L.RIVAL_SPEED} 等比缩放）。`,
+  '',
+);
 p('每一站合起来（`stage(div, tier)`）：', '');
-p(...head('rung', '站', '对手加速', 'mind', '对手 hp/伤害', '车流', '保安车', '奖金倍数', '第一名奖金', '长度 m', '玩家载具 / 升级（careerGear）'));
-for (let t = 0; t < L.TIERS.length; t++) for (let d = 0; d < L.DIVISIONS.length; d++) {
-  const s = L.stage(d, t);
-  const g = L.careerGear(d, t);
-  p(row(L.rung(d, t), s.name, sgn(s.top), n(s.mind), `${sgn(s.hp)} / ${sgn(s.dmg)}`, n(s.traffic), s.patrol, n(s.prize), money(C.PRIZE[0] * s.prize), Math.round(C.RACE_LEN * s.len),
-    `${L.VEHICLES[g.vehicle].name}，${g.up.top}/${g.up.steer}/${g.up.hp}`));
-}
+p(
+  ...head(
+    'rung',
+    '站',
+    '对手加速',
+    'mind',
+    '对手 hp/伤害',
+    '车流',
+    '保安车',
+    '奖金倍数',
+    '第一名奖金',
+    '长度 m',
+    '玩家载具 / 升级（careerGear）',
+  ),
+);
+for (let t = 0; t < L.TIERS.length; t++)
+  for (let d = 0; d < L.DIVISIONS.length; d++) {
+    const s = L.stage(d, t);
+    const g = L.careerGear(d, t);
+    p(
+      row(
+        L.rung(d, t),
+        s.name,
+        sgn(s.top),
+        n(s.mind),
+        `${sgn(s.hp)} / ${sgn(s.dmg)}`,
+        n(s.traffic),
+        s.patrol,
+        n(s.prize),
+        money(C.PRIZE[0] * s.prize),
+        Math.round(C.RACE_LEN * s.len),
+        `${L.VEHICLES[g.vehicle].name}，${g.up.top}/${g.up.steer}/${g.up.hp}`,
+      ),
+    );
+  }
 const E = L.ENDLESS;
-p('', `生涯之后（Legend 最高级别每拿一次冠军 +1 级）：每级对手 +${E.top} m/s、mind +${E.mind}（最多 +${E.mindMax}）、每 ${E.hpEvery} 级 +1 hp、车流 +${n(E.traffic * 100)}%（最多 ${E.trafficMax} 级）、奖金 +${n(E.prize * 100)}%。`, '');
+p(
+  '',
+  `生涯之后（Legend 最高级别每拿一次冠军 +1 级）：每级对手 +${E.top} m/s、mind +${E.mind}（最多 +${E.mindMax}）、每 ${E.hpEvery} 级 +1 hp、车流 +${n(E.traffic * 100)}%（最多 ${E.trafficMax} 级）、奖金 +${n(E.prize * 100)}%。`,
+  '',
+);
 
 p('## 奖金（第一个级别的钱，乘以该站奖金倍数）', '');
 p(...head('名次', ...C.PRIZE.map((_, i) => String(i + 1))));
@@ -97,8 +187,18 @@ p(row('打下车 `KO_BONUS`', money(C.KO_BONUS)));
 p(row('推进车流/护栏 `SHOVE_BONUS`', money(C.SHOVE_BONUS)));
 p(row(`仇人（被同一人打下 ${C.GRUDGE_AT} 次）\`GRUDGE_BONUS\``, money(C.GRUDGE_BONUS)));
 p(row('擦车 `FLAIR.nearPay`', `${money(C.FLAIR.nearPay)}（≥ ${C.FLAIR.nearSpeed} m/s，间隙 ≤ ${C.FLAIR.nearGap} m）`));
-p(row('连续 KO `FLAIR.chainPay`', `每环 ${money(C.FLAIR.chainPay)}，${C.FLAIR.chainS} s 内，最多 ${C.FLAIR.chainMax} 环`));
-p(row('保安班 `CHASE`', `每抓一个 ${money(C.CHASE.bounty)}，全抓 ${money(C.CHASE.sweep)}，× 奖金倍数^${C.CHASE.curve}，${C.CHASE.unlock} 局后开放`));
+p(
+  row(
+    '连续 KO `FLAIR.chainPay`',
+    `每环 ${money(C.FLAIR.chainPay)}，${C.FLAIR.chainS} s 内，最多 ${C.FLAIR.chainMax} 环`,
+  ),
+);
+p(
+  row(
+    '保安班 `CHASE`',
+    `每抓一个 ${money(C.CHASE.bounty)}，全抓 ${money(C.CHASE.sweep)}，× 奖金倍数^${C.CHASE.curve}，${C.CHASE.unlock} 局后开放`,
+  ),
+);
 p(row('宿敌 `NEMESIS`', `对手 +${C.NEMESIS.top} m/s、aggr +${C.NEMESIS.aggr}、+${C.NEMESIS.hp} hp`));
 p('');
 
@@ -123,19 +223,30 @@ p('');
 p('## 保安车和通缉', '');
 p(...head('项', '值'));
 p(row('每局数量', `${LAW.PATROL.count[0]}–${LAW.PATROL.count[1]}（+ 站的 patrol）`));
-p(row('罚款（第一个级别的钱）', `靠边 $${LAW.PATROL.fine} + $${LAW.PATROL.fineStar}/星；逃跑 $${LAW.PATROL.ticket} + $${LAW.PATROL.ticketStar}/星，× 奖金倍数`));
-p(row('通缉星', `最多 ${LAW.HEAT.max}；附近出手 +${LAW.HEAT.hit}/下，打下车 +${LAW.HEAT.down}，逃跑 +${LAW.HEAT.flee}，靠边 −${LAW.HEAT.comply}，每秒 −${LAW.HEAT.decay}`));
+p(
+  row(
+    '罚款（第一个级别的钱）',
+    `靠边 $${LAW.PATROL.fine} + $${LAW.PATROL.fineStar}/星；逃跑 $${LAW.PATROL.ticket} + $${LAW.PATROL.ticketStar}/星，× 奖金倍数`,
+  ),
+);
+p(
+  row(
+    '通缉星',
+    `最多 ${LAW.HEAT.max}；附近出手 +${LAW.HEAT.hit}/下，打下车 +${LAW.HEAT.down}，逃跑 +${LAW.HEAT.flee}，靠边 −${LAW.HEAT.comply}，每秒 −${LAW.HEAT.decay}`,
+  ),
+);
 p('');
 
 p('## 商店', '');
 p(`带进场的武器（每局一件，价格 = 基价 × 奖金倍数^${S.CARRY_CURVE}，取整到 10）：`, '');
 const kinds = Object.keys(S.CARRY) as C.WeaponKind[];
 p(...head('站', ...kinds));
-for (let t = 0; t < L.TIERS.length; t++) for (let d = 0; d < L.DIVISIONS.length; d++) {
-  // carryPrice reads only div, tier and endless from the save.
-  const at = { div: d, tier: t, endless: 0 } as Parameters<typeof S.carryPrice>[0];
-  p(row(L.stage(d, t).name, ...kinds.map((k) => money(S.carryPrice(at, k)))));
-}
+for (let t = 0; t < L.TIERS.length; t++)
+  for (let d = 0; d < L.DIVISIONS.length; d++) {
+    // carryPrice reads only div, tier and endless from the save.
+    const at = { div: d, tier: t, endless: 0 } as Parameters<typeof S.carryPrice>[0];
+    p(row(L.stage(d, t).name, ...kinds.map((k) => money(S.carryPrice(at, k)))));
+  }
 p('', '外观（只用表演奖金 `save.show` 买，§3.3.79）：', '');
 p(...head('涂装', '价格', '开卖赛季'));
 S.PAINTS.forEach((x, i) => p(row(`paint${i}`, money(x.price), L.TIERS[S.PAINT_TIER[i]].name)));

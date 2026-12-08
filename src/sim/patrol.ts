@@ -26,7 +26,8 @@ export function updatePatrol(w: World): void {
   const units = w.patrolCount + Math.floor(w.heat) * LAW.HEAT.units;
   if (!pt.active) {
     if (pt.wait > 0) pt.wait--;
-    else if (riding && !p.finished && pt.units < units && p.z > w.patrolFrom && p.z < w.length - P.stopBefore) sendPatrol(w);
+    else if (riding && !p.finished && pt.units < units && p.z > w.patrolFrom && p.z < w.length - P.stopBefore)
+      sendPatrol(w);
     return;
   }
   pt.t++;
@@ -101,7 +102,8 @@ export function updatePatrol(w: World): void {
         else pt.mode = 'squeeze';
         pt.t = pt.hold = 0;
         w.events.push({ type: 'patrolWarn' });
-      } else if (gap > P.halfL + 2) leave(); // got past it while down
+      } else if (gap > P.halfL + 2)
+        leave(); // got past it while down
       else if (pt.t > P.giveUp * C.TICK_HZ) {
         if (-gap > 60) return patrolGone(w); // never came: it turns off far up the road
         leave();
@@ -153,9 +155,10 @@ export function updatePatrol(w: World): void {
         pt.push = -pt.side as Side;
         // never into a car: with one on the shoulder side coming up, it eases off and leaves them a gap
         // (unless the heat is up: then it's their own lookout)
-        want = w.heat < LAW.HEAT.rough && carOnShoulder(w, pt.push)
-          ? f.x + pt.side * (wide + 1)
-          : f.x + pt.side * (wide - P.squeezeIn);
+        want =
+          w.heat < LAW.HEAT.rough && carOnShoulder(w, pt.push)
+            ? f.x + pt.side * (wide + 1)
+            : f.x + pt.side * (wide - P.squeezeIn);
         steer = P.pushSteer;
       }
       if (!riding || pt.hold > pt.press || pt.t > pt.press + P.pressMax * C.TICK_HZ) leave();
@@ -187,10 +190,26 @@ export function updatePatrol(w: World): void {
       // weight it can't dart back out of a car's way there
       want = beside(pt.side);
       if (want < C.LANE_X[1] && s.x > -3.5) want = beside(-pt.side as Side);
-      speed = gap < -3 ? p.top + 10 : gap < 0.5 && Math.abs(pt.x - p.x) < P.halfW + P.riderHalfW + 0.3 ? p.speed + 3 : riding ? Math.max(4, p.speed - 15) : 16; // player down: just drive off
+      speed =
+        gap < -3
+          ? p.top + 10
+          : gap < 0.5 && Math.abs(pt.x - p.x) < P.halfW + P.riderHalfW + 0.3
+            ? p.speed + 3
+            : riding
+              ? Math.max(4, p.speed - 15)
+              : 16; // player down: just drive off
       if (gap > P.goneAt || -gap > P.goneAhead) return patrolGone(w);
       // wedged in traffic right by the player for a while: it pulls off the road rather than hold them up
-      if (pt.t > P.stuckSec * C.TICK_HZ && Math.abs(gap) < 8 && riding && pt.speed > p.speed - 3 && Math.abs(pt.x - p.x) < P.halfW + P.riderHalfW + 0.3) { w.patrolStuck++; return patrolGone(w); }
+      if (
+        pt.t > P.stuckSec * C.TICK_HZ &&
+        Math.abs(gap) < 8 &&
+        riding &&
+        pt.speed > p.speed - 3 &&
+        Math.abs(pt.x - p.x) < P.halfW + P.riderHalfW + 0.3
+      ) {
+        w.patrolStuck++;
+        return patrolGone(w);
+      }
       break;
   }
   speed = Math.max(0, pt.mode === 'leave' ? speed : Math.min(speed, pt.top));
@@ -222,10 +241,11 @@ export function patrolGone(w: World): void {
   const P = LAW.PATROL;
   w.patrol.active = false;
   const prog = clamp(w.player.z / w.length, 0, 1);
-  const sec = w.patrolRng.float() < P.pairChance
-    ? roll(w, P.pairGap)
-    : (P.gapEarly + (P.gapLate - P.gapEarly) * prog) * w.patrolRate * roll(w, P.gapJitter);
-  w.patrol.wait = Math.round(sec / (1 + LAW.HEAT.gap * w.heat) * C.TICK_HZ);
+  const sec =
+    w.patrolRng.float() < P.pairChance
+      ? roll(w, P.pairGap)
+      : (P.gapEarly + (P.gapLate - P.gapEarly) * prog) * w.patrolRate * roll(w, P.gapJitter);
+  w.patrol.wait = Math.round((sec / (1 + LAW.HEAT.gap * w.heat)) * C.TICK_HZ);
 }
 
 export function roll(w: World, r: readonly [number, number]): number {
@@ -237,8 +257,9 @@ export function sendPatrol(w: World): void {
   const pt = w.patrol;
   const p = w.player;
   const P = LAW.PATROL;
-  const plans = (['behind squeeze', 'ahead block', 'ahead squeeze'] as const)
-    .filter((k) => pt.units === 0 || k !== `${pt.from} ${pt.move}`);
+  const plans = (['behind squeeze', 'ahead block', 'ahead squeeze'] as const).filter(
+    (k) => pt.units === 0 || k !== `${pt.from} ${pt.move}`,
+  );
   const [from, move] = w.patrolRng.pick(plans).split(' ') as [Patrol['from'], Patrol['move']];
   let side: Side = w.patrolRng.float() < 0.5 ? -1 : 1;
   // never turns up in the oncoming lane: it comes from behind in the player's direction of travel
@@ -249,30 +270,56 @@ export function sendPatrol(w: World): void {
     w.cars.every((c) => Math.abs(c.x - cx) > C.CAR.halfW + P.halfW || Math.abs(c.z - cz) > C.CAR.halfL + P.halfL + 6);
   if (from === 'behind') {
     const cx = [x, C.LANE_X[1], C.LANE_X[2], C.LANE_X[3]].find((cx) => clear(cx, z));
-    if (cx === undefined) { pt.wait = C.TICK_HZ; return; }
+    if (cx === undefined) {
+      pt.wait = C.TICK_HZ;
+      return;
+    }
     x = cx;
   } else {
     // a same-direction side lane (lane 0 is oncoming)
     const z0 = p.z + roll(w, P.spawnAhead);
     let spot: { x: number; z: number; side: Side } | null = null;
     for (let dz = 0; dz <= 60 && !spot; dz += 15) {
-      for (const s of move === 'squeeze' ? [-1, 1] as Side[] : [side, -side as Side]) {
+      for (const s of move === 'squeeze' ? ([-1, 1] as Side[]) : [side, -side as Side]) {
         const cx = s > 0 ? C.LANE_X[3] : C.LANE_X[1];
-        if (clear(cx, z0 + dz)) { spot = { x: cx, z: z0 + dz, side: s }; break; }
+        if (clear(cx, z0 + dz)) {
+          spot = { x: cx, z: z0 + dz, side: s };
+          break;
+        }
       }
     }
-    if (!spot) { pt.wait = C.TICK_HZ; return; } // road's busy up there; try again in a second
+    if (!spot) {
+      pt.wait = C.TICK_HZ;
+      return;
+    } // road's busy up there; try again in a second
     ({ x, z, side } = spot);
   }
   pt.units++;
   const pace = roll(w, P.lurkPace);
   Object.assign(pt, {
-    active: true, mode: from === 'ahead' ? 'lurk' : 'chase', t: 0, side, push: -side as Side, hold: 0, x, z,
+    active: true,
+    mode: from === 'ahead' ? 'lurk' : 'chase',
+    t: 0,
+    side,
+    push: -side as Side,
+    hold: 0,
+    x,
+    z,
     speed: from === 'ahead' ? p.top * pace : p.speed,
-    from, move, pace, press: Math.round(roll(w, P.pressSec) * (1 + LAW.HEAT.press * w.heat) * C.TICK_HZ),
-    blockAhead: roll(w, P.blockAhead), pullOutAt: roll(w, P.pullOutAt),
-    react: Math.max(3, Math.round(roll(w, P.react) - Math.floor(w.heat) * LAW.HEAT.react)), top: roll(w, P.top) + w.div.top,
-    vx: 0, laneX: x, laneT: 0, slowT: 0, haltT: 0, resume: move,
+    from,
+    move,
+    pace,
+    press: Math.round(roll(w, P.pressSec) * (1 + LAW.HEAT.press * w.heat) * C.TICK_HZ),
+    blockAhead: roll(w, P.blockAhead),
+    pullOutAt: roll(w, P.pullOutAt),
+    react: Math.max(3, Math.round(roll(w, P.react) - Math.floor(w.heat) * LAW.HEAT.react)),
+    top: roll(w, P.top) + w.div.top,
+    vx: 0,
+    laneX: x,
+    laneT: 0,
+    slowT: 0,
+    haltT: 0,
+    resume: move,
   });
   pt.px = pt.x;
   pt.pz = pt.z;
@@ -366,7 +413,10 @@ export function patrolTraffic(w: World, want: number, steerRate: number): void {
     for (let i = 0; i < C.LANE_X.length; i++) {
       const x = C.LANE_X[i];
       const s = Math.min(clear(x), 4) - Math.abs(x - want) * 0.1 - (i === C.ONCOMING_LANE ? 1 : 0);
-      if (s > score) { score = s; target = x; }
+      if (s > score) {
+        score = s;
+        target = x;
+      }
     }
   }
   // a buggy has weight: it builds up its sideways speed and has to kill it again
@@ -379,7 +429,9 @@ export function patrolTraffic(w: World, want: number, steerRate: number): void {
   const nx = clamp(pt.x + pt.vx * C.DT, -C.EDGE, w.road.worksHi(pt.z) - (P.halfW - P.riderHalfW));
   // judged where the buggy will be after this tick's move, so it can't slip in beside a slower car's tail
   // (moving away from a car it is already alongside is always allowed)
-  const blocked = (c: Car) => Math.abs(c.x - nx) < wide && Math.abs(c.x - nx) <= Math.abs(c.x - pt.x) &&
+  const blocked = (c: Car) =>
+    Math.abs(c.x - nx) < wide &&
+    Math.abs(c.x - nx) <= Math.abs(c.x - pt.x) &&
     (Math.abs(c.z - pt.z) < long || Math.abs(c.z - pt.z - Math.max(0, pt.speed - c.speed) * C.DT) < long);
   if (!w.cars.some(blocked)) pt.x = nx;
   else pt.vx = 0;

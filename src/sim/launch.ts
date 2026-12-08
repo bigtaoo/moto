@@ -47,11 +47,12 @@ export const LAUNCH = {
 
 export type PropKind = 'crate' | 'barrel' | 'car';
 /** r, h: the size hit; pts; keep: the share of forward speed kept going through; kick: the pop up (m/s). */
-export const PROPS: Record<PropKind, { r: number; h: number; pts: number; keep: number; kick: number; odds: number }> = {
-  crate: { r: 0.8, h: 1.3, pts: 15, keep: 0.9, kick: 3, odds: 0.5 },
-  barrel: { r: 0.6, h: 1.4, pts: 25, keep: 0.93, kick: 6, odds: 0.3 },
-  car: { r: 1.5, h: 1.6, pts: 60, keep: 0.8, kick: 5, odds: 0.2 },
-};
+export const PROPS: Record<PropKind, { r: number; h: number; pts: number; keep: number; kick: number; odds: number }> =
+  {
+    crate: { r: 0.8, h: 1.3, pts: 15, keep: 0.9, kick: 3, odds: 0.5 },
+    barrel: { r: 0.6, h: 1.4, pts: 25, keep: 0.93, kick: 6, odds: 0.3 },
+    car: { r: 1.5, h: 1.6, pts: 60, keep: 0.8, kick: 5, odds: 0.2 },
+  };
 
 export interface Prop {
   id: number;
@@ -96,7 +97,8 @@ export class Launch {
     const { from, to, n } = LAUNCH.field;
     for (let i = 0; i < n; i++) {
       const roll = rng.int(1000) / 1000;
-      const kind: PropKind = roll < PROPS.crate.odds ? 'crate' : roll < PROPS.crate.odds + PROPS.barrel.odds ? 'barrel' : 'car';
+      const kind: PropKind =
+        roll < PROPS.crate.odds ? 'crate' : roll < PROPS.crate.odds + PROPS.barrel.odds ? 'barrel' : 'car';
       const z = from + ((to - from) * (i + rng.int(1000) / 1000)) / n;
       const x = (rng.int(1000) / 1000 - 0.5) * 2 * (ROAD_HALF - 1.5);
       this.props.push({ id: i, kind, x, z, hit: false });

@@ -15,8 +15,25 @@ import { compose, Renderer } from './tune';
 type Track = `gen${number}` | `boss${number}`;
 /** The lobby's tune: one seed, so it is the same each time the player comes back to it. */
 export const TITLE_TRACK: Track = 'gen777';
-const SFX = ['thunk1', 'thunk2', 'thunk3', 'thunk_big', 'scrape', 'whoosh1', 'whoosh2', 'dodge', 'crash', 'siren',
-  'alarm', 'tell', 'pickup', 'count', 'go', 'cash', 'click'] as const;
+const SFX = [
+  'thunk1',
+  'thunk2',
+  'thunk3',
+  'thunk_big',
+  'scrape',
+  'whoosh1',
+  'whoosh2',
+  'dodge',
+  'crash',
+  'siren',
+  'alarm',
+  'tell',
+  'pickup',
+  'count',
+  'go',
+  'cash',
+  'click',
+] as const;
 type Name = (typeof SFX)[number] | Track | SynthName;
 const isMade = (n: Name): n is Track => n.startsWith('gen') || n.startsWith('boss');
 
@@ -86,7 +103,9 @@ const failed = () => (loadErrors.n++, null);
 function fetchRaw(n: Name): Promise<ArrayBuffer | null> {
   let p = raw.get(n);
   if (!p) {
-    p = fetch(url(n)).then((r) => (r.ok ? r.arrayBuffer() : failed())).catch(failed);
+    p = fetch(url(n))
+      .then((r) => (r.ok ? r.arrayBuffer() : failed()))
+      .catch(failed);
     raw.set(n, p);
   }
   return p;
@@ -101,7 +120,8 @@ function made(t: `gen${number}` | `boss${number}`): Promise<AudioBuffer | null> 
     const slice = () => {
       if (!ctx) return done(null);
       const t0 = performance.now();
-      do r.step(4); while (!r.done && performance.now() - t0 < 4);
+      do r.step(4);
+      while (!r.done && performance.now() - t0 < 4);
       if (!r.done) return void setTimeout(slice, 0);
       const b = ctx.createBuffer(1, r.out.length, ctx.sampleRate);
       b.getChannelData(0).set(r.out);
@@ -141,7 +161,10 @@ export function preloadAudio(): void {
 
 /** Create or resume the audio context; needs a user gesture the first time. */
 export function unlockAudio(): void {
-  if (ctx) { apply(); return; }
+  if (ctx) {
+    apply();
+    return;
+  }
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // no gesture yet: try on the next one
   try {
     ctx = new AudioContext();
@@ -163,13 +186,18 @@ export function unlockAudio(): void {
     musicBus.connect(master);
     for (const n of SFX) void decode(n);
     // made a few frames apart (~50 ms of maths in all), so the tap that unlocks audio doesn't stall
-    (Object.entries(SYNTHS) as [SynthName, (sr: number) => Float32Array][]).forEach(([n, gen], k) => setTimeout(() => {
-      if (!ctx) return;
-      const data = gen(ctx.sampleRate);
-      const b = ctx.createBuffer(1, data.length, ctx.sampleRate);
-      b.getChannelData(0).set(data);
-      buffers.set(n, b);
-    }, 40 * (k + 1)));
+    (Object.entries(SYNTHS) as [SynthName, (sr: number) => Float32Array][]).forEach(([n, gen], k) =>
+      setTimeout(
+        () => {
+          if (!ctx) return;
+          const data = gen(ctx.sampleRate);
+          const b = ctx.createBuffer(1, data.length, ctx.sampleRate);
+          b.getChannelData(0).set(data);
+          buffers.set(n, b);
+        },
+        40 * (k + 1),
+      ),
+    );
     apply();
     if (wanted) music(wanted);
   } catch {
@@ -201,7 +229,9 @@ function apply(): void {
   master.gain.value = mutes.host || mutes.player ? 0 : 1;
   if (sfxBus) sfxBus.gain.value = channels.sfx ? SFX_VOL : 0;
   if (musicBus) musicBus.gain.value = channels.music ? MUSIC_VOL : 0;
-  if (holds.size) { if (ctx.state === 'running') void ctx.suspend(); }
+  if (holds.size) {
+    if (ctx.state === 'running') void ctx.suspend();
+  }
   // 'suspended', or iOS Safari's 'interrupted' after a call or another app's sound: back on with the next tap
   else if (ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => {});
 }
@@ -259,7 +289,19 @@ function play(n: Name, vol = 1, rate = 1, delay = 0): void {
   src.playbackRate.value = pitch;
   const g = ctx.createGain();
   g.gain.value = vol;
-  const voice: Voice = { n, start: at, end: at + b.duration / pitch, vol, stop: () => { try { src.stop(); } catch { /* already over */ } } };
+  const voice: Voice = {
+    n,
+    start: at,
+    end: at + b.duration / pitch,
+    vol,
+    stop: () => {
+      try {
+        src.stop();
+      } catch {
+        /* already over */
+      }
+    },
+  };
   if (!admit(live, ctx.currentTime, voice)) return;
   src.onended = () => {
     const i = live.indexOf(voice);
@@ -351,9 +393,16 @@ export const sfx = {
   },
   /** A launch prop smashed: crates crack, barrels clang, cars crunch. */
   smash(kind: 'crate' | 'barrel' | 'car'): void {
-    if (kind === 'crate') { play('crack', 0.9); play('thunk2', 0.4); }
-    else if (kind === 'barrel') { play('clang', 0.7); play('thunk_big', 0.4); }
-    else { play('crash', 0.9); play('clang', 0.3, 0.6, 0.03); }
+    if (kind === 'crate') {
+      play('crack', 0.9);
+      play('thunk2', 0.4);
+    } else if (kind === 'barrel') {
+      play('clang', 0.7);
+      play('thunk_big', 0.4);
+    } else {
+      play('crash', 0.9);
+      play('clang', 0.3, 0.6, 0.03);
+    }
   },
 };
 

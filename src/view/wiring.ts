@@ -50,37 +50,80 @@ export function wireMenu(w: Wiring): void {
   w.hud.menu.on = {
     resume: () => w.setPaused(false),
     restart: w.restart,
-    music: (on) => { change.music(w.save(), on); setChannel('music', on); },
-    sfx: (on) => { change.sfx(w.save(), on); setChannel('sfx', on); },
-    haptics: (on) => { change.haptics(w.save(), on); setHaptics(on); },
-    shake: (on) => { change.shake(w.save(), on); setCalm(w.save().calm); },
-    quality: (q) => { change.quality(w.save(), q); w.stage()?.setQualityMode(q); },
+    music: (on) => {
+      change.music(w.save(), on);
+      setChannel('music', on);
+    },
+    sfx: (on) => {
+      change.sfx(w.save(), on);
+      setChannel('sfx', on);
+    },
+    haptics: (on) => {
+      change.haptics(w.save(), on);
+      setHaptics(on);
+    },
+    shake: (on) => {
+      change.shake(w.save(), on);
+      setCalm(w.save().calm);
+    },
+    quality: (q) => {
+      change.quality(w.save(), q);
+      w.stage()?.setQualityMode(q);
+    },
     // the words arrive in their own chunk, so the screens redraw once it is here (3.3.39)
-    lang: (l) => { change.lang(w.save(), l); void loadLang(l ?? platform.language()).then(() => w.relocalize()); },
+    lang: (l) => {
+      change.lang(w.save(), l);
+      void loadLang(l ?? platform.language()).then(() => w.relocalize());
+    },
     home: w.home,
   };
 }
 
 /** The menu's switches as they stand, for `Menu.show`. */
-export const menuSettings = (s: Save) =>
-  ({ music: !s.musicOff, sfx: !s.sfxOff, haptics: !s.hapticsOff, quality: s.quality, shake: !MOTION.calm, lang: s.lang, auto: resolve(platform.language()), cupOf: cupRaces(s.cup) });
+export const menuSettings = (s: Save) => ({
+  music: !s.musicOff,
+  sfx: !s.sfxOff,
+  haptics: !s.hapticsOff,
+  quality: s.quality,
+  shake: !MOTION.calm,
+  lang: s.lang,
+  auto: resolve(platform.language()),
+  cupOf: cupRaces(s.cup),
+});
 
 /** Everything outside the race that listens: keys, the HUD's own buttons, the page going away. */
 export function wireChrome(w: Wiring): void {
   const { hud, controls, titleEl } = w;
   controls.onPause = () => w.setPaused(!w.paused());
-  controls.onAny = () => { unlockAudio(); funnel.input(); };
+  controls.onAny = () => {
+    unlockAudio();
+    funnel.input();
+  };
   // any first tap or key unlocks sound (iOS wants it in the gesture's own handler, which may be the release)
-  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, () => { unlockAudio(); funnel.input(); }, true);
-  document.addEventListener('click', (e) => { if ((e.target as Element).closest?.('button')) sfx.click(); });
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
+    document.addEventListener(
+      ev,
+      () => {
+        unlockAudio();
+        funnel.input();
+      },
+      true,
+    );
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element).closest?.('button')) sfx.click();
+  });
   // Enter or Space: start from the title, go on from the results (a focused button takes its own key)
   document.addEventListener('keydown', (e) => {
     if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;
     const b = (e.target as Element).closest?.('button');
-    if (b) { if (e.key === ' ') b.click(); return; }
+    if (b) {
+      if (e.key === ' ') b.click();
+      return;
+    }
     if (w.at() === 'title' && !titleEl.classList.contains('hidden')) w.start();
-    else if (w.at() === 'results') { if (!hud.garage?.continue()) hud.results.continue(); }
-    else return;
+    else if (w.at() === 'results') {
+      if (!hud.garage?.continue()) hud.results.continue();
+    } else return;
     e.preventDefault();
   });
   hud.muteBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -88,16 +131,21 @@ export function wireChrome(w: Wiring): void {
   hud.pauseBtn.addEventListener('click', () => w.setPaused(true));
   // a click, not a press: a finger steering across the screen when the button comes up doesn't buy an ad
   for (const ev of ['pointerdown', 'pointerup'] as const) hud.tauntBtn.addEventListener(ev, (e) => e.stopPropagation());
-  hud.tauntBtn.addEventListener('pointerdown', () => { controls.taunt = true; });
+  hud.tauntBtn.addEventListener('pointerdown', () => {
+    controls.taunt = true;
+  });
   // the brake is held, not tapped: the press must not reach the canvas (a tap there is a slap), and every
   // way a finger can leave the button has to let the brake go, or the bike would stay slowed
-  for (const ev of ['pointerdown', 'pointerup', 'pointercancel'] as const) hud.brakeBtn.addEventListener(ev, (e) => e.stopPropagation());
+  for (const ev of ['pointerdown', 'pointerup', 'pointercancel'] as const)
+    hud.brakeBtn.addEventListener(ev, (e) => e.stopPropagation());
   hud.brakeBtn.addEventListener('pointerdown', (e) => {
     controls.holdBrake = true;
     hud.brakeBtn.setPointerCapture(e.pointerId);
   });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
-    hud.brakeBtn.addEventListener(ev, () => { controls.holdBrake = false; });
+    hud.brakeBtn.addEventListener(ev, () => {
+      controls.holdBrake = false;
+    });
   }
   // a hidden page is silent whatever screen it is on, and a race pauses
   document.addEventListener('visibilitychange', () => {
@@ -105,5 +153,8 @@ export function wireChrome(w: Wiring): void {
     if (document.hidden) w.setPaused(true);
   });
   titleEl.querySelector('button')!.addEventListener('click', () => w.start());
-  window.addEventListener('resize', () => { w.stage()?.resize(); hud.resize(); });
+  window.addEventListener('resize', () => {
+    w.stage()?.resize();
+    hud.resize();
+  });
 }

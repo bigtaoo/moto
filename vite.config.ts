@@ -5,8 +5,17 @@ import { execSync } from 'node:child_process';
 // the build on every analytics event (src/telemetry.ts), so metrics compare release to release. The package
 // version alone stayed 0.2.0 across a dozen sandbox uploads, so builds could only be told apart by time:
 // the commit goes on it too (3.3.62), with `+dirty` when the tree had changes nobody committed.
-const pkg = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }).version;
-const git = (cmd: string): string => { try { return execSync(cmd, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
+const pkg = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string })
+  .version;
+const git = (cmd: string): string => {
+  try {
+    return execSync(cmd, { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  } catch {
+    return '';
+  }
+};
 const rev = git('git rev-parse --short=7 HEAD');
 const version = rev ? `${pkg}+${rev}${git('git status --porcelain -uno') ? '.dirty' : ''}` : pkg;
 
@@ -23,9 +32,13 @@ const phoneStats = (): Plugin => ({
           const m = JSON.parse(body) as { id: string; device?: unknown; samples?: Record<string, unknown>[] };
           if (m.device) console.log(`[stats ${m.id}] device ${JSON.stringify(m.device)}`);
           for (const s of m.samples ?? []) {
-            console.log(`[stats ${m.id}] ${s.at} ${s.fps} fps worst ${s.worst} ms slow ${s.slow} | ${s.calls} calls ${Math.round(Number(s.tris) / 1000)}k tris ${s.geos} geos ${s.tex} tex ${s.progs} progs`);
+            console.log(
+              `[stats ${m.id}] ${s.at} ${s.fps} fps worst ${s.worst} ms slow ${s.slow} | ${s.calls} calls ${Math.round(Number(s.tris) / 1000)}k tris ${s.geos} geos ${s.tex} tex ${s.progs} progs`,
+            );
           }
-        } catch { /* not ours */ }
+        } catch {
+          /* not ours */
+        }
         res.statusCode = 204;
         res.end();
       });

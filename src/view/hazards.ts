@@ -30,9 +30,18 @@ function cowGeo(): THREE.BufferGeometry {
       k.add(new THREE.ConeGeometry(0.06, 0.2, 6), 0xe8dcb8, { at: [s * 0.2, 1.65, 1.0], rot: [0, 0, -s * 0.5] })
         .add(rbox(0.22, 0.08, 0.12, 0.03), 0x24242a, { at: [s * 0.32, 1.45, 0.95], ink: false })
         .add(ball(0.05), 0x111114, { at: [s * 0.2, 1.42, 1.34], ink: false });
-      for (const z of [-0.6, 0.6]) k.add(rbox(0.18, 0.7, 0.18, 0.06), 0xf4f1ea, { at: [s * 0.28, 0.35, z] }).add(rbox(0.2, 0.12, 0.2, 0.04), 0x2a2622, { at: [s * 0.28, 0.06, z] });
+      for (const z of [-0.6, 0.6])
+        k.add(rbox(0.18, 0.7, 0.18, 0.06), 0xf4f1ea, { at: [s * 0.28, 0.35, z] }).add(
+          rbox(0.2, 0.12, 0.2, 0.04),
+          0x2a2622,
+          { at: [s * 0.28, 0.06, z] },
+        );
     }
-    k.add(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 5), 0x24242a, { at: [0, 0.95, -0.95], rot: [0.4, 0, 0], ink: false });
+    k.add(new THREE.CylinderGeometry(0.03, 0.03, 0.6, 5), 0x24242a, {
+      at: [0, 0.95, -0.95],
+      rot: [0.4, 0, 0],
+      ink: false,
+    });
     return k.build();
   });
 }
@@ -45,7 +54,10 @@ function weedGeo(): THREE.BufferGeometry {
     k.add(new THREE.IcosahedronGeometry(r * 0.8, 0), 0xb08a52, { at: [0, 0, 0] });
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2;
-      k.add(new THREE.TorusGeometry(r * 0.85, 0.025, 4, 10), i % 2 ? 0x9a7444 : 0xc49a5c, { rot: [a, a * 1.7, 0], ink: false });
+      k.add(new THREE.TorusGeometry(r * 0.85, 0.025, 4, 10), i % 2 ? 0x9a7444 : 0xc49a5c, {
+        rot: [a, a * 1.7, 0],
+        ink: false,
+      });
     }
     return k.build();
   });
@@ -53,17 +65,23 @@ function weedGeo(): THREE.BufferGeometry {
 
 /** A red fire hydrant, on y = 0. */
 function hydrantGeo(): THREE.BufferGeometry {
-  return cached('hydrant', () => new Kit(0.025)
-    .add(new THREE.CylinderGeometry(0.2, 0.24, 0.7, 12), 0xd8322a, { at: [0, 0.35, 0] })
-    .add(ball(0.2, 12), 0xd8322a, { at: [0, 0.72, 0] })
-    .add(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 8).rotateZ(Math.PI / 2), 0xb0241e, { at: [0, 0.52, 0] })
-    .add(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 12), 0xb0241e, { at: [0, 0.04, 0] })
-    .build());
+  return cached('hydrant', () =>
+    new Kit(0.025)
+      .add(new THREE.CylinderGeometry(0.2, 0.24, 0.7, 12), 0xd8322a, { at: [0, 0.35, 0] })
+      .add(ball(0.2, 12), 0xd8322a, { at: [0, 0.72, 0] })
+      .add(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 8).rotateZ(Math.PI / 2), 0xb0241e, { at: [0, 0.52, 0] })
+      .add(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 12), 0xb0241e, { at: [0, 0.04, 0] })
+      .build(),
+  );
 }
 
 /** The spray: a cone from the hydrant's nozzle out across the road, +x along it. */
 function sprayGeo(): THREE.BufferGeometry {
-  return cached('spray', () => new THREE.ConeGeometry(0.9, H.hydrant.reach, 10, 1, true).translate(0, -H.hydrant.reach / 2, 0).rotateZ(Math.PI / 2));
+  return cached('spray', () =>
+    new THREE.ConeGeometry(0.9, H.hydrant.reach, 10, 1, true)
+      .translate(0, -H.hydrant.reach / 2, 0)
+      .rotateZ(Math.PI / 2),
+  );
 }
 
 /** An oil slick, flat on y = 0 at radius ~1: a lumpy black puddle with a rainbow sheen and a glint. */
@@ -71,20 +89,44 @@ function slickGeo(): THREE.BufferGeometry {
   return cached('slick', () => {
     const flat = [-Math.PI / 2, 0, 0] as [number, number, number];
     const k = new Kit(0);
-    for (const [x, z, r] of [[0, 0, 0.82], [0.5, 0.32, 0.5], [-0.52, -0.3, 0.48], [0.25, -0.58, 0.38], [-0.4, 0.5, 0.34]]) {
+    for (const [x, z, r] of [
+      [0, 0, 0.82],
+      [0.5, 0.32, 0.5],
+      [-0.52, -0.3, 0.48],
+      [0.25, -0.58, 0.38],
+      [-0.4, 0.5, 0.34],
+    ]) {
       k.add(new THREE.CircleGeometry(r, 16), 0x17151f, { at: [x, 0, z], rot: flat, ink: false });
     }
     // the sheen: three bands of colour, part way round
-    [[0.36, 0x9a5ce0], [0.45, 0x2fc4b2], [0.53, 0xf0c838]].forEach(([r, c], i) => {
-      k.add(new THREE.RingGeometry(r, r + 0.08, 18, 1, 0.3 + i * 0.25, Math.PI * 1.1), c, { at: [0.08, 0.006, 0.05], rot: flat, ink: false });
+    [
+      [0.36, 0x9a5ce0],
+      [0.45, 0x2fc4b2],
+      [0.53, 0xf0c838],
+    ].forEach(([r, c], i) => {
+      k.add(new THREE.RingGeometry(r, r + 0.08, 18, 1, 0.3 + i * 0.25, Math.PI * 1.1), c, {
+        at: [0.08, 0.006, 0.05],
+        rot: flat,
+        ink: false,
+      });
     });
-    k.add(new THREE.CircleGeometry(0.14, 10), 0xf6f6ff, { at: [-0.32, 0.01, 0.28], rot: flat, scale: [1.6, 1, 1], ink: false });
+    k.add(new THREE.CircleGeometry(0.14, 10), 0xf6f6ff, {
+      at: [-0.32, 0.01, 0.28],
+      rot: flat,
+      scale: [1.6, 1, 1],
+      ink: false,
+    });
     return k.build();
   });
 }
 
 /** `heard`: this cow has mooed or this hydrant is spraying, as far as the sound goes. */
-interface View { root: THREE.Object3D; spin?: THREE.Object3D; spray?: THREE.Mesh; heard?: boolean }
+interface View {
+  root: THREE.Object3D;
+  spin?: THREE.Object3D;
+  spray?: THREE.Mesh;
+  heard?: boolean;
+}
 /** How far ahead or behind the player a cow or hydrant is heard, m. */
 const EAR = 26;
 
@@ -92,10 +134,18 @@ export class HazardView {
   readonly group = new THREE.Group();
   private readonly views = new Map<number, View>();
   private readonly slicks = new Map<number, THREE.Mesh>();
-  private readonly sprayMat = new THREE.MeshBasicMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+  private readonly sprayMat = new THREE.MeshBasicMaterial({
+    color: 0xd8f0ff,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
   private t = 0;
   /** This race's own materials (freed with the race). */
-  get materials(): THREE.Material[] { return [this.sprayMat, ...this.own]; }
+  get materials(): THREE.Material[] {
+    return [this.sprayMat, ...this.own];
+  }
   private readonly own: THREE.Material[] = [];
 
   constructor(w: World) {
@@ -131,14 +181,25 @@ export class HazardView {
   private patchMesh(ps: Hazard[]): THREE.InstancedMesh {
     const ice = ps[0].kind === 'ice';
     let rnd = 12345;
-    const r = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+    const r = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
     const parts: { x: number; z: number; yaw: number; c: number }[] = [];
     for (const h of ps) {
       const len = H[h.kind as 'leaves' | 'ice'].len;
-      if (ice) for (let z = 0; z < len; z += 2) parts.push({ x: h.cx, z: h.z + z + 1, yaw: 0, c: z % 4 ? 0xcfeeff : 0xe4f6ff });
-      else for (let i = 0; i < len * 7; i++) parts.push({ x: h.cx + (r() - 0.5) * h.w, z: h.z + r() * len, yaw: r() * 6.3, c: [0xe2762a, 0xc8462a, 0xf0b23a, 0xa8562a][i % 4] });
+      if (ice)
+        for (let z = 0; z < len; z += 2)
+          parts.push({ x: h.cx, z: h.z + z + 1, yaw: 0, c: z % 4 ? 0xcfeeff : 0xe4f6ff });
+      else
+        for (let i = 0; i < len * 7; i++)
+          parts.push({
+            x: h.cx + (r() - 0.5) * h.w,
+            z: h.z + r() * len,
+            yaw: r() * 6.3,
+            c: [0xe2762a, 0xc8462a, 0xf0b23a, 0xa8562a][i % 4],
+          });
     }
-    const geo = ice ? new THREE.BoxGeometry(7, 0.03, 2.02) : new THREE.CircleGeometry(0.24, 5).rotateX(-Math.PI / 2).scale(1, 1, 0.65);
+    const geo = ice
+      ? new THREE.BoxGeometry(7, 0.03, 2.02)
+      : new THREE.CircleGeometry(0.24, 5).rotateX(-Math.PI / 2).scale(1, 1, 0.65);
     const mat = toonMaterial(ice ? { transparent: true, opacity: 0.8 } : {});
     this.own.push(mat);
     const m = new THREE.InstancedMesh(geo, mat, parts.length);
@@ -160,9 +221,12 @@ export class HazardView {
       if (!v) continue;
       const dz = Math.abs(h.z - w.player.z);
       if (h.kind === 'cow') {
-        if (!v.heard && dz < EAR) { v.heard = true; sfx.moo(1 - dz / EAR); }
+        if (!v.heard && dz < EAR) {
+          v.heard = true;
+          sfx.moo(1 - dz / EAR);
+        }
         const x = lerp(h.px, h.x, alpha);
-        place(v.root, x, Math.abs(Math.sin(this.t * 5 + h.id)) * 0.05, h.z, -h.side * Math.PI / 2);
+        place(v.root, x, Math.abs(Math.sin(this.t * 5 + h.id)) * 0.05, h.z, (-h.side * Math.PI) / 2);
       } else if (h.kind === 'weed') {
         const x = Math.abs(h.x - h.px) > 2 ? h.x : lerp(h.px, h.x, alpha);
         v.root.visible = h.t === 0 && Math.abs(x) < ROAD_HALF + 1.8;
@@ -190,6 +254,10 @@ export class HazardView {
       const grow = Math.min(1, (OIL.life - s.t + 1) / 8);
       m.scale.set(OIL.halfW * 1.15 * grow, 1, OIL.halfZ * 1.15 * grow);
     }
-    for (const [id, m] of this.slicks) if (!seen.has(id)) { m.removeFromParent(); this.slicks.delete(id); }
+    for (const [id, m] of this.slicks)
+      if (!seen.has(id)) {
+        m.removeFromParent();
+        this.slicks.delete(id);
+      }
   }
 }

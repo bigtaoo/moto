@@ -63,18 +63,28 @@ export class RaceView {
    * have to keep off it: a rival's body, which sight.ts sees to, and a rival's name tag, which hudtags.ts
    * reads this for.
    */
-  get pbox(): Box { return this.sight.pbox; }
+  get pbox(): Box {
+    return this.sight.pbox;
+  }
 
   /** `paint`, `hat`: the player's paint job and hat (looks only: the sim keeps the stock colours). */
-  constructor(private readonly stage: Stage, public w: World, seed: number, paint?: Paint, hat: Hat = 'none') {
+  constructor(
+    private readonly stage: Stage,
+    public w: World,
+    seed: number,
+    paint?: Paint,
+    hat: Hat = 'none',
+  ) {
     this.cam = new RaceCamera(stage);
     const env = ENVS[w.div.env];
     stage.setEnv(env);
     this.sight = new Sight(stage, (i, h, out) => this.projectRider(i, h, out));
     this.track = new Track(w.length, seed, env, w.road);
-    this.riders = w.riders.map((r, i) => i === 0 && paint
-      ? new RiderView(paint.body, paint.ride, w.vehicle, paint.mark)
-      : new RiderView(r.body, r.ride, i === 0 ? w.vehicle : rivalRide(w, i, r.thug)));
+    this.riders = w.riders.map((r, i) =>
+      i === 0 && paint
+        ? new RiderView(paint.body, paint.ride, w.vehicle, paint.mark)
+        : new RiderView(r.body, r.ride, i === 0 ? w.vehicle : rivalRide(w, i, r.thug)),
+    );
     this.ragdolls = this.riders.map((rv) => {
       const rd = new Ragdoll(rv.body, rv.ride, rv.mat, rv.mark);
       rd.onImpact = (x, z, v) => this.fx.puff(x, z, v, Math.random);
@@ -89,7 +99,16 @@ export class RaceView {
       if (r.boss) this.riders[i].root.scale.setScalar(1.22);
     });
     this.hazards = new HazardView(w);
-    this.group.add(this.hazards.group, this.track.group, this.traffic.group, this.patrol.root, this.pickups.group, this.shadows.mesh, this.fx.mesh, this.fx.pows);
+    this.group.add(
+      this.hazards.group,
+      this.track.group,
+      this.traffic.group,
+      this.patrol.root,
+      this.pickups.group,
+      this.shadows.mesh,
+      this.fx.mesh,
+      this.fx.pows,
+    );
     for (const rv of this.riders) this.group.add(rv.root);
     for (const rd of this.ragdolls) this.group.add(rd.group);
     stage.scene.add(this.group);
@@ -267,7 +286,8 @@ export class RaceView {
       }
     }
     for (const c of w.cars) this.shadows.add(c.x, lerp(c.pz, c.z, alpha), CAR.halfW * 1.25, CAR.halfL * 1.1);
-    if (w.patrol.active) this.shadows.add(lerp(w.patrol.px, w.patrol.x, alpha), lerp(w.patrol.pz, w.patrol.z, alpha), 1.2, 1.9);
+    if (w.patrol.active)
+      this.shadows.add(lerp(w.patrol.px, w.patrol.x, alpha), lerp(w.patrol.pz, w.patrol.z, alpha), 1.2, 1.9);
     this.shadows.end();
     this.traffic.update(w, alpha);
     this.patrol.update(w, alpha, dt);
@@ -287,7 +307,10 @@ export class RaceView {
     let x = this.drawX[i];
     let v = this.drawVx[i] ?? 0;
     if (x === undefined || Math.abs(target - x) > 3 || dt <= 0) {
-      if (x === undefined || Math.abs(target - x) > 3) { x = target; v = 0; }
+      if (x === undefined || Math.abs(target - x) > 3) {
+        x = target;
+        v = 0;
+      }
     } else {
       const w = 40; // 1/s
       const h = Math.min(dt, 0.05);

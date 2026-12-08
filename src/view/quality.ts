@@ -39,7 +39,17 @@ export const TOP = TIERS.length - 1;
 export type QualityMode = 'auto' | 'low' | 'high';
 
 /** Frame rates (fps) and spans (ms) of the rules above. */
-const RULE = { down: 40, floor: 15, up: 57, hold: 54, slowFor: 3000, fastFor: 30000, scaleUpFor: 5000, probe: 5000, probeBad: 1000 };
+const RULE = {
+  down: 40,
+  floor: 15,
+  up: 57,
+  hold: 54,
+  slowFor: 3000,
+  fastFor: 30000,
+  scaleUpFor: 5000,
+  probe: 5000,
+  probeBad: 1000,
+};
 
 /**
  * The resolution notch. `min` 0.6 of the tier's pixel ratio is 36% of its pixels - at the bottom tier's 0.5
@@ -81,7 +91,10 @@ export class Governor {
    * `same(a, b)`: tiers a and b look and cost the same on this device (e.g. a pixel-ratio cap above the
    * screen's own). Steps skip over such tiers, so a step always changes something.
    */
-  constructor(tier: number, private readonly same: (a: number, b: number) => boolean = (a, b) => a === b) {
+  constructor(
+    tier: number,
+    private readonly same: (a: number, b: number) => boolean = (a, b) => a === b,
+  ) {
     this.tier = tier;
   }
 
@@ -147,7 +160,8 @@ export class Governor {
       }
       // a notch of resolution before a tier: pixels are the cheapest thing on screen to give up, and the
       // only thing left to give at the bottom tier
-      if (this.scale > SCALE.min) return this.sinceScale < SCALE.gap ? '' : this.resize(this.scale - SCALE.down) ? 'scale' : '';
+      if (this.scale > SCALE.min)
+        return this.sinceScale < SCALE.gap ? '' : this.resize(this.scale - SCALE.down) ? 'scale' : '';
       return this.set(this.below()) ? 'tier' : '';
     }
     if (this.scale < 1 && this.fastT >= RULE.scaleUpFor) {

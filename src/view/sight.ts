@@ -21,7 +21,13 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /** A drawn body on the screen: its middle, the rows its head and its wheels are on, and half its width. */
-export interface Box { x: number; top: number; bot: number; half: number; ok: boolean }
+export interface Box {
+  x: number;
+  top: number;
+  bot: number;
+  half: number;
+  ok: boolean;
+}
 
 const box = (): Box => ({ x: 0, top: 0, bot: 0, half: 0, ok: false });
 

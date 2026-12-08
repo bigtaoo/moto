@@ -8,7 +8,13 @@ describe('keys by position', () => {
   const at = (code: string, key: string) => keyOf({ code, key });
 
   it('US QWERTY', () => {
-    expect([at('KeyA', 'a'), at('KeyD', 'd'), at('KeyS', 's'), at('KeyJ', 'j'), at('Space', ' ')]).toEqual(['a', 'd', 's', 'j', ' ']);
+    expect([at('KeyA', 'a'), at('KeyD', 'd'), at('KeyS', 's'), at('KeyJ', 'j'), at('Space', ' ')]).toEqual([
+      'a',
+      'd',
+      's',
+      'j',
+      ' ',
+    ]);
     expect(at('KeyA', 'A')).toBe('a'); // Shift or Caps Lock held
   });
 
@@ -21,20 +27,45 @@ describe('keys by position', () => {
   });
 
   it('Russian ЙЦУКЕН', () => {
-    expect([at('KeyA', 'ф'), at('KeyD', 'в'), at('KeyS', 'ы'), at('KeyJ', 'о'), at('KeyT', 'е'), at('KeyP', 'з')]).toEqual(['a', 'd', 's', 'j', 't', 'p']);
+    expect([
+      at('KeyA', 'ф'),
+      at('KeyD', 'в'),
+      at('KeyS', 'ы'),
+      at('KeyJ', 'о'),
+      at('KeyT', 'е'),
+      at('KeyP', 'з'),
+    ]).toEqual(['a', 'd', 's', 'j', 't', 'p']);
   });
 
   it('Thai Kedmanee', () => {
-    expect([at('KeyA', 'ฟ'), at('KeyD', 'ก'), at('KeyS', 'ห'), at('KeyJ', '่'), at('KeyT', 'ะ'), at('KeyP', 'ย')]).toEqual(['a', 'd', 's', 'j', 't', 'p']);
+    expect([
+      at('KeyA', 'ฟ'),
+      at('KeyD', 'ก'),
+      at('KeyS', 'ห'),
+      at('KeyJ', '่'),
+      at('KeyT', 'ะ'),
+      at('KeyP', 'ย'),
+    ]).toEqual(['a', 'd', 's', 'j', 't', 'p']);
   });
 
   it('Korean 2-set, typed or held by the IME', () => {
-    expect([at('KeyA', 'ㅁ'), at('KeyD', 'ㅇ'), at('KeyS', 'ㄴ'), at('KeyJ', 'ㅓ'), at('KeyT', 'ㅅ'), at('KeyP', 'ㅔ')]).toEqual(['a', 'd', 's', 'j', 't', 'p']);
+    expect([
+      at('KeyA', 'ㅁ'),
+      at('KeyD', 'ㅇ'),
+      at('KeyS', 'ㄴ'),
+      at('KeyJ', 'ㅓ'),
+      at('KeyT', 'ㅅ'),
+      at('KeyP', 'ㅔ'),
+    ]).toEqual(['a', 'd', 's', 'j', 't', 'p']);
     expect(at('KeyA', 'Process')).toBe('a');
   });
 
   it('arrows and Space are the same everywhere; a browser with no code falls back to the key', () => {
-    expect([at('ArrowLeft', 'ArrowLeft'), at('ArrowDown', 'ArrowDown'), at('Space', ' ')]).toEqual(['arrowleft', 'arrowdown', ' ']);
+    expect([at('ArrowLeft', 'ArrowLeft'), at('ArrowDown', 'ArrowDown'), at('Space', ' ')]).toEqual([
+      'arrowleft',
+      'arrowdown',
+      ' ',
+    ]);
     expect(keyOf({ key: 'D' })).toBe('d');
     expect(keyOf({ code: '', key: 'ArrowRight' })).toBe('arrowright');
   });

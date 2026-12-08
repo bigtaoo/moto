@@ -10,7 +10,16 @@ import type { QualityMode } from './quality';
 import { CUP_RACES } from '../career';
 import { t, NATIVE, CODES, isLang, type Key, type Lang } from '../i18n';
 
-export interface MenuSettings { music: boolean; sfx: boolean; haptics: boolean; quality: QualityMode; shake: boolean; lang: Lang | null; auto: Lang; /** Races in the cup being run (career.ts cupRaces): the first is shorter. */ cupOf: number; }
+export interface MenuSettings {
+  music: boolean;
+  sfx: boolean;
+  haptics: boolean;
+  quality: QualityMode;
+  shake: boolean;
+  lang: Lang | null;
+  auto: Lang /** Races in the cup being run (career.ts cupRaces): the first is shorter. */;
+  cupOf: number;
+}
 
 export interface MenuActions {
   resume: () => void;
@@ -32,8 +41,27 @@ const Q_NAMES: Record<QualityMode, Key> = { auto: 'qAuto', low: 'qLow', high: 'q
 
 export class Menu {
   /** Set by the game; the menu calls these. */
-  on: MenuActions = { resume() {}, restart() {}, music() {}, sfx() {}, haptics() {}, shake() {}, quality() {}, lang() {}, home() {} };
-  private settings: MenuSettings = { music: true, sfx: true, haptics: true, quality: 'auto', shake: true, lang: null, auto: 'en', cupOf: CUP_RACES };
+  on: MenuActions = {
+    resume() {},
+    restart() {},
+    music() {},
+    sfx() {},
+    haptics() {},
+    shake() {},
+    quality() {},
+    lang() {},
+    home() {},
+  };
+  private settings: MenuSettings = {
+    music: true,
+    sfx: true,
+    haptics: true,
+    quality: 'auto',
+    shake: true,
+    lang: null,
+    auto: 'en',
+    cupOf: CUP_RACES,
+  };
   /** The card's page: the switches, how to play, or the list of languages. */
   private page: 'main' | 'help' | 'langs' = 'main';
   /** 'pause' is the race's menu; 'settings' is the same card off the road, with a Done instead. */
@@ -66,17 +94,48 @@ export class Menu {
   private act(a: string): void {
     const s = this.settings;
     switch (a) {
-      case 'resume': if (this.mode === 'settings') { this.show(false); return; } this.on.resume(); return;
-      case 'restart': this.on.restart(); return;
-      case 'music': s.music = !s.music; this.on.music(s.music); break;
-      case 'sfx': s.sfx = !s.sfx; this.on.sfx(s.sfx); break;
-      case 'haptics': s.haptics = !s.haptics; this.on.haptics(s.haptics); break;
-      case 'shake': s.shake = !s.shake; this.on.shake(s.shake); break;
-      case 'quality': s.quality = QUALITIES[(QUALITIES.indexOf(s.quality) + 1) % QUALITIES.length]; this.on.quality(s.quality); break;
-      case 'home': this.on.home(); return;
-      case 'help': this.page = 'help'; break;
-      case 'langs': this.page = 'langs'; break;
-      case 'back': this.page = 'main'; break;
+      case 'resume':
+        if (this.mode === 'settings') {
+          this.show(false);
+          return;
+        }
+        this.on.resume();
+        return;
+      case 'restart':
+        this.on.restart();
+        return;
+      case 'music':
+        s.music = !s.music;
+        this.on.music(s.music);
+        break;
+      case 'sfx':
+        s.sfx = !s.sfx;
+        this.on.sfx(s.sfx);
+        break;
+      case 'haptics':
+        s.haptics = !s.haptics;
+        this.on.haptics(s.haptics);
+        break;
+      case 'shake':
+        s.shake = !s.shake;
+        this.on.shake(s.shake);
+        break;
+      case 'quality':
+        s.quality = QUALITIES[(QUALITIES.indexOf(s.quality) + 1) % QUALITIES.length];
+        this.on.quality(s.quality);
+        break;
+      case 'home':
+        this.on.home();
+        return;
+      case 'help':
+        this.page = 'help';
+        break;
+      case 'langs':
+        this.page = 'langs';
+        break;
+      case 'back':
+        this.page = 'main';
+        break;
       default:
         if (a.startsWith('l:')) {
           const c = a.slice(2);
@@ -87,7 +146,9 @@ export class Menu {
     }
     this.draw();
     const BACK: Record<string, string> = { help: 'back', langs: 'back', back: 'help' };
-    (this.el.querySelector(`button[data-a="${BACK[a] ?? a}"]`) as HTMLButtonElement | null)?.focus({ preventScroll: true });
+    (this.el.querySelector(`button[data-a="${BACK[a] ?? a}"]`) as HTMLButtonElement | null)?.focus({
+      preventScroll: true,
+    });
   }
 
   private draw(): void {
@@ -107,7 +168,16 @@ export class Menu {
     }
     if (this.page === 'help') {
       const kind = controlKind();
-      const tips = [`${t(STEER_WORD[kind])} · ${t(SLAP_WORD[kind])}`, t('howTell'), t(DESKTOP ? 'howChargeKeys' : 'howCharge'), t('howShove'), t('howTaunt'), t('howHeat'), t('howCup', { n: s.cupOf }), `${t('nem')}: ${t('nemTip')}`];
+      const tips = [
+        `${t(STEER_WORD[kind])} · ${t(SLAP_WORD[kind])}`,
+        t('howTell'),
+        t(DESKTOP ? 'howChargeKeys' : 'howCharge'),
+        t('howShove'),
+        t('howTaunt'),
+        t('howHeat'),
+        t('howCup', { n: s.cupOf }),
+        `${t('nem')}: ${t('nemTip')}`,
+      ];
       card.innerHTML = `<h2>${t('howTo')}</h2><ul class="howto">${tips.map((x) => `<li>${x}</li>`).join('')}</ul>
         <button class="primary" data-a="back">${t('back')}</button>`;
       return;
@@ -124,9 +194,13 @@ export class Menu {
         ${sw('langs', t('language'), (s.lang ?? s.auto).toUpperCase())}
         <button class="opt" data-a="help"><span>${t('howTo')}</span><b>?</b></button>
       </div>
-      ${race ? `<div class="opts">
+      ${
+        race
+          ? `<div class="opts">
         <button class="opt" data-a="restart"><span>${icon('left')} ${t('restart')}</span></button>
         <button class="opt" data-a="home"><span>${icon('left')} ${t('toMenu')}</span></button>
-      </div>` : ''}`;
+      </div>`
+          : ''
+      }`;
   }
 }

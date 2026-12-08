@@ -53,13 +53,23 @@ export function buyable(save: Save): number {
   // middle of a season on, which is the point of them -- before this round 51 of a career's 63 races had
   // nothing on sale but paint.
   let n = upgradesBuyable(save);
-  if (tuneOpen(save)) n += (Object.keys(UP_NAMES) as UpKey[]).filter((k) => save.tune[k] < TUNE_MAX && save.cash >= tunePrice(save, k)).length;
+  if (tuneOpen(save))
+    n += (Object.keys(UP_NAMES) as UpKey[]).filter(
+      (k) => save.tune[k] < TUNE_MAX && save.cash >= tunePrice(save, k),
+    ).length;
   if (save.wear > 0 && save.cash >= repairPrice(save)) n++;
-  if (save.races >= TAB_AT.rides) VEHICLES.forEach((v, i) => { if (rideState(save, i) === 'buy' && save.cash >= v.price) n++; });
+  if (save.races >= TAB_AT.rides)
+    VEHICLES.forEach((v, i) => {
+      if (rideState(save, i) === 'buy' && save.cash >= v.price) n++;
+    });
   // the looks are bought with show money, not cash (3.3.79)
   if (save.races >= TAB_AT.looks) {
-    PAINTS.forEach((_, i) => { if (wearState(save, 'paint', i) === 'buy' && save.show >= wearPrice('paint', i)) n++; });
-    HATS.forEach((_, i) => { if (wearState(save, 'hat', i) === 'buy' && save.show >= wearPrice('hat', i)) n++; });
+    PAINTS.forEach((_, i) => {
+      if (wearState(save, 'paint', i) === 'buy' && save.show >= wearPrice('paint', i)) n++;
+    });
+    HATS.forEach((_, i) => {
+      if (wearState(save, 'hat', i) === 'buy' && save.show >= wearPrice('hat', i)) n++;
+    });
   }
   return n;
 }
@@ -74,7 +84,10 @@ export const tuneOpen = (save: Save): boolean => upLevels(save) > 0;
 
 /** How many upgrade levels the player can pay for right now. */
 const upgradesBuyable = (save: Save) =>
-  (Object.keys(UP_NAMES) as UpKey[]).filter((k) => { const cost = upgradePrice(save, k); return cost !== null && save.cash >= cost; }).length;
+  (Object.keys(UP_NAMES) as UpKey[]).filter((k) => {
+    const cost = upgradePrice(save, k);
+    return cost !== null && save.cash >= cost;
+  }).length;
 
 /** No upgrade bought yet, and one is affordable: the moment 3.3.59's nudge and 3.3.62's garage stop are for. */
 export const firstUpInReach = (save: Save): boolean =>
@@ -87,8 +100,7 @@ export const firstUpInReach = (save: Save): boolean =>
  * again. They had. On r53 the first promotion stepped the field from -2.5 to +4.6 m/s in one race while
  * the median new player owned one level and it was toughness, and the median finish went 1st to 7th.
  */
-export const gearGap = (save: Save): number =>
-  Math.max(0, careerGear(save.div, save.tier).up.top - save.up.top);
+export const gearGap = (save: Save): number => Math.max(0, careerGear(save.div, save.tier).up.top - save.up.top);
 
 /**
  * The stack of top-speed levels the stop fits: the gap, as far as the cash and the season's cap go.

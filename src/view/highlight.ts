@@ -25,7 +25,13 @@ export class Highlight {
     this.end(true);
   };
 
-  constructor(rep: Replay, at: number, private readonly view: RaceView, private readonly hud: Hud, private readonly done: (skipped: boolean) => void) {
+  constructor(
+    rep: Replay,
+    at: number,
+    private readonly view: RaceView,
+    private readonly hud: Hud,
+    private readonly done: (skipped: boolean) => void,
+  ) {
     this.pb = new Playback(rep);
     this.from = Math.max(0, at - HIGHLIGHT.before);
     this.to = Math.min(rep.end, at + HIGHLIGHT.after);
@@ -97,7 +103,14 @@ export class Highlight {
       case 'crash': {
         const r = w.riders[e.rider];
         v.riders[e.rider].setDown(true, e.vx < 0 ? -1 : 1);
-        v.ragdolls[e.rider].throw(r.x, r.z, e.speed, e.vx, Math.random, e.cause === 'car' ? 1.45 : e.cause === 'wall' || e.cause === 'cones' ? 1.2 : 1);
+        v.ragdolls[e.rider].throw(
+          r.x,
+          r.z,
+          e.speed,
+          e.vx,
+          Math.random,
+          e.cause === 'car' ? 1.45 : e.cause === 'wall' || e.cause === 'cones' ? 1.2 : 1,
+        );
         if (e.cause === 'cones') v.scatterCones(r.x, r.z);
         v.fx.dust(r.x, r.z, e.speed, Math.random);
         sfx.crash();

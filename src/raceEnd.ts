@@ -21,13 +21,27 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
   const place = w.player.place;
   const of = (f: (r: (typeof w.riders)[number]) => number) => w.riders.map((r) => (r.thug ? 0 : f(r)));
   const s = settleRace(save, {
-    place, kos: w.kos, grudgeKos: w.grudgeKos, shoves: w.shoves, nearPay: w.flair.nearPay, chainPay: w.flair.chainPay, stuntPay: stuntPay(w.flair),
-    mutator: w.mutator !== null, fines: w.fines, grudges: [...w.grudges],
-    places: of((r) => r.place), koPlayer: of((r) => r.koPlayer), koByPlayer: of((r) => r.koByPlayer),
+    place,
+    kos: w.kos,
+    grudgeKos: w.grudgeKos,
+    shoves: w.shoves,
+    nearPay: w.flair.nearPay,
+    chainPay: w.flair.chainPay,
+    stuntPay: stuntPay(w.flair),
+    mutator: w.mutator !== null,
+    fines: w.fines,
+    grudges: [...w.grudges],
+    places: of((r) => r.place),
+    koPlayer: of((r) => r.koPlayer),
+    koByPlayer: of((r) => r.koByPlayer),
   });
   // the day's challenges and first win, paid at the division the race was run in
   save.daily = dailyFor(save.daily, today());
-  const daily = scoreDaily(save.daily, { place, kos: w.kos, shoves: w.shoves, near: w.flair.near, chain: w.flair.best, grudge: w.grudgeKos + w.revenge }, dayMult(w.div.prize));
+  const daily = scoreDaily(
+    save.daily,
+    { place, kos: w.kos, shoves: w.shoves, near: w.flair.near, chain: w.flair.best, grudge: w.grudgeKos + w.revenge },
+    dayMult(w.div.prize),
+  );
   save.cash += daily.cash + daily.firstWin;
   const ach = afterRace(save, { place, falls, kos: w.kos, near: w.flair.near, chain: w.flair.best });
   submitSane('takedowns', save.life.kos, takedownsWrong(save, w.kos));
@@ -39,9 +53,31 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
   counted(save, ach);
   const table = s.table.map((r) => ({ name: riderName(r.id), pts: r.pts, rank: r.rank, me: r.id === 0 }));
   const res: RaceResult = {
-    place, total: w.racers, prize: s.prize, kos: w.kos, koBonus: s.koBonus, grudgeKos: w.grudgeKos, grudgeBonus: s.grudgeBonus,
-    shoves: w.shoves, shoveBonus: s.shoveBonus, flair: { ...w.flair }, fines: s.fines, earned: s.earned, show: s.show, time: w.time, grudges: save.grudges.map((id) => riderLabel(w.riders[id].name)),
-    league: { div: stageLabel(w.div, w.divIndex), race: s.cupRace, races: s.cupOf, table, end: s.end, goal: s.end ? undefined : goalOf(save), next: stageName(save.div, save.tier, save.endless), season: tierName(save.tier) },
+    place,
+    total: w.racers,
+    prize: s.prize,
+    kos: w.kos,
+    koBonus: s.koBonus,
+    grudgeKos: w.grudgeKos,
+    grudgeBonus: s.grudgeBonus,
+    shoves: w.shoves,
+    shoveBonus: s.shoveBonus,
+    flair: { ...w.flair },
+    fines: s.fines,
+    earned: s.earned,
+    show: s.show,
+    time: w.time,
+    grudges: save.grudges.map((id) => riderLabel(w.riders[id].name)),
+    league: {
+      div: stageLabel(w.div, w.divIndex),
+      race: s.cupRace,
+      races: s.cupOf,
+      table,
+      end: s.end,
+      goal: s.end ? undefined : goalOf(save),
+      next: stageName(save.div, save.tier, save.endless),
+      season: tierName(save.tier),
+    },
     feud: { out: s.feud, nemesis: save.feud.nemesis, name: riderName },
     daily,
     ach,

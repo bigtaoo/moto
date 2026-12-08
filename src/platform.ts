@@ -16,7 +16,9 @@ let rewardedBusy = false;
 type Props = Record<string, string | number | boolean>;
 /** Fields on every analytics event (src/telemetry.ts sets them: device, cohort, build ...). */
 let common: () => Props = () => ({});
-export const setCommonFields = (f: () => Props): void => { common = f; };
+export const setCommonFields = (f: () => Props): void => {
+  common = f;
+};
 /** Events from before the Bridge was up (a boot error, the boot marks) wait here, then go out. */
 let early: [string, Props | undefined][] | null = [];
 
@@ -33,7 +35,9 @@ const AUTH_MS = 60000; // the platform's own sign-in window: the player types in
 /** `p`, or a rejection after `ms`. */
 function within<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;
-  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`${what} timed out`)), ms); });
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${what} timed out`)), ms);
+  });
   return Promise.race([p, late]).finally(() => clearTimeout(timer));
 }
 
@@ -57,7 +61,11 @@ export async function initPlatform(): Promise<void> {
           if (s !== 'closed' && s !== 'failed') return;
           host.onPause(false);
           host.onAudio(b.platform.isAudioEnabled !== false);
-          try { b.advertisement.off?.(E.INTERSTITIAL_STATE_CHANGED, done); } catch { /* old Bridge */ }
+          try {
+            b.advertisement.off?.(E.INTERSTITIAL_STATE_CHANGED, done);
+          } catch {
+            /* old Bridge */
+          }
         };
         b.advertisement.on(E.INTERSTITIAL_STATE_CHANGED, done);
       }
@@ -81,19 +89,33 @@ export function flushEarly(): void {
 export const deviceType = (): string | null => (bridge?.device?.type ? String(bridge.device.type) : null);
 export const audioEnabled = (): boolean => (bridge ? bridge.platform.isAudioEnabled !== false : true);
 /** The player's language as the platform reports it; English when there is no Bridge (3.4.2). */
-export const language = (): string => String(bridge?.platform.language ?? 'en').slice(0, 2).toLowerCase();
+export const language = (): string =>
+  String(bridge?.platform.language ?? 'en')
+    .slice(0, 2)
+    .toLowerCase();
 
 /** The game is loaded and playable. */
 export function gameReady(): void {
-  try { bridge?.platform.sendMessage('game_ready'); } catch { /* not relayed here */ }
+  try {
+    bridge?.platform.sendMessage('game_ready');
+  } catch {
+    /* not relayed here */
+  }
 }
 
 /** A game event for Playgama analytics (src/funnel.ts); dropped where there is no Bridge. */
 export function track(name: string, data?: Props): void {
-  if (early) { if (early.length < 40) early.push([name, data]); return; }
+  if (early) {
+    if (early.length < 40) early.push([name, data]);
+    return;
+  }
   const all = { ...common(), ...data };
   if (params.has('trace')) console.info('track', name, all);
-  try { bridge?.analytics?.send(name, all); } catch { /* not supported here */ }
+  try {
+    bridge?.analytics?.send(name, all);
+  } catch {
+    /* not supported here */
+  }
   // ...and a copy to our own collector, which is the only one that hears it on a host with no Bridge
   // (CrazyGames collects no custom events at all). Unconfigured, `collect` returns at its first line.
   collect(name, all);
@@ -101,7 +123,11 @@ export function track(name: string, data?: Props): void {
 
 /** Lifecycle message (`level_started`, `level_completed` ...), for the platforms that use them. */
 export function lifecycle(msg: string, data?: Record<string, string>): void {
-  try { bridge?.platform.sendMessage(msg, data); } catch { /* not relayed here */ }
+  try {
+    bridge?.platform.sendMessage(msg, data);
+  } catch {
+    /* not relayed here */
+  }
 }
 
 // ---- saves -------------------------------------------------------------------------------------
@@ -119,7 +145,8 @@ type Slot = keyof typeof SLOT;
  *  on a real platform every byte goes through Bridge storage (Playgama 3.2.1). */
 const ownStorage = (): boolean => !bridge || bridge.platform.id === 'mock';
 const localKey = (slot: Slot | null) => (slot ? `${LOCAL_KEY}-${slot}` : LOCAL_KEY);
-const str = (v: unknown): string | null => (v === null || v === undefined || v === '' ? null : typeof v === 'string' ? v : JSON.stringify(v));
+const str = (v: unknown): string | null =>
+  v === null || v === undefined || v === '' ? null : typeof v === 'string' ? v : JSON.stringify(v);
 
 /**
  * The saved game as JSON (null: there is none yet) and the backup slot's, or `ok: false` when they could not
@@ -141,17 +168,23 @@ export async function loadData(): Promise<{ ok: boolean; data: string | null; ba
         await new Promise((r) => setTimeout(r, 400 * (i + 1)));
       }
     }
-    if (failed && !ownStorage()) return (writable = false), { ok: false, data: null, backup: null };
+    if (failed && !ownStorage()) return ((writable = false), { ok: false, data: null, backup: null });
   }
   if (!ownStorage()) return { ok: true, data: null, backup: null };
-  try { return { ok: true, data: localStorage.getItem(localKey(null)), backup: localStorage.getItem(localKey('bak')) }; } catch { return { ok: true, data: null, backup: null }; }
+  try {
+    return { ok: true, data: localStorage.getItem(localKey(null)), backup: localStorage.getItem(localKey('bak')) };
+  } catch {
+    return { ok: true, data: null, backup: null };
+  }
 }
 
 /** False when the save could not be read this session: nothing is written over it. */
 let writable = true;
 export const savesOff = (): boolean => !writable;
 /** Write nothing to the save for the rest of this session (a save that could not be read, and no backup). */
-export const holdSaves = (): void => { writable = false; };
+export const holdSaves = (): void => {
+  writable = false;
+};
 /** The newest snapshot waiting for the write in flight: writes go one at a time, so an older one never lands last. */
 let queued: string | null = null;
 let writing = false;
@@ -169,18 +202,30 @@ export function saveData(json: string): void {
     if (!writing) void drain();
     return;
   }
-  try { localStorage.setItem(localKey(null), json); } catch { /* private mode: progress lasts for this page */ }
+  try {
+    localStorage.setItem(localKey(null), json);
+  } catch {
+    /* private mode: progress lasts for this page */
+  }
 }
 
 /** One of the side slots, written once: they are not on the save's queue, and a failure there costs nothing. */
 export function saveSlot(slot: Slot, json: string): void {
   if (!bridge) {
-    try { localStorage.setItem(localKey(slot), json); } catch { /* private mode */ }
+    try {
+      localStorage.setItem(localKey(slot), json);
+    } catch {
+      /* private mode */
+    }
     return;
   }
   try {
-    within(bridge.storage.set([SLOT[slot]], [json]), WRITE_MS, 'storage write').catch((e: unknown) => console.warn(`Bridge storage ${slot} write failed`, e));
-  } catch (e) { console.warn(`Bridge storage ${slot} write failed`, e); }
+    within(bridge.storage.set([SLOT[slot]], [json]), WRITE_MS, 'storage write').catch((e: unknown) =>
+      console.warn(`Bridge storage ${slot} write failed`, e),
+    );
+  } catch (e) {
+    console.warn(`Bridge storage ${slot} write failed`, e);
+  }
 }
 
 async function drain(): Promise<void> {
@@ -197,7 +242,10 @@ async function drain(): Promise<void> {
       queued ??= json; // a newer snapshot that came in meanwhile goes instead
       if (tries >= WRITE_RETRY_MS.length) {
         // out of retries: it goes with the next save, and the player is told once
-        if (!writeFailed) { writeFailed = true; saves.onWriteFailed(); }
+        if (!writeFailed) {
+          writeFailed = true;
+          saves.onWriteFailed();
+        }
         break;
       }
       await new Promise((r) => setTimeout(r, WRITE_RETRY_MS[tries++]));
@@ -232,7 +280,9 @@ function watchInterstitial(): void {
       adAsk.heard = true;
       track('ad_interstitial', { placement: adAsk.placement, state: adState, sec: adSec() });
     });
-  } catch { adWatched = false; /* old Bridge: the asks still count */ }
+  } catch {
+    adWatched = false; /* old Bridge: the asks still count */
+  }
 }
 
 /** A between-races ad; the Bridge decides whether one is due. */
@@ -242,8 +292,14 @@ export function interstitial(placement: string): void {
   const ask = { placement, at: performance.now(), heard: false };
   adAsk = ask;
   track('ad_interstitial', { placement, state: 'asked', sec: 0 });
-  try { bridge.advertisement.showInterstitial(placement); } catch { track('ad_interstitial', { placement, state: 'error', sec: 0 }); }
-  setTimeout(() => { if (adAsk === ask && !ask.heard) track('ad_interstitial', { placement, state: 'quiet', sec: adSec() }); }, QUIET_MS);
+  try {
+    bridge.advertisement.showInterstitial(placement);
+  } catch {
+    track('ad_interstitial', { placement, state: 'error', sec: 0 });
+  }
+  setTimeout(() => {
+    if (adAsk === ask && !ask.heard) track('ad_interstitial', { placement, state: 'quiet', sec: adSec() });
+  }, QUIET_MS);
 }
 
 export const rewardedReady = (): boolean => !rewardedBusy && (fake || !!bridge?.advertisement.isRewardedSupported);
@@ -254,9 +310,12 @@ export function showRewarded(placement: string): Promise<boolean> {
   /** The ad funnel's other half (the offer is the game's): how the ad the player asked for went. */
   const result = (r: 'rewarded' | 'closed' | 'failed' | 'timeout' | 'unavailable') =>
     track('ad_result', { placement, result: r, sec: Math.round((performance.now() - t0) / 1000) });
-  if (!rewardedReady()) return result('unavailable'), Promise.resolve(false);
+  if (!rewardedReady()) return (result('unavailable'), Promise.resolve(false));
   rewardedBusy = true;
-  const done = (ok: boolean) => { rewardedBusy = false; return ok; };
+  const done = (ok: boolean) => {
+    rewardedBusy = false;
+    return ok;
+  };
   if (fake) return fakeAd(placement).then((ok) => (result('rewarded'), done(ok)));
   return new Promise<boolean>((resolve) => {
     const b = bridge;
@@ -268,17 +327,29 @@ export function showRewarded(placement: string): Promise<boolean> {
       if (over) return;
       over = true;
       result(granted ? 'rewarded' : timeout ? 'timeout' : failed ? 'failed' : 'closed');
-      try { b.advertisement.off?.(E, onState); } catch { /* old Bridge */ }
+      try {
+        b.advertisement.off?.(E, onState);
+      } catch {
+        /* old Bridge */
+      }
       clearTimeout(guard);
       resolve(done(granted));
     };
     const onState = (s: string) => {
       if (s === 'rewarded') granted = true;
-      else if (s === 'closed' || s === 'failed') { failed = s === 'failed'; finish(); }
+      else if (s === 'closed' || s === 'failed') {
+        failed = s === 'failed';
+        finish();
+      }
     };
     const guard = setTimeout(() => finish(true), 120_000); // never leave the game waiting on a lost event
     b.advertisement.on(E, onState);
-    try { b.advertisement.showRewarded(placement); } catch { failed = true; finish(); }
+    try {
+      b.advertisement.showRewarded(placement);
+    } catch {
+      failed = true;
+      finish();
+    }
   });
 }
 
@@ -287,7 +358,8 @@ function fakeAd(placement: string): Promise<boolean> {
   return new Promise((resolve) => {
     host.onPause(true);
     const el = document.createElement('div');
-    el.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111d;color:#fff;font:900 22px system-ui;';
+    el.style.cssText =
+      'position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111d;color:#fff;font:900 22px system-ui;';
     el.innerHTML = `<div>AD · ${placement}</div><div style="font-size:14px;opacity:.7">test ad, not shown on the platform</div>`;
     document.body.appendChild(el);
     setTimeout(() => {
@@ -308,7 +380,12 @@ function fakeAd(placement: string): Promise<boolean> {
 export type BoardId = 'takedowns' | 'daily_points';
 export const BOARDS: BoardId[] = ['takedowns', 'daily_points'];
 export type BoardType = 'not_available' | 'in_game' | 'native' | 'native_popup';
-export interface BoardEntry { name: string; score: number; rank: number; me: boolean; }
+export interface BoardEntry {
+  name: string;
+  score: number;
+  rank: number;
+  me: boolean;
+}
 
 export const boardType = (): BoardType => {
   const ty = bridge?.leaderboards?.type;
@@ -327,12 +404,19 @@ export function submitScore(board: BoardId, score: number): void {
   const t0 = performance.now();
   const ms = () => Math.round(performance.now() - t0);
   let p: Promise<unknown>;
-  try { p = within(bridge.leaderboards.setScore(board, score), READ_MS, 'leaderboard write'); } catch (e) { p = Promise.reject(e); }
-  p.then(() => track('board_write', { ok: true, ms: ms(), score, board }), (e: unknown) => {
-    console.warn('Leaderboard write failed', e);
-    if (sent[board] === score) sent[board] = -1;
-    track('board_write', { ok: false, ms: ms(), score, board, err: why(e) });
-  });
+  try {
+    p = within(bridge.leaderboards.setScore(board, score), READ_MS, 'leaderboard write');
+  } catch (e) {
+    p = Promise.reject(e);
+  }
+  p.then(
+    () => track('board_write', { ok: true, ms: ms(), score, board }),
+    (e: unknown) => {
+      console.warn('Leaderboard write failed', e);
+      if (sent[board] === score) sent[board] = -1;
+      track('board_write', { ok: false, ms: ms(), score, board, err: why(e) });
+    },
+  );
 }
 
 /** The board's top entries (an `in_game` board only). `board_read` says whether they came, how many, and
@@ -353,13 +437,26 @@ export async function boardEntries(board: BoardId): Promise<BoardEntry[]> {
     rank: Number(e?.rank) || i + 1,
     me: !!me && String(e?.id ?? '') === me,
   }));
-  track('board_read', { ok: true, ms: Math.round(performance.now() - t0), board, n: list.length, mine: list.some((e) => e.me), sent: Math.max(sent[board], 0) });
+  track('board_read', {
+    ok: true,
+    ms: Math.round(performance.now() - t0),
+    board,
+    n: list.length,
+    mine: list.some((e) => e.me),
+    sent: Math.max(sent[board], 0),
+  });
   return list;
 }
 
 /** The platform's own board overlay (a `native_popup` board). */
 export function showBoardPopup(board: BoardId): void {
-  try { bridge.leaderboards.showNativePopup(board).catch(() => { /* closed or none */ }); } catch { /* none */ }
+  try {
+    bridge.leaderboards.showNativePopup(board).catch(() => {
+      /* closed or none */
+    });
+  } catch {
+    /* none */
+  }
 }
 
 /** Every board's last score sent again, under the name the player now has. */

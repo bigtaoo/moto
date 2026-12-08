@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { SlapCoach, StartCoach, COACH_SLOW, COACH_LIMIT_S, COACH_TRIES, START_LIMIT_S, START_AT, type CoachReport, type StartReport } from './coach';
+import {
+  SlapCoach,
+  StartCoach,
+  COACH_SLOW,
+  COACH_LIMIT_S,
+  COACH_TRIES,
+  START_LIMIT_S,
+  START_AT,
+  type CoachReport,
+  type StartReport,
+} from './coach';
 
 // 3.3.64: the desktop rookie's first slap, taught by force.
 
@@ -68,7 +78,6 @@ describe('the slap coach', () => {
     expect(out).toEqual([]);
   });
 });
-
 
 // 3.3.82: the first steer, asked for on the last beat of a new player's first countdown.
 

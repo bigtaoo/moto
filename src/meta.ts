@@ -92,14 +92,21 @@ export interface Save {
   life: Life;
 }
 
-const num = (v: unknown): number => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+const num = (v: unknown): number => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
 
 function readFeud(f: Partial<Feud> | undefined): Feud {
   const out = newFeud();
   if (!f) return out;
-  if (Array.isArray(f.beef)) f.beef.forEach((b, i) => { if (i < out.beef.length) out.beef[i] = Math.max(0, num(b)); });
+  if (Array.isArray(f.beef))
+    f.beef.forEach((b, i) => {
+      if (i < out.beef.length) out.beef[i] = Math.max(0, num(b));
+    });
   const n = f.nemesis;
-  if (n && n.id >= 1 && n.id < out.beef.length) out.nemesis = { id: Math.floor(n.id), hurt: num(n.hurt), paid: num(n.paid) };
+  if (n && n.id >= 1 && n.id < out.beef.length)
+    out.nemesis = { id: Math.floor(n.id), hurt: num(n.hurt), paid: num(n.paid) };
   out.broken = num(f.broken);
   return out;
 }
@@ -114,36 +121,82 @@ export const parseSave = (raw: string | null): Save => readSave(raw).save;
  */
 export function readSave(raw: string | null): { save: Save; ok: boolean } {
   const fresh: Save = {
-    v: SAVE_V, cash: 0, show: 0, up: { top: 0, steer: 0, hp: 0 }, grudges: [], races: 0, best: 0, div: 0, reach: 0, cup: newCup(FIRST_CUP), titles: 0, gate: 0, endless: 0, feud: newFeud(), tier: 0,
-    garage: { cur: 0, owned: [0] }, paint: { cur: 0, owned: [0] }, hat: { cur: 0, owned: [0] }, launchBest: 0, carry: null, tune: { top: 0, steer: 0, hp: 0 }, wear: 0, muted: false, sessions: 0, firstDay: 0, uid: newPlayerId(), musicOff: false, sfxOff: false, hapticsOff: false, quality: 'auto', lang: null, calm: null, daily: readDaily(null, today()), drace: newDailyRace(today()), dpts: 0,
-    streak: newStreak(), ach: [], life: { kos: 0, wins: 0 },
+    v: SAVE_V,
+    cash: 0,
+    show: 0,
+    up: { top: 0, steer: 0, hp: 0 },
+    grudges: [],
+    races: 0,
+    best: 0,
+    div: 0,
+    reach: 0,
+    cup: newCup(FIRST_CUP),
+    titles: 0,
+    gate: 0,
+    endless: 0,
+    feud: newFeud(),
+    tier: 0,
+    garage: { cur: 0, owned: [0] },
+    paint: { cur: 0, owned: [0] },
+    hat: { cur: 0, owned: [0] },
+    launchBest: 0,
+    carry: null,
+    tune: { top: 0, steer: 0, hp: 0 },
+    wear: 0,
+    muted: false,
+    sessions: 0,
+    firstDay: 0,
+    uid: newPlayerId(),
+    musicOff: false,
+    sfxOff: false,
+    hapticsOff: false,
+    quality: 'auto',
+    lang: null,
+    calm: null,
+    daily: readDaily(null, today()),
+    drace: newDailyRace(today()),
+    dpts: 0,
+    streak: newStreak(),
+    ach: [],
+    life: { kos: 0, wins: 0 },
   };
   if (!raw) return { save: fresh, ok: true };
   let parsed: unknown;
-  try { parsed = JSON.parse(raw); } catch { return { save: fresh, ok: false }; }
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { save: fresh, ok: false };
+  }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { save: fresh, ok: false };
   try {
     const s = migrate(parsed as RawSave) as Partial<Save>;
     const cup = newCup(s.cup?.of === FIRST_CUP ? FIRST_CUP : CUP_RACES);
     if (s.cup && Array.isArray(s.cup.pts)) {
       cup.race = Math.max(0, Math.floor(Number(s.cup.race) || 0));
-      s.cup.pts.forEach((p, i) => { if (i < cup.pts.length) cup.pts[i] = Number(p) || 0; });
+      s.cup.pts.forEach((p, i) => {
+        if (i < cup.pts.length) cup.pts[i] = Number(p) || 0;
+      });
     }
     const lvl = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.floor(num(v))));
     const owned = [0];
-    if (Array.isArray(s.garage?.owned)) for (const v of s.garage.owned) if (Number.isInteger(v) && v > 0 && v < VEHICLES.length && !owned.includes(v)) owned.push(v);
+    if (Array.isArray(s.garage?.owned))
+      for (const v of s.garage.owned)
+        if (Number.isInteger(v) && v > 0 && v < VEHICLES.length && !owned.includes(v)) owned.push(v);
     const cur = Number(s.garage?.cur);
     /** A wardrobe: what's owned (index 0 always) and what's worn, of `n` things. */
     const kept = (k: { cur?: unknown; owned?: unknown } | undefined, n: number) => {
       const own = [0];
-      if (Array.isArray(k?.owned)) for (const v of k.owned) if (Number.isInteger(v) && v > 0 && v < n && !own.includes(v)) own.push(v);
+      if (Array.isArray(k?.owned))
+        for (const v of k.owned) if (Number.isInteger(v) && v > 0 && v < n && !own.includes(v)) own.push(v);
       const c = Number(k?.cur);
       return { cur: own.includes(c) ? c : 0, owned: own };
     };
     /** A count or amount: a whole number, 0 or more (junk, NaN or a negative is 0). */
     const count = (v: unknown) => Math.max(0, Math.floor(num(v)));
     // a rival id the race can look up: anything else would throw at the finish, after the race had paid out
-    const grudges = Array.isArray(s.grudges) ? s.grudges.filter((n, i, a) => Number.isInteger(n) && n >= 1 && n <= ROSTER.length && a.indexOf(n) === i) : [];
+    const grudges = Array.isArray(s.grudges)
+      ? s.grudges.filter((n, i, a) => Number.isInteger(n) && n >= 1 && n <= ROSTER.length && a.indexOf(n) === i)
+      : [];
     const div = Math.max(0, Math.min(DIVISIONS.length - 1, Math.floor(num(s.div))));
     const save: Save = {
       v: Math.max(SAVE_V, count(s.v)),
@@ -151,7 +204,11 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       // a save from before 3.3.79 has its flair money already spent or sitting in `cash`: the show purse
       // starts empty rather than being paid twice
       show: count(s.show),
-      up: { top: lvl(s.up?.top, UPGRADE_MAX.top), steer: lvl(s.up?.steer, UPGRADE_MAX.steer), hp: lvl(s.up?.hp, UPGRADE_MAX.hp) },
+      up: {
+        top: lvl(s.up?.top, UPGRADE_MAX.top),
+        steer: lvl(s.up?.steer, UPGRADE_MAX.steer),
+        hp: lvl(s.up?.hp, UPGRADE_MAX.hp),
+      },
       grudges,
       races: count(s.races),
       best: count(s.best),
@@ -184,7 +241,12 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       daily: readDaily(s.daily, today()),
       drace: readDailyRace(s.drace, today()),
       dpts: count(s.dpts),
-      streak: { day: count(s.streak?.day), n: count(s.streak?.n), pay: count(s.streak?.pay), doubled: s.streak?.doubled === true },
+      streak: {
+        day: count(s.streak?.day),
+        n: count(s.streak?.n),
+        pay: count(s.streak?.pay),
+        doubled: s.streak?.doubled === true,
+      },
       ach: Array.isArray(s.ach) ? ACH_IDS.filter((id) => s.ach!.includes(id)) : [],
       life: { kos: count(s.life?.kos), wins: count(s.life?.wins) },
     };

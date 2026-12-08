@@ -8,7 +8,10 @@ import v0 from './saveVersions.v0.json';
 /** The fields that depend on today or on chance, which the snapshot left out. */
 function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   const s = { ...(parseSave(JSON.stringify(raw)) as unknown as Record<string, unknown>) };
-  delete s.daily; delete s.drace; delete s.streak; delete s.v;
+  delete s.daily;
+  delete s.drace;
+  delete s.streak;
+  delete s.v;
   if (!keepUid) delete s.uid;
   return s;
 }
@@ -46,7 +49,11 @@ describe('save versions', () => {
   });
 
   it('keeps the achievements a v0 save won under their pre-3.3.35 names', () => {
-    expect(parseSave(JSON.stringify({ ach: ['kos25', 'kos1000', 'firstKo'] })).ach.sort()).toEqual(['firstKo', 'koLife', 'koRace']);
+    expect(parseSave(JSON.stringify({ ach: ['kos25', 'kos1000', 'firstKo'] })).ach.sort()).toEqual([
+      'firstKo',
+      'koLife',
+      'koRace',
+    ]);
   });
 
   it('tells a broken save from a missing one', () => {

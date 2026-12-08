@@ -17,7 +17,10 @@ function signTexture(): THREE.Texture {
   return makeCanvasTexture(128, 128, (g, W, H) => {
     g.fillStyle = '#f2c230';
     g.beginPath();
-    g.moveTo(W / 2, 4); g.lineTo(W - 4, H / 2); g.lineTo(W / 2, H - 4); g.lineTo(4, H / 2);
+    g.moveTo(W / 2, 4);
+    g.lineTo(W - 4, H / 2);
+    g.lineTo(W / 2, H - 4);
+    g.lineTo(4, H / 2);
     g.closePath();
     g.fill();
     g.lineWidth = 6;
@@ -40,7 +43,12 @@ function arrowTexture(): THREE.Texture {
     for (let i = 0; i < 3; i++) {
       const x = 18 + i * 36;
       g.beginPath();
-      g.moveTo(x, H / 2); g.lineTo(x + 22, 8); g.lineTo(x + 34, 8); g.lineTo(x + 12, H / 2); g.lineTo(x + 34, H - 8); g.lineTo(x + 22, H - 8);
+      g.moveTo(x, H / 2);
+      g.lineTo(x + 22, 8);
+      g.lineTo(x + 34, 8);
+      g.lineTo(x + 12, H / 2);
+      g.lineTo(x + 34, H - 8);
+      g.lineTo(x + 22, H - 8);
       g.closePath();
       g.fill();
     }
@@ -70,11 +78,17 @@ export class Roadworks {
   constructor(R: Road, C: Chunks) {
     if (R.works.length === 0) return;
     for (const w of R.works) {
-      for (let z = w.z0 - WORKS.taper; z <= w.z1 + WORKS.out; z += 2.5) this.at.push({ x: R.worksHi(z) + 0.3, z, down: false });
+      for (let z = w.z0 - WORKS.taper; z <= w.z1 + WORKS.out; z += 2.5)
+        this.at.push({ x: R.worksHi(z) + 0.3, z, down: false });
       // and across the closed lane where the taper starts
-      for (let x = LANE_X[3] - 1.2; x <= ROAD_HALF; x += 1.2) this.at.push({ x, z: w.z0 - WORKS.taper - 3, down: false });
+      for (let x = LANE_X[3] - 1.2; x <= ROAD_HALF; x += 1.2)
+        this.at.push({ x, z: w.z0 - WORKS.taper - 3, down: false });
     }
-    const mesh = new THREE.InstancedMesh(C.keep(coneGeo()), C.keep(toonMaterial({ vertexColors: true })), this.at.length);
+    const mesh = new THREE.InstancedMesh(
+      C.keep(coneGeo()),
+      C.keep(toonMaterial({ vertexColors: true })),
+      this.at.length,
+    );
     const o = new THREE.Object3D();
     this.at.forEach((c, i) => {
       place(o, c.x, 0, c.z);
@@ -89,7 +103,15 @@ export class Roadworks {
     arrowGeo.translate(0, 1.1, 0);
     const pole = C.keep(new THREE.BoxGeometry(0.12, 1.8, 0.12));
     pole.translate(0, 0.9, 0);
-    const signMat = C.keep(new THREE.MeshBasicMaterial({ map: C.keep(signTexture()), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, forceSinglePass: true }));
+    const signMat = C.keep(
+      new THREE.MeshBasicMaterial({
+        map: C.keep(signTexture()),
+        transparent: true,
+        alphaTest: 0.5,
+        side: THREE.DoubleSide,
+        forceSinglePass: true,
+      }),
+    );
     const arrowMat = C.keep(new THREE.MeshBasicMaterial({ map: C.keep(arrowTexture()), side: THREE.DoubleSide }));
     const poleMat = C.keep(toonMaterial({ color: 0x2a2a2e }));
     // a road roller parked in the closed lane

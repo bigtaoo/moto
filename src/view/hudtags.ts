@@ -112,107 +112,120 @@ export class Tags {
     // TAG_LIFT only one name of a bunch is kept, and it had better be the nemesis rather than whoever the
     // rider list reaches first. A flag turns on at an event, not per frame, so this does not flicker.
     for (let pass = 0; pass < 2; pass++)
-    for (let i = 1; i < w.riders.length; i++) {
-      const r = w.riders[i];
-      const dz = r.z - p.z;
-      const nem = r.id === w.nemesis;
-      const grudge = !nem && w.grudges.has(r.id);
-      const hunt = r.huntT > 0;
-      const tell = tellT[i] > 0;
-      const open = r.openT > 0 && !tell;
-      const flag = nem || grudge || hunt || tell || open || r.boss;
-      if (flag !== (pass === 0)) continue;
-      const l = this.labels[i];
-      // Past arm's reach a name is worth no more than the road it covers, and the road up there is where
-      // the player reads their lane and the traffic coming down it. Out of reach only the rivals carrying
-      // something to act on keep a tag; the rest of the pack rides anonymously and the lane stays clear.
-      // A plain name's clock runs while its rider is within reach, and resets when it drops out again.
-      const near = dz > -6 && dz <= TAG_NEAR;
-      if (!near) this.tagSince[i] = -1;
-      else if (this.tagSince[i] < 0) this.tagSince[i] = w.time;
-      // A tag that carries something keeps its clock pinned to the top of the fade, so the frame it stands
-      // down there is always TAG_OUT left to fade over -- otherwise a rival that had been in reach longer
-      // than TAG_HOLD lost its name in one frame, from full, every time a swing or an opening ran out.
-      // Pinned rather than reset: standing in reach and swinging once does not buy a fresh hold.
-      else if (flag) this.tagSince[i] = Math.max(this.tagSince[i], w.time - (TAG_HOLD - TAG_OUT));
-      const age = near ? w.time - this.tagSince[i] : 0;
-      const worth = flag || (near && age < TAG_HOLD);
-      const show = worth && r.state === 'ride' && dz > -6 && dz < 45 && view.projectRider(i, 2.55, this.pt);
-      l.classList.toggle('on', show);
-      if (!show) {
-        // the inline fade would otherwise keep a hidden tag visible: `.tag` hides by opacity
-        if (this.tagA[i] !== -1) { this.tagA[i] = -1; l.style.opacity = ''; }
-        continue;
-      }
-      // 3.3.66: eight tags at full strength made the far half of the road a wall of names, and the two or
-      // three riders the player can actually reach read no louder than the pack 40 m up the road. The near
-      // ones stay solid; past 14 m the tag thins out to a quarter by the time it leaves the draw range.
-      const fade = dz <= TAG_NEAR ? 1 : Math.max(TAG_FAINT, 1 - ((dz - TAG_NEAR) / (TAG_FAR - TAG_NEAR)) * (1 - TAG_FAINT));
-      // quantized, so a tag rewrites its opacity about twenty times over the whole fade, not every frame
-      // Full strength is for a name the player has to act on now; everything else reads through (3.3.86),
-      // and a plain name fades out of the frame as its clock runs down rather than blinking off.
-      const cap = nem || tell ? 1 : flag ? TAG_SOFT : TAG_PLAIN;
-      const out = flag ? 1 : Math.max(0, Math.min(1, (TAG_HOLD - age) / TAG_OUT));
-      const step = Math.round(fade * cap * out * 20);
-      const refade = step !== this.tagA[i];
-      if (refade) { this.tagA[i] = step; l.style.opacity = String(step / 20); }
-      cls(l, 'nem', nem);
-      cls(l, 'grudge', grudge);
-      cls(l, 'hunt', hunt);
-      cls(l, 'tell', tell);
-      cls(l, 'open', open);
-      // The far ones shrink as well as fade: eight chips of one size read as a row of buttons pasted over
-      // the road, where a name that is both smaller and fainter falls back into the distance with its
-      // rider. The chip starts shrinking at TAG_WIDE, well before the fade starts at TAG_NEAR, because it
-      // outgrows its rider long before it is far enough to be worth dimming.
-      const sized = Math.max(0, Math.min(1, (TAG_WIDE_FULL - dz) / (TAG_WIDE_FULL - TAG_WIDE)));
-      const s = TAG_SMALL + (1 - TAG_SMALL) * Math.min(fade, sized);
-      // an icon class adds its 1em badge in front of the name, which the measured width predates. Scaled,
-      // because that width was measured at full size and the chip is drawn at `s`: against the unscaled
-      // number every test below -- the clamp to the screen edge, the player's box, the stacking -- holds
-      // room for a chip that is no longer that wide, and names part, or stand down, over an overlap that
-      // is not there. At twelve metres that is 60 px of claim for a name drawn 43 px across.
-      const half = ((this.tagW[i] + (nem || grudge || hunt || tell || open ? 15 : 0)) / 2) * s + 3;
-      // A rider at the edge of the road used to get a tag half off the screen (`.labels` clips it), so the
-      // name was cut in two. Held inside the screen instead: it still sits over its rider, just not past the
-      // edge. Clamped before the stacking pass, so two tags pushed to the same corner still part vertically.
-      const lo = half + 4, hi = this.roomW - half - 4;
-      let x = hi > lo ? Math.max(lo, Math.min(hi, this.pt.x)) : this.pt.x, y = this.pt.y;
-      // No name goes over the player's own dummy. A rival a metre or two behind is drawn below and in
-      // front of them, so its tag -- which hangs above its head -- lands square on the player's chest,
-      // and the player loses sight of the one thing on the screen they steer by. The tag steps up to just
-      // clear of their helmet instead; the stacking pass below then parts it from any other name up there.
-      const pb = view.pbox;
-      if (pb.ok && y > pb.top && y - TAG_H < pb.bot && Math.abs(x - pb.x) < half + pb.half) y = pb.top - 3;
-      // Far out, the lift is itself what puts a name over the road (TAG_LIFT): there a tag gets no rows at
-      // all, so one that lands on a name already placed stands down instead of climbing over the horizon.
-      const lift = dz <= TAG_LIFT ? TAG_ROWS : 0;
-      let rows = 0;
-      for (; rows <= lift; rows++) {
-        let hit = false;
-        for (let k = 0; k < placed.length; k += 3) {
-          if (Math.abs(x - placed[k]) < half + placed[k + 2] && Math.abs(y - placed[k + 1]) < TAG_H) {
-            hit = true;
-            y = placed[k + 1] - TAG_H;
+      for (let i = 1; i < w.riders.length; i++) {
+        const r = w.riders[i];
+        const dz = r.z - p.z;
+        const nem = r.id === w.nemesis;
+        const grudge = !nem && w.grudges.has(r.id);
+        const hunt = r.huntT > 0;
+        const tell = tellT[i] > 0;
+        const open = r.openT > 0 && !tell;
+        const flag = nem || grudge || hunt || tell || open || r.boss;
+        if (flag !== (pass === 0)) continue;
+        const l = this.labels[i];
+        // Past arm's reach a name is worth no more than the road it covers, and the road up there is where
+        // the player reads their lane and the traffic coming down it. Out of reach only the rivals carrying
+        // something to act on keep a tag; the rest of the pack rides anonymously and the lane stays clear.
+        // A plain name's clock runs while its rider is within reach, and resets when it drops out again.
+        const near = dz > -6 && dz <= TAG_NEAR;
+        if (!near) this.tagSince[i] = -1;
+        else if (this.tagSince[i] < 0) this.tagSince[i] = w.time;
+        // A tag that carries something keeps its clock pinned to the top of the fade, so the frame it stands
+        // down there is always TAG_OUT left to fade over -- otherwise a rival that had been in reach longer
+        // than TAG_HOLD lost its name in one frame, from full, every time a swing or an opening ran out.
+        // Pinned rather than reset: standing in reach and swinging once does not buy a fresh hold.
+        else if (flag) this.tagSince[i] = Math.max(this.tagSince[i], w.time - (TAG_HOLD - TAG_OUT));
+        const age = near ? w.time - this.tagSince[i] : 0;
+        const worth = flag || (near && age < TAG_HOLD);
+        const show = worth && r.state === 'ride' && dz > -6 && dz < 45 && view.projectRider(i, 2.55, this.pt);
+        l.classList.toggle('on', show);
+        if (!show) {
+          // the inline fade would otherwise keep a hidden tag visible: `.tag` hides by opacity
+          if (this.tagA[i] !== -1) {
+            this.tagA[i] = -1;
+            l.style.opacity = '';
           }
+          continue;
         }
-        if (!hit) break;
+        // 3.3.66: eight tags at full strength made the far half of the road a wall of names, and the two or
+        // three riders the player can actually reach read no louder than the pack 40 m up the road. The near
+        // ones stay solid; past 14 m the tag thins out to a quarter by the time it leaves the draw range.
+        const fade =
+          dz <= TAG_NEAR ? 1 : Math.max(TAG_FAINT, 1 - ((dz - TAG_NEAR) / (TAG_FAR - TAG_NEAR)) * (1 - TAG_FAINT));
+        // quantized, so a tag rewrites its opacity about twenty times over the whole fade, not every frame
+        // Full strength is for a name the player has to act on now; everything else reads through (3.3.86),
+        // and a plain name fades out of the frame as its clock runs down rather than blinking off.
+        const cap = nem || tell ? 1 : flag ? TAG_SOFT : TAG_PLAIN;
+        const out = flag ? 1 : Math.max(0, Math.min(1, (TAG_HOLD - age) / TAG_OUT));
+        const step = Math.round(fade * cap * out * 20);
+        const refade = step !== this.tagA[i];
+        if (refade) {
+          this.tagA[i] = step;
+          l.style.opacity = String(step / 20);
+        }
+        cls(l, 'nem', nem);
+        cls(l, 'grudge', grudge);
+        cls(l, 'hunt', hunt);
+        cls(l, 'tell', tell);
+        cls(l, 'open', open);
+        // The far ones shrink as well as fade: eight chips of one size read as a row of buttons pasted over
+        // the road, where a name that is both smaller and fainter falls back into the distance with its
+        // rider. The chip starts shrinking at TAG_WIDE, well before the fade starts at TAG_NEAR, because it
+        // outgrows its rider long before it is far enough to be worth dimming.
+        const sized = Math.max(0, Math.min(1, (TAG_WIDE_FULL - dz) / (TAG_WIDE_FULL - TAG_WIDE)));
+        const s = TAG_SMALL + (1 - TAG_SMALL) * Math.min(fade, sized);
+        // an icon class adds its 1em badge in front of the name, which the measured width predates. Scaled,
+        // because that width was measured at full size and the chip is drawn at `s`: against the unscaled
+        // number every test below -- the clamp to the screen edge, the player's box, the stacking -- holds
+        // room for a chip that is no longer that wide, and names part, or stand down, over an overlap that
+        // is not there. At twelve metres that is 60 px of claim for a name drawn 43 px across.
+        const half = ((this.tagW[i] + (nem || grudge || hunt || tell || open ? 15 : 0)) / 2) * s + 3;
+        // A rider at the edge of the road used to get a tag half off the screen (`.labels` clips it), so the
+        // name was cut in two. Held inside the screen instead: it still sits over its rider, just not past the
+        // edge. Clamped before the stacking pass, so two tags pushed to the same corner still part vertically.
+        const lo = half + 4,
+          hi = this.roomW - half - 4;
+        let x = hi > lo ? Math.max(lo, Math.min(hi, this.pt.x)) : this.pt.x,
+          y = this.pt.y;
+        // No name goes over the player's own dummy. A rival a metre or two behind is drawn below and in
+        // front of them, so its tag -- which hangs above its head -- lands square on the player's chest,
+        // and the player loses sight of the one thing on the screen they steer by. The tag steps up to just
+        // clear of their helmet instead; the stacking pass below then parts it from any other name up there.
+        const pb = view.pbox;
+        if (pb.ok && y > pb.top && y - TAG_H < pb.bot && Math.abs(x - pb.x) < half + pb.half) y = pb.top - 3;
+        // Far out, the lift is itself what puts a name over the road (TAG_LIFT): there a tag gets no rows at
+        // all, so one that lands on a name already placed stands down instead of climbing over the horizon.
+        const lift = dz <= TAG_LIFT ? TAG_ROWS : 0;
+        let rows = 0;
+        for (; rows <= lift; rows++) {
+          let hit = false;
+          for (let k = 0; k < placed.length; k += 3) {
+            if (Math.abs(x - placed[k]) < half + placed[k + 2] && Math.abs(y - placed[k + 1]) < TAG_H) {
+              hit = true;
+              y = placed[k + 1] - TAG_H;
+            }
+          }
+          if (!hit) break;
+        }
+        if (rows > lift) {
+          // Another row would put the name further above its rider, out over the road the player is reading.
+          // The road is worth more than the name: this one stands down for the frame.
+          l.classList.remove('on');
+          if (this.tagA[i] !== -1) {
+            this.tagA[i] = -1;
+            l.style.opacity = '';
+          }
+          continue;
+        }
+        placed.push(x, y, half);
+        const sq = Math.round(s * 100);
+        const tx = Math.round(x * 10),
+          ty = Math.round(y * 10);
+        if (!refade && sq === this.tagS[i] && tx === this.tagX[i] && ty === this.tagY[i]) continue;
+        this.tagX[i] = tx;
+        this.tagY[i] = ty;
+        this.tagS[i] = sq;
+        l.style.transform = `translate(${tx / 10}px, ${ty / 10}px) translate(-50%, -100%) scale(${s.toFixed(2)})`;
       }
-      if (rows > lift) {
-        // Another row would put the name further above its rider, out over the road the player is reading.
-        // The road is worth more than the name: this one stands down for the frame.
-        l.classList.remove('on');
-        if (this.tagA[i] !== -1) { this.tagA[i] = -1; l.style.opacity = ''; }
-        continue;
-      }
-      placed.push(x, y, half);
-      const sq = Math.round(s * 100);
-      const tx = Math.round(x * 10), ty = Math.round(y * 10);
-      if (!refade && sq === this.tagS[i] && tx === this.tagX[i] && ty === this.tagY[i]) continue;
-      this.tagX[i] = tx;
-      this.tagY[i] = ty;
-      this.tagS[i] = sq;
-      l.style.transform = `translate(${tx / 10}px, ${ty / 10}px) translate(-50%, -100%) scale(${s.toFixed(2)})`;
-    }
   }
 }

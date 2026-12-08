@@ -1,7 +1,28 @@
 import { describe, it, expect } from 'vitest';
-import { challengesFor, dailyFor, newDaily, readDaily, rows, scoreDaily, GOALS, PER_DAY, CHALLENGE_PAY, FIRST_WIN_PAY, CHAIN_LINKS, type RaceStats } from './daily';
+import {
+  challengesFor,
+  dailyFor,
+  newDaily,
+  readDaily,
+  rows,
+  scoreDaily,
+  GOALS,
+  PER_DAY,
+  CHALLENGE_PAY,
+  FIRST_WIN_PAY,
+  CHAIN_LINKS,
+  type RaceStats,
+} from './daily';
 
-const race = (o: Partial<RaceStats> = {}): RaceStats => ({ place: 5, kos: 0, shoves: 0, near: 0, chain: 0, grudge: 0, ...o });
+const race = (o: Partial<RaceStats> = {}): RaceStats => ({
+  place: 5,
+  kos: 0,
+  shoves: 0,
+  near: 0,
+  chain: 0,
+  grudge: 0,
+  ...o,
+});
 
 describe('daily challenges', () => {
   it('picks three different kinds a day, the same for the same day, varied over days', () => {
@@ -16,7 +37,7 @@ describe('daily challenges', () => {
     expect(seen.size).toBe(Object.keys(GOALS).length);
   });
 
-  it('adds up a day\'s races, pays each challenge once and the first win once', () => {
+  it("adds up a day's races, pays each challenge once and the first win once", () => {
     let day = 20000;
     while (!challengesFor(day).includes('races')) day++;
     const d = newDaily(day);

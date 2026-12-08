@@ -54,7 +54,19 @@ if (!CHROME) throw new Error('no Chrome found');
 if (!existsSync(join(DIR, 'index.html'))) throw new Error(`${DIR} has no index.html -- build first`);
 mkdirSync(FRAMES, { recursive: true });
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.ogg': 'audio/ogg',
+  '.mp3': 'audio/mpeg',
+  '.woff2': 'font/woff2',
+};
 
 /** The page's clock and its save, installed before any of the game's own code runs. */
 const SHIM = `(() => {
@@ -82,7 +94,10 @@ const SHIM = `(() => {
 const server = createServer((req, res) => {
   const rel = decodeURIComponent((req.url || '/').split('?')[0]).replace(/^\/+/, '') || 'index.html';
   const path = join(DIR, rel);
-  if (!path.startsWith(DIR) || !existsSync(path)) { res.writeHead(404).end(); return; }
+  if (!path.startsWith(DIR) || !existsSync(path)) {
+    res.writeHead(404).end();
+    return;
+  }
   res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' });
   createReadStream(path).pipe(res);
 });
@@ -92,14 +107,28 @@ const PORT = server.address().port;
 // ---------------------------------------------------------------- chrome + CDP
 
 const profile = mkdtempSync(join(tmpdir(), 'trailer-'));
-const chrome = spawn(CHROME, [
-  '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
-  '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars',
-  `--window-size=${W},${H}`, '--force-device-scale-factor=1', '--autoplay-policy=no-user-gesture-required',
-  '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
-  '--disable-backgrounding-occluded-windows', '--enable-unsafe-swiftshader', '--use-angle=d3d11',
-  'about:blank',
-], { stdio: 'ignore' });
+const chrome = spawn(
+  CHROME,
+  [
+    '--headless=new',
+    '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`,
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--mute-audio',
+    '--hide-scrollbars',
+    `--window-size=${W},${H}`,
+    '--force-device-scale-factor=1',
+    '--autoplay-policy=no-user-gesture-required',
+    '--disable-background-timer-throttling',
+    '--disable-renderer-backgrounding',
+    '--disable-backgrounding-occluded-windows',
+    '--enable-unsafe-swiftshader',
+    '--use-angle=d3d11',
+    'about:blank',
+  ],
+  { stdio: 'ignore' },
+);
 
 // Port 0 asks the OS for a free one and Chrome writes the one it got into the fresh profile. The port
 // used to be derived from the pid, which a leftover Chrome from an interrupted run could already be
@@ -110,22 +139,32 @@ const portFile = join(profile, 'DevToolsActivePort');
 let DEBUG_PORT = 0;
 for (let i = 0; i < 400 && !DEBUG_PORT; i++) {
   if (chrome.exitCode !== null) throw new Error(`Chrome exited (${chrome.exitCode}) without opening a debugging port`);
-  try { DEBUG_PORT = Number(readFileSync(portFile, 'utf8').split('\n')[0]) || 0; } catch { /* not written yet */ }
+  try {
+    DEBUG_PORT = Number(readFileSync(portFile, 'utf8').split('\n')[0]) || 0;
+  } catch {
+    /* not written yet */
+  }
   if (!DEBUG_PORT) await new Promise((r) => setTimeout(r, 50));
 }
 if (!DEBUG_PORT) throw new Error('Chrome never wrote DevToolsActivePort');
 
 const json = async (path) => {
   for (let i = 0; i < 100; i++) {
-    try { return await (await fetch(`http://127.0.0.1:${DEBUG_PORT}${path}`)).json(); }
-    catch { await new Promise((r) => setTimeout(r, 100)); }
+    try {
+      return await (await fetch(`http://127.0.0.1:${DEBUG_PORT}${path}`)).json();
+    } catch {
+      await new Promise((r) => setTimeout(r, 100));
+    }
   }
   throw new Error('Chrome never answered on the debugging port');
 };
 const page = (await json('/json/list')).find((t) => t.type === 'page');
 if (!page) throw new Error('Chrome opened no page to drive');
 const ws = new WebSocket(page.webSocketDebuggerUrl);
-await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+await new Promise((r, j) => {
+  ws.onopen = r;
+  ws.onerror = j;
+});
 
 let nextId = 0;
 const waiting = new Map();
@@ -136,13 +175,15 @@ ws.onmessage = (e) => {
   waiting.delete(m.id);
   m.error ? w.reject(new Error(m.error.message)) : w.resolve(m.result);
 };
-const cdp = (method, params = {}) => new Promise((resolve, reject) => {
-  const id = ++nextId;
-  waiting.set(id, { resolve, reject });
-  ws.send(JSON.stringify({ id, method, params }));
-});
+const cdp = (method, params = {}) =>
+  new Promise((resolve, reject) => {
+    const id = ++nextId;
+    waiting.set(id, { resolve, reject });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
 /** Run an expression in the page and hand back its value. */
-const evaluate = async (expression) => (await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
+const evaluate = async (expression) =>
+  (await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
 
 await cdp('Page.enable');
 await cdp('Runtime.enable');
@@ -160,7 +201,12 @@ process.stdout.write('booting');
 let ready = false;
 for (let i = 0; i < 600 && !ready; i++) {
   await new Promise((r) => setTimeout(r, 50)); // the boot waits on real promises, not on us
-  try { await beats(2); ready = await evaluate(`!!(window.__game && __game.world && __game.state === 'race')`); } catch { /* still navigating */ }
+  try {
+    await beats(2);
+    ready = await evaluate(`!!(window.__game && __game.world && __game.state === 'race')`);
+  } catch {
+    /* still navigating */
+  }
   if (i % 20 === 0) process.stdout.write('.');
 }
 if (!ready) throw new Error('the game never reached a race');
@@ -181,12 +227,17 @@ if (NEAR > 0) {
 }
 
 if (AT >= 0) {
-  const got = await evaluate(`(() => { for (let i = 0; i < 400 * 60 && __game.world.tick < ${AT}; i++) __clock.beat(${BEAT}); return __game.world.tick; })()`);
+  const got = await evaluate(
+    `(() => { for (let i = 0; i < 400 * 60 && __game.world.tick < ${AT}; i++) __clock.beat(${BEAT}); return __game.world.tick; })()`,
+  );
   const o = JSON.parse(await evaluate('__game.replay()')).opts;
   process.stdout.write(` at tick ${got} (seed ${o.seed}, div ${o.div}, ride ${o.vehicle})`);
 }
 if (CINE) await evaluate(`__game.view.cine = ${CINE}`);
-if (CLEAN) await evaluate(`(() => { const s = document.createElement('style'); s.textContent = '#app > :not(canvas){visibility:hidden}'; document.head.appendChild(s); })()`);
+if (CLEAN)
+  await evaluate(
+    `(() => { const s = document.createElement('style'); s.textContent = '#app > :not(canvas){visibility:hidden}'; document.head.appendChild(s); })()`,
+  );
 
 const total = Math.round(FPS * SECONDS);
 const t0 = Date.now();
@@ -195,11 +246,17 @@ for (let i = 0; i < total; i++) {
   const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 95, fromSurface: true });
   writeFileSync(join(FRAMES, `${String(START + i).padStart(5, '0')}.jpg`), Buffer.from(data, 'base64'));
 }
-console.log(`  ${W}x${H} +${SKIP}s  ${total} frames in ${((Date.now() - t0) / 1000).toFixed(0)}s  next ${START + total}`);
+console.log(
+  `  ${W}x${H} +${SKIP}s  ${total} frames in ${((Date.now() - t0) / 1000).toFixed(0)}s  next ${START + total}`,
+);
 
 ws.close();
 server.close();
 chrome.kill();
 await new Promise((r) => chrome.on('exit', r));
 // Windows holds the profile open for a moment after Chrome goes; it is a temp folder either way.
-try { rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); } catch { /* the OS will */ }
+try {
+  rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+} catch {
+  /* the OS will */
+}

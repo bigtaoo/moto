@@ -65,10 +65,20 @@ export class Director {
 
   constructor(readonly parts: Parts) {
     const p = parts;
-    this.race = new RaceRun({
-      stage: () => this.stage, hud: p.hud, controls: p.controls, flow: this.flow, coach: p.coach,
-      startCoach: p.startCoach, bot: p.bot, len: p.len, over: () => this.finishRace(),
-    }, performance.now());
+    this.race = new RaceRun(
+      {
+        stage: () => this.stage,
+        hud: p.hud,
+        controls: p.controls,
+        flow: this.flow,
+        coach: p.coach,
+        startCoach: p.startCoach,
+        bot: p.bot,
+        len: p.len,
+        over: () => this.finishRace(),
+      },
+      performance.now(),
+    );
     this.flow.onScreen = (s) => this.screenChanged(s);
   }
 
@@ -78,7 +88,13 @@ export class Director {
     funnel.setScreen(s);
     this.parts.app.classList.toggle('racing', s === 'race');
     const save = this.save;
-    music(s !== 'race' ? TITLE_TRACK : this.flow.chase ? shiftTrack(this.flow.shifts) : raceTrack(save.div, save.tier, save.cup.race, isFinale(save.cup)));
+    music(
+      s !== 'race'
+        ? TITLE_TRACK
+        : this.flow.chase
+          ? shiftTrack(this.flow.shifts)
+          : raceTrack(save.div, save.tier, save.cup.race, isFinale(save.cup)),
+    );
   }
 
   /** From the title card into the race waiting behind it. */
@@ -165,15 +181,25 @@ export class Director {
     const res = settleWorld(save, w, this.race.falls);
     const place = res.place;
     this.flow.go('results');
-    platform.lifecycle(place <= L.PROMOTE ? 'level_completed' : 'level_failed', { world: w.div.name, level: String(res.league.race) });
-    const show = () => hud.results.show(res, save, {
-      garage: () => { hud.results.hide(); this.garage(shop, show, 'results'); },
-      double, again: () => {
-        if (!garageStop(save)) return this.nextRace('race_end');
-        hud.results.hide();
-        this.garage(shop, () => this.nextRace('race_end'), 'stop');
-      }, shift: () => this.nextRace('race_end', true), home: this.home,
+    platform.lifecycle(place <= L.PROMOTE ? 'level_completed' : 'level_failed', {
+      world: w.div.name,
+      level: String(res.league.race),
     });
+    const show = () =>
+      hud.results.show(res, save, {
+        garage: () => {
+          hud.results.hide();
+          this.garage(shop, show, 'results');
+        },
+        double,
+        again: () => {
+          if (!garageStop(save)) return this.nextRace('race_end');
+          hud.results.hide();
+          this.garage(shop, () => this.nextRace('race_end'), 'stop');
+        },
+        shift: () => this.nextRace('race_end', true),
+        home: this.home,
+      });
     const double = () => {
       void platform.showRewarded('double_cash').then((ok) => {
         if (ok && !res.doubled) {
@@ -186,7 +212,11 @@ export class Director {
         if (this.flow.screen === 'results') show();
       });
     };
-    const shop = shopActions(save, () => hud.garage?.redraw(), (u) => res.ach.push(...u));
+    const shop = shopActions(
+      save,
+      () => hud.garage?.redraw(),
+      (u) => res.ach.push(...u),
+    );
     if (this.parts.bot || this.race.moments.score < HIGHLIGHT.min) return show();
     this.cine = new Highlight(this.race.recorder.finish(w), this.race.moments.tick, this.race.view, hud, (skipped) => {
       this.cine = null;
@@ -199,9 +229,20 @@ export class Director {
 
   /** What the side races are settled with (src/sideRaces.ts). */
   private side = (): SideCtx => ({
-    save: this.save, results: this.parts.hud.results, shown: () => { this.flow.go('results'); },
-    next: this.nextRace, home: this.home, stake: (f) => this.flow.stake(this.save, f),
-    pickFree: (go) => this.lazy(scenes, () => this.flow.screen === 'results', (s) => s.openFree(this.parts.app, this.save, go)),
+    save: this.save,
+    results: this.parts.hud.results,
+    shown: () => {
+      this.flow.go('results');
+    },
+    next: this.nextRace,
+    home: this.home,
+    stake: (f) => this.flow.stake(this.save, f),
+    pickFree: (go) =>
+      this.lazy(
+        scenes,
+        () => this.flow.screen === 'results',
+        (s) => s.openFree(this.parts.app, this.save, go),
+      ),
     shifts: this.flow.shifts,
   });
 
@@ -210,16 +251,54 @@ export class Director {
     const { app, hud, titleEl } = this.parts;
     const save = this.save;
     drawTitle(save, {
-      ach: this.bootAch, app, onTitle: () => this.flow.screen === 'title',
+      ach: this.bootAch,
+      app,
+      onTitle: () => this.flow.screen === 'title',
       garage: () => {
-        const acts = shopActions(save, () => hud.garage?.redraw(), (u) => this.bootAch = [...this.bootAch, ...u]);
+        const acts = shopActions(
+          save,
+          () => hud.garage?.redraw(),
+          (u) => (this.bootAch = [...this.bootAch, ...u]),
+        );
         titleEl.classList.add('hidden');
-        this.garage(acts, () => { titleEl.classList.remove('hidden'); this.showTitle(); }, 'title');
+        this.garage(
+          acts,
+          () => {
+            titleEl.classList.remove('hidden');
+            this.showTitle();
+          },
+          'title',
+        );
       },
-      shift: () => { this.flow.pick('shift'); this.race.build(save); this.startRace(); },
-      dailyRace: () => { this.flow.pick('daily'); this.race.build(save); this.startRace(); funnel.event('drace_start', { day: today() }); },
-      free: () => this.lazy(scenes, this.onTitle, (s) => s.openFree(app, save, (f) => { this.flow.stake(save, f); this.race.build(save); this.startRace(); })),
-      stop: () => this.lazy(scenes, this.onTitle, (s) => s.openStop(app, save, (d) => { if (pickDiv(save, d)) { storeSave(save); this.race.build(save); } this.showTitle(); })),
+      shift: () => {
+        this.flow.pick('shift');
+        this.race.build(save);
+        this.startRace();
+      },
+      dailyRace: () => {
+        this.flow.pick('daily');
+        this.race.build(save);
+        this.startRace();
+        funnel.event('drace_start', { day: today() });
+      },
+      free: () =>
+        this.lazy(scenes, this.onTitle, (s) =>
+          s.openFree(app, save, (f) => {
+            this.flow.stake(save, f);
+            this.race.build(save);
+            this.startRace();
+          }),
+        ),
+      stop: () =>
+        this.lazy(scenes, this.onTitle, (s) =>
+          s.openStop(app, save, (d) => {
+            if (pickDiv(save, d)) {
+              storeSave(save);
+              this.race.build(save);
+            }
+            this.showTitle();
+          }),
+        ),
       launch: () => this.openLaunch(),
       opts: () => hud.menu.show(true, menuSettings(save), 'settings'),
     });
@@ -228,9 +307,16 @@ export class Director {
   /** Launch mode over the title card, once its chunk is in. */
   private openLaunch(): void {
     if (this.launch) return;
-    this.lazy(() => import('./launchMode'), this.onTitle, ({ LaunchMode }) => {
-      this.launch = new LaunchMode(this.stage, this.race.view.group, this.save, this.parts.app, () => { this.launch = null; this.showTitle(); });
-    });
+    this.lazy(
+      () => import('./launchMode'),
+      this.onTitle,
+      ({ LaunchMode }) => {
+        this.launch = new LaunchMode(this.stage, this.race.view.group, this.save, this.parts.app, () => {
+          this.launch = null;
+          this.showTitle();
+        });
+      },
+    );
   }
 
   /** The title card is up with nothing over it: what a picker that was waiting on its chunk asks before it opens. */
@@ -248,8 +334,14 @@ export class Director {
     if (this.loading) return;
     this.loading = true;
     chunk().then(
-      (m) => { this.loading = false; if (still()) open(m); },
-      () => { this.loading = false; loadErrors.n++; },
+      (m) => {
+        this.loading = false;
+        if (still()) open(m);
+      },
+      () => {
+        this.loading = false;
+        loadErrors.n++;
+      },
     );
   }
 
@@ -267,10 +359,17 @@ export class Director {
     // steerable so the answer shows. Read from `controls` rather than from the tick, since this is settled
     // before the world steps. It lets go on that steer or after START_LIMIT_S, whichever comes first.
     const steerNow = controls.steer !== 0 || controls.targetX !== null;
-    race.world.holdCount = startCoach.frame(dt, racing && !bot && !flow.paused && !askKeys, race.world.countdown, steerNow);
+    race.world.holdCount = startCoach.frame(
+      dt,
+      racing && !bot && !flow.paused && !askKeys,
+      race.world.countdown,
+      steerNow,
+    );
     hud.coach(startCoach.on && racing, 'steer');
     // the line yields to either big card, which asks for the same control in bigger letters (src/coach.ts)
-    hud.showHint(askKeys ? null : hintNeed(racing && !bot && !flow.paused && save.races < 2 && !coach.on && !startCoach.on));
+    hud.showHint(
+      askKeys ? null : hintNeed(racing && !bot && !flow.paused && save.races < 2 && !coach.on && !startCoach.on),
+    );
     const waiting = keys.frame(dt, reach, askKeys && race.world.countdown > 0);
     const stopped = flow.stopped;
     tele.frame(ms, racing && !bot, !stopped && !waiting);

@@ -1,13 +1,52 @@
 import { describe, it, expect } from 'vitest';
-import { newCup, cupRaces, cupGoal, FIRST_CUP, scoreRace, standings, cupOver, endCup, GATE_AT, CUP_RACES, POINTS, FINALE_PTS, isFinale, CUP_BONUS, newFeud, settleFeud, REVENGE_PAY, AHEAD_PAY, BREAK_PAY, BREAK_AT, COOL, settleRace, buyUpgrade, upgradePrice, upgradeLock, rideState, chooseRide, type RaceSummary } from './career';
+import {
+  newCup,
+  cupRaces,
+  cupGoal,
+  FIRST_CUP,
+  scoreRace,
+  standings,
+  cupOver,
+  endCup,
+  GATE_AT,
+  CUP_RACES,
+  POINTS,
+  FINALE_PTS,
+  isFinale,
+  CUP_BONUS,
+  newFeud,
+  settleFeud,
+  REVENGE_PAY,
+  AHEAD_PAY,
+  BREAK_PAY,
+  BREAK_AT,
+  COOL,
+  settleRace,
+  buyUpgrade,
+  upgradePrice,
+  upgradeLock,
+  rideState,
+  chooseRide,
+  type RaceSummary,
+} from './career';
 import { parseSave } from './meta';
 import * as C from './sim/config';
 import * as L from './sim/ladder';
 
 /** One race as the career settles it: the player in `place`, nothing else going on. */
 const raceSummary = (place: number, extra: Partial<RaceSummary> = {}): RaceSummary => ({
-  place, kos: 0, grudgeKos: 0, shoves: 0, nearPay: 0, chainPay: 0, fines: 0, grudges: [], places: places(place),
-  koPlayer: Array(C.ROSTER.length + 1).fill(0), koByPlayer: Array(C.ROSTER.length + 1).fill(0), ...extra,
+  place,
+  kos: 0,
+  grudgeKos: 0,
+  shoves: 0,
+  nearPay: 0,
+  chainPay: 0,
+  fines: 0,
+  grudges: [],
+  places: places(place),
+  koPlayer: Array(C.ROSTER.length + 1).fill(0),
+  koByPlayer: Array(C.ROSTER.length + 1).fill(0),
+  ...extra,
 });
 
 /** Places for the player and the roster: the player at `me`, the rivals filling the rest in id order. */
@@ -80,7 +119,11 @@ describe('career cup', () => {
 
   it('lets the second top-three cup in a row through the top division', () => {
     const last = L.DIVISIONS.length - 1;
-    const near = () => { const c = newCup(); for (let i = 0; i < CUP_RACES; i++) scoreRace(c, places(2)); return c; };
+    const near = () => {
+      const c = newCup();
+      for (let i = 0; i < CUP_RACES; i++) scoreRace(c, places(2));
+      return c;
+    };
 
     // first near miss: no title, but it is remembered
     const a = endCup(near(), last, 0, 0, 0);
@@ -161,7 +204,10 @@ describe('cup goal', () => {
     scoreRace(cup, places(5));
     const top = L.DIVISIONS.length - 1;
     expect(cupGoal(cup, top, GATE_AT - 1)).toEqual({ gap: POINTS[2] - POINTS[4], line: L.PROMOTE });
-    expect(endCup({ ...cup, race: CUP_RACES, pts: cup.pts.map((p, i) => (i === 0 ? POINTS[2] : p)) }, top, 0, 0, GATE_AT - 1).champion).toBe(true);
+    expect(
+      endCup({ ...cup, race: CUP_RACES, pts: cup.pts.map((p, i) => (i === 0 ? POINTS[2] : p)) }, top, 0, 0, GATE_AT - 1)
+        .champion,
+    ).toBe(true);
   });
 
   it('is nothing when the races left cannot close the gap', () => {
@@ -191,7 +237,10 @@ describe('nemesis', () => {
     // three knockdowns taken (+6) and they finish ahead (+1) every race: seven a race against the fade
     let races = 0;
     let fresh: number | null = null;
-    while (fresh === null && races < 20) { fresh = settleFeud(f, race({ ko: [[3, 3]] }), 1).fresh; races++; }
+    while (fresh === null && races < 20) {
+      fresh = settleFeud(f, race({ ko: [[3, 3]] }), 1).fresh;
+      races++;
+    }
     expect(fresh).toBe(3);
     expect(races).toBeGreaterThan(2); // never in the first couple of races (3.3.46)
     expect(f.nemesis).toEqual({ id: 3, hurt: 0, paid: 0 });
@@ -208,12 +257,24 @@ describe('nemesis', () => {
     const races = (r: () => ReturnType<typeof race>) => {
       const f = newFeud();
       let n = 0;
-      while (f.nemesis === null && n < 40) { settleFeud(f, r(), 1); n++; }
+      while (f.nemesis === null && n < 40) {
+        settleFeud(f, r(), 1);
+        n++;
+      }
       return n;
     };
     // one rival knocked off three times a race, against the same four knockdowns spread over four rivals
     const onOne = races(() => race({ by: [[3, 3]] }));
-    const spread = races(() => race({ by: [[1, 1], [2, 1], [3, 1], [4, 1]] }));
+    const spread = races(() =>
+      race({
+        by: [
+          [1, 1],
+          [2, 1],
+          [3, 1],
+          [4, 1],
+        ],
+      }),
+    );
     expect(onOne).toBeLessThan(spread);
     expect(spread).toBeGreaterThan(10);
   });
@@ -363,7 +424,9 @@ describe('career settlement, seasons and the garage', () => {
     expect(old.tier).toBe(0);
     expect(old.garage).toEqual({ cur: 0, owned: [0] });
     expect(old.up.top).toBe(L.UPGRADE_MAX.top > 9 ? 9 : L.UPGRADE_MAX.top);
-    const bad = parseSave(JSON.stringify({ tier: 99, up: { top: 99 }, garage: { cur: 3, owned: [2, 2, 99, -1, 'x'] } }));
+    const bad = parseSave(
+      JSON.stringify({ tier: 99, up: { top: 99 }, garage: { cur: 3, owned: [2, 2, 99, -1, 'x'] } }),
+    );
     expect(bad.tier).toBe(L.TIERS.length - 1);
     expect(bad.up.top).toBe(L.UPGRADE_MAX.top);
     expect(bad.garage).toEqual({ cur: 0, owned: [0, 2] });

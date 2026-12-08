@@ -33,8 +33,7 @@ let stoppedAt = -1;
  * exactly what the screen will put on sale: `buyable` counts tune-ups, rides and the paints bought out
  * of the show purse, so it would open a stop with nothing in it to buy.
  */
-export const garageStop = (save: Save): boolean =>
-  stoppedAt !== rung(save.div, save.tier) && stopPick(save) !== null;
+export const garageStop = (save: Save): boolean => stoppedAt !== rung(save.div, save.tier) && stopPick(save) !== null;
 
 /**
  * The garage over the card that asked for it; `back` puts that card up again when it closes (3.3.40).
@@ -42,19 +41,41 @@ export const garageStop = (save: Save): boolean =>
  * starts that race. `screen` is the funnel's screen to go back to.
  */
 export function openGarage(
-  g: Garage, save: Save, acts: ReturnType<typeof shopActions>,
-  back: () => void, from: 'results' | 'title' | 'stop', screen: string,
+  g: Garage,
+  save: Save,
+  acts: ReturnType<typeof shopActions>,
+  back: () => void,
+  from: 'results' | 'title' | 'stop',
+  screen: string,
 ): void {
   const t0 = performance.now();
   const cash = save.cash;
   const ups = upLevels(save);
   if (from === 'stop') stoppedAt = rung(save.div, save.tier);
-  funnel.event('garage_opened', { from, cash, can_buy: buyable(save), ups, up_top: save.up.top, div: save.div, gap: gearGap(save), career_race: save.races });
+  funnel.event('garage_opened', {
+    from,
+    cash,
+    can_buy: buyable(save),
+    ups,
+    up_top: save.up.top,
+    div: save.div,
+    gap: gearGap(save),
+    career_race: save.races,
+  });
   funnel.setScreen('garage');
   g.show(save, {
-    ...acts, next: from === 'stop',
+    ...acts,
+    next: from === 'stop',
     close: () => {
-      funnel.event('garage_closed', { from, sec: Math.round((performance.now() - t0) / 1000), spent: cash - save.cash, ups: upLevels(save) - ups, up_top: save.up.top, div: save.div, cash: save.cash });
+      funnel.event('garage_closed', {
+        from,
+        sec: Math.round((performance.now() - t0) / 1000),
+        spent: cash - save.cash,
+        ups: upLevels(save) - ups,
+        up_top: save.up.top,
+        div: save.div,
+        cash: save.cash,
+      });
       funnel.setScreen(screen);
       g.hide();
       back();

@@ -33,7 +33,13 @@ export class Recorder {
   /** Call right before `w.step()`, after the input is set for this tick. */
   capture(w: World): void {
     const i = w.input;
-    const row: InputRow = [w.tick, i.targetX, i.steer, i.brake ? 1 : 0, (i.attack ? 1 : 0) | (i.charge ? 4 : 0) | (i.taunt ? 8 : 0)];
+    const row: InputRow = [
+      w.tick,
+      i.targetX,
+      i.steer,
+      i.brake ? 1 : 0,
+      (i.attack ? 1 : 0) | (i.charge ? 4 : 0) | (i.taunt ? 8 : 0),
+    ];
     const l = this.last;
     if (l && !row[4] && l[1] === row[1] && l[2] === row[2] && l[3] === row[3] && !l[4]) return;
     this.rows.push(row);
@@ -41,7 +47,13 @@ export class Recorder {
   }
 
   finish(w: World): Replay {
-    return { v: SIM_VERSION, opts: structuredClone(this.opts), rows: this.rows.map((r) => [...r] as InputRow), end: w.tick, hash: hashState(w) };
+    return {
+      v: SIM_VERSION,
+      opts: structuredClone(this.opts),
+      rows: this.rows.map((r) => [...r] as InputRow),
+      end: w.tick,
+      hash: hashState(w),
+    };
   }
 }
 

@@ -66,7 +66,9 @@ export function event(name: string, data?: Record<string, string | number | bool
 
 /** What the player was in the middle of as they left (the race's state, the cash left unspent ...). */
 let leaveFields: () => Record<string, string | number | boolean> = () => ({});
-export const onLeave = (f: typeof leaveFields): void => { leaveFields = f; };
+export const onLeave = (f: typeof leaveFields): void => {
+  leaveFields = f;
+};
 
 // leaving: the last screen, how long, how many races. Sent when the page goes hidden, not only on pagehide
 // (3.3.62): Bridge flushes its event queue by beacon on `visibilitychange` → hidden, and anything queued after
@@ -80,13 +82,26 @@ let left = false;
 export function leave(): void {
   if (left) return;
   left = true;
-  track('session_end', { reason: screen, sec: sec(), races: racesThisSession, played: Math.round(played), ...leaveFields() });
+  track('session_end', {
+    reason: screen,
+    sec: sec(),
+    races: racesThisSession,
+    played: Math.round(played),
+    ...leaveFields(),
+  });
 }
 /** Visible again after a leave: the next leave is sent too. */
 export function returned(): void {
   left = false;
 }
 if (typeof addEventListener === 'function') {
-  addEventListener('visibilitychange', () => { if (document.hidden) leave(); else returned(); }, true);
+  addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) leave();
+      else returned();
+    },
+    true,
+  );
   addEventListener('pagehide', () => leave());
 }

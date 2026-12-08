@@ -2,7 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { parseSave, type Save } from './meta';
 import { settleRace } from './career';
 import { raceOpts } from './raceOpts';
-import { buyTune, tunePrice, repair, repairPrice, dent, fitted, tuneSpent, WEAR_AT, WEAR_BITE, WEAR_PER_KO, TUNE_MAX, TUNE_STEP, OVER_WEAR } from './tune';
+import {
+  buyTune,
+  tunePrice,
+  repair,
+  repairPrice,
+  dent,
+  fitted,
+  tuneSpent,
+  WEAR_AT,
+  WEAR_BITE,
+  WEAR_PER_KO,
+  TUNE_MAX,
+  TUNE_STEP,
+  OVER_WEAR,
+} from './tune';
 import * as L from './sim/ladder';
 
 /** A save at the given season with money in it and the garage's levels already bought. */
@@ -16,8 +30,19 @@ function at(tier: number, cash = 100000): Save {
 
 /** The settle a race hands back; only the fields tune.ts reads matter here. */
 const raced = (kos: number[]) => ({
-  place: 3, kos: 0, grudgeKos: 0, shoves: 0, nearPay: 0, chainPay: 0, stuntPay: 0, mutator: false, fines: 0,
-  grudges: [], places: [3, 1, 2, 4, 5, 6], koPlayer: kos, koByPlayer: [0, 0, 0, 0, 0, 0],
+  place: 3,
+  kos: 0,
+  grudgeKos: 0,
+  shoves: 0,
+  nearPay: 0,
+  chainPay: 0,
+  stuntPay: 0,
+  mutator: false,
+  fines: 0,
+  grudges: [],
+  places: [3, 1, 2, 4, 5, 6],
+  koPlayer: kos,
+  koByPlayer: [0, 0, 0, 0, 0, 0],
 });
 
 describe('the tune-up, a level rented for one race (3.3.70)', () => {
