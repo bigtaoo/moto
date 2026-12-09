@@ -22,6 +22,8 @@ import type { Stage } from './stage';
 import { Sight } from './sight';
 import { RaceCamera } from './raceCamera';
 import { scenery } from './sceneryLoad';
+import { screenFx } from './screenFxLoad';
+import type { RaceFx } from './screenFx';
 import type { Box } from './sight';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -61,6 +63,8 @@ export class RaceView {
   private drawVx: number[] = [];
   /** What the rivals are allowed to hide, and how far each is thinned for it (sight.ts). */
   private readonly sight: Sight;
+  /** Speed lines, the vignette, the hit flash and the wheel marks (S10): a chunk of their own, null until it lands. */
+  private readonly sfx: RaceFx | null;
   /**
    * The player's own dummy as a box on the screen (CSS px, `ok` false while it is off it). Two things
    * have to keep off it: a rival's body, which sight.ts sees to, and a rival's name tag, which hudtags.ts
@@ -128,6 +132,8 @@ export class RaceView {
     );
     for (const rv of this.riders) this.group.add(rv.root);
     for (const rd of this.ragdolls) this.group.add(rd.group);
+    this.sfx = screenFx()?.make(stage) ?? null;
+    if (this.sfx) this.group.add(this.sfx.group);
     stage.scene.add(this.group);
     // After the first race's warm-up every program exists, so this is only cache lookups; it catches the odd
     // one a new stage brings (road works, signs) at the start rather than mid-race.
@@ -194,6 +200,7 @@ export class RaceView {
     this.drawVx = [];
     this.slid.length = 0;
     this.cam.reset();
+    this.sfx?.reset();
     w.riders.forEach((r, i) => {
       const down = r.state === 'down';
       this.riders[i].setDown(down);
@@ -228,6 +235,11 @@ export class RaceView {
 
   shake(amount: number): void {
     this.cam.shake(amount);
+  }
+
+  /** The player was hit (`k` below 1) or thrown (1): the screen's edges flash (S10). */
+  flash(k: number): void {
+    this.sfx?.flash(k);
   }
 
   /** Screen position (CSS px) of a sim point, or null when behind the camera. */
@@ -313,6 +325,7 @@ export class RaceView {
     this.fx.scale = this.stage.fxScale;
     this.fx.update(dt, this.stage.camera);
     this.updateCamera(dt, alpha);
+    this.sfx?.update(w, dt, this.cine !== 0);
     this.stage.render(dt);
   }
 

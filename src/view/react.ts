@@ -84,6 +84,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       if (mine) {
         feel.hitstop = e.ko ? 0.1 : 0.055;
         view.shake(e.to === 0 ? 0.45 : 0.22);
+        if (e.to === 0) view.flash(e.ko ? 0.9 : 0.6);
         buzz(e.to === 0 ? (e.ko ? 70 : 30) : e.ko ? 45 : 15);
       }
       // a full haymaker landing: a longer freeze and a bigger jolt
@@ -130,6 +131,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         feel.slow = 0.55;
         buzz([45, 40, 90]);
         view.shake(0.8);
+        view.flash(1);
         hud.flash(t(FELL[e.cause]), 'bad');
         // the tumbling body can be steered into riders: say so while someone is there to hit
         if (
