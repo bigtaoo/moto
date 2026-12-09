@@ -7,7 +7,28 @@ import type { Division } from '../sim/ladder';
 /** What the far ring of the sky shows (sky.ts). */
 export type Skyline = 'hills' | 'mesas' | 'woods' | 'peaks' | 'sea';
 /** A landmark by the road (landmarks.ts). */
-export type Mark = 'farm' | 'windmill' | 'hay' | 'mesa' | 'cactus' | 'pumpjack';
+export type Mark =
+  | 'farm'
+  | 'windmill'
+  | 'hay'
+  | 'mesa'
+  | 'cactus'
+  | 'pumpjack'
+  | 'bridge'
+  | 'cabin'
+  | 'leaves'
+  | 'lift'
+  | 'snowman'
+  | 'chalet'
+  | 'lighthouse'
+  | 'palm'
+  | 'neon'
+  | 'wall'
+  | 'target'
+  | 'stand'
+  | 'crowd';
+/** What falls or flies round the camera (weather.ts); null: a clear day. */
+export type Weather = 'dust' | 'leaves' | 'snow' | 'gulls' | null;
 
 export interface Env {
   sky: number;
@@ -37,8 +58,9 @@ export interface Env {
   cloud: number;
   /** Clouds, 1: the meadow's. */
   clouds: number;
-  /** Landmarks along the road; none yet in the zones S07's second half will dress. */
+  /** Landmarks along the road (the crash-test props every zone has are added to these: landmarks.ts PROPS). */
   marks: Mark[];
+  weather: Weather;
 }
 
 export const ENVS: Record<Division['env'], Env> = {
@@ -64,6 +86,7 @@ export const ENVS: Record<Division['env'], Env> = {
     cloud: 0xffffff,
     clouds: 1,
     marks: ['farm', 'windmill', 'hay'],
+    weather: null,
   },
   desert: {
     sky: 0xf3dfb8,
@@ -87,6 +110,7 @@ export const ENVS: Record<Division['env'], Env> = {
     cloud: 0xfff6e8,
     clouds: 0.35,
     marks: ['mesa', 'cactus', 'pumpjack'],
+    weather: 'dust',
   },
   autumn: {
     sky: 0xd8e2ea,
@@ -109,7 +133,8 @@ export const ENVS: Record<Division['env'], Env> = {
     sunAt: [28, 6, 1.5],
     cloud: 0xf2f2f0,
     clouds: 1.4,
-    marks: [],
+    marks: ['bridge', 'cabin', 'leaves'],
+    weather: 'leaves',
   },
   snow: {
     sky: 0xdbe6ef,
@@ -132,7 +157,8 @@ export const ENVS: Record<Division['env'], Env> = {
     sunAt: [-26, 8, 1.3],
     cloud: 0xffffff,
     clouds: 1.1,
-    marks: [],
+    marks: ['lift', 'chalet', 'snowman'],
+    weather: 'snow',
   },
   dusk: {
     sky: 0xf2a07a,
@@ -155,6 +181,7 @@ export const ENVS: Record<Division['env'], Env> = {
     sunAt: [8, 2.2, 3.6],
     cloud: 0xf7b49a,
     clouds: 0.8,
-    marks: [],
+    marks: ['lighthouse', 'neon', 'palm'],
+    weather: 'gulls',
   },
 };

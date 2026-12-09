@@ -6,15 +6,18 @@ import { Prng } from '../sim/rng';
 import { Road } from '../sim/road';
 import { Bend, SHAPES } from './bend';
 import { ENVS } from './env';
-import { RULES, footing, keepOut, matrixOf, nearTrail, plan } from './landmarks';
+import { Landmarks, PROPS, RULES, footing, keepOut, matrixOf, nearTrail, plan, shown } from './landmarks';
 import { useBend } from './road';
 import { groundAt } from './track';
 
-// The landmarks (S07, 3.3.102) are checked by eye in the zone shots; these hold the rules the eye can miss on
-// one course and not another: nothing floats, nothing stands on the road or a trail, the same race lays out
-// the same landmarks.
+// The landmarks (S07, 3.3.102-103) are checked by eye in the zone shots; these hold the rules the eye can miss
+// on one course and not another: nothing floats, nothing stands on the road or a trail, the same race lays out
+// the same landmarks, and the same trees on every quality tier.
 
-const ZONES = DIVISIONS.map((d, i) => ({ d, i })).filter(({ d }) => ENVS[d.env].marks.length > 0);
+// one division of each zone
+const ZONES = DIVISIONS.map((d, i) => ({ d, i })).filter(
+  ({ d }, i) => DIVISIONS.findIndex((e) => e.env === d.env) === i,
+);
 
 function course(div: number, seed: number) {
   const d = DIVISIONS[div];
@@ -26,15 +29,21 @@ function course(div: number, seed: number) {
 afterEach(() => useBend(Bend.STRAIGHT));
 
 describe('landmarks (3.3.102)', () => {
-  it('are in the meadow and the desert, and nowhere else yet', () => {
-    expect(ZONES.map(({ d }) => d.env).sort()).toEqual(['desert', 'meadow']);
+  it('are in every zone, three kinds of its own and the crash-test props', () => {
+    expect(ZONES.map(({ d }) => d.env).sort()).toEqual(['autumn', 'desert', 'dusk', 'meadow', 'snow']);
+    for (const { d, i } of ZONES) {
+      expect(ENVS[d.env].marks.length).toBe(3);
+      const { env, road } = course(i, 5);
+      const kinds = new Set(plan(env, 5, RACE_LEN, road).map((s) => s.kind));
+      for (const k of [...env.marks, ...PROPS]) expect(kinds.has(k)).toBe(true);
+    }
   });
 
   it('keep off the road, the trails and the arches, and the big ones stand 30 m out', () => {
     for (const { i } of ZONES)
       for (let seed = 1; seed <= 25; seed++) {
         const { env, road } = course(i, seed);
-        const spots = plan(env, seed, RACE_LEN, road, 5);
+        const spots = plan(env, seed, RACE_LEN, road);
         expect(spots.length).toBeGreaterThan(20);
         for (const s of spots) {
           expect(Math.abs(s.x) - s.r).toBeGreaterThanOrEqual(RULES[s.kind].small ? ROAD_HALF + 6 : 30);
@@ -53,7 +62,7 @@ describe('landmarks (3.3.102)', () => {
       for (let seed = 1; seed <= 12; seed++) {
         const { env, road, bend } = course(i, seed);
         useBend(bend);
-        for (const s of plan(env, seed, RACE_LEN, road, 5)) {
+        for (const s of plan(env, seed, RACE_LEN, road)) {
           const at = new THREE.Vector3().setFromMatrixPosition(matrixOf(s, o));
           if (RULES[s.kind].upright) {
             // the model's own y = 0 is at or under the ground all over its footprint
@@ -84,11 +93,11 @@ describe('landmarks (3.3.102)', () => {
   it('lay out the same for the same race, and the trees keep out of the big ones', () => {
     for (const { i } of ZONES) {
       const { env, road } = course(i, 9);
-      const a = plan(env, 9, RACE_LEN, road, 3);
-      expect(plan(env, 9, RACE_LEN, road, 3)).toEqual(a);
-      expect(plan(env, 10, RACE_LEN, road, 3)).not.toEqual(a);
+      const a = plan(env, 9, RACE_LEN, road);
+      expect(plan(env, 9, RACE_LEN, road)).toEqual(a);
+      expect(plan(env, 10, RACE_LEN, road)).not.toEqual(a);
       const out = keepOut(a);
-      for (const s of a) if (s.kind !== 'cactus') expect(out(s.x, s.z)).toBe(true);
+      for (const s of a) if (!RULES[s.kind].grove) expect(out(s.x, s.z)).toBe(true);
       expect(out(0, 500)).toBe(false);
     }
   });
@@ -103,11 +112,26 @@ describe('landmarks (3.3.102)', () => {
     }
   });
 
-  it('thin the small ones on the cheapest tier', () => {
+  it('thin the small ones on the cheapest tier, and only the small ones', () => {
     for (const { i } of ZONES) {
       const { env, road } = course(i, 4);
-      const small = (t: number) => plan(env, 4, RACE_LEN, road, t).filter((s) => RULES[s.kind].small).length;
+      const all = plan(env, 4, RACE_LEN, road);
+      const small = (t: number) => shown(all, t).filter((s) => RULES[s.kind].small).length;
       expect(small(0)).toBeLessThan(small(5) * 0.7);
+      expect(shown(all, 5)).toEqual(all);
+      expect(shown(all, 0).filter((s) => !RULES[s.kind].small)).toEqual(all.filter((s) => !RULES[s.kind].small));
+    }
+  });
+
+  it('keep the same trees out on every tier (3.3.103)', () => {
+    for (const { i } of ZONES) {
+      const { env, road } = course(i, 6);
+      const all = plan(env, 6, RACE_LEN, road);
+      const lo = new Landmarks(all, 0);
+      const hi = new Landmarks(all, 5);
+      expect(lo.spots.length).toBeLessThan(hi.spots.length);
+      for (let z = 0; z < RACE_LEN; z += 7)
+        for (let x = -90; x <= 90; x += 3) expect(lo.keepOut(x, z)).toBe(hi.keepOut(x, z));
     }
   });
 });

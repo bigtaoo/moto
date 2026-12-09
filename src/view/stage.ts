@@ -24,6 +24,10 @@ export class Stage {
    * plain fog colour it always was. Each frame it is stood round whatever the camera is doing.
    */
   sky?: { follow(cam: THREE.PerspectiveCamera, env: Env, tier: number): void };
+  /** The weather (weather.ts, S07 3.3.103): in the scenery chunk too, and stood round the camera the same way. */
+  weather?: { follow(cam: THREE.Camera, env: Env, tier: number, t: number): void };
+  /** Scene seconds drawn so far: the race's own time, still in a hitstop and slowed in slow motion (see render). */
+  private time = 0;
   private readonly hemi: THREE.HemisphereLight;
   private readonly sun: THREE.DirectionalLight;
   /** Where this device starts (see quality.ts), and the tier `?quality=` pins, if any. */
@@ -138,9 +142,15 @@ export class Stage {
     this.applyTier();
   }
 
-  /** Draws the frame, then frees what a finished race left (see retire). */
-  render(): void {
+  /**
+   * Draws the frame, then frees what a finished race left (see retire). `dt`: the scene time since the last
+   * frame as the caller runs it (the race's is stopped in a hitstop and slowed in slow motion), which is the
+   * weather's clock; screens without weather leave it out.
+   */
+  render(dt = 0): void {
+    this.time += dt;
     this.sky?.follow(this.camera, this.env, this.gov.tier);
+    this.weather?.follow(this.camera, this.env, this.gov.tier, this.time);
     this.renderer.render(this.scene, this.camera);
     if (this.retired.length) {
       for (const o of this.retired) o.dispose();

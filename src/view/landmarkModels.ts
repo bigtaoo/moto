@@ -1,23 +1,14 @@
-// The landmarks' models (S07, 3.3.102): code-built, vertex-coloured, outlined like everything else (toon.ts),
+// The landmarks' models (S07, 3.3.102; the other zones' in zoneModels.ts, the props' in propModels.ts): code-built, vertex-coloured, outlined like everything else (toon.ts),
 // each built once and kept (`cached`). Every model stands on y = 0 with its face toward +z and reaches a
 // little below 0, so a footing on uneven ground has nothing floating (landmarks.ts sinks it to the lowest
 // ground under it). Built for the silhouette first: from the road they are seen at 40-150 m, often in fog.
 
 import * as THREE from 'three';
 import type { Mark } from './env';
-import { Kit, cached } from './toon';
-
-/** A triangular prism along z, `w` wide and `h` high on y = 0 (a gable roof). */
-function prism(w: number, h: number, len: number): THREE.BufferGeometry {
-  const g = new THREE.CylinderGeometry(1, 1, 1, 3, 1);
-  g.rotateX(-Math.PI / 2); // a corner to +y, the axis along z
-  g.scale(w / Math.sqrt(3), h / 1.5, len);
-  g.translate(0, h / 3, 0);
-  return g;
-}
-
-const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
-const cyl = (top: number, bottom: number, h: number, seg = 8) => new THREE.CylinderGeometry(top, bottom, h, seg);
+import { box, cyl, prism } from './markShapes';
+import * as props from './propModels';
+import { Kit, cached, shared } from './toon';
+import * as zones from './zoneModels';
 
 /** A red barn with a white door and loft, and a tin silo at its side: about 18 m across, 11 high. */
 function farm(): THREE.BufferGeometry {
@@ -127,9 +118,54 @@ function pumpjack(): THREE.BufferGeometry {
   return k.build();
 }
 
-const BUILD: Record<Mark, () => THREE.BufferGeometry> = { farm, windmill, hay, mesa, cactus, pumpjack };
+const BUILD: Record<Mark, () => THREE.BufferGeometry> = {
+  farm,
+  windmill,
+  hay,
+  mesa,
+  cactus,
+  pumpjack,
+  ...zones,
+  ...props,
+};
 
 /** The model for a landmark, built on first use and kept across races. */
 export function markGeo(m: Mark): THREE.BufferGeometry {
   return cached(`mark:${m}`, BUILD[m]);
+}
+
+/** A lighthouse's lamp room, lit. */
+function lighthouseGlow(): THREE.BufferGeometry {
+  return new Kit(0).add(cyl(1.05, 1.05, 1.8, 10), 0xfff0a8, { at: [0, 21.6, 0] }).build();
+}
+
+/** A sign's neon on its board (zoneModels.neon): a pink frame, a cyan arrow, a row of yellow bulbs. No words. */
+function neonGlow(): THREE.BufferGeometry {
+  const pink = 0xff4fa8;
+  const cyan = 0x3ff0ff;
+  const k = new Kit(0)
+    .add(box(6.7, 0.16, 0.1), pink, { at: [0, 7.7, 0.2] })
+    .add(box(6.7, 0.16, 0.1), pink, { at: [0, 4.7, 0.2] })
+    .add(box(0.16, 3.1, 0.1), pink, { at: [-3.3, 6.2, 0.2] })
+    .add(box(0.16, 3.1, 0.1), pink, { at: [3.3, 6.2, 0.2] })
+    .add(box(3.4, 0.26, 0.1), cyan, { at: [-0.4, 6.5, 0.2] })
+    .add(box(1.3, 0.26, 0.1), cyan, { at: [1.05, 6.9, 0.2], rot: [0, 0, -0.75] })
+    .add(box(1.3, 0.26, 0.1), cyan, { at: [1.05, 6.1, 0.2], rot: [0, 0, 0.75] });
+  for (let i = 0; i < 6; i++) k.add(box(0.28, 0.28, 0.1), 0xffe14a, { at: [-2.5 + i, 5.3, 0.2] });
+  return k.build();
+}
+
+const GLOW: Partial<Record<Mark, () => THREE.BufferGeometry>> = { lighthouse: lighthouseGlow, neon: neonGlow };
+
+/** The lit parts of a landmark, drawn unlit (glowMaterial) over its model; null for most kinds. */
+export function glowGeo(m: Mark): THREE.BufferGeometry | null {
+  const build = GLOW[m];
+  return build ? cached(`glow:${m}`, build) : null;
+}
+
+let glowMat: THREE.MeshBasicMaterial | null = null;
+/** One unlit vertex-coloured material for every glowing part: fog still reaches it, the light doesn't. */
+export function glowMaterial(): THREE.MeshBasicMaterial {
+  glowMat ??= shared(new THREE.MeshBasicMaterial({ vertexColors: true }));
+  return glowMat;
 }
