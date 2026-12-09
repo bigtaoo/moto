@@ -105,8 +105,7 @@ export class LaunchMode {
     ) {
       if (this.l.phase === 'run') this.l.input.release = true;
       else if (this.l.phase === 'done' && this.overT > 1) this.start();
-    } else if (down && e.code === 'Escape') this.exit();
-    else return;
+    } else return; // no Escape: Playgama rule 1.5.2 keeps Esc for the host (3.3.105); the ✕ button exits
     e.preventDefault();
   };
 

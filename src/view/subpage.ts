@@ -7,7 +7,8 @@ import { icon } from './icons';
 import { t } from '../i18n';
 
 /**
- * Open a card over `app` holding `body`, closed by its Back button, the backdrop or Escape.
+ * Open a card over `app` holding `body`, closed by its Back button or the backdrop.
+ * Not by Escape: Playgama rule 1.5.2 keeps Esc for the host (3.3.105).
  * The Back button is small, white and at the top, the same way out as every other second-level page.
  * Returns the page, and the way to close it from inside: a pick on one of its own buttons (3.3.69).
  */
@@ -16,19 +17,12 @@ export function openPage(app: HTMLElement, title: string, body: string): { el: H
   el.className = 'overlay subpage';
   el.innerHTML = `<div class="card small"><div class="ghead"><h2>${title}</h2>
     <button class="back">${icon('left')} ${t('back')}</button></div><div class="pbody">${body}</div></div>`;
-  const close = (): void => {
-    el.remove();
-    document.removeEventListener('keydown', key);
-  };
-  const key = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape') close();
-  };
+  const close = (): void => el.remove();
   el.querySelector<HTMLButtonElement>('.back')!.onclick = close;
   // a tap on the backdrop, not on the card
   el.onclick = (e) => {
     if (e.target === el) close();
   };
-  document.addEventListener('keydown', key);
   app.appendChild(el);
   return { el, close };
 }
