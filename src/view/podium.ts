@@ -78,7 +78,8 @@ export class Podium {
   ) {
     this.env0 = stage.envNow;
     this.fov0 = stage.camera.fov;
-    stage.setEnv({ ...this.env0, sky: 0x2c303b, fogNear: 40, fogFar: 90 });
+    // indoors: no snow or gulls (weather.ts)
+    stage.setEnv({ ...this.env0, sky: 0x2c303b, fogNear: 40, fogFar: 90, weather: null });
     view.group.visible = false;
     this.group.add(new THREE.Mesh(blocksGeo(), kitMaterial()));
     w.riders.forEach((r, i) => {

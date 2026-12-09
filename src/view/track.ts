@@ -193,7 +193,7 @@ export class Track {
       const tall = 0.8 + rnd.float() * 0.5;
       const c = greens[rnd.int(greens.length)];
       // a tree on a landmark's ground is dropped after its draws, so the trees after it are the same ones
-      // the course grows without landmarks (whose number moves with the quality tier)
+      // the course grows without landmarks (or before the scenery chunk arrived)
       if (keepOut?.(x, z)) continue;
       toWorld(x, groundLift(x), z, o.position);
       o.rotation.set(0, turn, 0);

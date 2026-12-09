@@ -104,7 +104,8 @@ export class Showcase {
     this.env0 = stage.envNow;
     this.fov0 = stage.camera.fov;
     this.card = el.querySelector('.card');
-    stage.setEnv({ ...this.env0, sky: 0x2c303b, fogNear: 40, fogFar: 90 });
+    // indoors: no snow or gulls (weather.ts)
+    stage.setEnv({ ...this.env0, sky: 0x2c303b, fogNear: 40, fogFar: 90, weather: null });
     hide.visible = false;
     el.classList.add('showcase');
     this.look = lookOf(save);
