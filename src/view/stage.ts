@@ -19,6 +19,11 @@ export class Stage {
   warmed = false;
   /** Called when the quality tier changes, with the tier before (e.g. for telemetry). */
   onQuality?: (tier: number, prev: number) => void;
+  /**
+   * The sky (sky.ts, S07): its own chunk, so until it arrives (or if it never does) the background is the
+   * plain fog colour it always was. Each frame it is stood round whatever the camera is doing.
+   */
+  sky?: { follow(cam: THREE.PerspectiveCamera, env: Env, tier: number): void };
   private readonly hemi: THREE.HemisphereLight;
   private readonly sun: THREE.DirectionalLight;
   /** Where this device starts (see quality.ts), and the tier `?quality=` pins, if any. */
@@ -135,6 +140,7 @@ export class Stage {
 
   /** Draws the frame, then frees what a finished race left (see retire). */
   render(): void {
+    this.sky?.follow(this.camera, this.env, this.gov.tier);
     this.renderer.render(this.scene, this.camera);
     if (this.retired.length) {
       for (const o of this.retired) o.dispose();

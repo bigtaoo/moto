@@ -21,6 +21,7 @@ import { isShared } from './toon';
 import type { Stage } from './stage';
 import { Sight } from './sight';
 import { RaceCamera } from './raceCamera';
+import { scenery } from './sceneryLoad';
 import type { Box } from './sight';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -83,14 +84,19 @@ export class RaceView {
     this.sight = new Sight(stage, (i, h, out) => this.projectRider(i, h, out));
     // the course's bends and hills, half as strong for a player who asked for less motion (3.3.99). Baked into
     // the course here, so calm picked in the pause menu halves them from the next race; the camera's roll
-    // stops at once.
+    // stops at once. The landmarks (S07) are laid out first, so no tree grows inside one, and built after,
+    // on the course the Track has put in use.
+    const marks = scenery()?.landmarks(env, seed, w.length, w.road, stage.tier) ?? null;
     this.track = new Track(
       w.length,
       seed,
       env,
       w.road,
       new Bend(SHAPES[w.div.env], seed, w.length, MOTION.calm ? 0.5 : 1),
+      true,
+      marks?.keepOut,
     );
+    if (marks) this.group.add(marks.build());
     this.riders = w.riders.map((r, i) =>
       i === 0 && paint
         ? new RiderView(paint.body, paint.ride, w.vehicle, paint.mark)

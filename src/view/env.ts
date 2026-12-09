@@ -1,6 +1,13 @@
-// Per-division look: sky, fog, light, ground and tree colours. Same meshes everywhere; only paint changes.
+// Per-division look: sky, fog, light, ground and tree colours, and (S07, 3.3.102) what stands on the horizon and
+// by the road. The road, the ground and the trees are the same meshes everywhere; the sky (sky.ts) and the
+// landmarks (landmarks.ts) are drawn from what is listed here.
 
 import type { Division } from '../sim/ladder';
+
+/** What the far ring of the sky shows (sky.ts). */
+export type Skyline = 'hills' | 'mesas' | 'woods' | 'peaks' | 'sea';
+/** A landmark by the road (landmarks.ts). */
+export type Mark = 'farm' | 'windmill' | 'hay' | 'mesa' | 'cactus' | 'pumpjack';
 
 export interface Env {
   sky: number;
@@ -19,6 +26,19 @@ export interface Env {
   leaves: number[];
   /** Trees per 6 m of road (1: the meadow's). */
   trees: number;
+  /** The top of the sky; `sky` is its colour at the horizon, where it meets the fog. */
+  zenith: number;
+  skyline: Skyline;
+  /** The nearer ridge of the skyline; the farther one is this taken halfway to `sky`. */
+  far: number;
+  /** Sun (or moon) disc colour, and where it hangs: degrees off the road's line, above the horizon, and its radius. */
+  sunDisc: number;
+  sunAt: [number, number, number];
+  cloud: number;
+  /** Clouds, 1: the meadow's. */
+  clouds: number;
+  /** Landmarks along the road; none yet in the zones S07's second half will dress. */
+  marks: Mark[];
 }
 
 export const ENVS: Record<Division['env'], Env> = {
@@ -36,6 +56,14 @@ export const ENVS: Record<Division['env'], Env> = {
     trunk: 0x7a5236,
     leaves: [0x3f8f45, 0x4f9e3a, 0x2f7a4a, 0x6aa83c],
     trees: 1,
+    zenith: 0x5ea8e0,
+    skyline: 'hills',
+    far: 0x6f9f78,
+    sunDisc: 0xfff8dc,
+    sunAt: [24, 7, 1.6],
+    cloud: 0xffffff,
+    clouds: 1,
+    marks: ['farm', 'windmill', 'hay'],
   },
   desert: {
     sky: 0xf3dfb8,
@@ -50,7 +78,15 @@ export const ENVS: Record<Division['env'], Env> = {
     dirt: 0xb07a48,
     trunk: 0x8a6a3a,
     leaves: [0x7a9a48, 0x8aa65a, 0x6d8a3e],
-    trees: 0.3,
+    trees: 0.15,
+    zenith: 0x7fb6e0,
+    skyline: 'mesas',
+    far: 0xb86a48,
+    sunDisc: 0xfffbea,
+    sunAt: [-22, 9, 1.9],
+    cloud: 0xfff6e8,
+    clouds: 0.35,
+    marks: ['mesa', 'cactus', 'pumpjack'],
   },
   autumn: {
     sky: 0xd8e2ea,
@@ -66,6 +102,14 @@ export const ENVS: Record<Division['env'], Env> = {
     trunk: 0x5e3e28,
     leaves: [0xd9622b, 0xe8a33a, 0xb8432a, 0xc9b03a, 0x8a9a3a],
     trees: 1.2,
+    zenith: 0x86a8c8,
+    skyline: 'woods',
+    far: 0x9a6e48,
+    sunDisc: 0xfff2d6,
+    sunAt: [28, 6, 1.5],
+    cloud: 0xf2f2f0,
+    clouds: 1.4,
+    marks: [],
   },
   snow: {
     sky: 0xdbe6ef,
@@ -81,6 +125,14 @@ export const ENVS: Record<Division['env'], Env> = {
     trunk: 0x4e3a2c,
     leaves: [0x2f5d4a, 0x3a6b52, 0x29503f],
     trees: 1.1,
+    zenith: 0x8eaed0,
+    skyline: 'peaks',
+    far: 0x7d93ad,
+    sunDisc: 0xffffff,
+    sunAt: [-26, 8, 1.3],
+    cloud: 0xffffff,
+    clouds: 1.1,
+    marks: [],
   },
   dusk: {
     sky: 0xf2a07a,
@@ -96,5 +148,13 @@ export const ENVS: Record<Division['env'], Env> = {
     trunk: 0x5a3a30,
     leaves: [0x2a8a7a, 0x3aa08a, 0x1f6f6a],
     trees: 0.8,
+    zenith: 0x5b4f8e,
+    skyline: 'sea',
+    far: 0x4f4472,
+    sunDisc: 0xffe39a,
+    sunAt: [8, 2.2, 3.6],
+    cloud: 0xf7b49a,
+    clouds: 0.8,
+    marks: [],
   },
 };

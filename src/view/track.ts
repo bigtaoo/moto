@@ -12,11 +12,31 @@ import type { Env } from './env';
 import { toonMaterial } from './toon';
 import { Chunks } from './chunks';
 import { Roadworks } from './roadworks';
-import { toWorld, place, useBend, wedge, RAMP_LOOK, BANK_W, BANK_FADE } from './road';
+import { toWorld, place, useBend, wedge, RAMP_LOOK, BANK_W, BANK_FADE, heightAt, bankLift } from './road';
 import type { Bend } from './bend';
 
 const SHOULDER = 1.2;
 const BARRIER_X = ROAD_HALF + SHOULDER + 0.3;
+/** The ground's columns across the course, with one where the bank's lift bends (road.ts), so the grass meets what stands on it in a banked bend. */
+const GROUND_XS = ((e, f) => [-160, -70, -30, -f, -14, -BANK_W, -e, e, BANK_W, 14, f, 30, 70, 160])(
+  ROAD_HALF + SHOULDER - 0.05,
+  BANK_W + BANK_FADE,
+);
+/** How far the ground at sim x stands off the road's own surface: rising toward the edges of the course. */
+const groundLift = (x: number) => -0.04 + Math.max(0, Math.abs(x) - 20) * 0.08;
+
+/**
+ * World height of the drawn ground under sim (x, z): the mesh is straight between its columns, which is not
+ * groundLift (it bends at 20 m and the mesh has no column there), so the landmarks (S07) stand on this.
+ */
+export function groundAt(x: number, z: number): number {
+  const xs = GROUND_XS;
+  const above = xs.findIndex((v) => v > x);
+  const c = above < 0 ? xs.length - 2 : Math.max(0, above - 1);
+  const t = Math.max(0, Math.min(1, (x - xs[c]) / (xs[c + 1] - xs[c])));
+  const y = (v: number) => heightAt(z) + bankLift(v, z) + groundLift(v);
+  return y(xs[c]) + (y(xs[c + 1]) - y(xs[c])) * t;
+}
 
 export class Track {
   private readonly C = new Chunks();
@@ -26,7 +46,7 @@ export class Track {
   /**
    * `bend`: the course's shape (bend.ts), which every piece here is placed against and the frame then draws
    * against until the next Track. `startGate`: the arch 12 m past the line. The dummy launch has its ramp
-   * there, so it asks for none.
+   * there, so it asks for none. `keepOut`: ground the landmarks (landmarks.ts) have taken, where no tree grows.
    */
   constructor(
     readonly length: number,
@@ -35,6 +55,7 @@ export class Track {
     private readonly R: Road,
     bend: Bend,
     startGate = true,
+    keepOut?: (x: number, z: number) => boolean,
   ) {
     this.group = this.C.group;
     useBend(bend);
@@ -43,7 +64,7 @@ export class Track {
     this.road(from, to);
     this.ground(from, to);
     this.barriers(from, to);
-    this.trees(from, to, seed);
+    this.trees(from, to, seed, keepOut);
     this.signs(from, to);
     if (startGate) this.gate(12, false);
     this.gate(length, true);
@@ -112,10 +133,6 @@ export class Track {
   }
 
   private ground(from: number, to: number): void {
-    // a column where the bank's lift bends (road.ts), so the grass meets what stands on it in a banked bend
-    const e = ROAD_HALF + SHOULDER - 0.05;
-    const f = BANK_W + BANK_FADE;
-    const xs = [-160, -70, -30, -f, -14, -BANK_W, -e, e, BANK_W, 14, f, 30, 70, 160];
     const a = new THREE.Color(this.env.ground[0]);
     const b = new THREE.Color(this.env.ground[1]);
     const k = new THREE.Color();
@@ -123,8 +140,8 @@ export class Track {
       from,
       to,
       this.C.keep(new THREE.MeshLambertMaterial({ vertexColors: true })),
-      xs,
-      (x) => -0.04 + Math.max(0, Math.abs(x) - 20) * 0.08,
+      GROUND_XS,
+      groundLift,
       (x, z) => {
         const n = 0.5 + 0.5 * Math.sin(z * 0.05 + x * 0.11) * Math.sin(z * 0.013 - x * 0.07);
         return k.copy(a).lerp(b, n);
@@ -156,7 +173,7 @@ export class Track {
     this.C.sliced(geo, this.C.keep(toonMaterial()), items);
   }
 
-  private trees(from: number, to: number, seed: number): void {
+  private trees(from: number, to: number, seed: number, keepOut?: (x: number, z: number) => boolean): void {
     const rnd = new Prng(seed * 31 + 7);
     const n = Math.round(((to - from) / 6) * this.env.trees);
     const trunkGeo = this.C.keep(new THREE.CylinderGeometry(0.18, 0.25, 1.6, 5));
@@ -171,12 +188,18 @@ export class Track {
       const side = rnd.float() < 0.5 ? -1 : 1;
       const x = side * (13 + rnd.float() * rnd.float() * 60);
       if (Math.abs(x) < 18 && this.onTrail(x, z, 6)) continue;
-      toWorld(x, -0.04 + Math.max(0, Math.abs(x) - 20) * 0.08, z, o.position);
-      o.rotation.set(0, rnd.float() * 6.28, 0);
+      const turn = rnd.float() * 6.28;
       const s = 0.7 + rnd.float() * 0.8;
-      o.scale.set(s, s * (0.8 + rnd.float() * 0.5), s);
+      const tall = 0.8 + rnd.float() * 0.5;
+      const c = greens[rnd.int(greens.length)];
+      // a tree on a landmark's ground is dropped after its draws, so the trees after it are the same ones
+      // the course grows without landmarks (whose number moves with the quality tier)
+      if (keepOut?.(x, z)) continue;
+      toWorld(x, groundLift(x), z, o.position);
+      o.rotation.set(0, turn, 0);
+      o.scale.set(s, s * tall, s);
       o.updateMatrix();
-      items.push({ z, m: o.matrix.clone(), c: greens[rnd.int(greens.length)] });
+      items.push({ z, m: o.matrix.clone(), c });
     }
     this.C.sliced(
       trunkGeo,
