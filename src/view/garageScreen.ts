@@ -11,7 +11,8 @@ import { tunePrice, repairPrice, WEAR_AT, TUNE_MAX } from '../tune';
 import { shopHtml, bindShop } from './shop';
 import { rideThumb } from './thumbs';
 import { stageName } from '../names';
-import { TAB_AT, UP_NAMES, rideName, stopPick, stopStack, tuneOpen, type GarageActions, type Tab } from './garage';
+import { UP_NAMES, rideName, stopPick, stopStack, tuneOpen, type GarageActions, type Tab } from './garage';
+import { TAB_AT } from '../unlocks';
 import type { Save } from '../meta';
 
 /** What each level does, in the player's words. Only the race-1 stop shows these (3.3.72). */

@@ -50,6 +50,14 @@ describe('a cup race settles into the save', () => {
     expect(host.scores).toEqual([save.life.kos]);
   });
 
+  it("tells what the race opened (S09): the garage's rides tab on the second race", () => {
+    const { w, save } = raced();
+    save.races = 1;
+    const res = settleWorld(save, w, 0);
+    expect(save.races).toBe(2);
+    expect(res.news).toContainEqual({ kind: 'rides' });
+  });
+
   it('reports the race the results screen draws', () => {
     const { w, save } = raced();
     const res = settleWorld(save, w, 0);

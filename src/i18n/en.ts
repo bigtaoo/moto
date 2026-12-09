@@ -375,6 +375,10 @@ export const EN = {
   rival6: 'Crumple',
   thugName: 'Thug',
   moreBelow: 'More below',
+  // S09: the beats over the results card (view/resultBeat.ts)
+  beatUnlock: 'Unlocked',
+  beatAch: 'Achievement',
+  beatGarage: 'New in the garage',
 };
 
 export type Key = keyof typeof EN;

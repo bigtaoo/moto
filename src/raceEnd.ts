@@ -10,6 +10,7 @@ import { riderLabel, stageLabel, stageName, tierName } from './names';
 import { dailyFor, scoreDaily, today } from './daily';
 import { afterRace, dayMult } from './rewards';
 import { counted } from './shopping';
+import { newsOf, shelf } from './unlocks';
 import { submitSane, takedownsWrong } from './boardGuard';
 import type { RaceResult } from './view/results';
 import * as platform from './platform';
@@ -19,6 +20,7 @@ import * as tele from './telemetry';
 /** `falls`: times the player came off this race. */
 export function settleWorld(save: Save, w: World, falls: number): RaceResult {
   const place = w.player.place;
+  const before = shelf(save);
   const of = (f: (r: (typeof w.riders)[number]) => number) => w.riders.map((r) => (r.thug ? 0 : f(r)));
   const s = settleRace(save, {
     place,
@@ -81,6 +83,7 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
     feud: { out: s.feud, nemesis: save.feud.nemesis, name: riderName },
     daily,
     ach,
+    news: newsOf(save, before),
     mutator: w.mutator,
     double: s.earned > 0 && platform.rewardedReady() ? s.earned : 0,
     doubled: false,

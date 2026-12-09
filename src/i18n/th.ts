@@ -367,4 +367,8 @@ export const TH: Table = {
   rival6: 'Crumple',
   thugName: 'อันธพาล',
   moreBelow: 'มีต่อด้านล่าง',
+  // S09: the beats over the results card (view/resultBeat.ts)
+  beatUnlock: 'ปลดล็อกแล้ว',
+  beatAch: 'ความสำเร็จ',
+  beatGarage: 'ของใหม่ในโรงรถ',
 };

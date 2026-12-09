@@ -12,9 +12,7 @@ import { rideState, upgradePrice, type UpKey } from '../career';
 import { PAINTS, HATS, wearState, wearPrice } from '../shop';
 import { tunePrice, repairPrice, TUNE_MAX } from '../tune';
 import type { Save } from '../meta';
-
-/** From which race each tab opens; upgrades are there from the first one. */
-export const TAB_AT = { rides: 2, looks: 3 };
+import { TAB_AT } from '../unlocks';
 
 export type Tab = 'up' | 'rides' | 'looks';
 

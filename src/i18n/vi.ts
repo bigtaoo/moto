@@ -369,4 +369,8 @@ export const VI: Table = {
   rival6: 'Crumple',
   thugName: 'Côn đồ',
   moreBelow: 'Còn nữa bên dưới',
+  // S09: the beats over the results card (view/resultBeat.ts)
+  beatUnlock: 'Đã mở khóa',
+  beatAch: 'Thành tích',
+  beatGarage: 'Mới trong gara',
 };

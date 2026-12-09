@@ -369,4 +369,8 @@ export const TR: Table = {
   rival6: 'Crumple',
   thugName: 'Kabadayı',
   moreBelow: 'Aşağıda devamı var',
+  // S09: the beats over the results card (view/resultBeat.ts)
+  beatUnlock: 'Kilit açıldı',
+  beatAch: 'Başarım',
+  beatGarage: 'Garajda yeni',
 };

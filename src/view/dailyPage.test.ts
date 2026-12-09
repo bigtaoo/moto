@@ -12,7 +12,7 @@ vi.mock('../platform', async (orig) => ({
 }));
 
 const { dailyPage } = await import('./title');
-const { dailyRaceHtml } = await import('./results');
+const { dailyRaceHtml } = await import('./sideResults');
 const { parseSave } = await import('../meta');
 const { dailyRaceOpen } = await import('../dailyRace');
 
