@@ -7,7 +7,8 @@ import { LAUNCH, PROPS, Launch, type LaunchEvent, type PropKind } from '../sim/l
 import type { Road } from '../sim/road';
 import type { Paint, Hat } from '../shop';
 import { Track } from './track';
-import { place, toWorld, roadPhase, setRoadPhase } from './road';
+import { place, toWorld, currentBend, useBend } from './road';
+import { Bend, SHAPES } from './bend';
 import type { Env } from './env';
 import type { Stage } from './stage';
 import { RiderView, rbox, TARGET } from './rider';
@@ -102,7 +103,7 @@ export class LaunchView {
   private readonly rag: Ragdoll;
   private readonly shadows = new Shadows(16);
   private readonly props: PropView[] = [];
-  private readonly phase0 = roadPhase();
+  private readonly bend0 = currentBend();
   /** The riderless scooter after the let-go: z, speed, height and its fall. */
   private bike = { x: 0, z: 0, v: 0, y: 0, vy: 0, air: false };
   private released = false;
@@ -123,7 +124,14 @@ export class LaunchView {
     vehicle: number,
   ) {
     stage.setEnv(env);
-    this.track = new Track(LAUNCH.field.to + 30, seed, env, NO_ROAD, false);
+    this.track = new Track(
+      LAUNCH.field.to + 30,
+      seed,
+      env,
+      NO_ROAD,
+      new Bend(SHAPES.gentle, seed, LAUNCH.field.to + 30),
+      false,
+    );
     this.rider = new RiderView(paint.body, paint.ride, vehicle, paint.mark);
     this.rag = new Ragdoll(paint.body, paint.ride, this.rider.mat, paint.mark);
     this.rag.onImpact = (x, z, v) => this.fx.puff(x, z, v, Math.random);
@@ -338,6 +346,6 @@ export class LaunchView {
     });
     this.group.removeFromParent();
     this.stage.retire(bin);
-    setRoadPhase(this.phase0);
+    useBend(this.bend0);
   }
 }

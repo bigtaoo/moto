@@ -7,6 +7,8 @@ import { VEHICLES, rung } from '../sim/ladder';
 import { Track } from './track';
 import { place, rampLift, RAMP_LOOK } from './road';
 import { ENVS } from './env';
+import { Bend, SHAPES } from './bend';
+import { MOTION } from './motion';
 import { RiderView } from './rider';
 import type { Hat, Paint } from '../shop';
 import { makeHat } from './hats';
@@ -79,7 +81,16 @@ export class RaceView {
     const env = ENVS[w.div.env];
     stage.setEnv(env);
     this.sight = new Sight(stage, (i, h, out) => this.projectRider(i, h, out));
-    this.track = new Track(w.length, seed, env, w.road);
+    // the course's bends and hills, half as strong for a player who asked for less motion (3.3.99). Baked into
+    // the course here, so calm picked in the pause menu halves them from the next race; the camera's roll
+    // stops at once.
+    this.track = new Track(
+      w.length,
+      seed,
+      env,
+      w.road,
+      new Bend(SHAPES[w.div.env], seed, w.length, MOTION.calm ? 0.5 : 1),
+    );
     this.riders = w.riders.map((r, i) =>
       i === 0 && paint
         ? new RiderView(paint.body, paint.ride, w.vehicle, paint.mark)
