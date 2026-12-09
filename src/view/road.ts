@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import type { Ramp } from '../sim/road';
+import { ROAD_HALF } from '../sim/config';
 import { Bend } from './bend';
 
 let bend: Bend = Bend.STRAIGHT;
@@ -24,9 +25,31 @@ export function heightAt(z: number): number {
   return bend.y(z);
 }
 
+/** The banked part of the road reaches this far out (past the barriers), m; the bank fades out over FADE more. */
+const BANK_W = ROAD_HALF + 2;
+const BANK_FADE = 20;
+
+/** Bank at z, as a slope across the road (Bend.bank). */
+export function bankAt(z: number): number {
+  return bend.bank(z);
+}
+
+/**
+ * Height the bank adds at sim x: a plane tilted across the road and the barriers, easing back to level over
+ * the next BANK_FADE m, so the trees and the far ground stay where they were.
+ */
+export function bankLift(x: number, z: number): number {
+  const b = bend.bank(z);
+  if (b === 0) return 0;
+  const ax = Math.abs(x);
+  if (ax <= BANK_W) return -x * b;
+  if (ax >= BANK_W + BANK_FADE) return 0;
+  return -Math.sign(x) * BANK_W * b * (1 - (ax - BANK_W) / BANK_FADE);
+}
+
 /** Sim (x across, y up, z along) to world. Sim +x is the screen's right when looking down the road (+z). */
 export function toWorld(x: number, y: number, z: number, out: THREE.Vector3): THREE.Vector3 {
-  return out.set(-(centreX(z) + x), heightAt(z) + y, z);
+  return out.set(-(centreX(z) + x), heightAt(z) + bankLift(x, z) + y, z);
 }
 
 /**
@@ -34,7 +57,7 @@ export function toWorld(x: number, y: number, z: number, out: THREE.Vector3): TH
  * capture tool can stand a camera at a spot given in sim coordinates).
  */
 export function worldAt(x: number, y: number, z: number): { x: number; y: number; z: number } {
-  return { x: -(centreX(z) + x), y: heightAt(z) + y, z };
+  return { x: -(centreX(z) + x), y: heightAt(z) + bankLift(x, z) + y, z };
 }
 
 /** Heading (rotation about y) and pitch of the road at z. */
@@ -45,10 +68,14 @@ export function pitchAt(z: number): number {
   return Math.atan((heightAt(z + 1) - heightAt(z - 1)) / 2);
 }
 
-/** Put an object on the road at sim (x, y, z), facing down the road, with optional extra yaw. */
+/**
+ * Put an object on the road at sim (x, y, z), facing down the road, with optional extra yaw. On the banked
+ * road it leans with the surface (a car sits on its four wheels); off it, it stands upright.
+ */
 export function place(o: THREE.Object3D, x: number, y: number, z: number, yaw = 0): void {
   toWorld(x, y, z, o.position);
-  o.rotation.set(-pitchAt(z), yawAt(z) + yaw, 0, 'YXZ');
+  const roll = Math.abs(x) <= BANK_W ? Math.atan(bend.bank(z)) : 0;
+  o.rotation.set(-pitchAt(z), yawAt(z) + yaw, roll, 'YXZ');
 }
 
 /** Drawn ramp sizes: length up the slope and height at the lip. */

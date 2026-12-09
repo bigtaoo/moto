@@ -42,6 +42,12 @@ export const K_CAP = 1 / 120;
 export const CREST_CAP = 0.004;
 /** No grade steeper than this. */
 export const GRADE_CAP = 0.14;
+/**
+ * Banking: the road's cross-fall in a bend, as a slope across it (dy per m), BANK_PER_K per unit of curvature
+ * and never more than BANK_MAX (5.7 degrees, at K_CAP). The outside of the bend is the high side.
+ */
+export const BANK_PER_K = 12;
+export const BANK_MAX = 0.1;
 /** Straight and level from the line, m, so the grid and the start arch sit square. */
 const START = 140;
 /** The tables reach this far before the line and past the course's end, m; beyond them the road runs on straight. */
@@ -131,6 +137,7 @@ export class Bend {
 
   private readonly xs: Float64Array;
   private readonly ys: Float64Array;
+  private readonly bs: Float64Array;
 
   /**
    * `scale` multiplies every offset: 0.5 for a player who asked for less motion (MOTION.calm), which halves
@@ -140,10 +147,17 @@ export class Bend {
     const n = BEFORE + Math.ceil(Math.max(0, length)) + AFTER + 1;
     this.xs = new Float64Array(shape ? n : 2);
     this.ys = new Float64Array(shape ? n : 2);
+    this.bs = new Float64Array(shape ? n : 2);
     if (!shape) return;
     const rnd = new Prng(seed * 7919 + 17);
     lateral(shape, rnd, this.xs, scale);
     heights(shape, rnd, this.ys, scale);
+    // the bank follows the curvature, so it eases in and out with the bend and halves with `scale`
+    const xs = this.xs;
+    for (let i = 1; i < n - 1; i++) {
+      const b = BANK_PER_K * (xs[i + 1] - 2 * xs[i] + xs[i - 1]);
+      this.bs[i] = Math.max(-BANK_MAX, Math.min(BANK_MAX, b));
+    }
   }
 
   /** Sideways offset of the road centre at z, m. */
@@ -154,6 +168,16 @@ export class Bend {
   /** Height of the road at z, m. */
   y(z: number): number {
     return look(this.ys, z);
+  }
+
+  /**
+   * Cross-fall at z: how much the road rises per metre toward sim -x. Positive where the centre curves
+   * toward sim +x (x'' > 0), whose outside is sim -x. Zero past the tables, where the road runs straight.
+   */
+  bank(z: number): number {
+    const f = z + BEFORE;
+    if (f <= 0 || f >= this.bs.length - 1) return 0;
+    return look(this.bs, z);
   }
 }
 
