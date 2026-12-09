@@ -1,10 +1,12 @@
 // The shape of one course: how far the road centre sits sideways and how high it is at every distance z
 // (doc 3.3.99, S06). The sim's road is straight -- x across, z along, flat -- and stays so (D1); the view
-// bends it by shearing: a sim point (x, y, z) is drawn at (-(x(z) + x), y(z) + y, z). A shear never folds,
-// however tight the bend, so every strip, tree and barrier lands somewhere sensible without a check.
+// bends it by shearing: a sim point (x, y, z) is drawn at (-(x(z) + x), y(z) + lift(x, z) + y, z), where
+// lift is the bank's (road.ts bankLift: the road tilted across in a bend, outside high, fading to level past
+// the barriers). A shear never folds, however tight the bend, so every strip, tree and barrier lands somewhere
+// sensible without a check.
 //
-// Built once per race from the zone and the race seed, as two tables a metre apart, so the same race always
-// has the same road and a look-up in the frame is two array reads. Each zone has its own character (SHAPES):
+// Built once per race from the zone and the race seed, as three tables a metre apart (sideways, height, bank),
+// so the same race always has the same road and a look-up in the frame is a few array reads. Each zone has its own character (SHAPES):
 // long straights and big sweepers on the meadow, dunes in the desert, S-bends through the autumn wood,
 // rollers in the snow, a nearly flat coast road at dusk.
 //
@@ -49,7 +51,7 @@ export const GRADE_CAP = 0.14;
 export const BANK_PER_K = 12;
 export const BANK_MAX = 0.1;
 /** Straight and level from the line, m, so the grid and the start arch sit square. */
-const START = 140;
+export const START = 140;
 /** The tables reach this far before the line and past the course's end, m; beyond them the road runs on straight. */
 const BEFORE = 400;
 const AFTER = 1000;

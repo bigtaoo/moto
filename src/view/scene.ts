@@ -81,7 +81,9 @@ export class RaceView {
     const env = ENVS[w.div.env];
     stage.setEnv(env);
     this.sight = new Sight(stage, (i, h, out) => this.projectRider(i, h, out));
-    // the course's bends and hills, half as strong for a player who asked for less motion (3.3.99)
+    // the course's bends and hills, half as strong for a player who asked for less motion (3.3.99). Baked into
+    // the course here, so calm picked in the pause menu halves them from the next race; the camera's roll
+    // stops at once.
     this.track = new Track(
       w.length,
       seed,

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { BANK_MAX, Bend, CREST_CAP, GRADE_CAP, K_CAP, SHAPES, type Zone } from './bend';
+import { BANK_MAX, Bend, CREST_CAP, GRADE_CAP, K_CAP, SHAPES, START, type Zone } from './bend';
 
 const ZONES: Zone[] = ['meadow', 'desert', 'autumn', 'snow', 'dusk'];
 const LEN = 2400;
+const BEFORE_CHECK = 300;
 
 /** Worst curvature, heading, grade and crest curvature over the course, sampled a metre apart. */
 function worst(b: Bend, from = -300, to = LEN + 600) {
@@ -110,9 +111,10 @@ describe('Bend (3.3.99)', () => {
         const bank = b.bank(z);
         expect(Math.abs(bank)).toBeLessThanOrEqual(BANK_MAX + 1e-9);
         if (Math.abs(k) > 1e-3) expect(Math.sign(bank)).toBe(Math.sign(k));
-        if (z <= 120) expect(bank).toBe(0);
         most = Math.max(most, Math.abs(bank));
       }
+      // level up to the metre before the first bend may begin, half a metre at a time
+      for (let z = -BEFORE_CHECK; z <= START - 1; z += 0.5) expect(b.bank(z)).toBe(0);
       expect(most).toBeGreaterThan(0.03);
     }
     const calm = new Bend(SHAPES.autumn, 77, LEN, 0.5);

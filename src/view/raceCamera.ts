@@ -4,7 +4,7 @@
 // steering gain the drag scale is read from -- is its own. Reads nothing from the World.
 
 import * as THREE from 'three';
-import { bankAt, centreX, toWorld } from './road';
+import { bankRoll, centreX, toWorld } from './road';
 import { MOTION } from './motion';
 import type { Stage } from './stage';
 
@@ -18,8 +18,9 @@ const CAM = {
  * Into a bend (3.3.99): the look-at point slides this share of the bend ahead toward the inside. The bend
  * ahead is the road's second difference over LEAN_SPAN m either side of the look-at point, about 5 m in the
  * tightest bend. The camera rolls with the road's bank under the player, ROLL of it (the full bank would tip
- * the horizon nearly 6 degrees); none for a player who asked for less motion. Over a crest nothing is added:
- * the look-at point sits on the road, so the horizon already rises and falls with it.
+ * the horizon nearly 6 degrees), easing off with the bank out toward a trail, where the ground is level; none
+ * for a player who asked for less motion. Over a crest nothing is added: the look-at point sits on the road,
+ * so the horizon already rises and falls with it.
  */
 const LEAN = 0.25;
 const LEAN_SPAN = 25;
@@ -98,7 +99,7 @@ export class RaceCamera {
       const bend = centreX(zl + LEAN_SPAN) - 2 * centreX(zl) + centreX(zl - LEAN_SPAN);
       this.lean += (bend - this.lean) * k;
       this.look.x -= this.lean * LEAN;
-      this.roll += (Math.atan(bankAt(this.focusZ)) - this.roll) * k;
+      this.roll += (bankRoll(this.focusX, this.focusZ) - this.roll) * k;
     }
     if (this.shakeAmp > 0.001) {
       const s = this.shakeAmp;

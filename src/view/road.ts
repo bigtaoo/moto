@@ -26,12 +26,15 @@ export function heightAt(z: number): number {
 }
 
 /** The banked part of the road reaches this far out (past the barriers), m; the bank fades out over FADE more. */
-const BANK_W = ROAD_HALF + 2;
-const BANK_FADE = 20;
+export const BANK_W = ROAD_HALF + 2;
+export const BANK_FADE = 20;
 
-/** Bank at z, as a slope across the road (Bend.bank). */
-export function bankAt(z: number): number {
-  return bend.bank(z);
+/** How much of the bank reaches sim x: all of it on the road, none past the fade. */
+function bankShare(x: number): number {
+  const ax = Math.abs(x);
+  if (ax <= BANK_W) return 1;
+  if (ax >= BANK_W + BANK_FADE) return 0;
+  return 1 - (ax - BANK_W) / BANK_FADE;
 }
 
 /**
@@ -41,10 +44,17 @@ export function bankAt(z: number): number {
 export function bankLift(x: number, z: number): number {
   const b = bend.bank(z);
   if (b === 0) return 0;
-  const ax = Math.abs(x);
-  if (ax <= BANK_W) return -x * b;
-  if (ax >= BANK_W + BANK_FADE) return 0;
-  return -Math.sign(x) * BANK_W * b * (1 - (ax - BANK_W) / BANK_FADE);
+  return Math.abs(x) <= BANK_W ? -x * b : -Math.sign(x) * BANK_W * b * bankShare(x);
+}
+
+/**
+ * The lean, about the road's own axis, of something standing at sim x: the bank's on the road, easing to
+ * upright across the fade with the lift, so a rider crossing onto a trail does not snap upright. Positive lifts
+ * world +x (sim -x), the high side where Bend.bank > 0.
+ */
+export function bankRoll(x: number, z: number): number {
+  const b = bend.bank(z);
+  return b === 0 ? 0 : Math.atan(b * bankShare(x));
 }
 
 /** Sim (x across, y up, z along) to world. Sim +x is the screen's right when looking down the road (+z). */
@@ -68,14 +78,18 @@ export function pitchAt(z: number): number {
   return Math.atan((heightAt(z + 1) - heightAt(z - 1)) / 2);
 }
 
+const turn = new THREE.Quaternion();
+const UP = new THREE.Vector3(0, 1, 0);
+
 /**
- * Put an object on the road at sim (x, y, z), facing down the road, with optional extra yaw. On the banked
- * road it leans with the surface (a car sits on its four wheels); off it, it stands upright.
+ * Put an object on the road at sim (x, y, z), facing down the road, then turned `yaw` more about the road's
+ * own up. It follows the road's heading, slope and bank (a car sits on its four wheels, 3.3.99), and the extra
+ * yaw turns it on that surface: an oncoming car or a cow crossing leans with the road, not against it.
  */
 export function place(o: THREE.Object3D, x: number, y: number, z: number, yaw = 0): void {
   toWorld(x, y, z, o.position);
-  const roll = Math.abs(x) <= BANK_W ? Math.atan(bend.bank(z)) : 0;
-  o.rotation.set(-pitchAt(z), yawAt(z) + yaw, roll, 'YXZ');
+  o.rotation.set(-pitchAt(z), yawAt(z), bankRoll(x, z), 'YXZ');
+  if (yaw !== 0) o.quaternion.multiply(turn.setFromAxisAngle(UP, yaw));
 }
 
 /** Drawn ramp sizes: length up the slope and height at the lip. */

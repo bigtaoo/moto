@@ -12,7 +12,7 @@ import type { Env } from './env';
 import { toonMaterial } from './toon';
 import { Chunks } from './chunks';
 import { Roadworks } from './roadworks';
-import { toWorld, place, useBend, wedge, RAMP_LOOK } from './road';
+import { toWorld, place, useBend, wedge, RAMP_LOOK, BANK_W, BANK_FADE } from './road';
 import type { Bend } from './bend';
 
 const SHOULDER = 1.2;
@@ -112,7 +112,10 @@ export class Track {
   }
 
   private ground(from: number, to: number): void {
-    const xs = [-160, -70, -30, -14, -ROAD_HALF - SHOULDER + 0.05, ROAD_HALF + SHOULDER - 0.05, 14, 30, 70, 160];
+    // a column where the bank's lift bends (road.ts), so the grass meets what stands on it in a banked bend
+    const e = ROAD_HALF + SHOULDER - 0.05;
+    const f = BANK_W + BANK_FADE;
+    const xs = [-160, -70, -30, -f, -14, -BANK_W, -e, e, BANK_W, 14, f, 30, 70, 160];
     const a = new THREE.Color(this.env.ground[0]);
     const b = new THREE.Color(this.env.ground[1]);
     const k = new THREE.Color();
