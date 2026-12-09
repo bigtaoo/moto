@@ -4,9 +4,11 @@
 //
 // One instanced mesh, like the hit sparks (fx.ts), with a fixed cap, unlit, in the fog. Nothing is kept per
 // particle: each one is a fixed start and velocity (drawn once per zone), and where it is now is worked out
-// from the clock, folded into a box that travels with the camera. So the field stands still in the world (the
-// rider drives through the snow, it doesn't follow him), a frame allocates nothing, and a flake that leaves
-// the box at the back comes back in at the front. Part of the scenery chunk: until it arrives there is none.
+// from the scene's clock (Stage.render's: still in a hitstop, slow in slow motion), folded into a box that
+// travels with the camera. So the field stands still in the world (the rider drives through the snow, it
+// doesn't follow him), a frame allocates nothing, and a flake that leaves the box at the back comes back in at
+// the front, growing from nothing as it comes in (FADE) rather than popping up in plain sight well short of
+// the fog. Part of the scenery chunk: until it arrives there is none.
 
 import * as THREE from 'three';
 import type { Env, Weather } from './env';
@@ -18,6 +20,9 @@ export const TIER_SHARE = [0.4, 0.55, 0.7, 0.85, 1, 1];
 
 /** How close to the camera a particle may come and still be drawn, in metres. */
 const NEAR = 2.5;
+/** Share of the box, at each face, over which a particle shrinks to nothing as it nears the face. */
+export const FADE = 0.15;
+const FADES: [number, number, number] = [FADE, FADE, FADE];
 
 interface Kind {
   /** How many on the top tier. */
@@ -26,6 +31,8 @@ interface Kind {
   box: [number, number, number];
   /** Where the box's middle is, above the camera. */
   lift: number;
+  /** FADE across, up and along, if not FADE on each. */
+  fade?: [number, number, number];
   /** World velocity, m/s, give or take `jitter` of it per particle. */
   vel: [number, number, number];
   jitter: number;
@@ -100,6 +107,9 @@ export const KINDS: Record<Exclude<Weather, null>, Kind> = {
     n: 9,
     box: [150, 8, 150],
     lift: 9,
+    // gulls hold their height: only a hill moves them through the top or the bottom, and a wide band there
+    // would keep some of them small for good
+    fade: [FADE, 0.05, FADE],
     vel: [5, 0, 5],
     jitter: 1,
     sway: 3,
@@ -133,6 +143,8 @@ function lcg(seed: number): () => number {
 
 /** Folds `v` into [0, l). */
 const fold = (v: number, l: number) => v - l * Math.floor(v / l);
+/** How much of its size a particle `u` into a box `l` deep keeps: none at a face, all of it `f` of `l` in. */
+const edge = (u: number, l: number, f: number) => Math.min(1, Math.min(u, l - u) / (l * f));
 
 export class WeatherPool {
   readonly mesh: THREE.InstancedMesh;
@@ -144,7 +156,7 @@ export class WeatherPool {
   private readonly fwd = new THREE.Vector3();
   private readonly col = new THREE.Color();
 
-  constructor(private readonly clock: () => number = () => performance.now() / 1000) {
+  constructor() {
     // the same material as the hit sparks' (fx.ts), instance colours and all, so the same shader program
     this.mesh = new THREE.InstancedMesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial(), MAX);
     this.mesh.setColorAt(0, this.col.set(0xffffff));
@@ -161,15 +173,15 @@ export class WeatherPool {
     return Math.min(MAX, Math.round(KINDS[env.weather].n * TIER_SHARE[Math.max(0, Math.min(5, tier))]));
   }
 
-  /** Before each frame: a new zone draws its field afresh; then every particle is put where the clock says. */
-  follow(cam: THREE.Camera, env: Env, tier: number): void {
+  /** Before each frame: a new zone draws its field afresh; then every particle is put where `t`, in s, says. */
+  follow(cam: THREE.Camera, env: Env, tier: number, t: number): void {
     if (env !== this.env) this.zone(env);
     const k = this.kind;
     const n = WeatherPool.count(env, tier);
     this.mesh.visible = n > 0;
     if (!k || !n) return;
-    const t = this.clock();
     const [bw, bh, bd] = k.box;
+    const [fw, fh, fd] = k.fade ?? FADES;
     // the box sits a little ahead of the camera, where it looks, rather than round it
     cam.getWorldDirection(this.fwd);
     const cx = cam.position.x + this.fwd.x * bd * 0.3 - bw / 2;
@@ -179,11 +191,10 @@ export class WeatherPool {
     for (let i = 0; i < n; i++) {
       const m = this.motes[i];
       const sway = Math.sin(t * 1.3 + m.phase) * k.sway;
-      o.position.set(
-        fold(m.x + m.vx * t + sway - cx, bw) + cx,
-        fold(m.y + m.vy * t - cy, bh) + cy,
-        fold(m.z + m.vz * t + sway * 0.5 - cz, bd) + cz,
-      );
+      const u = fold(m.x + m.vx * t + sway - cx, bw);
+      const v = fold(m.y + m.vy * t - cy, bh);
+      const w = fold(m.z + m.vz * t + sway * 0.5 - cz, bd);
+      o.position.set(u + cx, v + cy, w + cz);
       if (k.spin) {
         o.rotation.set(t * k.spin + m.phase, t * k.spin * 0.7 + m.phase * 2, 0);
         o.scale.setScalar(m.size);
@@ -193,6 +204,7 @@ export class WeatherPool {
         const beat = Math.sin(t * 7 + m.phase * 5);
         o.scale.set(m.size, m.size * (Math.sin(t * 0.6 + m.phase) > 0.3 ? 1 + beat * 1.4 : 1), m.size);
       }
+      o.scale.multiplyScalar(Math.min(edge(u, bw, fw), edge(v, bh, fh), edge(w, bd, fd)));
       // one right by the lens would fill the screen with a flat square: it is not drawn till it has passed
       if (o.position.distanceToSquared(cam.position) < NEAR * NEAR) o.scale.setScalar(0);
       o.updateMatrix();

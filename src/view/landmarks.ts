@@ -55,13 +55,13 @@ export const RULES: Record<Mark, Rule> = {
   mesa: { every: 230, x: [88, 125], r: 0, upright: true, s: [16, 26], facing: 'any' },
   cactus: { every: 18, x: [15, 46], r: 1.5, upright: true, s: [0.8, 1.35], facing: 'any', small: true, grove: true },
   pumpjack: { every: 420, x: [34, 50], r: 5, upright: true, s: [1, 1.15], facing: 'side' },
-  bridge: { every: 520, x: [42, 58], r: 10, upright: true, s: [0.95, 1.1], facing: 'front' },
+  bridge: { every: 520, x: [44, 60], r: 11.5, upright: true, s: [0.95, 1.1], facing: 'front' },
   cabin: { every: 380, x: [38, 54], r: 7, upright: true, s: [0.9, 1.1], facing: 'front' },
   leaves: { every: 40, x: [15, 36], r: 1.6, upright: false, s: [0.8, 1.3], facing: 'any', small: true },
-  lift: { every: 300, x: [36, 52], r: 3, upright: true, s: [0.95, 1.1], facing: 'front' },
+  lift: { every: 300, x: [40, 56], r: 7.5, upright: true, s: [0.95, 1.1], facing: 'front' },
   chalet: { every: 420, x: [44, 62], r: 9, upright: true, s: [0.95, 1.1], facing: 'front' },
   snowman: { every: 60, x: [15, 34], r: 1, upright: true, s: [0.85, 1.2], facing: 'front', small: true },
-  lighthouse: { every: 800, x: [62, 90], r: 6, upright: true, s: [1, 1.15], facing: 'any' },
+  lighthouse: { every: 800, x: [62, 90], r: 7.2, upright: true, s: [1, 1.15], facing: 'any' },
   neon: { every: 520, x: [34, 44], r: 3.5, upright: true, s: [1, 1.1], facing: 'front' },
   palm: { every: 26, x: [15, 44], r: 1.2, upright: true, s: [0.8, 1.3], facing: 'any', small: true, grove: true },
   wall: { every: 820, x: [36, 44], r: 5, upright: true, s: [1, 1.1], facing: 'front' },
@@ -116,8 +116,9 @@ export function plan(env: Env, seed: number, length: number, R: Road): Spot[] {
   const end = length + PAST;
   for (const kind of [...env.marks, ...PROPS]) {
     const rule = RULES[kind];
-    // big ones start past FIRST, alternating sides, a jittered gap apart; small ones are scattered
-    let z = rule.small ? 30 : FIRST + rnd.float() * rule.every * 0.5;
+    // big ones start past FIRST, alternating sides, a jittered gap apart; small ones are scattered, and start
+    // at once unless they are rarer than FIRST (the dummies by the road: none in the opening frame)
+    let z = rule.small && rule.every < FIRST ? 30 : FIRST + rnd.float() * rule.every * 0.5;
     let side = rnd.float() < 0.5 ? -1 : 1;
     // the n-th small one of a kind is left out below the golden-ratio fraction of n: evenly, with no draw
     let n = 0;

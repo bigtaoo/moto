@@ -251,7 +251,7 @@ export class LaunchView {
     this.fx.scale = this.stage.fxScale;
     this.fx.update(dt, this.stage.camera);
     this.camera(dt, x, y, z);
-    this.stage.render();
+    this.stage.render(dt);
   }
 
   /** The scooter carries on up the ramp without its rider, off the lip and down on its side. */

@@ -136,10 +136,7 @@ export function markGeo(m: Mark): THREE.BufferGeometry {
 
 /** A lighthouse's lamp room, lit. */
 function lighthouseGlow(): THREE.BufferGeometry {
-  return new Kit(0)
-    .add(cyl(1.05, 1.05, 1.8, 10), 0xfff0a8, { at: [0, 21.6, 0] })
-    .add(cyl(0.4, 0.4, 1.9, 6), 0xffffff, { at: [0, 21.6, 0] })
-    .build();
+  return new Kit(0).add(cyl(1.05, 1.05, 1.8, 10), 0xfff0a8, { at: [0, 21.6, 0] }).build();
 }
 
 /** A sign's neon on its board (zoneModels.neon): a pink frame, a cyan arrow, a row of yellow bulbs. No words. */

@@ -47,22 +47,22 @@ export function leaves(): THREE.BufferGeometry {
     .build();
 }
 
-/** A ski-lift tower, the line running toward the road (z), two chairs on it: about 12 m high. */
+/** A ski-lift tower, the line running toward the road (z), two chairs on it: about 12 m high, 15 m along. */
 export function lift(): THREE.BufferGeometry {
   const k = new Kit(0.06)
     .add(box(1.6, 0.8, 1.6), 0xb0aca6, { at: [0, 0.1, 0] })
     .add(cyl(0.32, 0.42, 11, 8), 0x6a7078, { at: [0, 5.6, 0] })
     .add(box(5.2, 0.45, 0.5), 0xe0a12a, { at: [0, 11.1, 0] });
   for (const s of [-1, 1])
-    k.add(box(0.6, 0.5, 1.6), 0x2a2a30, { at: [s * 2.35, 10.7, 0] }).add(cyl(0.05, 0.05, 26, 4), 0x2a2a30, {
+    k.add(box(0.6, 0.5, 1.6), 0x2a2a30, { at: [s * 2.35, 10.7, 0] }).add(cyl(0.05, 0.05, 14, 4), 0x2a2a30, {
       at: [s * 2.35, 10.4, 0],
       rot: [Math.PI / 2, 0, 0],
       ink: false,
     });
   // a chair on each side, one coming, one going
   for (const [x, z] of [
-    [2.35, 6],
-    [-2.35, -7],
+    [2.35, 4.5],
+    [-2.35, -5],
   ])
     k.add(cyl(0.05, 0.05, 2, 4), 0x2a2a30, { at: [x, 9.4, z], ink: false })
       .add(box(1.5, 0.16, 0.6), 0x2c4a8a, { at: [x, 8.4, z] })

@@ -49,8 +49,8 @@ export function stand(): THREE.BufferGeometry {
   tops.forEach((y, i) => {
     for (let j = 0; j < 4; j++) {
       const x = -4.5 + j * 3 + (i % 2) * 0.8;
-      // every third one is up on its feet cheering, arms high
-      dummy(k, [x, y, 1.5 - i * 1.5 - 0.25], 'sit', bodies[(i + j) % 4], (i + j) % 3 ? 0.5 : 2.6);
+      // every third one is up on its feet on the bench cheering, arms high
+      dummy(k, [x, y, 1.5 - i * 1.5 - 0.25], (i + j) % 3 ? 'sit' : 'wave', bodies[(i + j) % 4]);
     }
   });
   return k.build();
