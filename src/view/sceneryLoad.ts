@@ -6,19 +6,31 @@ import type { Stage } from './stage';
 
 type Scenery = typeof import('./scenery');
 let mod: Scenery | null = null;
+/** The fetch on its way, if one is. */
+let wait: Promise<void> | null = null;
+let stage: Stage | null = null;
 
-/** The scenery module, or null until it has loaded (or if it failed to). */
-export const scenery = (): Scenery | null => mod;
+/**
+ * The scenery module, or null until it has loaded. A fetch that failed is tried again here, so a race built
+ * now goes without and the next one has it (as Director.lazy retries a screen on the next tap).
+ */
+export const scenery = (): Scenery | null => {
+  if (!mod && !wait && stage) void loadScenery(stage);
+  return mod;
+};
 
 /** Starts the fetch and puts the sky up when it lands; never rejects (a failure is counted and the game goes on). */
-export function loadScenery(stage: Stage): Promise<void> {
-  return import('./scenery').then(
+export function loadScenery(on: Stage): Promise<void> {
+  stage = on;
+  wait ??= import('./scenery').then(
     (m) => {
       mod = m;
-      m.install(stage);
+      m.install(on);
     },
     () => {
+      wait = null;
       loadErrors.n++;
     },
   );
+  return wait;
 }

@@ -62,7 +62,20 @@ describe('landmarks (3.3.102)', () => {
               for (const dz of [-r, 0, r]) expect(at.y).toBeLessThan(groundAt(s.x + dx, s.z + dz));
             expect(footing(s) - at.y).toBeLessThan(0.5);
           } else {
-            expect(Math.abs(at.y - groundAt(s.x, s.z))).toBeLessThan(0.2);
+            // laid on the ground: its own y = 0 plane, untilted by its yaw and unscaled, is at or under the
+            // ground all over its footprint (sim +x is world -x), and nowhere far under it
+            const m = matrixOf(s, o)
+              .multiply(new THREE.Matrix4().makeScale(1 / s.s, 1 / s.s, 1 / s.s))
+              .multiply(new THREE.Matrix4().makeRotationY(-s.yaw));
+            let deepest = 0;
+            for (const u of [-1, -0.5, 0, 0.5, 1])
+              for (const v of [-1, -0.5, 0, 0.5, 1]) {
+                const p = new THREE.Vector3(-u * s.r, 0, v * s.r).applyMatrix4(m);
+                const g = groundAt(s.x + u * s.r, s.z + v * s.r);
+                expect(p.y).toBeLessThan(g + 0.02);
+                deepest = Math.max(deepest, g - p.y);
+              }
+            expect(deepest).toBeLessThan(0.5);
           }
         }
       }
@@ -77,6 +90,16 @@ describe('landmarks (3.3.102)', () => {
       const out = keepOut(a);
       for (const s of a) if (s.kind !== 'cactus') expect(out(s.x, s.z)).toBe(true);
       expect(out(0, 500)).toBe(false);
+    }
+  });
+
+  it('read the ground past its outer columns as its edge, on either side', () => {
+    const { bend } = course(ZONES[0].i, 3);
+    useBend(bend);
+    for (const z of [200, 900, 1700]) {
+      expect(groundAt(160, z)).toBeGreaterThan(groundAt(70, z));
+      expect(groundAt(175, z)).toBeCloseTo(groundAt(160, z), 6);
+      expect(groundAt(-175, z)).toBeCloseTo(groundAt(-160, z), 6);
     }
   });
 

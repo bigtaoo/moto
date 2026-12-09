@@ -134,10 +134,19 @@ const PUFFS: [number, number, number, number, number][][] = [
   ],
 ];
 
+/** One zone's sky: its geometry, and where each cloud's vertices start (and, last, where the clouds end). */
+export interface Built {
+  geo: THREE.BufferGeometry;
+  clouds: number[];
+}
+
 export class Sky {
   readonly mesh: THREE.Mesh;
   private env: Env | null = null;
   private clouds = -1;
+  /** Vertex starts of this zone's clouds (see Built), and their positions as built, to put back. */
+  private cut: number[] = [];
+  private full = new Float32Array(0);
 
   constructor() {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, depthTest: false, depthWrite: false });
@@ -147,22 +156,48 @@ export class Sky {
     this.mesh.name = 'sky';
   }
 
-  /** Before each frame: rebuild for a new zone or tier, then stand round the camera just inside its far plane. */
+  /**
+   * Before each frame: build a new zone's sky (with the top tier's clouds), show as many clouds as this tier
+   * has, then stand round the camera just inside its far plane. A tier change, which comes when frames are
+   * already slow, rewrites only the clouds' share of one buffer.
+   */
   follow(cam: THREE.PerspectiveCamera, env: Env, tier: number): void {
-    const n = Math.round(CLOUDS[tier] * env.clouds);
-    if (env !== this.env || n !== this.clouds) {
+    if (env !== this.env) {
       this.env = env;
-      this.clouds = n;
+      this.clouds = -1;
       this.mesh.geometry.dispose();
-      this.mesh.geometry = build(env, n);
+      const b = build(env, Math.round(CLOUDS[CLOUDS.length - 1] * env.clouds));
+      this.mesh.geometry = b.geo;
+      this.cut = b.clouds;
+      const pos = b.geo.getAttribute('position') as THREE.BufferAttribute;
+      this.full = (pos.array as Float32Array).slice(b.clouds[0] * 3, b.clouds[b.clouds.length - 1] * 3);
+    }
+    const n = Math.min(Math.round(CLOUDS[tier] * env.clouds), this.cut.length - 1);
+    if (n !== this.clouds) {
+      this.clouds = n;
+      this.show(n);
     }
     this.mesh.position.copy(cam.position);
     this.mesh.scale.setScalar(cam.far * 0.9);
   }
+
+  /** The first `n` clouds as built; the rest folded to a point, where they draw nothing. */
+  private show(n: number): void {
+    const pos = this.mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const a = pos.array as Float32Array;
+    const from = this.cut[0] * 3;
+    const keep = this.cut[n] * 3;
+    const end = this.cut[this.cut.length - 1] * 3;
+    a.set(this.full.subarray(0, keep - from), from);
+    a.fill(0, keep, end);
+    pos.clearUpdateRanges();
+    pos.addUpdateRange(from, end - from);
+    pos.needsUpdate = true;
+  }
 }
 
 /** The whole sky for one zone with `clouds` clouds, as one geometry in drawing order. */
-export function build(env: Env, clouds: number): THREE.BufferGeometry {
+export function build(env: Env, clouds: number): Built {
   const s = new Soup();
   const sky = new THREE.Color(env.sky);
   const zen = new THREE.Color(env.zenith);
@@ -224,7 +259,9 @@ export function build(env: Env, clouds: number): THREE.BufferGeometry {
   const box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
   const bp = box.getAttribute('position');
   const bn = box.getAttribute('normal');
+  const starts: number[] = [];
   for (let i = 0; i < clouds; i++) {
+    starts.push(s.pos.length / 3);
     const az = rnd.float() < 0.7 ? (rnd.float() - 0.5) * 140 : rnd.float() * 360;
     const el = 3 + rnd.float() * 7.5;
     const width = (7 + rnd.float() * 9) * DEG * 0.95;
@@ -252,6 +289,7 @@ export function build(env: Env, clouds: number): THREE.BufferGeometry {
     }
   }
   box.dispose();
+  starts.push(s.pos.length / 3);
 
   // the skyline: the far ridge paler and higher, then the near one over it
   const far = new THREE.Color(env.far);
@@ -283,5 +321,5 @@ export function build(env: Env, clouds: number): THREE.BufferGeometry {
       s.face(d, b, a, top, top, top);
     }
   }
-  return s.geometry();
+  return { geo: s.geometry(), clouds: starts };
 }

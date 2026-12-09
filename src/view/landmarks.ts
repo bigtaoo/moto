@@ -8,7 +8,8 @@
 // The big ones stand upright, as a building does on a hillside: at the lowest point of the drawn ground under
 // them (track.ts groundAt, which follows the mesh, bank and all), so no corner floats; the uphill side goes
 // into the ground. They turn with the road (yawAt) to show their fronts to the camera coming up it. The hay
-// sits on the ground with place(), leaning with it. Everything keeps off the road, its barriers and the
+// lies on the ground: tilted to the drawn ground's slope under it (not the road's bank, which fades the other
+// way beside the road) and let down to its lowest point there. Everything keeps off the road, its barriers and the
 // trails, and the big ones stand 30 m clear of the road's centre at least.
 //
 // Seeded from the race's seed with a Prng of its own, so the same race lays out the same landmarks and the
@@ -21,7 +22,7 @@ import type { Road } from '../sim/road';
 import { Chunks } from './chunks';
 import type { Env, Mark } from './env';
 import { markGeo } from './landmarkModels';
-import { place, toWorld, yawAt, heightAt, bankLift } from './road';
+import { toWorld, yawAt } from './road';
 import { kitMaterial } from './toon';
 import { groundAt } from './track';
 
@@ -124,6 +125,27 @@ export function footing(s: Spot): number {
   return y;
 }
 
+/** Steps across a footprint, as shares of its radius: a kink in the ground between two of them can't float it. */
+const ACROSS = [-1, -0.5, 0, 0.5, 1];
+
+/**
+ * The drawn ground's tilt under a spot, as slopes along sim x and z, and how far its lowest point over the
+ * footprint is under the plane of that tilt through the middle (0 or less).
+ */
+export function lie(s: Spot): { gx: number; gz: number; low: number } {
+  const r = Math.max(s.r, 0.5);
+  const gx = (groundAt(s.x + r, s.z) - groundAt(s.x - r, s.z)) / (2 * r);
+  const gz = (groundAt(s.x, s.z + r) - groundAt(s.x, s.z - r)) / (2 * r);
+  const y0 = groundAt(s.x, s.z);
+  let low = 0;
+  for (const u of ACROSS)
+    for (const v of ACROSS) low = Math.min(low, groundAt(s.x + u * r, s.z + v * r) - (y0 + gx * u * r + gz * v * r));
+  return { gx, gz, low };
+}
+
+const spin = new THREE.Quaternion();
+const UP = new THREE.Vector3(0, 1, 0);
+
 /** How far each upright kind is sunk under the lowest ground (a mesa's model reaches below 0 on its own). */
 const SINK: Partial<Record<Mark, number>> = { cactus: 0.15 };
 
@@ -134,9 +156,13 @@ export function matrixOf(s: Spot, o: THREE.Object3D): THREE.Matrix4 {
     o.position.y = footing(s) - (SINK[s.kind] ?? 0.12);
     o.rotation.set(0, (RULES[s.kind].facing === 'any' ? 0 : yawAt(s.z)) + s.yaw, 0);
   } else {
-    // on the ground, leaning with it: place() lifts it off the road's surface to the grass under it
-    const y = groundAt(s.x, s.z) - heightAt(s.z) - bankLift(s.x, s.z) - 0.1;
-    place(o, s.x, y, s.z, s.yaw);
+    // tilted to the ground (as place() tilts a car to the road: sim +x is world -x, so a rise toward sim -x is
+    // a positive roll), let down to the lowest of it, then turned its own way about its tilted up
+    const { gx, gz, low } = lie(s);
+    toWorld(s.x, 0, s.z, o.position);
+    o.position.y = groundAt(s.x, s.z) + low - 0.1;
+    o.rotation.set(-Math.atan(gz), yawAt(s.z), Math.atan(-gx), 'YXZ');
+    o.quaternion.multiply(spin.setFromAxisAngle(UP, s.yaw));
   }
   if (s.kind === 'mesa') o.scale.set(s.s, s.h, s.s);
   else o.scale.setScalar(s.s);

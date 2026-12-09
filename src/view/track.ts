@@ -31,7 +31,8 @@ const groundLift = (x: number) => -0.04 + Math.max(0, Math.abs(x) - 20) * 0.08;
  */
 export function groundAt(x: number, z: number): number {
   const xs = GROUND_XS;
-  const c = Math.max(0, Math.min(xs.length - 2, xs.findIndex((v) => v > x) - 1));
+  const above = xs.findIndex((v) => v > x);
+  const c = above < 0 ? xs.length - 2 : Math.max(0, above - 1);
   const t = Math.max(0, Math.min(1, (x - xs[c]) / (xs[c + 1] - xs[c])));
   const y = (v: number) => heightAt(z) + bankLift(v, z) + groundLift(v);
   return y(xs[c]) + (y(xs[c + 1]) - y(xs[c])) * t;
@@ -187,13 +188,18 @@ export class Track {
       const side = rnd.float() < 0.5 ? -1 : 1;
       const x = side * (13 + rnd.float() * rnd.float() * 60);
       if (Math.abs(x) < 18 && this.onTrail(x, z, 6)) continue;
+      const turn = rnd.float() * 6.28;
+      const s = 0.7 + rnd.float() * 0.8;
+      const tall = 0.8 + rnd.float() * 0.5;
+      const c = greens[rnd.int(greens.length)];
+      // a tree on a landmark's ground is dropped after its draws, so the trees after it are the same ones
+      // the course grows without landmarks (whose number moves with the quality tier)
       if (keepOut?.(x, z)) continue;
       toWorld(x, groundLift(x), z, o.position);
-      o.rotation.set(0, rnd.float() * 6.28, 0);
-      const s = 0.7 + rnd.float() * 0.8;
-      o.scale.set(s, s * (0.8 + rnd.float() * 0.5), s);
+      o.rotation.set(0, turn, 0);
+      o.scale.set(s, s * tall, s);
       o.updateMatrix();
-      items.push({ z, m: o.matrix.clone(), c: greens[rnd.int(greens.length)] });
+      items.push({ z, m: o.matrix.clone(), c });
     }
     this.C.sliced(
       trunkGeo,
