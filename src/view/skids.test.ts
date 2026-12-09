@@ -32,7 +32,7 @@ const rider = (o: Partial<R> = {}): R => ({
   ...o,
 });
 
-const world = (r: R) => ({ road: { ramps: [] }, riders: [r] }) as unknown as World;
+const world = (...rs: R[]) => ({ road: { ramps: [] }, riders: rs, player: rs[0] }) as unknown as World;
 
 /** Moves the rider one sim tick at (vx, vz) m/s and lets the marks see it. */
 function tick(s: Skids, w: World, r: R, vx: number, vz: number): void {
@@ -115,5 +115,64 @@ describe('Skids (3.3.104)', () => {
     s.reset();
     expect(s.used).toBe(0);
     expect(s.mesh.count).toBe(0);
+  });
+
+  it('leaves nothing for a rider out of sight of the player (3.3.104 review)', () => {
+    const s = new Skids(3);
+    const me = rider();
+    const far = rider({ x: 0, z: 400, px: 0, pz: 400 });
+    const w = world(me, far);
+    for (let t = 0; t < 15; t++) {
+      far.px = far.x;
+      far.pz = far.z;
+      far.x += 7 / TICK_HZ;
+      far.z += 30 / TICK_HZ;
+      tick(s, w, me, 0, 30);
+    }
+    expect(s.used).toBe(0);
+  });
+
+  it('starts a scrape where the scooter is, not from the skid it was laying', () => {
+    const s = new Skids(3);
+    const r = rider();
+    const w = world(r);
+    for (let t = 0; t < 15; t++) tick(s, w, r, 7, 30);
+    const skids = s.used;
+    // thrown: the scooter is 1.5 m to the side of where the tyre was
+    Object.assign(r, { state: 'down', bikeX: r.x + 1.5, bikeZ: r.z, bikeV: 12 });
+    s.update(w, 1 / TICK_HZ);
+    expect(s.used).toBe(skids);
+    for (let t = 0; t < 10; t++) {
+      r.bikeZ += 12 / TICK_HZ;
+      s.update(w, 1 / TICK_HZ);
+    }
+    expect(s.used).toBeGreaterThan(skids);
+    expect(s.kind[skids]).toBe(2);
+  });
+
+  it('follows the quality tier as it moves mid-race', () => {
+    const s = new Skids(2);
+    const r = rider({ state: 'down', bikeV: 12, bikeZ: 100 });
+    const w = world(r);
+    const slide = (n: number) => {
+      for (let t = 0; t < n; t++) {
+        r.bikeZ += 12 / TICK_HZ;
+        s.update(w, 1 / TICK_HZ);
+      }
+    };
+    slide(300);
+    expect(s.used).toBe(96);
+    s.setTier(1);
+    expect(s.used).toBe(48);
+    expect(s.mesh.count).toBe(48);
+    s.setTier(0);
+    expect(s.mesh.visible).toBe(false);
+    slide(30);
+    expect(s.used).toBe(0);
+    s.setTier(2);
+    expect(s.mesh.visible).toBe(true);
+    slide(300);
+    expect(s.used).toBe(96);
+    expect(new Skids(0).mesh.visible).toBe(false);
   });
 });

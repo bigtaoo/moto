@@ -325,7 +325,7 @@ export class RaceView {
     this.fx.scale = this.stage.fxScale;
     this.fx.update(dt, this.stage.camera);
     this.updateCamera(dt, alpha);
-    this.sfx?.update(w, dt);
+    this.sfx?.update(w, dt, this.cine !== 0);
     this.stage.render(dt);
   }
 

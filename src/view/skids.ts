@@ -1,11 +1,13 @@
 // Wheel marks on the road (S10, doc 3.3.104): a thin dark line behind a scooter that is turning hard, taking a
 // sharp bend fast or braking hard, and a wide scrape where a thrown one slides along on its side. Each mark is
 // a short flat strip laid with place(), so it lies on the bends, the hills and the banking the view draws
-// (3.3.99) like everything else on the road. One instanced mesh, a ring buffer of a fixed size (the oldest
-// strip is reused); a strip fades out over its last seconds.
+// (3.3.99) like everything else on the road. One instanced mesh, a ring buffer whose size follows the quality
+// tier as it moves during a race (the oldest strip is reused); a strip fades out over its last seconds. Only
+// riders near the player mark the road, so rivals out of sight don't use up the strips.
 //
 // The strips multiply the road under them rather than paint over it: a mark darkens tarmac, snow and sand
-// alike, and fading it is just its colour going back to white.
+// alike, and fading it is just its colour going back to white. The fog takes them back to white too, so a mark
+// far down the road goes into the fog with the road under it.
 
 import * as THREE from 'three';
 import type { World } from '../sim/world';
@@ -32,14 +34,18 @@ const RUN = 22;
 /** A sliding scooter scrapes above this speed (m/s). */
 const SLIDE = 2.5;
 
-/** Strips kept, by quality tier (tier 0 has none: RaceFx makes no Skids there). */
+/** Strips kept, by quality tier (tier 0 has none, and draws none). */
 const CAP = [0, 48, 96, 160, 256, 256];
+const CAP_MAX = 256;
+/** Riders mark the road only this far behind and ahead of the player (m). */
+const NEAR = { back: 40, ahead: 140 };
 
 const WHITE = new THREE.Color(1, 1, 1);
 
 export class Skids {
   readonly mesh: THREE.InstancedMesh;
-  private readonly cap: number;
+  /** Strips kept at the current tier (0: none drawn, none laid). */
+  private cap = -1;
   /** Per strip: when it was laid (s), and its full colour. */
   private readonly born: Float32Array;
   /** Per strip: 1 skid, 2 scrape, 0 faded out. */
@@ -53,11 +59,12 @@ export class Skids {
   private lz: number[] = [];
   /** Per rider: how long the skid it is laying has got (m); a scrape has no limit. */
   private run: number[] = [];
+  /** Per rider: what it was marking last frame (a change starts a new line). */
+  private was: number[] = [];
   private readonly o = new THREE.Object3D();
   private readonly c = new THREE.Color();
 
   constructor(tier: number) {
-    this.cap = CAP[Math.max(0, Math.min(CAP.length - 1, tier))] || 1;
     const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     const mat = new THREE.MeshBasicMaterial({
       color: 0xffffff,
@@ -65,12 +72,19 @@ export class Skids {
       premultipliedAlpha: true,
       transparent: true,
       depthWrite: false,
-      fog: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     });
-    this.mesh = new THREE.InstancedMesh(geo, mat, this.cap);
+    // three's fog, but toward white: a multiplied strip that is white changes nothing. The fog's colour is a
+    // uniform; a macro just before three's fog code stands white in for it.
+    mat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <fog_fragment>',
+        '#define fogColor vec3( 1.0 )\n#include <fog_fragment>',
+      );
+    };
+    this.mesh = new THREE.InstancedMesh(geo, mat, CAP_MAX);
     this.mesh.count = 0;
     // the strips are spread along the whole course: three's bounding sphere would be measured once and go stale
     this.mesh.frustumCulled = false;
@@ -78,8 +92,20 @@ export class Skids {
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.setColorAt(0, WHITE);
     this.mesh.instanceColor!.setUsage(THREE.DynamicDrawUsage);
-    this.born = new Float32Array(this.cap);
-    this.kind = new Uint8Array(this.cap);
+    this.born = new Float32Array(CAP_MAX);
+    this.kind = new Uint8Array(CAP_MAX);
+    this.setTier(tier);
+  }
+
+  /** The quality tier, which may move during a race: fewer strips kept, or (tier 0) none at all. */
+  setTier(tier: number): void {
+    const cap = CAP[Math.max(0, Math.min(CAP.length - 1, tier))];
+    if (cap === this.cap) return;
+    this.cap = cap;
+    this.mesh.visible = cap > 0;
+    if (cap === 0) return this.reset();
+    if (this.next >= cap) this.next = 0;
+    this.used = this.mesh.count = Math.min(this.used, cap);
   }
 
   /** A rerun of the race (the highlight): the road starts clean. */
@@ -88,18 +114,23 @@ export class Skids {
     this.lx = [];
     this.lz = [];
     this.run = [];
+    this.was = [];
   }
 
   /** One frame: lays new strips behind every rider that is marking the road, and fades the old ones. */
   update(w: World, dt: number): void {
+    if (this.cap === 0) return;
     this.now += dt;
     const ramps = w.road.ramps;
+    const pz = w.player.z;
     for (let i = 0; i < w.riders.length; i++) {
       const r = w.riders[i];
       let mark = 0; // 0 none, 1 skid, 2 scrape
       let x = r.x;
       let z = r.z;
-      if (r.state === 'down') {
+      if (r.z < pz - NEAR.back || r.z > pz + NEAR.ahead) {
+        // out of sight: leaves nothing
+      } else if (r.state === 'down') {
         x = r.bikeX;
         z = r.bikeZ;
         if (r.bikeV > SLIDE) mark = 2;
@@ -114,11 +145,13 @@ export class Skids {
         )
           mark = 1;
       }
-      if (!mark) {
+      if (mark !== this.was[i]) {
+        // a skid turning into a scrape (a crash) starts a new line where the scooter is, not from the tyre
+        this.was[i] = mark;
         this.lx[i] = NaN;
         this.run[i] = 0;
-        continue;
       }
+      if (!mark) continue;
       if (mark === 1 && (this.run[i] ?? 0) > RUN) continue;
       const ox = this.lx[i];
       const oz = this.lz[i];

@@ -2,9 +2,10 @@
 // marks. A lazy chunk of its own (screenFxLoad.ts); a race built before it lands simply has none. Reads the
 // World; never writes to it.
 //
-// Tied to the quality tier: tier 0 draws none of it (and makes no marks), the lower tiers fewer lines and fewer
-// marks. With reduced motion (motion.ts) there are no speed lines; the vignette, the flash and the marks stay,
-// as none of them moves the picture.
+// Tied to the quality tier, which the governor may move mid-race: tier 0 draws none of it (and makes no marks),
+// the lower tiers fewer lines and fewer marks. With reduced motion (motion.ts) there are no speed lines; the
+// vignette, the flash and the marks stay, as none of them moves the picture. Nor are there speed lines in the
+// highlight, which is filmed from the side.
 
 import * as THREE from 'three';
 import type { World } from '../sim/world';
@@ -26,8 +27,8 @@ const VP_MAX = 0.55;
 
 export class RaceFx {
   readonly group = new THREE.Group();
-  private readonly overlay = new ScreenOverlay();
-  private readonly skids: Skids | null;
+  readonly overlay = new ScreenOverlay();
+  readonly skids: Skids;
   private speed = 0;
   private time = 0;
   private flashK = 0;
@@ -35,9 +36,8 @@ export class RaceFx {
   private readonly v = new THREE.Vector3();
 
   constructor(private readonly stage: Stage) {
-    this.skids = stage.tier > 0 ? new Skids(stage.tier) : null;
-    this.group.add(this.overlay.mesh);
-    if (this.skids) this.group.add(this.skids.mesh);
+    this.skids = new Skids(stage.tier);
+    this.group.add(this.overlay.mesh, this.skids.mesh);
   }
 
   /** The player was hit (`k` below 1) or thrown (1): a red glow at the screen's edges, gone in a moment. */
@@ -47,20 +47,23 @@ export class RaceFx {
 
   /** A rerun of the race (the highlight). */
   reset(): void {
-    this.skids?.reset();
+    this.skids.reset();
     this.flashK = 0;
   }
 
-  /** One frame, after the camera has moved and before the stage draws. */
-  update(w: World, dt: number): void {
+  /** One frame, after the camera has moved and before the stage draws; `cine` in the highlight's side shot. */
+  update(w: World, dt: number, cine = false): void {
     const tier = this.stage.tier;
-    this.skids?.update(w, dt);
+    this.skids.setTier(tier);
+    this.skids.update(w, dt);
     const on = tier > 0;
     this.overlay.mesh.visible = on;
     this.flashK = Math.max(0, this.flashK - (dt * FLASH.peak) / FLASH.fade);
     if (!on) return;
     const p = w.player;
-    const riding = p.state === 'ride' && !p.finished;
+    const riding = p.state === 'ride' && !p.finished && !cine;
+    // the cut to the side camera is a cut: the lines go at once rather than fade
+    if (cine) this.speed = 0;
     const goal = riding ? Math.min(1, Math.max(0, (p.speed - FAST[0]) / (FAST[1] - FAST[0]))) : 0;
     this.speed += (goal - this.speed) * Math.min(1, dt * 3);
     // the lines all run on a period of 1, so the clock can wrap there and keep its precision
