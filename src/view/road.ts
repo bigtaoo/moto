@@ -1,35 +1,27 @@
 // The shape of the road: the bends and hills every piece of the course is placed against, and the ramp
-// surfaces that sit on it. Pure maths over `phase`, no three.js scene -- split out of track.ts in 3.3.34,
-// which had grown to nine lines under the 500-line cap.
+// surfaces that sit on it. No three.js scene -- split out of track.ts in 3.3.34, which had grown to nine lines
+// under the 500-line cap. The bends themselves come from the course's Bend (bend.ts, 3.3.99); everything that
+// puts a sim point on the screen goes through toWorld here, so there is one formula.
 
 import * as THREE from 'three';
 import type { Ramp } from '../sim/road';
+import { Bend } from './bend';
 
-let phase = 0;
-/** The bends' phase, which the last Track built set: the launch mode builds its own road and puts this back after. */
-export const roadPhase = (): number => phase;
-export const setRoadPhase = (p: number): void => {
-  phase = p;
+let bend: Bend = Bend.STRAIGHT;
+/** The course the last Track built: the launch mode builds its own road and puts this one back after. */
+export const currentBend = (): Bend => bend;
+export const useBend = (b: Bend): void => {
+  bend = b;
 };
 
 /** Sideways offset of the road centre at distance z. */
 export function centreX(z: number): number {
-  return (
-    34 * Math.sin(z / 230 + phase) +
-    14 * Math.sin(z / 87 + phase * 2.3) -
-    34 * Math.sin(phase) -
-    14 * Math.sin(phase * 2.3)
-  );
+  return bend.x(z);
 }
 
 /** Road height at distance z. */
 export function heightAt(z: number): number {
-  return (
-    7 * Math.sin(z / 170 + phase * 1.7) +
-    2.2 * Math.sin(z / 57 + phase) -
-    7 * Math.sin(phase * 1.7) -
-    2.2 * Math.sin(phase)
-  );
+  return bend.y(z);
 }
 
 /** Sim (x across, y up, z along) to world. Sim +x is the screen's right when looking down the road (+z). */

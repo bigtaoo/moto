@@ -12,7 +12,8 @@ import type { Env } from './env';
 import { toonMaterial } from './toon';
 import { Chunks } from './chunks';
 import { Roadworks } from './roadworks';
-import { toWorld, place, setRoadPhase, wedge, RAMP_LOOK } from './road';
+import { toWorld, place, useBend, wedge, RAMP_LOOK } from './road';
+import type { Bend } from './bend';
 
 const SHOULDER = 1.2;
 const BARRIER_X = ROAD_HALF + SHOULDER + 0.3;
@@ -22,16 +23,21 @@ export class Track {
   private readonly works: Roadworks;
   readonly group: THREE.Group;
 
-  /** `startGate`: the arch 12 m past the line. The dummy launch has its ramp there, so it asks for none. */
+  /**
+   * `bend`: the course's shape (bend.ts), which every piece here is placed against and the frame then draws
+   * against until the next Track. `startGate`: the arch 12 m past the line. The dummy launch has its ramp
+   * there, so it asks for none.
+   */
   constructor(
     readonly length: number,
     seed: number,
     private readonly env: Env,
     private readonly R: Road,
+    bend: Bend,
     startGate = true,
   ) {
     this.group = this.C.group;
-    setRoadPhase((seed % 97) * 0.37);
+    useBend(bend);
     const from = -60;
     const to = length + 320;
     this.road(from, to);

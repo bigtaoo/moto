@@ -4,7 +4,7 @@
 // steering gain the drag scale is read from -- is its own. Reads nothing from the World.
 
 import * as THREE from 'three';
-import { toWorld } from './road';
+import { centreX, toWorld } from './road';
 import { MOTION } from './motion';
 import type { Stage } from './stage';
 
@@ -13,6 +13,18 @@ const CAM = {
   portrait: { fov: 66, h: 8.6, back: 10, look: 12, lookY: 0, follow: 0.45 },
   landscape: { fov: 54, h: 3.8, back: 6.6, look: 12, lookY: 0.8, follow: 0.6 },
 };
+
+/**
+ * Into a bend (3.3.99): the look-at point slides this share of the bend ahead toward the inside, and the
+ * camera banks this many radians per metre of it, up to ROLL_MAX. The bend ahead is the road's second
+ * difference over LEAN_SPAN m either side of the look-at point, about 5 m in the tightest bend. No bank for a
+ * player who asked for less motion. Over a crest nothing is added: the look-at point sits on the road, so
+ * the horizon already rises and falls with it.
+ */
+const LEAN = 0.25;
+const LEAN_SPAN = 25;
+const ROLL = 0.006;
+const ROLL_MAX = 0.035;
 
 /**
  * Degrees the camera widens by at `speed`. The old single slope (0.55 deg per m/s, capped at 10) ran out at
@@ -38,6 +50,7 @@ export class RaceCamera {
   private focusX = 0;
   private focusZ = 0;
   private fovBoost = 0;
+  private lean = 0;
   private shakeAmp = 0;
   private first = true;
 
@@ -80,6 +93,11 @@ export class RaceCamera {
     } else {
       toWorld(this.focusX, cfg.h, this.focusZ - cfg.back, this.pos);
       toWorld(this.focusX * 0.8, cfg.lookY, this.focusZ + cfg.look, this.look);
+      // > 0: the road ahead swings toward world -x, the screen's right
+      const zl = this.focusZ + cfg.look;
+      const bend = centreX(zl + LEAN_SPAN) - 2 * centreX(zl) + centreX(zl - LEAN_SPAN);
+      this.lean += (bend - this.lean) * k;
+      this.look.x -= this.lean * LEAN;
     }
     if (this.shakeAmp > 0.001) {
       const s = this.shakeAmp;
@@ -89,6 +107,7 @@ export class RaceCamera {
     }
     cam.position.copy(this.pos);
     cam.lookAt(this.look);
+    if (!cine && !MOTION.calm) cam.rotateZ(Math.max(-ROLL_MAX, Math.min(ROLL_MAX, -this.lean * ROLL)));
     this.fovBoost += (speedFov(speed) * (MOTION.calm ? 0.4 : 1) - this.fovBoost) * Math.min(1, dt * 3);
     const fov = cfg.fov + this.fovBoost;
     if (Math.abs(cam.fov - fov) > 0.05) {
