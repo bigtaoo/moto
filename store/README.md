@@ -57,6 +57,8 @@ glance what the game is, which is dummies knocking each other off silly vehicles
 
 `screenshots/` has nine real frames with the HUD: five landscape at 1920x1080 and four portrait at 1080x1920, one per road. The bot drove each race.
 
+R1 ([§3.3.106](../docs/轮次/3.3.101-110.md), 2026-12-09) re-shot all nine, and the four covers from the same staged moment, so they show the wave-1 look: curves and hills, each road's sky and landmarks, weather, speed lines and skid marks. Same file names and sizes.
+
 ## Trailers
 
 `store/video/` is gitignored; the scripts rebuild it.
