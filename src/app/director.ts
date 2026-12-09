@@ -226,14 +226,16 @@ export class Director {
       });
     const double = () => {
       void platform.showRewarded('double_cash').then((ok) => {
-        if (ok && !res.doubled) {
+        const paid = ok && !res.doubled;
+        if (paid) {
           save.cash += res.earned;
           res.earned *= 2;
           res.doubled = true;
           storeSave(save);
-          sfx.coin();
         }
+        // the redrawn card counts the total up to the doubled one and sounds the coin as it lands
         if (this.flow.screen === 'results') show();
+        else if (paid) sfx.coin();
       });
     };
     const shop = shopActions(

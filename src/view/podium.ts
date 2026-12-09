@@ -60,6 +60,8 @@ export class Podium {
   private over = false;
 
   private readonly skip = (e: Event) => {
+    // Ctrl+R, devtools, a screen reader's commands: not a skip, and not the podium's to swallow
+    if (e instanceof KeyboardEvent && (e.ctrlKey || e.metaKey || e.altKey)) return;
     e.preventDefault();
     e.stopPropagation();
     this.end();

@@ -1,12 +1,13 @@
 // The cup race's bill and the fold under it (S09, out of results.ts). With the details closed the card
 // shows the prize, the two lines that paid the most besides it and the totals (src/bill.ts picks them);
-// the details hold the whole bill, the show purse's lines, the feud, the cup table and the day.
+// the details hold the whole bill (achievements too: a beat the player leaves before is not lost), the show
+// purse's lines, the feud, the cup table and the day.
 
 import { icon } from './icons';
 import { GRUDGE_BONUS } from '../sim/config';
 import { BREAK_AT } from '../career';
 import type { DailyOutcome } from '../daily';
-import { t, ord, money } from '../i18n';
+import { t, ord, money, type Key } from '../i18n';
 import { billLines, highlights, type BillLine } from '../bill';
 import { dailyHtml, row } from './resultBits';
 import type { League, RaceResult } from './results';
@@ -61,9 +62,10 @@ export function billHtml(res: RaceResult): string {
   return `<div class="rows">${billRows(res, highlights(billLines(res)))}${purse}</div>`;
 }
 
-/** The whole bill, line by line, for the details. */
+/** The whole bill, line by line, for the details; the achievements, paid on top, under the total. */
 function fullBill(res: RaceResult): string {
-  return `<div class="rows">${billRows(res, billLines(res), feudRows(res))}</div>${showRows(res)}`;
+  const ach = res.ach.map((a) => row(`${icon('star')} ${t(`a_${a.id}` as Key)}`, `+${money(a.pay)}`, 'good')).join('');
+  return `<div class="rows">${billRows(res, billLines(res), feudRows(res))}${ach}</div>${showRows(res)}`;
 }
 
 export function againLabel(l: League): string {

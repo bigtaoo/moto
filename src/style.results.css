@@ -30,7 +30,7 @@
 .row.earned b { font-variant-numeric: tabular-nums; }
 /* The podium's skip line: the replay tag without the word REPLAY. */
 .podtag { animation: none; }
-/* the results card in halves (style.landscape.css, same query): the banner over the bill's half */
-@media (orientation: landscape) and (min-width: 560px) {
+/* the results card in halves (the query style.landscape.css halves it on): the banner over the bill's half */
+@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (min-width: 560px) {
   .beat { left: calc(25% + 4px); max-width: calc(50% - 16px); }
 }

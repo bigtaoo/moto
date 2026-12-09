@@ -54,17 +54,17 @@ export class Beats {
    * the card comes back.
    */
   tell(res: RaceResult, wait: number): void {
-    const fresh: Beat[] = [];
-    if (this.about !== res) {
+    const fresh = this.about !== res;
+    if (fresh) {
       this.about = res;
       this.achTold = 0;
       this.queue = [];
-      fresh.push(...res.news.map(told));
     }
+    // the achievements first: they paid, and a player who taps on early should still meet them
     for (const a of res.ach.slice(this.achTold))
-      fresh.push({ label: t('beatAch'), name: `${icon('star')} ${t(`a_${a.id}` as Key)}`, pay: a.pay });
+      this.queue.push({ label: t('beatAch'), name: `${icon('star')} ${t(`a_${a.id}` as Key)}`, pay: a.pay });
     this.achTold = res.ach.length;
-    this.queue.push(...fresh);
+    if (fresh) this.queue.push(...res.news.map(told));
     if (this.running || !this.queue.length) return;
     this.running = true;
     this.timer = window.setTimeout(() => this.next(), wait);
