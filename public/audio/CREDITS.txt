@@ -9,4 +9,12 @@ siren: aquinn, "Sirens and alarm noise"  https://opengameart.org/content/sirens-
 scrape, alarm, tell, pickup, count, go, click: Kenney, "Interface Sounds"  https://opengameart.org/content/interface-sounds
 cash: Kenney, "Casino Audio"  https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
 
+Engine, wind, tyres and the dummy's voice (S08, doc 3.3.100):
+eng_base, eng_whine, vo_hit, vo_hit2, vo_crash, vo_taunt, vo_up, rattle, casters: rubberduck, "100 CC0 SFX"
+  https://opengameart.org/node/85570
+eng_fire, eng_jet: Kenney, "Sci-Fi Sounds"  https://opengameart.org/content/sci-fi-sounds
+wind: SketchMan3, "wind whoosh loop"  https://opengameart.org/node/98839
+tyre: Scribe, "SuperTuxKart sound effects"  https://opengameart.org/content/supertuxkart-sound-effects
+The loops hold three identical crossfaded cycles; rattle and casters are sprites of short grains 0.15 s apart.
+
 Trimmed, normalised and re-encoded to mono mp3 for the game.

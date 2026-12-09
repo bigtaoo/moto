@@ -33,8 +33,23 @@ const SFX = [
   'go',
   'cash',
   'click',
+  // S08: the dummy's voice and the tyres
+  'vo_hit',
+  'vo_hit2',
+  'vo_crash',
+  'vo_taunt',
+  'vo_up',
+  'tyre',
 ] as const;
-type Name = (typeof SFX)[number] | Track | SynthName;
+/**
+ * S08: what the engine bed (./engineBed) loops and scatters, 162 kB. Not fetched at boot with SFX, where it
+ * would queue in front of the first screen: the first race frame asks for them (`bed`), and each loop starts
+ * once its file is decoded.
+ */
+const BED = ['eng_base', 'eng_whine', 'eng_fire', 'eng_jet', 'wind', 'rattle', 'casters'] as const;
+/** A recorded file the engine bed (./engineBed) may ask for. */
+export type BedName = (typeof BED)[number];
+type Name = (typeof SFX)[number] | BedName | Track | SynthName;
 const isMade = (n: Name): n is Track => n.startsWith('gen') || n.startsWith('boss');
 
 const url = (n: Name) => `${import.meta.env.BASE_URL}audio/${n}.mp3`;
@@ -57,6 +72,8 @@ export interface Voice {
   start: number;
   end: number;
   vol: number;
+  /** How hard it holds its place when the budget is full; `vol` when unset. The dummy's voice gives way (0). */
+  rank?: number;
   stop?: () => void;
 }
 
@@ -70,9 +87,10 @@ export function admit(live: Voice[], now: number, v: Voice, dedupe = DEDUPE, max
   for (let i = live.length - 1; i >= 0; i--) if (live[i].end <= now) live.splice(i, 1);
   if (live.some((o) => o.n === v.n && Math.abs(v.start - o.start) < dedupe)) return false;
   if (live.length >= max) {
+    const rank = (o: Voice) => o.rank ?? o.vol;
     let worst = 0;
-    for (let i = 1; i < live.length; i++) if (live[i].vol < live[worst].vol) worst = i;
-    if (live[worst].vol >= v.vol) return false;
+    for (let i = 1; i < live.length; i++) if (rank(live[i]) < rank(live[worst])) worst = i;
+    if (rank(live[worst]) >= rank(v)) return false;
     live[worst].stop?.();
     live.splice(worst, 1);
   }
@@ -87,6 +105,10 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let sfxBus: GainNode | null = null;
 let musicBus: GainNode | null = null;
+/** S08: between the music bus and the master, the engine bed's dip (`duckMusic`). */
+let musicDuck: GainNode | null = null;
+/** S08: the player's music and effects volume, 0..1, for S11's sliders (`setVolume`). */
+const volume = { music: 1, sfx: 1 };
 const raw = new Map<Name, Promise<ArrayBuffer | null>>();
 const buffers = new Map<Name, AudioBuffer>();
 const decoding = new Map<Name, Promise<AudioBuffer | null>>();
@@ -183,7 +205,8 @@ export function unlockAudio(): void {
     sfxBus = ctx.createGain();
     sfxBus.connect(master);
     musicBus = ctx.createGain();
-    musicBus.connect(master);
+    musicDuck = ctx.createGain();
+    musicBus.connect(musicDuck).connect(master);
     for (const n of SFX) void decode(n);
     // made a few frames apart (~50 ms of maths in all), so the tap that unlocks audio doesn't stall
     (Object.entries(SYNTHS) as [SynthName, (sr: number) => Float32Array][]).forEach(([n, gen], k) =>
@@ -217,6 +240,41 @@ export function setChannel(which: 'music' | 'sfx', on: boolean): void {
   apply();
 }
 
+/** S08: the music or effects volume, 0..1 (S11 puts the sliders on it); the switches above still win. */
+export function setVolume(which: 'music' | 'sfx', v: number): void {
+  if (!Number.isFinite(v)) return; // a slider read while empty is NaN, and a NaN gain throws
+  volume[which] = Math.max(0, Math.min(1, v));
+  apply();
+}
+
+/**
+ * S08: the music gives way to the engine by `amount` (0..1) of 3 dB. A small dip, gliding over ~0.3 s: the
+ * engine is a bed under the tune, not a reason to pump it.
+ */
+export function duckMusic(amount: number): void {
+  if (!ctx || !musicDuck) return;
+  musicDuck.gain.setTargetAtTime(1 - 0.29 * Math.max(0, Math.min(1, amount)), ctx.currentTime, 0.3);
+}
+
+/** What the engine bed plays into: the context, the effects bus and the decoded files. */
+export interface BedOut {
+  ctx: AudioContext;
+  bus: AudioNode;
+  buf: (n: BedName) => AudioBuffer | undefined;
+}
+
+/**
+ * S08: where the engine bed (./engineBed) may play right now, or null when it must be silent -- before
+ * audio is unlocked, under any hold (pause, hidden page, ad, host), muted, or with the effects off. The bed
+ * stops its loops on null, so a long pause or a muted race keeps no sources running.
+ */
+export function bed(): BedOut | null {
+  if (!ctx || !sfxBus || holds.size || mutes.host || mutes.player || !channels.sfx || volume.sfx <= 0) return null;
+  if (ctx.state !== 'running') return null;
+  // a file not there yet is fetched and decoded now, once (`decode` remembers), and is there a few frames on
+  return { ctx, bus: sfxBus, buf: (n) => buffers.get(n) ?? void decode(n) };
+}
+
 /** Hold (or release) all sound for a reason; the context runs only with no holds left. */
 export function hold(reason: string, on: boolean): void {
   if (on) holds.add(reason);
@@ -227,8 +285,8 @@ export function hold(reason: string, on: boolean): void {
 function apply(): void {
   if (!ctx || !master) return;
   master.gain.value = mutes.host || mutes.player ? 0 : 1;
-  if (sfxBus) sfxBus.gain.value = channels.sfx ? SFX_VOL : 0;
-  if (musicBus) musicBus.gain.value = channels.music ? MUSIC_VOL : 0;
+  if (sfxBus) sfxBus.gain.value = channels.sfx ? SFX_VOL * volume.sfx : 0;
+  if (musicBus) musicBus.gain.value = channels.music ? MUSIC_VOL * volume.music : 0;
   if (holds.size) {
     if (ctx.state === 'running') void ctx.suspend();
   }
@@ -279,11 +337,15 @@ export function raceTrack(div: number, tier = 0, race = 0, boss = false): Track 
 /** A security shift's music: a tune of its own per shift. */
 export const shiftTrack = (n: number): Track => `gen${900 + (n % 8)}`;
 
-function play(n: Name, vol = 1, rate = 1, delay = 0): void {
+/**
+ * `dummy`: the dummy's voice -- a random pitch of 0.8-1.25 rather than 0.94-1.06, so no two "ow"s are the
+ * same, and rank 0 in the budget: a full budget refuses it rather than cut the slap or crash it goes with.
+ */
+function play(n: Name, vol = 1, rate = 1, delay = 0, dummy = false): void {
   const b = buffers.get(n);
   if (!b || !ctx || !sfxBus || holds.size) return;
   const at = ctx.currentTime + delay;
-  const pitch = rate * (0.94 + Math.random() * 0.12);
+  const pitch = rate * (dummy ? 0.8 + Math.random() * 0.45 : 0.94 + Math.random() * 0.12);
   const src = ctx.createBufferSource();
   src.buffer = b;
   src.playbackRate.value = pitch;
@@ -294,6 +356,7 @@ function play(n: Name, vol = 1, rate = 1, delay = 0): void {
     start: at,
     end: at + b.duration / pitch,
     vol,
+    rank: dummy ? 0 : vol,
     stop: () => {
       try {
         src.stop();
@@ -312,6 +375,15 @@ function play(n: Name, vol = 1, rate = 1, delay = 0): void {
 }
 
 const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)];
+const TYRE_GAP = 1.5;
+let tyreAt = 0;
+/** S08: the dummy's voice per moment (recorded squeaks and wobbles, no human voice), and how loud. */
+const OUCH = {
+  hit: [['vo_hit', 'vo_hit2'], 0.7],
+  crash: [['vo_crash'], 0.75],
+  taunt: [['vo_taunt'], 0.6],
+  up: [['vo_up'], 0.6],
+} as const;
 
 export const sfx = {
   /** The dummy's hollow plastic body taking a slap. */
@@ -381,6 +453,17 @@ export const sfx = {
   boing(): void {
     play('boing', 0.6);
     play('cash', 0.4, 1.15, 0.12);
+  },
+  /** S08: the dummy's voice -- hit, crashing, taunting, back on its feet -- at `near` 0..1 of full. */
+  ouch(kind: keyof typeof OUCH, near = 1): void {
+    const [names, vol] = OUCH[kind];
+    play(pick(names), vol * near, 1, 0, true);
+  },
+  /** S08: tyres on a sharp turn or a rub, `vol` 0..1; at most once in TYRE_GAP seconds, so a long rub isn't a drone. */
+  tyre(vol: number): void {
+    if (!ctx || ctx.currentTime < tyreAt) return;
+    tyreAt = ctx.currentTime + TYRE_GAP;
+    play('tyre', vol);
   },
   /** The cup's boss is down. */
   fanfare(): void {

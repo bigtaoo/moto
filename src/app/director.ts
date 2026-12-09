@@ -11,6 +11,7 @@ import { openGarage, garageStop } from '../view/garageOpen';
 import { menuSettings } from '../view/wiring';
 import { sfx, unlockAudio, hold, music, raceTrack, shiftTrack, TITLE_TRACK } from '../view/audio';
 import { MOTION } from '../view/motion';
+import { EngineBed } from '../view/engineBed';
 import { Highlight } from '../view/highlight';
 import type { LaunchMode } from './launchMode';
 import { RaceRun } from './race';
@@ -53,6 +54,8 @@ export class Director {
   /** Both set in the boot, once the Bridge is up. */
   save!: Save;
   stage!: Stage;
+  /** S08: the engines, the wind and the tyres under a race (src/view/engineBed.ts). */
+  private readonly engine = new EngineBed();
   /** The race's best moment, playing again before the results. */
   cine: Highlight | null = null;
   launch: LaunchMode | null = null;
@@ -156,6 +159,9 @@ export class Director {
   /** The player's own pause and its menu. */
   readonly setPaused = (on: boolean): void => {
     if (!this.flow.pause(on)) return;
+    // the frame loop would stop the bed, but a hidden page (which pauses here) runs no frames until it is
+    // back: let go of the loops now rather than keep them in a suspended context the whole time away
+    if (on) this.engine.stop();
     if (on && !document.hidden) tele.paused();
     this.parts.hud.menu.show(on, menuSettings(this.save));
     hold('pause', on);
@@ -374,6 +380,8 @@ export class Director {
     const stopped = flow.stopped;
     tele.frame(ms, racing && !bot, !stopped && !waiting);
     this.stage.frame(ms, racing && !stopped && !waiting && !document.hidden);
+    const live = racing && !stopped && !waiting && !document.hidden && !this.cine && !this.launch;
+    this.engine.race(dt, live, race.world, race.view.riders);
     if (stopped) return;
     if (this.cine) return this.cine.frame(dt);
     if (this.launch) return this.launch.frame(dt);
