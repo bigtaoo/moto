@@ -11,6 +11,7 @@ import { openGarage, garageStop } from '../view/garageOpen';
 import { menuSettings } from '../view/wiring';
 import { sfx, unlockAudio, hold, music, raceTrack, shiftTrack, TITLE_TRACK } from '../view/audio';
 import { MOTION } from '../view/motion';
+import { EngineBed } from '../view/engineBed';
 import { Highlight } from '../view/highlight';
 import type { LaunchMode } from './launchMode';
 import { RaceRun } from './race';
@@ -54,6 +55,8 @@ export class Director {
   save!: Save;
   stage!: Stage;
   /** The race's best moment, playing again before the results. */
+  /** S08: the engines, the wind and the tyres under a race (src/view/engineBed.ts). */
+  private readonly engine = new EngineBed();
   cine: Highlight | null = null;
   launch: LaunchMode | null = null;
   /** A picker's or launch mode's chunk is on its way (S03: they and the garage load on first use). */
@@ -374,6 +377,8 @@ export class Director {
     const stopped = flow.stopped;
     tele.frame(ms, racing && !bot, !stopped && !waiting);
     this.stage.frame(ms, racing && !stopped && !waiting && !document.hidden);
+    const live = racing && !stopped && !waiting && !document.hidden && !this.cine && !this.launch;
+    this.engine.race(dt, live, race.world, race.view.riders);
     if (stopped) return;
     if (this.cine) return this.cine.frame(dt);
     if (this.launch) return this.launch.frame(dt);
