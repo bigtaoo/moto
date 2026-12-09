@@ -370,4 +370,8 @@ export const IT: Table = {
   rival6: 'Crumple',
   thugName: 'Teppista',
   moreBelow: 'Altro più sotto',
+  // S09: the beats over the results card (view/resultBeat.ts)
+  beatUnlock: 'Sbloccato',
+  beatAch: 'Obiettivo',
+  beatGarage: 'Novità in garage',
 };

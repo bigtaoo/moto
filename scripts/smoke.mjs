@@ -309,7 +309,16 @@ async function raceToResults(kind) {
   await lit(`${kind} race`);
   if (!(await reach(`${kind}: results`, RESULTS, { n: 120, tries: 200, real: 2 }))) return false;
   await armResults();
+  await firstScreen(`${kind} results`);
   return true;
+}
+/** S09: the results' main button is on the first screen, not under the fold of the card. */
+const FIRST_SCREEN = `(() => { const b = document.querySelector('#results .again, #results .home'); if (!b) return false;
+  const r = b.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; })()`;
+async function firstScreen(name) {
+  const ok = await evaluate(FIRST_SCREEN);
+  (ok ? passed : failed).push(`${name} main button on screen`);
+  console.log(`${ok ? '  ok ' : 'FAIL '} ${name}: main button on the first screen`);
 }
 /** From the results back to the title card. */
 async function resultsHome(kind) {
@@ -348,6 +357,8 @@ try {
   ) {
     if (await press('results: garage', '#results .garagego')) {
       await reach('results: garage open', `${SHOWN('#garage')} && !!document.querySelector('#garage .gback')`);
+      // S09: the show stand is up behind the card, and lit
+      if (await reach('results: show stand', `!!document.querySelector('#garage.showcase')`)) await lit('show stand');
       await press('results: garage back', '#garage .gback');
       await reach('results: back from the garage', RESULTS);
     }

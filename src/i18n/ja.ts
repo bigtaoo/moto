@@ -369,4 +369,8 @@ export const JA: Table = {
   rival6: 'Crumple',
   thugName: 'チンピラ',
   moreBelow: '下にまだあります',
+  // S09: the beats over the results card (view/resultBeat.ts)
+  beatUnlock: '解放',
+  beatAch: '実績',
+  beatGarage: 'ガレージに新着',
 };

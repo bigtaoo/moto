@@ -370,4 +370,8 @@ export const ES: Table = {
   rival6: 'Crumple',
   thugName: 'Matón',
   moreBelow: 'Más abajo',
+  // S09: the beats over the results card (view/resultBeat.ts)
+  beatUnlock: 'Desbloqueado',
+  beatAch: 'Logro',
+  beatGarage: 'Novedad en el garaje',
 };

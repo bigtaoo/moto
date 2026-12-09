@@ -14,6 +14,10 @@ import { MOTION } from '../view/motion';
 import { EngineBed } from '../view/engineBed';
 import { Highlight } from '../view/highlight';
 import type { LaunchMode } from './launchMode';
+import type { Showcase } from '../view/showcase';
+import type { Podium } from '../view/podium';
+import type { World } from '../sim/world';
+import { HATS } from '../shop';
 import { RaceRun } from './race';
 import { GameFlow, type Screen } from '../gameFlow';
 import { HIGHLIGHT } from '../highlight';
@@ -33,6 +37,10 @@ import { loadErrors } from '../loadErrors';
 
 /** The free race's and the division stop's pickers, fetched the first time either is asked for. */
 const scenes = () => import('../view/scenes');
+/** The garage's show stand (S09), fetched with the garage; a chunk that fails leaves the garage without it. */
+const showcase = () => import('../view/showcase').catch(() => null);
+/** The podium before a top-three cup finish's results (S09); a chunk that fails goes straight to the results. */
+const podium = () => import('../view/podium').catch(() => null);
 
 /** What the screens are drawn with and on. */
 export interface Parts {
@@ -59,6 +67,10 @@ export class Director {
   /** The race's best moment, playing again before the results. */
   cine: Highlight | null = null;
   launch: LaunchMode | null = null;
+  /** The garage's show stand, up while the garage is (S09). */
+  stand: Showcase | null = null;
+  /** The podium standing before the results (S09). */
+  podium: Podium | null = null;
   /** A picker's or launch mode's chunk is on its way (S03: they and the garage load on first use). */
   private loading = false;
   /** Achievements the boot found won (an older save, a long streak): marked new on the title card. */
@@ -111,6 +123,8 @@ export class Director {
     this.parts.titleEl.classList.add('hidden');
     this.flow.go('race');
     void this.parts.hud.loadGarage().catch(() => {}); // fetched while racing, so the results never wait on it
+    void showcase();
+    void podium();
     if (this.flow.side) return;
     platform.lifecycle('level_started', { world: world.div.name, level: String(this.save.cup.race + 1) });
     if (!this.parts.bot) tele.raceStart(world);
@@ -171,7 +185,17 @@ export class Director {
   private garage(acts: ReturnType<typeof shopActions>, back: () => void, from: 'results' | 'title' | 'stop'): void {
     const screen = this.flow.screen;
     // a chunk that failed to load leaves the player where they were rather than on a dead button
-    this.parts.hud.loadGarage().then((g) => openGarage(g, this.save, acts, back, from, screen), back);
+    Promise.all([this.parts.hud.loadGarage(), showcase()]).then(([g, sc]) => {
+      const el = document.getElementById('garage');
+      this.stand?.close();
+      this.stand = sc && el ? new sc.Showcase(this.stage, this.race.view.group, this.save, el) : null;
+      const shut = () => {
+        this.stand?.close();
+        this.stand = null;
+        back();
+      };
+      openGarage(g, this.save, acts, shut, from, screen);
+    }, back);
   }
 
   /** The world says the race is over: settle it once, then the highlight and the results. */
@@ -208,14 +232,16 @@ export class Director {
       });
     const double = () => {
       void platform.showRewarded('double_cash').then((ok) => {
-        if (ok && !res.doubled) {
+        const paid = ok && !res.doubled;
+        if (paid) {
           save.cash += res.earned;
           res.earned *= 2;
           res.doubled = true;
           storeSave(save);
-          sfx.coin();
         }
+        // the redrawn card counts the total up to the doubled one and sounds the coin as it lands
         if (this.flow.screen === 'results') show();
+        else if (paid) sfx.coin();
       });
     };
     const shop = shopActions(
@@ -223,13 +249,28 @@ export class Director {
       () => hud.garage?.redraw(),
       (u) => res.ach.push(...u),
     );
-    if (this.parts.bot || this.race.moments.score < HIGHLIGHT.min) return show();
+    const after = () => this.celebrate(w, place, show);
+    if (this.parts.bot || this.race.moments.score < HIGHLIGHT.min) return after();
     this.cine = new Highlight(this.race.recorder.finish(w), this.race.moments.tick, this.race.view, hud, (skipped) => {
       this.cine = null;
       this.race.view.cine = 0;
       this.race.view.rebind(w);
       funnel.event('highlight', { skipped });
-      show();
+      after();
+    });
+  }
+
+  /** A top-three cup finish stands on the podium first (S09), not for a calm player. The bot gets it too, so
+   *  the smoke test walks through it when its race ends on the podium. */
+  private celebrate(w: World, place: number, show: () => void): void {
+    if (MOTION.calm || place > 3) return show();
+    void podium().then((m) => {
+      if (this.flow.screen !== 'results') return;
+      if (!m) return show();
+      this.podium = new m.Podium(this.stage, this.race.view, w, HATS[this.save.hat.cur], this.parts.hud, () => {
+        this.podium = null;
+        show();
+      });
     });
   }
 
@@ -384,7 +425,9 @@ export class Director {
     this.engine.race(dt, live, race.world, race.view.riders);
     if (stopped) return;
     if (this.cine) return this.cine.frame(dt);
+    if (this.podium) return this.podium.frame(dt);
     if (this.launch) return this.launch.frame(dt);
+    if (this.stand) return this.stand.frame(dt);
     let simDt = race.loop.scale(dt, race.feel, MOTION.calm);
     // the slap card holds the race nearly still until the key (src/coach.ts); it slows rather than freezes, so
     // the rival it points at is still seen moving alongside

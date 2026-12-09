@@ -3,7 +3,7 @@
 // Before 3.3.40 it was one long column of everything, 783 px of it on a 719 px phone.
 
 import { icon } from './icons';
-import { dailyHtml } from './results';
+import { dailyHtml, shiftButton } from './resultBits';
 import { garageButton, rideName } from './garage';
 import { VEHICLES, DIVISIONS, stage } from '../sim/ladder';
 import type { Save } from '../meta';
@@ -14,7 +14,6 @@ import { ACHIEVEMENTS, dayMult, type Unlocked } from '../rewards';
 import { shiftOpen } from '../shift';
 import { freeOpen } from '../free';
 import { dailyRaceOpen } from '../dailyRace';
-import { shiftButton } from './results';
 import { boardButton, dailyBoardButton } from './board';
 import { LAUNCH } from '../sim/launch';
 import { stageName } from '../names';

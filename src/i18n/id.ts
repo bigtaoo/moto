@@ -370,4 +370,8 @@ export const ID: Table = {
   rival6: 'Crumple',
   thugName: 'Preman',
   moreBelow: 'Masih ada di bawah',
+  // S09: the beats over the results card (view/resultBeat.ts)
+  beatUnlock: 'Terbuka',
+  beatAch: 'Pencapaian',
+  beatGarage: 'Baru di garasi',
 };

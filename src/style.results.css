@@ -1,0 +1,36 @@
+/* S09: the results' celebration pieces. `@import`-ed at the top of style.css (which is at its cap).
+   A beat (src/view/resultBeat.ts) is one new achievement or unlock, told on its own after the total has
+   counted up: a banner on the card's top edge that drops in, holds and lifts away in 1.9 s (BEAT_MS), and
+   never takes a tap -- the card's buttons work under it the whole time. In landscape the card is two halves
+   and the banner centres on the bill's half (the rule at the end), so it stays off Next race. */
+#results .card { position: relative; }
+.beat {
+  position: absolute; left: 50%; top: -12px; z-index: 20; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: min(200px, 100%); max-width: min(100%, 420px);
+  padding: 6px 16px 8px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 14px;
+  box-shadow: 0 5px 0 var(--ink); text-align: center; opacity: 0; transform: translate(-50%, -140%);
+}
+.beat small { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
+.beat b { font-size: 18px; font-weight: 900; line-height: 1.15; }
+.beat b svg, .beat b .ic { vertical-align: -3px; }
+.beat em { font-style: normal; font-weight: 900; font-size: 15px; }
+.beat.on { animation: beat 1.9s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes beat {
+  0% { opacity: 0; transform: translate(-50%, -140%); }
+  14% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+  22%, 84% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -140%); }
+}
+/* a calm player: the banner fades in and out where it stands */
+.calm .beat.on { animation-name: beatcalm; }
+@keyframes beatcalm { 0%, 100% { opacity: 0; transform: translate(-50%, 0); } 12%, 86% { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .beat.on { animation-name: beatcalm; } }
+
+/* The total counting up (src/view/results.ts): the digits hold their width so the row doesn't jitter. */
+.row.earned b { font-variant-numeric: tabular-nums; }
+/* The podium's skip line: the replay tag without the word REPLAY. */
+.podtag { animation: none; }
+/* the results card in halves (the query style.landscape.css halves it on): the banner over the bill's half */
+@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (min-width: 560px) {
+  .beat { left: calc(25% + 4px); max-width: calc(50% - 16px); }
+}

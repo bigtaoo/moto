@@ -369,4 +369,8 @@ export const KO: Table = {
   rival6: 'Crumple',
   thugName: '깡패',
   moreBelow: '아래에 더 있어요',
+  // S09: the beats over the results card (view/resultBeat.ts)
+  beatUnlock: '해금',
+  beatAch: '업적',
+  beatGarage: '차고에 새로 들어옴',
 };

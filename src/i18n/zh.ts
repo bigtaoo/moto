@@ -367,4 +367,8 @@ export const ZH: Table = {
   rival6: 'Crumple',
   thugName: '打手',
   moreBelow: '下面还有',
+  // S09: the beats over the results card (view/resultBeat.ts)
+  beatUnlock: '已解锁',
+  beatAch: '成就',
+  beatGarage: '车库上新',
 };
