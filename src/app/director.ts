@@ -54,9 +54,9 @@ export class Director {
   /** Both set in the boot, once the Bridge is up. */
   save!: Save;
   stage!: Stage;
-  /** The race's best moment, playing again before the results. */
   /** S08: the engines, the wind and the tyres under a race (src/view/engineBed.ts). */
   private readonly engine = new EngineBed();
+  /** The race's best moment, playing again before the results. */
   cine: Highlight | null = null;
   launch: LaunchMode | null = null;
   /** A picker's or launch mode's chunk is on its way (S03: they and the garage load on first use). */
@@ -159,6 +159,9 @@ export class Director {
   /** The player's own pause and its menu. */
   readonly setPaused = (on: boolean): void => {
     if (!this.flow.pause(on)) return;
+    // the frame loop would stop the bed, but a hidden page (which pauses here) runs no frames until it is
+    // back: let go of the loops now rather than keep them in a suspended context the whole time away
+    if (on) this.engine.stop();
     if (on && !document.hidden) tele.paused();
     this.parts.hud.menu.show(on, menuSettings(this.save));
     hold('pause', on);

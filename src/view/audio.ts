@@ -33,24 +33,23 @@ const SFX = [
   'go',
   'cash',
   'click',
-  // S08: the dummy's voice, the tyres, and what the engine bed (./engineBed) loops and scatters
+  // S08: the dummy's voice and the tyres
   'vo_hit',
   'vo_hit2',
   'vo_crash',
   'vo_taunt',
   'vo_up',
   'tyre',
-  'eng_base',
-  'eng_whine',
-  'eng_fire',
-  'eng_jet',
-  'wind',
-  'rattle',
-  'casters',
 ] as const;
-type Name = (typeof SFX)[number] | Track | SynthName;
+/**
+ * S08: what the engine bed (./engineBed) loops and scatters, 162 kB. Not fetched at boot with SFX, where it
+ * would queue in front of the first screen: the first race frame asks for them (`bed`), and each loop starts
+ * once its file is decoded.
+ */
+const BED = ['eng_base', 'eng_whine', 'eng_fire', 'eng_jet', 'wind', 'rattle', 'casters'] as const;
 /** A recorded file the engine bed (./engineBed) may ask for. */
-export type BedName = 'eng_base' | 'eng_whine' | 'eng_fire' | 'eng_jet' | 'wind' | 'rattle' | 'casters';
+export type BedName = (typeof BED)[number];
+type Name = (typeof SFX)[number] | BedName | Track | SynthName;
 const isMade = (n: Name): n is Track => n.startsWith('gen') || n.startsWith('boss');
 
 const url = (n: Name) => `${import.meta.env.BASE_URL}audio/${n}.mp3`;
@@ -73,6 +72,8 @@ export interface Voice {
   start: number;
   end: number;
   vol: number;
+  /** How hard it holds its place when the budget is full; `vol` when unset. The dummy's voice gives way (0). */
+  rank?: number;
   stop?: () => void;
 }
 
@@ -86,9 +87,10 @@ export function admit(live: Voice[], now: number, v: Voice, dedupe = DEDUPE, max
   for (let i = live.length - 1; i >= 0; i--) if (live[i].end <= now) live.splice(i, 1);
   if (live.some((o) => o.n === v.n && Math.abs(v.start - o.start) < dedupe)) return false;
   if (live.length >= max) {
+    const rank = (o: Voice) => o.rank ?? o.vol;
     let worst = 0;
-    for (let i = 1; i < live.length; i++) if (live[i].vol < live[worst].vol) worst = i;
-    if (live[worst].vol >= v.vol) return false;
+    for (let i = 1; i < live.length; i++) if (rank(live[i]) < rank(live[worst])) worst = i;
+    if (rank(live[worst]) >= rank(v)) return false;
     live[worst].stop?.();
     live.splice(worst, 1);
   }
@@ -240,6 +242,7 @@ export function setChannel(which: 'music' | 'sfx', on: boolean): void {
 
 /** S08: the music or effects volume, 0..1 (S11 puts the sliders on it); the switches above still win. */
 export function setVolume(which: 'music' | 'sfx', v: number): void {
+  if (!Number.isFinite(v)) return; // a slider read while empty is NaN, and a NaN gain throws
   volume[which] = Math.max(0, Math.min(1, v));
   apply();
 }
@@ -268,7 +271,8 @@ export interface BedOut {
 export function bed(): BedOut | null {
   if (!ctx || !sfxBus || holds.size || mutes.host || mutes.player || !channels.sfx || volume.sfx <= 0) return null;
   if (ctx.state !== 'running') return null;
-  return { ctx, bus: sfxBus, buf: (n) => buffers.get(n) };
+  // a file not there yet is fetched and decoded now, once (`decode` remembers), and is there a few frames on
+  return { ctx, bus: sfxBus, buf: (n) => buffers.get(n) ?? void decode(n) };
 }
 
 /** Hold (or release) all sound for a reason; the context runs only with no holds left. */
@@ -333,12 +337,15 @@ export function raceTrack(div: number, tier = 0, race = 0, boss = false): Track 
 /** A security shift's music: a tune of its own per shift. */
 export const shiftTrack = (n: number): Track => `gen${900 + (n % 8)}`;
 
-/** `wide`: a voice's random pitch, 0.8-1.25 rather than 0.94-1.06, so no two "ow"s are the same. */
-function play(n: Name, vol = 1, rate = 1, delay = 0, wide = false): void {
+/**
+ * `dummy`: the dummy's voice -- a random pitch of 0.8-1.25 rather than 0.94-1.06, so no two "ow"s are the
+ * same, and rank 0 in the budget: a full budget refuses it rather than cut the slap or crash it goes with.
+ */
+function play(n: Name, vol = 1, rate = 1, delay = 0, dummy = false): void {
   const b = buffers.get(n);
   if (!b || !ctx || !sfxBus || holds.size) return;
   const at = ctx.currentTime + delay;
-  const pitch = rate * (wide ? 0.8 + Math.random() * 0.45 : 0.94 + Math.random() * 0.12);
+  const pitch = rate * (dummy ? 0.8 + Math.random() * 0.45 : 0.94 + Math.random() * 0.12);
   const src = ctx.createBufferSource();
   src.buffer = b;
   src.playbackRate.value = pitch;
@@ -349,6 +356,7 @@ function play(n: Name, vol = 1, rate = 1, delay = 0, wide = false): void {
     start: at,
     end: at + b.duration / pitch,
     vol,
+    rank: dummy ? 0 : vol,
     stop: () => {
       try {
         src.stop();
@@ -367,9 +375,9 @@ function play(n: Name, vol = 1, rate = 1, delay = 0, wide = false): void {
 }
 
 const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)];
-/** S08: the dummy's voice per moment (recorded squeaks and wobbles, no human voice), and how loud. */
 const TYRE_GAP = 1.5;
 let tyreAt = 0;
+/** S08: the dummy's voice per moment (recorded squeaks and wobbles, no human voice), and how loud. */
 const OUCH = {
   hit: [['vo_hit', 'vo_hit2'], 0.7],
   crash: [['vo_crash'], 0.75],

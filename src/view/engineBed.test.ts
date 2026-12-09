@@ -138,6 +138,20 @@ describe('the engine bed', () => {
     expect(tyre).toHaveBeenCalledTimes(2);
   });
 
+  it("plays every loop and grain on the bed's own output, never through the effects' budget", () => {
+    // the mock above has no `play` or `admit`: a bed that routed a loop through the six-voice budget would
+    // throw here, and the slaps and crashes would be fighting the engine for their places
+    const tyre = vi.mocked(audio.sfx.tyre);
+    tyre.mockClear();
+    const f = fakeOut();
+    const bed = new EngineBed(() => f.out);
+    const pack = [rival(1, 3, 1), rival(2, 6, 4), rival(3, 9)];
+    for (let i = 0; i < 120; i++) bed.frame(1 / 60, true, 1, 28, 0, 1, pack);
+    expect(bed.loops).toBe(2 + RIVAL_SLOTS);
+    expect(f.made.length).toBeGreaterThan(bed.loops + 20); // the loops, and the rattle as grains
+    expect(tyre).not.toHaveBeenCalled(); // the one effect it may ask for, and only on a hard turn
+  });
+
   it('dips the music with the engine and lifts it when the race stops', () => {
     const duck = vi.mocked(audio.duckMusic);
     duck.mockClear();

@@ -49,6 +49,16 @@ describe('how many effects may sound at once', () => {
     admit(live, 0.01, v('crash', 0.01, 0.9));
     expect(stopped).toEqual(['q0']);
   });
+
+  it("gives the dummy's voice (rank 0) no place in a full budget, and lets the quietest effect take its place", () => {
+    const live: Voice[] = [];
+    for (let i = 0; i < 6; i++) admit(live, 0, v(`q${i}`, i * 0.001, 0.25));
+    expect(admit(live, 0.01, { ...v('vo_hit', 0.01, 0.7), rank: 0 })).toBe(false); // louder, but it waits
+    expect(live.some((o) => o.n === 'vo_hit')).toBe(false);
+    live.splice(0, 1, { ...v('vo_crash', 0, 0.75), rank: 0 });
+    expect(admit(live, 0.01, v('scrape', 0.01, 0.25))).toBe(true); // a quiet scrape still cuts the voice
+    expect(live.some((o) => o.n === 'vo_crash')).toBe(false);
+  });
 });
 
 // S08: the engine bed (./engineBed) plays around this budget, never through it -- it is always on, and
@@ -63,6 +73,7 @@ describe('the engine bed and the new controls, before audio is unlocked', () => 
     expect(() => {
       setVolume('music', 2);
       setVolume('sfx', -1);
+      setVolume('sfx', Number.NaN); // ignored: a NaN gain would throw
       duckMusic(1);
       sfx.ouch('hit');
       sfx.ouch('crash', 0.5);
