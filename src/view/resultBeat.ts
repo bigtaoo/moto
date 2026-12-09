@@ -1,7 +1,8 @@
 // New achievements and new unlocks, each in a beat of its own over the results card (S09). They used to
-// be one more line in the bill, the same size and colour as "KOs ×2". A beat is a banner at the top of the
-// screen that comes in after the total has counted up, stays a moment and goes; the next one follows. It
-// never takes a tap: the card's buttons work under it the whole time.
+// be one more line in the bill, the same size and colour as "KOs ×2". A beat is a banner on the card's top
+// edge, over the bill (in landscape the bill's half, not the buttons'), that comes in after the total has
+// counted up, stays a moment and goes; the next one follows. It never takes a tap: the card's buttons work
+// under it the whole time.
 
 import { icon } from './icons';
 import { t, money, type Key } from '../i18n';
@@ -40,6 +41,11 @@ export class Beats {
     this.box = el.appendChild(document.createElement('div'));
     this.box.className = 'beat';
     this.box.setAttribute('aria-live', 'polite');
+  }
+
+  /** The card was drawn afresh (which took the banner out with the rest): put the banner back on it. */
+  mount(card: HTMLElement): void {
+    card.prepend(this.box);
   }
 
   /**

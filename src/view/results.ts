@@ -236,6 +236,7 @@ export class Results {
         dbl.disabled = true;
         on.double();
       });
+    this.beats.mount(card);
     this.reveal();
     const wait = this.count(res, card);
     this.beats.tell(res, wait);
