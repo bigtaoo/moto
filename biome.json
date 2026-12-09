@@ -24,6 +24,7 @@
   "javascript": { "formatter": { "quoteStyle": "single" } },
   "css": { "formatter": { "enabled": false } },
   "assist": { "enabled": false },
+  "overrides": [{ "includes": ["server/**"], "formatter": { "lineEnding": "lf" } }],
   "linter": {
     "enabled": true,
     "rules": {
