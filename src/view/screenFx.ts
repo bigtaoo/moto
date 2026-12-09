@@ -1,0 +1,81 @@
+// The screen effects of one race (S10, doc 3.3.104): the overlay (speed lines, vignette, hit flash) and the wheel
+// marks. A lazy chunk of its own (screenFxLoad.ts); a race built before it lands simply has none. Reads the
+// World; never writes to it.
+//
+// Tied to the quality tier: tier 0 draws none of it (and makes no marks), the lower tiers fewer lines and fewer
+// marks. With reduced motion (motion.ts) there are no speed lines; the vignette, the flash and the marks stay,
+// as none of them moves the picture.
+
+import * as THREE from 'three';
+import type { World } from '../sim/world';
+import type { Stage } from './stage';
+import { MOTION } from './motion';
+import { toWorld } from './road';
+import { LINES_MAX, ScreenOverlay } from './screenOverlay';
+import { Skids } from './skids';
+
+/** Speed lines by tier. */
+const LINES = [0, 14, 22, 30, LINES_MAX, LINES_MAX];
+/** The lines start at the first speed and are full at the second (m/s; a stock scooter tops out at 28.6). */
+const FAST = [20, 30];
+/** A flash's strength at its height, and how long it takes to go (s). */
+const FLASH = { peak: 0.5, fade: 0.28 };
+/** How far ahead the lines stream from (m), and how far the vanishing point may wander from the middle. */
+const AHEAD = 70;
+const VP_MAX = 0.55;
+
+export class RaceFx {
+  readonly group = new THREE.Group();
+  private readonly overlay = new ScreenOverlay();
+  private readonly skids: Skids | null;
+  private speed = 0;
+  private time = 0;
+  private flashK = 0;
+  private readonly vp = new THREE.Vector2();
+  private readonly v = new THREE.Vector3();
+
+  constructor(private readonly stage: Stage) {
+    this.skids = stage.tier > 0 ? new Skids(stage.tier) : null;
+    this.group.add(this.overlay.mesh);
+    if (this.skids) this.group.add(this.skids.mesh);
+  }
+
+  /** The player was hit (`k` below 1) or thrown (1): a red glow at the screen's edges, gone in a moment. */
+  flash(k: number): void {
+    this.flashK = Math.max(this.flashK, FLASH.peak * k);
+  }
+
+  /** A rerun of the race (the highlight). */
+  reset(): void {
+    this.skids?.reset();
+    this.flashK = 0;
+  }
+
+  /** One frame, after the camera has moved and before the stage draws. */
+  update(w: World, dt: number): void {
+    const tier = this.stage.tier;
+    this.skids?.update(w, dt);
+    const on = tier > 0;
+    this.overlay.mesh.visible = on;
+    this.flashK = Math.max(0, this.flashK - (dt * FLASH.peak) / FLASH.fade);
+    if (!on) return;
+    const p = w.player;
+    const riding = p.state === 'ride' && !p.finished;
+    const goal = riding ? Math.min(1, Math.max(0, (p.speed - FAST[0]) / (FAST[1] - FAST[0]))) : 0;
+    this.speed += (goal - this.speed) * Math.min(1, dt * 3);
+    // the lines all run on a period of 1, so the clock can wrap there and keep its precision
+    this.time = (this.time + dt * (0.5 + 1.8 * this.speed)) % 1;
+    // the point the road vanishes into, so the lines bend round with it in a curve and drop on a crest
+    const cam = this.stage.camera;
+    toWorld(0, 1, p.z + AHEAD, this.v).project(cam);
+    const x = Math.max(-VP_MAX, Math.min(VP_MAX, this.v.z < 1 ? this.v.x : 0));
+    const y = Math.max(-VP_MAX, Math.min(VP_MAX, this.v.z < 1 ? this.v.y : 0));
+    const f = Math.min(1, dt * 6);
+    this.vp.set(this.vp.x + (x - this.vp.x) * f, this.vp.y + (y - this.vp.y) * f);
+    const lines = MOTION.calm ? 0 : this.speed;
+    this.overlay.set(this.vp, this.stage.cssW, this.stage.cssH, this.time, this.speed, lines, LINES[tier], this.flashK);
+  }
+}
+
+/** The effects for a race about to be built. */
+export const make = (stage: Stage): RaceFx => new RaceFx(stage);

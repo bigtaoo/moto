@@ -19,6 +19,7 @@ import * as tele from '../telemetry';
 import * as errs from '../errorReport';
 import { loadErrors } from '../loadErrors';
 import { loadScenery } from '../view/sceneryLoad';
+import { loadScreenFx } from '../view/screenFxLoad';
 import type { Director } from './director';
 
 /** How long the first race waits for the scenery chunk (S07), in ms. */
@@ -55,6 +56,8 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   const stage = d.stage;
   // the sky and the landmarks are a chunk of their own (S07), fetched alongside the save and the rest
   const sceneryReady = loadScenery(stage);
+  // and so are the speed lines and the wheel marks (S10); the first race waits for both together
+  const fxReady = loadScreenFx();
   canvas.addEventListener('webglcontextlost', () => {
     d.flow.glLost = true;
     d.setPaused(true);
@@ -117,7 +120,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   hud.setSound(!save.muted);
   // the first race waits for the sky a little, never for good: a stalled request would otherwise leave the
   // game on its title card. Late, the sky goes up when it lands and the landmarks start with the next race.
-  await Promise.race([sceneryReady, new Promise((ok) => setTimeout(ok, SCENERY_WAIT))]);
+  await Promise.race([Promise.all([sceneryReady, fxReady]), new Promise((ok) => setTimeout(ok, SCENERY_WAIT))]);
   d.race.build(save);
   // every shader built before the first frame, so the race doesn't hitch on its first hits
   await d.race.view.prewarm();
