@@ -5,7 +5,8 @@ import { Prng } from './rng';
 import * as C from './config';
 import * as L from './ladder';
 import * as LAW from './law';
-import { rivalThink, laneClearance } from './ai';
+import { rivalThink } from './rival';
+import { laneClearance } from './lanes';
 import { Road } from './road';
 import {
   clamp,

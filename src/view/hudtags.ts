@@ -67,6 +67,8 @@ export class Tags {
   private tagS: number[] = [];
   /** When each rival last rode up within reach, or -1 while it is out of reach: a plain name's clock. */
   private tagSince: number[] = [];
+  /** The rider whose tag carries a line of speech instead of its name (§3.3.108, src/view/talk.ts), or -1. */
+  loud = -1;
   /** Scratch for the tags already placed this frame: x, y, half-width per tag. */
   private readonly placed: number[] = [];
   /** The HUD's width: a tag is kept inside it, so a name never hangs off the screen. */
@@ -92,7 +94,17 @@ export class Tags {
     this.tagA = w.riders.map(() => -1);
     this.tagS = w.riders.map(() => -1);
     this.tagSince = w.riders.map(() => -1);
+    this.loud = -1;
     this.tagW = this.labels.map((l) => l.offsetWidth); // one layout per race, read before anything moves
+  }
+
+  /** Rider `i`'s tag, for a line of speech (src/view/talk.ts); measure() it after its text changes. */
+  tag(i: number): HTMLElement | undefined {
+    return this.labels[i];
+  }
+
+  measure(i: number): void {
+    this.tagW[i] = this.labels[i].offsetWidth;
   }
 
   resize(roomW: number): void {
@@ -120,7 +132,7 @@ export class Tags {
         const hunt = r.huntT > 0;
         const tell = tellT[i] > 0;
         const open = r.openT > 0 && !tell;
-        const flag = nem || grudge || hunt || tell || open || r.boss;
+        const flag = nem || grudge || hunt || tell || open || r.boss || i === this.loud;
         if (flag !== (pass === 0)) continue;
         const l = this.labels[i];
         // Past arm's reach a name is worth no more than the road it covers, and the road up there is where

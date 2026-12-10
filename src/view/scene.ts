@@ -23,6 +23,7 @@ import { Sight } from './sight';
 import { RaceCamera } from './raceCamera';
 import { scenery } from './sceneryLoad';
 import { screenFx } from './screenFxLoad';
+import { rivals } from './rivalsLoad';
 import type { RaceFx } from './screenFx';
 import type { Box } from './sight';
 
@@ -119,6 +120,11 @@ export class RaceView {
       this.ragdolls[i].dress(makeHat(kind), head);
       if (r.boss) this.riders[i].root.scale.setScalar(1.22);
     });
+    // what each rival wears (§3.3.108), once its chunk is here; a thug wears its own
+    const looks = rivals()?.looks;
+    if (looks)
+      for (let i = 1; i <= 7 && i < w.riders.length; i++)
+        if (!w.riders[i].thug) looks.dressRival(this.riders[i], this.ragdolls[i], i, w.riders[i].boss, head);
     this.hazards = new HazardView(w);
     this.group.add(
       this.hazards.group,

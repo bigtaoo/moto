@@ -6,10 +6,12 @@
 
 import { World } from '../sim/world';
 import * as C from '../sim/config';
-import { botInput } from '../sim/ai';
+import { botInput } from '../sim/bot';
 import { Recorder } from '../sim/replay';
 import { BOSS } from '../sim/fun';
 import { RaceView } from '../view/scene';
+import { rivals } from '../view/rivalsLoad';
+import type { Talk } from '../view/talk';
 import type { Stage } from '../view/stage';
 import type { Controls } from '../view/input';
 import type { Hud } from '../view/hud';
@@ -55,6 +57,8 @@ export class RaceRun {
   falls = 0;
   private atkBuffer = 0;
   private lastCount = -1;
+  /** What the rivals say this race (§3.3.108), once their chunk is here. */
+  private talk: Talk | null = null;
 
   constructor(
     private readonly p: RaceParts,
@@ -74,6 +78,8 @@ export class RaceRun {
     const paint = PAINTS[save.paint.cur];
     this.view = new RaceView(this.p.stage(), this.world, opts.seed, paint, HATS[save.hat.cur]);
     hud.setup(this.world, paint.body);
+    const lazy = rivals();
+    this.talk = lazy ? new lazy.talk.Talk(hud.tags, this.world) : null;
     hud.results.hide();
     this.intro(save);
     controls.reset();
@@ -158,6 +164,7 @@ export class RaceRun {
       if (e.type === 'hit' && e.from === 0) funnel.tutorialStep('hit');
       if (e.type === 'crash' && e.rider === 0) this.falls++;
       if (flow.screen === 'race') this.moments.note(e, this.world);
+      this.talk?.note(e);
       if (e.type === 'over') over = true;
       else
         try {
@@ -168,6 +175,7 @@ export class RaceRun {
           });
         } // reported as any other error, the race goes on
     }
+    this.talk?.tick();
     if (over) this.p.over();
     if (swung) this.atkBuffer = 0;
     else if (this.atkBuffer > 0) this.atkBuffer--;

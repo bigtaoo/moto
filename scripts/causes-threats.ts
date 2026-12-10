@@ -1,7 +1,7 @@
 // What happens to each leader threat: does it reach the player, swing, land, get knocked off?
 import { World } from '../src/sim/world';
 import { TICK_HZ } from '../src/sim/config';
-import { botInput } from '../src/sim/ai';
+import { botInput } from '../src/sim/bot';
 
 const T: Record<string, number[]> = { hunt: [0, 0, 0, 0, 0, 0], ambush: [0, 0, 0, 0, 0, 0] };
 for (let seed = 1; seed <= 20; seed++) {

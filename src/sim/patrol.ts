@@ -5,7 +5,7 @@ import * as C from './config';
 import * as LAW from './law';
 import { clamp, type Side, type Car, type Patrol } from './types';
 import type { World } from './world';
-import { nearestLane } from './ai';
+import { nearestLane } from './lanes';
 import { addHeat } from './combat';
 
 /**

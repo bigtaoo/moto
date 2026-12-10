@@ -51,7 +51,7 @@ export class Hud {
   /** Each dot's last offset along the bar, in whole pixels: the transform is written only when it moves. */
   private dotPx: number[] = [];
   /** The rival name tags, in src/view/hudtags.ts: their own lane of the HUD, their own placement pass. */
-  private readonly tags: Tags;
+  readonly tags: Tags;
   /** The HUD's width: a tag is kept inside it, so a name never hangs off the screen. */
   private roomW = 0;
   private readonly popBox: HTMLElement;

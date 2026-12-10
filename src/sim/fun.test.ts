@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { World } from './world';
 import type { Rider, SimEvent } from './types';
-import { botInput } from './ai';
+import { botInput } from './bot';
 import { crash } from './combat';
 import { Recorder, playReplay } from './replay';
 import { BOSS, TAUNT, weeklyMutator, raceMutator, MUTATOR, MUTATORS } from './fun';

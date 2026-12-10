@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as C from './config';
-import { botInput } from './ai';
+import { botInput } from './bot';
 import { World } from './world';
 import { knockOff } from './combat';
 import { nabbed, runners } from './chase';

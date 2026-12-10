@@ -162,7 +162,8 @@ export class RiderView {
   private readonly dummy = new THREE.Group();
   private readonly arms: [THREE.Group, THREE.Group]; // [sim left, sim right]
   private readonly hands: [THREE.Object3D, THREE.Object3D];
-  private readonly torso = new THREE.Group();
+  /** Torso, neck and head; public for what a rival wears (src/view/looks.ts). */
+  readonly torso = new THREE.Group();
   /** Vertex-coloured toon material for this rider (and its ragdoll); its emissive is the hit flash. */
   readonly mat: THREE.MeshToonMaterial;
   private weapon: THREE.Group | null = null;

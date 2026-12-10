@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { World } from './world';
 import type { Rider, SimEvent as WorldEvent } from './types';
 import { knockOff } from './combat';
-import { botInput } from './ai';
+import { botInput } from './bot';
 import * as C from './config';
 import * as LAW from './law';
 
