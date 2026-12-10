@@ -93,6 +93,12 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
     og.onclick = () => {
       if (on.onTitle()) on.opts();
     };
+  // S11: the profile, in its own chunk
+  const pg = info.querySelector<HTMLButtonElement>('.profgo');
+  if (pg)
+    pg.onclick = () => {
+      if (on.onTitle()) void import('./profilePage').then((m) => m.openProfile(on.app, save));
+    };
   // 3.3.66: the two folds are pages of their own now, so the card itself stays one screen
   const dl = info.querySelector<HTMLButtonElement>('.dailygo');
   if (dl)

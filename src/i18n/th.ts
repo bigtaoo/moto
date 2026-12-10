@@ -371,4 +371,9 @@ export const TH: Table = {
   beatUnlock: 'ปลดล็อกแล้ว',
   beatAch: 'ความสำเร็จ',
   beatGarage: 'ของใหม่ในโรงรถ',
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  moreOpts: 'ตั้งค่าเพิ่มเติม',
+  profile: 'โปรไฟล์',
+  hintSlapPad: 'A ตบ',
+  slapNowPad: 'กด A เพื่อตบ!',
 };

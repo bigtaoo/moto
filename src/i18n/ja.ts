@@ -373,4 +373,9 @@ export const JA: Table = {
   beatUnlock: '解放',
   beatAch: '実績',
   beatGarage: 'ガレージに新着',
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  moreOpts: 'その他の設定',
+  profile: 'プロフィール',
+  hintSlapPad: 'A でビンタ',
+  slapNowPad: 'A でビンタ！',
 };

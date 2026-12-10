@@ -15,7 +15,8 @@ import { makeHat } from './hats';
 import { HazardView } from './hazards';
 import { Ragdoll } from './ragdoll';
 import { standTicks } from '../sim/down';
-import { Traffic, PatrolView, Pickups, Shadows } from './props';
+import { Traffic, PatrolView, Pickups, Shadows, foeMark } from './props';
+import { ACCESS } from './access';
 import { Fx } from './fx';
 import { isShared } from './toon';
 import type { Stage } from './stage';
@@ -116,8 +117,10 @@ export class RaceView {
     const head = w.mutator === 'bigheads' ? 1.8 : 1;
     w.riders.forEach((r, i) => {
       const kind = r.boss ? 'crown' : i === 0 ? hat : 'none';
-      this.riders[i].dress(makeHat(kind), head);
-      this.ragdolls[i].dress(makeHat(kind), head);
+      // S11: with colour-blind shapes on, every rider but the player carries a mark
+      const dress = () => (ACCESS.cb && i > 0 ? foeMark(makeHat(kind)) : makeHat(kind));
+      this.riders[i].dress(dress(), head);
+      this.ragdolls[i].dress(dress(), head);
       if (r.boss) this.riders[i].root.scale.setScalar(1.22);
     });
     // what each rival wears (§3.3.108), once its chunk is here; a thug wears its own

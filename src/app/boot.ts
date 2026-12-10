@@ -3,7 +3,8 @@
 
 import * as L from '../sim/ladder';
 import { Stage } from '../view/stage';
-import { setMuted, setChannel, preloadAudio } from '../view/audio';
+import { setMuted, setChannel, setVolume, preloadAudio } from '../view/audio';
+import { ACCESS } from '../view/access';
 import { blocker } from '../view/blocker';
 import { setCalm } from '../view/motion';
 import { storeSave } from '../meta';
@@ -76,7 +77,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   });
   if (params.has('stats')) {
     // its own chunk (S03): only a measuring run asks for it
-    void import('../view/stats').then(
+    void import('../view/devStats').then(
       ({ statsOverlay }) => {
         d.showStats = statsOverlay(
           stage.renderer,
@@ -118,6 +119,12 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   setMuted('player', save.muted);
   setChannel('music', !save.musicOff);
   setChannel('sfx', !save.sfxOff);
+  // S11: the second settings page's volumes and colour-blind shapes
+  setVolume('music', save.musicVol);
+  setVolume('sfx', save.sfxVol);
+  // the key preset only when it is not the default: its own chunk (view/keyset.ts)
+  if (save.keys) void import('../view/keyset').then((m) => m.setKeyset(save.keys));
+  ACCESS.cb = save.cb;
   setHaptics(!save.hapticsOff);
   setCalm(save.calm);
   hud.setSound(!save.muted);

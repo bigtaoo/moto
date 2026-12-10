@@ -373,4 +373,9 @@ export const TR: Table = {
   beatUnlock: 'Kilit açıldı',
   beatAch: 'Başarım',
   beatGarage: 'Garajda yeni',
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  moreOpts: 'Diğer ayarlar',
+  profile: 'Profil',
+  hintSlapPad: 'A vur',
+  slapNowPad: 'Vurmak için A’ya bas!',
 };

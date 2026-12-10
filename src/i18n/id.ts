@@ -374,4 +374,9 @@ export const ID: Table = {
   beatUnlock: 'Terbuka',
   beatAch: 'Pencapaian',
   beatGarage: 'Baru di garasi',
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  moreOpts: 'Pengaturan lain',
+  profile: 'Profil',
+  hintSlapPad: 'A tampar',
+  slapNowPad: 'Tekan A untuk menampar!',
 };

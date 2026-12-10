@@ -374,4 +374,9 @@ export const IT: Table = {
   beatUnlock: 'Sbloccato',
   beatAch: 'Obiettivo',
   beatGarage: 'Novità in garage',
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  moreOpts: 'Altre impostazioni',
+  profile: 'Profilo',
+  hintSlapPad: 'A colpisci',
+  slapNowPad: 'Premi A per colpire!',
 };

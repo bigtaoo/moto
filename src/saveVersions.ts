@@ -43,6 +43,17 @@ const STEPS: ((s: RawSave) => void)[] = [
     // 3.3.35: an old save keeps the achievements it won under their old names
     if (Array.isArray(s.ach)) s.ach = s.ach.map((id) => (typeof id === 'string' && id in ACH_WAS ? ACH_WAS[id] : id));
   },
+  // v1 -> v2 (S11): the profile's counts. The races already run were all on rides nobody counted; they go
+  // to the ride in the garage now, the best guess there is, so "most ridden" is not empty for an old hand.
+  // The rest (chain, places, head to head) starts at 0: a save never kept them.
+  (s) => {
+    if (obj(s.prof)) return;
+    const races = Math.max(0, Math.floor(num(s.races)));
+    const ride = Math.max(0, Math.floor(num(obj(s.garage)?.cur)));
+    const rode: number[] = [];
+    rode[ride] = races;
+    s.prof = { chain: 0, rode: Array.from(rode, (n) => n ?? 0) };
+  },
 ];
 
 /** The version a save written by this build carries. */

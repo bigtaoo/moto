@@ -27,6 +27,8 @@ const PATHS = {
   // a checkered flag on its pole, the light squares punched out (evenodd): a track to pick, and where
   // the next cup runs. A road drawn in perspective was tried first and read as the warning sign.
   flag: 'M3 2h2.4v20H3zM6.5 3h15v10h-15zM10.25 3h3.75v5h-3.75zM18 3h3.5v5H18zM6.5 8h3.75v5H6.5zM14 8h3.75v5H14z',
+  // S11: the profile's button on the title, a head and shoulders
+  user: 'M12 2a5 5 0 1 1 0 10a5 5 0 0 1 0-10zM3 22c0-5 4-8 9-8s9 3 9 8z',
   wrench: 'M21.7 5.6l-3.4 3.4-2.3-2.3 3.4-3.4a6 6 0 0 0-7.7 7.3L3 20.3 4.7 22l8.7-8.7a6 6 0 0 0 8.3-7.7z',
 } as const;
 

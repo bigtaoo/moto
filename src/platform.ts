@@ -228,6 +228,11 @@ export function saveSlot(slot: Slot, json: string): void {
   }
 }
 
+/** Resolves once no save write is in flight (S11: deleting the save reloads the page after it). */
+export async function savesSettled(): Promise<void> {
+  while (writing) await new Promise((r) => setTimeout(r, 100));
+}
+
 async function drain(): Promise<void> {
   writing = true;
   let tries = 0;

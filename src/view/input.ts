@@ -1,6 +1,7 @@
 // One-finger controls: drag to steer (relative to where the finger went down), tap to slap, press and hold
 // still to wind up a haymaker (thrown on letting go). A second finger tapping while the first drags also
-// slaps. Keys: arrows/A-D steer, Space/J slap (held: the haymaker), S/Down brake, T taunt, P pause.
+// slaps. Keys: arrows/A-D steer, Space/J slap (held: the haymaker), S/Down brake, T taunt, P pause; or, as
+// the second preset (S11, view/keyset.ts, its own chunk), Z slap, X brake, C taunt. A gamepad (view/pad.ts, its own chunk) sets the pad* fields.
 // In a portal's iframe the keys go to the portal page until the game's window has the focus: the game asks
 // for it at start and again on every press of a finger or mouse in it, and the HUD asks for a click while
 // a keyboard player's keys don't reach it (keysReach).
@@ -22,7 +23,8 @@ const NO_SCROLL = new Set([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright
  * 'ㅁ' or 'q'. A key that is none of ours by position falls back to what it prints, so a French player
  * pressing the key marked A (code KeyQ) still steers left.
  */
-const CODES: Record<string, string> = {
+/** Exported for the second key preset (view/keyset.ts), which rewrites a few entries. */
+export const CODES: Record<string, string> = {
   KeyA: 'a',
   KeyD: 'd',
   KeyS: 's',
@@ -38,7 +40,7 @@ const CODES: Record<string, string> = {
 export const keyOf = (e: { code?: string; key?: string }): string => CODES[e.code ?? ''] ?? (e.key ?? '').toLowerCase();
 
 /** What the player is driving the bike with. */
-export type ControlKind = 'key' | 'mouse' | 'touch';
+export type ControlKind = 'key' | 'mouse' | 'touch' | 'pad';
 let seenKind: ControlKind | null = null;
 /**
  * 3.3.65: the guidance used to key off `DESKTOP`, which is what the device *could* do. Of 83 desktop
@@ -49,16 +51,37 @@ let seenKind: ControlKind | null = null;
  */
 export const controlKind = (): ControlKind => seenKind ?? (DESKTOP ? 'key' : 'touch');
 /** Called from the handlers that drive the bike, so a click only to give the iframe focus does not count. */
-const sawKind = (k: ControlKind): void => {
+export const sawKind = (k: ControlKind): void => {
   seenKind = k;
 };
 
 /** What to call each control, in the words of whatever the player is actually pressing. */
-export const STEER_WORD = { key: 'hintSteerKeys', mouse: 'hintSteerDrag', touch: 'hintSteerDrag' } as const;
-export const SLAP_WORD = { key: 'hintSlapKeys', mouse: 'hintSlapClick', touch: 'hintSlapTap' } as const;
-export const SLAP_BIG_WORD = { key: 'slapNowKeys', mouse: 'slapNowClick', touch: 'slapNowTap' } as const;
+// (a pad steers with its stick or its d-pad's arrows, so the arrow words hold for it too)
+export const STEER_WORD = {
+  key: 'hintSteerKeys',
+  mouse: 'hintSteerDrag',
+  touch: 'hintSteerDrag',
+  pad: 'hintSteerKeys',
+} as const;
+export const SLAP_WORD = {
+  key: 'hintSlapKeys',
+  mouse: 'hintSlapClick',
+  touch: 'hintSlapTap',
+  pad: 'hintSlapPad',
+} as const;
+export const SLAP_BIG_WORD = {
+  key: 'slapNowKeys',
+  mouse: 'slapNowClick',
+  touch: 'slapNowTap',
+  pad: 'slapNowPad',
+} as const;
 /** The big ask for the first steer, held on the last beat of the countdown (3.3.82, src/coach.ts). */
-export const STEER_BIG_WORD = { key: 'steerNowKeys', mouse: 'steerNowDrag', touch: 'steerNowDrag' } as const;
+export const STEER_BIG_WORD = {
+  key: 'steerNowKeys',
+  mouse: 'steerNowDrag',
+  touch: 'steerNowDrag',
+  pad: 'steerNowKeys',
+} as const;
 
 /**
  * Where a drag of `dx` CSS px from `anchor` (metres across the road) points, held inside [lo, hi].
@@ -89,7 +112,15 @@ interface Touch {
 
 export class Controls {
   targetX: number | null = null;
-  steer = 0;
+  /** -1, 0 or 1: the keys' steer, else the pad's. */
+  get steer(): number {
+    return this.keySteer || this.padSteer;
+  }
+  private keySteer = 0;
+  /** S11: what a gamepad holds (view/pad.ts): its steer (-1, 0 or 1), its brake and its wind-up. */
+  padSteer = 0;
+  padBrake = false;
+  padCharge = false;
   /**
    * 3.3.66: a phone had no brake at all -- arrows and S were the only way to slow down, so every touch
    * player drove flat out into every pile-up. The HUD's brake button sets this while a finger is on it.
@@ -97,7 +128,7 @@ export class Controls {
   holdBrake = false;
   /** Held: the brake, from the keys or from the button under the thumb. */
   get brake(): boolean {
-    return this.keyBrake || this.holdBrake;
+    return this.keyBrake || this.holdBrake || this.padBrake;
   }
   private keyBrake = false;
   /** Set when a slap is asked for; main consumes it. */
@@ -109,7 +140,7 @@ export class Controls {
   get charge(): boolean {
     const d = this.drag;
     if (d && !d.moved && performance.now() - d.t0 >= TAP_MS) return true;
-    return this.keys.has(' ') || this.keys.has('j');
+    return this.keys.has(' ') || this.keys.has('j') || this.padCharge;
   }
   onAny: (() => void) | null = null;
   private drag: Touch | null = null;
@@ -168,8 +199,8 @@ export class Controls {
     this.drag = null;
     this.attack = false;
     this.taunt = false;
-    this.steer = 0;
-    this.keyBrake = false;
+    this.keySteer = this.padSteer = 0;
+    this.keyBrake = this.padBrake = this.padCharge = false;
     this.holdBrake = false;
   }
 
@@ -242,7 +273,7 @@ export class Controls {
     const has = (...ks: string[]) => ks.some((k) => this.keys.has(k));
     const s = (has('arrowright', 'd') ? 1 : 0) - (has('arrowleft', 'a') ? 1 : 0);
     if (s !== 0) this.targetX = null;
-    this.steer = s;
+    this.keySteer = s;
     this.keyBrake = has('arrowdown', 's');
   }
 }

@@ -12,6 +12,8 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   delete s.drace;
   delete s.streak;
   delete s.v;
+  // S11's fields came after the snapshot (their own test is below)
+  for (const k of ['musicVol', 'sfxVol', 'cb', 'keys', 'prof']) delete s[k];
   if (!keepUid) delete s.uid;
   return s;
 }
@@ -54,6 +56,21 @@ describe('save versions', () => {
       'koLife',
       'koRace',
     ]);
+  });
+
+  it('v1 -> v2 puts the races already run on the ride in the garage', () => {
+    const s = parseSave(JSON.stringify({ v: 1, races: 12, garage: { cur: 2, owned: [0, 2] } }));
+    expect(s.v).toBe(SAVE_V);
+    expect(s.prof.rode[2]).toBe(12);
+    expect(s.prof.rode.reduce((a, b) => a + b, 0)).toBe(12);
+    expect(s.prof.chain).toBe(0);
+    expect(s.musicVol).toBe(1);
+    expect(s.keys).toBe(0);
+    // run once: a v2 save keeps what it counted
+    s.prof.rode[0] = 3;
+    expect(parseSave(JSON.stringify(s)).prof.rode[0]).toBe(3);
+    // and a v0 save goes through both steps
+    expect(parseSave(JSON.stringify({ races: 4 })).prof.rode[0]).toBe(4);
   });
 
   it('tells a broken save from a missing one', () => {
