@@ -1,4 +1,5 @@
-// Fetches the rivals' chunk -- what each one wears (looks.ts) and what each one says (talk.ts), §3.3.108 --
+// Fetches the rivals' chunk -- what each one wears (looks.ts) and what each one says (talk.ts), §3.3.108; the
+// new weapons, the bosses' moves and the rides' knacks (gear.ts, §3.3.110) --
 // and holds it once it is here. In the first-screen bundle, so it is kept to this.
 
 import { loadErrors } from '../loadErrors';
@@ -6,6 +7,7 @@ import { loadErrors } from '../loadErrors';
 type Rivals = {
   looks: typeof import('./looks');
   talk: typeof import('./talk');
+  gear: typeof import('./gear');
 };
 let mod: Rivals | null = null;
 let wait: Promise<void> | null = null;
@@ -18,9 +20,10 @@ export const rivals = (): Rivals | null => {
 
 /** Starts the fetch; never rejects (a failure is counted, and tried again on the next race). */
 export function loadRivals(): Promise<void> {
-  wait ??= Promise.all([import('./looks'), import('./talk')]).then(
-    ([looks, talk]) => {
-      mod = { looks, talk };
+  wait ??= Promise.all([import('./looks'), import('./talk'), import('./gear')]).then(
+    ([looks, talk, gear]) => {
+      mod = { looks, talk, gear };
+      talk.gearText(); // the shop and the garage name the new weapons and knacks from it (§3.3.110)
     },
     () => {
       wait = null;

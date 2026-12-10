@@ -19,7 +19,7 @@ import type { WorldOpts } from './types';
 // 3.3.85: a rival's sideways speed is tied to its top speed now (ladder.ts RIVAL_STEER), so every rival in
 // this race steers a little differently and the race ends sooner.
 // 3.3.86: this season's traffic rolls faster (ladder.ts TIERS flow), so the race's cars sit differently.
-const GOLDEN = { version: 51, mid: '320b6657', end: '118b3b6d', endTick: 4286 };
+const GOLDEN = { version: 52, mid: 'b3a2c92a', end: '9fe70464', endTick: 4234 };
 
 const OPTS: WorldOpts = { seed: 1, upgrades: { top: 2, steer: 2, hp: 2 }, div: 2, nemesis: 3, tier: 1, vehicle: 2 };
 const MID = 60 * TICK_HZ;

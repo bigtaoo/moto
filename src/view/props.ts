@@ -219,9 +219,18 @@ export class PatrolView {
 /**
  * The gold ring under every pickup: one geometry and material for all of them, kept across races. With the
  * colour-blind shapes on (S11) each weapon's ring has its own outline -- the pan's round, the bat's a
- * triangle, the oil's a square -- on top of the weapons' own shapes.
+ * triangle, the oil's a square, and the 3.3.110 four have five, six, eight and twelve sides -- on top of the
+ * weapons' own shapes.
  */
-const RING_SIDES: Record<WeaponKind, number> = { pan: 24, bat: 3, oil: 4 };
+const RING_SIDES: Record<WeaponKind, number> = {
+  pan: 24,
+  bat: 3,
+  oil: 4,
+  noodle: 5,
+  chicken: 6,
+  cone: 8,
+  foam: 12,
+};
 const ringGeos = new Map<number, THREE.BufferGeometry>();
 let ringGeo: THREE.BufferGeometry | null = null;
 let ringMat: THREE.Material | null = null;

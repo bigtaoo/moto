@@ -2,6 +2,7 @@
 // opens (S03), so a first race does not carry it; what the title card and the results need to know about
 // the garage -- the badge, the stop, the gear gap -- stays in ./garage.
 
+import { rivals } from './rivalsLoad';
 import { icon } from './icons';
 import { t, money, type Key } from '../i18n';
 import { UPGRADE_MAX, UPGRADE_CAP, VEHICLES, DIVISIONS, TIERS, type Vehicle } from '../sim/ladder';
@@ -21,6 +22,12 @@ import { openRebirth } from './rebirthScreen';
 /** What each level does, in the player's words. Only the race-1 stop shows these (3.3.72). */
 const UP_WHAT: Record<UpKey, Key> = { top: 'upTopWhat', steer: 'upSteerWhat', hp: 'upHpWhat' };
 const locked = (what: string) => `${icon('lock')} ${t('unlocks', { s: what })}`;
+
+/** The ride's knack (§3.3.110, src/sim/ladder.ts PERK), once the lazy text naming it is here. */
+function knack(v: Vehicle): string {
+  const k = rivals()?.talk.gearText()?.perk[v.perk];
+  return k ? `<small class="knack">${k[0]}: ${k[1]}</small>` : '';
+}
 
 /** What a vehicle adds over the scooter, in the player's words. */
 function statLine(v: Vehicle): string {
@@ -94,7 +101,7 @@ function ridesHtml(save: Save): string {
     const off = st === 'riding' || st === 'locked' || (st === 'buy' && save.cash < v.price);
     // the ride in the player's own paint, so the card shows the thing they would be riding (3.3.66)
     return `<button class="ride ${st}" data-v="${i}" ${off ? 'disabled' : ''}>${rideThumb(i, PAINTS[save.paint.cur].ride)}
-      <b>${rideName(i)}</b><span>${statLine(v)}</span><small>${t(`blurb${i}` as Key)}</small><i>${label}</i></button>`;
+      <b>${rideName(i)}</b><span>${statLine(v)}</span><small>${t(`blurb${i}` as Key)}</small>${knack(v)}<i>${label}</i></button>`;
   }).join('');
   return `<div class="rides">${cards}</div>`;
 }

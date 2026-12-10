@@ -103,7 +103,8 @@ export function openRoad(w: World, rk: number, bats: boolean): void {
     // not behind the cones, nor right in front of a ramp
     if (w.road.worksHi(z) < x + 0.5) x = C.LANE_X[2];
     for (const r of w.road.ramps) if (!r.trail && Math.abs(r.x - x) < 1 && Math.abs(r.z - z) < 15) z = r.z - 20;
-    const roll = w.traffic.float();
-    w.pickups.push({ id: w.nextId++, x, z, kind: bats ? 'bat' : roll < 0.4 ? 'pan' : roll < 0.8 ? 'bat' : 'oil' });
+    let roll = w.traffic.float();
+    const kind = bats ? 'bat' : (C.PICK.find(([, p]) => (roll -= p) < 0)?.[0] ?? 'pan');
+    w.pickups.push({ id: w.nextId++, x, z, kind });
   }
 }

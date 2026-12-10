@@ -25,6 +25,7 @@ import { targetFor, tryAttack, resolveAttack, updatePickups } from './combat';
 import { chaseSetup, chaseEnd } from './chase';
 import { contacts } from './contacts';
 import { crownBoss } from './stunts';
+import { updateBoss } from './bossMove';
 import { placeHazards, updateHazards } from './hazards';
 import { MUTATOR, type Mutator } from './fun';
 import { updateTraffic } from './traffic';
@@ -121,6 +122,8 @@ export class World {
   readonly divIndex: number;
   readonly div: L.Stage;
   readonly vehicle: number;
+  /** The ride's knack (src/sim/ladder.ts PERK). */
+  readonly perk: L.Perk;
   /** Construction zones, trails and ramps this race. */
   readonly road: Road;
   readonly trafficBase: number;
@@ -137,6 +140,9 @@ export class World {
   /** Ticks left to taunt after a takedown; the boss' rider id (-1: none); this race's mutator. */
   tauntT = 0;
   boss = -1;
+  /** The boss' signature move (src/sim/bossMove.ts): ticks of wind-up left, ticks before it may start another. */
+  bossT = 0;
+  bossCd = 0;
   readonly mutator: Mutator | null;
 
   constructor(opts: WorldOpts) {
@@ -151,6 +157,7 @@ export class World {
     const rk = this.chase ? -1 : this.rookie;
     this.length = opts.length ?? Math.round(C.RACE_LEN * this.div.len * C.rookieEase(rk, 'len'));
     this.vehicle = clamp(Math.floor(opts.vehicle ?? 0), 0, L.VEHICLES.length - 1);
+    this.perk = L.VEHICLES[this.vehicle].perk;
     this.road = new Road(this.length, this.div, new Prng(opts.seed * 23 + 7));
     const busier = this.div.traffic * C.rookieEase(rk, 'traffic') * (mut === 'traffic' ? MUTATOR.traffic : 1);
     this.trafficBase = Math.round(C.TRAFFIC.base * busier);
@@ -268,6 +275,7 @@ export class World {
     for (const r of this.riders) resolveAttack(this, r);
     updatePickups(this);
     updateHazards(this);
+    updateBoss(this);
     // on a security shift the player is the security: no buggies, hunters or thugs
     if (!this.chase) {
       updatePatrol(this);

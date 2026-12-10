@@ -19,6 +19,7 @@ import { FIRST_KO_PAY } from '../rewards';
 import { t, ord } from '../i18n';
 import { riderLabel } from '../names';
 import { buzz } from '../haptics';
+import { rivals } from './rivalsLoad';
 import { BOWL } from '../sim/fun';
 import { bountyPay } from '../shift';
 import type { Feel } from '../loop';
@@ -28,6 +29,15 @@ const WEAPON = {
   bat: ['stoleBat', 'tookBat', 'baseballBat'],
   oil: ['stoleOil', 'tookOil', 'oilCan'],
 } as const;
+/** [stole it, a rival took it, picked it up]; §3.3.110's weapons are named by the lazy text ('' till it is here). */
+function weaponLine(k: C.WeaponKind, i: 0 | 1 | 2, name = ''): string {
+  if (k === 'pan' || k === 'bat' || k === 'oil') return t(WEAPON[k][i], { name });
+  return rivals()?.gear.line(k, i, name) ?? '';
+}
+/** Shows a weapon line, or nothing when it is '' (its text not here yet). */
+function say(hud: Hud, how: 'pop' | 'flash', text: string, kind?: string): void {
+  if (text) hud[how](text, kind);
+}
 const INTO = { car: 'intoTraffic', cones: 'intoCones', wall: 'intoWall', oil: 'intoOil', cow: 'intoCow' } as const;
 const FELL = { ko: 'knockedOff', car: 'wipeout', wall: 'slammed', cones: 'cones', oil: 'slipped', cow: 'moo' } as const;
 
@@ -57,10 +67,10 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       break;
     case 'steal':
       if (e.from === 0) {
-        hud.pop(t(!e.took ? 'knockedLoose' : WEAPON[e.kind][0]));
+        say(hud, 'pop', !e.took ? t('knockedLoose') : weaponLine(e.kind, 0));
         sfx.pickup();
       } else if (e.to === 0)
-        hud.flash(t(!e.took ? 'weaponLoose' : WEAPON[e.kind][1], { name: riderLabel(w.riders[e.from].name) }), 'bad');
+        say(hud, 'flash', !e.took ? t('weaponLoose') : weaponLine(e.kind, 1, riderLabel(w.riders[e.from].name)), 'bad');
       break;
     case 'shove':
       if (e.from === 0) {
@@ -160,7 +170,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       break;
     case 'pickup':
       if (e.rider === 0) {
-        hud.pop(t(WEAPON[e.kind][2]));
+        say(hud, 'pop', weaponLine(e.kind, 2));
         sfx.pickup();
       }
       break;

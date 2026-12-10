@@ -97,7 +97,16 @@ export const choosePaint = (save: Save, i: number) => wear(save, 'paint', i);
 export const chooseHat = (save: Save, i: number) => wear(save, 'hat', i);
 
 /** A weapon to start the next race with: bought per race, gone when the race is. Price at the first rung. */
-export const CARRY: Record<C.WeaponKind, number> = { pan: 60, bat: 100, oil: 80 };
+export const CARRY: Record<C.WeaponKind, number> = {
+  pan: 60,
+  bat: 100,
+  oil: 80,
+  // §3.3.110
+  noodle: 70,
+  chicken: 40,
+  cone: 50,
+  foam: 90,
+};
 
 /**
  * 3.3.45: the price used to be the full purse multiplier, so a bat went from $100 to $1080 across the

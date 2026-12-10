@@ -200,7 +200,18 @@ export interface Vehicle {
   accel: number;
   /** One line for the garage. */
   blurb: string;
+  /** Its one passive knack (§3.3.110, PERK): changing ride is more than changing numbers. */
+  perk: Perk;
 }
+
+/**
+ * Each ride's knack, the player's alone. magnet: weapons on the road are picked up from `magnet` times as far;
+ * two: carries a second weapon, which comes to hand when the first is gone; swivel: a swing hits a rider on
+ * either side; grip: oil and slippery patches don't upset it; rocket: a haymaker winds up `rocket` times as
+ * fast; heavy: its blows shove `heavy` times as far.
+ */
+export type Perk = 'magnet' | 'two' | 'swivel' | 'grip' | 'rocket' | 'heavy';
+export const PERK = { magnet: 1.7, rocket: 2, heavy: 1.6 };
 
 export const VEHICLES: readonly Vehicle[] = [
   {
@@ -212,6 +223,7 @@ export const VEHICLES: readonly Vehicle[] = [
     hp: 0,
     accel: 0,
     blurb: 'Standard issue. Kick to start.',
+    perk: 'magnet',
   },
   {
     name: 'Shopping Cart',
@@ -222,6 +234,7 @@ export const VEHICLES: readonly Vehicle[] = [
     hp: 2,
     accel: 0,
     blurb: 'Heavy, rattly, hard to knock over.',
+    perk: 'two',
   },
   {
     name: 'Office Chair',
@@ -232,6 +245,7 @@ export const VEHICLES: readonly Vehicle[] = [
     hp: 0,
     accel: 1.5,
     blurb: 'Spins on a dime. Swivel to win.',
+    perk: 'swivel',
   },
   {
     name: 'Mobility Scooter',
@@ -242,6 +256,7 @@ export const VEHICLES: readonly Vehicle[] = [
     hp: 2,
     accel: 0.5,
     blurb: 'Top speed of a sports car. Probably illegal.',
+    perk: 'grip',
   },
   {
     name: 'Toilet Rocket',
@@ -252,6 +267,7 @@ export const VEHICLES: readonly Vehicle[] = [
     hp: 1,
     accel: 2.5,
     blurb: 'Do not ask how it works.',
+    perk: 'rocket',
   },
   {
     name: 'Jet Bathtub',
@@ -262,6 +278,7 @@ export const VEHICLES: readonly Vehicle[] = [
     hp: 2,
     accel: 3,
     blurb: 'Bubbles not included. Top of the line.',
+    perk: 'heavy',
   },
 ];
 

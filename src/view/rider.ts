@@ -5,6 +5,7 @@
 // Local axes: +z forward, +y up. Sim +x (screen right) is local -x, because the world mirrors x (track.ts).
 
 import * as THREE from 'three';
+import { rivals } from './rivalsLoad';
 import type { WeaponKind } from '../sim/config';
 import { Kit, cached, kitMaterial, prim, rigidMesh, rigidParts, roundedBox, shared, toonMaterial } from './toon';
 import { Wobble } from './hats';
@@ -38,7 +39,10 @@ export function headKit(body: number, mark: number): Kit {
   return head;
 }
 
-export function makeWeapon(kind: WeaponKind): THREE.Group {
+export function makeWeapon(want: WeaponKind): THREE.Group {
+  // §3.3.110's weapons are modelled in the lazy chunk (./gear): a bat stands in until it is here
+  const lazy = rivals()?.gear;
+  const kind = want === 'pan' || want === 'oil' || lazy ? want : 'bat';
   let geo = weaponGeo.get(kind);
   if (!geo) {
     const k = new Kit(0.02);
@@ -60,7 +64,7 @@ export function makeWeapon(kind: WeaponKind): THREE.Group {
           rot: [0, Math.PI / 2, 0],
           ink: false,
         });
-    } else {
+    } else if (kind === 'bat' || !lazy?.kit(kind, k)) {
       k.add(new THREE.CylinderGeometry(0.06, 0.032, 0.82, 10).rotateX(Math.PI / 2), 0xd0a060, { at: [0, 0, 0.4] }).add(
         new THREE.CylinderGeometry(0.036, 0.036, 0.16, 8).rotateX(Math.PI / 2),
         0x2a2a30,
