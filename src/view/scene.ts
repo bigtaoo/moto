@@ -111,7 +111,7 @@ export class RaceView {
     this.riders = w.riders.map((r, i) =>
       i === 0 && paint
         ? new RiderView(paint.body, paint.ride, w.vehicle, paint.mark)
-        : new RiderView(r.body, r.ride, i === 0 ? w.vehicle : rivalRide(w, i, r.thug)),
+        : new RiderView(r.body, r.ride, i === 0 || r.ally ? w.vehicle : rivalRide(w, i, r.thug)),
     );
     this.ragdolls = this.riders.map((rv) => {
       const rd = new Ragdoll(rv.body, rv.ride, rv.mat, rv.mark);
@@ -123,7 +123,7 @@ export class RaceView {
     w.riders.forEach((r, i) => {
       const kind = r.boss ? 'crown' : i === 0 ? hat : 'none';
       // S11: with colour-blind shapes on, every rider but the player carries a mark
-      const dress = () => (ACCESS.cb && i > 0 ? foeMark(makeHat(kind)) : makeHat(kind));
+      const dress = () => (ACCESS.cb && i > 0 && !r.ally ? foeMark(makeHat(kind)) : makeHat(kind));
       this.riders[i].dress(dress(), head);
       this.ragdolls[i].dress(dress(), head);
       if (r.boss) this.riders[i].root.scale.setScalar(1.22);

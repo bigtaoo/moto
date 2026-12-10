@@ -68,6 +68,8 @@ export interface Rider {
   rubSide: Side;
   /** Not in the race: one of the shoulder thugs. */
   thug: boolean;
+  /** Not in the race either: the teammate the player hired at the pit (src/sim/wingman.ts). */
+  ally: boolean;
   /** Ticks left of hunting the leader (rivals). */
   huntT: number;
   /** Thug plan and ticks spent in it; its part when two come together. */
@@ -337,6 +339,10 @@ export interface WorldOpts {
   boss?: boolean;
   /** This week's twist (src/sim/fun.ts). */
   mutator?: Mutator;
+  /** Security was bribed (src/pit.ts): the heat never climbs past this (LAW.HEAT.max when absent). */
+  heatCap?: number;
+  /** A teammate hired at the pit rides with the player and blocks for them (src/sim/wingman.ts). */
+  wingman?: boolean;
 }
 
 export function clamp(v: number, lo: number, hi: number): number {

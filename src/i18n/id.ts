@@ -379,4 +379,6 @@ export const ID: Table = {
   profile: 'Profil',
   hintSlapPad: 'A tampar',
   slapNowPad: 'Tekan A untuk menampar!',
+  // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
+  mateName: 'Rekan tim',
 };

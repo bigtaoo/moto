@@ -157,6 +157,7 @@ html, body {
 .tag.hunt { --ic: var(--ic-target); }
 .tag.thug { background: var(--ink); color: var(--red-lt); }
 .tag.thug { --ic: var(--ic-skull); }
+.tag.ally { background: var(--green); color: var(--paper); }
 .tag.tell { background: var(--red); color: var(--paper); animation: tell 0.3s steps(2) infinite; }
 .tag.tell { --ic: var(--ic-bang); }
 .tag.open { background: var(--yellow); color: var(--ink); }

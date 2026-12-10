@@ -11,13 +11,16 @@ import { playerDowned } from './stunts';
 import { BOSS } from './fun';
 import { PERK } from './ladder';
 
+/** The player and the teammate they hired never land a blow on each other (src/sim/wingman.ts). */
+const friends = (a: Rider, b: Rider): boolean => (a.isPlayer ? b.ally : a.ally && b.isPlayer);
+
 /** The rider `r` could hit right now on either side, nearest first. */
 export function targetFor(w: World, r: Rider, tol = 0): Rider | null {
   const reach = C.ATTACK.reachX + (r.weapon ? C.WEAPON[r.weapon].reach : 0) + tol;
   let best: Rider | null = null;
   let bestD = Infinity;
   for (const o of w.riders) {
-    if (o === r || o.state !== 'ride' || o.airT > 0) continue;
+    if (o === r || o.state !== 'ride' || o.airT > 0 || friends(r, o)) continue;
     const dx = Math.abs(o.x - r.x);
     const dz = Math.abs(o.z - r.z);
     if (dz > C.ATTACK.reachZ + tol || dx > reach || dx < C.ATTACK.minX) continue;
@@ -81,6 +84,7 @@ function toss(w: World, r: Rider): boolean {
   for (const o of w.riders)
     if (
       o !== r &&
+      !friends(r, o) &&
       o.state === 'ride' &&
       o.invT === 0 &&
       o.z - r.z > 1 &&
@@ -121,7 +125,7 @@ export function resolveAttack(w: World, r: Rider): void {
   // the office chair's knack: it swivels, and the swing finds a rider on either side
   const swivel = r.isPlayer && w.perk === 'swivel';
   for (const o of w.riders) {
-    if (o === r || o === dodged || o.state !== 'ride' || o.invT > 0 || o.airT > 0) continue;
+    if (o === r || o === dodged || o.state !== 'ride' || o.invT > 0 || o.airT > 0 || friends(r, o)) continue;
     if (w.road.apart(r.x, r.z, o.x, o.z)) continue;
     const dx = swivel ? Math.abs(o.x - r.x) : (o.x - r.x) * r.atkSide;
     const dz = Math.abs(o.z - r.z);
@@ -186,7 +190,7 @@ function strike(w: World, r: Rider, victim: Rider, counter: boolean): void {
     const kind = victim.weapon;
     victim.weapon = null;
     victim.strap = false; // knocked clean out of their hands, strapped on or not
-    const took = r.weapon === null && !r.thug;
+    const took = r.weapon === null && !r.thug && !r.ally;
     if (took) {
       r.weapon = kind;
       r.ammo = C.GEAR.shots;
@@ -207,7 +211,7 @@ export function patrolSees(w: World): boolean {
 }
 
 export function addHeat(w: World, v: number): void {
-  w.heat = clamp(w.heat + v, 0, LAW.HEAT.max);
+  w.heat = clamp(w.heat + v, 0, w.heatCap);
 }
 
 /** Whoever put `v` down gets the credit: the player's settle grudges, a rival's on the player starts one. */
@@ -308,7 +312,7 @@ export function updatePickups(w: World): void {
   for (let i = w.pickups.length - 1; i >= 0; i--) {
     const k = w.pickups[i];
     for (const r of w.riders) {
-      if (r.state !== 'ride' || r.finished || r.thug) continue;
+      if (r.state !== 'ride' || r.finished || r.thug || r.ally) continue;
       // the test scooter's knack: it picks things up from further off (src/sim/ladder.ts PERK)
       const m = r.isPlayer && w.perk === 'magnet' ? PERK.magnet : 1;
       if (Math.abs(r.x - k.x) < 1.2 * m && Math.abs(r.z - k.z) < 1.6 * m) {

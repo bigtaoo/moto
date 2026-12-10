@@ -39,7 +39,7 @@ export function startHunt(w: World): boolean {
   let best: Rider | null = null;
   let bestS = -Infinity;
   for (const r of w.riders) {
-    if (r.isPlayer || r.thug || r.state !== 'ride' || r.finished) continue;
+    if (r.isPlayer || r.thug || r.ally || r.state !== 'ride' || r.finished) continue;
     const gap = p.z - r.z;
     if (gap < 8 || gap > C.HUNT.range) continue;
     const s = (w.hates(r.id) ? 2 : 0) + r.aggr + w.aiRng.float() * 0.6;

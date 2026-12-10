@@ -84,7 +84,7 @@ export class Tags {
     this.labels.length = 0;
     for (const r of w.riders) {
       const l = document.createElement('div');
-      l.className = r.thug ? 'tag thug' : r.boss ? 'tag boss' : 'tag';
+      l.className = r.thug ? 'tag thug' : r.ally ? 'tag ally' : r.boss ? 'tag boss' : 'tag';
       l.textContent = r.isPlayer ? '' : r.boss ? `${t('bossTag')} · ${riderLabel(r.name)}` : riderLabel(r.name);
       this.box.appendChild(l);
       this.labels.push(l);

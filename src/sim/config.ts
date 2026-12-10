@@ -277,6 +277,25 @@ export const GANG = {
   goneAt: 45, // metres behind the leader where they drop out of the race
 };
 
+/**
+ * The teammate hired at the pit (src/sim/wingman.ts, §3.3.110): not in the race, rides with the player and
+ * goes after whoever comes within `near` m of them. Its top speed is the player's times `top`, so it keeps
+ * up, but it holds the player's pace (`lead` m ahead, `side` m to one side) and never races off on its own.
+ */
+export const WING = {
+  name: 'Mate',
+  hp: 3,
+  aggr: 0.8,
+  top: 1.08,
+  steer: 7.5,
+  aware: 0.8,
+  body: 0x2f8f83,
+  ride: 0x16302c,
+  near: 15,
+  lead: 2,
+  side: 2.4,
+};
+
 export const PRIZE = [600, 420, 300, 220, 160, 120, 90, 70];
 export const KO_BONUS = 60;
 /** Knocking someone into traffic or the barrier pays more than a plain knockout. */

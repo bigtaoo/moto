@@ -74,6 +74,7 @@ export function newRider(id: number, o: RiderSpec): Rider {
     rubT: 0,
     rubSide: 1,
     thug: false,
+    ally: false,
     huntT: 0,
     gang: 'lurk',
     gangT: 0,

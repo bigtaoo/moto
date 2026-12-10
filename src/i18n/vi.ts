@@ -378,4 +378,6 @@ export const VI: Table = {
   profile: 'Hồ sơ',
   hintSlapPad: 'A tát',
   slapNowPad: 'Nhấn A để tát!',
+  // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
+  mateName: 'Đồng đội',
 };

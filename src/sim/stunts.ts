@@ -63,7 +63,7 @@ export function taunt(w: World, p: Rider): void {
 
 /** The cup's last race: one rival (never the nemesis) is the boss. */
 export function crownBoss(w: World): void {
-  const ids = w.riders.filter((r) => !r.isPlayer && !r.thug && r.id !== w.nemesis).map((r) => r.id);
+  const ids = w.riders.filter((r) => !r.isPlayer && !r.thug && !r.ally && r.id !== w.nemesis).map((r) => r.id);
   const b = w.riders[ids[w.funRng.int(ids.length)]];
   b.boss = true;
   b.hp = b.maxHp = b.maxHp + BOSS.hp;

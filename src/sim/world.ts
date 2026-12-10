@@ -111,6 +111,8 @@ export class World {
   /** Fines paid for pulling over, and the heat (see LAW.HEAT). */
   fines = 0;
   heat = 0;
+  /** The most heat this race can reach: lower when security was bribed (WorldOpts.heatCap). */
+  readonly heatCap: number;
   /** Dice for blows (weapons knocked loose): their own stream. */
   readonly combatRng: Prng;
   nextId = 1;
@@ -178,6 +180,7 @@ export class World {
     this.grudges = new Set(opts.grudges ?? []);
     this.nemesis =
       opts.nemesis !== undefined && opts.nemesis >= 1 && opts.nemesis <= C.ROSTER.length ? opts.nemesis : -1;
+    this.heatCap = opts.heatCap ?? LAW.HEAT.max;
     lineUp(this, opts, rk, bats);
     this.gridX = this.player.x;
     if (this.chase) chaseSetup(this);
@@ -233,10 +236,10 @@ export class World {
     return Math.max(0, this.tick - Math.round(C.COUNTDOWN_S * C.TICK_HZ)) / C.TICK_HZ;
   }
 
-  /** Riders in the race (the thugs aren't). */
+  /** Riders in the race (the thugs and the player's teammate aren't). */
   get racers(): number {
     let n = 0;
-    for (const r of this.riders) if (!r.thug) n++;
+    for (const r of this.riders) if (!r.thug && !r.ally) n++;
     return n;
   }
 
@@ -245,7 +248,7 @@ export class World {
     const p = this.player;
     if (p.finished || this.over) return p.place; // at the time cap the ones still riding are placed, not finished
     let ahead = this.finished;
-    for (const r of this.riders) if (!r.isPlayer && !r.thug && !r.finished && r.z > p.z) ahead++;
+    for (const r of this.riders) if (!r.isPlayer && !r.thug && !r.ally && !r.finished && r.z > p.z) ahead++;
     return ahead + 1;
   }
 
@@ -303,7 +306,7 @@ export class World {
 
   private checkFinish(): void {
     for (const r of this.riders) {
-      if (r.finished || r.thug || r.z < this.length) continue;
+      if (r.finished || r.thug || r.ally || r.z < this.length) continue;
       r.finished = true;
       r.place = ++this.finished;
       this.events.push({ type: 'finish', rider: r.id, place: r.place });
@@ -312,14 +315,16 @@ export class World {
     if (this.chase) chaseEnd(this);
     // Every rival is home and the player is still out there: give them a short run at the flag
     // instead of a lap of an empty road until the time cap.
-    if (this.overT < 0 && this.finished > 0 && this.riders.every((r) => r.thug || r.isPlayer || r.finished)) {
+    if (this.overT < 0 && this.finished > 0 && this.riders.every((r) => r.thug || r.ally || r.isPlayer || r.finished)) {
       this.overT = this.tick + Math.round(C.SWEEP_S * C.TICK_HZ);
       this.events.push({ type: 'sweep', secs: C.SWEEP_S });
     }
     const timeUp = this.time >= C.TIME_CAP_S;
     if (!this.over && ((this.overT > 0 && this.tick >= this.overT) || timeUp)) {
       // Riders still on the road get places by distance.
-      const rest = this.riders.filter((r) => !r.finished && !r.thug).sort((a, b) => b.z - a.z || a.id - b.id);
+      const rest = this.riders
+        .filter((r) => !r.finished && !r.thug && !r.ally)
+        .sort((a, b) => b.z - a.z || a.id - b.id);
       for (const r of rest) r.place = ++this.finished;
       this.over = true;
       this.events.push({ type: 'over' });

@@ -9,6 +9,7 @@ import type { Rider } from './types';
 import { avoid, clampEdge, cutLine, laneClearance, nearestLane } from './lanes';
 import { harass, maybeSwing, rest, roll, shadow } from './pursuit';
 import { thugThink } from './thug';
+import { wingThink } from './wingman';
 import { picksFights, traitKeen, traitPace, traitReact, traitWant } from './traits';
 
 /** No fighting in the first seconds after the start signal, so the grid can spread out. */
@@ -63,6 +64,7 @@ function playerCutting(w: World): boolean {
 export function rivalThink(w: World, r: Rider): void {
   if (r.state !== 'ride') return;
   if (r.thug) return thugThink(w, r);
+  if (r.ally) return wingThink(w, r);
   const p = w.player;
   const gap = p.z - r.z;
   if (r.intentT > 0) r.intentT--;

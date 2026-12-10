@@ -133,7 +133,7 @@ describe('the pit', () => {
     expect(plateOn(s)).toBe(true);
   });
 
-  it('keeps the bribe and the teammate off the shelf until the race can do them', () => {
+  it('has the bribe and the teammate on the shelf once the race can do them', () => {
     const s = rich();
     expect(can(s, 'bribe')).toBe(SIM_READY);
     expect(can(s, 'mate')).toBe(SIM_READY);

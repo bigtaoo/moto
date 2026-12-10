@@ -376,4 +376,6 @@ export const TH: Table = {
   profile: 'โปรไฟล์',
   hintSlapPad: 'A ตบ',
   slapNowPad: 'กด A เพื่อตบ!',
+  // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
+  mateName: 'เพื่อนร่วมทีม',
 };
