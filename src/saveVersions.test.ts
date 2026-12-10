@@ -13,6 +13,10 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   delete s.streak;
   delete s.v;
   if (!keepUid) delete s.uid;
+  // S13 (v2): fields the snapshot predates; a v0 save comes in never rebuilt, with nothing bought
+  expect([s.reborn, s.pit]).toEqual([0, {}]);
+  delete s.reborn;
+  delete s.pit;
   return s;
 }
 

@@ -58,6 +58,8 @@ export class RaceView {
   private readonly v2 = new THREE.Vector3();
   /** The highlight's side camera: which side of the player it stands on (0: the race camera). */
   cine = 0;
+  /** The show purse's entrance rental (S13): the player's dummy plays to the crowd through the countdown. */
+  entrance = false;
   /** Drawn lateral position and speed per rider: a short spring over the sim's x, so contact can't shake. */
   private drawX: number[] = [];
   private drawVx: number[] = [];
@@ -281,6 +283,7 @@ export class RaceView {
       place(rv.root, x, down ? 0 : this.lift(i, x, z, alpha), z, rv.yaw);
       rv.setWeapon(r.weapon);
       rv.charge = r.isPlayer ? Math.max(0, Math.min(1, (r.charge - 6) / (CHARGE.full - 6))) : 0;
+      rv.cheer = r.isPlayer && this.entrance && w.countdown > 0;
       rv.update(dt, r.speed, this.drawVx[i], r.rubT > 0 ? r.rubSide : 0);
       // Blink while invulnerable after getting back up; while hidden its bones leave the matrix walk too.
       rv.root.matrixWorldAutoUpdate = rv.root.visible = r.invT <= 0 || Math.floor(r.invT / 3) % 2 === 0;

@@ -43,6 +43,12 @@ const STEPS: ((s: RawSave) => void)[] = [
     // 3.3.35: an old save keeps the achievements it won under their old names
     if (Array.isArray(s.ach)) s.ach = s.ach.map((id) => (typeof id === 'string' && id in ACH_WAS ? ACH_WAS[id] : id));
   },
+  // v1 -> v2 (S13): the rebuild count and the pit's services. Every career before this is on its first
+  // build and has bought nothing in the pit.
+  (s) => {
+    s.reborn = Math.max(0, Math.floor(num(s.reborn)));
+    if (!obj(s.pit)) s.pit = {};
+  },
 ];
 
 /** The version a save written by this build carries. */

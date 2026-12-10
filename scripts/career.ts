@@ -7,7 +7,12 @@
 // `races a day` races). At the end: what was earned, by source, and -- counted apart, because only paint
 // and hats can spend it -- what the showing off paid into the show purse and how much of the wardrobe it
 // bought.
-// Usage: npx tsx scripts/career.ts [careers] [skill 0..1] [fight|race] [max races] [races a day]
+// S13 (3.3.109): the pit too -- a sponsor deal whenever none is running, insurance after a race that was
+// fined, and once the wardrobe is bought, the show purse's rentals -- and the rebuild: with [rebuilds] > 0
+// the career goes on past the Legend title into the endless stages and starts again from nothing as soon as
+// it may, that many times. The money curve: cash on hand after each cup, and how often the bot ended a race
+// with money and nothing left to spend it on outside the pit.
+// Usage: npx tsx scripts/career.ts [careers] [skill 0..1] [fight|race] [max races] [races a day] [rebuilds]
 
 import { World } from '../src/sim/world';
 import * as C from '../src/sim/config';
@@ -33,12 +38,22 @@ import {
   TUNE_CURVE,
   fitted,
 } from '../src/tune';
+import { buy, can, price, sign, stakeOf, type DealKind } from '../src/pit';
+import { canRebuild, rebuild } from '../src/rebirth';
 
 const careers = Number(process.argv[2] ?? 3);
 const skill = Number(process.argv[3] ?? 0.8);
 const fight = process.argv[4] !== 'race';
 const maxRaces = Number(process.argv[5] ?? 300);
 const perDay = Number(process.argv[6] ?? 6);
+const rebuilds = Number(process.argv[7] ?? 0);
+/** S13: the pit, counted on its own: what went in, what came back, how the deals went. */
+const pit: Record<string, number> = {};
+const inPit = (k: string, v: number) => (pit[k] = (pit[k] ?? 0) + v);
+const rebuiltAt: string[] = [];
+/** Races that ended with cash and nothing but the pit to spend it on, and all races. */
+let idle = 0;
+let racesAll = 0;
 const OVERHEAD_S = 20;
 /** Every paint and hat. */
 const WARDROBE = PAINTS.reduce((a, p) => a + p.price, 0) + HAT_PRICE.reduce((a, p) => a + p, 0);
@@ -67,6 +82,9 @@ for (let run = 0; run < careers; run++) {
   let done = false;
   let day = 1000;
   let looks = 0;
+  let plateTill = 0;
+  let lastFines = 0;
+  let lastPlaces = '';
   console.log(`--- career ${run + 1}`);
   while (!done && save.races < maxRaces) {
     if (save.races % perDay === 0) {
@@ -105,6 +123,7 @@ for (let run = 0; run < careers; run++) {
     cupPlaces += w.player.place;
     edge = w.player.top - (C.PLAYER_BASE.top + w.div.top);
     raceSecs = Math.max(raceSecs, w.time);
+    const dealKind = save.pit.deal?.kind;
     const s = settleRace(save, {
       place: w.player.place,
       kos: w.kos,
@@ -127,6 +146,25 @@ for (let run = 0; run < careers; run++) {
     add('feud', s.feud.cash);
     add('cup', s.end?.bonus ?? 0);
     add('fines', -s.fines);
+    if (s.pit) {
+      // the lines are in English here: tell them apart by what they say
+      for (const l of s.pit.lines) {
+        if (/deal paid/i.test(l.label)) {
+          inPit('deals won', 1);
+          inPit(`won ${dealKind}`, 1);
+          inPit('deals paid', l.cash);
+        } else if (/broken/i.test(l.label)) {
+          inPit('deals lost', 1);
+          inPit(`lost ${dealKind}`, 1);
+        } else if (l.cash) inPit('insurance paid', l.cash);
+      }
+    }
+    inPit('knockdowns, all races', w.kos);
+    inPit('races', 1);
+    if (w.kos >= 5) inPit('races with 5+ knockdowns', 1);
+    lastFines = s.fines;
+    lastPlaces = (lastPlaces + w.player.place).slice(-3);
+    racesAll++;
     show('near+chain', s.nearPay + s.chainPay);
     show('bowl', w.flair.bowlPay);
     show('taunt', w.flair.tauntPay);
@@ -200,6 +238,29 @@ for (let run = 0; run < careers; run++) {
       if (!k || save.cash - k[1] < keep + mend || !buyTune(save, k[0])) break;
       add('tune-ups', -k[1]);
     }
+    // S13: the pit. A deal on what the last races say the bot can hold; insurance after a fined race.
+    if (!save.pit.deal && save.cash - stakeOf(save) >= keep) {
+      const kind: DealKind = [...lastPlaces].every((p) => Number(p) <= 3)
+        ? 'podium'
+        : lastFines === 0
+          ? 'clean'
+          : 'kos';
+      const st = stakeOf(save);
+      if (sign(save, kind)) {
+        inPit(`deal ${kind}`, 1);
+        inPit('staked', st);
+      }
+    }
+    if (lastFines > 0 && can(save, 'insure') && save.cash - price(save, 'insure') >= keep) {
+      inPit('insurance', price(save, 'insure'));
+      buy(save, 'insure');
+    }
+    // nothing left to buy outside the pit: every upgrade capped, the last ride owned, the tune-up full
+    const shopDone =
+      (['top', 'steer', 'hp'] as UpKey[]).every((k) => upgradePrice(save, k) === null) &&
+      L.VEHICLES.every((_, i) => rideState(save, i) !== 'buy') &&
+      (['top', 'steer', 'hp'] as UpKey[]).every((k) => save.tune[k] >= TUNE_MAX);
+    if (shopDone && save.cash > 0) idle++;
     // 3.3.79: the looks have a purse of their own now and nothing else can spend it, so the bot buys like a
     // collector -- the cheapest thing on sale it can afford, every race, for as long as the purse reaches.
     for (;;) {
@@ -207,6 +268,18 @@ for (let run = 0; run < careers; run++) {
       if (!buy || !wear(save, buy[0], buy[1])) break;
       show('spent on looks', -wearPrice(buy[0], buy[1]));
       looks++;
+    }
+    // S13: the wardrobe bought, the show purse rents: fireworks and the entrance every race, the plate weekly
+    if (!LOOKS.some(([k, i]) => wearState(save, k, i) === 'buy')) {
+      for (const k of ['fx', 'intro'] as const) {
+        const p = price(save, k);
+        if (buy(save, k)) show(`rent ${k}`, -p);
+      }
+      if (day >= plateTill && save.show >= price(save, 'plate')) {
+        show('rent plate', -price(save, 'plate'));
+        save.show -= price(save, 'plate');
+        plateTill = day + 7;
+      }
     }
     if (s.end) {
       const e = s.end;
@@ -216,7 +289,13 @@ for (let run = 0; run < careers; run++) {
       cupMins = 0;
       cupPlaces = '';
       raceSecs = 0;
-      if (e.champion && !e.nextTier) done = true;
+      if (e.champion && !e.nextTier && save.reborn >= rebuilds) done = true;
+    }
+    if (save.reborn < rebuilds && canRebuild(save)) {
+      const r = rebuild(save)!;
+      const at = `career ${run + 1} rebuild ${r.n}: race ${save.races}, ${mins.toFixed(0)} min, day ${day - 1000}, pays x${r.pay.toFixed(2)}`;
+      rebuiltAt.push(at);
+      console.log(`=== ${at}`);
     }
   }
   totals.push(mins);
@@ -232,4 +311,10 @@ for (const [k, v] of Object.entries(src).sort((a, b) => b[1] - a[1]))
 console.log('-- the show purse, which only paint and hats can spend:');
 for (const [k, v] of Object.entries(shown).sort((a, b) => b[1] - a[1]))
   console.log(`${k.padEnd(16)} ${String(Math.round(v / careers)).padStart(8)}`);
+console.log('-- the pit (S13), per career:');
+for (const [k, v] of Object.entries(pit)) console.log(`${k.padEnd(16)} ${String(Math.round(v / careers)).padStart(8)}`);
+console.log(
+  `races ended with money and nothing outside the pit to buy: ${idle} of ${racesAll} (${((idle / Math.max(1, racesAll)) * 100).toFixed(1)}%)`,
+);
+for (const r of rebuiltAt) console.log(r);
 console.log(`average ${(totals.reduce((a, b) => a + b, 0) / totals.length).toFixed(0)} min`);

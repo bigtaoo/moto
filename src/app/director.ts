@@ -124,6 +124,7 @@ export class Director {
     this.parts.titleEl.classList.add('hidden');
     this.flow.go('race');
     void this.parts.hud.loadGarage().catch(() => {}); // fetched while racing, so the results never wait on it
+    void this.parts.hud.results.preload().catch(() => {}); // the results screen's own chunk too (S13)
     void showcase();
     void podium();
     if (this.flow.side) return;
@@ -195,7 +196,18 @@ export class Director {
         this.stand = null;
         back();
       };
-      openGarage(g, this.save, acts, shut, from, screen);
+      // S13: a rebuilt career leaves the garage for the title card of the new one, wherever it was opened
+      const rebuilt = () => {
+        this.stand?.close();
+        this.stand = null;
+        g.hide();
+        funnel.setScreen('title');
+        if (this.flow.screen !== 'title') return this.home();
+        this.race.build(this.save);
+        this.parts.titleEl.classList.remove('hidden');
+        this.showTitle();
+      };
+      openGarage(g, this.save, { ...acts, rebuilt }, shut, from, screen);
     }, back);
   }
 

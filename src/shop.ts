@@ -11,6 +11,8 @@ export interface Paint {
   ride: number;
   mark: number;
   price: number;
+  /** S13: given, not sold -- the rebuild (src/rebirth.ts) this paint comes with. Names: late keys. */
+  reborn?: number;
 }
 
 /**
@@ -27,6 +29,11 @@ export const PAINTS: readonly Paint[] = [
   { body: 0x3c3f58, ride: 0xe0602a, mark: 0x5fe0ff, price: 1600 },
   { body: 0xff8fc8, ride: 0x7a3cff, mark: 0xffffff, price: 5000 },
   { body: 0xd9b45a, ride: 0x1c1c22, mark: 0xe23b3b, price: 20000 },
+  // S13: one for each of the first four rebuilds, and only for them
+  { body: 0xf0efe9, ride: 0x141414, mark: 0xff3b30, price: 0, reborn: 1 },
+  { body: 0x1fb5a8, ride: 0xf7c948, mark: 0x10201f, price: 0, reborn: 2 },
+  { body: 0x2a1840, ride: 0x9cff3c, mark: 0xff4fd8, price: 0, reborn: 3 },
+  { body: 0x9ff2d0, ride: 0xd4af37, mark: 0x1b1b1b, price: 0, reborn: 4 },
 ];
 
 /** Hats for the dummy (looks only, they wobble), bought once and kept. 0 is bare-headed. Names: `hat0`.. */
@@ -52,7 +59,7 @@ export const HAT_PRICE = [0, 300, 600, 1100, 2800, 7000, 22000];
  * every single race (the tune-up). The gate stays -- it is what spaces the wardrobe over the seasons -- but
  * the money is the show purse now, which nothing else can spend.
  */
-export const PAINT_TIER = [0, 0, 0, 0, 1, 2];
+export const PAINT_TIER = [0, 0, 0, 0, 1, 2, 0, 0, 0, 0];
 export const HAT_TIER = [0, 0, 0, 0, 1, 1, 2];
 
 export type PaintState = 'on' | 'owned' | 'buy' | 'locked';
@@ -64,6 +71,8 @@ export const wearTier = (k: Wardrobe, i: number) => (k === 'paint' ? PAINT_TIER[
 export function wearState(save: Save, k: Wardrobe, i: number): PaintState {
   if (save[k].cur === i) return 'on';
   if (save[k].owned.includes(i)) return 'owned';
+  const r = k === 'paint' ? PAINTS[i].reborn : undefined;
+  if (r) return save.reborn >= r ? 'owned' : 'locked';
   return save.tier >= wearTier(k, i) ? 'buy' : 'locked';
 }
 /**

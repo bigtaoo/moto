@@ -1,0 +1,14 @@
+/* ---------- the garage's pit tab (S13): next race's services, sponsor deals, show rentals ---------- */
+.pits .cuphead { margin-top: 8px; }
+.pits .cuphead:first-child { margin-top: 0; }
+.up.pit .upname { display: flex; flex-direction: column; min-width: 0; font-weight: 900; }
+.up.pit .what { font-weight: 700; font-size: 12px; line-height: 1.25; opacity: 0.7; }
+.up.pit button { white-space: nowrap; flex: none; }
+.up.pit.on button:disabled { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.up.pit .rec { font-style: normal; font-size: 12px; color: var(--green); }
+.up.pit .sh::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 4px; border-radius: 50%; background: var(--pink); }
+.rbadge {
+  display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 8px; font-size: 12px;
+  background: var(--ink); color: var(--yellow); border-radius: 999px;
+}
+.ghead .rbopen { order: 1; background: var(--yellow); }

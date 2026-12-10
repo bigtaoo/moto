@@ -74,6 +74,8 @@ export class RaceRun {
     this.moments = new Moments();
     const paint = PAINTS[save.paint.cur];
     this.view = new RaceView(this.p.stage(), this.world, opts.seed, paint, HATS[save.hat.cur]);
+    // S13: the entrance rental is for a cup race; save.pit is read bare so the pit's rules stay off this screen
+    this.view.entrance = !flow.chase && !flow.free && !flow.daily && save.pit.intro === true;
     hud.setup(this.world, paint.body);
     hud.results.hide();
     this.intro(save);

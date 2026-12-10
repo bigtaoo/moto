@@ -55,6 +55,7 @@ describe('the garage stop before a race (3.3.64)', () => {
   const acts = (closed: string[]) => ({
     buy: () => {},
     buyLevels: () => {},
+    spend: () => {},
     ride: () => {},
     paint: () => {},
     hat: () => {},
@@ -163,6 +164,7 @@ describe('the gear check in front of a new division (3.3.83)', () => {
   const acts = (closed: string[] = []) => ({
     buy: () => {},
     buyLevels: () => {},
+    spend: () => {},
     ride: () => {},
     paint: () => {},
     hat: () => {},

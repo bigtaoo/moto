@@ -56,6 +56,7 @@ export function shopActions(save: Save, redraw: () => void, gotAch: (u: Unlocked
     redraw();
   };
   return {
+    spend,
     buy: (k: UpKey) =>
       spend(
         'upgrade_purchased',

@@ -13,6 +13,9 @@ import * as C from '../../src/sim/config';
 import * as L from '../../src/sim/ladder';
 import * as LAW from '../../src/sim/law';
 import * as S from '../../src/shop';
+import * as PIT from '../../src/pit';
+import { rebornPay } from '../../src/career';
+import type { Save } from '../../src/meta';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', '平衡表.md');
 const md: string[] = [];
@@ -30,7 +33,7 @@ const sgn = (x: number) => (x > 0 ? `+${n(x)}` : n(x));
 
 p('# 平衡表', '');
 p(
-  '> **以代码为准，本表由脚本生成，不要手改。** 改数值请改 `src/sim/config.ts`、`src/sim/ladder.ts`、`src/sim/law.ts`、`src/shop.ts`，',
+  '> **以代码为准，本表由脚本生成，不要手改。** 改数值请改 `src/sim/config.ts`、`src/sim/ladder.ts`、`src/sim/law.ts`、`src/shop.ts`、`src/pit.ts`，',
 );
 p(
   '> 然后运行 `npx tsx docs/tools/gen-balance.ts` 重新生成（`--check` 只检查是否过期）。每个数为什么是这个值，看代码里的注释和它引用的 `§3.3.xx`（在 [轮次/](轮次/README.md) 里）。',
@@ -249,12 +252,41 @@ for (let t = 0; t < L.TIERS.length; t++)
   }
 p('', '外观（只用表演奖金 `save.show` 买，§3.3.79）：', '');
 p(...head('涂装', '价格', '开卖赛季'));
-S.PAINTS.forEach((x, i) => p(row(`paint${i}`, money(x.price), L.TIERS[S.PAINT_TIER[i]].name)));
+S.PAINTS.forEach((x, i) =>
+  p(row(`paint${i}`, money(x.price), x.reborn ? `第 ${x.reborn} 次重造送` : L.TIERS[S.PAINT_TIER[i]].name)),
+);
 p('');
 p(...head('帽子', '价格', '开卖赛季'));
 S.HATS.forEach((h, i) => p(row(h, money(S.HAT_PRICE[i]), L.TIERS[S.HAT_TIER[i]].name)));
 const wardrobe = S.PAINTS.reduce((a, x) => a + x.price, 0) + S.HAT_PRICE.reduce((a, b) => a + b, 0);
 p('', `整个衣柜 ${money(wardrobe)}。`, '');
+
+p('## 维修区（S13）', '');
+const deals = Object.entries(PIT.PIT.deals)
+  .map(([k, v]) => `${k} ×${v}`)
+  .join('、');
+p(
+  `每样只管下一局杯赛（名牌管 ${PIT.PIT.plateDays} 天），用完再买。保险 = 本站奖金 × ${PIT.PIT.insure}；其余 = 系数 × 本站奖金^0.45 × 重造倍数，取整到 10（\`src/pit.ts\` 的 \`PIT\`）。`,
+  `赞助合同押金系数 ${PIT.PIT.stake}，连守 ${PIT.PIT.races} 局赔回押金的倍数：${deals}；kos 要 ${PIT.PIT.races} 局里打下的人数不少于自己平均速度的 ${PIT.PIT.kosOver} 倍（至少 ${PIT.PIT.kosMin} 个；速度是每局击倒数的滑动平均，每局占 1/5）。保险最多赔回一张满星罚单。烟花、入场、名牌只用表演奖金。贿赂、队友等 S12 第二部分（\`SIM_READY\` = ${PIT.SIM_READY}）。`,
+  '',
+);
+const svc = ['insure', 'fx', 'intro', 'plate', 'bribe', 'mate'] as const;
+p(...head('站（未重造）', '保险', '合同押金', '烟花', '入场', '名牌', '贿赂', '队友'));
+for (let t = 0; t < L.TIERS.length; t++)
+  for (let d = 0; d < L.DIVISIONS.length; d++) {
+    // the prices read only where the career stands and how often it was rebuilt
+    const at = { div: d, tier: t, endless: 0, reborn: 0 } as Save;
+    const pr = svc.map((k) => money(PIT.price(at, k)));
+    p(row(L.stage(d, t).name, pr[0], money(PIT.stakeOf(at)), ...pr.slice(1)));
+  }
+p('', '## 返厂重造（S13）', '');
+p('Legend 赛季冠军后，无尽打到 +n（第 n 次重造要 +n）才开。之后每局和杯赛奖金乘上倍数，维修区的现金价格跟着乘。', '');
+p(...head('重造次数', '要无尽', '奖金倍数', '送的涂装'));
+for (let k = 1; k <= 6; k++) {
+  const paint = S.PAINTS.findIndex((x) => x.reborn === k);
+  p(row(k, `+${k}`, `×${n(rebornPay(k))}`, paint < 0 ? '—' : `paint${paint}`));
+}
+p('');
 
 const text = md.join('\n');
 if (process.argv.includes('--check')) {

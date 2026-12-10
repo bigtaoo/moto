@@ -16,6 +16,7 @@ import type { QualityMode } from './view/quality';
 import { isLang, type Lang } from './i18n';
 import { newStreak, ACH_IDS, type Streak, type Life } from './rewards';
 import { migrate, SAVE_V, type RawSave } from './saveVersions';
+import type { Pit } from './pit';
 
 export interface Save {
   /** The save's format version (src/saveVersions.ts); a save without one is v0. */
@@ -91,6 +92,10 @@ export interface Save {
   /** Achievements won (src/rewards.ts ids) and the lifetime counts they need. */
   ach: string[];
   life: Life;
+  /** Times the career was rebuilt from nothing (S13, src/rebirth.ts): the badge, and what each race pays. */
+  reborn: number;
+  /** The pit's services bought for the races ahead (S13); src/pit.ts checks each field where it reads it. */
+  pit: Pit;
 }
 
 const num = (v: unknown): number => {
@@ -160,6 +165,8 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     streak: newStreak(),
     ach: [],
     life: { kos: 0, wins: 0 },
+    reborn: 0,
+    pit: {},
   };
   if (!raw) return { save: fresh, ok: true };
   let parsed: unknown;
@@ -250,6 +257,8 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       },
       ach: Array.isArray(s.ach) ? ACH_IDS.filter((id) => s.ach!.includes(id)) : [],
       life: { kos: count(s.life?.kos), wins: count(s.life?.wins) },
+      reborn: count(s.reborn),
+      pit: s.pit && typeof s.pit === 'object' && !Array.isArray(s.pit) ? s.pit : {},
     };
     return { save, ok: true };
   } catch {

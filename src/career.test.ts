@@ -16,9 +16,11 @@ import {
   CUP_BONUS,
 } from './cup';
 import { newFeud, settleFeud, REVENGE_PAY, AHEAD_PAY, BREAK_PAY, BREAK_AT, COOL } from './feud';
-import { settleRace, type RaceSummary } from './career';
+import { rebornPay, settleRace, type RaceSummary } from './career';
+import { canRebuild, rebuild, rebirthNeed } from './rebirth';
 import { buyUpgrade, upgradePrice, upgradeLock, rideState, chooseRide } from './garageRules';
 import { parseSave } from './meta';
+import { SAVE_V } from './saveVersions';
 import * as C from './sim/config';
 import * as L from './sim/ladder';
 
@@ -419,5 +421,69 @@ describe('career settlement, seasons and the garage', () => {
     expect(bad.tier).toBe(L.TIERS.length - 1);
     expect(bad.up.top).toBe(L.UPGRADE_MAX.top);
     expect(bad.garage).toEqual({ cur: 0, owned: [0, 2] });
+  });
+});
+
+// S13: a save from before the rebuild existed, one that is about to rebuild, and one after it
+describe('saves before and after a rebuild', () => {
+  /** A Legend career that has won the title `titles` times, with everything a long career owns. */
+  const late = (titles: number) => {
+    const s = parseSave(null);
+    Object.assign(s, { tier: 2, div: 4, reach: 4, endless: titles, cash: 90000, show: 7000, titles: 3 + titles });
+    Object.assign(s, { races: 150, wear: 0.4, carry: 'bat', grudges: [2] });
+    s.up = { top: 6, steer: 4, hp: 3 };
+    s.garage = { cur: 3, owned: [0, 1, 2, 3] };
+    s.paint = { cur: 5, owned: [0, 5] };
+    s.pit = { insure: true, plate: 99999 };
+    return s;
+  };
+
+  it('reads a v1 save (no rebuilds, no pit) as a first-build career', () => {
+    const v1 = JSON.stringify({ v: 1, cash: 500, races: 40, tier: 2, endless: 2 });
+    const s = parseSave(v1);
+    expect(s.v).toBe(SAVE_V);
+    expect(SAVE_V).toBe(2);
+    expect(s.reborn).toBe(0);
+    expect(s.pit).toEqual({});
+    expect(s.cash).toBe(500);
+    expect(canRebuild(s)).toBe(true);
+  });
+
+  it('opens only on the Legend title, one endless level further each time', () => {
+    expect(canRebuild(late(0))).toBe(false);
+    const s = late(1);
+    expect(canRebuild(s)).toBe(true);
+    s.reborn = 1;
+    expect(rebirthNeed(s)).toBe(2);
+    expect(canRebuild(s)).toBe(false);
+    s.endless = 2;
+    expect(canRebuild(s)).toBe(true);
+    expect(rebuild(late(0))).toBeNull();
+  });
+
+  it('wipes what the career bought and keeps what is the player own, through a store and a read', () => {
+    const s = late(1);
+    const r = rebuild(s)!;
+    expect(r).toMatchObject({ n: 1, was: 1, pay: 1.2 });
+    const back = parseSave(JSON.stringify(s));
+    expect(back).toMatchObject({ reborn: 1, cash: 0, tier: 0, div: 0, reach: 0, endless: 0, wear: 0, carry: null });
+    expect(back.up).toEqual({ top: 0, steer: 0, hp: 0 });
+    expect(back.garage).toEqual({ cur: 0, owned: [0] });
+    expect(back.grudges).toEqual([]);
+    expect(back.pit).toEqual({ plate: 99999 });
+    expect(back).toMatchObject({ show: 7000, titles: 4, races: 150 });
+    expect(back.paint.cur).toBe(r.paint);
+    expect(back.paint.owned).toEqual([0, 5, r.paint]);
+    expect(canRebuild(back)).toBe(false);
+  });
+
+  it('pays every race and cup more after each rebuild, and more each time than the last', () => {
+    expect([0, 1, 2, 3, 4].map(rebornPay)).toEqual([1, 1.2, 1.45, 1.75, 2.1]);
+    const pay = (reborn: number) => {
+      const s = parseSave(null);
+      s.reborn = reborn;
+      return settleRace(s, raceSummary(1)).prize;
+    };
+    expect(pay(2)).toBe(Math.round(pay(0) * 1.45));
   });
 });
