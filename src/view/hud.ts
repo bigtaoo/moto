@@ -12,7 +12,7 @@ import { DESKTOP } from '../device';
 import type { World } from '../sim/world';
 import { ATTACK, WEAPON } from '../sim/config';
 import type { RaceView } from './scene';
-import { BREAK_AT, type Nemesis } from '../career';
+import { BREAK_AT, type Nemesis } from '../feud';
 import { Results } from './results';
 import { Menu } from './menu';
 import type { Garage } from './garageScreen';

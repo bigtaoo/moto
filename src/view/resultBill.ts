@@ -5,7 +5,7 @@
 
 import { icon } from './icons';
 import { GRUDGE_BONUS } from '../sim/config';
-import { BREAK_AT } from '../career';
+import { BREAK_AT } from '../feud';
 import type { DailyOutcome } from '../daily';
 import { t, ord, money, type Key } from '../i18n';
 import { billLines, highlights, type BillLine } from '../bill';

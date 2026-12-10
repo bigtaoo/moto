@@ -7,7 +7,7 @@ import { controlKind, STEER_WORD, SLAP_WORD } from './input';
 import { DESKTOP } from '../device';
 import { CAN_BUZZ } from '../haptics';
 import type { QualityMode } from './quality';
-import { CUP_RACES } from '../career';
+import { CUP_RACES } from '../cup';
 import { t, NATIVE, CODES, isLang, type Key, type Lang } from '../i18n';
 
 export interface MenuSettings {

@@ -4,7 +4,7 @@ import { garageButton, firstUpInReach, gearGap, stopStack, stopPick, upLevels } 
 import { garageStop } from './garageOpen';
 import { careerGear } from '../sim/ladder';
 import { parseSave } from '../meta';
-import { upgradePrice } from '../career';
+import { upgradePrice } from '../garageRules';
 
 describe('the garage button', () => {
   it('nudges toward the first upgrade, and only an upgrade', () => {

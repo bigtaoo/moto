@@ -5,7 +5,7 @@
 import { icon } from './icons';
 import { t, money, type Key } from '../i18n';
 import { UPGRADE_MAX, UPGRADE_CAP, VEHICLES, DIVISIONS, type Vehicle } from '../sim/ladder';
-import { rideState, upgradeLock, upgradePrice, type UpKey } from '../career';
+import { rideState, upgradeLock, upgradePrice, type UpKey } from '../garageRules';
 import { PAINTS } from '../shop';
 import { tunePrice, repairPrice, WEAR_AT, TUNE_MAX } from '../tune';
 import { shopHtml, bindShop } from './shop';

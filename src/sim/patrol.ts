@@ -89,7 +89,7 @@ export function updatePatrol(w: World): void {
         w.events.push({ type: 'patrolWarn' });
       }
       break;
-    case 'lurk':
+    case 'lurk': {
       // cruise in its lane until the player comes up behind, then pull across in front of them, or wait
       // until they're level and lean in
       // a set pace, not the player's: if it matched them it could drag along someone stuck behind it
@@ -109,6 +109,7 @@ export function updatePatrol(w: World): void {
         leave();
       }
       break;
+    }
     case 'block': {
       // sit in front of the player and slow down. It follows their lane, not their every twitch: only
       // a lane change it is sure of (they are well over the line), and not straight back again, so a

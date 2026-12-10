@@ -7,7 +7,7 @@
 
 import { upgradeCost } from './sim/config';
 import { UPGRADE_MAX } from './sim/ladder';
-import { FIRST_CUP } from './career';
+import { FIRST_CUP } from './cup';
 
 /** A save as JSON.parse gave it: nothing in it is trusted yet. */
 export type RawSave = Record<string, unknown>;

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as C from './sim/config';
 import { botInput } from './sim/ai';
 import { World } from './sim/world';
-import { FIRST_CUP } from './career';
+import { FIRST_CUP } from './cup';
 import { parseSave, type Save } from './meta';
 import { CHAIN_LINKS } from './daily';
 

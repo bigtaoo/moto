@@ -8,7 +8,7 @@ import { icon } from './icons';
 import { t, type Key } from '../i18n';
 import { upgradeCost, type WeaponKind } from '../sim/config';
 import { UPGRADE_CAP, VEHICLES, careerGear } from '../sim/ladder';
-import { rideState, upgradePrice, type UpKey } from '../career';
+import { rideState, upgradePrice, type UpKey } from '../garageRules';
 import { PAINTS, HATS, wearState, wearPrice } from '../shop';
 import { tunePrice, repairPrice, TUNE_MAX } from '../tune';
 import type { Save } from '../meta';

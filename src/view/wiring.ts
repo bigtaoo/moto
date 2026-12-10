@@ -8,7 +8,7 @@ import { setHaptics } from '../haptics';
 import * as funnel from '../funnel';
 import type { Save } from '../meta';
 import { change } from '../settings';
-import { cupRaces } from '../career';
+import { cupRaces } from '../cup';
 import { loadLang, resolve } from '../i18n';
 import * as platform from '../platform';
 import type { Hud } from './hud';

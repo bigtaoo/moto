@@ -10,7 +10,7 @@ for (let seed = 1; seed <= 20; seed++) {
     number,
     { kind: string; reach: boolean; swings: number; hits: number; ko: boolean; t0: number }
   >();
-  let wait: number[] = [];
+  const wait: number[] = [];
   while (!w.over && w.tick < 400 * TICK_HZ) {
     botInput(w, 1, false);
     w.step();

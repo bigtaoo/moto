@@ -2,7 +2,7 @@
 // board, a grandstand of seated dummies, and dummies by the road cheering. Built like the landmarks
 // (landmarkModels.ts): on y = 0, the face toward +z (the road).
 
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import { DUMMY, box, cyl, dummy } from './markShapes';
 import { Kit } from './toon';
 

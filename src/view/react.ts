@@ -14,7 +14,7 @@ import type { RaceView } from './scene';
 import type { Hud } from './hud';
 import { sfx } from './audio';
 import * as tele from '../telemetry';
-import { REVENGE_PAY } from '../career';
+import { REVENGE_PAY } from '../feud';
 import { FIRST_KO_PAY } from '../rewards';
 import { t, ord } from '../i18n';
 import { riderLabel } from '../names';

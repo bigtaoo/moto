@@ -6,7 +6,8 @@
 
 import { icon } from './icons';
 import type { Save } from '../meta';
-import type { CupEnd, FeudOutcome, Nemesis } from '../career';
+import type { CupEnd } from '../cup';
+import type { FeudOutcome, Nemesis } from '../feud';
 import type { DailyOutcome } from '../daily';
 import type { Flair } from '../sim/flair';
 import type { Mutator } from '../sim/fun';

@@ -6,7 +6,7 @@ import { openPage } from './subpage';
 import { ACHIEVEMENTS } from '../rewards';
 import { wireBoard, openBoard } from './board';
 import { streakDouble } from '../shopping';
-import { cupGoal, cupRaces, goalText } from '../career';
+import { cupGoal, cupRaces, goalText } from '../cup';
 import { today } from '../daily';
 import * as platform from '../platform';
 import * as tele from '../telemetry';

@@ -2,7 +2,7 @@
 // a security shift (src/shift.ts), a free race the player picked (src/free.ts) or the daily challenge
 // (src/dailyRace.ts). Lifted out of main.ts in 3.3.69, where the modes no longer fitted on one line each.
 
-import { isFinale } from './career';
+import { isFinale } from './cup';
 import { fitted } from './tune';
 import { raceMutator } from './sim/fun';
 import { dailyOpts } from './dailyRace';

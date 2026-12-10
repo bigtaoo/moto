@@ -4,7 +4,7 @@
 import { VEHICLES } from './sim/ladder';
 import { CHASE } from './sim/config';
 import type { Save } from './meta';
-import { rideState } from './career';
+import { rideState } from './garageRules';
 
 /** From which race the garage shows its rides and its looks (the upgrades are there from the start). */
 export const TAB_AT = { rides: 2, looks: 3 };

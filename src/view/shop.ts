@@ -5,7 +5,7 @@
 import type { Save } from '../meta';
 import { PAINTS, HATS, wearState, wearPrice, wearTier, carryPrice } from '../shop';
 import { hatThumb, weaponThumb } from './thumbs';
-import { type WeaponKind } from '../sim/config';
+import type { WeaponKind } from '../sim/config';
 import { icon } from './icons';
 import { tierName } from '../names';
 import { t, money, type Key } from '../i18n';
