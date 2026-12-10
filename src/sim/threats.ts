@@ -3,7 +3,7 @@
 import * as C from './config';
 import { clamp, type Rider, type Side } from './types';
 import type { World } from './world';
-import { nearestLane } from './ai';
+import { nearestLane } from './lanes';
 
 export function leaderThreats(w: World): void {
   const p = w.player;

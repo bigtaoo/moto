@@ -87,7 +87,7 @@ const files = readdirSync(__dirname)
 describe('determinism lint', () => {
   it('scans the sim sources', () => {
     expect(files.map((f) => f.rel)).toEqual(
-      expect.arrayContaining(['world.ts', 'ai.ts', 'config.ts', 'rng.ts', 'hash.ts', 'replay.ts']),
+      expect.arrayContaining(['world.ts', 'rival.ts', 'lanes.ts', 'bot.ts', 'config.ts', 'rng.ts', 'hash.ts', 'replay.ts']),
     );
   });
 

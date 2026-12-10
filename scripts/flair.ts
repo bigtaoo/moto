@@ -3,7 +3,7 @@
 // Usage: npx tsx scripts/flair.ts [races] [skill 0..1] [tier] [div] [endless]
 
 import { World } from '../src/sim/world';
-import { botInput } from '../src/sim/ai';
+import { botInput } from '../src/sim/bot';
 import * as L from '../src/sim/ladder';
 
 const [races, skill, tier, div, endless] = [12, 0.8, -1, -1, 0].map((d, i) => Number(process.argv[i + 2] ?? d));

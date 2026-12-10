@@ -2,7 +2,7 @@
 // they stand. World built this inline until §3.3.98.
 
 import * as C from './config';
-import { nearestLane } from './ai';
+import { nearestLane } from './lanes';
 import type { Rider } from './types';
 
 /** What differs from one rider to the next when the race lines them up. */

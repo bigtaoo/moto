@@ -16,7 +16,7 @@
 import { World } from '../src/sim/world';
 import * as C from '../src/sim/config';
 import * as L from '../src/sim/ladder';
-import { botInput } from '../src/sim/ai';
+import { botInput } from '../src/sim/bot';
 
 const seeds = Number(process.argv[2] ?? 30);
 const skill = Number(process.argv[3] ?? 1);

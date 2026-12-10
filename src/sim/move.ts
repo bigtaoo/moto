@@ -29,7 +29,7 @@ function pull(r: Rider): number {
   return Math.max(K.tail, 1 - ((f - K.knee) / (1 - K.knee)) * (1 - K.tail));
 }
 
-/** The player rides flat out; an AI rider goes at the pace its AI picked this tick (src/sim/ai.ts). */
+/** The player rides flat out; an AI rider goes at the pace its AI picked this tick (src/sim/rival.ts). */
 function topNow(r: Rider): number {
   return r.isPlayer ? r.top : r.pace;
 }

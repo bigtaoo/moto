@@ -1,0 +1,153 @@
+// Rival riders: race, rubber-band round the player, pick fights and follow the player onto a trail. No AI
+// rider reads anyone's position this very tick: they go by World.seen (where the other was a reaction time
+// ago), steer with sideways inertia (src/sim/move.ts) and stick with a plan for a while, so they never
+// mirror the player's moves.
+
+import * as C from './config';
+import type { World } from './world';
+import type { Rider } from './types';
+import { avoid, clampEdge, cutLine, laneClearance, nearestLane } from './lanes';
+import { harass, maybeSwing, rest, roll, shadow } from './pursuit';
+import { thugThink } from './thug';
+
+/** No fighting in the first seconds after the start signal, so the grid can spread out. */
+function calm(w: World): boolean {
+  return w.time < C.AI.calmStart;
+}
+
+/** Rivals rubber-band around the player so fights keep happening (C.AI.band). */
+function rubber(w: World, r: Rider): number {
+  const gap = w.player.z - r.z;
+  const B = C.AI.band;
+  const F = C.AI.firstCupBand; // a new player's first cup: harder on the way down (3.3.71, 3.3.92)
+  const cup = !w.chase && w.rookie >= 0 && w.rookie < F.races;
+  const dropBack = cup ? F.dropBack : B.dropBack;
+  const per = cup ? F.per : B.per;
+  // just off the tarmac: no catch-up, so the fall actually costs them the road they lost
+  const up = r.bandT > 0 ? 0 : B.catchUp;
+  return r.top * (1 + Math.max(-dropBack, Math.min(up, gap / per)));
+}
+
+/** Someone close by worth going after, if it fancies it this time (the player, or whoever hit it last, first). */
+function pickFoe(w: World, r: Rider): Rider | null {
+  let best: Rider | null = null;
+  let bestD = Infinity;
+  for (const o of w.riders) {
+    if (o === r || o.state !== 'ride' || o.finished) continue;
+    const d = Math.abs(o.z - r.z) + Math.abs(o.x - r.x) * 0.5;
+    if (Math.abs(o.z - r.z) > (o.isPlayer ? 14 : 10) || d >= bestD) continue;
+    best = o;
+    bestD = d;
+  }
+  if (!best) return null;
+  let chance = r.aggr * (best.isPlayer ? C.AI.harassPlayer : C.AI.harassRival);
+  if (r.hitBy === best.id || (best.isPlayer && w.hates(r.id))) chance *= C.AI.grudge;
+  return w.aiRng.float() < chance ? best : null;
+}
+
+
+/**
+ * Has the player shown their hand for the trail coming up -- out past the barrier line on its side, or
+ * already on it? Whoever is on them goes with them (3.3.51). Waiting until they are actually on the trail
+ * is too late: the opening is only C.CUT.gap long, and a chaser on their shoulder is past it by then.
+ */
+function playerCutting(w: World): boolean {
+  const p = w.player;
+  if (w.road.trailAt(p.x, p.z) !== 0) return true;
+  const i = w.road.nextCut(p.z);
+  if (i < 0) return false;
+  const c = w.road.cuts[i];
+  return p.z > c.z0 - C.CUT.lineUp && p.z < c.z0 + C.CUT.gap && p.x * c.side > C.EDGE - 0.6;
+}
+
+export function rivalThink(w: World, r: Rider): void {
+  if (r.state !== 'ride') return;
+  if (r.thug) return thugThink(w, r);
+  const p = w.player;
+  const gap = p.z - r.z;
+  if (r.intentT > 0) r.intentT--;
+  let keen = 1;
+  if (r.huntT > 0) {
+    // Hunting the leader: up to HUNT.chase s to close in, then HUNT.attack s on their shoulder.
+    r.huntT--;
+    keen = C.HUNT.swing;
+    if (p.state !== 'ride' || p.finished) r.huntT = 0;
+    else if (Math.abs(gap) < 14) {
+      r.huntT = Math.min(r.huntT, Math.round(C.HUNT.attack * C.TICK_HZ));
+      if (r.intent !== 'harass' || r.foe !== p.id) harass(w, r, p, r.huntT);
+    }
+  }
+  r.pace = rubber(w, r);
+  let want: number = C.LANE_X[r.lane];
+  if (r.finished || calm(w)) {
+    r.intent = 'race';
+  } else if (r.huntT > 0 && gap >= 14) {
+    // closing in at full tilt, toward the lane they were in
+    const s = w.seen(p, r.react);
+    r.pace = s.speed + Math.max(C.HUNT.boostMin, Math.min(C.HUNT.boostMax, C.HUNT.boostMin + gap * C.HUNT.boostPerM));
+    want = C.LANE_X[nearestLane(s.x)];
+  } else if (r.intent === 'harass') {
+    const f = w.riders[r.foe];
+    if (f.state !== 'ride' || f.finished || r.intentT === 0 || Math.abs(f.z - r.z) > 25) rest(w, r);
+    else if (r.hp <= 1 && r.hitT > 0 && r.huntT === 0) {
+      // one more blow and it's off: drop back and out of their reach for a moment
+      r.intent = 'back';
+      r.intentT = Math.round(C.AI.backTime * C.TICK_HZ);
+    } else want = shadow(w, r, f, 0, r.huntT > 0 ? Infinity : undefined); // a hunter keeps up whatever it takes
+  }
+  if (r.intent === 'back') {
+    const f = w.riders[r.foe];
+    const s = w.seen(f, r.react);
+    want = clampEdge(s.x + r.foeSide * 3.5);
+    r.pace = Math.max(0, s.speed - 3);
+    if (r.intentT === 0 || f.state !== 'ride') rest(w, r);
+  } else if (r.intent === 'race' && r.intentT === 0 && !r.finished && !calm(w) && r.huntT === 0) {
+    // time to rethink: go after someone near, get round a slower rider, or now and then change lane
+    r.intentT = Math.round(roll(w, C.AI.think) * C.TICK_HZ);
+    const f = pickFoe(w, r);
+    if (f) {
+      harass(w, r, f, Math.round(roll(w, C.AI.harassTime) * (0.6 + r.aggr) * C.TICK_HZ));
+      want = shadow(w, r, f);
+    } else {
+      const slow = w.riders.some(
+        (o) =>
+          o !== r &&
+          o.state === 'ride' &&
+          o.z > r.z &&
+          o.z - r.z < 12 &&
+          Math.abs(o.x - C.LANE_X[r.lane]) < 1.2 &&
+          o.speed < r.speed - 0.5,
+      );
+      if (slow || w.aiRng.float() < 0.08) {
+        const l = r.lane === 1 ? 2 : r.lane === 3 ? 2 : w.aiRng.float() < 0.5 ? 1 : 3;
+        if (laneClearance(w, r, C.LANE_X[l]) > 2) r.lane = l;
+      }
+    }
+  }
+  // 3.3.51: the player ducked out onto the trail -- whoever is on them goes after them there. The barrier
+  // used to end the fight, so the trail was a free hiding place as well as a shortcut.
+  const side = w.road.trailAt(r.x, r.z);
+  const onPlayer = r.huntT > 0 || ((r.intent === 'harass' || r.intent === 'back') && r.foe === 0);
+  const cut = w.road.cutAt(r.z);
+  if (
+    side !== 0 &&
+    w.road.trailAt(p.x, p.z) === side &&
+    Math.abs(p.z - r.z) < 14 &&
+    cut &&
+    r.z < cut.z1 - C.CUT.merge
+  ) {
+    // Both out on the dirt. The trail used to be ridden single file down its middle, which put every rider
+    // on the player's own line -- too close together for a blow to land, so nobody could be touched out here.
+    const K = C.CUT;
+    const x = w.seen(p, r.react).x + r.foeSide * (onPlayer ? r.foeOff : 1.4);
+    want = side * Math.max(K.inner + 0.4, Math.min(K.outer - 0.4, x * side));
+  } else if (onPlayer && side === 0 && playerCutting(w)) {
+    // A chaser goes where the player goes. What used to stop it: whether to take this opening at all was
+    // rolled once, back when the opening first came into view -- long before the player showed their hand,
+    // and never looked at again. Re-roll it now that they have.
+    r.cutId = -1;
+    want = cutLine(w, r, want, r, true);
+  } else if ((r.intent === 'race' && r.huntT === 0) || side !== 0) want = cutLine(w, r, want);
+  r.wantX = w.road.clampWant(Math.abs(want) > C.EDGE ? want : avoid(w, r, want), r.z, r.speed * 0.5);
+  if (!calm(w)) maybeSwing(w, r, keen);
+}

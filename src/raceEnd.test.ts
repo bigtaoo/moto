@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as C from './sim/config';
-import { botInput } from './sim/ai';
+import { botInput } from './sim/bot';
 import { World } from './sim/world';
 import { FIRST_CUP } from './career';
 import { parseSave, type Save } from './meta';

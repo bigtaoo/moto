@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as C from './config';
 import * as L from './ladder';
 import { SIM_VERSION, TICK_HZ } from './config';
-import { botInput } from './ai';
+import { botInput } from './bot';
 import { hashState } from './hash';
 import { Recorder, playReplay, type InputRow, type Replay } from './replay';
 import { World } from './world';

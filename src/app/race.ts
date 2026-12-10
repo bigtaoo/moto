@@ -6,7 +6,7 @@
 
 import { World } from '../sim/world';
 import * as C from '../sim/config';
-import { botInput } from '../sim/ai';
+import { botInput } from '../sim/bot';
 import { Recorder } from '../sim/replay';
 import { BOSS } from '../sim/fun';
 import { RaceView } from '../view/scene';

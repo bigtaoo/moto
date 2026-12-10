@@ -12,7 +12,7 @@
 import { World } from '../src/sim/world';
 import * as C from '../src/sim/config';
 import * as L from '../src/sim/ladder';
-import { botInput } from '../src/sim/ai';
+import { botInput } from '../src/sim/bot';
 import { parseSave } from '../src/meta';
 import { settleRace, buyUpgrade, chooseRide, rideState, upgradePrice, CUP_RACES, type UpKey } from '../src/career';
 import { stuntPay } from '../src/sim/flair';

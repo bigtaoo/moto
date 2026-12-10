@@ -1,0 +1,76 @@
+// The rookie cup (a new player's first three races), the numbers S12 promised not to make worse (3.3.108):
+// finishing place, the player's falls and the race length, for three players -- the headless beginner of
+// first-race-band.ts (follows the road, reads no traffic, never swings) and the bot at two skills.
+//
+//   npx tsx scripts/rookie-cup.ts [races per row]
+//
+// The swing between two runs of 200 is a few points of top-3 and about 0.1 of a fall; read nothing finer.
+import { World } from '../src/sim/world';
+import * as C from '../src/sim/config';
+import { botInput } from '../src/sim/bot';
+
+const N = Number(process.argv[2] ?? 200);
+
+/** The beginner's own dice: a fixed stream, so two runs of the script ride the same lines. */
+function beginner(): (w: World) => void {
+  let s = 0x9e3779b9;
+  const rnd = () => {
+    s ^= s << 13;
+    s >>>= 0;
+    s ^= s >>> 17;
+    s ^= s << 5;
+    s >>>= 0;
+    return s / 4294967296;
+  };
+  let want = 0;
+  let next = 0;
+  return (w) => {
+    if (w.tick >= next) {
+      want = (rnd() * 2 - 1) * C.EDGE;
+      next = w.tick + (1.5 + rnd() * 2.5) * C.TICK_HZ;
+    }
+    w.input.targetX = w.road.clampWant(want, w.player.z, 30);
+  };
+}
+
+const players: [string, () => (w: World) => void][] = [
+  ['beginner', beginner],
+  ['bot 0.6', () => (w) => botInput(w, 0.6)],
+  ['bot 1', () => (w) => botInput(w, 1)],
+];
+
+console.log('player    race  place  top3  last3  falls (car/ko/other)  time s');
+for (const [name, make] of players) {
+  for (let rk = 0; rk < 3; rk++) {
+    const drive = make();
+    let place = 0,
+      top3 = 0,
+      last3 = 0,
+      car = 0,
+      ko = 0,
+      other = 0,
+      time = 0;
+    for (let seed = 1; seed <= N; seed++) {
+      const w = new World({ seed, rookie: rk });
+      while (!w.over && w.tick < 240 * C.TICK_HZ) {
+        drive(w);
+        w.step();
+        for (const e of w.events) {
+          if (e.type !== 'crash' || e.rider !== 0) continue;
+          if (e.cause === 'car') car++;
+          else if (e.cause === 'ko') ko++;
+          else other++;
+        }
+        w.events.length = 0;
+      }
+      place += w.standing;
+      if (w.standing <= 3) top3++;
+      if (w.standing >= 6) last3++;
+      time += w.time;
+    }
+    const f = (n: number) => (n / N).toFixed(2);
+    console.log(
+      `${name.padEnd(9)} ${String(rk + 1).padStart(4)}  ${(place / N).toFixed(2).padStart(5)}  ${String(Math.round((top3 / N) * 100)).padStart(3)}%  ${String(Math.round((last3 / N) * 100)).padStart(4)}%  ${f(car + ko + other).padStart(5)} (${f(car)}/${f(ko)}/${f(other)})  ${(time / N).toFixed(1).padStart(6)}`,
+    );
+  }
+}

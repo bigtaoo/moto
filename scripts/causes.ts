@@ -1,5 +1,5 @@
 import { World } from '../src/sim/world';
-import { botInput } from '../src/sim/ai';
+import { botInput } from '../src/sim/bot';
 const cause: Record<string, number> = {};
 const rivalCause: Record<string, number> = {};
 const hitsOnPlayer: number[] = [];

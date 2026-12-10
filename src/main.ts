@@ -4,7 +4,7 @@
 
 import './style.css';
 import * as C from './sim/config';
-import { botInput } from './sim/ai';
+import { botInput } from './sim/bot';
 import { worldAt } from './view/road';
 import { Controls, controlKind, riderBounds } from './view/input';
 import { Hud } from './view/hud';

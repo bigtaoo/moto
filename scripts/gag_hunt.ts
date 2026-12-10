@@ -11,7 +11,7 @@
 
 import { World } from '../src/sim/world';
 import { TICK_HZ } from '../src/sim/config';
-import { botInput } from '../src/sim/ai';
+import { botInput } from '../src/sim/bot';
 import { parseSave } from '../src/meta';
 import { raceOpts } from '../src/raceOpts';
 import type { SimEvent } from '../src/sim/types';
