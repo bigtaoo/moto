@@ -78,13 +78,14 @@ export class RaceView {
     return this.sight.pbox;
   }
 
-  /** `paint`, `hat`: the player's paint job and hat (looks only: the sim keeps the stock colours). */
+  /** `paint`, `hat`, `back`: the player's paint job, hat and back item (looks only: the sim keeps the stock colours). */
   constructor(
     private readonly stage: Stage,
     public w: World,
     seed: number,
     paint?: Paint,
     hat: Hat = 'none',
+    back = 'none',
   ) {
     this.cam = new RaceCamera(stage);
     const env = ENVS[w.div.env];
@@ -127,6 +128,7 @@ export class RaceView {
     });
     // what each rival wears (§3.3.108), once its chunk is here; a thug wears its own
     const looks = rivals()?.looks;
+    rivals()?.ward.wearBack(this.riders[0], back);
     if (looks)
       for (let i = 1; i <= 7 && i < w.riders.length; i++)
         if (!w.riders[i].thug) looks.dressRival(this.riders[i], this.ragdolls[i], i, w.riders[i].boss, head);

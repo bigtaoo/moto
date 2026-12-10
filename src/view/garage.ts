@@ -23,6 +23,7 @@ export interface GarageActions {
   ride: (v: number) => void;
   paint: (i: number) => void;
   hat: (i: number) => void;
+  back: (i: number) => void;
   carry: (k: WeaponKind) => void;
   /** One race's levels, and beating the dents out of the ride (3.3.70). */
   tune: (k: UpKey) => void;

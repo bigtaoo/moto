@@ -378,4 +378,6 @@ export const KO: Table = {
   profile: '프로필',
   hintSlapPad: 'A로 후려치기',
   slapNowPad: 'A로 후려쳐!',
+  // S14
+  weekGo: '이번 주: {name}',
 };

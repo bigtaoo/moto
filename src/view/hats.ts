@@ -8,6 +8,11 @@ import { Kit, cached, kitMaterial } from './toon';
 
 const cyl = (r1: number, r2: number, h: number, n = 14) => new THREE.CylinderGeometry(r1, r2, h, n);
 
+/** S14: the hats past the first screen's seven are built in a lazy chunk (wardrobeModels.ts), which adds its
+ * builders here; until it has, those hats are left off rather than cached empty. */
+export const MORE_HATS = new Map<string, (k: Kit) => void>();
+const OWN = ['cap', 'party', 'top', 'cowboy', 'viking', 'cone', 'crown'];
+
 function build(kind: Hat | 'crown'): THREE.BufferGeometry {
   const k = new Kit(0.018);
   switch (kind) {
@@ -68,6 +73,7 @@ function build(kind: Hat | 'crown'): THREE.BufferGeometry {
       }
       break;
     default:
+      MORE_HATS.get(kind)?.(k);
       break;
   }
   return k.build();
@@ -75,7 +81,7 @@ function build(kind: Hat | 'crown'): THREE.BufferGeometry {
 
 /** A hat to put on a head (null: bare-headed). */
 export function makeHat(kind: Hat | 'crown'): THREE.Object3D | null {
-  if (kind === 'none') return null;
+  if (!OWN.includes(kind) && !MORE_HATS.has(kind)) return null;
   return new THREE.Mesh(
     cached(`hat:${kind}`, () => build(kind)),
     kitMaterial(),

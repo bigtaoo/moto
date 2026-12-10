@@ -1,9 +1,8 @@
 // The title card's live parts: where the player stands, the streak's double-up ad, the security shift,
 // the dummy launch and the leaderboard. Drawn again whenever one of them changes something.
 
-import { titleInfo, achHtml, dailyPage } from './title';
+import { titleInfo, dailyPage } from './title';
 import { openPage } from './subpage';
-import { ACHIEVEMENTS } from '../rewards';
 import { wireBoard, openBoard } from './board';
 import { streakDouble } from '../shopping';
 import { cupGoal, cupRaces, goalText } from '../cup';
@@ -14,6 +13,7 @@ import { t } from '../i18n';
 import { stageName } from '../names';
 import type { Save } from '../meta';
 import type { Unlocked } from '../rewards';
+import type { Free } from '../free';
 
 export interface TitleCardActions {
   /** Achievements the boot found won (an older save, a long streak): marked new on the card. */
@@ -24,8 +24,8 @@ export interface TitleCardActions {
   shift: () => void;
   /** Today's challenge race: the same race for everybody who rides it today (src/dailyRace.ts). */
   dailyRace: () => void;
-  /** The free race: a stage the player picks, for a stake (3.3.69). */
-  free: () => void;
+  /** The free race: a stage the player picks, for a stake (3.3.69); S14: or `pick`, the week's theme. */
+  free: (pick?: Free) => void;
   /** Where the next cup runs (3.3.69). */
   stop: () => void;
   launch: () => void;
@@ -114,11 +114,31 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
       const db = page.el.querySelector<HTMLButtonElement>('.dboardgo');
       if (db) db.onclick = () => openBoard(on.app, 'daily_points');
     };
+  // S14: the achievements are the first page of the book (src/view/bookPage.ts), in its own chunk
   const ac = info.querySelector<HTMLButtonElement>('.achsgo');
   if (ac)
     ac.onclick = () => {
-      if (on.onTitle())
-        openPage(on.app, t('achievements', { n: save.ach.length, m: ACHIEVEMENTS.length }), achHtml(save, on.ach));
+      if (on.onTitle()) void import('./bookPage').then((m) => m.openBook(on.app, save, on.ach));
     };
+  const wk = info.querySelector<HTMLButtonElement>('.wkgo');
+  if (wk)
+    wk.onclick = () => {
+      if (on.onTitle())
+        void import('./weekPage').then((m) => m.openWeek(on.app, save, (f) => on.onTitle() && on.free(f)));
+    };
+  const cal = info.querySelector<HTMLElement>('.calgo');
+  if (cal) {
+    cal.onclick = (e) => {
+      // the double-up ad sits in the row: its tap is its own
+      if (on.onTitle() && !(e.target as HTMLElement).closest('.x2'))
+        void import('./weekPage').then((m) => m.openCalendar(on.app, save));
+    };
+    cal.onkeydown = (e) => {
+      if (e.target === cal && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        cal.click();
+      }
+    };
+  }
   wireBoard(info, on.app);
 }

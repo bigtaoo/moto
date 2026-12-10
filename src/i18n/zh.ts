@@ -376,4 +376,6 @@ export const ZH: Table = {
   profile: '玩家档案',
   hintSlapPad: 'A 挥拳',
   slapNowPad: '按 A 挥拳！',
+  // S14
+  weekGo: '本周：{name}',
 };

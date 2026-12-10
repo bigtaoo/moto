@@ -17,7 +17,7 @@ import type { LaunchMode } from './launchMode';
 import type { Showcase } from '../view/showcase';
 import type { Podium } from '../view/podium';
 import type { World } from '../sim/world';
-import { HATS } from '../shop';
+import { HATS, BACKS } from '../shop';
 import { RaceRun } from './race';
 import { GameFlow, type Screen } from '../gameFlow';
 import { HIGHLIGHT } from '../highlight';
@@ -30,6 +30,7 @@ import { finishFree, finishShift, finishDaily, type SideCtx } from '../sideRaces
 import { hintNeed, type SlapCoach, type StartCoach } from '../coach';
 import type { KeyWait } from '../keyWait';
 import type { Unlocked } from '../rewards';
+import type { Free } from '../free';
 import { today } from '../daily';
 import * as platform from '../platform';
 import * as funnel from '../funnel';
@@ -216,9 +217,9 @@ export class Director {
     const w = this.race.world;
     if (!this.flow.settle(w)) return;
     const { free, daily } = this.flow;
-    if (free) return finishFree(this.side(), w, free);
+    if (free) return finishFree(this.side(), w, free, this.race.falls);
     if (daily) return finishDaily(this.side(), w, this.race.falls);
-    if (w.chase) return finishShift(this.side(), w);
+    if (w.chase) return finishShift(this.side(), w, this.race.falls);
     const { hud } = this.parts;
     const save = this.save;
     const res = settleWorld(save, w, this.race.falls);
@@ -280,10 +281,18 @@ export class Director {
     void podium().then((m) => {
       if (this.flow.screen !== 'results') return;
       if (!m) return show();
-      this.podium = new m.Podium(this.stage, this.race.view, w, HATS[this.save.hat.cur], this.parts.hud, () => {
-        this.podium = null;
-        show();
-      });
+      this.podium = new m.Podium(
+        this.stage,
+        this.race.view,
+        w,
+        HATS[this.save.hat.cur],
+        BACKS[this.save.back.cur],
+        this.parts.hud,
+        () => {
+          this.podium = null;
+          show();
+        },
+      );
     });
   }
 
@@ -341,14 +350,16 @@ export class Director {
         this.startRace();
         funnel.event('drace_start', { day: today() });
       },
-      free: () =>
-        this.lazy(scenes, this.onTitle, (s) =>
-          s.openFree(app, save, (f) => {
-            this.flow.stake(save, f);
-            this.race.build(save);
-            this.startRace();
-          }),
-        ),
+      // S14: the week page hands a free race on the theme straight in, with no picker
+      free: (pick) => {
+        const go = (f: Free): void => {
+          this.flow.stake(save, f);
+          this.race.build(save);
+          this.startRace();
+        };
+        if (pick) go(pick);
+        else this.lazy(scenes, this.onTitle, (s) => s.openFree(app, save, go));
+      },
       stop: () =>
         this.lazy(scenes, this.onTitle, (s) =>
           s.openStop(app, save, (d) => {

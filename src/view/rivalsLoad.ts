@@ -6,6 +6,8 @@ import { loadErrors } from '../loadErrors';
 type Rivals = {
   looks: typeof import('./looks');
   talk: typeof import('./talk');
+  /** S14: the new hats and the back items (wardrobeModels.ts). */
+  ward: typeof import('./wardrobeModels');
 };
 let mod: Rivals | null = null;
 let wait: Promise<void> | null = null;
@@ -18,9 +20,9 @@ export const rivals = (): Rivals | null => {
 
 /** Starts the fetch; never rejects (a failure is counted, and tried again on the next race). */
 export function loadRivals(): Promise<void> {
-  wait ??= Promise.all([import('./looks'), import('./talk')]).then(
-    ([looks, talk]) => {
-      mod = { looks, talk };
+  wait ??= Promise.all([import('./looks'), import('./talk'), import('./wardrobeModels')]).then(
+    ([looks, talk, ward]) => {
+      mod = { looks, talk, ward };
     },
     () => {
       wait = null;

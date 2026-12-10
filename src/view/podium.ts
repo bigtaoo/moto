@@ -12,6 +12,7 @@ import type { Env } from './env';
 import type { Hud } from './hud';
 import { RiderView, rbox } from './rider';
 import { makeHat } from './hats';
+import { wearBack } from './wardrobeModels';
 import { Kit, cached, kitMaterial, isShared } from './toon';
 import { sfx } from './audio';
 import { t } from '../i18n';
@@ -67,12 +68,13 @@ export class Podium {
     this.end();
   };
 
-  /** `hat`: the player's own; `done` is called once, when it ends or is skipped. */
+  /** `hat`, `back`: the player's own; `done` is called once, when it ends or is skipped. */
   constructor(
     private readonly stage: Stage,
     private readonly view: RaceView,
     w: World,
     hat: Hat,
+    back: string,
     private readonly hud: Hud,
     private readonly done: () => void,
   ) {
@@ -87,6 +89,7 @@ export class Podium {
       const src = view.riders[i];
       const v = new RiderView(src.body, src.ride, src.vehicle, src.mark);
       v.dress(makeHat(r.boss ? 'crown' : i === 0 ? hat : 'none'));
+      if (i === 0) wearBack(v, back);
       const b = BLOCKS[r.place - 1];
       v.root.position.set(b.x, b.h, 0);
       // the two either side turn in a little towards the winner

@@ -378,4 +378,6 @@ export const JA: Table = {
   profile: 'プロフィール',
   hintSlapPad: 'A でビンタ',
   slapNowPad: 'A でビンタ！',
+  // S14
+  weekGo: '今週：{name}',
 };

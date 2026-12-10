@@ -379,4 +379,6 @@ export const RU: Table = {
   profile: 'Профиль',
   hintSlapPad: 'A — удар',
   slapNowPad: 'Жми A — удар!',
+  // S14
+  weekGo: 'На этой неделе: {name}',
 };

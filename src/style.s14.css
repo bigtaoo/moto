@@ -1,0 +1,57 @@
+/* S14's screens: the week page, the streak calendar and the book. Loaded with them, not on the first screen. */
+.wkban { display: flex; flex-direction: column; gap: 2px; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+.wkban > span { font-size: 12px; opacity: 0.8; display: flex; align-items: center; gap: 4px; }
+.wkban > b { font-size: 20px; color: var(--yellow); }
+.wkban > small { font-size: 12px; opacity: 0.9; }
+.wkban .shift { margin: 6px 0 0; width: 100%; }
+.wkban .tip { opacity: 0.75; margin-top: 4px; }
+.cuphead small { float: right; font-weight: 700; opacity: 0.7; font-size: 11px; }
+.dc.wk { flex-wrap: wrap; align-items: center; padding: 4px 2px; }
+.dc.wk > span { flex: 1 1 60%; display: flex; flex-direction: column; gap: 3px; }
+.dc.wk > small { width: 100%; font-size: 11px; opacity: 0.7; margin-top: -2px; }
+.dc.wk.done > small { display: none; }
+.bar { display: block; height: 5px; border-radius: 3px; background: var(--mute); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--green); }
+.wkprize { display: flex; align-items: center; gap: 10px; background: var(--panel-warm); border: 2px dashed var(--ink); border-radius: 10px; padding: 6px 10px; margin: 8px 0; }
+.wkprize .thumb.sm, .wkprize .sw { width: 48px; height: 48px; margin: 0; flex: none; }
+.wkprize span { display: flex; flex-direction: column; }
+.wkprize small { font-size: 11px; opacity: 0.75; }
+.wkprize em { font-style: normal; font-size: 11px; font-weight: 900; color: var(--pink); text-transform: uppercase; }
+.wkprize.got { border-style: solid; font-weight: 900; color: var(--green); }
+.cals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
+.cal { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 2px solid var(--mute); border-radius: 8px; font-size: 12px; min-height: 64px; justify-content: space-between; }
+.cal.got { border-color: var(--green); color: var(--green); }
+.cal.now { border-color: var(--ink); background: var(--yellow); font-weight: 900; }
+.cal:last-child { grid-column: span 2; }
+/* the rarity tiers, as tags on a look */
+.rare { font-style: normal; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; }
+.rare.r1 { color: var(--sky); }
+.rare.r2 { color: var(--pink); }
+.rare.r3 { color: var(--orange); }
+/* the book: tabs across the top, a grid of cards that scrolls on its own layer */
+.subpage .card.small:has(.book) { max-width: min(360px, calc(100vw - 32px)); }
+.book { min-width: 0; }
+.book .tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.book .tabs::-webkit-scrollbar { display: none; }
+.book .tabs button { flex: none; font: inherit; font-size: 12px; font-weight: 800; padding: 5px 9px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; }
+.book .tabs button.on { background: var(--ink); color: var(--paper); }
+.book .tabs button.full { box-shadow: inset 0 -3px 0 var(--green); }
+.book .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; contain: content; }
+.bk { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 3px; border-radius: 8px; background: var(--panel); text-align: center; font-size: 11px; min-height: 96px; content-visibility: auto; contain-intrinsic-size: 84px 96px; }
+.bk b { font-size: 12px; line-height: 1.15; }
+.bk .thumb.sm, .bk .sw, .bk .ic-big { width: 48px; height: 48px; margin: 0; }
+.bk .ic-big { display: grid; place-items: center; font-size: 30px; }
+.bk.no { background: var(--mute); }
+.bk.no .thumb, .bk.no .sw, .bk.no .ic-big { filter: brightness(0); opacity: 0.55; }
+.bk.no b { opacity: 0.6; }
+.book .claim { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; margin: 0 0 8px; border-radius: 10px; background: var(--panel-warm); font-size: 13px; }
+.book .claim button { font: inherit; font-weight: 900; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--yellow); cursor: pointer; }
+.book .claim button:disabled { background: var(--mute); cursor: default; }
+.book .claim.done { color: var(--green); font-weight: 900; }
+.book .ac { opacity: 0.6; }
+.book .ac.got { opacity: 1; }
+.subpage .pbody.bookbody { max-height: 68vh; -webkit-overflow-scrolling: touch; will-change: scroll-position; }
+/* the garage's Looks tab: a rare look's card has a coloured edge (common ones keep the plain card) */
+.shop .paint.r1 { box-shadow: inset 0 0 0 2px var(--sky); }
+.shop .paint.r2 { box-shadow: inset 0 0 0 2px var(--pink); }
+.shop .paint.r3 { box-shadow: inset 0 0 0 3px var(--orange); }

@@ -1,6 +1,6 @@
 // The three races beside the career are settled here: the security shift (src/shift.ts), the free race
 // (src/free.ts) and the daily challenge (src/dailyRace.ts). None of them moves the cup, so none of them
-// goes near src/raceEnd.ts; all each one has to do is pay, store the save, send its event and put a
+// goes near src/raceEnd.ts but for its tally (S14); all each one has to do is pay, store the save, send its event and put a
 // results card up. Lifted out of main.ts in 3.3.76, which had no room left for a third one.
 
 import { settleShift } from './shift';
@@ -9,6 +9,7 @@ import { settleDailyRace } from './dailyRace';
 import { today } from './daily';
 import { dailyWrong, submitSane } from './boardGuard';
 import { storeSave, type Save } from './meta';
+import { tallyLater } from './raceEnd';
 import * as funnel from './funnel';
 import type { Results } from './view/results';
 import type { World } from './sim/world';
@@ -31,9 +32,10 @@ export interface SideCtx {
 }
 
 /** A free race is over: the stake pays by place, and nothing in the career has moved. */
-export function finishFree(c: SideCtx, w: World, f: Free): void {
+export function finishFree(c: SideCtx, w: World, f: Free, falls: number): void {
   const r = settleFree(c.save, w, f);
   storeSave(c.save);
+  tallyLater(c.save, w, falls);
   funnel.event('free_end', { place: r.place, stake: r.stake, paid: r.paid, div: f.div, tier: f.tier });
   c.shown();
   c.results.showFree(r, c.save, {
@@ -53,9 +55,10 @@ export function finishFree(c: SideCtx, w: World, f: Free): void {
 }
 
 /** A security shift is over: its bounty, then back to the cup or another shift. */
-export function finishShift(c: SideCtx, w: World): void {
+export function finishShift(c: SideCtx, w: World, falls: number): void {
   const r = settleShift(c.save, w);
   storeSave(c.save);
+  tallyLater(c.save, w, falls);
   funnel.event('shift_end', { caught: r.caught, of: r.of, cash: r.earned, n: c.shifts });
   c.shown();
   c.results.showShift(r, c.save, {
@@ -69,6 +72,7 @@ export function finishShift(c: SideCtx, w: World): void {
 export function finishDaily(c: SideCtx, w: World, falls: number): void {
   const r = settleDailyRace(c.save, w, falls, today());
   storeSave(c.save);
+  tallyLater(c.save, w, falls);
   funnel.event('drace_end', { score: r.score.total, place: r.score.place, best: r.best, runs: r.runs, paid: r.paid });
   submitSane('daily_points', r.pts, dailyWrong(c.save, r.score.total, today())); // every day's best added up
   c.shown();

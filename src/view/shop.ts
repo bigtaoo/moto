@@ -3,25 +3,31 @@
 // only the HTML.
 
 import type { Save } from '../meta';
-import { PAINTS, HATS, wearState, wearPrice, wearTier, carryPrice } from '../shop';
-import { hatThumb, weaponThumb } from './thumbs';
+import { PAINTS, HATS, BACKS, NOT_SOLD, wearState, wearPrice, wearTier, carryPrice, type Wardrobe } from '../shop';
+import { rarity, source } from '../wardrobe';
+import { weaponThumb } from './thumbs';
+import { lookArt, lookName } from './lookArt';
 import type { WeaponKind } from '../sim/config';
 import { icon } from './icons';
 import { tierName } from '../names';
-import { t, money, type Key } from '../i18n';
+import { t, money } from '../i18n';
 import { tl, type LateKey } from '../i18n/late';
 import { TIERS } from '../sim/ladder';
+import '../style.s14.css';
 
-/** A paint's name: the first six are in the main tables, the rebuild paints (S13) in the late one. */
-export const paintName = (i: number): string =>
-  PAINTS[i]?.reborn ? tl(`paint${i}` as LateKey) : t(`paint${i}` as Key);
-
-const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
 const KINDS: WeaponKind[] = ['pan', 'bat', 'oil'];
 const CARRY_KEY = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' } as const;
 
-/** A paint's or hat's button state: disabled or not, and what its tag says. */
-function tag(save: Save, k: 'paint' | 'hat', i: number): { st: string; off: boolean; label: string } {
+/** Why a look is locked: the rebuild that gives it, where a look that is never sold comes from (S14), or
+ *  the season it goes on sale in. */
+function why(k: Wardrobe, i: number): string {
+  if (k === 'paint' && PAINTS[i].reborn) return tl('rbLock', { n: PAINTS[i].reborn ?? 0 });
+  if (wearTier(k, i) === NOT_SOLD) return tl(`src_${source(k, i)}` as LateKey);
+  return tierName(wearTier(k, i));
+}
+
+/** A paint's, hat's or back item's button state: disabled or not, and what its tag says. */
+function tag(save: Save, k: Wardrobe, i: number): { st: string; off: boolean; label: string } {
   const st = wearState(save, k, i);
   const price = wearPrice(k, i);
   const off = st === 'on' || st === 'locked' || (st === 'buy' && save.show < price);
@@ -31,7 +37,7 @@ function tag(save: Save, k: 'paint' | 'hat', i: number): { st: string; off: bool
       : st === 'owned'
         ? t('wearIt')
         : st === 'locked'
-          ? `${icon('lock')} ${k === 'paint' && PAINTS[i].reborn ? tl('rbLock', { n: PAINTS[i].reborn ?? 0 }) : tierName(wearTier(k, i))}`
+          ? `${icon('lock')} ${why(k, i)}`
           : money(price);
   return { st, off, label };
 }
@@ -52,21 +58,28 @@ const wearCard = (
 ): string =>
   `<button class="${cls} ${st}" ${data} ${off ? 'disabled' : ''}>${art}<b>${name}</b><i class="tagline ${st}">${label}</i></button>`;
 
+/** One kind of look's cards; the rarity colours the card's edge (style.s14.css). */
+function looks(save: Save, k: Wardrobe, n: number, skip: (i: number) => boolean): string {
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    if (skip(i)) continue;
+    const { st, off, label } = tag(save, k, i);
+    // the bare head and the bare back have nothing to draw: a dash keeps their cards the same shape
+    const art = lookArt({ k, i }) || '<span class="sw none">—</span>';
+    // `wback`, not `back`: .back is every page's Back button
+    const cls = `paint${k === 'paint' ? '' : k === 'hat' ? ' hat' : ' wback'} r${rarity(k, i)}`;
+    const name = lookName(k, i);
+    out += wearCard(cls, `data-${k[0]}="${i}" title="${name}"`, off, art, name, st, label);
+  }
+  return out;
+}
+
 export function shopHtml(save: Save): string {
   // the rebuild paints show from the last season on, locked until the rebuild that gives them (S13)
   const late = save.tier === TIERS.length - 1 || save.reborn > 0;
-  const paints = PAINTS.map((p, i) => {
-    if (p.reborn && !late) return '';
-    const { st, off, label } = tag(save, 'paint', i);
-    const sw = `<span class="sw" style="background:linear-gradient(135deg, ${hex(p.body)} 0 55%, ${hex(p.ride)} 55%)"><i style="background:${hex(p.mark)}"></i></span>`;
-    return wearCard('paint', `data-p="${i}" title="${paintName(i)}"`, off, sw, paintName(i), st, label);
-  }).join('');
-  const hats = HATS.map((h, i) => {
-    const { st, off, label } = tag(save, 'hat', i);
-    // the bare head has nothing to draw: a dash keeps its card the same shape as the six with hats on
-    const art = hatThumb(h) || '<span class="sw none">—</span>';
-    return wearCard('paint hat', `data-h="${i}"`, off, art, t(`hat${i}` as Key), st, label);
-  }).join('');
+  const paints = looks(save, 'paint', PAINTS.length, (i) => !!PAINTS[i].reborn && !late);
+  const hats = looks(save, 'hat', HATS.length, () => false);
+  const backs = looks(save, 'back', BACKS.length, () => false);
   const carry = KINDS.map((k) => {
     const price = carryPrice(save, k);
     const mine = save.carry === k;
@@ -83,6 +96,7 @@ export function shopHtml(save: Save): string {
   }).join('');
   return `<div class="shop"><div class="cuphead">${t('paintShop')}</div><div class="paints">${paints}</div>
     <div class="cuphead">${t('hatShop')}</div><div class="paints">${hats}</div>
+    <div class="cuphead">${tl('backShop')}</div><div class="paints">${backs}</div>
     <small class="tip">${t('showTip')}</small>
     <div class="cuphead">${t('bringWeapon')}</div><div class="carries">${carry}</div><small class="tip">${t('carryTip')}</small></div>`;
 }
@@ -91,12 +105,20 @@ export function shopHtml(save: Save): string {
 export function bindShop(
   card: HTMLElement,
   guard: (f: () => void) => () => void,
-  on: { paint: (i: number) => void; hat: (i: number) => void; carry: (k: WeaponKind) => void },
+  on: {
+    paint: (i: number) => void;
+    hat: (i: number) => void;
+    back: (i: number) => void;
+    carry: (k: WeaponKind) => void;
+  },
 ): void {
   card.querySelectorAll<HTMLButtonElement>('.hat').forEach((b) => {
     b.onclick = guard(() => on.hat(Number(b.dataset.h)));
   });
-  card.querySelectorAll<HTMLButtonElement>('.paint:not(.hat)').forEach((b) => {
+  card.querySelectorAll<HTMLButtonElement>('.wback').forEach((b) => {
+    b.onclick = guard(() => on.back(Number(b.dataset.b)));
+  });
+  card.querySelectorAll<HTMLButtonElement>('.paint:not(.hat):not(.wback)').forEach((b) => {
     b.onclick = guard(() => on.paint(Number(b.dataset.p)));
   });
   card.querySelectorAll<HTMLButtonElement>('.carry').forEach((b) => {

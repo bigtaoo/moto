@@ -378,4 +378,6 @@ export const VI: Table = {
   profile: 'Hồ sơ',
   hintSlapPad: 'A tát',
   slapNowPad: 'Nhấn A để tát!',
+  // S14
+  weekGo: 'Tuần này: {name}',
 };

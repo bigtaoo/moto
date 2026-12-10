@@ -26,6 +26,7 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
   if (m.daily) return { ...dailyOpts(today()), length: m.length };
   // a shift and a free race are both beside the career: no feuds, no weapon waiting for the next race,
   // no cup finale and no mutator. A free race is the stage the player picked instead of the cup's.
+  // S14: except a free race on the week's theme, which rides that week's mutator.
   const side = m.chase || m.free !== null;
   const seed = ((save.races * 7919 + 17) % 99991) + 1;
   const nem = side ? null : save.feud.nemesis;
@@ -44,6 +45,6 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
     nemesis: nem?.id,
     weapon: side ? undefined : (save.carry ?? undefined),
     boss: !side && isFinale(save.cup),
-    mutator: side ? undefined : raceMutator(save.cup.race, save.races, Date.now()),
+    mutator: m.free?.mut ?? (side ? undefined : raceMutator(save.cup.race, save.races, Date.now())),
   };
 }

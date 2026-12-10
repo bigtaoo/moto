@@ -376,4 +376,6 @@ export const TH: Table = {
   profile: 'โปรไฟล์',
   hintSlapPad: 'A ตบ',
   slapNowPad: 'กด A เพื่อตบ!',
+  // S14
+  weekGo: 'สัปดาห์นี้: {name}',
 };

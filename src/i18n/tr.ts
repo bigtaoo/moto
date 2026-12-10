@@ -378,4 +378,6 @@ export const TR: Table = {
   profile: 'Profil',
   hintSlapPad: 'A vur',
   slapNowPad: 'Vurmak için A’ya bas!',
+  // S14
+  weekGo: 'Bu hafta: {name}',
 };

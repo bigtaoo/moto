@@ -4,7 +4,6 @@
 import type { Upgrades } from './sim/types';
 import { ROSTER, WEAPON, type WeaponKind } from './sim/config';
 import { DIVISIONS, TIERS, VEHICLES, UPGRADE_MAX } from './sim/ladder';
-import { PAINTS, HATS } from './shop';
 import { newCup, GATE_AT, FIRST_CUP, CUP_RACES, type Cup } from './cup';
 import { newFeud, type Feud } from './feud';
 import { TUNE_MAX } from './tune';
@@ -104,6 +103,10 @@ export interface Save {
   reborn: number;
   /** The pit's services bought for the races ahead (S13); src/pit.ts checks each field where it reads it. */
   pit: Pit;
+  /** S14: back items owned (src/shop.ts BACKS indexes; 0 is none) and the one worn. */
+  back: { cur: number; owned: number[] };
+  /** S14: the weekly tasks, the book and the new achievements; src/col.ts checks it where it is read. */
+  col: Record<string, unknown>;
 }
 
 const num = (v: unknown): number => {
@@ -180,6 +183,8 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     prof: newProf(),
     reborn: 0,
     pit: {},
+    back: { cur: 0, owned: [0] },
+    col: {},
   };
   if (!raw) return { save: fresh, ok: true };
   let parsed: unknown;
@@ -245,8 +250,9 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       feud: readFeud(s.feud),
       tier: Math.max(0, Math.min(TIERS.length - 1, Math.floor(num(s.tier)))),
       garage: { cur: owned.includes(cur) ? cur : 0, owned },
-      paint: kept(s.paint, PAINTS.length),
-      hat: kept(s.hat, HATS.length),
+      // S14: the lists are longer once src/wardrobe.ts is in, which may be after this read
+      paint: kept(s.paint, 64),
+      hat: kept(s.hat, 64),
       launchBest: count(s.launchBest),
       carry: typeof s.carry === 'string' && Object.keys(WEAPON).includes(s.carry) ? s.carry : null,
       tune: { top: lvl(s.tune?.top, TUNE_MAX), steer: lvl(s.tune?.steer, TUNE_MAX), hp: lvl(s.tune?.hp, TUNE_MAX) },
@@ -279,6 +285,8 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       prof: readProf(s.prof),
       reborn: count(s.reborn),
       pit: s.pit && typeof s.pit === 'object' && !Array.isArray(s.pit) ? s.pit : {},
+      back: kept(s.back, 64),
+      col: s.col && typeof s.col === 'object' && !Array.isArray(s.col) ? s.col : {},
     };
     return { save, ok: true };
   } catch {

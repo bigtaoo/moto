@@ -96,6 +96,8 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   { id: 'endless', pay: 5000, got: (s) => s.endless >= 1 },
 ];
 export const ACH_IDS = ACHIEVEMENTS.map((a) => a.id);
+/** S14: these and the tiered ones in src/ach2.ts (a lazy chunk), for the title's tile to count against. */
+export const ACH_ALL = 40;
 
 export interface Unlocked {
   id: string;

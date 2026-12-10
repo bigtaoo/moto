@@ -379,4 +379,6 @@ export const ES: Table = {
   profile: 'Perfil',
   hintSlapPad: 'A golpear',
   slapNowPad: '¡Pulsa A para golpear!',
+  // S14
+  weekGo: 'Esta semana: {name}',
 };

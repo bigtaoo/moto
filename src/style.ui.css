@@ -136,3 +136,13 @@
 .opt.danger { background: var(--red); color: #fff; }
 .wipeask { margin: 10px 0; font-weight: 800; }
 .prof h3 { margin: 10px 0 2px; font-size: 15px; }
+/* S14: the week's theme, one slim banner on the title card: it opens the week page. The streak row opens
+   its calendar. */
+.wkgo {
+  display: flex; align-items: center; gap: 6px; width: 100%; margin: 4px 0; padding: 5px 10px; min-height: 34px;
+  font: inherit; font-size: 13px; font-weight: 700; text-align: left; color: var(--paper); background: var(--ink);
+  border: 2px solid var(--ink); border-radius: 999px; cursor: pointer;
+}
+.wkgo b { color: var(--yellow); }
+.tl.calgo { cursor: pointer; border-radius: 8px; }
+.tl.calgo:active { background: var(--panel); }

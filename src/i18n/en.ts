@@ -384,6 +384,8 @@ export const EN = {
   profile: 'Profile',
   hintSlapPad: 'A slap',
   slapNowPad: 'Press A to slap!',
+  // S14
+  weekGo: 'This week: {name}',
 };
 
 export type Key = keyof typeof EN;
