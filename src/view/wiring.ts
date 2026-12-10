@@ -76,6 +76,10 @@ export function wireMenu(w: Wiring): void {
       void loadLang(l ?? platform.language()).then(() => w.relocalize());
     },
     home: w.home,
+    // S11: the second page comes in its own chunk
+    more: (card, offRoad) => {
+      void import('./moreOpts').then((m) => m.drawMore(card, w.save(), offRoad));
+    },
   };
 }
 
@@ -91,9 +95,43 @@ export const menuSettings = (s: Save) => ({
   cupOf: cupRaces(s.cup),
 });
 
+/** In a race and not paused: arrows and the pad drive the rider. Launch mode keeps its own keys. */
+const driving = (w: Wiring): boolean => (w.at() === 'race' && !w.paused()) || !!document.querySelector('.launch');
+
+/**
+ * S11: menus by arrow keys and a gamepad. Both load on first use, in their own chunks: the arrow keys'
+ * menu walk (view/menuNav.ts) on the first arrow press off the road, the pad (view/pad.ts) when the
+ * browser says one is plugged in -- or already was, on a page that loaded with it.
+ */
+function wireNav(w: Wiring): void {
+  let nav: Promise<typeof import('./menuNav')> | null = null;
+  document.addEventListener('keydown', (e) => {
+    if (!e.key.startsWith('Arrow') || driving(w)) return;
+    e.preventDefault();
+    nav ??= import('./menuNav');
+    void nav.then((m) => m.key(e.key));
+  });
+  let pad = false;
+  const plug = (): void => {
+    if (pad) return;
+    pad = true;
+    void import('./pad').then((m) =>
+      new m.Pad({
+        controls: w.controls,
+        racing: () => w.at() === 'race' && !w.paused(),
+        paused: w.paused,
+        setPaused: w.setPaused,
+      }).start(),
+    );
+  };
+  addEventListener('gamepadconnected', plug);
+  if ([...(navigator.getGamepads?.() ?? [])].some((g) => g)) plug();
+}
+
 /** Everything outside the race that listens: keys, the HUD's own buttons, the page going away. */
 export function wireChrome(w: Wiring): void {
   const { hud, controls, titleEl } = w;
+  wireNav(w);
   controls.onPause = () => w.setPaused(!w.paused());
   controls.onAny = () => {
     unlockAudio();

@@ -374,4 +374,9 @@ export const RU: Table = {
   beatUnlock: 'Открыто',
   beatAch: 'Достижение',
   beatGarage: 'Новое в гараже',
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  moreOpts: 'Ещё настройки',
+  profile: 'Профиль',
+  hintSlapPad: 'A — удар',
+  slapNowPad: 'Жми A — удар!',
 };

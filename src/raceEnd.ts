@@ -48,6 +48,16 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
   const ach = afterRace(save, { place, falls, kos: w.kos, near: w.flair.near, chain: w.flair.best });
   submitSane('takedowns', save.life.kos, takedownsWrong(save, w.kos));
   storeSave(save);
+  // the profile's count, from its own chunk (S11): stored again once it is in. A tab closed in between
+  // loses this one race from the profile and nothing else.
+  const count = { place, div: w.divIndex, ride: save.garage.cur, chain: w.flair.best, places: of((r) => r.place) };
+  void import('./profileCount').then(
+    (m) => {
+      m.countRace(save.prof, count);
+      storeSave(save);
+    },
+    () => {},
+  );
   funnel.raceDone(place);
   tele.raceEnd(s);
   for (const kind of daily.done) funnel.event('daily_done', { kind, done: daily.rows.filter((r) => r.done).length });

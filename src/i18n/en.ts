@@ -379,6 +379,11 @@ export const EN = {
   beatUnlock: 'Unlocked',
   beatAch: 'Achievement',
   beatGarage: 'New in the garage',
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  moreOpts: 'More settings',
+  profile: 'Profile',
+  hintSlapPad: 'A slap',
+  slapNowPad: 'Press A to slap!',
 };
 
 export type Key = keyof typeof EN;

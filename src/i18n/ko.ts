@@ -373,4 +373,9 @@ export const KO: Table = {
   beatUnlock: '해금',
   beatAch: '업적',
   beatGarage: '차고에 새로 들어옴',
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  moreOpts: '추가 설정',
+  profile: '프로필',
+  hintSlapPad: 'A로 후려치기',
+  slapNowPad: 'A로 후려쳐!',
 };

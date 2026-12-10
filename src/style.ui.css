@@ -128,3 +128,11 @@
 .scrollhint svg { transform: rotate(180deg); }
 .more-below > .scrollhint { display: inline-flex; }
 #results.more-below .card .again { bottom: calc(max(8px, env(safe-area-inset-bottom)) + 30px); }
+/* S11: the profile in the title card's other corner; the frame on what the arrow keys or a pad have
+   focused (menuNav.ts puts .kbnav on the page; a pointer press takes it off); the second settings page. */
+.iconbtn.profgo { right: auto; left: 10px; }
+.kbnav :focus { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px var(--ink); }
+.opt.vol { cursor: default; } .opt.vol input { width: 46%; accent-color: var(--ink); }
+.opt.danger { background: var(--red); color: #fff; }
+.wipeask { margin: 10px 0; font-weight: 800; }
+.prof h3 { margin: 10px 0 2px; font-size: 15px; }

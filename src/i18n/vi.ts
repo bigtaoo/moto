@@ -373,4 +373,9 @@ export const VI: Table = {
   beatUnlock: 'Đã mở khóa',
   beatAch: 'Thành tích',
   beatGarage: 'Mới trong gara',
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  moreOpts: 'Cài đặt khác',
+  profile: 'Hồ sơ',
+  hintSlapPad: 'A tát',
+  slapNowPad: 'Nhấn A để tát!',
 };

@@ -15,6 +15,7 @@ import type { QualityMode } from './view/quality';
 import { isLang, type Lang } from './i18n';
 import { newStreak, ACH_IDS, type Streak, type Life } from './rewards';
 import { migrate, SAVE_V, type RawSave } from './saveVersions';
+import { newProf, readProf, type Prof } from './profile';
 
 export interface Save {
   /** The save's format version (src/saveVersions.ts); a save without one is v0. */
@@ -90,6 +91,13 @@ export interface Save {
   /** Achievements won (src/rewards.ts ids) and the lifetime counts they need. */
   ach: string[];
   life: Life;
+  /** S11, settings' second page: music and effects volume (0..1, under their switches), colour-blind shapes, the key preset (0 or 1, src/view/input.ts setKeyset). */
+  musicVol: number;
+  sfxVol: number;
+  cb: boolean;
+  keys: number;
+  /** S11: the profile page's own counts (src/profile.ts). */
+  prof: Prof;
 }
 
 const num = (v: unknown): number => {
@@ -159,6 +167,11 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     streak: newStreak(),
     ach: [],
     life: { kos: 0, wins: 0 },
+    musicVol: 1,
+    sfxVol: 1,
+    cb: false,
+    keys: 0,
+    prof: newProf(),
   };
   if (!raw) return { save: fresh, ok: true };
   let parsed: unknown;
@@ -193,6 +206,8 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     };
     /** A count or amount: a whole number, 0 or more (junk, NaN or a negative is 0). */
     const count = (v: unknown) => Math.max(0, Math.floor(num(v)));
+    /** A volume, 0..1; a missing one is full. */
+    const vol = (v: unknown) => (v === undefined ? 1 : Math.max(0, Math.min(1, num(v))));
     // a rival id the race can look up: anything else would throw at the finish, after the race had paid out
     const grudges = Array.isArray(s.grudges)
       ? s.grudges.filter((n, i, a) => Number.isInteger(n) && n >= 1 && n <= ROSTER.length && a.indexOf(n) === i)
@@ -249,6 +264,11 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       },
       ach: Array.isArray(s.ach) ? ACH_IDS.filter((id) => s.ach!.includes(id)) : [],
       life: { kos: count(s.life?.kos), wins: count(s.life?.wins) },
+      musicVol: vol(s.musicVol),
+      sfxVol: vol(s.sfxVol),
+      cb: s.cb === true,
+      keys: s.keys === 1 ? 1 : 0,
+      prof: readProf(s.prof),
     };
     return { save, ok: true };
   } catch {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { keyOf } from './input';
+import { setKeyset } from './keyset';
 
 // S01: the game's keys on non-Latin and non-QWERTY layouts. Each case is what the browser reports for that
 // layout: `code` is the key's spot on a US keyboard, `key` what it types there.
@@ -68,5 +69,24 @@ describe('keys by position', () => {
     ]);
     expect(keyOf({ key: 'D' })).toBe('d');
     expect(keyOf({ code: '', key: 'ArrowRight' })).toBe('arrowright');
+  });
+
+  // S11: the second preset moves slap, brake and taunt to Z X C and leaves the letters of the first unused
+  it('Z X C preset, and back', () => {
+    setKeyset(1);
+    try {
+      expect([at('KeyZ', 'z'), at('KeyX', 'x'), at('KeyC', 'c')]).toEqual(['j', 's', 't']);
+      expect([at('KeyA', 'a'), at('KeyD', 'd'), at('KeyS', 's'), at('KeyJ', 'j'), at('KeyT', 't')]).toEqual([
+        '',
+        '',
+        '',
+        '',
+        '',
+      ]);
+      expect([at('ArrowLeft', 'ArrowLeft'), at('Space', ' '), at('KeyP', 'p')]).toEqual(['arrowleft', ' ', 'p']);
+    } finally {
+      setKeyset(0);
+    }
+    expect([at('KeyA', 'a'), at('KeyJ', 'j'), at('KeyZ', 'z')]).toEqual(['a', 'j', 'z']);
   });
 });

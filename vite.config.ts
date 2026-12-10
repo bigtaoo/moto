@@ -19,7 +19,7 @@ const git = (cmd: string): string => {
 const rev = git('git rev-parse --short=7 HEAD');
 const version = rev ? `${pkg}+${rev}${git('git status --porcelain -uno') ? '.dirty' : ''}` : pkg;
 
-// ?stats in a dev build posts its samples here (src/view/stats.ts): one line each in the dev server's log, so
+// ?stats in a dev build posts its samples here (src/view/devStats.ts): one line each in the dev server's log, so
 // a phone on USB (`adb reverse tcp:5182 tcp:5182`, the `phone` entry in .claude/launch.json) can be measured from the desktop. Dev server only.
 const phoneStats = (): Plugin => ({
   name: 'phone-stats',

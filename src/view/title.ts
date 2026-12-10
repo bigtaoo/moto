@@ -30,6 +30,10 @@ const launchButton = (save: Save): string =>
 const optsButton = (): string =>
   `<button class="iconbtn optsgo" title="${t('settings')}" aria-label="${t('settings')}">${icon('soundOn')}</button>`;
 
+/** S11: the player's profile, in the other corner. */
+const profButton = (): string =>
+  `<button class="iconbtn profgo" title="${t('profile')}" aria-label="${t('profile')}">${icon('user')}</button>`;
+
 /** The next ride the player doesn't own, and how far off it is. */
 function nextRide(save: Save): string {
   const i = VEHICLES.findIndex((_, v) => {
@@ -138,6 +142,7 @@ export function titleInfo(save: Save, fresh: Unlocked[] = [], ad = false): strin
     freeTile(save);
   return (
     optsButton() +
+    profButton() +
     streak(save, ad) +
     nextStop(save) +
     nextRide(save) +

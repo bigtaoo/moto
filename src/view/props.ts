@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import type { World } from '../sim/world';
 import { place } from './road';
 import { makeWeapon } from './rider';
+import { ACCESS } from './access';
+import type { WeaponKind } from '../sim/config';
 import { Kit, cached, kitMaterial, paintedMaterial, prim, roundedBox, shared } from './toon';
 
 const MAX_CARS = 48;
@@ -214,7 +216,13 @@ export class PatrolView {
   }
 }
 
-/** The gold ring under every pickup: one geometry and material for all of them, kept across races. */
+/**
+ * The gold ring under every pickup: one geometry and material for all of them, kept across races. With the
+ * colour-blind shapes on (S11) each weapon's ring has its own outline -- the pan's round, the bat's a
+ * triangle, the oil's a square -- on top of the weapons' own shapes.
+ */
+const RING_SIDES: Record<WeaponKind, number> = { pan: 24, bat: 3, oil: 4 };
+const ringGeos = new Map<number, THREE.BufferGeometry>();
 let ringGeo: THREE.BufferGeometry | null = null;
 let ringMat: THREE.Material | null = null;
 
@@ -248,10 +256,16 @@ export class Pickups {
     this.group.add(this.proto);
   }
 
-  private ring(): THREE.Mesh {
+  private ring(kind?: WeaponKind): THREE.Mesh {
     ringGeo ??= shared(new THREE.TorusGeometry(0.9, 0.08, 6, 24));
     ringMat ??= shared(new THREE.MeshBasicMaterial({ color: 0xf2c230 }));
-    const ring = new THREE.Mesh(ringGeo, ringMat);
+    let geo = ringGeo;
+    const n = kind && ACCESS.cb ? RING_SIDES[kind] : 24;
+    if (n !== 24) {
+      geo = ringGeos.get(n) ?? shared(new THREE.TorusGeometry(0.95, 0.1, 6, n));
+      ringGeos.set(n, geo);
+    }
+    const ring = new THREE.Mesh(geo, ringMat);
     ring.rotation.x = Math.PI / 2;
     ring.position.y = 0.08;
     return ring;
@@ -269,7 +283,7 @@ export class Pickups {
         const spin = new THREE.Group();
         spin.add(wpn);
         const root = new THREE.Group();
-        root.add(spin, this.ring());
+        root.add(spin, this.ring(k.kind));
         v = { root, spin, seen: stamp };
         this.views.set(k.id, v);
         this.group.add(root);
@@ -282,6 +296,24 @@ export class Pickups {
     // deleting the entry being visited is safe in Map.forEach
     this.views.forEach(this.sweep);
   }
+}
+
+let foeGeo: THREE.BufferGeometry | null = null;
+let foeMat: THREE.Material | null = null;
+
+/**
+ * S11, colour-blind shapes: a rival's hat with a dark arrowhead over it pointing down at the head, so a foe
+ * is told from the player by shape, not by the colours of the dummies. The player wears no mark.
+ */
+export function foeMark(hat: THREE.Object3D | null): THREE.Object3D {
+  foeGeo ??= shared(new THREE.ConeGeometry(0.15, 0.32, 4).rotateX(Math.PI));
+  foeMat ??= shared(new THREE.MeshBasicMaterial({ color: 0x16161a }));
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(foeGeo, foeMat);
+  m.position.y = 0.62;
+  g.add(m);
+  if (hat) g.add(hat);
+  return g;
 }
 
 let disc: THREE.BufferGeometry | null = null;

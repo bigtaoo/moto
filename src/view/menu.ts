@@ -1,6 +1,9 @@
 // The pause menu: resume, restart the race, music and effects, the graphics setting, and how to play.
 // The same card, minus the race's own rows, is the title's settings: before 3.3.37 a player had to
 // start a race and pause it to reach the sound switches, the graphics setting or how to play.
+// S11: "More settings" opens a second page that view/moreOpts.ts draws from its own chunk (volumes,
+// colour-blind shapes, full screen, the key preset, deleting the save); its buttons carry data-m, not
+// data-a, so only its Back comes through here.
 
 import { icon } from './icons';
 import { controlKind, STEER_WORD, SLAP_WORD } from './input';
@@ -33,6 +36,8 @@ export interface MenuActions {
   lang: (l: Lang | null) => void;
   /** Leave the race and go back to the title card. */
   home: () => void;
+  /** Draw the second page into the card; `offRoad`: opened from the title, not a race. */
+  more: (card: HTMLElement, offRoad: boolean) => void;
 }
 
 const QUALITIES: QualityMode[] = ['auto', 'low', 'high'];
@@ -51,6 +56,7 @@ export class Menu {
     quality() {},
     lang() {},
     home() {},
+    more() {},
   };
   private settings: MenuSettings = {
     music: true,
@@ -63,7 +69,7 @@ export class Menu {
     cupOf: CUP_RACES,
   };
   /** The card's page: the switches, how to play, or the list of languages. */
-  private page: 'main' | 'help' | 'langs' = 'main';
+  private page: 'main' | 'help' | 'langs' | 'more' = 'main';
   /** 'pause' is the race's menu; 'settings' is the same card off the road, with a Done instead. */
   private mode: 'pause' | 'settings' = 'pause';
 
@@ -131,9 +137,12 @@ export class Menu {
         this.page = 'help';
         break;
       case 'langs':
-        this.page = 'langs';
+      case 'more':
+        this.page = a as 'langs' | 'more';
         break;
       case 'back':
+        // back on the main page, the row that led away keeps the focus
+        a = this.page === 'main' ? 'resume' : this.page;
         this.page = 'main';
         break;
       default:
@@ -145,7 +154,7 @@ export class Menu {
         }
     }
     this.draw();
-    const BACK: Record<string, string> = { help: 'back', langs: 'back', back: 'help' };
+    const BACK: Record<string, string> = { help: 'back', langs: 'back' };
     (this.el.querySelector(`button[data-a="${BACK[a] ?? a}"]`) as HTMLButtonElement | null)?.focus({
       preventScroll: true,
     });
@@ -164,6 +173,11 @@ export class Menu {
           ${CODES.map((c) => sw(`l:${c}`, NATIVE[c], '', cur === c)).join('')}
         </div>
         <button class="primary" data-a="back">${icon('left')} ${t('back')}</button>`;
+      return;
+    }
+    if (this.page === 'more') {
+      card.innerHTML = '';
+      this.on.more(card, this.mode === 'settings');
       return;
     }
     if (this.page === 'help') {
@@ -192,6 +206,7 @@ export class Menu {
         ${sw('shake', t('shake'), t(s.shake ? 'on' : 'off'), s.shake)}
         ${sw('quality', t('graphics'), t(Q_NAMES[s.quality]))}
         ${sw('langs', t('language'), (s.lang ?? s.auto).toUpperCase())}
+        <button class="opt" data-a="more"><span>${t('moreOpts')}</span><b>${icon('right')}</b></button>
         <button class="opt" data-a="help"><span>${t('howTo')}</span><b>?</b></button>
       </div>
       ${
