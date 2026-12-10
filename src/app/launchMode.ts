@@ -9,7 +9,7 @@ import { LAUNCH, Launch, launchCash } from '../sim/launch';
 import { LaunchView } from '../view/launch';
 import { ENVS } from '../view/env';
 import type { Stage } from '../view/stage';
-import { PAINTS, HATS } from '../shop';
+import { PAINTS, HATS, BACKS } from '../shop';
 import { type Save, storeSave } from '../meta';
 import { sfx, music, raceTrack, TITLE_TRACK } from '../view/audio';
 import { buzz } from '../haptics';
@@ -71,7 +71,7 @@ export class LaunchMode {
     this.view?.dispose();
     const seed = (this.save.races * 131 + ++this.round * 977) % 99991;
     this.l = new Launch(seed);
-    const paint = PAINTS[this.save.paint.cur];
+    const paint = PAINTS[this.save.paint.cur] ?? PAINTS[0];
     this.view = new LaunchView(
       this.stage,
       this.l,
@@ -79,6 +79,7 @@ export class LaunchMode {
       ENVS[this.div.env],
       paint,
       HATS[this.save.hat.cur],
+      BACKS[this.save.back.cur],
       this.save.garage.cur,
     );
     this.acc = 0;

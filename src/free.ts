@@ -7,6 +7,7 @@
 import * as C from './sim/config';
 import * as L from './sim/ladder';
 import type { World } from './sim/world';
+import type { Mutator } from './sim/fun';
 import type { Save } from './meta';
 import { reached } from './garageRules';
 import { stageLabel, stageName } from './names';
@@ -29,6 +30,8 @@ export interface Free {
   div: number;
   tier: number;
   stake: number;
+  /** S14: ridden on this week's theme (the weekly mutator), from the week page. */
+  mut?: Mutator;
 }
 
 /** Free races open as the security shift does: with the first cup over, there is both a track to pick

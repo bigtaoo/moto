@@ -373,11 +373,13 @@ export const JA: Table = {
   beatUnlock: '解放',
   beatAch: '実績',
   beatGarage: 'ガレージに新着',
-  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in late/xx.late.ts)
   moreOpts: 'その他の設定',
   profile: 'プロフィール',
   hintSlapPad: 'A でビンタ',
   slapNowPad: 'A でビンタ！',
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: '相棒',
+  // S14
+  weekGo: '今週：{name}',
 };

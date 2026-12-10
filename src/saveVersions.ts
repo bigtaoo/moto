@@ -60,6 +60,12 @@ const STEPS: ((s: RawSave) => void)[] = [
     s.reborn = Math.max(0, Math.floor(num(s.reborn)));
     if (!obj(s.pit)) s.pit = {};
   },
+  // v3 -> v4 (S14): the back items and the collection (weekly tasks, the book, the new achievements). An
+  // older save owns no back item and has seen nothing yet; src/col.ts starts its week on first read.
+  (s) => {
+    if (!obj(s.back)) s.back = { cur: 0, owned: [0] };
+    if (!obj(s.col)) s.col = {};
+  },
 ];
 
 /** The version a save written by this build carries. */

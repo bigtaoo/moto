@@ -12,7 +12,8 @@ import { reached, rideState } from '../garageRules';
 import { riderName } from '../cup';
 import { rows, FIRST_WIN_PAY } from '../daily';
 import { t, money, type Key } from '../i18n';
-import { ACHIEVEMENTS, dayMult, type Unlocked } from '../rewards';
+import { ACH_ALL, dayMult, type Unlocked } from '../rewards';
+import { weeklyMutator } from '../sim/fun';
 import { shiftOpen } from '../shift';
 import { freeOpen } from '../free';
 import { dailyRaceOpen } from '../dailyRace';
@@ -80,17 +81,8 @@ function streak(save: Save, ad: boolean): string {
   if (!s.pay) return '';
   const paid = s.doubled ? s.pay * 2 : s.pay;
   const x2 = ad ? `<button class="x2">${icon('play')} ${t('streakX2')}</button>` : '';
-  return `<div class="tl streak"><span>${icon('flame')} ${t('streakDay', { n: s.n })}</span><span><em>+${money(paid)}</em>${x2}</span></div>`;
-}
-
-/** Every achievement: won ones ticked (`fresh`: just now, highlighted), the rest with what they ask and pay.
- *  The body of the achievements page (3.3.66); the title card carries only the tile that opens it. */
-export function achHtml(save: Save, fresh: Unlocked[]): string {
-  return ACHIEVEMENTS.map((a) => {
-    const got = save.ach.includes(a.id);
-    const cls = fresh.some((f) => f.id === a.id) ? 'got new' : got ? 'got' : '';
-    return `<div class="ac ${cls}"><span><b>${t(`a_${a.id}` as Key)}</b><small>${t(`ad_${a.id}` as Key)}</small></span><i>${got ? icon('star') : '+' + money(a.pay)}</i></div>`;
-  }).join('');
+  // S14: the row opens the streak's 7-day calendar (src/view/weekPage.ts)
+  return `<div class="tl streak calgo" role="button" tabindex="0"><span>${icon('flame')} ${t('streakDay', { n: s.n })}</span><span><em>+${money(paid)}</em>${x2}</span></div>`;
 }
 
 /**
@@ -126,11 +118,17 @@ export function dailyPage(save: Save): { done: number; of: number; race: boolean
   };
 }
 
+/** S14: the week's theme, a banner that opens the week page (its tasks, and a free race on the theme). */
+const weekBanner = (save: Save): string =>
+  freeOpen(save)
+    ? `<button class="wkgo">${icon('flag')} ${t('weekGo', { name: `<b>${t(`mut_${weeklyMutator(Date.now())}` as Key)}</b>` })}</button>`
+    : '';
+
 /** The returning player's goals, as HTML for the title card; `ad`: the streak's doubling ad is on offer. */
 export function titleInfo(save: Save, fresh: Unlocked[] = [], ad = false): string {
   if (save.races === 0) return '';
   const d = dailyPage(save);
-  const got = save.ach.length;
+  const got = save.ach.length + ((save.col.ach as unknown[] | undefined)?.length ?? 0);
   // where they stand, then where they can go: one tap each, instead of a column to scroll through.
   // 3.3.67: in two ranks. The garage and the shift are what a race sends you to, so they are wide and
   // come first; the four side screens are small tiles under them. One flat grid of six made every
@@ -138,7 +136,7 @@ export function titleInfo(save: Save, fresh: Unlocked[] = [], ad = false): strin
   const dests = garageButton(save) + (shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : '');
   const side =
     `<button class="shift dailygo${d.done < d.of ? '' : ' has'}"><span>${icon('bang')} ${t('daily')}</span><small>${d.done}/${d.of}${d.race ? ` · ${t('dRace')}` : ''}</small></button>` +
-    `<button class="shift achsgo${fresh.length ? ' has' : ''}"><span>${icon('star')} ${t('achievements', { n: got, m: ACHIEVEMENTS.length })}</span><small>${fresh.length ? t('achNew', { n: fresh.length }) : t('achTip')}</small></button>` +
+    `<button class="shift achsgo${fresh.length ? ' has' : ''}"><span>${icon('star')} ${t('achievements', { n: got, m: ACH_ALL })}</span><small>${fresh.length ? t('achNew', { n: fresh.length }) : t('achTip')}</small></button>` +
     boardButton() +
     launchButton(save) +
     freeTile(save);
@@ -146,6 +144,7 @@ export function titleInfo(save: Save, fresh: Unlocked[] = [], ad = false): strin
     optsButton() +
     profButton() +
     streak(save, ad) +
+    weekBanner(save) +
     nextStop(save) +
     nextRide(save) +
     nemesis(save) +

@@ -374,11 +374,13 @@ export const PL: Table = {
   beatUnlock: 'Odblokowano',
   beatAch: 'Osiągnięcie',
   beatGarage: 'Nowość w garażu',
-  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in late/xx.late.ts)
   moreOpts: 'Więcej ustawień',
   profile: 'Profil',
   hintSlapPad: 'A uderzenie',
   slapNowPad: 'Wciśnij A, by uderzyć!',
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: 'Partner',
+  // S14
+  weekGo: 'W tym tygodniu: {name}',
 };

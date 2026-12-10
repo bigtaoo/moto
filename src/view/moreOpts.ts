@@ -7,7 +7,7 @@ import { setKeyset } from './keyset';
 import { ACCESS } from './access';
 import { icon } from './icons';
 import { t } from '../i18n';
-import { pw } from '../i18n/pageWords';
+import { tl } from '../i18n/late';
 import { storeSave, type Save } from '../meta';
 import { changeMore } from '../settingsMore';
 import { savesSettled } from '../platform';
@@ -34,17 +34,17 @@ export function drawMore(card: HTMLElement, save: Save, offRoad: boolean): void 
       <div class="opts">
         ${slider('music', t('music'), save.musicVol)}
         ${slider('sfx', t('effects'), save.sfxVol)}
-        ${sw('cb', pw('cbMode'), t(save.cb ? 'on' : 'off'), save.cb)}
-        ${canFull() ? sw('full', pw('fullscreen'), t(full ? 'on' : 'off'), full) : ''}
-        ${sw('keys', pw('keyset'), KEYSETS[save.keys])}
-        ${offRoad ? sw('wipe', pw('wipe'), icon('warn')) : ''}
+        ${sw('cb', tl('cbMode'), t(save.cb ? 'on' : 'off'), save.cb)}
+        ${canFull() ? sw('full', tl('fullscreen'), t(full ? 'on' : 'off'), full) : ''}
+        ${sw('keys', tl('keyset'), KEYSETS[save.keys])}
+        ${offRoad ? sw('wipe', tl('wipe'), icon('warn')) : ''}
       </div>`;
   };
   const ask = () => {
-    card.innerHTML = `<h2>${pw('wipe')}</h2>
-      <p class="wipeask">${pw('wipeAsk')}</p>
+    card.innerHTML = `<h2>${tl('wipe')}</h2>
+      <p class="wipeask">${tl('wipeAsk')}</p>
       <button class="primary" data-m="no">${icon('left')} ${t('back')}</button>
-      <div class="opts"><button class="opt danger" data-m="yes"><span>${pw('wipeYes')}</span><b>${icon('warn')}</b></button></div>`;
+      <div class="opts"><button class="opt danger" data-m="yes"><span>${tl('wipeYes')}</span><b>${icon('warn')}</b></button></div>`;
   };
   const focus = (sel: string) => card.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true });
   page();
@@ -110,7 +110,7 @@ export function drawMore(card: HTMLElement, save: Save, offRoad: boolean): void 
         case 'yes': {
           ac.abort();
           storeSave(changeMore.wipe(save));
-          card.innerHTML = `<h2>${pw('wipe')}</h2>`;
+          card.innerHTML = `<h2>${tl('wipe')}</h2>`;
           // the fresh save is written before the page starts over on it
           void savesSettled().then(() => location.reload());
           return;

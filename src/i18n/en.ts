@@ -379,13 +379,15 @@ export const EN = {
   beatUnlock: 'Unlocked',
   beatAch: 'Achievement',
   beatGarage: 'New in the garage',
-  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in late/xx.late.ts)
   moreOpts: 'More settings',
   profile: 'Profile',
   hintSlapPad: 'A slap',
   slapNowPad: 'Press A to slap!',
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: 'Mate',
+  // S14
+  weekGo: 'This week: {name}',
 };
 
 export type Key = keyof typeof EN;

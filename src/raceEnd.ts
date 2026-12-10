@@ -5,6 +5,7 @@ import type { World } from './sim/world';
 import { stuntPay } from './sim/flair';
 import type { Save } from './meta';
 import { storeSave } from './meta';
+import type { ProfCount } from './raceTally';
 import { cupGoal, goalText, riderName } from './cup';
 import { settleRace } from './career';
 import { riderLabel, stageLabel, stageName, tierName } from './names';
@@ -17,6 +18,21 @@ import type { RaceResult } from './view/results';
 import * as platform from './platform';
 import * as funnel from './funnel';
 import * as tele from './telemetry';
+
+/**
+ * What a race counts beyond its pay -- the profile (S11, cup races: `prof`), the week, the book and S14's
+ * achievements (src/raceTally.ts) -- from its own chunk, the save stored again once it is in. A tab closed
+ * in between loses this one race from those counts and nothing else.
+ */
+export function tallyLater(save: Save, w: World, falls: number, prof?: ProfCount): void {
+  void import('./raceTally').then(
+    (m) => {
+      m.tallyRace(save, w, falls, prof);
+      storeSave(save);
+    },
+    () => {},
+  );
+}
 
 /** `falls`: times the player came off this race. */
 export function settleWorld(save: Save, w: World, falls: number): RaceResult {
@@ -50,16 +66,14 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
   const ach = afterRace(save, { place, falls, kos: w.kos, near: w.flair.near, chain: w.flair.best });
   submitSane('takedowns', save.life.kos, takedownsWrong(save, w.kos));
   storeSave(save);
-  // the profile's count, from its own chunk (S11): stored again once it is in. A tab closed in between
-  // loses this one race from the profile and nothing else.
-  const count = { place, div: w.divIndex, ride: save.garage.cur, chain: w.flair.best, places: of((r) => r.place) };
-  void import('./profileCount').then(
-    (m) => {
-      m.countRace(save.prof, count);
-      storeSave(save);
-    },
-    () => {},
-  );
+  // the profile's count (S11) and the week, the book and S14's achievements, from their own chunk
+  tallyLater(save, w, falls, {
+    place,
+    div: w.divIndex,
+    ride: save.garage.cur,
+    chain: w.flair.best,
+    places: of((r) => r.place),
+  });
   funnel.raceDone(place);
   tele.raceEnd(s);
   for (const kind of daily.done) funnel.event('daily_done', { kind, done: daily.rows.filter((r) => r.done).length });

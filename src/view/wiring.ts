@@ -76,9 +76,12 @@ export function wireMenu(w: Wiring): void {
       void loadLang(l ?? platform.language()).then(() => w.relocalize());
     },
     home: w.home,
-    // S11: the second page comes in its own chunk
+    // S11: the second page comes in its own chunk, with its words
     more: (card, offRoad) => {
-      void import('./moreOpts').then((m) => m.drawMore(card, w.save(), offRoad));
+      // its words are the late table's (src/i18n/late.ts), fetched with it: until then they would read English
+      void Promise.all([import('./moreOpts'), import('../i18n/late').then((l) => l.loadLate())]).then(([m]) =>
+        m.drawMore(card, w.save(), offRoad),
+      );
     },
   };
 }

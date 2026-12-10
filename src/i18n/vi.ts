@@ -373,11 +373,13 @@ export const VI: Table = {
   beatUnlock: 'Đã mở khóa',
   beatAch: 'Thành tích',
   beatGarage: 'Mới trong gara',
-  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in late/xx.late.ts)
   moreOpts: 'Cài đặt khác',
   profile: 'Hồ sơ',
   hintSlapPad: 'A tát',
   slapNowPad: 'Nhấn A để tát!',
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: 'Đồng đội',
+  // S14
+  weekGo: 'Tuần này: {name}',
 };

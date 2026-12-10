@@ -4,8 +4,8 @@
 // countdown, results and shop).
 // Everything a race pays in the game is paid here too (raceEnd.ts): stunts, the boss on a cup's last race,
 // the mutator on its 2nd, the day's challenges and first win, achievements, and the login streak (a day is
-// `races a day` races). At the end: what was earned, by source, and -- counted apart, because only paint
-// and hats can spend it -- what the showing off paid into the show purse and how much of the wardrobe it
+// `races a day` races). At the end: what was earned, by source, and -- counted apart, because only the
+// looks can spend it -- what the showing off paid into the show purse and how much of the wardrobe it
 // bought.
 // S13 (3.3.109): the pit too -- a sponsor deal whenever none is running, insurance after a race that was
 // fined, and once the wardrobe is bought, the show purse's rentals -- and the rebuild: with [rebuilds] > 0
@@ -26,7 +26,11 @@ import { stuntPay } from '../src/sim/flair';
 import { MUTATOR, MUTATORS } from '../src/sim/fun';
 import { dailyFor, scoreDaily } from '../src/daily';
 import { afterRace, unlock, visit, dayMult } from '../src/rewards';
-import { PAINTS, HATS, HAT_PRICE, wear, wearState, wearPrice } from '../src/shop';
+import { PAINTS, HATS, BACKS, NOT_SOLD, wear, wearState, wearPrice, wearTier } from '../src/shop';
+import { extend } from '../src/wardrobe';
+import { tallyRace } from '../src/raceTally';
+import { PAGES, claimPage } from '../src/book';
+import { colOf } from '../src/col';
 import {
   buyTune,
   tunePrice,
@@ -55,15 +59,18 @@ const rebuiltAt: string[] = [];
 let idle = 0;
 let racesAll = 0;
 const OVERHEAD_S = 20;
-/** Every paint and hat. */
-const WARDROBE = PAINTS.reduce((a, p) => a + p.price, 0) + HAT_PRICE.reduce((a, p) => a + p, 0);
+// S14: the wardrobe's 20 hats, 15 paints and 8 back items; the top tiers are not for sale
+extend();
 /** Everything on sale in the looks tab, cheapest first: what the show purse is for (3.3.79). */
-const LOOKS: readonly (readonly ['paint' | 'hat', number])[] = [
+const LOOKS: readonly (readonly ['paint' | 'hat' | 'back', number])[] = [
   ...PAINTS.map((_, i) => ['paint', i] as const),
   ...HATS.map((_, i) => ['hat', i] as const),
+  ...BACKS.map((_, i) => ['back', i] as const),
 ]
-  .filter(([, i]) => i > 0)
+  .filter(([k, i]) => i > 0 && wearTier(k, i) !== NOT_SOLD)
   .sort((a, b) => wearPrice(a[0], a[1]) - wearPrice(b[0], b[1]));
+/** Every paint, hat and back item on sale. */
+const WARDROBE = LOOKS.reduce((a, [k, i]) => a + wearPrice(k, i), 0);
 
 const src: Record<string, number> = {};
 const add = (k: string, v: number) => (src[k] = (src[k] ?? 0) + v);
@@ -192,6 +199,20 @@ for (let run = 0; run < careers; run++) {
         0,
       ),
     );
+    // S14: the week's tasks, the tiered achievements and the book's pages (src/raceTally.ts); a cup race
+    // only -- the bot rides no free races, so the week's theme task is the one it never finishes
+    const cash0 = save.cash;
+    const show0 = save.show;
+    tallyRace(
+      save,
+      w,
+      falls,
+      { place: w.player.place, div: w.divIndex, ride: save.garage.cur, chain: w.flair.best, places: [] },
+      (day - 1) * 86_400_000,
+    );
+    for (const p of PAGES) claimPage(save, colOf(save, (day - 1) * 86_400_000), p);
+    add('weekly tasks', save.cash - cash0);
+    show('week, ach2, book', save.show - show0);
     const m = (w.time + OVERHEAD_S) / 60;
     mins += m;
     cupMins += m;
@@ -308,7 +329,7 @@ for (const [k, v] of Object.entries(src).sort((a, b) => b[1] - a[1]))
   console.log(
     `${k.padEnd(16)} ${String(Math.round(v / careers)).padStart(8)}  ${((v / all) * 100).toFixed(1).padStart(5)}%`,
   );
-console.log('-- the show purse, which only paint and hats can spend:');
+console.log('-- the show purse, which only the looks and the rentals can spend:');
 for (const [k, v] of Object.entries(shown).sort((a, b) => b[1] - a[1]))
   console.log(`${k.padEnd(16)} ${String(Math.round(v / careers)).padStart(8)}`);
 console.log('-- the pit (S13), per career:');

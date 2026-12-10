@@ -371,11 +371,13 @@ export const ZH: Table = {
   beatUnlock: '已解锁',
   beatAch: '成就',
   beatGarage: '车库上新',
-  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in late/xx.late.ts)
   moreOpts: '更多设置',
   profile: '玩家档案',
   hintSlapPad: 'A 挥拳',
   slapNowPad: '按 A 挥拳！',
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: '队友',
+  // S14
+  weekGo: '本周：{name}',
 };

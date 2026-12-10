@@ -22,7 +22,7 @@ export interface Paint {
  * plays to the crowd takes about $41k into that purse, so the whole wardrobe ($61,700) is out of reach on
  * race pay alone and the two trophies are what a showman has over a racer.
  */
-export const PAINTS: readonly Paint[] = [
+export const PAINTS: Paint[] = [
   { body: C.PLAYER_BODY, ride: C.PLAYER_RIDE, mark: 0xf4d23c, price: 0 },
   { body: 0xd83a2e, ride: 0xf2f2f2, mark: 0xffd23c, price: 400 },
   { body: 0x7fd6b4, ride: 0x2b2b33, mark: 0xff6fa8, price: 900 },
@@ -36,10 +36,17 @@ export const PAINTS: readonly Paint[] = [
   { body: 0x9ff2d0, ride: 0xd4af37, mark: 0x1b1b1b, price: 0, reborn: 4 },
 ];
 
-/** Hats for the dummy (looks only, they wobble), bought once and kept. 0 is bare-headed. Names: `hat0`.. */
-export const HATS = ['none', 'cap', 'party', 'top', 'cowboy', 'viking', 'cone'] as const;
-export type Hat = (typeof HATS)[number];
+/**
+ * Hats for the dummy (looks only, they wobble), bought once and kept. 0 is bare-headed. Names: `hat0`..
+ * S14: these lists are the first screen's; src/wardrobe.ts (lazy) pushes the rest onto them -- 13 more
+ * hats, 5 more paints and the back items -- before anything that draws them is built.
+ */
+export const HATS: string[] = ['none', 'cap', 'party', 'top', 'cowboy', 'viking', 'cone'];
+export type Hat = string;
 export const HAT_PRICE = [0, 300, 600, 1100, 2800, 7000, 22000];
+/** S14: the third kind, worn on the back. 0 is nothing; the rest come from src/wardrobe.ts. */
+export const BACKS: string[] = ['none'];
+export const BACK_PRICE = [0];
 
 /**
  * The season (`save.tier`) each paint and hat goes on sale in. Once the upgrades are capped the later seasons
@@ -61,12 +68,19 @@ export const HAT_PRICE = [0, 300, 600, 1100, 2800, 7000, 22000];
  */
 export const PAINT_TIER = [0, 0, 0, 0, 1, 2, 0, 0, 0, 0];
 export const HAT_TIER = [0, 0, 0, 0, 1, 1, 2];
+/** S14: never on sale -- given by the weekly tasks, the book or an achievement (src/wardrobe.ts). */
+export const BACK_TIER = [0];
+export const NOT_SOLD = 99;
 
+/** What the wardrobe rules read of a save. */
+export type WearSave = Pick<Save, 'paint' | 'hat' | 'back'>;
 export type PaintState = 'on' | 'owned' | 'buy' | 'locked';
-type Wardrobe = 'paint' | 'hat';
-export const wearPrice = (k: Wardrobe, i: number) => (k === 'paint' ? PAINTS[i].price : HAT_PRICE[i]);
-/** The season paint or hat `i` goes on sale in. */
-export const wearTier = (k: Wardrobe, i: number) => (k === 'paint' ? PAINT_TIER[i] : HAT_TIER[i]);
+export type Wardrobe = 'paint' | 'hat' | 'back';
+export const wearPrice = (k: Wardrobe, i: number) =>
+  k === 'paint' ? PAINTS[i].price : (k === 'hat' ? HAT_PRICE : BACK_PRICE)[i];
+/** The season paint, hat or back item `i` goes on sale in (NOT_SOLD: never). */
+export const wearTier = (k: Wardrobe, i: number) =>
+  (k === 'paint' ? PAINT_TIER : k === 'hat' ? HAT_TIER : BACK_TIER)[i];
 
 export function wearState(save: Save, k: Wardrobe, i: number): PaintState {
   if (save[k].cur === i) return 'on';
@@ -82,7 +96,7 @@ export function wearState(save: Save, k: Wardrobe, i: number): PaintState {
  * cash, so it stopped having that argument -- showing off pays for it instead (src/career.ts settleRace).
  */
 export function wear(save: Save, k: Wardrobe, i: number): boolean {
-  if (!Number.isInteger(i) || i < 0 || i >= (k === 'paint' ? PAINTS.length : HATS.length)) return false;
+  if (!Number.isInteger(i) || i < 0 || i >= (k === 'paint' ? PAINTS : k === 'hat' ? HATS : BACKS).length) return false;
   const st = wearState(save, k, i);
   if (st === 'locked') return false;
   if (st === 'buy') {

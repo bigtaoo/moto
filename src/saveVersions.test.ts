@@ -19,6 +19,10 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   expect([s.reborn, s.pit]).toEqual([0, {}]);
   delete s.reborn;
   delete s.pit;
+  // S14 (v3 -> v4): no back item, nothing collected
+  expect([s.back, s.col]).toEqual([{ cur: 0, owned: [0] }, {}]);
+  delete s.back;
+  delete s.col;
   return s;
 }
 
@@ -75,6 +79,39 @@ describe('save versions', () => {
     expect(parseSave(JSON.stringify(s)).prof.rode[0]).toBe(3);
     // and a v0 save goes through both steps
     expect(parseSave(JSON.stringify({ races: 4 })).prof.rode[0]).toBe(4);
+  });
+
+  it('v3 -> v4 adds the back items and the collection, and keeps everything else as it was', () => {
+    const v3 = {
+      v: 3,
+      cash: 1234,
+      races: 40,
+      reborn: 1,
+      pit: { deal: 'kos' },
+      paint: { cur: 6, owned: [0, 1, 6] },
+      hat: { cur: 5, owned: [0, 2, 5] },
+      ach: ['debut', 'win'],
+    };
+    const raw = migrate(JSON.parse(JSON.stringify(v3)));
+    expect(raw.v).toBe(4);
+    expect(raw.back).toEqual({ cur: 0, owned: [0] });
+    expect(raw.col).toEqual({});
+    for (const k of Object.keys(v3).filter((k) => k !== 'v'))
+      expect(raw[k]).toEqual((v3 as Record<string, unknown>)[k]);
+    const s = parseSave(JSON.stringify(v3));
+    expect([s.cash, s.races, s.reborn, s.paint.cur, s.hat.cur, s.ach]).toEqual([1234, 40, 1, 6, 5, ['debut', 'win']]);
+    expect(s.back).toEqual({ cur: 0, owned: [0] });
+    // what S14 adds is kept on the round trip: a hat past the first screen's list, a back item, the collection
+    s.hat = { cur: 14, owned: [0, 14] };
+    s.paint = { cur: 12, owned: [0, 12] };
+    s.back = { cur: 4, owned: [0, 4] };
+    s.col = { wk: { week: 2900, prog: [1, 2, 3, 4, 5, 6], prize: false } };
+    const again = parseSave(JSON.stringify(s));
+    expect([again.hat, again.paint, again.back, again.col]).toEqual([s.hat, s.paint, s.back, s.col]);
+    // run once: a v4 save is not reset
+    expect(migrate({ v: 4, back: { cur: 2, owned: [0, 2] } }).back).toEqual({ cur: 2, owned: [0, 2] });
+    // a junk collection is dropped, not thrown on
+    expect(parseSave(JSON.stringify({ v: 4, col: [1, 2] })).col).toEqual({});
   });
 
   it('tells a broken save from a missing one', () => {

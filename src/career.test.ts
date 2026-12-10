@@ -442,7 +442,7 @@ describe('saves before and after a rebuild', () => {
     const v1 = JSON.stringify({ v: 1, cash: 500, races: 40, tier: 2, endless: 2 });
     const s = parseSave(v1);
     expect(s.v).toBe(SAVE_V);
-    expect(SAVE_V).toBe(3);
+    expect(SAVE_V).toBe(4);
     expect(s.reborn).toBe(0);
     expect(s.pit).toEqual({});
     expect(s.cash).toBe(500);

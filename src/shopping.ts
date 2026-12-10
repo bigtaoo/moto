@@ -2,7 +2,7 @@
 // achievements paid out: each purchase pays, saves, is counted and redraws the screen.
 
 import { buyUpgrade, chooseRide, type UpKey } from './garageRules';
-import { choosePaint, chooseHat, buyCarry } from './shop';
+import { choosePaint, chooseHat, wear, buyCarry } from './shop';
 import { buyTune, repair } from './tune';
 import { storeSave, type Save } from './meta';
 import { unlock, type Unlocked } from './rewards';
@@ -105,6 +105,13 @@ export function shopActions(save: Save, redraw: () => void, gotAch: (u: Unlocked
         'hat_chosen',
         () => chooseHat(save, i),
         (p) => ({ hat: i, bought: p > 0 }),
+      ),
+    // S14: the third kind of look
+    back: (i: number) =>
+      spend(
+        'back_chosen',
+        () => wear(save, 'back', i),
+        (p) => ({ back: i, bought: p > 0 }),
       ),
     carry: (k: WeaponKind) =>
       spend(

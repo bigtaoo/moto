@@ -8,6 +8,8 @@ type Rivals = {
   looks: typeof import('./looks');
   talk: typeof import('./talk');
   gear: typeof import('./gear');
+  /** S14: the new hats and the back items (wardrobeModels.ts). */
+  ward: typeof import('./wardrobeModels');
 };
 let mod: Rivals | null = null;
 let wait: Promise<void> | null = null;
@@ -20,9 +22,9 @@ export const rivals = (): Rivals | null => {
 
 /** Starts the fetch; never rejects (a failure is counted, and tried again on the next race). */
 export function loadRivals(): Promise<void> {
-  wait ??= Promise.all([import('./looks'), import('./talk'), import('./gear')]).then(
-    ([looks, talk, gear]) => {
-      mod = { looks, talk, gear };
+  wait ??= Promise.all([import('./looks'), import('./talk'), import('./gear'), import('./wardrobeModels')]).then(
+    ([looks, talk, gear, ward]) => {
+      mod = { looks, talk, gear, ward };
       talk.gearText(); // the shop and the garage name the new weapons and knacks from it (§3.3.110)
     },
     () => {

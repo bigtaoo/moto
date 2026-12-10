@@ -9,7 +9,7 @@ import { riderName } from '../cup';
 import { BREAK_AT } from '../feud';
 import { favRide } from '../profile';
 import { t, num, ord, type Key } from '../i18n';
-import { pw } from '../i18n/pageWords';
+import { tl } from '../i18n/late';
 
 const row = (k: string, v: string): string => `<div class="tl"><span>${k}</span><b>${v}</b></div>`;
 
@@ -18,12 +18,12 @@ export function profileHtml(save: Save): string {
   const p = save.prof;
   const ride = favRide(p);
   let out =
-    row(pw('pRaces'), num(save.races)) +
-    row(pw('pWins'), num(save.life.wins)) +
-    row(pw('pKos'), num(save.life.kos)) +
-    row(pw('pChain'), num(p.chain)) +
-    row(pw('pRide'), ride < 0 ? '–' : t(`ride${ride}` as Key));
-  out += `<h3>${pw('pBest')}</h3>`;
+    row(tl('pRaces'), num(save.races)) +
+    row(tl('pWins'), num(save.life.wins)) +
+    row(tl('pKos'), num(save.life.kos)) +
+    row(tl('pChain'), num(p.chain)) +
+    row(tl('pRide'), ride < 0 ? '–' : t(`ride${ride}` as Key));
+  out += `<h3>${tl('pBest')}</h3>`;
   out += p.place.map((_, i) => row(t(`div${i}` as Key), p.place[i] ? ord(p.place[i]) : '–')).join('');
   // the rivals the player has raced, most raced first
   const met = p.ahead
@@ -32,13 +32,13 @@ export function profileHtml(save: Save): string {
     .filter((id) => p.ahead[id] + p.behind[id] > 0)
     .sort((a, b) => p.ahead[b] + p.behind[b] - (p.ahead[a] + p.behind[a]));
   if (met.length) {
-    out += `<h3>${pw('pVs')}</h3>`;
+    out += `<h3>${tl('pVs')}</h3>`;
     out += met.map((id) => row(riderName(id), `${num(p.ahead[id])} – ${num(p.behind[id])}`)).join('');
   }
   const n = save.feud.nemesis;
   if (n)
     out += `<div class="tl nem"><span>${t('nem')} <b>${riderName(n.id)}</b></span><span>${t('nemRecord', { hurt: n.hurt, paid: n.paid, max: BREAK_AT })}</span></div>`;
-  out += row(pw('pBroken'), num(save.feud.broken));
+  out += row(tl('pBroken'), num(save.feud.broken));
   return `<div class="prof">${out}</div>`;
 }
 

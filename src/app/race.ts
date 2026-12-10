@@ -20,7 +20,7 @@ import { sfx } from '../view/audio';
 import { Moments } from '../highlight';
 import { Loop, newFeel, type Feel } from '../loop';
 import { raceOpts } from '../raceOpts';
-import { PAINTS, HATS } from '../shop';
+import { PAINTS, HATS, BACKS } from '../shop';
 import { cupRaces, riderName } from '../cup';
 import { REVENGE_PAY } from '../feud';
 import { usedControl, type SlapCoach, type StartCoach } from '../coach';
@@ -77,7 +77,7 @@ export class RaceRun {
     this.recorder = new Recorder(opts);
     this.moments = new Moments();
     const paint = PAINTS[save.paint.cur];
-    this.view = new RaceView(this.p.stage(), this.world, opts.seed, paint, HATS[save.hat.cur]);
+    this.view = new RaceView(this.p.stage(), this.world, opts.seed, paint, HATS[save.hat.cur], BACKS[save.back.cur]);
     // S13: the entrance rental is for a cup race; save.pit is read bare so the pit's rules stay off this screen
     this.view.entrance = !flow.chase && !flow.free && !flow.daily && save.pit.intro === true;
     hud.setup(this.world, paint.body);

@@ -14,6 +14,7 @@ import type { Stage } from './stage';
 import { RiderView, rbox, TARGET } from './rider';
 import { Ragdoll } from './ragdoll';
 import { makeHat } from './hats';
+import { wearBack } from './wardrobeModels';
 import { carGeo, CAR_SHAPES, Shadows } from './props';
 import { Fx } from './fx';
 import { Kit, cached, kitMaterial, paintedMaterial, isShared } from './toon';
@@ -121,6 +122,7 @@ export class LaunchView {
     env: Env,
     paint: Paint,
     hat: Hat,
+    back: string,
     vehicle: number,
   ) {
     stage.setEnv(env);
@@ -137,6 +139,7 @@ export class LaunchView {
     this.rag.onImpact = (x, z, v) => this.fx.puff(x, z, v, Math.random);
     this.rider.dress(makeHat(hat));
     this.rag.dress(makeHat(hat));
+    wearBack(this.rider, back);
     const ramp = new THREE.Mesh(rampGeo(), kitMaterial());
     place(ramp, 0, 0, LAUNCH.lip - LAUNCH.rampL);
     this.group.add(ramp);

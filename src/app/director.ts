@@ -12,12 +12,12 @@ import { menuSettings } from '../view/wiring';
 import { sfx, unlockAudio, hold, music, raceTrack, shiftTrack, TITLE_TRACK } from '../view/audio';
 import { MOTION } from '../view/motion';
 import { EngineBed } from '../view/engineBed';
-import { Highlight } from '../view/highlight';
+import type { Highlight } from '../view/highlight';
 import type { LaunchMode } from './launchMode';
 import type { Showcase } from '../view/showcase';
 import type { Podium } from '../view/podium';
 import type { World } from '../sim/world';
-import { HATS } from '../shop';
+import { HATS, BACKS } from '../shop';
 import { RaceRun } from './race';
 import { GameFlow, type Screen } from '../gameFlow';
 import { HIGHLIGHT } from '../highlight';
@@ -30,6 +30,7 @@ import { finishFree, finishShift, finishDaily, type SideCtx } from '../sideRaces
 import { hintNeed, type SlapCoach, type StartCoach } from '../coach';
 import type { KeyWait } from '../keyWait';
 import type { Unlocked } from '../rewards';
+import type { Free } from '../free';
 import { today } from '../daily';
 import * as platform from '../platform';
 import * as funnel from '../funnel';
@@ -42,6 +43,9 @@ const scenes = () => import('../view/scenes');
 const showcase = () => import('../view/showcase').catch(() => null);
 /** The podium before a top-three cup finish's results (S09); a chunk that fails goes straight to the results. */
 const podium = () => import('../view/podium').catch(() => null);
+/** The race's best moment played again (view/highlight.ts), fetched while racing (12-10, to keep the first
+ *  screen in budget); a chunk that fails goes straight on without it. */
+const highlight = () => import('../view/highlight').catch(() => null);
 
 /** What the screens are drawn with and on. */
 export interface Parts {
@@ -127,6 +131,7 @@ export class Director {
     void this.parts.hud.results.preload().catch(() => {}); // the results screen's own chunk too (S13)
     void showcase();
     void podium();
+    void highlight();
     if (this.flow.side) return;
     platform.lifecycle('level_started', { world: world.div.name, level: String(this.save.cup.race + 1) });
     if (!this.parts.bot) tele.raceStart(world);
@@ -216,9 +221,9 @@ export class Director {
     const w = this.race.world;
     if (!this.flow.settle(w)) return;
     const { free, daily } = this.flow;
-    if (free) return finishFree(this.side(), w, free);
+    if (free) return finishFree(this.side(), w, free, this.race.falls);
     if (daily) return finishDaily(this.side(), w, this.race.falls);
-    if (w.chase) return finishShift(this.side(), w);
+    if (w.chase) return finishShift(this.side(), w, this.race.falls);
     const { hud } = this.parts;
     const save = this.save;
     const res = settleWorld(save, w, this.race.falls);
@@ -264,12 +269,19 @@ export class Director {
     );
     const after = () => this.celebrate(w, place, show);
     if (this.parts.bot || this.race.moments.score < HIGHLIGHT.min) return after();
-    this.cine = new Highlight(this.race.recorder.finish(w), this.race.moments.tick, this.race.view, hud, (skipped) => {
-      this.cine = null;
-      this.race.view.cine = 0;
-      this.race.view.rebind(w);
-      funnel.event('highlight', { skipped });
-      after();
+    const race = this.race;
+    const rec = race.recorder.finish(w);
+    void highlight().then((m) => {
+      // fetched at the start, so this is a tick later; a race left meanwhile, or no chunk, skips it
+      if (this.race !== race || this.flow.screen !== 'results') return;
+      if (!m) return after();
+      this.cine = new m.Highlight(rec, race.moments.tick, race.view, hud, (skipped) => {
+        this.cine = null;
+        race.view.cine = 0;
+        race.view.rebind(w);
+        funnel.event('highlight', { skipped });
+        after();
+      });
     });
   }
 
@@ -280,10 +292,18 @@ export class Director {
     void podium().then((m) => {
       if (this.flow.screen !== 'results') return;
       if (!m) return show();
-      this.podium = new m.Podium(this.stage, this.race.view, w, HATS[this.save.hat.cur], this.parts.hud, () => {
-        this.podium = null;
-        show();
-      });
+      this.podium = new m.Podium(
+        this.stage,
+        this.race.view,
+        w,
+        HATS[this.save.hat.cur],
+        BACKS[this.save.back.cur],
+        this.parts.hud,
+        () => {
+          this.podium = null;
+          show();
+        },
+      );
     });
   }
 
@@ -341,14 +361,16 @@ export class Director {
         this.startRace();
         funnel.event('drace_start', { day: today() });
       },
-      free: () =>
-        this.lazy(scenes, this.onTitle, (s) =>
-          s.openFree(app, save, (f) => {
-            this.flow.stake(save, f);
-            this.race.build(save);
-            this.startRace();
-          }),
-        ),
+      // S14: the week page hands a free race on the theme straight in, with no picker
+      free: (pick) => {
+        const go = (f: Free): void => {
+          this.flow.stake(save, f);
+          this.race.build(save);
+          this.startRace();
+        };
+        if (pick) go(pick);
+        else this.lazy(scenes, this.onTitle, (s) => s.openFree(app, save, go));
+      },
       stop: () =>
         this.lazy(scenes, this.onTitle, (s) =>
           s.openStop(app, save, (d) => {

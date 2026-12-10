@@ -8,11 +8,12 @@
 import * as THREE from 'three';
 import type { WeaponKind } from '../sim/config';
 import type { Save } from '../meta';
-import { PAINTS, HATS } from '../shop';
+import { PAINTS, HATS, BACKS } from '../shop';
 import type { Stage } from './stage';
 import type { Env } from './env';
 import { RiderView, rbox, TARGET } from './rider';
 import { makeHat } from './hats';
+import { wearBack } from './wardrobeModels';
 import { Kit, cached, kitMaterial, isShared } from './toon';
 import { sfx } from './audio';
 import { MOTION } from './motion';
@@ -34,6 +35,7 @@ interface Look {
   vehicle: number;
   paint: number;
   hat: number;
+  back: number;
   carry: WeaponKind | null;
   top: number;
   steer: number;
@@ -45,6 +47,7 @@ const lookOf = (s: Save): Look => ({
   vehicle: s.garage.cur,
   paint: s.paint.cur,
   hat: s.hat.cur,
+  back: s.back.cur,
   carry: s.carry,
   top: s.up.top + s.tune.top,
   steer: s.up.steer + s.tune.steer,
@@ -135,9 +138,10 @@ export class Showcase {
       this.free(this.rider.root);
     }
     const s = this.save;
-    const paint = PAINTS[s.paint.cur];
+    const paint = PAINTS[s.paint.cur] ?? PAINTS[0];
     this.rider = new RiderView(paint.body, paint.ride, s.garage.cur, paint.mark);
     this.rider.dress(makeHat(HATS[s.hat.cur]));
+    wearBack(this.rider, BACKS[s.back.cur]);
     this.rider.setWeapon(s.carry);
     this.rider.root.position.y = LIFT;
     this.table.add(this.rider.root);
@@ -149,7 +153,7 @@ export class Showcase {
     const was = this.look;
     this.look = now;
     const calm = MOTION.calm;
-    if (now.vehicle !== was.vehicle || now.paint !== was.paint || now.hat !== was.hat) {
+    if (now.vehicle !== was.vehicle || now.paint !== was.paint || now.hat !== was.hat || now.back !== was.back) {
       this.build();
       if (!calm) this.hop = 0.5;
       sfx.boing();

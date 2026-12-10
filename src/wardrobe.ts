@@ -1,0 +1,137 @@
+// S14: the rest of the wardrobe -- 13 more hats, 5 more paints and the back items -- and where each one
+// comes from. Lazy: importing this pushes the new things onto src/shop.ts' first-screen lists, once, so
+// every rule there (wear, wearState, the prices) covers them. The race (through src/view/rivalsLoad.ts),
+// the title's dummy and the garage all wait for it before they draw a look. Old indices never move: a save
+// keeps what it owns.
+//
+// Rarity: common and rare are sold for show money; epic only comes from the weekly tasks (src/weekly.ts);
+// legendary only from the book (src/book.ts), an achievement (src/ach2.ts) or a rebuild (src/rebirth.ts).
+
+import * as S from './shop';
+
+export type Rarity = 0 | 1 | 2 | 3;
+export type Source = 'shop' | 'week' | 'book' | 'ach' | 'reborn';
+export interface Look {
+  k: S.Wardrobe;
+  i: number;
+}
+
+interface Extra {
+  name: string;
+  price: number;
+  tier: number;
+  rare: Rarity;
+  src: Source;
+}
+const sold = (name: string, price: number, tier: number, rare: Rarity): Extra => ({
+  name,
+  price,
+  tier,
+  rare,
+  src: 'shop',
+});
+const given = (name: string, rare: Rarity, src: Source): Extra => ({ name, price: 0, tier: S.NOT_SOLD, rare, src });
+
+/** Hats 7..19, in index order. */
+const HATS: Extra[] = [
+  sold('beanie', 450, 0, 0),
+  sold('chef', 800, 0, 0),
+  sold('pirate', 1800, 1, 1),
+  sold('propeller', 3500, 1, 1),
+  sold('wizard', 9000, 2, 1),
+  sold('fez', 1300, 0, 0),
+  sold('mohawk', 5500, 1, 1),
+  given('duck', 2, 'week'),
+  given('antlers', 2, 'week'),
+  given('jester', 2, 'week'),
+  given('plunger', 2, 'week'),
+  given('halo', 3, 'book'),
+  given('astro', 3, 'ach'),
+];
+/** Back items 1..7 (0 is none). */
+const BACKS: Extra[] = [
+  sold('cape', 700, 0, 0),
+  sold('flag', 1500, 0, 0),
+  sold('guitar', 6000, 1, 1),
+  given('balloon', 2, 'week'),
+  given('shell', 2, 'week'),
+  given('wings', 3, 'book'),
+  given('jetpack', 3, 'ach'),
+];
+/** Paints 10..14. */
+const PAINTS: (S.Paint & { tier: number; rare: Rarity; src: Source })[] = [
+  { body: 0x3a6fd8, ride: 0xf2c230, mark: 0xffffff, price: 2400, tier: 0, rare: 0, src: 'shop' },
+  { body: 0x101418, ride: 0x39ff88, mark: 0x39ff88, price: 9000, tier: 1, rare: 1, src: 'shop' },
+  { body: 0xffd84a, ride: 0x3b2a1a, mark: 0x111111, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'week' },
+  { body: 0xb8e1ff, ride: 0xffffff, mark: 0x4aa3ff, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'week' },
+  { body: 0x2b0f3a, ride: 0xff8a00, mark: 0xfff3a0, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'book' },
+];
+
+/** The first screen's lengths: where the new things start. */
+export const OLD = { paint: 10, hat: 7, back: 1 } as const;
+
+/** Rarity of the first screen's own things: paint 4-5 and hats 4-6 are the late-season goods. */
+const OLD_RARE = { paint: [0, 0, 0, 0, 1, 1, 3, 3, 3, 3], hat: [0, 0, 0, 0, 1, 1, 1], back: [0] } as const;
+
+let done = false;
+/** Push the new things onto src/shop.ts' lists (once; a second call does nothing). */
+export function extend(): void {
+  if (done || S.PAINTS.length > OLD.paint) return;
+  done = true;
+  for (const p of PAINTS) {
+    S.PAINTS.push({ body: p.body, ride: p.ride, mark: p.mark, price: p.price });
+    S.PAINT_TIER.push(p.tier);
+  }
+  for (const h of HATS) {
+    S.HATS.push(h.name);
+    S.HAT_PRICE.push(h.price);
+    S.HAT_TIER.push(h.tier);
+  }
+  for (const b of BACKS) {
+    S.BACKS.push(b.name);
+    S.BACK_PRICE.push(b.price);
+    S.BACK_TIER.push(b.tier);
+  }
+}
+extend();
+
+const extra = (k: S.Wardrobe, i: number): { rare: Rarity; src: Source } | undefined =>
+  i < OLD[k] ? undefined : (k === 'paint' ? PAINTS : k === 'hat' ? HATS : BACKS)[i - OLD[k]];
+
+export function rarity(k: S.Wardrobe, i: number): Rarity {
+  return extra(k, i)?.rare ?? OLD_RARE[k][i] ?? 0;
+}
+export function source(k: S.Wardrobe, i: number): Source {
+  const e = extra(k, i);
+  if (e) return e.src;
+  return k === 'paint' && S.PAINTS[i]?.reborn ? 'reborn' : 'shop';
+}
+/** How many of kind `k` there are. */
+export const count = (k: S.Wardrobe): number => (k === 'paint' ? S.PAINTS : k === 'hat' ? S.HATS : S.BACKS).length;
+
+/** The epic looks, in the order the weeks give them out (src/weekly.ts). */
+export const EPIC: readonly Look[] = [
+  { k: 'hat', i: 14 },
+  { k: 'back', i: 4 },
+  { k: 'paint', i: 12 },
+  { k: 'hat', i: 15 },
+  { k: 'back', i: 5 },
+  { k: 'hat', i: 16 },
+  { k: 'paint', i: 13 },
+  { k: 'hat', i: 17 },
+];
+/** The legendary looks the book and the achievements give. */
+export const HALO: Look = { k: 'hat', i: 18 };
+export const ASTRO: Look = { k: 'hat', i: 19 };
+export const WINGS: Look = { k: 'back', i: 6 };
+export const JETPACK: Look = { k: 'back', i: 7 };
+export const BOOK_PAINT: Look = { k: 'paint', i: 14 };
+
+/** Whether the save owns a look. */
+export const owns = (save: S.WearSave, l: Look): boolean => save[l.k].owned.includes(l.i);
+/** Give a look (kept, not worn); false if it was already owned. */
+export function give(save: S.WearSave, l: Look): boolean {
+  if (owns(save, l)) return false;
+  save[l.k].owned.push(l.i);
+  return true;
+}

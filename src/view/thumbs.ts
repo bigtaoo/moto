@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { buildRide } from './rides';
 import { makeHat } from './hats';
+import { makeBack } from './wardrobeModels';
 import { makeWeapon } from './rider';
 import { kitMaterial } from './toon';
 import type { Hat } from '../shop';
@@ -113,3 +114,12 @@ export const weaponThumb = (k: WeaponKind): string =>
     shot(`wep:${k}`, () => makeWeapon(k)),
     'thumb sm',
   );
+
+/** S14: a back item on its own; 'none' has nothing to draw. */
+export const backThumb = (b: string): string =>
+  b === 'none'
+    ? ''
+    : img(
+        shot(`back:${b}`, () => makeBack(b)),
+        'thumb sm',
+      );

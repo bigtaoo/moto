@@ -373,11 +373,13 @@ export const TR: Table = {
   beatUnlock: 'Kilit açıldı',
   beatAch: 'Başarım',
   beatGarage: 'Garajda yeni',
-  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in late/xx.late.ts)
   moreOpts: 'Diğer ayarlar',
   profile: 'Profil',
   hintSlapPad: 'A vur',
   slapNowPad: 'Vurmak için A’ya bas!',
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: 'Takım arkadaşı',
+  // S14
+  weekGo: 'Bu hafta: {name}',
 };

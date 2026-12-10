@@ -22,8 +22,10 @@ const FIRST_GZ_KB = 250;
 const LAZY_EACH_GZ_KB = 12;
 // 40 until 12-10: waves 2 and 3 give most features a screen of their own (S11 settings and profile, S13 the
 // pit and the rebuild, S14 the collection and the weekly tasks, S16 the shop), each loaded the first time it
-// is opened. The cap on each chunk is what keeps any one of them small.
-const LAZY_TOTAL_GZ_KB = 60;
+// is opened. The cap on each chunk is what keeps any one of them small. 60 from 12-10, then 80 the same day
+// when merging S14: keeping the first screen at 250 moved the board and the highlight into chunks of their
+// own, and S15-S17 still add screens.
+const LAZY_TOTAL_GZ_KB = 80;
 const TOTAL_MB = 6;
 
 // A chunk named after one of the language codes src/i18n/more.ts loads is one language's words. A player

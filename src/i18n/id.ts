@@ -374,11 +374,13 @@ export const ID: Table = {
   beatUnlock: 'Terbuka',
   beatAch: 'Pencapaian',
   beatGarage: 'Baru di garasi',
-  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in pageWords.ts)
+  // S11: settings' second page, the profile, a gamepad's words (the rest of S11's are in late/xx.late.ts)
   moreOpts: 'Pengaturan lain',
   profile: 'Profil',
   hintSlapPad: 'A tampar',
   slapNowPad: 'Tekan A untuk menampar!',
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: 'Rekan tim',
+  // S14
+  weekGo: 'Minggu ini: {name}',
 };
