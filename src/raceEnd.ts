@@ -5,7 +5,8 @@ import type { World } from './sim/world';
 import { stuntPay } from './sim/flair';
 import type { Save } from './meta';
 import { storeSave } from './meta';
-import { cupGoal, goalText, riderName, settleRace } from './career';
+import { cupGoal, goalText, riderName } from './cup';
+import { settleRace } from './career';
 import { riderLabel, stageLabel, stageName, tierName } from './names';
 import { dailyFor, scoreDaily, today } from './daily';
 import { afterRace, dayMult } from './rewards';
@@ -89,12 +90,14 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
       goal: s.end ? undefined : goalOf(save),
       next: stageName(save.div, save.tier, save.endless),
       season: tierName(save.tier),
+      plate: (save.pit.plate ?? 0) > today(),
     },
     feud: { out: s.feud, nemesis: save.feud.nemesis, name: riderName },
     daily,
     ach,
     news: newsOf(save, before),
     mutator: w.mutator,
+    pit: s.pit,
     double: s.earned > 0 && platform.rewardedReady() ? s.earned : 0,
     doubled: false,
   };

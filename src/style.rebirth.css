@@ -1,0 +1,44 @@
+/* ---------- the rebuild and its ceremony (S13) ---------- */
+.rebirth .card { position: relative; overflow: hidden; max-width: 360px; }
+.rebirth .rbbody { font-weight: 700; margin: 10px 0 4px; }
+.rebirth .rbkeep { font-size: 13px; opacity: 0.7; margin: 0 0 8px; }
+.rbgets { text-align: left; display: flex; flex-direction: column; gap: 6px; }
+.rbrow { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.rbneed { margin-top: 12px; font-weight: 900; opacity: 0.7; }
+.rbseal {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle, var(--yellow) 0 55%, var(--yellow-dk) 56% 64%, var(--ink) 65%);
+  border: 3px solid var(--ink);
+}
+.rbseal b { font-size: 18px; font-weight: 900; }
+.rbx { flex: none; min-width: 40px; font-weight: 900; font-size: 18px; color: var(--green); }
+.rbsw { flex: none; position: relative; width: 40px; height: 40px; border-radius: 10px; border: 3px solid var(--ink); overflow: hidden; }
+.rbsw i { position: absolute; left: 0; right: 0; top: 44%; height: 14%; }
+.rebirth .rbno { display: block; margin: 10px auto 0; }
+
+/* the ceremony: a seal stamps down over turning rays, then the pay and the paint land one after another */
+.rebirth.show .card > * { position: relative; }
+.rebirth.show .card > .rbrays {
+  position: absolute; left: 50%; top: 38%; width: 640px; height: 640px; margin: -320px 0 0 -320px; z-index: 0;
+  background: repeating-conic-gradient(rgba(255, 210, 63, 0.35) 0 10deg, transparent 10deg 20deg);
+  animation: rbspin 14s linear infinite; pointer-events: none;
+}
+.rbstamp { display: flex; justify-content: center; margin: 12px 0 6px; }
+.rbstamp .rbseal { width: 112px; height: 112px; border-width: 5px; animation: rbstamp 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.rbstamp .rbseal b { font-size: 56px; }
+.rbline { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 900; margin-top: 6px; opacity: 0; animation: rbin 0.4s ease-out forwards; }
+.rbline s { opacity: 0.5; }
+.rb2 .rbx { font-size: 30px; }
+.rb1 { animation-delay: 0.5s; }
+.rb2 { animation-delay: 0.9s; }
+.rb3 { animation-delay: 1.3s; }
+.rebirth.show .rbride { opacity: 0; animation: rbin 0.3s ease-out 1.7s forwards; }
+@keyframes rbspin { to { transform: rotate(360deg); } }
+@keyframes rbstamp { from { transform: scale(3) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rbin { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .rebirth.show .card > .rbrays, .rbstamp .rbseal, .rbline, .rebirth.show .rbride { animation: none; opacity: 1; }
+}
+.calm .rebirth.show .card > .rbrays, .calm .rbstamp .rbseal, .calm .rbline, .calm .rebirth.show .rbride { animation: none; opacity: 1; }
+/* over the garage, which stays put underneath: dimmed far enough that the rebuild is the only thing to read */
+.overlay.rebirth { background: rgba(22, 22, 26, 0.78); z-index: 12; }

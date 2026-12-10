@@ -1,7 +1,7 @@
 // What the results screen's buttons spend cash on (upgrades, rides, paint, a weapon for the next race) and the
 // achievements paid out: each purchase pays, saves, is counted and redraws the screen.
 
-import { buyUpgrade, chooseRide, type UpKey } from './career';
+import { buyUpgrade, chooseRide, type UpKey } from './garageRules';
 import { choosePaint, chooseHat, buyCarry } from './shop';
 import { buyTune, repair } from './tune';
 import { storeSave, type Save } from './meta';
@@ -56,6 +56,7 @@ export function shopActions(save: Save, redraw: () => void, gotAch: (u: Unlocked
     redraw();
   };
   return {
+    spend,
     buy: (k: UpKey) =>
       spend(
         'upgrade_purchased',

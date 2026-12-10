@@ -4,7 +4,7 @@ import { garageButton, firstUpInReach, gearGap, stopStack, stopPick, upLevels } 
 import { garageStop } from './garageOpen';
 import { careerGear } from '../sim/ladder';
 import { parseSave } from '../meta';
-import { upgradePrice } from '../career';
+import { upgradePrice } from '../garageRules';
 
 describe('the garage button', () => {
   it('nudges toward the first upgrade, and only an upgrade', () => {
@@ -55,6 +55,7 @@ describe('the garage stop before a race (3.3.64)', () => {
   const acts = (closed: string[]) => ({
     buy: () => {},
     buyLevels: () => {},
+    spend: () => {},
     ride: () => {},
     paint: () => {},
     hat: () => {},
@@ -163,6 +164,7 @@ describe('the gear check in front of a new division (3.3.83)', () => {
   const acts = (closed: string[] = []) => ({
     buy: () => {},
     buyLevels: () => {},
+    spend: () => {},
     ride: () => {},
     paint: () => {},
     hat: () => {},

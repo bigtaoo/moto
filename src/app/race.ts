@@ -21,7 +21,8 @@ import { Moments } from '../highlight';
 import { Loop, newFeel, type Feel } from '../loop';
 import { raceOpts } from '../raceOpts';
 import { PAINTS, HATS } from '../shop';
-import { cupRaces, riderName, REVENGE_PAY } from '../career';
+import { cupRaces, riderName } from '../cup';
+import { REVENGE_PAY } from '../feud';
 import { usedControl, type SlapCoach, type StartCoach } from '../coach';
 import { t, money } from '../i18n';
 import { stageLabel } from '../names';
@@ -77,6 +78,8 @@ export class RaceRun {
     this.moments = new Moments();
     const paint = PAINTS[save.paint.cur];
     this.view = new RaceView(this.p.stage(), this.world, opts.seed, paint, HATS[save.hat.cur]);
+    // S13: the entrance rental is for a cup race; save.pit is read bare so the pit's rules stay off this screen
+    this.view.entrance = !flow.chase && !flow.free && !flow.daily && save.pit.intro === true;
     hud.setup(this.world, paint.body);
     const lazy = rivals();
     this.talk = lazy ? new lazy.talk.Talk(hud.tags, this.world) : null;

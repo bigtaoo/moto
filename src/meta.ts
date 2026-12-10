@@ -5,7 +5,8 @@ import type { Upgrades } from './sim/types';
 import { ROSTER, WEAPON, type WeaponKind } from './sim/config';
 import { DIVISIONS, TIERS, VEHICLES, UPGRADE_MAX } from './sim/ladder';
 import { PAINTS, HATS } from './shop';
-import { newCup, newFeud, GATE_AT, FIRST_CUP, CUP_RACES, type Cup, type Feud } from './career';
+import { newCup, GATE_AT, FIRST_CUP, CUP_RACES, type Cup } from './cup';
+import { newFeud, type Feud } from './feud';
 import { TUNE_MAX } from './tune';
 import { saveData } from './platform';
 import { newPlayerId } from './collect';
@@ -16,6 +17,7 @@ import { isLang, type Lang } from './i18n';
 import { newStreak, ACH_IDS, type Streak, type Life } from './rewards';
 import { migrate, SAVE_V, type RawSave } from './saveVersions';
 import { newProf, readProf, type Prof } from './profile';
+import type { Pit } from './pit';
 
 export interface Save {
   /** The save's format version (src/saveVersions.ts); a save without one is v0. */
@@ -98,6 +100,10 @@ export interface Save {
   keys: number;
   /** S11: the profile page's own counts (src/profile.ts). */
   prof: Prof;
+  /** Times the career was rebuilt from nothing (S13, src/rebirth.ts): the badge, and what each race pays. */
+  reborn: number;
+  /** The pit's services bought for the races ahead (S13); src/pit.ts checks each field where it reads it. */
+  pit: Pit;
 }
 
 const num = (v: unknown): number => {
@@ -172,6 +178,8 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     cb: false,
     keys: 0,
     prof: newProf(),
+    reborn: 0,
+    pit: {},
   };
   if (!raw) return { save: fresh, ok: true };
   let parsed: unknown;
@@ -269,6 +277,8 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       cb: s.cb === true,
       keys: s.keys === 1 ? 1 : 0,
       prof: readProf(s.prof),
+      reborn: count(s.reborn),
+      pit: s.pit && typeof s.pit === 'object' && !Array.isArray(s.pit) ? s.pit : {},
     };
     return { save, ok: true };
   } catch {

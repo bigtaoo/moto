@@ -8,13 +8,13 @@ import { icon } from './icons';
 import { t, type Key } from '../i18n';
 import { upgradeCost, type WeaponKind } from '../sim/config';
 import { UPGRADE_CAP, VEHICLES, careerGear } from '../sim/ladder';
-import { rideState, upgradePrice, type UpKey } from '../career';
+import { rideState, upgradePrice, type UpKey } from '../garageRules';
 import { PAINTS, HATS, wearState, wearPrice } from '../shop';
 import { tunePrice, repairPrice, TUNE_MAX } from '../tune';
 import type { Save } from '../meta';
 import { TAB_AT } from '../unlocks';
 
-export type Tab = 'up' | 'rides' | 'looks';
+export type Tab = 'up' | 'rides' | 'looks' | 'pit';
 
 export interface GarageActions {
   buy: (k: UpKey) => void;
@@ -27,6 +27,14 @@ export interface GarageActions {
   /** One race's levels, and beating the dents out of the ride (3.3.70). */
   tune: (k: UpKey) => void;
   repair: () => void;
+  /** The pit tab's purchases (S13): pay, count `event`, save and redraw, as every button above does. */
+  spend: (
+    event: string,
+    act: () => boolean,
+    fields: (price: number) => Record<string, string | number | boolean>,
+  ) => void;
+  /** The career was rebuilt from scratch (S13): leave the garage for the title card of the new one. */
+  rebuilt?: () => void;
   /** Leave: back to wherever the garage was opened from. */
   close: () => void;
   /** The garage stands between the results and the next race (3.3.62): its way out is the race. */

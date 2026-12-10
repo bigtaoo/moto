@@ -24,11 +24,11 @@ import {
   KNEE_R,
   FOOT_R,
   L,
-  GagState,
+  type GagState,
   nextGag,
   getUpPose,
 } from './getup';
-import { RunState, nextRun, gaitOf, runArm } from './runback';
+import { type RunState, nextRun, gaitOf, runArm } from './runback';
 
 const a = new THREE.Vector3();
 const spinV = new THREE.Vector3();

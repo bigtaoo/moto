@@ -5,7 +5,7 @@
 
 import { icon } from './icons';
 import { GRUDGE_BONUS } from '../sim/config';
-import { BREAK_AT } from '../career';
+import { BREAK_AT } from '../feud';
 import type { DailyOutcome } from '../daily';
 import { t, ord, money, type Key } from '../i18n';
 import { billLines, highlights, type BillLine } from '../bill';
@@ -53,8 +53,20 @@ const earnedRow = (res: RaceResult) => row(t('earned'), money(res.earned), 'tota
 function billRows(res: RaceResult, lines: BillLine[], extra = ''): string {
   const race = lines.filter((l) => l.key !== 'firstWin');
   const first = lines.find((l) => l.key === 'firstWin');
-  return race.map((l) => lineRow(res, l)).join('') + extra + earnedRow(res) + (first ? lineRow(res, first) : '');
+  return (
+    race.map((l) => lineRow(res, l)).join('') +
+    extra +
+    earnedRow(res) +
+    pitRows(res) +
+    (first ? lineRow(res, first) : '')
+  );
 }
+
+/** What the pit's services and deal did this race (S13), under the total: paid back on top of it, not into it. */
+const pitRows = (res: RaceResult) =>
+  (res.pit?.lines ?? [])
+    .map((l) => row(l.label, l.cash ? `+${money(l.cash)}` : '', l.cash ? 'good pit' : 'pit'))
+    .join('');
 
 /** The closed bill: the prize, the biggest lines, the totals. */
 export function billHtml(res: RaceResult): string {
@@ -157,7 +169,7 @@ function leagueHtml(l: League): string {
     .filter((r) => r.rank <= 3 || r.me)
     .map(
       (r) =>
-        `<div class="st ${r.me ? 'me' : ''} ${r.rank <= 3 ? 'up' : ''}"><span>${r.rank}. ${r.name}</span><b>${r.pts}</b></div>`,
+        `<div class="st ${r.me ? (l.plate ? 'me plate' : 'me') : ''} ${r.rank <= 3 ? 'up' : ''}"><span>${r.rank}. ${r.name}</span><b>${r.pts}</b></div>`,
     )
     .join('');
   const e = l.end;

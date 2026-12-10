@@ -4,10 +4,10 @@
 import { VEHICLES } from './sim/ladder';
 import { CHASE } from './sim/config';
 import type { Save } from './meta';
-import { rideState } from './career';
+import { rideState } from './garageRules';
 
-/** From which race the garage shows its rides and its looks (the upgrades are there from the start). */
-export const TAB_AT = { rides: 2, looks: 3 };
+/** From which race the garage shows its rides, its looks and the pit (S13; the upgrades are there from the start). */
+export const TAB_AT = { rides: 2, looks: 3, pit: 6 };
 
 export type News = { kind: 'rides' } | { kind: 'looks' } | { kind: 'shift' } | { kind: 'ride'; v: number };
 

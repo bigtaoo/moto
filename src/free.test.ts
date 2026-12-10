@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DIVISIONS, stage } from './sim/ladder';
 import { parseSave } from './meta';
-import { pickDiv, reached } from './career';
+import { pickDiv, reached } from './garageRules';
 import { freeEdge, freeOpen, freePay, scenes, stakes, STAKE_MIN, FREE_BACK } from './free';
 
 /** A save standing at a division and tier, having reached `reach` this season. */

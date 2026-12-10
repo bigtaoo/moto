@@ -8,7 +8,7 @@
 // $120,566 in the bank and nothing to spend it on.
 
 import type { Save } from './meta';
-import type { UpKey } from './career';
+import type { UpKey } from './garageRules';
 import type { Upgrades } from './sim/types';
 import * as L from './sim/ladder';
 

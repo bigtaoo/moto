@@ -190,6 +190,8 @@ export class RiderView {
   yaw = 0;
   /** The player's haymaker wind-up, 0..1 (set by the scene): the arm cocks back and shakes harder as it fills. */
   charge = 0;
+  /** The entrance rental (S13): both arms up, pumping, while the countdown runs. */
+  cheer = false;
   /** Height of the torso pivot: lower when seated. */
   private readonly torsoY: number;
 
@@ -275,6 +277,8 @@ export class RiderView {
     this.torso.add(g);
   }
 
+  private cheered = false;
+
   private restArms(): void {
     for (const [i, a] of this.arms.entries()) a.rotation.set(0.55, (i ? 1 : -1) * 0.12, 0, 'YXZ');
   }
@@ -353,6 +357,13 @@ export class RiderView {
         this.holdFor = 0;
         this.swingT = 0.2;
       }
+    } else if (this.cheer && this.swingT === 0) {
+      // fists pumped over the head in turn, the torso rocking with them
+      const s = Math.sin(performance.now() * 0.012);
+      this.arms[0].rotation.set(-2.3 + 0.35 * s, -0.35, 0, 'YXZ');
+      this.arms[1].rotation.set(-2.3 - 0.35 * s, 0.35, 0, 'YXZ');
+      twist = 0.12 * s;
+      this.cheered = true;
     } else if (this.charge > 0 && this.swingT === 0) {
       const k = easeOut(this.charge);
       const shake =
@@ -398,6 +409,10 @@ export class RiderView {
         this.restArms();
         if (this.weapon) this.hands[1].add(this.weapon);
       }
+    }
+    if (!this.cheer && this.cheered && this.swingT === 0) {
+      this.cheered = false;
+      this.restArms();
     }
     this.torso.rotation.y = twist;
     // knock-back: a stiff spring so the dummy rocks away from the blow and wobbles back

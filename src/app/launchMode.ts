@@ -2,7 +2,7 @@
 // left and right steer the flight), the overlay (distance, score, the lip meter, call-outs) and the card at
 // the end, which pays the cash into the save. One round at a time; Again starts another on a new field.
 
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import * as C from '../sim/config';
 import * as L from '../sim/ladder';
 import { LAUNCH, Launch, launchCash } from '../sim/launch';

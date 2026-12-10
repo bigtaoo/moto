@@ -7,7 +7,7 @@
 
 import { upgradeCost } from './sim/config';
 import { UPGRADE_MAX } from './sim/ladder';
-import { FIRST_CUP } from './career';
+import { FIRST_CUP } from './cup';
 
 /** A save as JSON.parse gave it: nothing in it is trusted yet. */
 export type RawSave = Record<string, unknown>;
@@ -53,6 +53,12 @@ const STEPS: ((s: RawSave) => void)[] = [
     const rode: number[] = [];
     rode[ride] = races;
     s.prof = { chain: 0, rode: Array.from(rode, (n) => n ?? 0) };
+  },
+  // v2 -> v3 (S13): the rebuild count and the pit's services. Every career before this is on its first
+  // build and has bought nothing in the pit.
+  (s) => {
+    s.reborn = Math.max(0, Math.floor(num(s.reborn)));
+    if (!obj(s.pit)) s.pit = {};
   },
 ];
 

@@ -5,7 +5,8 @@
 
 import { openPage } from './subpage';
 import type { Save } from '../meta';
-import { BREAK_AT, riderName } from '../career';
+import { riderName } from '../cup';
+import { BREAK_AT } from '../feud';
 import { favRide } from '../profile';
 import { t, num, ord, type Key } from '../i18n';
 import { pw } from '../i18n/pageWords';

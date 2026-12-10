@@ -1,0 +1,211 @@
+// The results screen itself (results.ts has its types and the stand-in the rest of the game holds): its own
+// chunk since S13, fetched at race start with the garage's, so the first screen does not carry it.
+
+import { icon } from './icons';
+import type { Save } from '../meta';
+import { t, ord, money } from '../i18n';
+import { garageButton } from './garage';
+import { rollAt, ROLL_MS } from '../bill';
+import { shiftOpen, type ShiftResult } from '../shift';
+import type { FreeResult } from '../free';
+import type { DailyRaceResult } from '../dailyRace';
+import { shiftButton } from './resultBits';
+import {
+  dailyRaceHtml,
+  freeHtml,
+  shiftHtml,
+  type DailyRaceActions,
+  type FreeActions,
+  type ShiftActions,
+} from './sideResults';
+import { NEW, againLabel, billHtml, more } from './resultBill';
+import { Beats } from './resultBeat';
+import { MOTION } from './motion';
+import { sfx } from './audio';
+
+import type { RaceResult, ResultActions } from './results';
+
+/** How long the screen is up before a tap or key on it counts. */
+const ARM_MS = 600;
+
+export class ResultsScreen {
+  private shownAt = 0;
+  private again: (() => void) | null = null;
+
+  /** S05: a pill at the bottom of the screen while the card runs on below it. */
+  private readonly hint: HTMLElement;
+  /** S09: the achievements and unlocks, one beat each, over the card. */
+  private readonly beats: Beats;
+  /** The race whose total last counted up, and to what: a redraw does not count it again. */
+  private rolled: { res: RaceResult; to: number } | null = null;
+  private roll = 0;
+  /** The result whose fireworks already went up (S13). */
+  private boomed: RaceResult | null = null;
+
+  constructor(private readonly el: HTMLElement) {
+    this.hint = el.appendChild(document.createElement('div'));
+    this.hint.className = 'scrollhint';
+    this.beats = new Beats(el);
+    const fit = () => this.fit();
+    el.addEventListener('scroll', fit, { passive: true });
+    el.addEventListener('toggle', fit, true); // the details fold opening or closing
+    window.addEventListener('resize', fit);
+    // the card can change height with no scroll or resize (a late font, a redraw): the hint follows it
+    if (typeof ResizeObserver !== 'undefined')
+      new ResizeObserver(fit).observe(el.querySelector('.card') as HTMLElement);
+  }
+
+  /** Whether there is more of the card under the screen's bottom edge, shown by the hint. */
+  private fit(): void {
+    const el = this.el;
+    el.classList.toggle('more-below', this.open && el.scrollHeight - el.clientHeight - el.scrollTop > 8);
+  }
+
+  private reveal(): void {
+    this.hint.innerHTML = `${icon('up')} ${t('moreBelow')}`;
+    // a new card starts at its top; a redraw after a purchase keeps the place the player scrolled to
+    if (!this.open) this.el.scrollTop = 0;
+    this.el.classList.remove('hidden');
+    this.fit();
+  }
+
+  get open(): boolean {
+    return !this.el.classList.contains('hidden');
+  }
+
+  private get armed(): boolean {
+    return performance.now() - this.shownAt >= ARM_MS;
+  }
+
+  hide(): void {
+    this.el.classList.add('hidden');
+    this.again = null;
+    this.beats.clear();
+    cancelAnimationFrame(this.roll);
+  }
+
+  /** Enter or Space: the main button, once the screen can be read. True if it went on. */
+  continue(): boolean {
+    if (!this.open || !this.armed || !this.again) return false;
+    this.again();
+    return true;
+  }
+
+  /** A finished security shift. */
+  showShift(r: ShiftResult, save: Save, on: ShiftActions): void {
+    this.shownAt = performance.now();
+    const card = this.el.querySelector('.card') as HTMLElement;
+    card.innerHTML = shiftHtml(r, save);
+    const guard = (f: () => void) => () => {
+      if (this.armed) f();
+    };
+    this.again = on.again;
+    (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
+    (card.querySelector('.shiftgo') as HTMLButtonElement).onclick = guard(on.shift);
+    (card.querySelector('.home') as HTMLButtonElement).onclick = guard(on.home);
+    this.reveal();
+  }
+
+  /** A finished free race. */
+  showFree(r: FreeResult, save: Save, on: FreeActions): void {
+    this.shownAt = performance.now();
+    const card = this.el.querySelector('.card') as HTMLElement;
+    const can = save.cash >= r.stake;
+    card.innerHTML = freeHtml(r, save, can);
+    const guard = (f: () => void) => () => {
+      if (this.armed) f();
+    };
+    this.again = can ? on.again : on.pick;
+    (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
+    (card.querySelector('.freego') as HTMLButtonElement).onclick = guard(on.pick);
+    (card.querySelector('.home') as HTMLButtonElement).onclick = guard(on.home);
+    this.reveal();
+  }
+
+  /** A finished daily challenge. */
+  showDailyRace(r: DailyRaceResult, save: Save, on: DailyRaceActions): void {
+    this.shownAt = performance.now();
+    const card = this.el.querySelector('.card') as HTMLElement;
+    card.innerHTML = dailyRaceHtml(r, save);
+    const guard = (f: () => void) => () => {
+      if (this.armed) f();
+    };
+    this.again = on.again;
+    (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
+    (card.querySelector('.home') as HTMLButtonElement).onclick = guard(on.home);
+    this.reveal();
+  }
+
+  /** Show (or redraw, after a purchase) the screen; a redraw keeps the time it came up. */
+  show(res: RaceResult, save: Save, on: ResultActions): void {
+    if (!this.open) this.shownAt = performance.now();
+    const card = this.el.querySelector('.card') as HTMLElement;
+    const d = res.daily;
+    // a new player's first results are just the race: the day's challenges and the way back to the title
+    // come in from the 2nd (save.races counts this race already)
+    const n = save.races;
+    card.innerHTML = `
+      <h2 class="${res.place === 1 ? 'win' : ''}">${t('place', { o: ord(res.place) })}</h2>
+      <div class="sub">${res.time.toFixed(1)} s</div>
+      ${billHtml(res)}
+      ${n >= NEW.double && res.double > 0 && !res.doubled ? `<button class="double"><span>${icon('play')} ${t('double', { n: res.double })}</span><small>${t('watchAd')}</small></button>` : ''}
+      ${more(res, d, n)}
+      <div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.show ? ` <em>${t('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>
+      <div class="acts"><button class="primary again">${againLabel(res.league)}</button>
+      <div class="tiles">${garageButton(save)}${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${t('toMenu')}</button>` : ''}</div></div>`;
+    const guard = (f: () => void) => () => {
+      if (this.armed) f();
+    };
+    (card.querySelector('.garagego') as HTMLButtonElement).onclick = guard(on.garage);
+    this.again = on.again;
+    (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
+    const sh = card.querySelector<HTMLButtonElement>('.shiftgo');
+    if (sh) sh.onclick = guard(on.shift);
+    const hm = card.querySelector<HTMLButtonElement>('.home');
+    if (hm) hm.onclick = guard(on.home);
+    const dbl = card.querySelector<HTMLButtonElement>('.double');
+    if (dbl)
+      dbl.onclick = guard(() => {
+        dbl.disabled = true;
+        on.double();
+      });
+    this.beats.mount(card);
+    this.reveal();
+    // S13: the fireworks rental goes up once per race, not again on every redraw; its own small chunk
+    if (res.pit?.fx && this.boomed !== res) {
+      this.boomed = res;
+      void import('./fireworks').then(
+        (m) => m.fireworks(this.el.parentElement ?? this.el),
+        () => {},
+      );
+    }
+    const wait = this.count(res, card);
+    this.beats.tell(res, wait);
+  }
+
+  /**
+   * Count the race's total up to what it paid: from nothing when the card is new, from the old total after
+   * the ad doubled it, not at all on a plain redraw. The coin sounds when it lands. How long it will take.
+   */
+  private count(res: RaceResult, card: HTMLElement): number {
+    const from = this.rolled?.res === res ? this.rolled.to : 0;
+    const to = res.earned;
+    this.rolled = { res, to };
+    cancelAnimationFrame(this.roll);
+    const b = card.querySelector<HTMLElement>('.rows .earned b');
+    if (!b || from === to) return 0;
+    if (MOTION.calm) {
+      sfx.coin();
+      return 0;
+    }
+    const t0 = performance.now();
+    const step = () => {
+      const ms = performance.now() - t0;
+      b.textContent = money(rollAt(from, to, ms));
+      if (ms < ROLL_MS) this.roll = requestAnimationFrame(step);
+      else sfx.coin();
+    };
+    step();
+    return ROLL_MS;
+  }
+}

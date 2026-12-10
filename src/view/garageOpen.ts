@@ -43,7 +43,7 @@ export const garageStop = (save: Save): boolean => stoppedAt !== rung(save.div, 
 export function openGarage(
   g: Garage,
   save: Save,
-  acts: ReturnType<typeof shopActions>,
+  acts: ReturnType<typeof shopActions> & { rebuilt?: () => void },
   back: () => void,
   from: 'results' | 'title' | 'stop',
   screen: string,

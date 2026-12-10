@@ -4,8 +4,8 @@
 
 import { icon } from './icons';
 import { t, money, type Key } from '../i18n';
-import { UPGRADE_MAX, UPGRADE_CAP, VEHICLES, DIVISIONS, type Vehicle } from '../sim/ladder';
-import { rideState, upgradeLock, upgradePrice, type UpKey } from '../career';
+import { UPGRADE_MAX, UPGRADE_CAP, VEHICLES, DIVISIONS, TIERS, type Vehicle } from '../sim/ladder';
+import { rideState, upgradeLock, upgradePrice, type UpKey } from '../garageRules';
 import { PAINTS } from '../shop';
 import { tunePrice, repairPrice, WEAR_AT, TUNE_MAX } from '../tune';
 import { shopHtml, bindShop } from './shop';
@@ -14,6 +14,9 @@ import { stageName } from '../names';
 import { UP_NAMES, rideName, stopPick, stopStack, tuneOpen, type GarageActions, type Tab } from './garage';
 import { TAB_AT } from '../unlocks';
 import type { Save } from '../meta';
+import { pitHtml, bindPit } from './pitTab';
+import { tl, lateReady, loadLate } from '../i18n/late';
+import { openRebirth } from './rebirthScreen';
 
 /** What each level does, in the player's words. Only the race-1 stop shows these (3.3.72). */
 const UP_WHAT: Record<UpKey, Key> = { top: 'upTopWhat', steer: 'upSteerWhat', hp: 'upHpWhat' };
@@ -157,6 +160,8 @@ export class Garage {
     if (!this.tabs(save).includes(this.tab) || this.mustBuy) this.tab = 'up';
     this.el.classList.remove('hidden');
     this.draw();
+    // the pit's and the rebuild's words are a chunk of their own (S13): English until they are in
+    if (!lateReady()) void loadLate().then(() => this.redraw());
   }
 
   hide(): void {
@@ -174,6 +179,7 @@ export class Garage {
     const ts: Tab[] = ['up'];
     if (save.races >= TAB_AT.rides) ts.push('rides');
     if (save.races >= TAB_AT.looks) ts.push('looks');
+    if (save.races >= TAB_AT.pit) ts.push('pit');
     return ts;
   }
 
@@ -182,7 +188,7 @@ export class Garage {
     const on = this.on;
     if (!save || !on) return;
     const card = this.el.querySelector('.card') as HTMLElement;
-    const names: Record<Tab, Key> = { up: 'upgrades', rides: 'rides', looks: 'looks' };
+    const names: Record<Tab, string> = { up: t('upgrades'), rides: t('rides'), looks: t('looks'), pit: tl('pitTab') };
     // one tab is not a choice: on the race-1 stop the lone "Upgrades" tab was a 60 px black slab above
     // the three rows it labelled, on the one screen that should read as a single step (3.3.72)
     const open = this.tabs(save);
@@ -190,7 +196,7 @@ export class Garage {
       open.length < 2
         ? ''
         : open
-            .map((x) => `<button class="tab ${x === this.tab ? 'on' : ''}" data-tab="${x}">${t(names[x])}</button>`)
+            .map((x) => `<button class="tab ${x === this.tab ? 'on' : ''}" data-tab="${x}">${names[x]}</button>`)
             .join('');
     const pick = this.mustBuy ? stopPick(save) : null;
     const body =
@@ -198,7 +204,9 @@ export class Garage {
         ? `<div class="ups">${upsHtml(save, pick)}${condHtml(save)}${tuneOpen(save) ? `<small class="tip">${t('tuneTip')}</small>` : ''}</div>`
         : this.tab === 'rides'
           ? ridesHtml(save)
-          : shopHtml(save);
+          : this.tab === 'pit'
+            ? pitHtml(save)
+            : shopHtml(save);
     // on the stop before a race, the line says why the garage came up, and the upgrades in reach move.
     // 3.3.83: at a division step it names the division, because that is the whole of the player's news --
     // the field just got 7 m/s faster and nothing on the results card said so.
@@ -228,12 +236,16 @@ export class Garage {
     // both purses once the looks are open, because from there on half of what is on sale is priced in the
     // other one and a player looking at a $400 paint needs to see which $400 the game means (3.3.79)
     const purses = `<div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.races >= TAB_AT.looks ? ` <em>${t('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>`;
-    card.innerHTML = `<div class="ghead"><h2>${t('garage')}</h2>${back}${purses}</div>
+    // S13: the rebuild is offered from the last season on, and its badge stays up for good after the first
+    const legend = save.tier === TIERS.length - 1 || save.reborn > 0;
+    const badge = save.reborn > 0 ? `<span class="rbadge">${tl('rbBadge', { n: save.reborn })}</span>` : '';
+    const rb = legend && !on.next ? `<button class="back rbopen">${tl('rbOpen')}</button>` : '';
+    card.innerHTML = `<div class="ghead"><h2>${t('garage')}${badge}</h2>${rb}${back}${purses}</div>
       ${hint}${tabs ? `<div class="tabs">${tabs}</div>` : ''}
       <div class="gbody${hint ? ' first' : ''}">${body}</div>
       ${go}`;
     const pass = (f: () => void) => () => f();
-    card.querySelectorAll<HTMLButtonElement>('.up button').forEach((b) => {
+    card.querySelectorAll<HTMLButtonElement>('.ups:not(.pits) .up button').forEach((b) => {
       b.onclick = b.dataset.t
         ? () => on.tune(b.dataset.t as UpKey)
         : b.dataset.r
@@ -244,6 +256,17 @@ export class Garage {
       b.onclick = () => on.ride(Number(b.dataset.v));
     });
     bindShop(card, pass, on);
+    bindPit(card, save, on);
+    const ro = card.querySelector<HTMLButtonElement>('.rbopen');
+    if (ro)
+      // in this chunk, not one of its own: a lazy chunk under this lazy chunk split i18n and names out of
+      // the first screen (0.6 kB, 3.3.109). It adds 1.5 kB here.
+      ro.onclick = () =>
+        openRebirth(
+          save,
+          () => this.redraw(),
+          () => on.rebuilt?.(),
+        );
     const gb = card.querySelector<HTMLButtonElement>('.gback');
     if (gb)
       gb.onclick = () => {

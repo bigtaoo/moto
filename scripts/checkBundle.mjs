@@ -20,7 +20,10 @@ import { gzipSync } from 'node:zlib';
 const DIST = process.argv[2] ?? 'dist';
 const FIRST_GZ_KB = 250;
 const LAZY_EACH_GZ_KB = 12;
-const LAZY_TOTAL_GZ_KB = 40;
+// 40 until 12-10: waves 2 and 3 give most features a screen of their own (S11 settings and profile, S13 the
+// pit and the rebuild, S14 the collection and the weekly tasks, S16 the shop), each loaded the first time it
+// is opened. The cap on each chunk is what keeps any one of them small.
+const LAZY_TOTAL_GZ_KB = 60;
 const TOTAL_MB = 6;
 
 // A chunk named after one of the language codes src/i18n/more.ts loads is one language's words. A player
@@ -36,6 +39,9 @@ const LANG = new RegExp(`^(?:${CODES.join('|')})-[A-Za-z0-9_-]+\\.js$`);
 // The rivals' lines (src/i18n/talk.<code>.ts, §3.3.108) are the same: one per language, a player loads
 // the one they read. They count once, at the heaviest, against the lazy total.
 const TALK = new RegExp(`^talk\\.(?:${CODES.join('|')})-[A-Za-z0-9_-]+\\.js$`);
+// S13: the late screens' words (src/i18n/late.ts) are one more chunk per language, `xx.late-hash.js`. A
+// player fetches one of those too, so together they count as one lazy chunk: the heaviest.
+const LATE = new RegExp(`^(?:${CODES.join('|')})\\.late-[A-Za-z0-9_-]+\\.js$`);
 // a static import or re-export of a sibling chunk: `from"./x.js"` or `import"./x.js"`. A dynamic
 // `import("./x.js")` has a parenthesis between the two and is not matched, which is the point.
 const STATIC = /(?:\bfrom|\bimport)\s*["']\.\/([^"']+\.js)["']/g;
@@ -77,12 +83,14 @@ let firstGz = 0;
 let lang = 0;
 let lazyTotal = 0;
 let talk = 0;
+let late = 0;
 const lazy = [];
 for (const [r, n] of gz) {
   const name = r.slice(r.lastIndexOf('/') + 1);
   if (first.has(r)) firstGz += n;
   else if (LANG.test(name)) lang = Math.max(lang, n);
   else if (TALK.test(name)) talk = Math.max(talk, n);
+  else if (LATE.test(name)) late = Math.max(late, n);
   else {
     lazy.push([name, n]);
     lazyTotal += n;
@@ -91,6 +99,10 @@ for (const [r, n] of gz) {
 if (talk) {
   lazy.push(['talk (heaviest language)', talk]);
   lazyTotal += talk;
+}
+if (late) {
+  lazy.push(['late words (heaviest language)-xxxxxxxx.js', late]);
+  lazyTotal += late;
 }
 let total = 0;
 for (const buf of files.values()) total += buf.length;

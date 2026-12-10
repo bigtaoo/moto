@@ -6,7 +6,7 @@ import { icon } from './icons';
 import { openPage } from './subpage';
 import { t, money } from '../i18n';
 import { scenes, stakes, FREE_BACK, type Free, type Scene } from '../free';
-import { reached } from '../career';
+import { reached } from '../garageRules';
 import type { Save } from '../meta';
 
 /** One stage as a tile: its name, the odds it pays at, and a mark on the one the cup is at. */

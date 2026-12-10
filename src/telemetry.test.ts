@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as C from './sim/config';
 import * as L from './sim/ladder';
-import { CUP_RACES, settleRace, type Settlement } from './career';
+import { CUP_RACES } from './cup';
+import { settleRace, type Settlement } from './career';
 import { parseSave, type Save } from './meta';
 import { World } from './sim/world';
 

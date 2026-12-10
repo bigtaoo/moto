@@ -75,7 +75,7 @@ describe('the shop', () => {
   it('puts the dearest paints and hats on sale only in a later season, and keeps them once bought', () => {
     const save = parseSave(null);
     save.show = 1e6;
-    const last = PAINTS.length - 1;
+    const last = PAINTS.filter((p) => !p.reborn).length - 1; // the last one on sale (S13's are given)
     const hat = HATS.length - 1;
     expect(PAINT_TIER[last]).toBeGreaterThan(0);
     expect(wearState(save, 'paint', last)).toBe('locked');
@@ -91,5 +91,20 @@ describe('the shop', () => {
     expect(choosePaint(save, 0)).toBe(true);
     expect(wearState(save, 'paint', last)).toBe('owned');
     expect(choosePaint(save, last)).toBe(true);
+  });
+
+  it('gives each rebuild paint with its rebuild, for nothing, and never sells it before', () => {
+    const save = parseSave(null);
+    save.show = 1e6;
+    save.tier = 2;
+    const r1 = PAINTS.findIndex((p) => p.reborn === 1);
+    expect(r1).toBeGreaterThan(0);
+    expect(wearState(save, 'paint', r1)).toBe('locked');
+    expect(choosePaint(save, r1)).toBe(false);
+    save.reborn = 1;
+    expect(wearState(save, 'paint', r1)).toBe('owned');
+    expect(choosePaint(save, r1)).toBe(true);
+    expect(save.show).toBe(1e6);
+    expect(wearState(save, 'paint', r1 + 1)).toBe('locked');
   });
 });

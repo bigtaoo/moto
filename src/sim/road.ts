@@ -3,7 +3,7 @@
 // where a rider may ride (bounds), what a car can drive through, and what a rider rode over this tick.
 
 import * as C from './config';
-import * as L from './ladder';
+import type * as L from './ladder';
 import type { Prng } from './rng';
 
 export type Side = -1 | 1;
