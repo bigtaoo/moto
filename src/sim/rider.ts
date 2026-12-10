@@ -3,7 +3,7 @@
 
 import * as C from './config';
 import { nearestLane } from './lanes';
-import type { Rider } from './types';
+import type { Rider, Trait } from './types';
 
 /** What differs from one rider to the next when the race lines them up. */
 export interface RiderSpec {
@@ -22,6 +22,7 @@ export interface RiderSpec {
   ride: number;
   weapon?: C.WeaponKind;
   strap?: boolean;
+  trait?: Trait;
 }
 
 export function newRider(id: number, o: RiderSpec): Rider {
@@ -112,6 +113,10 @@ export function newRider(id: number, o: RiderSpec): Rider {
     boss: false,
     slide: 0,
     bowled: 0,
+    trait: o.trait ?? 'none',
+    traitT: 0,
+    traitCd: 0,
+    traitN: 0,
   };
   resetMemory(r);
   return r;

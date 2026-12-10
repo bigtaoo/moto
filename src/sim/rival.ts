@@ -9,6 +9,7 @@ import type { Rider } from './types';
 import { avoid, clampEdge, cutLine, laneClearance, nearestLane } from './lanes';
 import { harass, maybeSwing, rest, roll, shadow } from './pursuit';
 import { thugThink } from './thug';
+import { picksFights, traitKeen, traitPace, traitReact, traitWant } from './traits';
 
 /** No fighting in the first seconds after the start signal, so the grid can spread out. */
 function calm(w: World): boolean {
@@ -39,12 +40,11 @@ function pickFoe(w: World, r: Rider): Rider | null {
     best = o;
     bestD = d;
   }
-  if (!best) return null;
+  if (!best || !picksFights(r, best)) return null;
   let chance = r.aggr * (best.isPlayer ? C.AI.harassPlayer : C.AI.harassRival);
   if (r.hitBy === best.id || (best.isPlayer && w.hates(r.id))) chance *= C.AI.grudge;
   return w.aiRng.float() < chance ? best : null;
 }
-
 
 /**
  * Has the player shown their hand for the trail coming up -- out past the barrier line on its side, or
@@ -78,6 +78,8 @@ export function rivalThink(w: World, r: Rider): void {
     }
   }
   r.pace = rubber(w, r);
+  traitPace(w, r);
+  traitReact(w, r);
   let want: number = C.LANE_X[r.lane];
   if (r.finished || calm(w)) {
     r.intent = 'race';
@@ -147,7 +149,10 @@ export function rivalThink(w: World, r: Rider): void {
     // and never looked at again. Re-roll it now that they have.
     r.cutId = -1;
     want = cutLine(w, r, want, r, true);
-  } else if ((r.intent === 'race' && r.huntT === 0) || side !== 0) want = cutLine(w, r, want);
+  } else {
+    if (r.intent === 'race' && r.huntT === 0 && side === 0 && !r.finished && !calm(w)) want = traitWant(w, r, want);
+    if ((r.intent === 'race' && r.huntT === 0) || side !== 0) want = cutLine(w, r, want);
+  }
   r.wantX = w.road.clampWant(Math.abs(want) > C.EDGE ? want : avoid(w, r, want), r.z, r.speed * 0.5);
-  if (!calm(w)) maybeSwing(w, r, keen);
+  if (!calm(w)) maybeSwing(w, r, keen * traitKeen(w, r));
 }

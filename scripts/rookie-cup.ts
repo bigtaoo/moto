@@ -11,9 +11,13 @@ import { botInput } from '../src/sim/bot';
 
 const N = Number(process.argv[2] ?? 200);
 
-/** The beginner's own dice: a fixed stream, so two runs of the script ride the same lines. */
-function beginner(): (w: World) => void {
-  let s = 0x9e3779b9;
+/**
+ * The beginner's own dice, a stream per race seeded from the race's seed, so two runs of the script ride the
+ * same lines. Made fresh for every race: one beginner carried over from the race before kept that race's
+ * clock, sat on one line until the new race caught up with it, and rode into whatever came down it.
+ */
+function beginner(seed: number): (w: World) => void {
+  let s = (0x9e3779b9 ^ Math.imul(seed, 0x85ebca6b)) >>> 0 || 1;
   const rnd = () => {
     s ^= s << 13;
     s >>>= 0;
@@ -33,7 +37,7 @@ function beginner(): (w: World) => void {
   };
 }
 
-const players: [string, () => (w: World) => void][] = [
+const players: [string, (seed: number) => (w: World) => void][] = [
   ['beginner', beginner],
   ['bot 0.6', () => (w) => botInput(w, 0.6)],
   ['bot 1', () => (w) => botInput(w, 1)],
@@ -42,7 +46,6 @@ const players: [string, () => (w: World) => void][] = [
 console.log('player    race  place  top3  last3  falls (car/ko/other)  time s');
 for (const [name, make] of players) {
   for (let rk = 0; rk < 3; rk++) {
-    const drive = make();
     let place = 0,
       top3 = 0,
       last3 = 0,
@@ -52,6 +55,7 @@ for (const [name, make] of players) {
       time = 0;
     for (let seed = 1; seed <= N; seed++) {
       const w = new World({ seed, rookie: rk });
+      const drive = make(seed);
       while (!w.over && w.tick < 240 * C.TICK_HZ) {
         drive(w);
         w.step();

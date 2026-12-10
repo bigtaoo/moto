@@ -5,6 +5,7 @@ import * as C from './config';
 import * as L from './ladder';
 import { spawnCar } from './traffic';
 import { newRider, type RiderSpec } from './rider';
+import { TRAIT_OF, traitAccel } from './traits';
 import type { World } from './world';
 import type { WorldOpts } from './types';
 
@@ -55,6 +56,8 @@ export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): vo
       body: s.body,
       ride: s.ride,
       weapon: bats ? 'bat' : s.weapon,
+      trait: TRAIT_OF[i],
+      accel: C.PLAYER_BASE.accel * traitAccel(w, TRAIT_OF[i]),
     });
   });
   // Two thugs, off the road until an ambush calls them.

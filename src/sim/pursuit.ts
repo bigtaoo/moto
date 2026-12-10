@@ -11,7 +11,6 @@ export function roll(w: World, r: readonly [number, number]): number {
   return r[0] + (r[1] - r[0]) * w.aiRng.float();
 }
 
-
 /**
  * Go after `f`: pick a side once (the one it is on, unless that's against the barrier) and how far out to
  * ride, and stick with both: it never swaps sides to mirror them.
@@ -32,7 +31,6 @@ export function rest(w: World, r: Rider): void {
   r.intent = 'race';
   r.intentT = Math.round(roll(w, C.AI.harassRest) * C.TICK_HZ);
 }
-
 
 /**
  * Riding alongside someone it's after: on its chosen side at its chosen distance (drifting a little so it

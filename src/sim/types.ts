@@ -7,6 +7,8 @@ export type Side = -1 | 1;
 export type CrashCause = 'ko' | 'car' | 'wall' | 'cones' | 'oil' | 'cow';
 /** What a shove can put a rider into. */
 export type ShoveInto = Exclude<CrashCause, 'ko'>;
+/** A rival's habit (src/sim/traits.ts); 'none' for the player and the thugs. */
+export type Trait = 'none' | 'cutter' | 'weaver' | 'grudge' | 'drafter' | 'flincher' | 'launcher' | 'scavenger';
 
 export interface Rider {
   id: number;
@@ -124,6 +126,14 @@ export interface Rider {
   /** Down and tumbling: how far the player has leaned the body sideways (the view moves the ragdoll with it), and riders bowled over this fall. */
   slide: number;
   bowled: number;
+  /**
+   * Its habit (src/sim/traits.ts, §3.3.108): ticks left of the habit's move under way, ticks until its next
+   * big moment may come, and a counter the habit keeps (ticks tucked in, the side it slings out to, ...).
+   */
+  trait: Trait;
+  traitT: number;
+  traitCd: number;
+  traitN: number;
 }
 
 /**
@@ -265,6 +275,7 @@ export type SimEvent =
   | { type: 'taunt'; pay: number }
   | { type: 'boss'; rider: number; pay: number }
   | { type: 'sweep'; secs: number }
+  | { type: 'trait'; rider: number; trait: Trait }
   | { type: 'over' };
 
 export interface Upgrades {

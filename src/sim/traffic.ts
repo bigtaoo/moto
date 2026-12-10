@@ -111,6 +111,16 @@ export function updateTraffic(w: World): void {
       const reach = C.CAR.halfL + LAW.PATROL.halfL + 4 + Math.abs(c.speed - pt.speed) * 0.6;
       const near = pt.active && Math.abs(pt.z - c.z) < reach;
       c.x += clamp((near ? mid : mid + sway(w, c)) - c.x, -3 * C.DT, 3 * C.DT);
+    } else if (c.speed < 0) {
+      // an oncoming car squeezes over onto its own shoulder for a security buggy across its path (the buggy can
+      // be boxed in by the car it is passing and the rider it is pulling over), then goes back to its lane
+      const clear = C.CAR.halfW + LAW.PATROL.halfW + 0.2;
+      const ahead = c.z - pt.z; // until its tail is past the buggy's
+      const inPath =
+        pt.active && ahead > -(C.CAR.halfL + LAW.PATROL.halfL + 1) && ahead < 60 && Math.abs(pt.x - c.x) < clear;
+      const edge = C.ROAD_HALF - C.CAR.halfW;
+      const to = inPath ? clamp(pt.x + (c.x <= pt.x ? -clear : clear), -edge, edge) : C.LANE_X[c.lane];
+      c.x += clamp(to - c.x, -3 * C.DT, 3 * C.DT);
     }
     c.z += c.speed * C.DT;
   }

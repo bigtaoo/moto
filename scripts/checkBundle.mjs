@@ -33,6 +33,9 @@ const CODES = [
 ].map((m) => m[1]);
 if (!CODES.length) throw new Error('read no language codes out of src/i18n/more.ts');
 const LANG = new RegExp(`^(?:${CODES.join('|')})-[A-Za-z0-9_-]+\\.js$`);
+// The rivals' lines (src/i18n/talk.<code>.ts, §3.3.108) are the same: one per language, a player loads
+// the one they read. They count once, at the heaviest, against the lazy total.
+const TALK = new RegExp(`^talk\\.(?:${CODES.join('|')})-[A-Za-z0-9_-]+\\.js$`);
 // a static import or re-export of a sibling chunk: `from"./x.js"` or `import"./x.js"`. A dynamic
 // `import("./x.js")` has a parenthesis between the two and is not matched, which is the point.
 const STATIC = /(?:\bfrom|\bimport)\s*["']\.\/([^"']+\.js)["']/g;
@@ -73,15 +76,21 @@ while (queue.length) {
 let firstGz = 0;
 let lang = 0;
 let lazyTotal = 0;
+let talk = 0;
 const lazy = [];
 for (const [r, n] of gz) {
   const name = r.slice(r.lastIndexOf('/') + 1);
   if (first.has(r)) firstGz += n;
   else if (LANG.test(name)) lang = Math.max(lang, n);
+  else if (TALK.test(name)) talk = Math.max(talk, n);
   else {
     lazy.push([name, n]);
     lazyTotal += n;
   }
+}
+if (talk) {
+  lazy.push(['talk (heaviest language)', talk]);
+  lazyTotal += talk;
 }
 let total = 0;
 for (const buf of files.values()) total += buf.length;

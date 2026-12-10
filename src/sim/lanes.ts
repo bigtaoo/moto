@@ -64,7 +64,6 @@ export function cutLine(w: World, r: Rider, want: number, plan: CutPlan = r, alw
   return s * C.EDGE;
 }
 
-
 /**
  * Seconds of room on the way to `x`, as against at it (3.3.53). Most of what a rider hits is traffic in a
  * lane it was only passing through: at the moment of the bang it is 2.5-4 m from the line it asked for, and
@@ -106,7 +105,6 @@ function bestLane(w: World, r: Rider, want: number, lanes: readonly number[] = l
   return pick;
 }
 
-
 /**
  * Where `want` is clear but the way to it is not: wait on this side of the traffic for the gap (3.3.53)
  * instead of giving up on it. Riders that mean to cross -- to fight, to take a line, to chase someone onto
@@ -123,7 +121,6 @@ export function dodge(w: World, r: Rider, want: number, horizon: number): number
   if (crossing(r, want, lanes) >= horizon) return want;
   return hold(w, r, want, lanes, horizon);
 }
-
 
 /**
  * An AI rider's way round traffic: once it picks a line to get past a car it keeps to it for a moment
@@ -160,7 +157,6 @@ export function nearestLane(x: number, avoidOncoming = true): number {
   }
   return best;
 }
-
 
 export function clampEdge(x: number): number {
   return Math.max(-C.EDGE, Math.min(C.EDGE, x));
