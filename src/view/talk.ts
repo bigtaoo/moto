@@ -11,12 +11,14 @@ import type { SimEvent } from '../sim/types';
 import type { World } from '../sim/world';
 import type { Tags } from './hudtags';
 import { getLang, type Lang } from '../i18n';
-import type { Lines } from '../i18n/talk.en';
+import type { Gear, Lines } from '../i18n/talk.en';
 
 /** Seconds a line stays up, seconds the field keeps quiet after one, seconds before the same rival speaks again. */
 export const SHOW = 2.2;
 export const GAP = 7;
 export const PER = 16;
+/** Seconds a boss' wind-up shout stays up: its whole wind-up (src/sim/fun.ts BOSS_MOVE.wind) and a little. */
+const CUE = 1.6;
 /** How far behind (m, negative) and ahead the speaker may be: within the player's reach, where tags show solid. */
 const NEAR_BACK = -6;
 const NEAR_AHEAD = 14;
@@ -28,7 +30,8 @@ export const enum Say {
   Hit = 2,
 }
 
-const TABLES: Record<Lang, () => Promise<{ LINES: Lines }>> = {
+type Table = { LINES: Lines; GEAR: Gear };
+const TABLES: Record<Lang, () => Promise<Table>> = {
   en: () => import('../i18n/talk.en'),
   zh: () => import('../i18n/talk.zh'),
   de: () => import('../i18n/talk.de'),
@@ -46,21 +49,24 @@ const TABLES: Record<Lang, () => Promise<{ LINES: Lines }>> = {
   id: () => import('../i18n/talk.id'),
 };
 
-const loaded = new Map<Lang, Lines>();
+const loaded = new Map<Lang, Table>();
 const fetching = new Set<Lang>();
 
-/** The lines in the language being read, or null while they are on their way (or failed: tried next race). */
-function lines(): Lines | null {
+/** The table in the language being read, or null while it is on its way (or failed: tried next race). */
+function table(): Table | null {
   const lang = getLang();
   const got = loaded.get(lang);
   if (got || fetching.has(lang)) return got ?? null;
   fetching.add(lang);
   TABLES[lang]().then(
-    (m) => loaded.set(lang, m.LINES),
+    (m) => loaded.set(lang, m),
     () => fetching.delete(lang),
   );
   return null;
 }
+const lines = () => table()?.LINES ?? null;
+/** §3.3.110: the new weapons' names, the rides' knacks and the bosses' shouts, or null while on their way. */
+export const gearText = (): Gear | null => table()?.GEAR ?? null;
 
 /** Which rival says which line for an event, or null. Rivals are riders 1..7 (C.ROSTER order); thugs keep quiet. */
 export function speaker(e: SimEvent, w: World): { who: number; say: Say } | null {
@@ -85,6 +91,7 @@ export class Talk {
   private quietTo = 0;
   private readonly next: number[] = [];
   private pick: { who: number; say: Say } | null = null;
+  private cue: { who: number; line: string } | null = null;
   private speaking = -1;
   /** When the line up now comes down, and the speaker's name, to put back then. */
   private until = 0;
@@ -98,6 +105,12 @@ export class Talk {
   }
 
   note(e: SimEvent): void {
+    // a boss winding up its move (§3.3.110) shouts it, whatever else is being said: it is the warning
+    if (e.type === 'bossWind') {
+      const cue = gearText()?.cue[e.move];
+      if (cue) this.cue = { who: e.rider, line: cue };
+      return;
+    }
     const s = speaker(e, this.w);
     if (!s || this.w.time < (this.next[s.who] ?? 0)) return;
     // the habit's moment is the line worth hearing: it wins a tick it shares with a hit (Dent's grudge is both)
@@ -108,6 +121,12 @@ export class Talk {
     const w = this.w;
     const now = w.time;
     if (this.speaking >= 0 && now >= this.until) this.say(-1, '');
+    if (this.cue) {
+      this.say(this.cue.who, this.cue.line);
+      this.cue = null;
+      this.until = now + CUE;
+      this.quietTo = now + CUE;
+    }
     const s = this.pick;
     this.pick = null;
     if (!s || now < this.quietTo) return;

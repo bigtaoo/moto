@@ -1,8 +1,8 @@
 // The pit (S13): services bought for the races ahead, every one of them again and again, priced off where
 // the career stands. A sponsor's deal (a stake on a few races' worth of a condition), insurance (one fine or
 // one dent, paid back), and the show purse's rentals (fireworks at the finish, an entrance on the start
-// line, a gold nameplate for a week). The bribe and the teammate are here too, but they change the race
-// itself, which is S12's to build: they stay off the shelf until SIM_READY (see docs/轮次 §3.3.109).
+// line, a gold nameplate for a week). The bribe and the teammate are here too: the race's side of them is
+// `WorldOpts.heatCap` and `.wingman` (src/raceOpts.ts, src/sim/wingman.ts, §3.3.110).
 //
 // Rules only, no HTML (src/view/pitTab.ts). Not on the first screen: the garage's chunk brings it, and
 // importing it is what plugs the pit into the race's settlement (career.ts `hooks.pit`).
@@ -43,8 +43,8 @@ export interface Pit {
   pace?: number;
 }
 
-/** S12 part 2 adds the race's side of the bribe and the teammate (`WorldOpts.heatCap`, `.wingman`). */
-export const SIM_READY = false;
+/** The race's side of the bribe and the teammate (`WorldOpts.heatCap`, `.wingman`) is in: S12 part 2, §3.3.110. */
+export const SIM_READY = true;
 
 /** The money a race of this career pays, more or less: the scale the cash services are priced on. */
 export const paysAt = (save: Save): number =>

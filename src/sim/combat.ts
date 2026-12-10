@@ -9,6 +9,10 @@ import { onCredit } from './chase';
 import { pour } from './hazards';
 import { playerDowned } from './stunts';
 import { BOSS } from './fun';
+import { PERK } from './ladder';
+
+/** The player and the teammate they hired never land a blow on each other (src/sim/wingman.ts). */
+const friends = (a: Rider, b: Rider): boolean => (a.isPlayer ? b.ally : a.ally && b.isPlayer);
 
 /** The rider `r` could hit right now on either side, nearest first. */
 export function targetFor(w: World, r: Rider, tol = 0): Rider | null {
@@ -16,7 +20,7 @@ export function targetFor(w: World, r: Rider, tol = 0): Rider | null {
   let best: Rider | null = null;
   let bestD = Infinity;
   for (const o of w.riders) {
-    if (o === r || o.state !== 'ride' || o.airT > 0) continue;
+    if (o === r || o.state !== 'ride' || o.airT > 0 || friends(r, o)) continue;
     const dx = Math.abs(o.x - r.x);
     const dz = Math.abs(o.z - r.z);
     if (dz > C.ATTACK.reachZ + tol || dx > reach || dx < C.ATTACK.minX) continue;
@@ -37,7 +41,8 @@ export function playerAttack(w: World, p: Rider): void {
   inp.attack = false;
   const K = C.CHARGE;
   if (inp.charge && p.state === 'ride' && !p.finished) {
-    if (p.charge < K.full) p.charge++;
+    // the toilet rocket's knack: winds up twice as fast (src/sim/ladder.ts PERK)
+    p.charge = Math.min(K.full, p.charge + (w.perk === 'rocket' ? PERK.rocket : 1));
     if (p.charge >= K.min) p.speed *= K.drag;
     return;
   }
@@ -47,14 +52,16 @@ export function playerAttack(w: World, p: Rider): void {
 
 /** Start a swing; `power` (0..1) makes it a haymaker (C.CHARGE). */
 export function tryAttack(w: World, r: Rider, power = 0): boolean {
-  if (r.state !== 'ride' || r.airT > 0 || r.atkT > 0 || r.atkCd > 0) return false;
-  // the oil can isn't swung: it is poured out behind
-  if (r.weapon === 'oil') return pour(w, r);
+  if (r.state !== 'ride' || r.airT > 0 || r.atkT > 0 || r.atkCd > 0 || r.blindT > 0) return false;
+  // the oil can isn't swung: it is poured out behind; the cone is thrown
+  const use = r.weapon && C.WEAPON[r.weapon].use;
+  if (use === 'pour') return pour(w, r);
+  if (use === 'throw') return toss(w, r);
   r.power = power;
   const t = targetFor(w, r, 0.3);
   r.atkSide = t ? (t.x >= r.x ? 1 : -1) : r.atkSide === 1 ? -1 : 1;
   r.atkT = r.isPlayer ? C.ATTACK.windup : C.ATTACK.windupAI;
-  r.atkCd = C.ATTACK.cooldown + r.atkT - C.ATTACK.windup;
+  r.atkCd = C.ATTACK.cooldown * ((r.weapon && C.WEAPON[r.weapon].cd) || 1) + r.atkT - C.ATTACK.windup;
   // the player's blow is out at once; an AI rider holds its pace through the wind-up and loses it on the blow
   if (r.isPlayer) r.speed *= C.ATTACK.selfSlow;
   r.aim = t ? t.id : -1;
@@ -65,6 +72,37 @@ export function tryAttack(w: World, r: Rider, power = 0): boolean {
     r.aimV = t.speed;
   }
   w.events.push({ type: 'swing', rider: r.id, side: r.atkSide, aim: r.aim, windup: r.atkT, power });
+  return true;
+}
+
+/**
+ * Throw the cone at whoever is nearest ahead in its line (§3.3.110). A rival keeps it until someone is there;
+ * the player's goes whether or not it finds anyone.
+ */
+function toss(w: World, r: Rider): boolean {
+  let t: Rider | null = null;
+  for (const o of w.riders)
+    if (
+      o !== r &&
+      !friends(r, o) &&
+      o.state === 'ride' &&
+      o.invT === 0 &&
+      o.z - r.z > 1 &&
+      o.z - r.z < C.GEAR.throw &&
+      Math.abs(o.x - r.x) < C.GEAR.throwX &&
+      (!t || o.z < t.z)
+    )
+      t = o;
+  if (!t && !r.isPlayer) return false;
+  r.atkCd = C.ATTACK.cooldown;
+  r.power = 0;
+  w.events.push({ type: 'throw', rider: r.id, to: t ? t.id : -1 });
+  if (t) {
+    r.atkSide = t.x >= r.x ? 1 : -1;
+    strike(w, r, t, false);
+  }
+  r.weapon = null;
+  r.strap = false;
   return true;
 }
 
@@ -84,10 +122,12 @@ export function resolveAttack(w: World, r: Rider): void {
   }
   let victim: Rider | null = null;
   let bestD = Infinity;
+  // the office chair's knack: it swivels, and the swing finds a rider on either side
+  const swivel = r.isPlayer && w.perk === 'swivel';
   for (const o of w.riders) {
-    if (o === r || o === dodged || o.state !== 'ride' || o.invT > 0 || o.airT > 0) continue;
+    if (o === r || o === dodged || o.state !== 'ride' || o.invT > 0 || o.airT > 0 || friends(r, o)) continue;
     if (w.road.apart(r.x, r.z, o.x, o.z)) continue;
-    const dx = (o.x - r.x) * r.atkSide;
+    const dx = swivel ? Math.abs(o.x - r.x) : (o.x - r.x) * r.atkSide;
     const dz = Math.abs(o.z - r.z);
     if (dx < A.minX - 0.2 || dx > reach || dz > A.reachZ + 0.4) continue;
     if (dx + dz < bestD) {
@@ -104,7 +144,21 @@ export function resolveAttack(w: World, r: Rider): void {
     }
     return;
   }
-  const counter = r.isPlayer && victim.openT > 0;
+  if (swivel) r.atkSide = victim.x >= r.x ? 1 : -1;
+  strike(w, r, victim, r.isPlayer && victim.openT > 0);
+  // the extinguisher sprays rather than strikes, and runs dry
+  if (r.weapon === 'foam') {
+    victim.blindT = C.GEAR.blind;
+    if (--r.ammo <= 0) {
+      r.weapon = null;
+      r.strap = false;
+    }
+  }
+}
+
+/** `r`'s blow (or thrown cone) lands on `victim`. */
+function strike(w: World, r: Rider, victim: Rider, counter: boolean): void {
+  const A = C.ATTACK;
   // the boss is armoured: a blow does one damage (a full haymaker two) and barely moves it
   const dmg = victim.boss
     ? r.power >= 1
@@ -118,7 +172,8 @@ export function resolveAttack(w: World, r: Rider): void {
   victim.vx +=
     r.atkSide *
     (A.push + (r.weapon ? C.WEAPON[r.weapon].push : 0) + r.power * C.CHARGE.push) *
-    (victim.boss ? BOSS.push : 1);
+    (victim.boss ? BOSS.push : 1) *
+    (r.isPlayer && w.perk === 'heavy' ? PERK.heavy : 1);
   victim.latV = 0;
   victim.stagT = victim.isPlayer ? A.stagger.player : A.stagger.ai;
   victim.shoveT = C.SHOVE.ticks;
@@ -135,9 +190,11 @@ export function resolveAttack(w: World, r: Rider): void {
     const kind = victim.weapon;
     victim.weapon = null;
     victim.strap = false; // knocked clean out of their hands, strapped on or not
-    const took = r.weapon === null && !r.thug;
-    if (took) r.weapon = kind;
-    else
+    const took = r.weapon === null && !r.thug && !r.ally;
+    if (took) {
+      r.weapon = kind;
+      r.ammo = C.GEAR.shots;
+    } else
       w.pickups.push({
         id: w.nextId++,
         x: w.road.clampX(victim.x + r.atkSide * 1.2, victim.z + 6),
@@ -154,7 +211,7 @@ export function patrolSees(w: World): boolean {
 }
 
 export function addHeat(w: World, v: number): void {
-  w.heat = clamp(w.heat + v, 0, LAW.HEAT.max);
+  w.heat = clamp(w.heat + v, 0, w.heatCap);
 }
 
 /** Whoever put `v` down gets the credit: the player's settle grudges, a rival's on the player starts one. */
@@ -236,15 +293,35 @@ export function crash(w: World, r: Rider, c: CrashCause, vx: number): void {
   }
 }
 
-/** A rider in the race running over a weapon on the road picks it up. */
+/**
+ * A rider in the race running over a weapon on the road picks it up. And each tick: a blinded rider loses
+ * pace (C.GEAR), and the shopping cart's second weapon comes to hand once the first is gone.
+ */
 export function updatePickups(w: World): void {
+  for (const r of w.riders) {
+    if (r.blindT > 0) {
+      r.blindT--;
+      r.speed *= C.GEAR.blindSlow;
+    }
+    if (!r.weapon && r.spare) {
+      r.weapon = r.spare;
+      r.spare = null;
+      r.ammo = C.GEAR.shots;
+    }
+  }
   for (let i = w.pickups.length - 1; i >= 0; i--) {
     const k = w.pickups[i];
     for (const r of w.riders) {
-      if (r.state !== 'ride' || r.finished || r.thug) continue;
-      if (Math.abs(r.x - k.x) < 1.2 && Math.abs(r.z - k.z) < 1.6) {
-        r.weapon = k.kind;
-        r.strap = false; // picked up off the road: held in a hand, not strapped on
+      if (r.state !== 'ride' || r.finished || r.thug || r.ally) continue;
+      // the test scooter's knack: it picks things up from further off (src/sim/ladder.ts PERK)
+      const m = r.isPlayer && w.perk === 'magnet' ? PERK.magnet : 1;
+      if (Math.abs(r.x - k.x) < 1.2 * m && Math.abs(r.z - k.z) < 1.6 * m) {
+        if (r.isPlayer && w.perk === 'two' && r.weapon && !r.spare) r.spare = k.kind;
+        else {
+          r.weapon = k.kind;
+          r.strap = false; // picked up off the road: held in a hand, not strapped on
+          r.ammo = C.GEAR.shots;
+        }
         w.pickups.splice(i, 1);
         w.events.push({ type: 'pickup', rider: r.id, kind: k.kind });
         w.events.push({ type: 'drop', pickup: k.id });

@@ -384,6 +384,8 @@ export const EN = {
   profile: 'Profile',
   hintSlapPad: 'A slap',
   slapNowPad: 'Press A to slap!',
+  // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
+  mateName: 'Mate',
 };
 
 export type Key = keyof typeof EN;

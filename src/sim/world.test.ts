@@ -19,7 +19,9 @@ import type { WorldOpts } from './types';
 // 3.3.85: a rival's sideways speed is tied to its top speed now (ladder.ts RIVAL_STEER), so every rival in
 // this race steers a little differently and the race ends sooner.
 // 3.3.86: this season's traffic rolls faster (ladder.ts TIERS flow), so the race's cars sit differently.
-const GOLDEN = { version: 51, mid: '320b6657', end: '118b3b6d', endTick: 4286 };
+// 3.3.110 (the pit's bribe and teammate): the hashes moved but endTick did not -- a race without them runs as
+// before, and the old hashes come back if hashState skips the two new fields (Rider.ally, World.heatCap).
+const GOLDEN = { version: 52, mid: '5ad027af', end: 'f06a8b0e', endTick: 4234 };
 
 const OPTS: WorldOpts = { seed: 1, upgrades: { top: 2, steer: 2, hp: 2 }, div: 2, nemesis: 3, tier: 1, vehicle: 2 };
 const MID = 60 * TICK_HZ;

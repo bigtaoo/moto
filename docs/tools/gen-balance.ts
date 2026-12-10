@@ -267,7 +267,7 @@ const deals = Object.entries(PIT.PIT.deals)
   .join('、');
 p(
   `每样只管下一局杯赛（名牌管 ${PIT.PIT.plateDays} 天），用完再买。保险 = 本站奖金 × ${PIT.PIT.insure}；其余 = 系数 × 本站奖金^0.45 × 重造倍数，取整到 10（\`src/pit.ts\` 的 \`PIT\`）。`,
-  `赞助合同押金系数 ${PIT.PIT.stake}，连守 ${PIT.PIT.races} 局赔回押金的倍数：${deals}；kos 要 ${PIT.PIT.races} 局里打下的人数不少于自己平均速度的 ${PIT.PIT.kosOver} 倍（至少 ${PIT.PIT.kosMin} 个；速度是每局击倒数的滑动平均，每局占 1/5）。保险最多赔回一张满星罚单。烟花、入场、名牌只用表演奖金。贿赂、队友等 S12 第二部分（\`SIM_READY\` = ${PIT.SIM_READY}）。`,
+  `赞助合同押金系数 ${PIT.PIT.stake}，连守 ${PIT.PIT.races} 局赔回押金的倍数：${deals}；kos 要 ${PIT.PIT.races} 局里打下的人数不少于自己平均速度的 ${PIT.PIT.kosOver} 倍（至少 ${PIT.PIT.kosMin} 个；速度是每局击倒数的滑动平均，每局占 1/5）。保险最多赔回一张满星罚单。烟花、入场、名牌只用表演奖金。贿赂、队友${PIT.SIM_READY ? '只管下一场杯赛（贿赂：热度最多一星，`src/raceOpts.ts`；队友：`src/sim/wingman.ts`）' : '还没上架（`SIM_READY` = false）'}。`,
   '',
 );
 const svc = ['insure', 'fx', 'intro', 'plate', 'bribe', 'mate'] as const;

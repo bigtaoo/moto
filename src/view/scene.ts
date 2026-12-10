@@ -25,6 +25,7 @@ import { RaceCamera } from './raceCamera';
 import { scenery } from './sceneryLoad';
 import { screenFx } from './screenFxLoad';
 import { rivals } from './rivalsLoad';
+import { BOSS_MOVE, HAZARD } from '../sim/fun';
 import type { RaceFx } from './screenFx';
 import type { Box } from './sight';
 
@@ -48,6 +49,8 @@ export class RaceView {
   readonly riders: RiderView[];
   readonly ragdolls: Ragdoll[];
   readonly fx = new Fx();
+  /** §3.3.110's boss moves and new weapons on the road (lazy: ./gear), null until that chunk is here. */
+  readonly gear: import('./gear').GearFx | null;
   private readonly track: Track;
   private readonly traffic = new Traffic();
   private readonly patrol = new PatrolView();
@@ -108,7 +111,7 @@ export class RaceView {
     this.riders = w.riders.map((r, i) =>
       i === 0 && paint
         ? new RiderView(paint.body, paint.ride, w.vehicle, paint.mark)
-        : new RiderView(r.body, r.ride, i === 0 ? w.vehicle : rivalRide(w, i, r.thug)),
+        : new RiderView(r.body, r.ride, i === 0 || r.ally ? w.vehicle : rivalRide(w, i, r.thug)),
     );
     this.ragdolls = this.riders.map((rv) => {
       const rd = new Ragdoll(rv.body, rv.ride, rv.mat, rv.mark);
@@ -120,7 +123,7 @@ export class RaceView {
     w.riders.forEach((r, i) => {
       const kind = r.boss ? 'crown' : i === 0 ? hat : 'none';
       // S11: with colour-blind shapes on, every rider but the player carries a mark
-      const dress = () => (ACCESS.cb && i > 0 ? foeMark(makeHat(kind)) : makeHat(kind));
+      const dress = () => (ACCESS.cb && i > 0 && !r.ally ? foeMark(makeHat(kind)) : makeHat(kind));
       this.riders[i].dress(dress(), head);
       this.ragdolls[i].dress(dress(), head);
       if (r.boss) this.riders[i].root.scale.setScalar(1.22);
@@ -131,6 +134,9 @@ export class RaceView {
       for (let i = 1; i <= 7 && i < w.riders.length; i++)
         if (!w.riders[i].thug) looks.dressRival(this.riders[i], this.ragdolls[i], i, w.riders[i].boss, head);
     this.hazards = new HazardView(w);
+    const gear = rivals()?.gear;
+    this.gear = gear ? new gear.GearFx(w, this.riders, { M: BOSS_MOVE, iceLen: HAZARD.ice.len }) : null;
+    if (this.gear) this.group.add(this.gear.group);
     this.group.add(
       this.hazards.group,
       this.track.group,
@@ -186,6 +192,7 @@ export class RaceView {
    * buffers, and the track's textures.
    */
   dispose(): void {
+    this.gear?.dispose();
     const bin = new Set<{ dispose(): void }>();
     this.track.collect(bin);
     for (const m of this.hazards.materials) bin.add(m);
@@ -212,6 +219,7 @@ export class RaceView {
     this.slid.length = 0;
     this.cam.reset();
     this.sfx?.reset();
+    this.gear?.reset(w);
     w.riders.forEach((r, i) => {
       const down = r.state === 'down';
       this.riders[i].setDown(down);
@@ -334,6 +342,7 @@ export class RaceView {
     this.patrol.update(w, alpha, dt);
     this.pickups.update(w, dt);
     this.hazards.update(w, dt, alpha);
+    this.gear?.update(dt, alpha);
     this.fx.scale = this.stage.fxScale;
     this.fx.update(dt, this.stage.camera);
     this.updateCamera(dt, alpha);

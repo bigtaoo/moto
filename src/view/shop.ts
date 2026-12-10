@@ -7,6 +7,7 @@ import { PAINTS, HATS, wearState, wearPrice, wearTier, carryPrice } from '../sho
 import { hatThumb, weaponThumb } from './thumbs';
 import type { WeaponKind } from '../sim/config';
 import { icon } from './icons';
+import { rivals } from './rivalsLoad';
 import { tierName } from '../names';
 import { t, money, type Key } from '../i18n';
 import { tl, type LateKey } from '../i18n/late';
@@ -17,8 +18,9 @@ export const paintName = (i: number): string =>
   PAINTS[i]?.reborn ? tl(`paint${i}` as LateKey) : t(`paint${i}` as Key);
 
 const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
-const KINDS: WeaponKind[] = ['pan', 'bat', 'oil'];
 const CARRY_KEY = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' } as const;
+/** §3.3.110's four join the three once their names are here (the lazy text, src/view/talk.ts gearText). */
+const MORE = ['noodle', 'chicken', 'cone', 'foam'] as const;
 
 /** A paint's or hat's button state: disabled or not, and what its tag says. */
 function tag(save: Save, k: 'paint' | 'hat', i: number): { st: string; off: boolean; label: string } {
@@ -67,20 +69,24 @@ export function shopHtml(save: Save): string {
     const art = hatThumb(h) || '<span class="sw none">—</span>';
     return wearCard('paint hat', `data-h="${i}"`, off, art, t(`hat${i}` as Key), st, label);
   }).join('');
-  const carry = KINDS.map((k) => {
-    const price = carryPrice(save, k);
-    const mine = save.carry === k;
-    const off = save.carry !== null || save.cash < price;
-    return wearCard(
-      'carry',
-      `data-w="${k}"`,
-      off,
-      weaponThumb(k),
-      t(CARRY_KEY[k]),
-      mine ? 'on' : 'buy',
-      mine ? t('packed') : money(price),
-    );
-  }).join('');
+  const g = rivals()?.talk.gearText();
+  const kinds: WeaponKind[] = g ? ['pan', 'bat', 'oil', ...MORE] : ['pan', 'bat', 'oil'];
+  const carry = kinds
+    .map((k) => {
+      const price = carryPrice(save, k);
+      const mine = save.carry === k;
+      const off = save.carry !== null || save.cash < price;
+      return wearCard(
+        'carry',
+        `data-w="${k}"`,
+        off,
+        weaponThumb(k),
+        k === 'pan' || k === 'bat' || k === 'oil' ? t(CARRY_KEY[k]) : g!.weapon[k][0],
+        mine ? 'on' : 'buy',
+        mine ? t('packed') : money(price),
+      );
+    })
+    .join('');
   return `<div class="shop"><div class="cuphead">${t('paintShop')}</div><div class="paints">${paints}</div>
     <div class="cuphead">${t('hatShop')}</div><div class="paints">${hats}</div>
     <small class="tip">${t('showTip')}</small>

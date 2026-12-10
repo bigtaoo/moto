@@ -2,7 +2,7 @@
 // from the oil can. Placed from the race's own dice stream, so they don't shift traffic, AI or blows.
 
 import * as C from './config';
-import { HAZARD as H, OIL } from './fun';
+import { HAZARD as H, OIL, CONE } from './fun';
 import type { Hazard, Rider, Side } from './types';
 import type { World } from './world';
 import { crash } from './combat';
@@ -58,6 +58,9 @@ function moveHazards(w: World): void {
   }
 }
 
+/** The player on the mobility scooter: oil and slippery patches don't upset it. */
+const sure = (w: World, r: Rider) => r.isPlayer && w.perk === 'grip';
+
 /** The slippery patch under (x, z), if any. */
 export function patchAt(w: World, x: number, z: number): Hazard | null {
   for (const h of w.hazards) {
@@ -86,11 +89,11 @@ export function cowAhead(w: World, x: number, z: number): number {
   return best;
 }
 
-/** A rival holding the oil can pours it when someone rides close behind it in its line. */
+/** A rival holding the oil can pours it when someone rides close behind it in its line; one holding a cone throws it ahead. */
 function aiPour(w: World, r: Rider): void {
   for (const o of w.riders) {
     if (o === r || o.state !== 'ride' || o.thug) continue;
-    const dz = r.z - o.z;
+    const dz = r.weapon === 'oil' ? r.z - o.z : o.z - r.z;
     if (dz > 3 && dz < 14 && Math.abs(o.x - r.x) < 1.4) {
       w.tryAttack(r);
       return;
@@ -113,7 +116,9 @@ export function pour(w: World, r: Rider): boolean {
 export function updateHazards(w: World): void {
   moveHazards(w);
   if (w.tick % 6 === 0)
-    for (const r of w.riders) if (!r.isPlayer && r.weapon === 'oil' && r.state === 'ride' && r.airT === 0) aiPour(w, r);
+    for (const r of w.riders)
+      if (!r.isPlayer && (r.weapon === 'oil' || r.weapon === 'cone') && r.state === 'ride' && r.airT === 0)
+        aiPour(w, r);
   for (let i = w.slicks.length - 1; i >= 0; i--) {
     const s = w.slicks[i];
     if (--s.t <= 0) {
@@ -124,13 +129,22 @@ export function updateHazards(w: World): void {
       if (r.state !== 'ride' || r.airT > 0 || r.invT > 0) continue;
       if (Math.abs(r.x - s.x) > OIL.halfW || Math.abs(r.z - s.z) > OIL.halfZ) continue;
       const own = r.id === s.by;
-      if (own && OIL.life - s.t < OIL.grace) continue;
+      // the mobility scooter's knack: its tyres don't care about oil (src/sim/ladder.ts PERK)
+      if ((own && OIL.life - s.t < OIL.grace) || (!s.cone && sure(w, r))) continue;
       if (!own) {
         r.hitBy = s.by;
         r.shoveT = Math.max(r.shoveT, 1);
       }
       w.slicks.splice(i, 1);
-      crash(w, r, 'oil', r.x >= s.x ? OIL.kick : -OIL.kick);
+      const side = r.x >= s.x ? 1 : -1;
+      if (!s.cone) crash(w, r, 'oil', side * OIL.kick);
+      else {
+        // a boss' cone (src/sim/bossMove.ts): ridden into, it wobbles the rider and takes their pace
+        r.vx += side * CONE.kick;
+        r.stagT = Math.max(r.stagT, CONE.stag);
+        r.speed *= CONE.slow;
+        w.events.push({ type: 'cone', rider: r.id, x: s.x, z: s.z });
+      }
       break;
     }
   }
@@ -167,6 +181,6 @@ export function updateHazards(w: World): void {
 
 /** How well `r` can steer here (1 off a patch), and how much of a sideways shove it keeps each tick. */
 export function grip(w: World, r: Rider): { grip: number; carry: number } | null {
-  const h = patchAt(w, r.x, r.z);
+  const h = sure(w, r) ? null : patchAt(w, r.x, r.z);
   return h ? H[h.kind as 'leaves' | 'ice'] : null;
 }

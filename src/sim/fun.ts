@@ -31,6 +31,25 @@ export const TAUNT = { ticks: 60, pay: 90, slow: 0.93, show: 48 };
 export const BOSS = { hp: 2, top: 1.2, aggr: 0.25, push: 0.5, pay: 300 };
 
 /**
+ * §3.3.110: each division's boss has a signature move (src/sim/bossMove.ts). Someone riding `back` metres
+ * behind it and within `side` of its line, it winds up for `wind` ticks, in plain sight, then: cones drops
+ * three cones across its line (`cones`: their x offsets; a rider into one wobbles and loses pace, CONE);
+ * oil pours a slick; buggy whistles up a security buggy on the player; ice leaves an `iceW`-wide patch of
+ * ice; foam sprays everyone in the window blind (C.GEAR). `drop` metres behind it, `cd` seconds apart.
+ */
+export const BOSS_MOVE = {
+  by: { meadow: 'cones', desert: 'oil', autumn: 'buggy', snow: 'ice', dusk: 'foam' } as const,
+  back: [3, 16],
+  side: 2.5,
+  wind: 36,
+  cd: 9,
+  drop: 3,
+  cones: [-1.4, 0, 1.4],
+  iceW: 3.2,
+};
+export const CONE = { stag: 10, slow: 0.8, kick: 3 };
+
+/**
  * Each division's hazard, `count` of them a race, spread over [from, to] of the road:
  * - cow (meadow): ambles across the road and back; riding into one is a crash (aware riders steer round).
  * - weed (desert): tumbleweeds bowling across; one hit shoves the rider aside and bursts (back after `regrow` ticks).

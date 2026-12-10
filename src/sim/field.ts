@@ -14,8 +14,8 @@ function addRider(w: World, o: RiderSpec): void {
 }
 
 /**
- * The player at the back of the grid, the roster in rows ahead of them, and two thugs off the road until an
- * ambush calls them; then each AI rider's reflexes. `rk` is the rookie count the race eases by (-1: none).
+ * The player at the back of the grid, the roster in rows ahead of them, two thugs off the road until an
+ * ambush calls them and the player's hired teammate, if any; then each AI rider's reflexes. `rk` is the rookie count the race eases by (-1: none).
  */
 export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): void {
   const up = opts.upgrades ?? { top: 0, steer: 0, hp: 0 };
@@ -81,6 +81,20 @@ export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): vo
     t.state = 'away';
     t.accel = G.accel;
   }
+  // the teammate hired at the pit (src/sim/wingman.ts), beside the player at the back of the grid
+  if (opts.wingman && !opts.chase) {
+    const p = w.riders[0];
+    // WING's own fields (name, hp, steer, wits, colours) are a rider's; the rest newRider leaves alone
+    addRider(w, {
+      ...C.WING,
+      isPlayer: false,
+      x: C.LANE_X[3],
+      z: p.z - 3,
+      top: p.top * C.WING.top,
+      accel: p.accel,
+    });
+    w.riders[w.riders.length - 1].ally = true;
+  }
   // each AI rider's reflexes: the more aware, the quicker it sees and the slicker it changes line
   for (const r of w.riders) {
     if (r.isPlayer) continue;
@@ -103,7 +117,8 @@ export function openRoad(w: World, rk: number, bats: boolean): void {
     // not behind the cones, nor right in front of a ramp
     if (w.road.worksHi(z) < x + 0.5) x = C.LANE_X[2];
     for (const r of w.road.ramps) if (!r.trail && Math.abs(r.x - x) < 1 && Math.abs(r.z - z) < 15) z = r.z - 20;
-    const roll = w.traffic.float();
-    w.pickups.push({ id: w.nextId++, x, z, kind: bats ? 'bat' : roll < 0.4 ? 'pan' : roll < 0.8 ? 'bat' : 'oil' });
+    let roll = w.traffic.float();
+    const kind = bats ? 'bat' : (C.PICK.find(([, p]) => (roll -= p) < 0)?.[0] ?? 'pan');
+    w.pickups.push({ id: w.nextId++, x, z, kind });
   }
 }

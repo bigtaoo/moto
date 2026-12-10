@@ -23,6 +23,27 @@ describe('the rivals’ lines (3.3.108)', () => {
   });
 });
 
+describe('the new weapons, knacks and boss cues (3.3.110)', () => {
+  it('every language names all of them, short, with a {name} in the steal line and no emoji', async () => {
+    const en = (await import('../i18n/talk.en.ts')).GEAR;
+    for (const code of CODES) {
+      const { GEAR } = await import(`../i18n/talk.${code}.ts`);
+      const all: string[] = [GEAR.took];
+      for (const k of Object.keys(en.weapon)) all.push(...GEAR.weapon[k]);
+      for (const k of Object.keys(en.perk)) all.push(...GEAR.perk[k]);
+      for (const k of Object.keys(en.cue)) all.push(GEAR.cue[k]);
+      expect(all, code).toHaveLength(1 + 4 * 2 + 6 * 2 + 5);
+      expect(GEAR.took, code).toContain('{name}');
+      for (const s of all) {
+        expect(typeof s, code).toBe('string');
+        expect(s.trim().length, `${code}: ${s}`).toBeGreaterThan(0);
+        expect([...s].length, `${code}: ${s}`).toBeLessThanOrEqual(72); // the knack line is the longest: one line under a garage card
+        expect(/\p{Extended_Pictographic}/u.test(s), `${code}: ${s}`).toBe(false);
+      }
+    }
+  });
+});
+
 /** A race just started, every rival a few metres ahead of the player. */
 function raceNear(): World {
   const w = new World({ seed: 1 });

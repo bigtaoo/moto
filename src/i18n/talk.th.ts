@@ -1,5 +1,5 @@
 // S12 (§3.3.108): the rivals' lines in this language; the order and the meaning are in talk.en.ts.
-import type { Lines } from './talk.en';
+import type { Gear, Lines } from './talk.en';
 
 export const LINES: Lines = [
   ['เลนนี้ของฉันแล้ว', 'น่าจะเบรกนะ!', 'เฮ้ นั่นเลนฉัน!'], // Bumper
@@ -10,3 +10,29 @@ export const LINES: Lines = [
   ['เจอกันที่เส้นชัย!', 'หลีกไป!', 'ระวังสีรถฉัน!'], // Torque
   ['โอ้ ของฉัน!', 'ใครเจอก่อนได้ก่อน!', 'เฮ้ ฉันเจอก่อนนะ!'], // Crumple
 ];
+
+// S12b (§3.3.110): the new weapons, the rides' knacks and the bosses' shouts; meaning in talk.en.ts.
+export const GEAR: Gear = {
+  weapon: {
+    noodle: ['โฟมเส้น', 'โฟมเส้น!'],
+    chicken: ['ไก่ยาง', 'ไก่ยาง!'],
+    cone: ['กรวยจราจร', 'กรวยจราจร!'],
+    foam: ['ถังดับเพลิง', 'ถังดับเพลิง!'],
+  },
+  took: '{name} ฉกอาวุธไปแล้ว!',
+  perk: {
+    magnet: ['แขนยาว', 'เก็บอาวุธบนถนนได้จากระยะไกลขึ้น'],
+    two: ['ตะกร้าใหญ่', 'พกอาวุธสำรองได้อีกชิ้น'],
+    swivel: ['เบาะหมุน', 'ฟาดโดนคู่แข่งได้ทั้งสองข้าง'],
+    grip: ['ยางเกาะถนน', 'น้ำมันและพื้นลื่นทำอะไรไม่ได้'],
+    rocket: ['ชักโครกเทอร์โบ', 'ชาร์จหมัดหนักได้เร็วขึ้นสองเท่า'],
+    heavy: ['เหล็กหล่อ', 'ฟาดทีผลักคู่แข่งไปไกลกว่าเดิมมาก'],
+  },
+  cue: {
+    cones: 'กรวยมาแล้ว!',
+    oil: 'ระวังน้ำมัน!',
+    buggy: 'รปภ.! ทางนี้!',
+    ice: 'ลื่นแน่!',
+    foam: 'อยู่นิ่งๆ!',
+  },
+};

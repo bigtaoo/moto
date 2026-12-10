@@ -379,4 +379,6 @@ export const FR: Table = {
   profile: 'Profil',
   hintSlapPad: 'A frapper',
   slapNowPad: 'Appuie sur A pour frapper !',
+  // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
+  mateName: 'Coéquipier',
 };

@@ -168,6 +168,7 @@ export class RaceRun {
       if (e.type === 'crash' && e.rider === 0) this.falls++;
       if (flow.screen === 'race') this.moments.note(e, this.world);
       this.talk?.note(e);
+      this.view.gear?.note(e);
       if (e.type === 'over') over = true;
       else
         try {

@@ -242,6 +242,7 @@ export class HazardView {
     }
     const seen = new Set<number>();
     for (const s of w.slicks) {
+      if (s.cone) continue; // a boss' cone: drawn by ./gear
       seen.add(s.id);
       let m = this.slicks.get(s.id);
       if (!m) {

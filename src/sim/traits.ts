@@ -129,7 +129,8 @@ function near(w: World, r: Rider, lo: number, hi: number, dx: number, racing: bo
   for (const o of w.riders) {
     const dz = o.z - r.z;
     const d = Math.abs(o.x - r.x);
-    if (o === r || o.state !== 'ride' || (racing && (o.thug || o.finished)) || dz < lo || dz > hi || d >= dx) continue;
+    if (o === r || o.state !== 'ride' || (racing && (o.thug || o.ally || o.finished)) || dz < lo || dz > hi || d >= dx)
+      continue;
     if (racing) return o;
     if (!best || d < Math.abs(best.x - r.x)) best = o;
   }

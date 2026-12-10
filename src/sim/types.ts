@@ -68,6 +68,8 @@ export interface Rider {
   rubSide: Side;
   /** Not in the race: one of the shoulder thugs. */
   thug: boolean;
+  /** Not in the race either: the teammate the player hired at the pit (src/sim/wingman.ts). */
+  ally: boolean;
   /** Ticks left of hunting the leader (rivals). */
   huntT: number;
   /** Thug plan and ticks spent in it; its part when two come together. */
@@ -123,6 +125,13 @@ export interface Rider {
   cutTake: boolean;
   /** The cup's last-race boss (src/sim/fun.ts BOSS). */
   boss: boolean;
+  /**
+   * §3.3.110: ticks left riding blind (sprayed by an extinguisher, C.GEAR), sprays left in its extinguisher,
+   * and the second weapon the shopping cart carries (src/sim/ladder.ts PERK).
+   */
+  blindT: number;
+  ammo: number;
+  spare: C.WeaponKind | null;
   /** Down and tumbling: how far the player has leaned the body sideways (the view moves the ragdoll with it), and riders bowled over this fall. */
   slide: number;
   bowled: number;
@@ -156,14 +165,18 @@ export interface Hazard {
   t: number;
 }
 
-/** An oil slick on the road: who poured it and ticks left. */
+/** An oil slick on the road, or a boss' cone (§3.3.110): who put it there and ticks left. */
 export interface Slick {
   id: number;
   x: number;
   z: number;
   by: number;
   t: number;
+  cone?: boolean;
 }
+
+/** A cup boss' signature move (src/sim/fun.ts BOSS_MOVE). */
+export type BossMove = 'cones' | 'oil' | 'buggy' | 'ice' | 'foam';
 
 /** What an AI makes of another rider: where they were a reaction time ago, carried forward. */
 export interface Seen {
@@ -274,6 +287,10 @@ export type SimEvent =
   | { type: 'weed'; hazard: number; rider: number }
   | { type: 'taunt'; pay: number }
   | { type: 'boss'; rider: number; pay: number }
+  | { type: 'bossWind'; rider: number; move: BossMove }
+  | { type: 'bossMove'; rider: number; move: BossMove; x: number; z: number }
+  | { type: 'cone'; rider: number; x: number; z: number }
+  | { type: 'throw'; rider: number; to: number }
   | { type: 'sweep'; secs: number }
   | { type: 'trait'; rider: number; trait: Trait }
   | { type: 'over' };
@@ -322,6 +339,10 @@ export interface WorldOpts {
   boss?: boolean;
   /** This week's twist (src/sim/fun.ts). */
   mutator?: Mutator;
+  /** Security was bribed (src/pit.ts): the heat never climbs past this (LAW.HEAT.max when absent). */
+  heatCap?: number;
+  /** A teammate hired at the pit rides with the player and blocks for them (src/sim/wingman.ts). */
+  wingman?: boolean;
 }
 
 export function clamp(v: number, lo: number, hi: number): number {

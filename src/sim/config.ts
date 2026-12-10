@@ -5,7 +5,7 @@
  * Bump on any change to the race rules that alters what a seed plus inputs produce, and record the new
  * golden hash in world.test.ts. Replays and (later) online rooms only mix the same version.
  */
-export const SIM_VERSION = 51;
+export const SIM_VERSION = 52;
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
@@ -99,12 +99,34 @@ export const ATTACK = {
  * `min` is past the cooldown of the slap that pressing the key throws first.
  */
 export const CHARGE = { min: 15, full: 27, reach: 0.5, push: 5, dmg: 1, drag: 0.997 };
-export const WEAPON = {
+/**
+ * §3.3.110 added four, each with a feel of its own: the foam noodle reaches far and is slow to swing again,
+ * the rubber chicken is weak and quick, the cone is thrown, the extinguisher blinds. `cd` scales the
+ * cooldown after a blow; `use` is what it does instead of a swing: `pour` (the oil can, src/sim/fun.ts OIL),
+ * `throw` (at whoever is in its line ahead, GEAR.throw metres at most; then it is gone) or `spray` (whoever
+ * it hits rides blind for GEAR.blind ticks, losing pace and unable to swing; GEAR.shots to a can).
+ */
+export type WeaponKind = 'pan' | 'bat' | 'oil' | 'noodle' | 'chicken' | 'cone' | 'foam';
+export const WEAPON: Record<WeaponKind, { dmg: number; reach: number; push: number; cd?: number; use?: string }> = {
   pan: { dmg: 2, reach: 0.2, push: 1 },
   bat: { dmg: 2, reach: 0.6, push: 2 },
-  // not swung: poured out behind (src/sim/fun.ts OIL)
-  oil: { dmg: 0, reach: 0, push: 0 },
-} as const;
+  oil: { dmg: 0, reach: 0, push: 0, use: 'pour' },
+  noodle: { dmg: 1, reach: 1.3, push: 1, cd: 1.8 },
+  chicken: { dmg: 1, reach: 0, push: 0.3, cd: 0.45 },
+  cone: { dmg: 2, reach: 0, push: 2, use: 'throw' },
+  foam: { dmg: 0, reach: 0.4, push: 0, use: 'spray' },
+};
+export const GEAR = { throw: 9, throwX: 1.6, shots: 3, blind: 75, blindSlow: 0.995 };
+/** What lies on the road (src/sim/field.ts openRoad), by share. */
+export const PICK: [WeaponKind, number][] = [
+  ['pan', 0.24],
+  ['bat', 0.22],
+  ['oil', 0.12],
+  ['noodle', 0.12],
+  ['chicken', 0.12],
+  ['cone', 0.09],
+  ['foam', 0.09],
+];
 
 /**
  * Knocked into something: a rider who hits a car or slams the barrier (still moving sideways at wallVx or
@@ -118,7 +140,6 @@ export const SHOVE = {
 
 /** A blow on an armed rider can knock the weapon loose: an empty-handed striker takes it, an armed one knocks it to the road. */
 export const STEAL = { player: 0.35, ai: 0.15 };
-export type WeaponKind = keyof typeof WEAPON;
 
 /**
  * Knocked off: the body tumbles to a stop while the scooter slides on further (the faster the crash, the
@@ -254,6 +275,25 @@ export const GANG = {
   pairFrom: 0.4, // two of them from this far into the race
   batFrom: 0.5, // frying pans before this, then the first one carries a bat
   goneAt: 45, // metres behind the leader where they drop out of the race
+};
+
+/**
+ * The teammate hired at the pit (src/sim/wingman.ts, §3.3.110): not in the race, rides with the player and
+ * goes after whoever comes within `near` m of them. Its top speed is the player's times `top`, so it keeps
+ * up, but it holds the player's pace (`lead` m ahead, `side` m to one side) and never races off on its own.
+ */
+export const WING = {
+  name: 'Mate',
+  hp: 3,
+  aggr: 0.8,
+  top: 1.08,
+  steer: 7.5,
+  aware: 0.8,
+  body: 0x2f8f83,
+  ride: 0x16302c,
+  near: 15,
+  lead: 2,
+  side: 2.4,
 };
 
 export const PRIZE = [600, 420, 300, 220, 160, 120, 90, 70];

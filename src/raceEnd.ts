@@ -22,6 +22,7 @@ import * as tele from './telemetry';
 export function settleWorld(save: Save, w: World, falls: number): RaceResult {
   const place = w.player.place;
   const before = shelf(save);
+  // the teammate (Rider.ally) needs no zeroing: it never places and never trades blows with the player
   const of = (f: (r: (typeof w.riders)[number]) => number) => w.riders.map((r) => (r.thug ? 0 : f(r)));
   const s = settleRace(save, {
     place,

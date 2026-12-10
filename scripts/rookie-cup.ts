@@ -54,7 +54,8 @@ for (const [name, make] of players) {
       other = 0,
       time = 0;
     for (let seed = 1; seed <= N; seed++) {
-      const w = new World({ seed, rookie: rk });
+      // the rookie cup is three races and its last is the cup's boss race (src/raceOpts.ts, §3.3.110)
+      const w = new World({ seed, rookie: rk, boss: rk === 2 });
       const drive = make(seed);
       while (!w.over && w.tick < 240 * C.TICK_HZ) {
         drive(w);

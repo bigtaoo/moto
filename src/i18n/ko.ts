@@ -378,4 +378,6 @@ export const KO: Table = {
   profile: '프로필',
   hintSlapPad: 'A로 후려치기',
   slapNowPad: 'A로 후려쳐!',
+  // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
+  mateName: '동료',
 };
