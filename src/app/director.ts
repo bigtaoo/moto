@@ -18,7 +18,7 @@ import type { Showcase } from '../view/showcase';
 import type { Podium } from '../view/podium';
 import type { World } from '../sim/world';
 import { HATS, BACKS } from '../shop';
-import { RaceRun } from './race';
+import { RaceRun, ghostHook } from './race';
 import { GameFlow, type Screen } from '../gameFlow';
 import { HIGHLIGHT } from '../highlight';
 import { storeSave, type Save } from '../meta';
@@ -221,6 +221,7 @@ export class Director {
     const w = this.race.world;
     if (!this.flow.settle(w)) return;
     const { free, daily } = this.flow;
+    if ((free || daily) && !this.parts.bot) ghostHook.keep?.(this.race, !!daily);
     if (free) return finishFree(this.side(), w, free, this.race.falls);
     if (daily) return finishDaily(this.side(), w, this.race.falls);
     if (w.chase) return finishShift(this.side(), w, this.race.falls);
@@ -472,6 +473,7 @@ export class Director {
     }
     if (!startCoach.on) hud.coach(coach.on && flow.screen === 'race');
     if (flow.screen !== 'title' && !waiting) race.loop.run(simDt, () => race.tick());
+    race.ghost?.frame(simDt, race.loop.alpha);
     race.view.update(simDt, race.loop.alpha);
     hud.update(race.world, race.view, save.cash, dt);
     if (flow.screen === 'race' && !bot) funnel.playing(dt);

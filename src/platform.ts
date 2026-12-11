@@ -85,6 +85,8 @@ export function flushEarly(): void {
   for (const [n, d] of q) track(n, d);
 }
 
+/** S15: the Bridge itself, for the ghosts' own storage keys (src/ghostStore.ts, a chunk of its own). */
+export const live = (): Bridge | null => bridge;
 /** Bridge's device type (`mobile`, `tablet`, `desktop`), or null where it does not say. */
 export const deviceType = (): string | null => (bridge?.device?.type ? String(bridge.device.type) : null);
 export const audioEnabled = (): boolean => (bridge ? bridge.platform.isAudioEnabled !== false : true);
