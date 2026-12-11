@@ -103,7 +103,9 @@
    aside: to the right on a wide screen, to the bottom on a tall one, and its body scrolls inside it so the
    head and the foot button stay put. The camera frames the model into whatever the card leaves free. */
 #garage.showcase { background: none; padding: 10px; }
-#garage.showcase .card { display: flex; flex-direction: column; max-height: 100%; text-align: left; }
+/* align-items: the short-landscape `.overlay .card` grid sets `start`, which on this flex column shrank the
+   tabs and rows to their content and wrapped a tab name onto two lines (A16, 3.3.115) */
+#garage.showcase .card { display: flex; flex-direction: column; align-items: stretch; max-height: 100%; text-align: left; }
 #garage.showcase .gbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 #garage.showcase .card > .primary { flex: none; }
 @media (orientation: landscape) {
