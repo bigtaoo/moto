@@ -7,7 +7,7 @@ import { VEHICLES, rung } from '../sim/ladder';
 import { Track } from './track';
 import { place, rampLift, RAMP_LOOK } from './road';
 import { ENVS } from './env';
-import { Bend, SHAPES } from './bend';
+
 import { MOTION } from './motion';
 import { RiderView } from './rider';
 import type { Hat, Paint } from '../shop';
@@ -104,7 +104,7 @@ export class RaceView {
       seed,
       env,
       w.road,
-      new Bend(SHAPES[w.div.env], seed, w.length, MOTION.calm ? 0.5 : 1),
+      MOTION.calm ? w.bend.scaled(0.5) : w.bend,
       true,
       marks?.keepOut,
     );

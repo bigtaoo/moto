@@ -37,8 +37,25 @@ function beginner(seed: number): (w: World) => void {
   };
 }
 
+/**
+ * The same beginner on the keys (§3.3.114): it holds the key toward its pick until within 0.4 m of it and
+ * lets go, so a bend's outward push (src/sim/bend.ts) carries it wide until it presses again. The pointer
+ * beginner above names a spot and the bike holds it, push or no push.
+ */
+function keys(seed: number): (w: World) => void {
+  const pick = beginner(seed);
+  return (w) => {
+    pick(w);
+    const want = w.input.targetX ?? w.player.x;
+    w.input.targetX = null;
+    const d = want - w.player.x;
+    w.input.steer = Math.abs(d) < 0.4 ? 0 : Math.sign(d);
+  };
+}
+
 const players: [string, (seed: number) => (w: World) => void][] = [
   ['beginner', beginner],
+  ['keys', keys],
   ['bot 0.6', () => (w) => botInput(w, 0.6)],
   ['bot 1', () => (w) => botInput(w, 1)],
 ];

@@ -4,7 +4,7 @@ import { RACE_LEN, ROAD_HALF } from '../sim/config';
 import { DIVISIONS } from '../sim/ladder';
 import { Prng } from '../sim/rng';
 import { Road } from '../sim/road';
-import { Bend, SHAPES } from './bend';
+import { Bend, SHAPES } from '../sim/bend';
 import { ENVS } from './env';
 import { Landmarks, PROPS, RULES, footing, keepOut, matrixOf, nearTrail, plan, shown } from './landmarks';
 import { useBend } from './road';

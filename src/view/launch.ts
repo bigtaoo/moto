@@ -8,7 +8,7 @@ import type { Road } from '../sim/road';
 import type { Paint, Hat } from '../shop';
 import { Track } from './track';
 import { place, toWorld, currentBend, useBend } from './road';
-import { Bend, SHAPES } from './bend';
+import { Bend, SHAPES } from '../sim/bend';
 import type { Env } from './env';
 import type { Stage } from './stage';
 import { RiderView, rbox, TARGET } from './rider';

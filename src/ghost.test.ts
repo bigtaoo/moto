@@ -210,6 +210,18 @@ describe('ghost store', () => {
     expect(m.has('ghost_f0_0')).toBe(false);
   });
 
+  it('drops a ghost raced before the bends pushed (v52, 3.3.114) and says the track was redone', async () => {
+    expect(SIM_VERSION).toBeGreaterThan(52);
+    const { m, kv } = memKv();
+    m.set('ghosts', JSON.stringify({ n: 1, e: [{ k: 'f0_0', u: 1, b: 10 }] }));
+    m.set('ghost_f0_0', JSON.stringify({ ...ghostOf(1), v: 52 }));
+    const st = new GhostStore(kv);
+    await st.ready;
+    expect(st.stale).toBe(true);
+    expect(st.peek('f0_0')).toBeNull();
+    expect(m.has('ghost_f0_0')).toBe(false);
+  });
+
   it('evicts nothing under the caps, and never the one just kept', () => {
     expect(evict([{ k: 'a', u: 1, b: 10 }], 'a')).toEqual([]);
     const e = Array.from({ length: CAP.n + 2 }, (_, i) => ({

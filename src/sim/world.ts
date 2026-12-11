@@ -1,5 +1,6 @@
 // The race simulation: fixed 30 Hz steps, no DOM, no Three.js, so the headless bot can run it.
-// The road is straight here; the view bends and lifts it (src/view/track.ts).
+// The road is straight here, x across and z along; its bends (World.bend, src/sim/bend.ts) carry the riders
+// and cars toward their outside (src/sim/corner.ts), and the view draws the same bends and hills.
 
 import { Prng } from './rng';
 import * as C from './config';
@@ -8,6 +9,7 @@ import * as LAW from './law';
 import { rivalThink } from './rival';
 import { laneClearance } from './lanes';
 import { Road } from './road';
+import { Bend, courseShape } from './bend';
 import {
   clamp,
   type Rider,
@@ -128,6 +130,11 @@ export class World {
   readonly perk: L.Perk;
   /** Construction zones, trails and ramps this race. */
   readonly road: Road;
+  /**
+   * The course's bends and hills (3.3.114): fixed by the zone and the seed, read-only, so hashState skips it.
+   * Gentle in the rookie cup (the same races as C.AI.firstCupBand).
+   */
+  readonly bend: Bend;
   readonly trafficBase: number;
   readonly trafficExtra: number;
   /** Races the player had behind them (C.ROOKIE eases the first few); -1 outside a career. */
@@ -161,6 +168,8 @@ export class World {
     this.vehicle = clamp(Math.floor(opts.vehicle ?? 0), 0, L.VEHICLES.length - 1);
     this.perk = L.VEHICLES[this.vehicle].perk;
     this.road = new Road(this.length, this.div, new Prng(opts.seed * 23 + 7));
+    const cup = rk >= 0 && rk < C.AI.firstCupBand.races;
+    this.bend = new Bend(courseShape(this.div.env, cup), opts.seed, this.length);
     const busier = this.div.traffic * C.rookieEase(rk, 'traffic') * (mut === 'traffic' ? MUTATOR.traffic : 1);
     this.trafficBase = Math.round(C.TRAFFIC.base * busier);
     this.trafficExtra = Math.round(C.TRAFFIC.extra * busier);
