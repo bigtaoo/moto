@@ -180,6 +180,28 @@ export const LATE_EN = {
   pRide: 'Most ridden',
   pVs: 'Head to head: ahead – behind',
   pBroken: 'Nemeses broken',
+  // S15: the ghost and the challenge codes (src/view/freeGhost.ts, src/view/dareCard.ts)
+  ghostRace: 'Race your ghost',
+  ghostBest: 'Ghost: {t} s',
+  ghostStale: 'The tracks were rebuilt, so your old ghosts are gone.',
+  ghostKept: 'Kept as your ghost',
+  ghostAhead: 'Ahead of your ghost by {v}',
+  ghostBehind: 'Your ghost was ahead by {v}',
+  ghostTie: 'Level with your ghost',
+  dareBeat: 'Challenge beaten ({v})',
+  dareShort: 'Challenge not beaten yet ({v})',
+  dareMe: 'Challenge a friend',
+  dareCopied: 'Copied: paste it to a friend',
+  dareCopyHand: 'Copy the line below',
+  dareTextFree: 'Can you beat {t} s on {stage} in Dummy Brawl? Free race, challenge code {code}',
+  dareTextDaily: "I scored {n} on today's Dummy Brawl daily. Can you beat it? Challenge code {code}",
+  dareCode: 'Challenge code',
+  dareGo: 'Take it on',
+  dareBad: 'That is not a challenge code.',
+  dareOld: "That day's race is over.",
+  dareDaily: "Ride today's daily and score more than {n}.",
+  dareLocked: 'You have not reached that stage yet.',
+  dareIn: "A friend's challenge came with the game. Take it on?",
 };
 
 export type LateKey = keyof typeof LATE_EN;

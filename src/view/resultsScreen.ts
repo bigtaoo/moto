@@ -22,6 +22,7 @@ import { NEW, againLabel, billHtml, more } from './resultBill';
 import { Beats } from './resultBeat';
 import { MOTION } from './motion';
 import { sfx } from './audio';
+import { addDare } from './dareCard';
 
 import type { RaceResult, ResultActions } from './results';
 
@@ -112,6 +113,7 @@ export class ResultsScreen {
     const card = this.el.querySelector('.card') as HTMLElement;
     const can = save.cash >= r.stake;
     card.innerHTML = freeHtml(r, save, can);
+    addDare(card, r.name);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
     };
@@ -127,6 +129,7 @@ export class ResultsScreen {
     this.shownAt = performance.now();
     const card = this.el.querySelector('.card') as HTMLElement;
     card.innerHTML = dailyRaceHtml(r, save);
+    addDare(card, r.name);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
     };

@@ -8,11 +8,12 @@ import { t, money } from '../i18n';
 import { scenes, stakes, FREE_BACK, type Free, type Scene } from '../free';
 import { reached } from '../garageRules';
 import type { Save } from '../meta';
+import { ghostBlock, ghostMark, wireGhost } from './freeGhost';
 
 /** One stage as a tile: its name, the odds it pays at, and a mark on the one the cup is at. */
-const sceneTile = (s: Scene, i: number, odds: boolean): string =>
+const sceneTile = (s: Scene, i: number, odds: boolean, mark = ''): string =>
   `<button class="shift pick${s.here ? ' on' : ''}" data-i="${i}"><span>${icon('flag')} ${s.name}</span>
-    <small>${s.here ? t('sceneHere') : odds ? t('sceneOdds', { n: s.edge.toFixed(1) }) : t('scenePurse', { n: s.prize.toFixed(1) })}</small></button>`;
+    <small>${s.here ? t('sceneHere') : odds ? t('sceneOdds', { n: s.edge.toFixed(1) }) : t('scenePurse', { n: s.prize.toFixed(1) })}${mark}</small></button>`;
 
 /** Wire every tile on a page to `go`, and close the page behind it. */
 function wirePicks(page: { el: HTMLElement; close: () => void }, go: (i: number) => void): void {
@@ -37,10 +38,10 @@ export function openFree(app: HTMLElement, save: Save, go: (f: Free) => void): v
   const rules = t('freeRules', { a: FREE_BACK[0].toFixed(1), b: FREE_BACK[1].toFixed(1), c: FREE_BACK[2].toFixed(1) });
   const chip = (b: number): string =>
     `<button class="bet${b === bet ? ' on' : ''}" data-b="${b}">${b === 0 ? t('freeNoStake') : money(b)}</button>`;
-  const tiles = (): string => list.map((s, i) => sceneTile(s, i, bet > 0)).join('');
+  const tiles = (): string => list.map((s, i) => sceneTile(s, i, bet > 0, ghostMark(s))).join('');
   const body = `<p class="ptip">${rules}</p>
       <div class="bets">${bets.map(chip).join('')}</div>
-      <div class="tiles scenes">${tiles()}</div>`;
+      <div class="tiles scenes">${tiles()}</div>${ghostBlock()}`;
   const page = openPage(app, t('freeRace'), body);
   const grid = page.el.querySelector('.scenes') as HTMLElement;
   const wire = (): void => wirePicks(page, (i) => go({ div: list[i].div, tier: list[i].tier, stake: bet }));
@@ -54,6 +55,11 @@ export function openFree(app: HTMLElement, save: Save, go: (f: Free) => void): v
     };
   }
   wire();
+  // S15: a friend's dare is ridden for nothing at stake, whatever chip is lit
+  wireGhost(page.el, list, (s) => {
+    page.close();
+    go({ div: s.div, tier: s.tier, stake: 0 });
+  });
 }
 
 /** Where the next cup runs: this season's divisions, as far as the career has climbed. */

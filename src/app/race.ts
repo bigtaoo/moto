@@ -29,6 +29,20 @@ import { stageLabel } from '../names';
 import * as funnel from '../funnel';
 import type { GameFlow } from '../gameFlow';
 import type { Save } from '../meta';
+import type { WorldOpts } from '../sim/types';
+
+/** S15: a ghost riding beside the race (src/app/ghostRun.ts, a chunk of its own, which fills `ghostHook` in). */
+export interface GhostRide {
+  tick(w: World): void;
+  frame(dt: number, alpha: number): void;
+  dispose(): void;
+}
+export const ghostHook: {
+  /** A free race on the road its ghost (or a friend's dare) was set on: the seed, before the world is made. */
+  road?: (opts: WorldOpts) => void;
+  make?: (run: RaceRun, opts: WorldOpts, daily: boolean) => GhostRide | null;
+  keep?: (run: RaceRun, daily: boolean) => void;
+} = {};
 
 /** What a race is run with. */
 export interface RaceParts {
@@ -56,6 +70,7 @@ export class RaceRun {
   readonly loop: Loop;
   /** Times the player came off this race (for the daily "without falling off"). */
   falls = 0;
+  ghost: GhostRide | null = null;
   private atkBuffer = 0;
   private lastCount = -1;
   /** What the rivals say this race (§3.3.108), once their chunk is here. */
@@ -71,8 +86,11 @@ export class RaceRun {
   /** A new race, from the save and the kind of race the flow has lined up. */
   build(save: Save): void {
     const { hud, controls, flow, bot } = this.p;
+    this.ghost?.dispose();
     this.view?.dispose();
     const opts = raceOpts(save, flow.lineUp(this.p.len));
+    const side = !bot && (flow.free !== null || !!flow.daily);
+    if (side && flow.free) ghostHook.road?.(opts);
     this.world = new World(opts);
     this.recorder = new Recorder(opts);
     this.moments = new Moments();
@@ -80,6 +98,8 @@ export class RaceRun {
     this.view = new RaceView(this.p.stage(), this.world, opts.seed, paint, HATS[save.hat.cur], BACKS[save.back.cur]);
     // S13: the entrance rental is for a cup race; save.pit is read bare so the pit's rules stay off this screen
     this.view.entrance = !flow.chase && !flow.free && !flow.daily && save.pit.intro === true;
+    this.ghost = side ? (ghostHook.make?.(this, opts, !!flow.daily) ?? null) : null;
+    if (save.races >= C.CHASE.unlock) void import('./ghostRun'); // there for the first free or daily race
     hud.setup(this.world, paint.body);
     const lazy = rivals();
     this.talk = lazy ? new lazy.talk.Talk(hud.tags, this.world) : null;
@@ -151,8 +171,11 @@ export class RaceRun {
       inp.attack = false;
       inp.charge = false;
     }
+    // whole centimetres (S15): a ghost's rows pack to the very number the world was fed (src/ghostCode.ts)
+    if (inp.targetX !== null) inp.targetX = Math.round(inp.targetX * 100) / 100 + 0; // + 0: never -0
     this.recorder.capture(this.world);
     this.world.step();
+    this.ghost?.tick(this.world);
     let swung = false;
     let over = false;
     // taken off the world before any is handled: one that throws must not leave the rest, the race's end

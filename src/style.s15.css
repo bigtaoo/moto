@@ -1,0 +1,49 @@
+/* S15 (§3.3.112): the ghost's part of the free race page (src/view/freeGhost.ts), and the results card's
+   "challenge a friend" (src/view/dareCard.ts). Loaded with them, off the first screen. */
+.subpage .gmark {
+  display: block;
+  font-style: normal;
+  font-weight: 800;
+  opacity: 0.75;
+}
+.subpage .gbox {
+  margin-top: 10px;
+}
+.subpage .gbox .opt {
+  width: 100%;
+}
+.subpage .dare {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin-top: 8px;
+}
+.subpage .dare input {
+  min-width: 0;
+  padding: 7px 8px;
+  font: inherit;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+.subpage .dmsg:empty {
+  display: none;
+}
+.dareout {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  user-select: all;
+  word-break: break-all;
+}
+#results .gline {
+  margin-top: 2px;
+  font-weight: 800;
+}
+#results .dareme {
+  width: 100%;
+  margin-top: 6px;
+}
