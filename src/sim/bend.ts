@@ -1,6 +1,6 @@
 // The shape of one course: how far the road centre sits sideways and how high it is at every distance z
-// (doc 3.3.99, S06). The sim's road is straight -- x across, z along, flat -- and stays so (D1); the view
-// bends it by shearing: a sim point (x, y, z) is drawn at (-(x(z) + x), y(z) + lift(x, z) + y, z), where
+// (doc 3.3.99, S06; in the sim since 3.3.114, S17). The sim's road is straight -- x across, z along, flat --
+// and the view bends it by shearing: a sim point (x, y, z) is drawn at (-(x(z) + x), y(z) + lift(x, z) + y, z), where
 // lift is the bank's (road.ts bankLift: the road tilted across in a bend, outside high, fading to level past
 // the barriers). A shear never folds, however tight the bend, so every strip, tree and barrier lands somewhere
 // sensible without a check.
@@ -12,8 +12,13 @@
 //
 // No shader does this: the course is built into world space once, so materials, instancing, outlines,
 // blob shadows, culling and every CPU projection agree because there is only the one formula (road.ts).
+//
+// 3.3.114 moved it here from the view: the World builds the race's course (World.bend) and the bends push
+// everyone toward their outside (src/sim/corner.ts), so the road drawn is the road ridden. Being sim code
+// it keeps to + - * /: the bends ease in and out along a polynomial (smootherstep) and the hills are
+// polynomial bumps, where 3.3.99 used sin and cos, which are not bit-identical across engines.
 
-import { Prng } from '../sim/rng';
+import { Prng } from './rng';
 
 type Range = readonly [number, number];
 
@@ -36,6 +41,8 @@ export interface BendShape {
   readonly gap: Range;
   /** Chance a hill is a crest rather than a dip. */
   readonly crest: number;
+  /** This zone's own cap on curvature, 1/m, under K_CAP (the rookie cup's road). */
+  readonly kCap?: number;
 }
 
 /** No bend ever tighter than this (1/m), whatever a zone asks for: the road must stay readable (3.3.99). */
@@ -58,7 +65,15 @@ const AFTER = 1000;
 
 export type Zone = 'meadow' | 'desert' | 'autumn' | 'snow' | 'dusk';
 
-export const SHAPES: Record<Zone | 'gentle', BendShape> = {
+/**
+ * The race's road: the zone's own, except in the rookie cup (a new player's first races, the same span as
+ * AI.firstCupBand), whose bends are held to well under half the meadow's (3.3.114).
+ */
+export function courseShape(env: Zone, rookieCup: boolean): BendShape {
+  return rookieCup ? SHAPES.rookie : SHAPES[env];
+}
+
+export const SHAPES: Record<Zone | 'gentle' | 'rookie', BendShape> = {
   // long straights, wide bends, a few low rolls
   meadow: {
     k: [0.004, 0.006],
@@ -119,6 +134,19 @@ export const SHAPES: Record<Zone | 'gentle', BendShape> = {
     gap: [120, 300],
     crest: 0.5,
   },
+  // the rookie cup (3.3.114): the meadow's hills, its bends opened out to a gentle sweep
+  rookie: {
+    k: [0.0012, 0.002],
+    bend: [180, 280],
+    straight: [140, 300],
+    sMax: 0.25,
+    flip: 0.5,
+    hillA: [2, 4],
+    hillL: [170, 260],
+    gap: [60, 200],
+    crest: 0.6,
+    kCap: 0.0025,
+  },
   // the launch field: about what every course had before 3.3.99
   gentle: {
     k: [0.0015, 0.0025],
@@ -137,6 +165,10 @@ export class Bend {
   /** A straight, flat road: what is drawn before any course is built. */
   static readonly STRAIGHT = new Bend(null, 0, 0);
 
+  readonly shape: BendShape | null;
+  readonly seed: number;
+  readonly length: number;
+
   private readonly xs: Float64Array;
   private readonly ys: Float64Array;
   private readonly bs: Float64Array;
@@ -146,6 +178,9 @@ export class Bend {
    * every bend and hill. `shape` null is the straight road.
    */
   constructor(shape: BendShape | null, seed: number, length: number, scale = 1) {
+    this.shape = shape;
+    this.seed = seed;
+    this.length = length;
     const n = BEFORE + Math.ceil(Math.max(0, length)) + AFTER + 1;
     this.xs = new Float64Array(shape ? n : 2);
     this.ys = new Float64Array(shape ? n : 2);
@@ -160,6 +195,20 @@ export class Bend {
       const b = BANK_PER_K * (xs[i + 1] - 2 * xs[i] + xs[i - 1]);
       this.bs[i] = Math.max(-BANK_MAX, Math.min(BANK_MAX, b));
     }
+  }
+
+  /** The same course with every offset times `scale` (the view's calm road). */
+  scaled(scale: number): Bend {
+    return new Bend(this.shape, this.seed, this.length, scale);
+  }
+
+  /**
+   * Curvature at z, 1/m: how fast the heading turns, positive where the centre curves toward sim +x (whose
+   * outside is sim -x). The second difference a metre either side, which on these metre tables is the
+   * curvature at the marks, linear between them.
+   */
+  k(z: number): number {
+    return look(this.xs, z + 1) - 2 * look(this.xs, z) + look(this.xs, z - 1);
   }
 
   /** Sideways offset of the road centre at z, m. */
@@ -195,12 +244,29 @@ function look(t: Float64Array, z: number): number {
   return t[i] + (t[i + 1] - t[i]) * (f - i);
 }
 
+/** Smootherstep: 0 to 1 with no slope and no bend at either end; its slope 30u^2(1-u)^2 peaks at 15/8. */
+const ease = (u: number): number => u * u * u * (10 + u * (6 * u - 15));
+const EASE_PEAK = 15 / 8;
 /**
- * The road centre: straights and bends in turn. A bend eases its curvature in and out (sin^2), turning the
- * road from one heading (dx/dz) to the next, drawn within +-sMax. Index i is z = i - BEFORE.
+ * A bump 0 to 1 to 0 with no slope at either end or at the top: a smoothstep up and the same one back down.
+ * It bends by 24 at its feet and at its top alike (a single 16u^2(1-u)^2 bends twice as hard at its feet as at
+ * its top, so a dip's rims would break the crest cap), and its steepest slope is 3.
+ */
+const bump = (u: number): number => {
+  const t = u < 0.5 ? 2 * u : 2 - 2 * u;
+  return t * t * (3 - 2 * t);
+};
+const BUMP_TOP = 24;
+const BUMP_STEEP = 3;
+
+/**
+ * The road centre: straights and bends in turn. A bend eases its curvature in and out (smootherstep's
+ * 30u^2(1-u)^2, about the sin^2 of 3.3.99), turning the road from one heading (dx/dz) to the next, drawn
+ * within +-sMax. Index i is z = i - BEFORE.
  */
 function lateral(s: BendShape, rnd: Prng, out: Float64Array, scale: number): void {
   const n = out.length;
+  const cap = Math.min(K_CAP, s.kCap ?? K_CAP);
   let i = BEFORE + START;
   let x = 0;
   let h = 0; // heading, dx/dz
@@ -220,35 +286,30 @@ function lateral(s: BendShape, rnd: Prng, out: Float64Array, scale: number): voi
     if (Math.abs(target) > s.sMax) target = h - Math.sign(target) * 0.15;
     let d = target - h;
     let k = span(rnd, s.k);
-    let len = (2 * Math.abs(d)) / k;
+    let len = (EASE_PEAK * Math.abs(d)) / k;
     if (len < s.bend[0]) len = s.bend[0];
     if (len > s.bend[1]) len = s.bend[1];
-    k = (2 * Math.abs(d)) / len;
-    if (k > K_CAP) d = (Math.sign(d) * K_CAP * len) / 2;
+    k = (EASE_PEAK * Math.abs(d)) / len;
+    if (k > cap) d = (Math.sign(d) * cap * len) / EASE_PEAK;
     const h0 = h;
     const from = i;
     // the integral of the eased curvature: h runs from h0 to h0 + d with no kink at either end
-    run(i + Math.round(len), (u) => h0 + d * (u - Math.sin(2 * Math.PI * u) / (2 * Math.PI)), len, from);
+    run(i + Math.round(len), (u) => h0 + d * ease(u), len, from);
     const flat = h;
     run(i + Math.round(span(rnd, s.straight)), () => flat, 1, i);
   }
 }
 
-/** The road's height: level stretches and raised-cosine crests and dips, each held to the caps. */
+/** The road's height: level stretches and crests and dips (polynomial bumps), each held to the caps. */
 function heights(s: BendShape, rnd: Prng, out: Float64Array, scale: number): void {
   const n = out.length;
   let i = BEFORE + START;
   while (i < n - 1) {
     i += Math.round(span(rnd, s.gap));
     const len = Math.round(span(rnd, s.hillL));
-    const a = Math.min(
-      span(rnd, s.hillA),
-      (CREST_CAP * len * len) / (2 * Math.PI * Math.PI),
-      (GRADE_CAP * len) / Math.PI,
-    );
+    const a = Math.min(span(rnd, s.hillA), (CREST_CAP * len * len) / BUMP_TOP, (GRADE_CAP * len) / BUMP_STEEP);
     const sign = rnd.float() < s.crest ? 1 : -1;
-    for (let j = 0; j <= len && i + j < n; j++)
-      out[i + j] = (sign * a * scale * (1 - Math.cos((2 * Math.PI * j) / len))) / 2;
+    for (let j = 0; j <= len && i + j < n; j++) out[i + j] = sign * a * scale * bump(j / len);
     i += len;
   }
 }

@@ -14,6 +14,7 @@ import * as L from '../../src/sim/ladder';
 import * as LAW from '../../src/sim/law';
 import * as S from '../../src/shop';
 import * as PIT from '../../src/pit';
+import { K_CAP, SHAPES } from '../../src/sim/bend';
 import { rebornPay } from '../../src/career';
 import type { Save } from '../../src/meta';
 
@@ -93,6 +94,31 @@ p(row('价格', ...Array.from({ length: maxLv }, (_, i) => money(C.upgradeCost(i
 const total = (k: 'top' | 'steer' | 'hp') =>
   Array.from({ length: L.UPGRADE_MAX[k] }, (_, i) => C.upgradeCost(i)).reduce((a, b) => a + b, 0);
 p('', `全部买满：top ${money(total('top'))}，steer ${money(total('steer'))}，hp ${money(total('hp'))}。`, '');
+
+p('## 弯道（S17）', '');
+p(
+  `弯里往外的推力 = ${n(C.BEND.push)} × v² × 曲率 × (基础操控 ${n(C.PLAYER_BASE.steer)} / 自己的操控) m/s，最多 ${n(C.BEND.max)} m/s（\`BEND\`）。` +
+    `AI 看前方 ${n(C.BEND.look)} s 的推力、提前靠进去 ${n(C.BEND.lead)} 份；车流在车道里偏外 推力 × ${n(C.BEND.car)} m。`,
+  '',
+);
+const fullSteer = C.PLAYER_BASE.steer + L.UPGRADE_STEP.steer * L.UPGRADE_MAX.steer;
+const push = (k: number, steer: number) =>
+  Math.min(C.BEND.max, C.BEND.push * C.PLAYER_BASE.top ** 2 * k * (C.PLAYER_BASE.steer / steer));
+p(...head('路形', '弯的曲率（1/m）', '峰值上限', `基础车速 ${n(C.PLAYER_BASE.top)} m/s 的峰值推力`, '操控满级'));
+for (const z of ['rookie', 'meadow', 'desert', 'autumn', 'snow', 'dusk'] as const) {
+  const sh = SHAPES[z];
+  const top = Math.min(sh.k[1], K_CAP, sh.kCap ?? K_CAP);
+  p(
+    row(
+      z,
+      `${n(sh.k[0], 4)}–${n(sh.k[1], 4)}`,
+      n(top, 4),
+      `${n(push(top, C.PLAYER_BASE.steer))} m/s`,
+      `${n(push(top, fullSteer))} m/s`,
+    ),
+  );
+}
+p('', 'rookie 是新手杯（生涯前三局）的路形。', '');
 
 p('## 载具', '');
 p(...head('载具', '价格', '解锁阶（rung）', 'top', 'steer', 'hp', 'accel'));

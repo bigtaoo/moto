@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import type { Ramp } from '../sim/road';
 import { ROAD_HALF } from '../sim/config';
-import { Bend } from './bend';
+import { Bend } from '../sim/bend';
 
 let bend: Bend = Bend.STRAIGHT;
 /** The course the last Track built: the launch mode builds its own road and puts this one back after. */

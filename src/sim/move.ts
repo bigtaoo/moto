@@ -7,6 +7,7 @@ import { moveDown } from './down';
 import { land } from './stunts';
 import { grip } from './hazards';
 import { MUTATOR } from './fun';
+import { bendDrift, lookAhead } from './corner';
 import { clamp, type Rider } from './types';
 import type { World } from './world';
 
@@ -33,6 +34,9 @@ function pull(r: Rider): number {
 function topNow(r: Rider): number {
   return r.isPlayer ? r.top : r.pace;
 }
+
+/** How hard an AI rider closes on its line: sideways m/s per metre off it. */
+const AI_GAIN = 2.6;
 
 export function moveRider(w: World, r: Rider): void {
   if (r.invT > 0) r.invT--;
@@ -66,8 +70,13 @@ export function moveRider(w: World, r: Rider): void {
     const step = r.steer * sg * C.DT;
     if (r.stagT === 0) r.x += clamp(r.wantX - r.x, -step, step);
   } else {
-    // an AI rider has to build up and kill its sideways speed instead of snapping onto its line
-    const v = clamp((r.wantX - r.x) * 2.6, -r.steer, r.steer);
+    // an AI rider has to build up and kill its sideways speed instead of snapping onto its line. It aims
+    // inside its line by what the bend coming up will carry it out (3.3.114): ahead of a bend that moves it
+    // toward the inside, in the bend it cancels the drift. Never past where the road ended last tick, less a
+    // margin, so the lean takes no one into the barrier or the cones.
+    const lean = air ? 0 : (-C.BEND.lead * bendDrift(w, lookAhead(r.z, r.speed), r.speed, r.steer)) / AI_GAIN;
+    const aim = clamp(r.wantX + lean, Math.min(r.wantX, r.lo + 0.3), Math.max(r.wantX, r.hi - 0.3));
+    const v = clamp((aim - r.x) * AI_GAIN, -r.steer, r.steer);
     const dv = r.latAcc * sg * C.DT;
     if (r.stagT === 0) r.latV += clamp(v - r.latV, -dv, dv);
     r.x += r.latV * C.DT;
@@ -76,6 +85,10 @@ export function moveRider(w: World, r: Rider): void {
   const [lo, hi] = R.bounds(r.px, r.z);
   r.lo = lo;
   r.hi = hi;
+  // the bend carries the rider toward its outside (3.3.114): on its own only as far as the barrier or the
+  // cones, never into them, so it costs a line but never a scrape or a fall
+  const drift = air ? 0 : bendDrift(w, r.z, r.speed, r.steer);
+  if (drift !== 0) r.x = clamp(r.x + drift * C.DT, Math.min(r.x, lo), Math.max(r.x, hi));
   // riding into the cones of a construction zone at speed throws them off (not just after getting back on)
   const cones =
     !air &&

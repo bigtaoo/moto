@@ -6,6 +6,7 @@ import * as LAW from './law';
 import { clamp, type Car } from './types';
 import type { World } from './world';
 import { crash } from './combat';
+import { bendDrift } from './corner';
 
 const CAR_COLORS = [0xd8d8d8, 0x3f6fb5, 0xb53f3f, 0x2e8b57, 0xe0c040, 0x444a55, 0xf08a30, 0x8a5cc0];
 
@@ -66,6 +67,10 @@ function sway(w: World, c: Car): number {
   return C.TRAFFIC.sway * tri * (2 - Math.abs(tri)); // ...rounded off, so the car turns rather than jerks
 }
 
+/** How far a bend carries a car toward its outside (3.3.114): a share of a rider's drift, so a car takes a bend a
+ *  little wide but keeps to its lane. */
+const wide = (w: World, c: Car): number => bendDrift(w, c.z, Math.abs(c.speed), 0) * C.BEND.car;
+
 export function updateTraffic(w: World): void {
   const p = w.player;
   const progress = clamp(p.z / w.length, 0, 1);
@@ -110,7 +115,7 @@ export function updateTraffic(w: World): void {
       const mid = C.LANE_X[c.lane];
       const reach = C.CAR.halfL + LAW.PATROL.halfL + 4 + Math.abs(c.speed - pt.speed) * 0.6;
       const near = pt.active && Math.abs(pt.z - c.z) < reach;
-      c.x += clamp((near ? mid : mid + sway(w, c)) - c.x, -3 * C.DT, 3 * C.DT);
+      c.x += clamp((near ? mid : mid + sway(w, c) + wide(w, c)) - c.x, -3 * C.DT, 3 * C.DT);
     } else if (c.speed < 0) {
       // an oncoming car squeezes over onto its own shoulder for a security buggy across its path (the buggy can
       // be boxed in by the car it is passing and the rider it is pulling over), then goes back to its lane
@@ -119,7 +124,7 @@ export function updateTraffic(w: World): void {
       const inPath =
         pt.active && ahead > -(C.CAR.halfL + LAW.PATROL.halfL + 1) && ahead < 60 && Math.abs(pt.x - c.x) < clear;
       const edge = C.ROAD_HALF - C.CAR.halfW;
-      const to = inPath ? clamp(pt.x + (c.x <= pt.x ? -clear : clear), -edge, edge) : C.LANE_X[c.lane];
+      const to = inPath ? clamp(pt.x + (c.x <= pt.x ? -clear : clear), -edge, edge) : C.LANE_X[c.lane] + wide(w, c);
       c.x += clamp(to - c.x, -3 * C.DT, 3 * C.DT);
     }
     c.z += c.speed * C.DT;

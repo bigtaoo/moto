@@ -5,7 +5,7 @@
  * Bump on any change to the race rules that alters what a seed plus inputs produce, and record the new
  * golden hash in world.test.ts. Replays and (later) online rooms only mix the same version.
  */
-export const SIM_VERSION = 52;
+export const SIM_VERSION = 53;
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
@@ -470,3 +470,14 @@ export const RAMP = {
 
 export const PLAYER_BODY = 0xf2c230;
 export const PLAYER_RIDE = 0x2a6fdb;
+
+/**
+ * Bends (3.3.114, S17): the course's curve (src/sim/bend.ts) carries everyone on the road toward its outside
+ * at `push` x v^2 x k m/s -- the centripetal pull, as a sideways drift -- times PLAYER_BASE.steer over the
+ * rider's own steering, so a nimbler ride or a steering upgrade holds its line better, and never more than
+ * `max`. It is a drift, not a slide: a held line takes it back each tick, a released key lets the bike run
+ * wide, and on its own it stops at the barrier and the cones. An AI rider reads the push `look` seconds
+ * ahead and leans into `lead` of it beforehand; a car sits `car` seconds of its push toward its lane's outside.
+ * Kept gentle on purpose: the card asked for a road that wants steering early, not one that throws anyone off.
+ */
+export const BEND = { push: 0.3, max: 2.5, look: 0.8, lead: 1, car: 0.25 };

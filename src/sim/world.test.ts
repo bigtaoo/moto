@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as C from './config';
 import * as L from './ladder';
 import { SIM_VERSION, TICK_HZ } from './config';
+import { Bend } from './bend';
 import { botInput } from './bot';
 import { hashState } from './hash';
 import { Recorder, playReplay, type InputRow, type Replay } from './replay';
@@ -21,7 +22,9 @@ import type { WorldOpts } from './types';
 // 3.3.86: this season's traffic rolls faster (ladder.ts TIERS flow), so the race's cars sit differently.
 // 3.3.110 (the pit's bribe and teammate): the hashes moved but endTick did not -- a race without them runs as
 // before, and the old hashes come back if hashState skips the two new fields (Rider.ally, World.heatCap).
-const GOLDEN = { version: 52, mid: '5ad027af', end: 'f06a8b0e', endTick: 4234 };
+// 3.3.114 (S17): the bends push everyone toward their outside and the AI leans in ahead of them, so every
+// line moves and the race ends sooner. hashState skips World.bend itself (fixed by the zone and seed).
+const GOLDEN = { version: 53, mid: '32a245b4', end: '57ef88a5', endTick: 4164 };
 
 const OPTS: WorldOpts = { seed: 1, upgrades: { top: 2, steer: 2, hp: 2 }, div: 2, nemesis: 3, tier: 1, vehicle: 2 };
 const MID = 60 * TICK_HZ;
@@ -97,6 +100,7 @@ describe('steering keys (3.3.67, 3.3.73)', () => {
   /** Roll out of the countdown on an empty road, then hold left for `ms` and let go. */
   function press(ms: number, again = 0, opts: WorldOpts = { seed: 7 }): number {
     const w = new World(opts);
+    (w as { bend: Bend }).bend = Bend.STRAIGHT; // and no bend to carry the bike (3.3.114): the keys alone
     for (let i = 0; i < TICK_HZ * 3; i++) w.step();
     for (const r of w.riders) if (!r.isPlayer) r.z = w.player.z - 500; // nobody to rub along the way
     const x0 = w.player.x;

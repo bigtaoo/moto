@@ -13,7 +13,7 @@ import { toonMaterial } from './toon';
 import { Chunks } from './chunks';
 import { Roadworks } from './roadworks';
 import { toWorld, place, useBend, wedge, RAMP_LOOK, BANK_W, BANK_FADE, heightAt, bankLift } from './road';
-import type { Bend } from './bend';
+import type { Bend } from '../sim/bend';
 
 const SHOULDER = 1.2;
 const BARRIER_X = ROAD_HALF + SHOULDER + 0.3;

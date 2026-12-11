@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
-import { Bend, SHAPES } from './bend';
+import { Bend, SHAPES } from '../sim/bend';
 import { BANK_FADE, BANK_W, bankRoll, place, toWorld, useBend } from './road';
 import { RaceCamera } from './raceCamera';
 import type { Stage } from './stage';
