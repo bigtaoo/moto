@@ -143,7 +143,8 @@ export class Director {
     // 3.3.83: nor on the beat that ends it. `>=` put the career's first interstitial exactly between the
     // cup ceremony and the first race of the new division -- the one race r53 lost 10 of 16 players in the
     // middle of -- and the garage stop now stands there too. The first ad waits until that race is behind them.
-    if (this.save.races > FIRST_CUP) platform.interstitial(placement);
+    // S16: and never once the player has bought them off (src/platformPay.ts `no_ads`)
+    if (this.save.races > FIRST_CUP && this.save.mon.noAds !== true) platform.interstitial(placement);
     this.flow.again(shift);
     this.race.build(this.save);
     this.stage.raceStart();

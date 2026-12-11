@@ -18,6 +18,21 @@
         },
         {
           "id": "streak_double"
+        },
+        {
+          "id": "launch_double"
+        },
+        {
+          "id": "daily_swap"
+        },
+        {
+          "id": "week_step"
+        },
+        {
+          "id": "free_tune"
+        },
+        {
+          "id": "test_ride"
         }
       ],
       "placementFallback": "double_cash"
@@ -40,5 +55,13 @@
         "qa_tool"
       ]
     }
-  }
+  },
+  "payments": [
+    {
+      "id": "no_ads"
+    },
+    {
+      "id": "starter_pack"
+    }
+  ]
 }

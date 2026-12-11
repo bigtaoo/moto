@@ -1,9 +1,8 @@
 // The title card's live parts: where the player stands, the streak's double-up ad, the security shift,
 // the dummy launch and the leaderboard. Drawn again whenever one of them changes something.
 
-import { titleInfo, dailyPage } from './title';
-import { openPage } from './subpage';
-import { wireBoard, openBoard } from './board';
+import { titleInfo } from './title';
+import { wireBoard } from './board';
 import { streakDouble } from '../shopping';
 import { cupGoal, cupRaces, goalText } from '../cup';
 import { today } from '../daily';
@@ -102,20 +101,26 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
           m.openProfile(on.app, save),
         );
     };
+  // S16: the store, in its own chunk; the button is only there where the host sells anything
+  const sg = info.querySelector<HTMLButtonElement>('.storego');
+  if (sg)
+    sg.onclick = () => {
+      if (on.onTitle())
+        void import('./storePage').then((m) => m.openStore(on.app, save, () => on.onTitle() && drawTitle(save, on)));
+    };
   // 3.3.66: the two folds are pages of their own now, so the card itself stays one screen
   const dl = info.querySelector<HTMLButtonElement>('.dailygo');
   if (dl)
     dl.onclick = () => {
       if (!on.onTitle()) return;
-      const page = openPage(on.app, t('daily'), dailyPage(save).body);
-      const dr = page.el.querySelector<HTMLButtonElement>('.dracego');
-      if (dr)
-        dr.onclick = () => {
-          page.close();
-          if (on.onTitle()) on.dailyRace();
-        };
-      const db = page.el.querySelector<HTMLButtonElement>('.dboardgo');
-      if (db) db.onclick = () => openBoard(on.app, 'daily_points');
+      void import('./dailyPage').then((m) =>
+        m.openDaily(
+          on.app,
+          save,
+          () => on.onTitle() && on.dailyRace(),
+          () => dl.click(),
+        ),
+      );
     };
   // S14: the achievements are the first page of the book (src/view/bookPage.ts), in its own chunk
   const ac = info.querySelector<HTMLButtonElement>('.achsgo');

@@ -98,8 +98,9 @@ export class Results {
 
   /** Fetches the screen's chunk (once; again after a failure). */
   preload(): Promise<ResultsScreen> {
-    this.load ??= import('./resultsScreen').then(
-      (m) => (this.screen ??= new m.ResultsScreen(this.el)),
+    // the cards' words are in the late table (src/i18n/late.ts), fetched with the chunk; it never fails
+    this.load ??= Promise.all([import('./resultsScreen'), import('../i18n/late').then((l) => l.loadLate())]).then(
+      ([m]) => (this.screen ??= new m.ResultsScreen(this.el)),
       (e: unknown) => {
         this.load = null;
         throw e;

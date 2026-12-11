@@ -107,8 +107,12 @@ export interface Save {
   back: { cur: number; owned: number[] };
   /** S14: the weekly tasks, the book and the new achievements; src/col.ts checks it where it is read. */
   col: Record<string, unknown>;
+  /** S16: what the store sold and the ads lent (`noAds`, `starter`, `trial`, `ads`); src/mon.ts checks it. */
+  mon: Record<string, unknown>;
 }
 
+/** An object field kept as it is (a lazy chunk checks what is inside); anything else is a fresh `{}`. */
+const rec = <T>(v: T): NonNullable<T> => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as NonNullable<T>;
 const num = (v: unknown): number => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
@@ -185,6 +189,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     pit: {},
     back: { cur: 0, owned: [0] },
     col: {},
+    mon: {},
   };
   if (!raw) return { save: fresh, ok: true };
   let parsed: unknown;
@@ -284,9 +289,10 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       keys: s.keys === 1 ? 1 : 0,
       prof: readProf(s.prof),
       reborn: count(s.reborn),
-      pit: s.pit && typeof s.pit === 'object' && !Array.isArray(s.pit) ? s.pit : {},
+      pit: rec(s.pit),
       back: kept(s.back, 64),
-      col: s.col && typeof s.col === 'object' && !Array.isArray(s.col) ? s.col : {},
+      col: rec(s.col),
+      mon: rec(s.mon),
     };
     return { save, ok: true };
   } catch {

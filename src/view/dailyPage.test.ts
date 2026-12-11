@@ -11,7 +11,7 @@ vi.mock('../platform', async (orig) => ({
   canSignIn: () => false,
 }));
 
-const { dailyPage } = await import('./title');
+const { dailyPage } = await import('./dailyPage');
 const { dailyRaceHtml } = await import('./sideResults');
 const { parseSave } = await import('../meta');
 const { dailyRaceOpen } = await import('../dailyRace');

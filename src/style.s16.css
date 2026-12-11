@@ -1,0 +1,21 @@
+/* S16's ad buttons (src/view/adButtons.ts) and the store page. Loaded with them, not on the first screen. */
+.adline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 2px; padding: 6px 8px; border: 2px dashed var(--ink); border-radius: 10px; font-size: 13px; text-align: left; }
+.adline > span { flex: 1 1 100%; font-weight: 800; }
+.adline.on { border-style: solid; background: var(--yellow); }
+.adline .x2, .dc .x2 { display: inline-flex; align-items: center; gap: 4px; }
+.dc.swap { align-items: center; gap: 6px; }
+.dc.swap .x2 { flex: none; }
+.dc.swap > span { flex: 1; }
+.dc.wk .adstep { margin-left: 6px; }
+.store { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.subpage .card.small:has(.store), .subpage .card.small:has(.dc.swap) { max-width: min(360px, calc(100vw - 32px)); }
+.store .item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--panel-warm); }
+.store .item .art { display: flex; gap: 4px; flex: none; }
+.store .item .art > * { width: 44px; height: 44px; margin: 0; flex: none; }
+.store .item .art .ic { display: grid; place-items: center; font-size: 30px; }
+.store .item .txt { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.store .item small { font-size: 12px; opacity: 0.8; }
+.store .item button { flex: none; min-width: 84px; margin-left: auto; }
+.store .item.got button { background: var(--mute); color: var(--mute-ink); }
+.store .note { font-size: 12px; opacity: 0.8; text-align: center; }
+.store .restore { align-self: center; font: inherit; font-size: 13px; font-weight: 800; padding: 6px 12px; min-height: 36px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); cursor: pointer; }

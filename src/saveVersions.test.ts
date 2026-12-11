@@ -23,6 +23,9 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   expect([s.back, s.col]).toEqual([{ cur: 0, owned: [0] }, {}]);
   delete s.back;
   delete s.col;
+  // S16 (still v4, an added field): nothing bought, no ads watched off the race
+  expect(s.mon).toEqual({});
+  delete s.mon;
   return s;
 }
 
@@ -112,6 +115,16 @@ describe('save versions', () => {
     expect(migrate({ v: 4, back: { cur: 2, owned: [0, 2] } }).back).toEqual({ cur: 2, owned: [0, 2] });
     // a junk collection is dropped, not thrown on
     expect(parseSave(JSON.stringify({ v: 4, col: [1, 2] })).col).toEqual({});
+  });
+
+  it('S16 keeps what was bought and the day ad count on the round trip, with no version bump', () => {
+    const s = parseSave(JSON.stringify({ v: 4 }));
+    expect(s.mon).toEqual({});
+    s.mon = { noAds: true, starter: true, ads: { day: 20800, n: { free_tune: 1 } }, trial: 2 };
+    const again = parseSave(JSON.stringify(s));
+    expect(again.v).toBe(4);
+    expect(again.mon).toEqual(s.mon);
+    expect(parseSave(JSON.stringify({ v: 4, mon: 'junk' })).mon).toEqual({});
   });
 
   it('tells a broken save from a missing one', () => {

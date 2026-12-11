@@ -18,6 +18,7 @@ import type { Save } from '../meta';
 import { pitHtml, bindPit } from './pitTab';
 import { tl, lateReady, loadLate } from '../i18n/late';
 import { openRebirth } from './rebirthScreen';
+import { adTuneHtml, adRideHtml, bindAds } from './adButtons';
 
 /** What each level does, in the player's words. Only the race-1 stop shows these (3.3.72). */
 const UP_WHAT: Record<UpKey, Key> = { top: 'upTopWhat', steer: 'upSteerWhat', hp: 'upHpWhat' };
@@ -208,9 +209,9 @@ export class Garage {
     const pick = this.mustBuy ? stopPick(save) : null;
     const body =
       this.tab === 'up'
-        ? `<div class="ups">${upsHtml(save, pick)}${condHtml(save)}${tuneOpen(save) ? `<small class="tip">${t('tuneTip')}</small>` : ''}</div>`
+        ? `<div class="ups">${upsHtml(save, pick)}${condHtml(save)}${tuneOpen(save) ? `<small class="tip">${t('tuneTip')}</small>` : ''}${pick ? '' : adTuneHtml(save)}</div>`
         : this.tab === 'rides'
-          ? ridesHtml(save)
+          ? ridesHtml(save) + adRideHtml(save)
           : this.tab === 'pit'
             ? pitHtml(save)
             : shopHtml(save);
@@ -264,6 +265,7 @@ export class Garage {
     });
     bindShop(card, pass, on);
     bindPit(card, save, on);
+    bindAds(card, save, () => this.redraw());
     const ro = card.querySelector<HTMLButtonElement>('.rbopen');
     if (ro)
       // in this chunk, not one of its own: a lazy chunk under this lazy chunk split i18n and names out of

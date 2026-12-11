@@ -121,6 +121,7 @@ export function settleRace(save: Save, s: RaceSummary): Settlement {
   if (save.best === 0 || s.place < save.best) save.best = s.place;
   save.grudges = [...s.grudges];
   save.carry = null;
+  delete save.mon.trial; // S16: the test ride was this race
   const wearWas = save.wear;
   // the tune-up rode in this race and the ride took what it took: both are settled here, with the money
   dent(

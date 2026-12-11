@@ -173,6 +173,11 @@ export function scoreWeek(w: Weekly, r: WeekRace, mult: number, save: WearSave):
     w.prog[i] = Math.min(goal, was + amount(kind, r));
     if (w.prog[i] >= goal) done.push(kind);
   });
+  return paid(w, done, mult, save);
+}
+
+/** Pay for the tasks just `done` on `w`, and the prize if that finished all six. */
+function paid(w: Weekly, done: WKind[], mult: number, save: WearSave): WeekOutcome {
   let prize: Look | null = null;
   let show = 0;
   if (!w.prize && weekRows(w).every((x) => x.done)) {
@@ -182,6 +187,23 @@ export function scoreWeek(w: Weekly, r: WeekRace, mult: number, save: WearSave):
     else show = PRIZE_SHOW;
   }
   return { done, cash: done.length * Math.round(WEEK_PAY * mult), prize, show };
+}
+
+/** S16: how far one rewarded ad moves a task (src/adSlots.ts `week_step`): a fifth of it, rounded up. */
+export const weekStep = (k: WKind): number => Math.ceil(WGOALS[k] / 5);
+
+/**
+ * S16: move task `i` one step (`weekStep`) for an ad, paying it, and the prize, as a race that did the
+ * same would. Null when there is no such task or it is already done: nothing changes then.
+ */
+export function stepWeek(w: Weekly, i: number, mult: number, save: WearSave): WeekOutcome | null {
+  const kind = tasksFor(w.week)[i];
+  if (!kind) return null;
+  const goal = WGOALS[kind];
+  const was = w.prog[i] ?? 0;
+  if (was >= goal) return null;
+  w.prog[i] = Math.min(goal, was + weekStep(kind));
+  return paid(w, w.prog[i] >= goal ? [kind] : [], mult, save);
 }
 
 /** The weekly state from a save's JSON (junk: a fresh `week`); then `weeklyFor` decides if it still holds. */

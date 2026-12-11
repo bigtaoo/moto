@@ -4,6 +4,7 @@
 import { icon } from './icons';
 import type { Save } from '../meta';
 import { t, ord, money, num } from '../i18n';
+import { tl } from '../i18n/late';
 import type { ShiftResult } from '../shift';
 import type { FreeResult } from '../free';
 import type { DailyRaceResult } from '../dailyRace';
@@ -34,15 +35,15 @@ export interface DailyRaceActions {
 /** A finished security shift: who was caught and what it paid. */
 export function shiftHtml(r: ShiftResult, save: Save): string {
   return `
-    <h2 class="${r.caught >= r.of ? 'win' : ''}">${t('shiftOver')}</h2>
+    <h2 class="${r.caught >= r.of ? 'win' : ''}">${tl('shiftOver')}</h2>
     <div class="sub">${r.time.toFixed(1)} s</div>
     <div class="rows">
-      ${row(t('shiftCaught', { n: r.caught, m: r.of }), money(r.bounty))}
-      ${r.sweep ? row(t('shiftSweep'), money(r.sweep), 'good') : ''}
+      ${row(tl('shiftCaught', { n: r.caught, m: r.of }), money(r.bounty))}
+      ${r.sweep ? row(tl('shiftSweep'), money(r.sweep), 'good') : ''}
       ${row(t('earned'), money(r.earned), 'total')}
     </div>
     <div class="cashline">${t('cash')} <b>${money(save.cash)}</b></div>
-    <div class="acts"><button class="primary again">${t('backToCup')}</button>
+    <div class="acts"><button class="primary again">${tl('backToCup')}</button>
     ${shiftButton(save, 'shift shiftgo')}
     <button class="shift home">${t('toMenu')}</button></div>`;
 }
@@ -66,7 +67,7 @@ export function freeHtml(r: FreeResult, save: Save, again: boolean): string {
     <div class="sub">${r.name} · ${r.time.toFixed(1)} s</div>
     ${rows}
     <div class="cashline">${t('cash')} <b>${money(save.cash)}</b></div>
-    <div class="acts"><button class="primary again"${again ? '' : ' disabled'}>${r.stake === 0 ? t('freeAgainFree') : t('freeAgain', { n: money(r.stake) })}</button>
+    <div class="acts"><button class="primary again"${again ? '' : ' disabled'}>${r.stake === 0 ? tl('freeAgainFree') : tl('freeAgain', { n: money(r.stake) })}</button>
     <div class="tiles"><button class="shift freego">${icon('flag')} ${t('freeRace')}</button>
       <button class="shift home">${t('toMenu')}</button></div></div>`;
 }
@@ -81,19 +82,19 @@ export function dailyRaceHtml(r: DailyRaceResult, save: Save): string {
   const pts = (n: number) => (n < 0 ? '−' : '') + num(Math.abs(n));
   return `
     <h2 class="${r.best ? 'win' : ''}">${num(s.total)}</h2>
-    <div class="sub">${r.best ? t('dRaceBeat') : t('dRaceBest', { n: num(r.was) })} · ${r.name}${r.mutator ? ` · ${t(`mut_${r.mutator}`)}` : ''}</div>
+    <div class="sub">${r.best ? tl('dRaceBeat') : t('dRaceBest', { n: num(r.was) })} · ${r.name}${r.mutator ? ` · ${t(`mut_${r.mutator}`)}` : ''}</div>
     <div class="rows">
       ${row(t('place', { o: ord(s.place) }), pts(s.placePts))}
       ${s.kos ? row(t('kos', { n: s.kos }), pts(s.koPts), 'good') : ''}
       ${s.shoves ? row(t('shoves', { n: s.shoves }), pts(s.shovePts), 'good') : ''}
-      ${s.near ? row(t('nearMisses', { n: s.near }), pts(s.nearPts), 'good') : ''}
-      ${s.chain ? row(t('koChains', { n: s.chain + 1 }), pts(s.chainPts), 'good') : ''}
-      ${s.falls ? row(t('dRaceFalls', { n: s.falls }), pts(s.fallPts), 'bad') : ''}
-      ${row(t('dRaceTime', { n: s.time.toFixed(1) }), pts(s.timePts), 'bad')}
-      ${row(t('dRaceScore'), num(s.total), 'total')}
+      ${s.near ? row(tl('nearMisses', { n: s.near }), pts(s.nearPts), 'good') : ''}
+      ${s.chain ? row(tl('koChains', { n: s.chain + 1 }), pts(s.chainPts), 'good') : ''}
+      ${s.falls ? row(tl('dRaceFalls', { n: s.falls }), pts(s.fallPts), 'bad') : ''}
+      ${row(tl('dRaceTime', { n: s.time.toFixed(1) }), pts(s.timePts), 'bad')}
+      ${row(tl('dRaceScore'), num(s.total), 'total')}
     </div>
     <div class="rows">${r.paid ? row(t('dRacePay'), money(r.paid), 'good') : ''}${row(t('boardDaily'), num(r.pts), 'total')}</div>
     <div class="cashline">${t('cash')} <b>${money(save.cash)}</b></div>
-    <div class="acts"><button class="primary again">${t('dRaceAgain')}</button>
+    <div class="acts"><button class="primary again">${tl('dRaceAgain')}</button>
     <button class="shift home">${t('toMenu')}</button></div>`;
 }

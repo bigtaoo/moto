@@ -6,6 +6,7 @@
 
 import { icon } from './icons';
 import { t, money, type Key } from '../i18n';
+import { tl } from '../i18n/late';
 import type { News } from '../unlocks';
 import { rideName } from './garage';
 import { sfx } from './audio';
@@ -22,9 +23,9 @@ interface Beat {
 
 const told = (n: News): Beat =>
   n.kind === 'shift'
-    ? { label: t('beatUnlock'), name: `${icon('target')} ${t('shiftGo')}` }
+    ? { label: tl('beatUnlock'), name: `${icon('target')} ${t('shiftGo')}` }
     : {
-        label: t('beatGarage'),
+        label: tl('beatGarage'),
         name: `${icon('wrench')} ${n.kind === 'ride' ? rideName(n.v) : t(n.kind)}`,
       };
 
@@ -62,7 +63,7 @@ export class Beats {
     }
     // the achievements first: they paid, and a player who taps on early should still meet them
     for (const a of res.ach.slice(this.achTold))
-      this.queue.push({ label: t('beatAch'), name: `${icon('star')} ${t(`a_${a.id}` as Key)}`, pay: a.pay });
+      this.queue.push({ label: tl('beatAch'), name: `${icon('star')} ${t(`a_${a.id}` as Key)}`, pay: a.pay });
     this.achTold = res.ach.length;
     if (fresh) this.queue.push(...res.news.map(told));
     if (this.running || !this.queue.length) return;

@@ -15,6 +15,7 @@ import { freeOpen, type Free } from '../free';
 import { t, money, type Key } from '../i18n';
 import { tl, loadLate, type LateKey } from '../i18n/late';
 import type { Save } from '../meta';
+import { adStepHtml, bindAds } from './adButtons';
 import '../style.s14.css';
 
 /** The task's line: the seven the day's challenges share use the day's words. */
@@ -49,10 +50,10 @@ export function weekHtml(save: Save, now = Date.now()): string {
     : `<small class="tip">${tl('wkLocked')}</small>`;
   const head = `<div class="wkban"><span>${icon('flag')} ${tl('wkTheme')}</span><b>${t(`mut_${m}` as Key)}</b><small>${tl(`wt_${m}` as LateKey)}</small>${ride}</div>`;
   const rows = weekRows(c.wk)
-    .map((r) => {
+    .map((r, i) => {
       const right = r.done ? icon('star') : `${r.prog}/${r.goal}`;
       const bar = r.done ? '' : `<i class="bar"><i style="width:${Math.round((100 * r.prog) / r.goal)}%"></i></i>`;
-      return `<div class="dc wk${r.done ? ' done' : ''}"><span>${taskName(r.kind, r.goal)}${bar}</span><b>${right}</b><small>+${money(pay)}</small></div>`;
+      return `<div class="dc wk${r.done ? ' done' : ''}"><span>${taskName(r.kind, r.goal)}${bar}</span><b>${right}</b>${adStepHtml(save, i)}<small>+${money(pay)}</small></div>`;
     })
     .join('');
   const look = prizeFor(c.wk.week, save);
@@ -75,6 +76,12 @@ export function openWeek(app: HTMLElement, save: Save, ride: (f: Free) => void):
         page.close();
         ride({ div: save.div, tier: save.tier, stake: 0, mut: weeklyMutator(Date.now()) });
       };
+    // S16: a step on a task for an ad; whatever the ad did, the page is drawn again
+    bindAds(page.el, save, () => {
+      if (!page.el.isConnected) return;
+      page.close();
+      draw();
+    });
     page.el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
   };
   // the words first, so a player reading German doesn't get the English page and then a jump

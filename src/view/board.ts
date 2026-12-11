@@ -27,7 +27,9 @@ export const dailyBoardButton = (): string =>
 
 /** One board, as a card over whatever is behind it (src/view/boardView.ts, fetched on the first press). */
 export function openBoard(app: HTMLElement, which: platform.BoardId): void {
-  void import('./boardView').then((m) => m.openBoard(app, which));
+  void Promise.all([import('./boardView'), import('../i18n/late').then((l) => l.loadLate())]).then(([m]) =>
+    m.openBoard(app, which),
+  );
 }
 
 /** Wire the title card's board button, if it has one. */

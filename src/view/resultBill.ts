@@ -8,6 +8,7 @@ import { GRUDGE_BONUS } from '../sim/config';
 import { BREAK_AT } from '../feud';
 import type { DailyOutcome } from '../daily';
 import { t, ord, money, type Key } from '../i18n';
+import { tl } from '../i18n/late';
 import { billLines, highlights, type BillLine } from '../bill';
 import { dailyHtml, row } from './resultBits';
 import type { League, RaceResult } from './results';
@@ -26,7 +27,7 @@ function lineRow(res: RaceResult, l: BillLine): string {
     case 'prize':
       return row(
         t('prize', { o: ord(res.place) }) +
-          (res.mutator ? ` · ${t('mutRow', { name: t(`mut_${res.mutator}`) })} ×1.25` : ''),
+          (res.mutator ? ` · ${tl('mutRow', { name: t(`mut_${res.mutator}`) })} ×1.25` : ''),
         money(l.pay),
       );
     case 'kos':
@@ -83,10 +84,10 @@ function fullBill(res: RaceResult): string {
 export function againLabel(l: League): string {
   const e = l.end;
   if (!e) return t('nextRace');
-  if (e.nextTier) return t('onSeason', { s: l.season });
-  if (e.promoted) return t('onTo', { d: l.next });
-  if (e.champion) return t('onTo', { d: l.next });
-  return t('retry', { d: l.next });
+  if (e.nextTier) return tl('onSeason', { s: l.season });
+  if (e.promoted) return tl('onTo', { d: l.next });
+  if (e.champion) return tl('onTo', { d: l.next });
+  return tl('retry', { d: l.next });
 }
 
 /**
@@ -97,11 +98,11 @@ export function againLabel(l: League): string {
 function newsLine(res: RaceResult): string {
   const { out, name } = res.feud;
   const e = res.league.end;
-  if (out.broken) return t('brokenCard', { name: name(out.vs!) });
-  if (out.fresh !== null) return `${t('newNem')} ${name(out.fresh)}`;
-  if (e?.champion) return t('champion', { n: e.bonus });
-  if (e?.promoted) return t('promoted', { o: ord(e.rank) });
-  if (e) return t('cupRank', { o: ord(e.rank) });
+  if (out.broken) return tl('brokenCard', { name: name(out.vs!) });
+  if (out.fresh !== null) return `${tl('newNem')} ${name(out.fresh)}`;
+  if (e?.champion) return tl('champion', { n: e.bonus });
+  if (e?.promoted) return tl('promoted', { o: ord(e.rank) });
+  if (e) return tl('cupRank', { o: ord(e.rank) });
   return '';
 }
 
@@ -113,10 +114,10 @@ export function more(res: RaceResult, d: DailyOutcome, n: number): string {
     leagueHtml(res.league) +
     (n >= NEW.daily ? dailyHtml(d.rows, d.done, d.done.length ? d.cash / d.done.length : 0) : '') +
     (res.grudges.length
-      ? `<div class="grudges">${t('holding')} <b>${res.grudges.join(', ')}</b><br><small>${t('grudgeTip', { n: GRUDGE_BONUS })}</small></div>`
+      ? `<div class="grudges">${tl('holding')} <b>${res.grudges.join(', ')}</b><br><small>${tl('grudgeTip', { n: GRUDGE_BONUS })}</small></div>`
       : '');
   const news = newsLine(res);
-  return `<details class="more"><summary><span>${t('details')}</span>${news ? `<em>${news}</em>` : ''}</summary>${body}</details>`;
+  return `<details class="more"><summary><span>${tl('details')}</span>${news ? `<em>${news}</em>` : ''}</summary>${body}</details>`;
 }
 
 /**
@@ -130,11 +131,11 @@ function showRows(res: RaceResult): string {
   const f = res.flair;
   return `<div class="cuphead">${t('showHead')}</div>
     <div class="rows">
-      ${f.near ? row(t('nearMisses', { n: f.near }), money(f.nearPay), 'good') : ''}
-      ${f.chainPay ? row(t('koChains', { n: f.best }), money(f.chainPay), 'good') : ''}
-      ${f.bowls ? row(t('bowlRow', { n: f.bowls }), money(f.bowlPay), 'good') : ''}
-      ${f.taunts ? row(t('tauntRow', { n: f.taunts }), money(f.tauntPay), 'good') : ''}
-      ${f.bossPay ? row(`${icon('star')} ${t('bossRow')}`, money(f.bossPay), 'good') : ''}
+      ${f.near ? row(tl('nearMisses', { n: f.near }), money(f.nearPay), 'good') : ''}
+      ${f.chainPay ? row(tl('koChains', { n: f.best }), money(f.chainPay), 'good') : ''}
+      ${f.bowls ? row(tl('bowlRow', { n: f.bowls }), money(f.bowlPay), 'good') : ''}
+      ${f.taunts ? row(tl('tauntRow', { n: f.taunts }), money(f.tauntPay), 'good') : ''}
+      ${f.bossPay ? row(`${icon('star')} ${tl('bossRow')}`, money(f.bossPay), 'good') : ''}
       ${row(t('showCash'), money(res.show), 'total')}
     </div>`;
 }
@@ -145,8 +146,8 @@ function feudRows(res: RaceResult): string {
   if (o.vs === null) return '';
   const name = res.feud.name(o.vs);
   let html = '';
-  if (o.revenge) html += row(t('revengeRow', { name, n: o.revenge }), '', 'good');
-  if (o.ahead) html += row(t('beatHome', { name }), '', 'good');
+  if (o.revenge) html += row(tl('revengeRow', { name, n: o.revenge }), '', 'good');
+  if (o.ahead) html += row(tl('beatHome', { name }), '', 'good');
   if (o.beaten && !o.broken) html += row(t('beaten', { name }), `${res.feud.nemesis?.paid ?? 0}/${BREAK_AT}`, 'good');
   if (o.broken) html += row(t('broken', { name }), '', 'good');
   return html;
@@ -155,9 +156,9 @@ function feudRows(res: RaceResult): string {
 /** A new nemesis, or one just broken: the big news of the race. */
 function feudCard(res: RaceResult): string {
   const { out, nemesis, name } = res.feud;
-  if (out.broken) return `<div class="nemres win">${icon('skull')} ${t('brokenCard', { name: name(out.vs!) })}</div>`;
+  if (out.broken) return `<div class="nemres win">${icon('skull')} ${tl('brokenCard', { name: name(out.vs!) })}</div>`;
   if (out.fresh !== null)
-    return `<div class="nemres">${icon('skull')} ${t('newNem')} <b>${name(out.fresh)}</b><small>${t('newNemTip', { n: BREAK_AT })}</small></div>`;
+    return `<div class="nemres">${icon('skull')} ${tl('newNem')} <b>${name(out.fresh)}</b><small>${tl('newNemTip', { n: BREAK_AT })}</small></div>`;
   if (nemesis)
     return `<div class="nemres small">${icon('skull')} ${t('nem')} <b>${name(nemesis.id)}</b> · ${t('nemBeaten', { p: nemesis.paid, n: BREAK_AT })}<small>${t('nemTip')}</small></div>`;
   return '';
@@ -177,17 +178,17 @@ function leagueHtml(l: League): string {
   // the last division promotes nobody, so "top 3 go up" would be a lie there: say what it really takes
   const head = e
     ? e.onGate
-      ? `<div class="cupend win">${t('through', { o: ord(e.rank), n: e.bonus })}</div>`
+      ? `<div class="cupend win">${tl('through', { o: ord(e.rank), n: e.bonus })}</div>`
       : e.champion
-        ? `<div class="cupend win">${t('champion', { n: e.bonus })}</div>`
+        ? `<div class="cupend win">${tl('champion', { n: e.bonus })}</div>`
         : e.promoted
-          ? `<div class="cupend win">${t('promoted', { o: ord(e.rank) })}${bonus}</div>`
-          : `<div class="cupend">${t('cupRank', { o: ord(e.rank) })}${bonus} · ${t(e.last ? (e.gateNext ? 'topAgain' : 'topWin') : 'top3')}</div>`
+          ? `<div class="cupend win">${tl('promoted', { o: ord(e.rank) })}${bonus}</div>`
+          : `<div class="cupend">${tl('cupRank', { o: ord(e.rank) })}${bonus} · ${t(e.last ? (e.gateNext ? 'topAgain' : 'topWin') : 'top3')}</div>`
     : '';
   // after the second-to-last race, say what is coming: the finale scores double (career.ts FINALE_PTS)
   // and, while it runs, the one thing the next race is for: the points to the places that go up (3.3.59)
-  const fin = !e && l.race === l.races - 1 ? `${t('final')} · ${t('x2pts')}` : '';
+  const fin = !e && l.race === l.races - 1 ? `${tl('final')} · ${t('x2pts')}` : '';
   const goal = [fin, l.goal].filter(Boolean).join(' · ');
   const next = goal ? `<div class="cupend">${goal}</div>` : '';
-  return `<div class="cup"><div class="cuphead">${t('cupHead', { div: l.div })} · ${e ? t('final') : t('raceN', { n: l.race, m: l.races })}</div>${head}${rows}${next}</div>`;
+  return `<div class="cup"><div class="cuphead">${tl('cupHead', { div: l.div })} · ${e ? tl('final') : tl('raceN', { n: l.race, m: l.races })}</div>${head}${rows}${next}</div>`;
 }

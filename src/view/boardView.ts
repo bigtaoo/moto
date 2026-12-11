@@ -4,6 +4,7 @@
 
 import { icon } from './icons';
 import { t } from '../i18n';
+import { tl } from '../i18n/late';
 import * as platform from '../platform';
 import * as funnel from '../funnel';
 
@@ -27,9 +28,9 @@ function load(rows: HTMLElement, which: platform.BoardId): void {
   platform
     .boardEntries(which)
     .then((list) => {
-      rows.replaceChildren(...(list.length ? list.map(row) : [line(t('boardEmpty'))]));
+      rows.replaceChildren(...(list.length ? list.map(row) : [line(tl('boardEmpty'))]));
     })
-    .catch(() => rows.replaceChildren(line(t('boardFail'))));
+    .catch(() => rows.replaceChildren(line(tl('boardFail'))));
 }
 
 /** The optional sign-in, inside the board and nowhere else: a guest's score lands with no name, and this
@@ -38,7 +39,7 @@ function signInButton(card: HTMLElement, rows: HTMLElement, which: platform.Boar
   if (!platform.canSignIn()) return;
   const b = document.createElement('button');
   b.className = 'x2 signin';
-  b.textContent = t('boardSignIn');
+  b.textContent = tl('boardSignIn');
   b.onclick = async () => {
     b.disabled = true;
     funnel.event('board_signin');
@@ -61,7 +62,7 @@ export function openBoard(app: HTMLElement, which: platform.BoardId): void {
   if (ty === 'native_popup') return platform.showBoardPopup(which);
   const el = document.createElement('div');
   el.className = 'overlay boardview';
-  const head = which === 'daily_points' ? t('boardDaily') : t('boardTitle');
+  const head = which === 'daily_points' ? t('boardDaily') : tl('boardTitle');
   el.innerHTML = `<div class="card small"><h2>${icon('star')} ${head}</h2><div class="rows"></div><button class="primary">${t('back')}</button></div>`;
   el.querySelector('button')!.onclick = () => el.remove();
   app.appendChild(el);

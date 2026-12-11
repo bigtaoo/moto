@@ -4,6 +4,7 @@
 import { icon } from './icons';
 import type { Save } from '../meta';
 import { t, ord, money } from '../i18n';
+import { tl } from '../i18n/late';
 import { garageButton } from './garage';
 import { rollAt, ROLL_MS } from '../bill';
 import { shiftOpen, type ShiftResult } from '../shift';
@@ -63,7 +64,7 @@ export class ResultsScreen {
   }
 
   private reveal(): void {
-    this.hint.innerHTML = `${icon('up')} ${t('moreBelow')}`;
+    this.hint.innerHTML = `${icon('up')} ${tl('moreBelow')}`;
     // a new card starts at its top; a redraw after a purchase keeps the place the player scrolled to
     if (!this.open) this.el.scrollTop = 0;
     this.el.classList.remove('hidden');

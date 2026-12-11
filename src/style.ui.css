@@ -146,3 +146,4 @@
 .wkgo b { color: var(--yellow); }
 .tl.calgo { cursor: pointer; border-radius: 8px; }
 .tl.calgo:active { background: var(--panel); }
+.iconbtn.storego { right: auto; left: 56px; }
