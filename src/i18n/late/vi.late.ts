@@ -179,4 +179,16 @@ export const LATE: LateTable = {
   pRide: 'Đi nhiều nhất',
   pVs: 'Đối đầu: trước – sau',
   pBroken: 'Kình địch đã hạ',
+  // S16: the ad buttons (src/view/adButtons.ts) and the store (src/view/storePage.ts)
+  adTune: 'Xem quảng cáo để được nâng cấp miễn phí 1 cấp:',
+  adTry: 'Xem quảng cáo để lái thử một xe trong một cuộc đua:',
+  adTrying: 'Lái thử ở cuộc đua cúp tiếp theo: {r}',
+  adStep: '+{n} (quảng cáo)',
+  adSwap: 'Đổi (quảng cáo)',
+  noAds: 'Không quảng cáo',
+  noAdsTip: 'Không còn quảng cáo giữa các cuộc đua. Quảng cáo bạn tự chọn xem để nhận thưởng vẫn còn.',
+  starter: 'Gói khởi đầu',
+  owned: 'Đã sở hữu',
+  restore: 'Khôi phục giao dịch',
+  storeOff: 'Cửa hàng hiện không khả dụng.',
 };

@@ -388,6 +388,8 @@ export const EN = {
   mateName: 'Mate',
   // S14
   weekGo: 'This week: {name}',
+  // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
+  store: 'Store',
 };
 
 export type Key = keyof typeof EN;

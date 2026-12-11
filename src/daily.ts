@@ -26,7 +26,11 @@ export interface Daily {
   prog: number[];
   /** The day's first win was paid. */
   won: boolean;
+  /** S16: the day's kinds once an ad swapped one of them (src/adSlots.ts); unset, `challengesFor`'s. */
+  kinds?: Kind[];
 }
+/** The day's challenges as they stand: the day's own, or the ones a swap left. */
+export const kindsOf = (d: Daily): Kind[] => d.kinds ?? challengesFor(d.day);
 
 export const newDaily = (day: number): Daily => ({ day, prog: Array(PER_DAY).fill(0), won: false });
 export const today = (): number => dayOf(Date.now());
@@ -97,7 +101,7 @@ export interface DailyOutcome {
 
 /** The day's challenges as they stand. */
 export function rows(d: Daily): DailyRow[] {
-  return challengesFor(d.day).map((kind, i) => {
+  return kindsOf(d).map((kind, i) => {
     const goal = GOALS[kind];
     const prog = Math.min(goal, d.prog[i] ?? 0);
     return { kind, goal, prog, done: prog >= goal };
@@ -107,7 +111,7 @@ export function rows(d: Daily): DailyRow[] {
 /** Count a finished race on `d` (changed in place); `mult` the division's prize multiplier. */
 export function scoreDaily(d: Daily, r: RaceStats, mult: number): DailyOutcome {
   const done: Kind[] = [];
-  challengesFor(d.day).forEach((kind, i) => {
+  kindsOf(d).forEach((kind, i) => {
     const goal = GOALS[kind];
     const was = d.prog[i] ?? 0;
     if (was >= goal) return;
@@ -124,5 +128,7 @@ export function readDaily(v: unknown, day: number): Daily {
   const o = v as Partial<Daily> | undefined;
   if (!o || typeof o !== 'object' || o.day !== day || !Array.isArray(o.prog)) return newDaily(day);
   const prog = Array.from({ length: PER_DAY }, (_, i) => Math.max(0, Math.floor(Number(o.prog![i]) || 0)));
-  return { day, prog, won: o.won === true };
+  const k = o.kinds;
+  const kinds = Array.isArray(k) && k.length === PER_DAY && k.every((x, i) => KINDS.includes(x) && k.indexOf(x) === i);
+  return kinds ? { day, prog, won: o.won === true, kinds: [...k] } : { day, prog, won: o.won === true };
 }

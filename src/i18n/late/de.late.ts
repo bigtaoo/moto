@@ -181,4 +181,16 @@ export const LATE: LateTable = {
   pRide: 'Am meisten gefahren',
   pVs: 'Direktvergleich: vor – hinter',
   pBroken: 'Erzfeinde gebrochen',
+  // S16: the ad buttons (src/view/adButtons.ts) and the store (src/view/storePage.ts)
+  adTune: 'Gratis Tuning-Stufe gegen Werbung:',
+  adTry: 'Ein Fahrzeug ein Rennen lang testen, gegen Werbung:',
+  adTrying: 'Probefahrt im nächsten Cup-Rennen: {r}',
+  adStep: '+{n} (Werbung)',
+  adSwap: 'Tauschen (Werbung)',
+  noAds: 'Keine Werbung',
+  noAdsTip: 'Keine Werbung mehr zwischen den Rennen. Werbung, die du für eine Belohnung ansiehst, bleibt.',
+  starter: 'Starterpaket',
+  owned: 'Gekauft',
+  restore: 'Käufe wiederherstellen',
+  storeOff: 'Der Shop ist gerade nicht verfügbar.',
 };

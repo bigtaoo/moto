@@ -179,4 +179,16 @@ export const LATE: LateTable = {
   pRide: '가장 많이 탄 탈것',
   pVs: '맞대결: 앞섬 – 뒤짐',
   pBroken: '꺾은 숙적',
+  // S16: the ad buttons (src/view/adButtons.ts) and the store (src/view/storePage.ts)
+  adTune: '광고 보고 튜닝 1단계 무료:',
+  adTry: '광고 보고 한 레이스 시승:',
+  adTrying: '다음 컵 레이스 시승: {r}',
+  adStep: '+{n} (광고)',
+  adSwap: '교체 (광고)',
+  noAds: '광고 제거',
+  noAdsTip: '레이스 사이 광고가 더 이상 나오지 않습니다. 보상을 위해 직접 고르는 광고는 그대로입니다.',
+  starter: '스타터 팩',
+  owned: '보유 중',
+  restore: '구매 복원',
+  storeOff: '지금은 상점을 이용할 수 없습니다.',
 };

@@ -383,4 +383,6 @@ export const DE: Table = {
   mateName: 'Teamkollege',
   // S14
   weekGo: 'Diese Woche: {name}',
+  // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
+  store: 'Shop',
 };

@@ -308,6 +308,9 @@ export function interstitial(placement: string): void {
 }
 
 export const rewardedReady = (): boolean => !rewardedBusy && (fake || !!bridge?.advertisement.isRewardedSupported);
+/** S16: in-app purchases here (src/platformPay.ts, a chunk of its own, reads the Bridge through `payHost`). */
+export const payOn = (): boolean => fake || !!bridge?.payments?.isSupported;
+export const payHost = (): { bridge: Bridge | null; fake: boolean } => ({ bridge, fake });
 
 /** Show a rewarded ad; resolves true only if the player watched it to the reward. */
 export function showRewarded(placement: string): Promise<boolean> {
@@ -321,7 +324,12 @@ export function showRewarded(placement: string): Promise<boolean> {
     rewardedBusy = false;
     return ok;
   };
-  if (fake) return fakeAd(placement).then((ok) => (result('rewarded'), done(ok)));
+  // S16: the stand-in ad of a local run is a chunk of its own, so the first screen never carries it
+  if (fake)
+    return import('./fakeAd').then(
+      (m) => m.fakeAd(placement, host.onPause).then((ok) => (result('rewarded'), done(ok))),
+      () => (result('failed'), done(false)),
+    );
   return new Promise<boolean>((resolve) => {
     const b = bridge;
     const E = b.EVENT_NAME.REWARDED_STATE_CHANGED;
@@ -355,23 +363,6 @@ export function showRewarded(placement: string): Promise<boolean> {
       failed = true;
       finish();
     }
-  });
-}
-
-/** A stand-in ad for local runs: a dark screen and a countdown, then the reward. */
-function fakeAd(placement: string): Promise<boolean> {
-  return new Promise((resolve) => {
-    host.onPause(true);
-    const el = document.createElement('div');
-    el.style.cssText =
-      'position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111d;color:#fff;font:900 22px system-ui;';
-    el.innerHTML = `<div>AD · ${placement}</div><div style="font-size:14px;opacity:.7">test ad, not shown on the platform</div>`;
-    document.body.appendChild(el);
-    setTimeout(() => {
-      el.remove();
-      host.onPause(false);
-      resolve(true);
-    }, 1200);
   });
 }
 

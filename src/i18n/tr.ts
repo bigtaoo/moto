@@ -382,4 +382,6 @@ export const TR: Table = {
   mateName: 'Takım arkadaşı',
   // S14
   weekGo: 'Bu hafta: {name}',
+  // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
+  store: 'Mağaza',
 };

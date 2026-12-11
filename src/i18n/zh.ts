@@ -380,4 +380,6 @@ export const ZH: Table = {
   mateName: '队友',
   // S14
   weekGo: '本周：{name}',
+  // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
+  store: '商店',
 };

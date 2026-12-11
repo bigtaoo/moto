@@ -382,4 +382,6 @@ export const JA: Table = {
   mateName: '相棒',
   // S14
   weekGo: '今週：{name}',
+  // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
+  store: 'ショップ',
 };

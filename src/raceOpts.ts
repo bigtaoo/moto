@@ -6,6 +6,7 @@ import { isFinale } from './cup';
 import { fitted } from './tune';
 import { raceMutator } from './sim/fun';
 import { dailyOpts } from './dailyRace';
+import { VEHICLES } from './sim/ladder';
 import { today } from './daily';
 import type { WorldOpts } from './sim/types';
 import type { Save } from './meta';
@@ -33,6 +34,7 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
   const side = m.chase || m.free !== null;
   const seed = ((save.races * 7919 + 17) % 99991) + 1;
   const nem = side ? null : save.feud.nemesis;
+  const trial = save.mon.trial;
   return {
     seed: m.chase ? seed + 5003 * m.n : m.free ? seed + 7919 * m.n : seed,
     chase: m.chase,
@@ -44,7 +46,8 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
     // the "+N" levels past the career belong to its own top stage, not to a season ridden back through
     endless: m.free && m.free.tier < save.tier ? 0 : save.endless,
     rookie: side ? -1 : save.races,
-    vehicle: save.garage.cur,
+    // S16: a ride the player watched an ad to try (src/adSlots.ts), for the cup's next race only
+    vehicle: !side && typeof trial === 'number' && VEHICLES[trial] ? trial : save.garage.cur,
     nemesis: nem?.id,
     weapon: side ? undefined : (save.carry ?? undefined),
     boss: !side && isFinale(save.cup),

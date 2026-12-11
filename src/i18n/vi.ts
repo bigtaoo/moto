@@ -382,4 +382,6 @@ export const VI: Table = {
   mateName: 'Đồng đội',
   // S14
   weekGo: 'Tuần này: {name}',
+  // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
+  store: 'Cửa hàng',
 };

@@ -180,4 +180,16 @@ export const LATE: LateTable = {
   pRide: 'Najczęściej używany',
   pVs: 'Bezpośrednio: przed – za',
   pBroken: 'Pokonane nemezis',
+  // S16: the ad buttons (src/view/adButtons.ts) and the store (src/view/storePage.ts)
+  adTune: 'Darmowy poziom tuningu za reklamę:',
+  adTry: 'Wypróbuj pojazd przez jeden wyścig za reklamę:',
+  adTrying: 'Jazda próbna w następnym wyścigu pucharu: {r}',
+  adStep: '+{n} (reklama)',
+  adSwap: 'Zmień (reklama)',
+  noAds: 'Bez reklam',
+  noAdsTip: 'Koniec reklam między wyścigami. Reklamy, które sam oglądasz dla nagrody, zostają.',
+  starter: 'Pakiet startowy',
+  owned: 'Kupione',
+  restore: 'Przywróć zakupy',
+  storeOff: 'Sklep jest teraz niedostępny.',
 };

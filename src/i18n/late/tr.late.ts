@@ -180,4 +180,16 @@ export const LATE: LateTable = {
   pRide: 'En çok sürülen',
   pVs: 'Karşılaşma: önde – geride',
   pBroken: 'Kırılan baş düşmanlar',
+  // S16: the ad buttons (src/view/adButtons.ts) and the store (src/view/storePage.ts)
+  adTune: 'Reklam karşılığı bir seviye bedava ayar:',
+  adTry: 'Reklam karşılığı bir yarışlık test sürüşü:',
+  adTrying: 'Sonraki kupa yarışında test sürüşü: {r}',
+  adStep: '+{n} (reklam)',
+  adSwap: 'Değiştir (reklam)',
+  noAds: 'Reklamsız',
+  noAdsTip: 'Yarışlar arasında artık reklam yok. Ödül için kendin seçip izlediğin reklamlar kalır.',
+  starter: 'Başlangıç paketi',
+  owned: 'Satın alındı',
+  restore: 'Satın alımları geri yükle',
+  storeOff: 'Mağaza şu anda kullanılamıyor.',
 };

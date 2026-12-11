@@ -179,4 +179,16 @@ export const LATE: LateTable = {
   pRide: '最常骑的车',
   pVs: '对手战绩：领先 – 落后',
   pBroken: '击溃的宿敌',
+  // S16: the ad buttons (src/view/adButtons.ts) and the store (src/view/storePage.ts)
+  adTune: '看广告免费改装一级：',
+  adTry: '看广告试骑一局：',
+  adTrying: '下一场杯赛试骑：{r}',
+  adStep: '+{n}（广告）',
+  adSwap: '换一个（广告）',
+  noAds: '去广告',
+  noAdsTip: '比赛之间不再出广告。为了奖励自己选择看的广告照旧。',
+  starter: '新手礼包',
+  owned: '已拥有',
+  restore: '恢复购买',
+  storeOff: '商店现在不可用。',
 };

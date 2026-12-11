@@ -179,4 +179,16 @@ export const LATE: LateTable = {
   pRide: 'よく乗る乗り物',
   pVs: '対戦成績：先着 – 後着',
   pBroken: '打ち負かした宿敵',
+  // S16: the ad buttons (src/view/adButtons.ts) and the store (src/view/storePage.ts)
+  adTune: '広告を見てチューンアップ1段階を無料で：',
+  adTry: '広告を見て1レースだけ試乗：',
+  adTrying: '次のカップレースで試乗：{r}',
+  adStep: '+{n}（広告）',
+  adSwap: '入れ替え（広告）',
+  noAds: '広告なし',
+  noAdsTip: 'レースの合間の広告がなくなります。ごほうびのために自分で選んで見る広告は残ります。',
+  starter: 'スターターパック',
+  owned: '購入済み',
+  restore: '購入を復元',
+  storeOff: 'ショップは今は利用できません。',
 };

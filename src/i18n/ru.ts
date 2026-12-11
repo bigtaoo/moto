@@ -383,4 +383,6 @@ export const RU: Table = {
   mateName: 'Напарник',
   // S14
   weekGo: 'На этой неделе: {name}',
+  // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
+  store: 'Магазин',
 };

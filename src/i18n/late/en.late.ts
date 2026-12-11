@@ -180,6 +180,18 @@ export const LATE_EN = {
   pRide: 'Most ridden',
   pVs: 'Head to head: ahead – behind',
   pBroken: 'Nemeses broken',
+  // S16: the ad buttons (src/view/adButtons.ts) and the store (src/view/storePage.ts)
+  adTune: 'Free tune-up level for an ad:',
+  adTry: 'Try a ride for one race, for an ad:',
+  adTrying: 'Test ride next cup race: {r}',
+  adStep: '+{n} (ad)',
+  adSwap: 'Swap (ad)',
+  noAds: 'No ads',
+  noAdsTip: 'No more ads between races. Ads you choose to watch for a reward stay.',
+  starter: 'Starter pack',
+  owned: 'Owned',
+  restore: 'Restore purchases',
+  storeOff: 'The store is not available right now.',
 };
 
 export type LateKey = keyof typeof LATE_EN;

@@ -382,4 +382,6 @@ export const KO: Table = {
   mateName: '동료',
   // S14
   weekGo: '이번 주: {name}',
+  // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
+  store: '상점',
 };

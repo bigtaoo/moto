@@ -382,4 +382,6 @@ export const PT: Table = {
   mateName: 'Parceiro',
   // S14
   weekGo: 'Esta semana: {name}',
+  // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
+  store: 'Loja',
 };

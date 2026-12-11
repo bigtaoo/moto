@@ -180,4 +180,16 @@ export const LATE: LateTable = {
   pRide: 'Paling sering dipakai',
   pVs: 'Head to head: depan – belakang',
   pBroken: 'Musuh bebuyutan ditaklukkan',
+  // S16: the ad buttons (src/view/adButtons.ts) and the store (src/view/storePage.ts)
+  adTune: 'Satu level tune-up gratis dengan iklan:',
+  adTry: 'Coba kendaraan untuk satu balapan dengan iklan:',
+  adTrying: 'Uji coba di balapan piala berikutnya: {r}',
+  adStep: '+{n} (iklan)',
+  adSwap: 'Ganti (iklan)',
+  noAds: 'Tanpa iklan',
+  noAdsTip: 'Tidak ada iklan lagi di antara balapan. Iklan yang kamu pilih untuk hadiah tetap ada.',
+  starter: 'Paket pemula',
+  owned: 'Dimiliki',
+  restore: 'Pulihkan pembelian',
+  storeOff: 'Toko sedang tidak tersedia.',
 };

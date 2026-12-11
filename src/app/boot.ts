@@ -122,6 +122,8 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   // S11: the second settings page's volumes and colour-blind shapes
   setVolume('music', save.musicVol);
   setVolume('sfx', save.sfxVol);
+  // S16: what the store sold this player, on this or another device (src/platformPay.ts), where there is a store
+  if (platform.payOn() && !read.off) void import('../platformPay').then((m) => m.restore(save));
   // the key preset only when it is not the default: its own chunk (view/keyset.ts)
   if (save.keys) void import('../view/keyset').then((m) => m.setKeyset(save.keys));
   ACCESS.cb = save.cb;

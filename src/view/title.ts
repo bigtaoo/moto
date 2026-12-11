@@ -3,23 +3,24 @@
 // Before 3.3.40 it was one long column of everything, 783 px of it on a 719 px phone.
 
 import { icon } from './icons';
-import { dailyHtml, shiftButton } from './resultBits';
+import { shiftButton } from './resultBits';
 import { garageButton, rideName } from './garage';
-import { VEHICLES, DIVISIONS, stage } from '../sim/ladder';
+import { VEHICLES, DIVISIONS } from '../sim/ladder';
 import type { Save } from '../meta';
 import { BREAK_AT } from '../feud';
 import { reached, rideState } from '../garageRules';
 import { riderName } from '../cup';
-import { rows, FIRST_WIN_PAY } from '../daily';
+import { rows } from '../daily';
 import { t, money, type Key } from '../i18n';
-import { ACH_ALL, dayMult, type Unlocked } from '../rewards';
+import { ACH_ALL, type Unlocked } from '../rewards';
 import { weeklyMutator } from '../sim/fun';
 import { shiftOpen } from '../shift';
 import { freeOpen } from '../free';
 import { dailyRaceOpen } from '../dailyRace';
-import { boardButton, dailyBoardButton } from './board';
+import { boardButton } from './board';
 import { LAUNCH } from '../sim/launch';
 import { stageName } from '../names';
+import { payOn } from '../platform';
 
 /** The button into the dummy launch, once it's open: its best score under it. */
 const launchButton = (save: Save): string =>
@@ -36,6 +37,12 @@ const optsButton = (): string =>
 /** S11: the player's profile, in the other corner. */
 const profButton = (): string =>
   `<button class="iconbtn profgo" title="${t('profile')}" aria-label="${t('profile')}">${icon('user')}</button>`;
+
+/** S16: the store, beside the profile; only on a host that sells anything (src/platformPay.ts). */
+const storeButton = (): string =>
+  payOn()
+    ? `<button class="iconbtn storego" title="${t('store')}" aria-label="${t('store')}">${icon('bag')}</button>`
+    : '';
 
 /** The next ride the player doesn't own, and how far off it is. */
 function nextRide(save: Save): string {
@@ -85,37 +92,11 @@ function streak(save: Save, ad: boolean): string {
   return `<div class="tl streak calgo" role="button" tabindex="0"><span>${icon('flame')} ${t('streakDay', { n: s.n })}</span><span><em>+${money(paid)}</em>${x2}</span></div>`;
 }
 
-/**
- * Today's challenge race, at the foot of the day's page: the same race, on the same bike, for everyone who
- * rides it today. `race`: today's best is still 0, so the tile on the card can say there is one to ride.
- * 3.3.76 put it here rather than on a tile of its own -- everything that turns over at midnight is on one
- * page, and the card's grid of six stays six.
- */
-function dailyRaceBox(save: Save): { race: boolean; html: string } {
-  if (!dailyRaceOpen(save)) return { race: false, html: '' };
-  const d = save.drace;
-  const best = d.runs ? `<small>${t('dRaceBest', { n: d.best })}</small>` : `<small>${t('dRaceTip')}</small>`;
-  // the board goes under the race that feeds it, not on the lobby beside the takedowns one: two tiles
-  // called "board" a thumb apart would have been two of the same thing (3.3.77)
-  const html =
-    `<button class="shift dracego"><span>${icon('flag')} ${t('dRace')}</span>${best}</button>` + dailyBoardButton();
-  return { race: d.runs === 0, html };
-}
-
-/** Today's challenges: how many are done (for the tile) and the list (for the page). */
-export function dailyPage(save: Save): { done: number; of: number; race: boolean; body: string } {
+/** Today's challenges for the tile: how many are done, and whether today's race is still to ride (the page
+ *  itself is src/view/dailyPage.ts, a chunk of its own since S16). */
+function dailyTile(save: Save): { done: number; of: number; race: boolean } {
   const rs = rows(save.daily);
-  const mult = dayMult(stage(save.div, save.tier, save.endless).prize);
-  const win = save.daily.won
-    ? ''
-    : `<div class="dc"><span>${t('firstWin')}</span><b>+${money(Math.round(FIRST_WIN_PAY * mult))}</b></div>`;
-  const dr = dailyRaceBox(save);
-  return {
-    done: rs.filter((r) => r.done).length,
-    of: rs.length,
-    race: dr.race,
-    body: dailyHtml(rs, [], 0, win) + dr.html,
-  };
+  return { done: rs.filter((r) => r.done).length, of: rs.length, race: dailyRaceOpen(save) && save.drace.runs === 0 };
 }
 
 /** S14: the week's theme, a banner that opens the week page (its tasks, and a free race on the theme). */
@@ -127,7 +108,7 @@ const weekBanner = (save: Save): string =>
 /** The returning player's goals, as HTML for the title card; `ad`: the streak's doubling ad is on offer. */
 export function titleInfo(save: Save, fresh: Unlocked[] = [], ad = false): string {
   if (save.races === 0) return '';
-  const d = dailyPage(save);
+  const d = dailyTile(save);
   const got = save.ach.length + ((save.col.ach as unknown[] | undefined)?.length ?? 0);
   // where they stand, then where they can go: one tap each, instead of a column to scroll through.
   // 3.3.67: in two ranks. The garage and the shift are what a race sends you to, so they are wide and
@@ -143,6 +124,7 @@ export function titleInfo(save: Save, fresh: Unlocked[] = [], ad = false): strin
   return (
     optsButton() +
     profButton() +
+    storeButton() +
     streak(save, ad) +
     weekBanner(save) +
     nextStop(save) +
