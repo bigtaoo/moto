@@ -1,4 +1,4 @@
-// The sky (S07, 3.3.102): a gradient dome, the sun, blocky clouds and two ridges of skyline, all in ONE mesh
+// The sky (S07, 3.3.102): a gradient dome, the sun, puffy clouds and two ridges of skyline, all in ONE mesh
 // that stands round the camera. Its own chunk, fetched with the landmarks while the save loads (scenery.ts).
 //
 // Everything is built in a unit sphere and drawn without the depth buffer, first of all, in the order its
@@ -113,26 +113,41 @@ export function ridge(kind: Skyline, back: boolean, rnd: Prng): Float32Array {
   return h;
 }
 
-/** A tiny flat-topped pile of boxes, one unit wide along x, sitting on y = 0. */
-const PUFFS: [number, number, number, number, number][][] = [
-  // x, y, w, h, d
+/**
+ * A cloud: round puffs (x, y, radius), one unit wide along x, cut flat at y = 0, back ones first so the
+ * front ones' shaded undersides draw over them. 3.3.122: these were piles of boxes, and seen square-on a box
+ * is a white rectangle -- on r58 a player took the sky for a texture that had failed to load.
+ */
+const PUFFS: [number, number, number][][] = [
   [
-    [0, 0.1, 1, 0.2, 0.4],
-    [-0.16, 0.28, 0.46, 0.2, 0.32],
-    [0.2, 0.25, 0.34, 0.16, 0.3],
+    [-0.33, 0.06, 0.13],
+    [0.34, 0.05, 0.12],
+    [-0.1, 0.12, 0.22],
+    [0.16, 0.1, 0.19],
+    [-0.36, 0.0, 0.11],
+    [0.02, 0.02, 0.15],
+    [0.38, 0.0, 0.1],
   ],
   [
-    [0, 0.09, 0.9, 0.18, 0.36],
-    [0.08, 0.27, 0.5, 0.22, 0.3],
-    [-0.28, 0.22, 0.24, 0.12, 0.26],
-    [0.04, 0.44, 0.22, 0.14, 0.22],
+    [-0.28, 0.08, 0.15],
+    [0.1, 0.16, 0.24],
+    [0.36, 0.04, 0.12],
+    [-0.12, 0.04, 0.16],
+    [0.24, 0.02, 0.14],
+    [-0.4, 0.0, 0.09],
   ],
   [
-    [0, 0.08, 1, 0.16, 0.34],
-    [-0.2, 0.22, 0.4, 0.14, 0.28],
-    [0.22, 0.24, 0.3, 0.18, 0.28],
+    [-0.2, 0.1, 0.19],
+    [0.18, 0.08, 0.17],
+    [-0.4, 0.02, 0.1],
+    [0.4, 0.02, 0.09],
+    [0.0, 0.03, 0.14],
   ],
 ];
+/** Rim points round a puff. */
+const ARC = 16;
+/** Height of the tallest puff top (PUFFS): where a cloud's colour reaches its brightest. */
+const TOP = 0.4;
 
 /** One zone's sky: its geometry, and where each cloud's vertices start (and, last, where the clouds end). */
 export interface Built {
@@ -251,14 +266,18 @@ export function build(env: Env, clouds: number): Built {
     }
   }
 
-  // clouds: boxes kept as they are wound (outward), so a box's far faces are culled
+  // clouds: flat puffs standing square to the centre, lit from above. A corner's colour is half where it
+  // stands in the whole cloud (dark underside, bright top) and half where it stands on its own puff, so a
+  // front puff's lower rim shows against the puff behind it.
   const rnd = new Prng(env.sky ^ 0x5eed);
-  const cloud = new THREE.Color(env.cloud);
-  const shade = [cloud.clone().multiplyScalar(0.8), cloud.clone().multiplyScalar(0.9), cloud];
+  const top = new THREE.Color(env.cloud);
+  const under = top.clone().lerp(sky, 0.3).multiplyScalar(0.86);
   const m = new THREE.Matrix4();
-  const box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
-  const bp = box.getAttribute('position');
-  const bn = box.getAttribute('normal');
+  const sc = new THREE.Matrix4();
+  const toward = new THREE.Vector3();
+  const tone = (y: number, own: number, out: THREE.Color) =>
+    out.copy(under).lerp(top, Math.min(1, 0.5 * Math.min(1, Math.max(0, y) / TOP) + 0.5 * own) ** 0.8);
+  const [cc, ca, cb] = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
   const starts: number[] = [];
   for (let i = 0; i < clouds; i++) {
     starts.push(s.pos.length / 3);
@@ -267,28 +286,27 @@ export function build(env: Env, clouds: number): Built {
     const width = (7 + rnd.float() * 9) * DEG * 0.95;
     const puffs = PUFFS[rnd.int(PUFFS.length)];
     const flip = rnd.float() < 0.5 ? -1 : 1;
-    dir(az, el, 0.95, a);
-    // face the centre: the cloud's +z toward the camera, its x along the horizon
-    m.lookAt(a, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
-    m.setPosition(a);
-    const sc = new THREE.Matrix4().makeScale(width * flip, width, width);
-    const place = new THREE.Matrix4().multiplyMatrices(m, sc);
-    for (const [x, y, w, h, dd] of puffs) {
-      const part = new THREE.Matrix4().makeTranslation(x, y, 0).multiply(new THREE.Matrix4().makeScale(w, h, dd));
-      part.premultiply(place);
-      for (let v = 0; v < bp.count; v += 3) {
-        const ny = bn.getY(v);
-        const col = ny < -0.5 ? shade[0] : ny > 0.5 ? shade[2] : shade[1];
-        a.fromBufferAttribute(bp, v).applyMatrix4(part);
-        b.fromBufferAttribute(bp, v + 1).applyMatrix4(part);
-        c.fromBufferAttribute(bp, v + 2).applyMatrix4(part);
-        // a mirrored cloud turns its faces inside out: wind them back
-        if (flip < 0) s.raw(a, c, b, col, col, col);
-        else s.raw(a, b, c, col, col, col);
+    dir(az, el, 0.95, toward);
+    // square to the centre, its x along the horizon
+    m.lookAt(toward, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
+    m.setPosition(toward);
+    m.multiply(sc.makeScale(width * flip, width, width));
+    for (const [x, y, r] of puffs) {
+      a.set(x, Math.max(0, y), 0).applyMatrix4(m);
+      tone(y, 0.62, cc);
+      for (let k = 0; k < ARC; k++) {
+        const t0 = (k / ARC) * Math.PI * 2;
+        const t1 = ((k + 1) / ARC) * Math.PI * 2;
+        const y0 = y + Math.sin(t0) * r;
+        const y1 = y + Math.sin(t1) * r;
+        b.set(x + Math.cos(t0) * r, Math.max(0, y0), 0).applyMatrix4(m);
+        c.set(x + Math.cos(t1) * r, Math.max(0, y1), 0).applyMatrix4(m);
+        tone(y0, (Math.sin(t0) + 1) / 2, ca);
+        tone(y1, (Math.sin(t1) + 1) / 2, cb);
+        s.face(a, b, c, cc, ca, cb);
       }
     }
   }
-  box.dispose();
   starts.push(s.pos.length / 3);
 
   // the skyline: the far ridge paler and higher, then the near one over it

@@ -106,7 +106,15 @@
 /* align-items: the short-landscape `.overlay .card` grid sets `start`, which on this flex column shrank the
    tabs and rows to their content and wrapped a tab name onto two lines (A16, 3.3.115) */
 #garage.showcase .card { display: flex; flex-direction: column; align-items: stretch; max-height: 100%; text-align: left; }
-#garage.showcase .gbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* 3.3.122: overflow-y alone makes overflow-x auto too, and the stop's bobbing buttons (nudge, scale 1.06 and
+   2 degrees) poked 3 px past the right edge every 1.4 s. On a desktop's classic scrollbars that put up a
+   horizontal bar, which took 15 px off the height, and took it back: the whole card shook (r58, Playgama,
+   Windows Chrome). Phones overlay their scrollbars, which is why the A16 never showed it. So: no sideways
+   scrolling, room for the bob inside the edge, and the gutter kept whether or not the rows overflow. */
+#garage.showcase .gbody {
+  flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-gutter: stable; padding: 3px 5px 3px 0;
+}
 #garage.showcase .card > .primary { flex: none; }
 @media (orientation: landscape) {
   #garage.showcase .card { margin: auto 0 auto auto; max-width: min(440px, 52vw); }
