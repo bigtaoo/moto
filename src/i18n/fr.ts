@@ -119,11 +119,11 @@ export const FR: Table = {
   back: 'Retour',
   haymaker: 'GROS COUP !',
   daily: 'Défis du jour',
-  dKos: 'Faites tomber {n} pilotes',
-  dShoves: 'Envoyez {n} pilotes dans le trafic ou un mur',
+  dKos: 'Faites tomber {n} {n|pilote|pilotes}',
+  dShoves: 'Envoyez {n} {n|pilote|pilotes} dans le trafic ou un mur',
   dPodium: 'Finissez {n} fois dans le top 3',
-  dNear: 'Frôlez {n} voitures sans les toucher',
-  dRaces: 'Terminez {n} courses',
+  dNear: 'Frôlez {n} {n|voiture|voitures} sans {n|la|les} toucher',
+  dRaces: 'Terminez {n} {n|course|courses}',
   dChain: 'Réussissez {n} fois une série de 3 chutes',
   dGrudge: 'Vengez-vous ou réglez vos comptes {n} fois',
   firstWinTip: "Gagnez une course aujourd'hui : +${n}",
@@ -263,4 +263,6 @@ export const FR: Table = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: 'Chargement impossible. Vérifie ta connexion et réessaie.',
   loadRetry: 'Réessayer',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n} m',
 };

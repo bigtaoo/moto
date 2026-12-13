@@ -2,7 +2,7 @@
 // the tiered achievements, the wardrobe's sources, and what a finished race counts (src/raceTally.ts).
 import { describe, it, expect, vi } from 'vitest';
 import { colOf, see } from './col';
-import { PAGES, PAGE_PRIZE, RIVALS, HAZARDS, entries, bookCount, pageDone, claimPage } from './book';
+import { PAGES, PAGE_PRIZE, RIVALS, HAZARDS, WEAPONS, entries, bookCount, pageDone, claimPage } from './book';
 import { TRACKS, ACH2_IDS, unlock2, target, achTotal } from './ach2';
 import { ACH_ALL, ACH_IDS } from './rewards';
 import { EPIC, HALO, ASTRO, JETPACK, OLD, rarity, source, count, give, owns, extend } from './wardrobe';
@@ -105,6 +105,7 @@ describe('the book', () => {
     expect(PAGES).toHaveLength(9);
     expect(entries(s, c, 'r').map((e) => e.id)).toEqual([...RIVALS]);
     expect(entries(s, c, 'h').map((e) => e.id)).toEqual([...HAZARDS]);
+    expect(entries(s, c, 'w').map((e) => e.id)).toEqual(['pan', 'bat', 'oil', 'noodle', 'chicken', 'cone', 'foam']);
     expect(entries(s, c, 't')).toHaveLength(MUTATORS.length);
     expect(entries(s, c, 'ride')).toHaveLength(VEHICLES.length);
     expect(entries(s, c, 'ach')).toHaveLength(ACH_ALL);
@@ -115,7 +116,7 @@ describe('the book', () => {
     const c = colOf(s);
     const { n, all } = bookCount(s, c);
     expect(n).toBe(4);
-    expect(all).toBe(RIVALS.length + VEHICLES.length + 3 + HAZARDS.length + MUTATORS.length + 20 + 15 + 8);
+    expect(all).toBe(RIVALS.length + VEHICLES.length + WEAPONS.length + HAZARDS.length + MUTATORS.length + 20 + 15 + 8);
   });
 
   it('pays a finished page once, and not before it is finished', () => {
@@ -130,6 +131,8 @@ describe('the book', () => {
     if (typeof prize === 'number') throw new Error('themes give a look');
     expect(owns(s, prize)).toBe(true);
     see(c, 'w', ['pan', 'bat', 'oil']);
+    expect(claimPage(s, c, 'w')).toBe(false); // §3.3.120: the S12 four are on the page too
+    see(c, 'w', ['noodle', 'chicken', 'cone', 'foam']);
     const show = s.show;
     expect(claimPage(s, c, 'w')).toBe(true);
     expect(s.show).toBe(show + (PAGE_PRIZE.w as number));
@@ -177,6 +180,31 @@ describe('a finished race counts for the collection', () => {
     expect(met.r).not.toContain('you');
     for (const id of met.r) expect(RIVALS).toContain(id);
     for (const id of met.h) expect(HAZARDS).toContain(id);
+    for (const id of met.w) expect(WEAPONS).toContain(id);
+  });
+
+  it("tells a boss' cones from oil, and counts the road works' cones (§3.3.120)", () => {
+    const w = new World({ seed: 7 });
+    w.road.works.length = 0;
+    w.slicks.length = 0;
+    w.pickups.length = 0;
+    for (const x of w.riders) x.weapon = null;
+    expect(metIn(w).h).not.toContain('cones');
+    w.slicks.push({ id: w.nextId++, x: 0, z: 200, by: 1, t: 100, cone: true });
+    expect(metIn(w).h).toContain('cones');
+    expect(metIn(w).h).not.toContain('oil');
+    w.slicks.push({ id: w.nextId++, x: 0, z: 210, by: 1, t: 100 });
+    expect(metIn(w).h).toContain('oil');
+  });
+
+  it('keeps the S12 weapons an old save already met (§3.3.120)', () => {
+    const s = fresh();
+    const c = colOf(s);
+    see(c, 'w', ['chicken', 'foam']);
+    const got = entries(s, c, 'w')
+      .filter((e) => e.got)
+      .map((e) => e.id);
+    expect(got).toEqual(['chicken', 'foam']);
   });
 
   it('counts a cup race into the profile, the counts, the week and the book; side races skip the profile', () => {

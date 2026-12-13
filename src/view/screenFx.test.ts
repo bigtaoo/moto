@@ -72,4 +72,18 @@ describe('RaceFx (3.3.104)', () => {
     fx.update(world, 1 / 60, true);
     expect(drawn(fx)).toBe(RING_ONLY);
   });
+
+  it('flashes on a hit, but not with reduced motion (§3.3.120)', () => {
+    const flash = (fx: RaceFx) => (fx.overlay.mesh.material as THREE.ShaderMaterial).uniforms.uFlash.value as number;
+    MOTION.calm = false;
+    const fx = new RaceFx(stage(3));
+    fx.flash(1);
+    fx.update(world, 1 / 60);
+    expect(flash(fx)).toBeGreaterThan(0.4);
+    MOTION.calm = true;
+    const still = new RaceFx(stage(3));
+    still.flash(1);
+    still.update(world, 1 / 60);
+    expect(flash(still)).toBe(0);
+  });
 });

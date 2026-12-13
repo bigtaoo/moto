@@ -1,5 +1,6 @@
-// Calm motion: no camera shake, no slow motion, a steadier speed zoom and the CSS pops toned down, for players
-// who get queasy. Follows the system's "reduce motion" until the player picks in the pause menu.
+// Calm motion: no camera shake or roll, half the lean into a bend, no slow motion, a steadier speed zoom, no
+// hit flash or showcase smoke, and the CSS pops toned down, for players who get queasy. The road keeps its
+// full bends (§3.3.120). Follows the system's "reduce motion" until the player picks in the pause menu.
 
 export const SYSTEM_CALM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -16,7 +16,7 @@ import { colOf } from '../col';
 import { rows } from '../daily';
 import { UP_NAMES, rideName, tuneOpen } from './garage';
 import type { Save } from '../meta';
-import '../style.s16.css';
+import '../style.store.css';
 
 const play = icon('play');
 

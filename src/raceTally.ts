@@ -14,6 +14,7 @@ import { unlock2, type Won } from './ach2';
 import { bookCount } from './book';
 import { dayMult } from './rewards';
 import * as funnel from './funnel';
+import { gameNow } from './clock';
 
 /** The profile's count of a cup race (src/profileCount.ts); absent for a side race. */
 export type ProfCount = Parameters<typeof countRace>[1];
@@ -31,7 +32,8 @@ export function metIn(w: World): { r: string[]; w: string[]; h: string[] } {
   }
   for (const p of w.pickups) wp.add(p.kind);
   for (const z of w.hazards) h.add(z.kind);
-  if (w.slicks.length || wp.has('oil')) h.add('oil');
+  if (w.slicks.some((s) => !s.cone) || wp.has('oil')) h.add('oil');
+  if (w.slicks.some((s) => s.cone) || w.road.works.length) h.add('cones');
   if (w.cars.length) h.add('traffic');
   if (w.patrolCount > 0) h.add('patrol');
   return { r: [...r], w: [...wp], h: [...h] };
@@ -44,7 +46,7 @@ export interface TallyOut {
 
 /** Count a finished race: the profile (cup races), the week, what was met, the lifetime counts, then S14's
  * achievements. Changes the save in place; the caller stores it. */
-export function tallyRace(save: Save, w: World, falls: number, prof?: ProfCount, now = Date.now()): TallyOut {
+export function tallyRace(save: Save, w: World, falls: number, prof?: ProfCount, now = gameNow()): TallyOut {
   if (prof) countRace(save.prof, prof);
   const c = colOf(save, now);
   const met = metIn(w);

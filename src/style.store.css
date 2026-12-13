@@ -1,4 +1,5 @@
-/* S16's ad buttons (src/view/adButtons.ts) and the store page. Loaded with them, not on the first screen. */
+/* S16's ad buttons (src/view/adButtons.ts) and the store page; style.s16.css until §3.3.120. Loaded with them,
+   not on the first screen. */
 .adline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 2px; padding: 6px 8px; border: 2px dashed var(--ink); border-radius: 10px; font-size: 13px; text-align: left; }
 .adline > span { flex: 1 1 100%; font-weight: 800; }
 .adline.on { border-style: solid; background: var(--yellow); }

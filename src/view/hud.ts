@@ -30,6 +30,8 @@ const cls = (el: HTMLElement, name: string, on: boolean) => {
  *  sideways, and the oldest row of three landed back on the dummy's wheels. The newest line is the one
  *  being read; a third pushes the oldest out a little sooner instead of climbing. (3.3.81) */
 const POP_MAX = 2;
+/** Seconds a call-out is up: its `popup` animation (style.css). */
+const POP_LIFE = 1.1;
 
 export class Hud {
   readonly root: HTMLElement;
@@ -86,12 +88,14 @@ export class Hud {
     fill: -1,
     slapL: false,
     slapR: false,
-    chaser: '',
+    chaser: -1,
     incL: false,
     incR: false,
-    heat: '',
+    heat: -1,
   };
   private bannerT = 0;
+  /** Seconds until the last call-out is gone, and its lane is free for the tags again. */
+  private popT = 0;
 
   constructor(host: HTMLElement) {
     host.insertAdjacentHTML(
@@ -102,7 +106,7 @@ export class Hud {
           <div class="place"><b>8</b><span>/8</span></div>
           <div class="hp"></div>
           <div class="grow"></div>
-          <button class="pausebtn" aria-label="Pause">${icon('pause')}</button>
+          <button class="pausebtn" aria-label="${t('pause')}">${icon('pause')}</button>
         </div>
         <div class="prog"><div class="fill"></div></div>
         <div class="heat"></div>
@@ -225,13 +229,15 @@ export class Hud {
       fill: -1,
       slapL: false,
       slapR: false,
-      chaser: '',
+      chaser: -1,
       incL: false,
       incR: false,
-      heat: '',
+      heat: -1,
     };
     this.speedT = 0;
     this.tellT = w.riders.map(() => 0);
+    this.popT = 0;
+    this.tags.pops.on = false;
     this.dotPx = w.riders.map(() => -1);
     this.chaser.classList.remove('on');
     this.banner.className = 'banner';
@@ -295,6 +301,16 @@ export class Hud {
     el.textContent = text;
     el.addEventListener('animationend', () => el.remove());
     box.appendChild(el);
+    // the lane the stack now takes, and the 22 px it climbs as it fades: rival tags keep off it (§3.3.120)
+    const lane = box.getBoundingClientRect();
+    const room = this.root.getBoundingClientRect();
+    const po = this.tags.pops;
+    po.l = lane.left - room.left - 4;
+    po.r = lane.right - room.left + 4;
+    po.t = lane.top - room.top - 26;
+    po.b = lane.bottom - room.top + 4;
+    po.on = true;
+    this.popT = POP_LIFE;
   }
 
   /** Rider `id` has wound up a swing at the player that lands in `secs`. */
@@ -343,12 +359,13 @@ export class Hud {
       this.fill.style.transform = `scaleX(${prog / 1000})`;
     }
     for (let i = 0; i < w.riders.length; i++) {
-      if (w.chase) this.dots[i].classList.toggle('gone', w.riders[i].state === 'away'); // a runner caught
+      if (w.chase) cls(this.dots[i], 'gone', w.riders[i].state === 'away'); // a runner caught
       const px = Math.round(Math.min(1, Math.max(0, w.riders[i].z / len)) * this.barW);
       if (px === this.dotPx[i]) continue;
       this.dotPx[i] = px;
       this.dots[i].style.transform = `translate(${px}px, -50%)`;
     }
+    if (this.popT > 0 && (this.popT -= dt) <= 0) this.tags.pops.on = false;
     this.tags.update(w, view, this.tellT);
     // slap reach indicators
     let left = false;
@@ -393,36 +410,41 @@ export class Hud {
       this.incR.classList.toggle('on', incR);
       this.last.incR = incR;
     }
-    // heat: a star per level, the next one filling in
+    // heat: a star per level, the next one filling in; redrawn when its quarter-star key moves
     const lit = Math.floor(w.heat);
-    const heat = w.heat < 0.05 ? '' : `${lit}:${Math.round((w.heat - lit) * 4)}`;
+    const heat = w.heat < 0.05 ? -1 : lit * 5 + Math.round((w.heat - lit) * 4);
     if (heat !== this.last.heat) {
       this.last.heat = heat;
       this.heatEl.innerHTML =
-        heat === ''
+        heat < 0
           ? ''
           : Array.from(
               { length: 3 },
               (_, i) =>
                 `<i style="opacity:${i < lit ? 1 : i === lit ? 0.2 + 0.6 * (w.heat - lit) : 0.15}">${icon('star')}</i>`,
             ).join('');
-      this.heatEl.classList.toggle('hot', lit >= 2);
+      cls(this.heatEl, 'hot', lit >= 2);
     }
-    // a rival hunting the leader from behind: who and how far back
-    let chase = '';
+    // a rival hunting the leader from behind: who and how far back, the line written only when either moves
+    let chase = -1;
+    let back = 0;
     if (p.state !== 'away') {
-      for (const r of w.riders) {
-        const back = p.z - r.z;
-        if (r.huntT > 0 && r.state === 'ride' && back > 4) {
-          chase = `${riderLabel(r.name)} ${icon('up')} ${Math.round(back)} m`;
+      for (let i = 0; i < w.riders.length; i++) {
+        const r = w.riders[i];
+        back = Math.round(p.z - r.z);
+        if (r.huntT > 0 && r.state === 'ride' && p.z - r.z > 4) {
+          chase = i * 100000 + back;
           break;
         }
       }
     }
     if (chase !== this.last.chaser) {
       this.last.chaser = chase;
-      if (chase) this.chaser.innerHTML = chase;
-      this.chaser.classList.toggle('on', chase !== '');
+      if (chase >= 0) {
+        const r = w.riders[Math.floor(chase / 100000)];
+        this.chaser.innerHTML = `${riderLabel(r.name)} ${icon('up')} ${t('unitM', { n: back })}`;
+      }
+      cls(this.chaser, 'on', chase >= 0);
     }
     const taunt = w.tauntT > 0 && p.state === 'ride';
     if (taunt !== this.tauntOn) {

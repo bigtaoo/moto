@@ -11,7 +11,7 @@ import { num } from '../i18n';
 import { ghostNews, secs, type News } from '../challenge';
 import { live } from '../platform';
 import { ghostStore } from '../ghostStore';
-import '../style.s15.css';
+import '../style.ghost.css';
 
 /** The line under the subtitle: the run against the ghost, and against a dare. */
 function line(n: News): string {
@@ -22,11 +22,11 @@ function line(n: News): string {
   if (n.was !== null && n.s > 0) {
     // ahead is more points on the day, and fewer ticks on a free race
     const d = n.daily ? n.s - n.was : n.was - n.s;
-    const by = n.daily ? num(Math.abs(d)) : `${secs(Math.abs(d))} s`;
+    const by = n.daily ? num(Math.abs(d)) : tl('unitS', { n: secs(Math.abs(d)) });
     out.push(d === 0 ? tl('ghostTie') : tl(d > 0 ? 'ghostAhead' : 'ghostBehind', { v: by }));
   } else if (n.s > 0) out.push(tl('ghostKept'));
   if (n.dare) {
-    const v = n.daily ? num(n.dare.val) : `${secs(n.dare.val)} s`;
+    const v = n.daily ? num(n.dare.val) : tl('unitS', { n: secs(n.dare.val) });
     out.push(tl(n.dare.beat ? 'dareBeat' : 'dareShort', { v }));
   }
   return out.join(' · ');

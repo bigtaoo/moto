@@ -263,4 +263,6 @@ export const ID: Table = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: 'Gagal memuat. Periksa koneksi lalu coba lagi.',
   loadRetry: 'Coba lagi',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n} m',
 };

@@ -338,4 +338,7 @@ export const LATE: LateTable = {
   dRacePay: 'Bugünkü ilk tur',
   toMenu: 'Ana menü',
   tapSkip: 'geçmek için dokun',
+  // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
+  unitS: '{n} sn',
+  hz_cones: 'Trafik konileri',
 };

@@ -3,7 +3,7 @@
 // screens that use them: English in this chunk, each other language a small chunk of its own, fetched when
 // one of those screens opens. Until it is in, the English reads.
 
-import { getLang, num, type Lang } from '.';
+import { fill, getLang, type Lang } from '.';
 import { LATE_EN, type LateKey, type LateTable } from './late/en.late';
 import { load } from '../lazy';
 
@@ -54,9 +54,5 @@ export function tl(key: LateKey, vars?: Record<string, string | number>): string
   const table = TABLES[lang];
   if (!table) void loadLate(lang);
   const s = table?.[key] ?? LATE_EN[key];
-  return vars
-    ? s.replace(/\{(\w+)\}/g, (m, k: string) =>
-        k in vars ? (typeof vars[k] === 'number' ? num(vars[k] as number) : String(vars[k])) : m,
-      )
-    : s;
+  return vars ? fill(s, vars) : s;
 }

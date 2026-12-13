@@ -11,6 +11,7 @@ import { today } from './daily';
 import type { WorldOpts } from './sim/types';
 import type { Save } from './meta';
 import type { Free } from './free';
+import { gameNow } from './clock';
 
 /** The most heat a bribed race can reach: one star (LAW.HEAT), so one buggy at a time and star-1 fines. */
 const PIT_HEAT = 1;
@@ -51,7 +52,7 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
     nemesis: nem?.id,
     weapon: side ? undefined : (save.carry ?? undefined),
     boss: !side && isFinale(save.cup),
-    mutator: m.free?.mut ?? (side ? undefined : raceMutator(save.cup.race, save.races, Date.now())),
+    mutator: m.free?.mut ?? (side ? undefined : raceMutator(save.cup.race, save.races, gameNow())),
     // the pit's bribe and teammate (src/pit.ts) are bought for the cup's next race, and only it
     heatCap: !side && save.pit.bribe ? PIT_HEAT : undefined,
     wingman: !side && save.pit.mate === true,

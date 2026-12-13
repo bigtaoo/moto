@@ -8,7 +8,6 @@ import { Track } from './track';
 import { place, rampLift, RAMP_LOOK } from './road';
 import { ENVS } from './env';
 
-import { MOTION } from './motion';
 import { RiderView } from './rider';
 import type { Hat, Paint } from '../shop';
 import { makeHat } from './hats';
@@ -94,20 +93,13 @@ export class RaceView {
     const env = ENVS[w.div.env];
     stage.setEnv(env);
     this.sight = new Sight(stage, (i, h, out) => this.projectRider(i, h, out));
-    // the course's bends and hills, half as strong for a player who asked for less motion (3.3.99). Baked into
-    // the course here, so calm picked in the pause menu halves them from the next race; the camera's roll
-    // stops at once. The landmarks (S07) are laid out first, so no tree grows inside one, and built after,
-    // on the course the Track has put in use.
+    // the course's bends and hills, as the sim rides them (S17 pushes riders out by the full bend). Reduced
+    // motion used to draw them half as strong (3.3.99), which put the road and the push out of step; since
+    // §3.3.120 it calms the camera instead (raceCamera.ts: no roll, no shake, half the lean into a bend).
+    // The landmarks (S07) are laid out first, so no tree grows inside one, and built after, on the course
+    // the Track has put in use.
     const marks = scenery()?.landmarks(env, seed, w.length, w.road, stage.tier) ?? null;
-    this.track = new Track(
-      w.length,
-      seed,
-      env,
-      w.road,
-      MOTION.calm ? w.bend.scaled(0.5) : w.bend,
-      true,
-      marks?.keepOut,
-    );
+    this.track = new Track(w.length, seed, env, w.road, w.bend, true, marks?.keepOut);
     if (marks) this.group.add(marks.build());
     this.riders = w.riders.map((r, i) =>
       i === 0 && paint

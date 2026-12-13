@@ -4,6 +4,7 @@
 // chunks that use it.
 
 import { readWeekly, weekOf, type Weekly } from './weekly';
+import { gameNow } from './clock';
 
 /** Things met on the road: rivals' names (and 'boss', 'thug'), weapon kinds, hazards, themes ridden. */
 export type SeenKind = 'r' | 'w' | 'h' | 't';
@@ -35,7 +36,7 @@ const count = (v: unknown): number => {
  * The save's collection, checked, for `now` (ms): written back onto the save, so what a lazy chunk changes
  * is what the next storeSave writes.
  */
-export function colOf(save: { col: Record<string, unknown> }, now = Date.now()): Col {
+export function colOf(save: { col: Record<string, unknown> }, now = gameNow()): Col {
   const o = save.col;
   const seen = (o.seen ?? {}) as Record<string, unknown>;
   const n = (o.n ?? {}) as Record<string, unknown>;

@@ -21,6 +21,7 @@ import { boardButton } from './board';
 import { LAUNCH } from '../sim/launch';
 import { stageName } from '../names';
 import { payOn } from '../platform';
+import { gameNow } from '../clock';
 
 /** The button into the dummy launch, once it's open: its best score under it. */
 const launchButton = (save: Save): string =>
@@ -102,7 +103,7 @@ function dailyTile(save: Save): { done: number; of: number; race: boolean } {
 /** S14: the week's theme, a banner that opens the week page (its tasks, and a free race on the theme). */
 const weekBanner = (save: Save): string =>
   freeOpen(save)
-    ? `<button class="wkgo">${icon('flag')} ${t('weekGo', { name: `<b>${t(`mut_${weeklyMutator(Date.now())}` as Key)}</b>` })}</button>`
+    ? `<button class="wkgo">${icon('flag')} ${t('weekGo', { name: `<b>${t(`mut_${weeklyMutator(gameNow())}` as Key)}</b>` })}</button>`
     : '';
 
 /** The returning player's goals, as HTML for the title card; `ad`: the streak's doubling ad is on offer. */

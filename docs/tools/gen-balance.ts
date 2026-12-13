@@ -18,6 +18,7 @@ import * as PIT from '../../src/pit';
 // S14 and S16: importing wardrobe.ts pushes the later hats, paints and back items onto shop.ts' lists
 import * as W from '../../src/wardrobe';
 import * as WK from '../../src/weekly';
+import { CHAIN_LINKS } from '../../src/daily';
 import * as A2 from '../../src/ach2';
 import * as BK from '../../src/book';
 import * as AD from '../../src/adSlots';
@@ -327,7 +328,7 @@ p(
 );
 p(...head('任务', '目标', '看广告推进一格'));
 for (const [k, g] of Object.entries(WK.WGOALS)) p(row(`\`${k}\``, g, WK.weekStep(k as WK.WKind)));
-p('', `连击类（\`chain\`）一次要连续 ${WK.CHAIN_LINKS} 环以上。`, '');
+p('', `连击类（\`chain\`）一次要连续 ${CHAIN_LINKS} 环以上。`, '');
 
 p('## 成就（S14 分级）', '');
 p(

@@ -18,6 +18,7 @@ import {
 import { EPIC, owns, extend } from './wardrobe';
 import { MUTATORS, weeklyMutator } from './sim/fun';
 import type { WearSave } from './shop';
+import { gameNow, resetClock, HEAL_DAYS } from './clock';
 
 extend();
 
@@ -74,14 +75,15 @@ describe('weekly tasks: the clock', () => {
     expect(weekOf(Date.parse('2026-12-07T08:00:00+09:00'))).toBe(weekOf(MON) - 1);
   });
 
-  it('starts a new week afresh, keeps the same week, and keeps a later week when the clock is put back', () => {
+  it('starts any other week afresh and keeps the same week', () => {
     const wk = weekOf(MON);
     const w = newWeekly(wk);
     scoreWeek(w, race({ kos: 10 }), 1, wear());
     w.prog = w.prog.map(() => 1);
     expect(weeklyFor(w, wk)).toBe(w);
-    // clock put back a week: nothing starts over, so nothing can be done (or paid) twice
-    expect(weeklyFor(w, wk - 1)).toBe(w);
+    // an earlier week: a clock put back a few days never gets here (src/clock.ts holds it), so this is a
+    // saved week far ahead of a clock set right again -- it must not freeze the tasks until then (§3.3.120)
+    expect(weeklyFor(w, wk - 1)).toEqual(newWeekly(wk - 1));
     // clock put forward (or the next Monday): a fresh week
     const next = weeklyFor(w, wk + 1);
     expect(next).not.toBe(w);
@@ -90,13 +92,17 @@ describe('weekly tasks: the clock', () => {
   });
 
   it('pays nothing twice across a clock put back and forward again', () => {
-    const wk = weekOf(MON);
+    resetClock();
+    const day = 86_400_000;
+    // the week's Sunday; back to its Monday, and a day further into last week; the Sunday; HEAL_DAYS back
+    const sun = MON + 6 * day + 3600_000;
+    const wk = weekOf(sun);
     const save = wear();
     let w = newWeekly(wk);
     let cash = 0;
     let prizes = 0;
-    for (const at of [wk, wk - 1, wk, wk - 3, wk]) {
-      w = weeklyFor(w, at);
+    for (const at of [sun, MON, MON - day, sun, sun - HEAL_DAYS * day]) {
+      w = weeklyFor(w, weekOf(gameNow(at)));
       for (let n = 0; n < 20; n++) {
         const o = both(w, save);
         cash += o.cash;
@@ -195,7 +201,9 @@ describe('weekly tasks: the save', () => {
     });
     // a saved week that is over: the new week
     expect(readWeekly({ week: wk - 1, prog: [5, 5, 5, 5, 5, 5], prize: true }, wk)).toEqual(newWeekly(wk));
-    // a saved week from the future (the clock went back since): kept
-    expect(readWeekly({ week: wk + 2, prog: [5], prize: false }, wk).week).toBe(wk + 2);
+    // a saved week from the future: the clock was pushed ahead and set right (one put back a few days is
+    // held by src/clock.ts and never asks for an earlier week), so the week in front of the player starts
+    expect(readWeekly({ week: wk + 2, prog: [5], prize: false }, wk)).toEqual(newWeekly(wk));
+    expect(readWeekly({ week: wk + 5000, prog: [5, 5, 5, 5, 5, 5], prize: true }, wk)).toEqual(newWeekly(wk));
   });
 });

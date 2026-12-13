@@ -9,11 +9,11 @@ export const TH: Table = {
   hintSteerKeys: '← → เลี้ยว',
   hintSlapTap: 'แตะเพื่อตบ',
   hintSlapClick: 'คลิกเพื่อตบ',
-  hintSlapKeys: 'Space ตบ',
+  hintSlapKeys: 'สเปซบาร์ ตบ',
   clickForKeys: 'คลิกที่เกมก่อนจึงใช้แป้นพิมพ์ได้',
   slapNowTap: 'แตะเพื่อตบ!',
   slapNowClick: 'คลิกเพื่อตบ!',
-  slapNowKeys: 'กด SPACE เพื่อตบ!',
+  slapNowKeys: 'กดสเปซบาร์เพื่อตบ!',
   steerNowKeys: 'กด ← → เพื่อขยับ!',
   steerNowDrag: 'ลากเพื่อขยับ!',
   slap: 'ตบ',
@@ -263,4 +263,6 @@ export const TH: Table = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: 'โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
   loadRetry: 'ลองอีกครั้ง',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n} ม.',
 };

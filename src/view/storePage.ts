@@ -17,7 +17,7 @@ import { STARTER } from '../paidGoods';
 import * as funnel from '../funnel';
 import { cue } from '../cues';
 import type { Save } from '../meta';
-import '../style.s16.css';
+import '../style.store.css';
 
 /** What each product is called, what it gives, and its picture. */
 function itemHtml(save: Save, id: Product, price: string, busy: boolean): string {

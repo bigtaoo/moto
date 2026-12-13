@@ -119,13 +119,13 @@ export const ES: Table = {
   back: 'Volver',
   haymaker: '¡GOLPAZO!',
   daily: 'Retos diarios',
-  dKos: 'Derriba a {n} pilotos',
-  dShoves: 'Lanza a {n} pilotos contra el tráfico o un muro',
-  dPodium: 'Termina entre los 3 primeros {n} veces',
-  dNear: 'Roza {n} coches sin tocarlos',
-  dRaces: 'Termina {n} carreras',
-  dChain: 'Encadena 3 derribos {n} veces',
-  dGrudge: 'Véngate o salda una cuenta pendiente {n} veces',
+  dKos: 'Derriba a {n} {n|piloto|pilotos}',
+  dShoves: 'Lanza a {n} {n|piloto|pilotos} contra el tráfico o un muro',
+  dPodium: 'Termina entre los 3 primeros {n} {n|vez|veces}',
+  dNear: 'Roza {n} {n|coche|coches} sin {n|tocarlo|tocarlos}',
+  dRaces: 'Termina {n} {n|carrera|carreras}',
+  dChain: 'Encadena 3 derribos {n} {n|vez|veces}',
+  dGrudge: 'Véngate o salda una cuenta pendiente {n} {n|vez|veces}',
   firstWinTip: 'Gana una carrera hoy: +${n}',
   dRace: 'Carrera del día',
   dRaceMut: 'Hoy: {name}',
@@ -263,4 +263,6 @@ export const ES: Table = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: 'No se pudo cargar. Revisa tu conexión e inténtalo de nuevo.',
   loadRetry: 'Reintentar',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n} m',
 };

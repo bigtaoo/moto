@@ -10,7 +10,7 @@ import { ghostStore, slotOf } from '../ghostStore';
 import { dareCode, ghostNews, payloadDare, readDare, secs, type Dare } from '../challenge';
 import { today } from '../daily';
 import { t } from '../i18n';
-import '../style.s15.css';
+import '../style.ghost.css';
 
 export interface Stage {
   div: number;

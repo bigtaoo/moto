@@ -19,11 +19,13 @@ const CAM = {
  * ahead is the road's second difference over LEAN_SPAN m either side of the look-at point, about 5 m in the
  * tightest bend. The camera rolls with the road's bank under the player, ROLL of it (the full bank would tip
  * the horizon nearly 6 degrees), easing off with the bank out toward a trail, where the ground is level; none
- * for a player who asked for less motion. Over a crest nothing is added: the look-at point sits on the road,
+ * for a player who asked for less motion, who also gets CALM_LEAN of the lean (§3.3.120: the road itself is
+ * drawn with its full bends, as the sim rides them). Over a crest nothing is added: the look-at point sits on the road,
  * so the horizon already rises and falls with it.
  */
 const LEAN = 0.25;
 const LEAN_SPAN = 25;
+const CALM_LEAN = 0.5;
 const ROLL = 0.6;
 
 /**
@@ -46,7 +48,10 @@ export class RaceCamera {
   /** A spare camera the steering gain is measured on, so the real one is never disturbed. */
   private readonly probe = new THREE.PerspectiveCamera(60, 1, 0.3, 600);
   private gain = 0;
-  private gainKey = '';
+  /** What the gain was measured for: the stage's size and the FOV boost in quarter degrees (-1: not yet). */
+  private gainW = -1;
+  private gainH = -1;
+  private gainFov = -1;
   private focusX = 0;
   private focusZ = 0;
   private fovBoost = 0;
@@ -98,7 +103,7 @@ export class RaceCamera {
       const zl = this.focusZ + cfg.look;
       const bend = centreX(zl + LEAN_SPAN) - 2 * centreX(zl) + centreX(zl - LEAN_SPAN);
       this.lean += (bend - this.lean) * k;
-      this.look.x -= this.lean * LEAN;
+      this.look.x -= this.lean * LEAN * (MOTION.calm ? CALM_LEAN : 1);
       this.roll += (bankRoll(this.focusX, this.focusZ) - this.roll) * k;
     }
     if (this.shakeAmp > 0.001) {
@@ -153,8 +158,9 @@ export class RaceCamera {
    */
   steerPxPerMetre(): number {
     const st = this.stage;
-    const key = `${st.cssW}x${st.cssH}x${Math.round(this.fovBoost * 4)}`;
-    if (this.gainKey !== key) {
+    // three numbers rather than a string key built on every call, which made garbage for nothing (§3.3.120)
+    const fov = Math.round(this.fovBoost * 4);
+    if (this.gainW !== st.cssW || this.gainH !== st.cssH || this.gainFov !== fov) {
       const cfg = st.portrait ? CAM.portrait : CAM.landscape;
       const cam = this.probe;
       cam.fov = cfg.fov + this.fovBoost;
@@ -168,7 +174,9 @@ export class RaceCamera {
         return (this.v.set(-fx, 0.8, 0).project(cam).x * 0.5 + 0.5) * st.cssW;
       };
       this.gain = Math.abs(screenX(1) - screenX(-1)) / 2;
-      this.gainKey = key;
+      this.gainW = st.cssW;
+      this.gainH = st.cssH;
+      this.gainFov = fov;
     }
     return this.gain;
   }

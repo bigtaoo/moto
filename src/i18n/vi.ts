@@ -9,11 +9,11 @@ export const VI: Table = {
   hintSteerKeys: '← → lái',
   hintSlapTap: 'Chạm để tát',
   hintSlapClick: 'Nhấp để tát',
-  hintSlapKeys: 'Space tát',
+  hintSlapKeys: 'Phím cách: tát',
   clickForKeys: 'Bấm vào game để dùng bàn phím',
   slapNowTap: 'Chạm để tát!',
   slapNowClick: 'Nhấp để tát!',
-  slapNowKeys: 'Nhấn SPACE để tát!',
+  slapNowKeys: 'Nhấn phím cách để tát!',
   steerNowKeys: 'Nhấn ← → để di chuyển!',
   steerNowDrag: 'Kéo để di chuyển!',
   slap: 'TÁT',
@@ -263,4 +263,6 @@ export const VI: Table = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: 'Không tải được. Hãy kiểm tra kết nối và thử lại.',
   loadRetry: 'Thử lại',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n} m',
 };

@@ -110,6 +110,8 @@ export class GearFx {
   readonly group = new THREE.Group();
   private readonly cones = new Map<number, THREE.Mesh>();
   private readonly ice = new Set<number>();
+  /** The ids on the road this frame, kept between frames (§3.3.120: no new Set a frame). */
+  private readonly seen = new Set<number>();
   private readonly strip: THREE.InstancedMesh;
   private readonly stripMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
   private prop: THREE.Mesh | null = null;
@@ -192,7 +194,8 @@ export class GearFx {
     const M = this.k.M;
     this.t += dt;
     // a boss' cones on the road
-    const seen = new Set<number>();
+    const seen = this.seen;
+    seen.clear();
     for (const s of w.slicks) {
       if (!s.cone) continue;
       seen.add(s.id);

@@ -10,6 +10,7 @@ import { TUNE_MAX } from './tune';
 import { store } from './saveStore';
 import { newPlayerId } from './collect';
 import { readDaily, today, type Daily } from './daily';
+import { primeClock, seenDay } from './clock';
 import { newDailyRace, readDailyRace, type DailyRace } from './dailyRace';
 import type { QualityMode } from './view/quality';
 import { isLang, type Lang } from './i18n';
@@ -34,6 +35,8 @@ export interface Save {
   played: number;
   /** T01 (v5): when this save was written (ms since 1970); 0 before v5. */
   at: number;
+  /** §3.3.120: the latest UTC day the game has seen, which src/clock.ts holds the clock at; 0 before. */
+  clock: number;
   best: number;
   /** Division index into DIVISIONS: where this cup is being run. */
   div: number;
@@ -175,6 +178,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     races: 0,
     played: 0,
     at: 0,
+    clock: 0,
     best: 0,
     div: 0,
     reach: 0,
@@ -259,6 +263,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       ? s.grudges.filter((n, i, a) => Number.isInteger(n) && n >= 1 && n <= ROSTER.length && a.indexOf(n) === i)
       : [];
     const div = Math.max(0, Math.min(DIVISIONS.length - 1, Math.floor(num(s.div))));
+    primeClock(count(s.clock)); // before today() below: a clock put back since the last write is held
     const save: Save = {
       v: Math.max(SAVE_V, count(s.v)),
       cash: count(s.cash),
@@ -274,6 +279,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       races: count(s.races),
       played: count(s.played),
       at: count(s.at),
+      clock: count(s.clock),
       best: count(s.best),
       div,
       // never short of where it stands (a save from before 3.3.69 has no reach: it has been everywhere up to there)
@@ -338,6 +344,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
 
 export function storeSave(s: Save): void {
   s.at = Date.now();
+  s.clock = seenDay();
   const more = unknown.get(s);
   store.write(JSON.stringify(more ? { ...more, ...s } : s));
 }

@@ -1,6 +1,6 @@
 // A replay is the race's options plus the player's input on every tick it changed. Played back on
 // the same SIM_VERSION it reproduces the race exactly, which the final hash proves. Used by the tests
-// for bug reports (`__game.replay()` in the browser console) and for the results' highlight (src/highlight.ts).
+// for bug reports (`__game.replay()` in the browser console) and for the results' highlight (src/moments.ts).
 
 import { SIM_VERSION } from './config';
 import { hashState } from './hash';
