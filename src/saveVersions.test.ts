@@ -26,6 +26,10 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   // S16 (still v4, an added field): nothing bought, no ads watched off the race
   expect(s.mon).toEqual({});
   delete s.mon;
+  // T01 (v4 -> v5): every race run counts as played; when it was written is not known
+  expect([s.played, s.at]).toEqual([s.races, 0]);
+  delete s.played;
+  delete s.at;
   return s;
 }
 
@@ -96,7 +100,7 @@ describe('save versions', () => {
       ach: ['debut', 'win'],
     };
     const raw = migrate(JSON.parse(JSON.stringify(v3)));
-    expect(raw.v).toBe(4);
+    expect(raw.v).toBe(SAVE_V);
     expect(raw.back).toEqual({ cur: 0, owned: [0] });
     expect(raw.col).toEqual({});
     for (const k of Object.keys(v3).filter((k) => k !== 'v'))
@@ -117,14 +121,25 @@ describe('save versions', () => {
     expect(parseSave(JSON.stringify({ v: 4, col: [1, 2] })).col).toEqual({});
   });
 
-  it('S16 keeps what was bought and the day ad count on the round trip, with no version bump', () => {
+  it('S16 keeps what was bought and the day ad count on the round trip (it came with no version bump)', () => {
     const s = parseSave(JSON.stringify({ v: 4 }));
     expect(s.mon).toEqual({});
     s.mon = { noAds: true, starter: true, ads: { day: 20800, n: { free_tune: 1 } }, trial: 2 };
     const again = parseSave(JSON.stringify(s));
-    expect(again.v).toBe(4);
+    expect(again.v).toBe(SAVE_V);
     expect(again.mon).toEqual(s.mon);
     expect(parseSave(JSON.stringify({ v: 4, mon: 'junk' })).mon).toEqual({});
+  });
+
+  it('v4 -> v5 (T01) counts the races already run as played, and leaves the write time at 0', () => {
+    const raw = migrate({ v: 4, races: 37, cash: 5 });
+    expect([raw.v, raw.played, raw.at, raw.cash]).toEqual([5, 37, 0, 5]);
+    expect(parseSave(JSON.stringify({ v: 4, races: 37 })).played).toBe(37);
+    // a v0 save goes through every step
+    const old = parseSave(JSON.stringify({ cash: 10, races: 5 }));
+    expect([old.v, old.played]).toEqual([SAVE_V, 5]);
+    // run once: a v5 save keeps its own count (a wipe kept it past `races`)
+    expect(parseSave(JSON.stringify({ v: 5, races: 2, played: 30, at: 99 }))).toMatchObject({ played: 30, at: 99 });
   });
 
   it('tells a broken save from a missing one', () => {

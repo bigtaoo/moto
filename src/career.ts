@@ -118,6 +118,7 @@ export function settleRace(save: Save, s: RaceSummary): Settlement {
   save.cash += earned;
   save.show += show;
   save.races++;
+  save.played++; // T01: never reset (src/saveStore.ts `ahead`)
   if (save.best === 0 || s.place < save.best) save.best = s.place;
   save.grudges = [...s.grudges];
   save.carry = null;

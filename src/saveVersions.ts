@@ -66,6 +66,12 @@ const STEPS: ((s: RawSave) => void)[] = [
     if (!obj(s.back)) s.back = { cur: 0, owned: [0] };
     if (!obj(s.col)) s.col = {};
   },
+  // v4 -> v5 (T01): races run ever (`played`), which a rebuild and a deleted save keep, and the write time
+  // (`at`). Every race an older save ran is still in `races`; when it was written nobody knows, so 0.
+  (s) => {
+    s.played = Math.max(0, Math.floor(num(s.played)), Math.floor(num(s.races)));
+    s.at = Math.max(0, Math.floor(num(s.at)));
+  },
 ];
 
 /** The version a save written by this build carries. */

@@ -6,6 +6,7 @@ import { icon } from './icons';
 import { t } from '../i18n';
 import { tl } from '../i18n/late';
 import * as platform from '../platform';
+import { signIn } from '../accountSave';
 import * as funnel from '../funnel';
 
 function row(e: platform.BoardEntry): HTMLElement {
@@ -43,7 +44,7 @@ function signInButton(card: HTMLElement, rows: HTMLElement, which: platform.Boar
   b.onclick = async () => {
     b.disabled = true;
     funnel.event('board_signin');
-    const ok = await platform.signIn();
+    const ok = await signIn();
     if (!ok) {
       b.disabled = false;
       return;

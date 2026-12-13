@@ -6,16 +6,18 @@
 //   that reads. With no good backup, play on a fresh career and write nothing over the broken one this
 //   session -- before S01 the boot wrote the fresh career straight over it.
 // - It could not be read at all (the platform's storage failed): a fresh career, nothing written, as before.
+// - T01: the main key is empty and the backup reads: play on the backup. The backup is only replaced by a
+//   save written after it.
 
 import { readSave, type Save } from './meta';
-import * as platform from './platform';
+import { store } from './saveStore';
 import * as errs from './errorReport';
 
 export interface SaveChoice {
   save: Save;
   /** Nothing is to be written to the save this session. */
   off: boolean;
-  /** The save was broken and the backup took its place. */
+  /** The save was broken or missing and the backup took its place. */
   restored: boolean;
   /** The save was there and was not readable JSON. */
   corrupt: boolean;
@@ -28,11 +30,16 @@ export interface SaveChoice {
 export function chooseSave(read: { ok: boolean; data: string | null; backup: string | null }): SaveChoice {
   const main = readSave(read.data);
   if (!read.ok) return { save: main.save, off: true, restored: false, corrupt: false };
+  const bak = read.backup ? readSave(read.backup) : null;
+  // T01: no save in the main key but one in the backup slot: that one, not a fresh career that would go
+  // over the backup on its first write
+  if (read.data === null && bak?.ok) return { save: bak.save, off: false, restored: true, corrupt: false };
   if (main.ok) {
-    const backup = read.data && read.data !== read.backup ? read.data : undefined;
+    // T01: the backup only moves forward: a main save written before it (`at`) does not go over it
+    const newer = !bak?.ok || main.save.at >= bak.save.at;
+    const backup = read.data && read.data !== read.backup && newer ? read.data : undefined;
     return { save: main.save, off: false, restored: false, corrupt: false, ...(backup ? { backup } : {}) };
   }
-  const bak = read.backup ? readSave(read.backup) : null;
   const broken = read.data ?? undefined;
   if (bak?.ok) return { save: bak.save, off: false, restored: true, corrupt: true, broken };
   return { save: main.save, off: true, restored: false, corrupt: true, broken };
@@ -40,13 +47,13 @@ export function chooseSave(read: { ok: boolean; data: string | null; backup: str
 
 /** Read the save through the platform and settle the session on one. `off`: saves are off this session. */
 export async function loadSave(): Promise<{ save: Save; off: boolean }> {
-  platform.saves.onWriteFailed = errs.saveWriteFailed;
-  const read = await platform.loadData();
+  store.onWriteFailed = errs.saveWriteFailed;
+  const read = await store.load();
   const c = chooseSave(read);
   if (!read.ok) errs.saveReadFailed();
-  if (c.broken !== undefined) platform.saveSlot('broken', c.broken);
-  if (c.backup !== undefined) platform.saveSlot('bak', c.backup);
+  if (c.broken !== undefined) store.slot('broken', c.broken);
+  if (c.backup !== undefined) store.slot('bak', c.backup);
   if (c.corrupt) errs.saveCorrupt(c.restored, c.broken?.length ?? 0);
-  if (c.off) platform.holdSaves();
+  if (c.off) store.hold();
   return { save: c.save, off: c.off };
 }

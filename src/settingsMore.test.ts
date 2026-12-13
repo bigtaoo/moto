@@ -3,12 +3,17 @@ import { parseSave } from './meta';
 
 /** What reached the host: every change is stored at once. */
 const host = vi.hoisted(() => ({ saved: [] as string[] }));
+vi.mock('./saveStore', async (orig) => {
+  const m = await orig<typeof import('./saveStore')>();
+  const store = new m.SaveStore();
+  store.write = (json: string) => {
+    host.saved.push(json);
+  };
+  return { ...m, store };
+});
 vi.mock('./platform', async (orig) => ({
   ...(await orig<typeof import('./platform')>()),
   track: () => {},
-  saveData: (json: string) => {
-    host.saved.push(json);
-  },
 }));
 
 const { changeMore } = await import('./settingsMore');

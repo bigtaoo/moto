@@ -9,14 +9,15 @@
 import { payHost } from './platform';
 import * as funnel from './funnel';
 import { storeSave, type Save } from './meta';
-import { VEHICLES } from './sim/ladder';
+import { STARTER, keepPaid } from './paidGoods';
 
 export type Product = 'no_ads' | 'starter_pack';
 export const PRODUCTS: readonly Product[] = ['no_ads', 'starter_pack'];
-/** What the starter pack gives: a ride (index in VEHICLES), cash, and a hat (index in the wardrobe). */
-export const STARTER = { ride: 2, cash: 5000, hat: 9 } as const;
 /** How long to wait on the catalog or the purchase list before calling the store closed. */
 const READ_MS = 8000;
+/** T01: how long the platform's purchase window may stay without an answer before it counts as failed. A
+ *  purchase that goes through after it is given back by `restore` on the next launch. */
+export const PAY_MS = 180_000;
 /** A faked run's catalog (dev builds and `?fakeads` on the mock platform), so the page can be played. */
 const FAKE_PRICE: Record<Product, string> = { no_ads: '$2.99', starter_pack: '$4.99' };
 
@@ -45,17 +46,22 @@ export function owns(save: Save, id: Product): boolean {
   return id === 'no_ads' ? save.mon.noAds === true : save.mon.starter === true;
 }
 
-/** Give what `id` sells, if this save does not have it yet. Returns whether anything was given. */
+/**
+ * Give what `id` sells where this save lacks it. Returns whether anything was given. T01: the pack's cash
+ * goes with the first grant only; its ride and hat come back whenever they are missing (src/paidGoods.ts).
+ */
 export function grant(save: Save, id: Product): boolean {
-  if (owns(save, id)) return false;
-  if (id === 'no_ads') save.mon.noAds = true;
-  else {
-    save.mon.starter = true;
-    if (VEHICLES[STARTER.ride] && !save.garage.owned.includes(STARTER.ride)) save.garage.owned.push(STARTER.ride);
-    save.cash += STARTER.cash;
-    if (!save.hat.owned.includes(STARTER.hat)) save.hat.owned.push(STARTER.hat);
+  if (id === 'no_ads') {
+    if (owns(save, id)) return false;
+    save.mon.noAds = true;
+    return true;
   }
-  return true;
+  const first = !owns(save, id);
+  if (first) {
+    save.mon.starter = true;
+    save.cash += STARTER.cash;
+  }
+  return keepPaid(save) || first;
 }
 
 /** The store's price list: each product's price as the platform words it. Null: the store is closed. */
@@ -85,7 +91,11 @@ export async function purchase(save: Save, id: Product): Promise<boolean> {
   let ok = fake;
   if (!fake && bridge?.payments?.isSupported) {
     try {
-      const r = await bridge.payments.purchase(id);
+      // T01: a window that never answers is a failure, not a store stuck for the session
+      const r = await soft(
+        Promise.resolve().then(() => bridge.payments.purchase(id)),
+        PAY_MS,
+      );
       ok = r !== false && r !== null;
     } catch {
       ok = false;

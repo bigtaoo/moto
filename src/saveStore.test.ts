@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// S01: which save a session plays on (src/saveBoot.ts) and how the platform writes it. A fake Bridge with
+// S01: which save a session plays on (src/saveBoot.ts) and how src/saveStore.ts writes it. A fake Bridge with
 // its own storage stands in for Playgama's; vitest runs in node, so `window` is stubbed per test.
 
 type Store = Record<string, string>;
@@ -31,7 +31,8 @@ async function start(store: Store, set?: (keys: string[], values: string[]) => P
   const p = await import('./platform');
   await p.initPlatform();
   const sb = await import('./saveBoot');
-  return { p, boot: sb, writes };
+  const { store: s } = await import('./saveStore');
+  return { p, s, boot: sb, writes };
 }
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
@@ -75,23 +76,23 @@ describe('the save at boot', () => {
 
   it('with a broken save and no good backup, plays fresh and writes nothing over it all session', async () => {
     const store: Store = { save: 'not json', save_bak: '[1,2' };
-    const { p, boot, writes } = await start(store);
+    const { s, boot, writes } = await start(store);
     const r = await boot.loadSave();
     expect(r.off).toBe(true);
     expect(r.save.cash).toBe(0);
-    p.saveData(good(1));
-    p.saveData(good(2));
+    s.write(good(1));
+    s.write(good(2));
     await settle();
     expect(writes.map(([k]) => k)).toEqual(['save_broken']);
     expect(store.save).toBe('not json');
-    expect(p.savesOff()).toBe(true);
+    expect(s.off).toBe(true);
   });
 
   it('a later session plays on the restored backup', async () => {
     const store: Store = { save: '{', save_bak: good(700) };
     const first = await start(store);
     const r = await first.boot.loadSave();
-    first.p.saveData(JSON.stringify(r.save));
+    first.s.write(JSON.stringify(r.save));
     await settle();
     const second = await start(store);
     const again = await second.boot.loadSave();
@@ -110,11 +111,11 @@ describe('a failed save write', () => {
   it('is tried again with backoff until it lands', async () => {
     let fails = 2;
     const landed: string[] = [];
-    const { p } = await start({}, (_k, v) =>
+    const { s } = await start({}, (_k, v) =>
       fails-- > 0 ? Promise.reject(new Error('busy')) : (landed.push(v[0]), Promise.resolve()),
     );
     vi.useFakeTimers();
-    p.saveData(good(5));
+    s.write(good(5));
     await vi.advanceTimersByTimeAsync(999);
     expect(landed).toEqual([]);
     await vi.advanceTimersByTimeAsync(3001);
@@ -124,13 +125,13 @@ describe('a failed save write', () => {
   it('sends the newest snapshot, not the one that failed', async () => {
     let fails = 1;
     const landed: string[] = [];
-    const { p } = await start({}, (_k, v) =>
+    const { s } = await start({}, (_k, v) =>
       fails-- > 0 ? Promise.reject(new Error('busy')) : (landed.push(v[0]), Promise.resolve()),
     );
     vi.useFakeTimers();
-    p.saveData(good(1));
+    s.write(good(1));
     await vi.advanceTimersByTimeAsync(10);
-    p.saveData(good(2));
+    s.write(good(2));
     await vi.advanceTimersByTimeAsync(1000);
     expect(landed).toEqual([good(2)]);
   });
@@ -138,21 +139,122 @@ describe('a failed save write', () => {
   it('tells the game once when the retries run out, and goes again with the next save', async () => {
     let up = false;
     const landed: string[] = [];
-    const { p } = await start({}, (_k, v) =>
+    const { s } = await start({}, (_k, v) =>
       up ? (landed.push(v[0]), Promise.resolve()) : Promise.reject(new Error('down')),
     );
     const told = vi.fn();
-    p.saves.onWriteFailed = told;
+    s.onWriteFailed = told;
     vi.useFakeTimers();
-    p.saveData(good(1));
+    s.write(good(1));
     await vi.advanceTimersByTimeAsync(20_000);
     expect(told).toHaveBeenCalledTimes(1);
-    p.saveData(good(2));
+    s.write(good(2));
     await vi.advanceTimersByTimeAsync(20_000);
     expect(told).toHaveBeenCalledTimes(1);
     up = true;
-    p.saveData(good(3));
+    s.write(good(3));
     await vi.advanceTimersByTimeAsync(10);
     expect(landed).toEqual([good(3)]);
+  });
+});
+
+// T01 (§3.3.116): two copies of one save -- the mock's storage and our own, or a guest's and an account's
+// after a sign-in -- and which goes on. More races ever (`played`) wins; on a tie, the later write (`at`).
+describe('two copies of the save (T01)', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  const at = (played: number, t: number, cash = played) => JSON.stringify({ v: 5, cash, played, races: played, at: t });
+
+  it('ahead: more races first, then the later write; an older save counts its races', async () => {
+    const { ahead } = await import('./saveStore');
+    expect(ahead(at(5, 1), at(4, 9))).toBe(true);
+    expect(ahead(at(4, 9), at(4, 1))).toBe(true);
+    expect(ahead(at(4, 1), at(4, 1))).toBe(false);
+    expect(ahead(JSON.stringify({ v: 4, races: 7 }), at(6, 99))).toBe(true);
+    expect(ahead(at(0, 0), null)).toBe(true);
+    expect(ahead(null, at(0, 0))).toBe(false);
+    expect(ahead('{broken', at(0, 0))).toBe(false);
+  });
+
+  it('on the mock platform, plays the copy further on: its own storage or ours', async () => {
+    for (const [mine, theirs, want] of [
+      [at(9, 1), at(3, 5), 9],
+      [at(3, 5), at(9, 1), 9],
+      [null, at(2, 1), 2],
+    ] as const) {
+      vi.resetModules();
+      const local: Record<string, string> = mine ? { 'dummy-brawl-v1': mine } : {};
+      vi.stubGlobal('localStorage', {
+        getItem: (k: string) => local[k] ?? null,
+        setItem: (k: string, v: string) => void (local[k] = v),
+      });
+      const bridge = {
+        initialize: () => Promise.resolve(),
+        EVENT_NAME: {},
+        platform: { id: 'mock', on: () => {} },
+        storage: { get: () => Promise.resolve([theirs, null]), set: () => Promise.resolve() },
+      };
+      vi.stubGlobal('window', { bridge, addEventListener: () => {} });
+      const p = await import('./platform');
+      await p.initPlatform();
+      const { store: s } = await import('./saveStore');
+      const r = await s.load();
+      expect(JSON.parse(r.data!).cash).toBe(want);
+    }
+  });
+
+  it('after a sign-in, an account copy further on takes over: saves held, the page starts again', async () => {
+    const data: Store = {};
+    const { s } = await start(data);
+    s.write(at(4, 100));
+    await settle();
+    data.save = at(20, 50); // what the platform's storage reads for the account now
+    const { settleAccount } = await import('./accountSave');
+    const reload = vi.fn();
+    expect(await settleAccount(reload)).toBe('account');
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(s.off).toBe(true);
+    s.write(at(5, 200));
+    await settle();
+    expect(data.save).toBe(at(20, 50));
+  });
+
+  it('after a sign-in, an account copy behind this one is written over with it', async () => {
+    const data: Store = {};
+    const { s } = await start(data);
+    s.write(at(12, 100));
+    await settle();
+    data.save = at(3, 900);
+    const { settleAccount } = await import('./accountSave');
+    const reload = vi.fn();
+    expect(await settleAccount(reload)).toBe('this');
+    await settle();
+    expect(reload).not.toHaveBeenCalled();
+    expect(data.save).toBe(at(12, 100));
+    expect(s.off).toBe(false);
+  });
+
+  it('signIn: authorized, it settles the two copies; refused, it changes nothing', async () => {
+    const data: Store = {};
+    const { s } = await start(data);
+    s.write(at(12, 100));
+    await settle();
+    const w = window as unknown as {
+      bridge: { player: Record<string, unknown> };
+    };
+    w.bridge.player.authorize = () => Promise.reject(new Error('closed'));
+    w.bridge.player.isAuthorized = false;
+    const { signIn } = await import('./accountSave');
+    data.save = at(1, 1);
+    expect(await signIn()).toBe(false);
+    await settle();
+    expect(data.save).toBe(at(1, 1));
+    w.bridge.player.authorize = () => Promise.resolve();
+    w.bridge.player.isAuthorized = true;
+    expect(await signIn()).toBe(true);
+    await settle();
+    expect(data.save).toBe(at(12, 100));
   });
 });

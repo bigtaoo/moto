@@ -1,3 +1,4 @@
+import { STARTER } from './paidGoods';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // S16 (§3.3.113): the store over the Bridge's payments module, with a fake Bridge: a host without
@@ -75,9 +76,9 @@ describe('in-app purchases', () => {
     expect(await pp.purchase(save, 'no_ads')).toBe(true);
     expect(save.mon.noAds).toBe(true);
     expect(await pp.purchase(save, 'starter_pack')).toBe(true);
-    expect(save.garage.owned).toContain(pp.STARTER.ride);
-    expect(save.hat.owned).toContain(pp.STARTER.hat);
-    expect(save.cash).toBe(cash + pp.STARTER.cash);
+    expect(save.garage.owned).toContain(STARTER.ride);
+    expect(save.hat.owned).toContain(STARTER.hat);
+    expect(save.cash).toBe(cash + STARTER.cash);
     expect(iap().map((d) => `${d.product}:${d.step}`)).toEqual([
       'no_ads:start',
       'no_ads:done',
@@ -102,9 +103,9 @@ describe('in-app purchases', () => {
     const cash = save.cash;
     expect(await pp.restore(save)).toEqual(['starter_pack', 'no_ads']);
     expect(save.mon.noAds).toBe(true);
-    expect(save.cash).toBe(cash + pp.STARTER.cash);
+    expect(save.cash).toBe(cash + STARTER.cash);
     expect(await pp.restore(save)).toEqual([]);
-    expect(save.cash).toBe(cash + pp.STARTER.cash);
+    expect(save.cash).toBe(cash + STARTER.cash);
     expect(iap().filter((d) => d.step === 'restore')).toHaveLength(2);
   });
 

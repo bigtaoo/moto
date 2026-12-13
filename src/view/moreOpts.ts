@@ -10,7 +10,7 @@ import { t } from '../i18n';
 import { tl } from '../i18n/late';
 import { storeSave, type Save } from '../meta';
 import { changeMore } from '../settingsMore';
-import { savesSettled } from '../platform';
+import { store } from '../saveStore';
 
 const KEYSETS = ['A D J', 'Z X C'];
 
@@ -112,7 +112,7 @@ export function drawMore(card: HTMLElement, save: Save, offRoad: boolean): void 
           storeSave(changeMore.wipe(save));
           card.innerHTML = `<h2>${tl('wipe')}</h2>`;
           // the fresh save is written before the page starts over on it
-          void savesSettled().then(() => location.reload());
+          void store.settled().then(() => location.reload());
           return;
         }
       }
