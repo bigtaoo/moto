@@ -336,4 +336,7 @@ export const LATE: LateTable = {
   dRacePay: '오늘 첫 주행',
   toMenu: '메인 메뉴',
   tapSkip: '탭하면 건너뜀',
+  // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
+  unitS: '{n}초',
+  hz_cones: '라바콘',
 };

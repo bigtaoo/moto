@@ -193,6 +193,8 @@ export class HazardView {
   readonly group = new THREE.Group();
   private readonly views = new Map<number, View>();
   private readonly slicks = new Map<number, THREE.Mesh>();
+  /** The slicks on the road this frame, kept between frames (§3.3.120: no new Set a frame). */
+  private readonly seen = new Set<number>();
   private readonly sprayMat = new THREE.MeshBasicMaterial({
     color: 0xd8f0ff,
     transparent: true,
@@ -299,7 +301,8 @@ export class HazardView {
         if (on) v.spray!.scale.set(0.9 + Math.random() * 0.15, 1 + Math.random() * 0.25, 1 + Math.random() * 0.25);
       }
     }
-    const seen = new Set<number>();
+    const seen = this.seen;
+    seen.clear();
     for (const s of w.slicks) {
       if (s.cone) continue; // a boss' cone: drawn by ./gear
       seen.add(s.id);

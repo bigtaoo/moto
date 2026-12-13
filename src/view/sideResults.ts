@@ -36,7 +36,7 @@ export interface DailyRaceActions {
 export function shiftHtml(r: ShiftResult, save: Save): string {
   return `
     <h2 class="${r.caught >= r.of ? 'win' : ''}">${tl('shiftOver')}</h2>
-    <div class="sub">${r.time.toFixed(1)} s</div>
+    <div class="sub">${tl('unitS', { n: r.time.toFixed(1) })}</div>
     <div class="rows">
       ${row(tl('shiftCaught', { n: r.caught, m: r.of }), money(r.bounty))}
       ${r.sweep ? row(tl('shiftSweep'), money(r.sweep), 'good') : ''}
@@ -64,7 +64,7 @@ export function freeHtml(r: FreeResult, save: Save, again: boolean): string {
     </div>`;
   return `
     <h2 class="${r.stake === 0 ? (r.place === 1 ? 'win' : '') : net > 0 ? 'win' : ''}">${t('place', { o: ord(r.place) })}</h2>
-    <div class="sub">${r.name} · ${r.time.toFixed(1)} s</div>
+    <div class="sub">${r.name} · ${tl('unitS', { n: r.time.toFixed(1) })}</div>
     ${rows}
     <div class="cashline">${t('cash')} <b>${money(save.cash)}</b></div>
     <div class="acts"><button class="primary again"${again ? '' : ' disabled'}>${r.stake === 0 ? tl('freeAgainFree') : tl('freeAgain', { n: money(r.stake) })}</button>

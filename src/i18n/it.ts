@@ -119,13 +119,13 @@ export const IT: Table = {
   back: 'Indietro',
   haymaker: 'GANCIO!',
   daily: 'Sfide del giorno',
-  dKos: 'Butta giù {n} rivali',
-  dShoves: 'Spingi {n} rivali nel traffico o al muro',
-  dPodium: 'Arriva nei primi 3 per {n} volte',
-  dNear: 'Sfiora {n} auto senza toccarle',
-  dRaces: 'Completa {n} gare',
-  dChain: 'Incatena 3 cadute {n} volte',
-  dGrudge: 'Vendicati o salda un conto {n} volte',
+  dKos: 'Butta giù {n} {n|rivale|rivali}',
+  dShoves: 'Spingi {n} {n|rivale|rivali} nel traffico o al muro',
+  dPodium: 'Arriva nei primi 3 per {n} {n|volta|volte}',
+  dNear: 'Sfiora {n} auto senza {n|toccarla|toccarle}',
+  dRaces: 'Completa {n} {n|gara|gare}',
+  dChain: 'Incatena 3 cadute {n} {n|volta|volte}',
+  dGrudge: 'Vendicati o salda un conto {n} {n|volta|volte}',
   firstWinTip: 'Vinci una gara oggi per +${n}',
   dRace: 'Gara del giorno',
   dRaceMut: 'Oggi: {name}',
@@ -263,4 +263,6 @@ export const IT: Table = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: 'Caricamento non riuscito. Controlla la connessione e riprova.',
   loadRetry: 'Riprova',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n} m',
 };

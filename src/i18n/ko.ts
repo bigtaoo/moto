@@ -264,4 +264,6 @@ export const KO: Table = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: '불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.',
   loadRetry: '다시 시도',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n}m',
 };

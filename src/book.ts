@@ -7,7 +7,7 @@ import type { Save } from './meta';
 import type { Col, SeenKind } from './col';
 import { ACH_IDS } from './rewards';
 import { ACH2_IDS } from './ach2';
-import { ROSTER } from './sim/config';
+import { ROSTER, WEAPON } from './sim/config';
 import { VEHICLES } from './sim/ladder';
 import { MUTATORS } from './sim/fun';
 import { BACKS, HATS, PAINTS } from './shop';
@@ -17,15 +17,27 @@ export type Page = 'ach' | 'r' | 'ride' | 'w' | 'h' | 't' | 'hat' | 'paint' | 'b
 export const PAGES: readonly Page[] = ['ach', 'r', 'ride', 'w', 'h', 't', 'hat', 'paint', 'back'];
 
 export const RIVALS: readonly string[] = [...ROSTER.map((r) => r.name), 'boss', 'thug'];
-export const WEAPONS: readonly string[] = ['pan', 'bat', 'oil'];
-export const HAZARDS: readonly string[] = ['cow', 'weed', 'leaves', 'ice', 'hydrant', 'oil', 'traffic', 'patrol'];
+/** Every weapon in the sim (S12 added four; §3.3.120 put them in the book). */
+export const WEAPONS: readonly string[] = Object.keys(WEAPON);
+/** `cones`: the road works' cones or a boss' (§3.3.120; a boss' cones used to count as oil). */
+export const HAZARDS: readonly string[] = [
+  'cow',
+  'weed',
+  'leaves',
+  'ice',
+  'hydrant',
+  'oil',
+  'cones',
+  'traffic',
+  'patrol',
+];
 
 /** What finishing a page gives: a legendary look, or show money. */
 export const PAGE_PRIZE: Record<Page, Look | number> = {
   ach: 20000,
   r: HALO,
   ride: 5000,
-  w: 1500,
+  w: 3500,
   h: BOOK_PAINT,
   t: WINGS,
   hat: 5000,

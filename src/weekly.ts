@@ -3,12 +3,16 @@
 // pays when it is done; all six give the week's prize, a look only the weeks give (src/wardrobe.ts EPIC).
 // Pure functions over the save's `col.wk`, so they are tested; counted at a race's end by src/raceTally.ts.
 //
-// The clock: a week is `weekOf(Date.now())`, from UTC milliseconds, so the player's time zone never moves
-// it. A clock put back to an earlier week keeps the later week's state as it is -- nothing starts over and
-// nothing pays twice -- and a clock put forward starts that week afresh, as the next Monday would.
+// The clock: a week is `weekOf(gameNow())`, from UTC milliseconds, so the player's time zone never moves
+// it. A clock put back a few days is held at the latest day seen (src/clock.ts), so nothing starts over and
+// nothing pays twice; any other change of week starts that week afresh, as the next Monday would. Before
+// §3.3.120 a saved week later than the clock's was kept, so a clock pushed years ahead and set right froze
+// the tasks until that far week came.
 
 import { EPIC, give, owns, type Look } from './wardrobe';
 import type { WearSave } from './shop';
+// Knockdowns in a row that make a chain for `chain`: the day's own number, not a copy of it (§3.3.120).
+import { CHAIN_LINKS } from './daily';
 
 export type WKind =
   | 'kos'
@@ -44,8 +48,6 @@ export const PER_WEEK = 6;
  * that is already owned (every epic look in the save). */
 export const WEEK_PAY = 400;
 export const PRIZE_SHOW = 3000;
-/** Knockdowns in a row that make a chain for `chain`: the day's challenge counts the same. */
-export const CHAIN_LINKS = 3;
 
 /** The UTC week (Monday 00:00 to Monday 00:00) an instant is in: day 0 (1970-01-01) was a Thursday. */
 export const weekOf = (ms: number): number => Math.floor((Math.floor(ms / 86_400_000) + 3) / 7);
@@ -77,10 +79,12 @@ export function tasksFor(week: number): WKind[] {
 }
 
 /**
- * The state to use in `week`. A new week starts afresh; the same week, or an earlier one (a clock put
- * back), keeps what is stored -- so a week is never counted or paid twice.
+ * The state to use in `week`: the same week keeps what is stored, and any other starts afresh. A clock put
+ * back a few days never asks for an earlier week (src/clock.ts holds it at the latest day seen), so a week
+ * is not counted or paid twice; one far ahead in the save, from a clock set right again, no longer freezes
+ * the tasks until it comes round (§3.3.120).
  */
-export const weeklyFor = (w: Weekly | undefined, week: number): Weekly => (w && w.week >= week ? w : newWeekly(week));
+export const weeklyFor = (w: Weekly | undefined, week: number): Weekly => (w && w.week === week ? w : newWeekly(week));
 
 /** What a race counts towards the week. */
 export interface WeekRace {

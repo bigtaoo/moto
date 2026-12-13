@@ -339,4 +339,7 @@ export const LATE: LateTable = {
   dRacePay: 'Putaran pertama hari ini',
   toMenu: 'Menu utama',
   tapSkip: 'ketuk untuk melewati',
+  // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
+  unitS: '{n} dtk',
+  hz_cones: 'Kerucut lalu lintas',
 };

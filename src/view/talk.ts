@@ -51,23 +51,34 @@ const TABLES: Record<Lang, () => Promise<Table>> = {
 };
 
 const loaded = new Map<Lang, Table>();
-const fetching = new Set<Lang>();
+const pending = new Map<Lang, Promise<Table | null>>();
+
+/** Fetch a language's table once; a failure is forgotten, so the next ask tries again. */
+function fetchTable(lang: Lang): Promise<Table | null> {
+  let p = pending.get(lang);
+  if (!p) {
+    p = load(`talk.${lang}`, TABLES[lang], { loud: false }).then((m) => {
+      if (m) loaded.set(lang, m);
+      else pending.delete(lang);
+      return m;
+    });
+    pending.set(lang, p);
+  }
+  return p;
+}
 
 /** The table in the language being read, or null while it is on its way (or failed: tried next race). */
 function table(): Table | null {
   const lang = getLang();
   const got = loaded.get(lang);
-  if (got || fetching.has(lang)) return got ?? null;
-  fetching.add(lang);
-  void load(`talk.${lang}`, TABLES[lang], { loud: false }).then((m) => {
-    if (m) loaded.set(lang, m);
-    else fetching.delete(lang);
-  });
-  return null;
+  if (!got) void fetchTable(lang);
+  return got ?? null;
 }
 const lines = () => table()?.LINES ?? null;
 /** §3.3.110: the new weapons' names, the rides' knacks and the bosses' shouts, or null while on their way. */
 export const gearText = (): Gear | null => table()?.GEAR ?? null;
+/** The same, waited for (the book names every weapon, §3.3.120); null if it could not be fetched. */
+export const gearLoad = async (): Promise<Gear | null> => (await fetchTable(getLang()))?.GEAR ?? null;
 
 /** Which rival says which line for an event, or null. Rivals are riders 1..7 (C.ROSTER order); thugs keep quiet. */
 export function speaker(e: SimEvent, w: World): { who: number; say: Say } | null {

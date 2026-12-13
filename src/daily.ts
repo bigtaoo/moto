@@ -2,6 +2,7 @@
 // with progress over the day's races. Pure functions over the save's `daily`, so they are tested.
 
 import { dayOf } from './metrics';
+import { gameNow } from './clock';
 
 export type Kind = 'kos' | 'shoves' | 'podium' | 'near' | 'races' | 'chain' | 'grudge';
 /**
@@ -33,7 +34,8 @@ export interface Daily {
 export const kindsOf = (d: Daily): Kind[] => d.kinds ?? challengesFor(d.day);
 
 export const newDaily = (day: number): Daily => ({ day, prog: Array(PER_DAY).fill(0), won: false });
-export const today = (): number => dayOf(Date.now());
+/** Today's UTC day, on the game's clock (src/clock.ts): putting the device's back a day does not reopen it. */
+export const today = (): number => dayOf(gameNow());
 
 /** The day's challenges: three different kinds, picked by the day number. */
 export function challengesFor(day: number): Kind[] {

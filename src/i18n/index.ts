@@ -117,7 +117,25 @@ export const getLang = (): Lang => lang;
 /** The text for `key` in the current language, with `{name}` placeholders filled in. */
 export function t(key: Key, vars?: Record<string, string | number>): string {
   const s = TABLES[lang]?.[key] ?? EN[key];
-  return vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? show(vars[k]) : m)) : s;
+  return vars ? fill(s, vars) : s;
+}
+
+const rules = new Map<Lang, Intl.PluralRules>();
+/**
+ * `{name}` placeholders filled in, numbers grouped as the language does; `{n|rider|riders}` is the word for
+ * `n`, picked by the language's plural rule (§3.3.120). The forms go one, few, many: two for English, three
+ * for Polish and Russian, and the last stands for any form a language leaves out. Also late.ts's.
+ */
+export function fill(s: string, vars: Record<string, string | number>): string {
+  return s.replace(/\{(\w+)(?:\|([^}]*))?\}/g, (m, k: string, forms?: string) => {
+    if (!(k in vars)) return m;
+    if (forms === undefined) return show(vars[k]);
+    let r = rules.get(lang);
+    if (!r) rules.set(lang, (r = new Intl.PluralRules(lang)));
+    const f = forms.split('|');
+    const i = ({ one: 0, few: 1, many: 2 } as Record<string, number>)[r.select(Number(vars[k]))] ?? 9;
+    return f[Math.min(i, f.length - 1)];
+  });
 }
 
 const fmts = new Map<Lang, Intl.NumberFormat>();

@@ -17,7 +17,7 @@ import type { Controls } from '../view/input';
 import type { Hud } from '../view/hud';
 import { react } from '../view/react';
 import { sfx } from '../view/audio';
-import { Moments } from '../highlight';
+import { Moments } from '../moments';
 import { Loop, newFeel, type Feel } from '../loop';
 import { raceOpts } from '../raceOpts';
 import { PAINTS, HATS, BACKS } from '../shop';

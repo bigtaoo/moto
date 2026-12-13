@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { CODES, type Lang, getLang, loadLang, money, num, ord, resolve, setLang, t } from '.';
+import { CODES, type Lang, fill, getLang, loadLang, money, num, ord, resolve, setLang, t } from '.';
 import { EN } from './en';
 import { ZH } from './zh';
 import { DE } from './de';
@@ -128,5 +128,35 @@ describe('i18n', () => {
     setLang('de');
     expect(num(12500)).toBe('12.500'); // and cached: the second call takes the stored formatter
     expect(money(12500)).toBe('$12.500');
+  });
+
+  it('picks the plural form by the language rule (§3.3.120)', () => {
+    setLang('en');
+    expect(t('dKos', { n: 1 })).toBe('Knock off 1 rider');
+    expect(t('dKos', { n: 3 })).toBe('Knock off 3 riders');
+    expect(t('dKos', { n: 1200 })).toBe('Knock off 1,200 riders');
+    const ru = '{n} {n|гонку|гонки|гонок}';
+    setLang('ru');
+    expect([1, 3, 5, 11, 21, 22, 25].map((n) => fill(ru, { n }))).toEqual([
+      '1 гонку',
+      '3 гонки',
+      '5 гонок',
+      '11 гонок',
+      '21 гонку',
+      '22 гонки',
+      '25 гонок',
+    ]);
+    setLang('pl');
+    expect([1, 2, 5, 22].map((n) => fill('{n|raz|razy|razy} {n|wyścig|wyścigi|wyścigów}', { n }))).toEqual([
+      'raz wyścig',
+      'razy wyścigi',
+      'razy wyścigów',
+      'razy wyścigi',
+    ]);
+    setLang('fr'); // French counts 0 as one
+    expect(fill('{n} {n|course|courses}', { n: 0 })).toBe('0 course');
+    setLang('ja'); // no plural: the last form stands in
+    expect(fill('{n|a|b}', { n: 1 })).toBe('b');
+    expect(fill('{x|a|b} {n}', { n: 2 })).toBe('{x|a|b} 2'); // an unknown name stays as written
   });
 });

@@ -3,9 +3,9 @@
 // World; never writes to it.
 //
 // Tied to the quality tier, which the governor may move mid-race: tier 0 draws none of it (and makes no marks),
-// the lower tiers fewer lines and fewer marks. With reduced motion (motion.ts) there are no speed lines; the
-// vignette, the flash and the marks stay, as none of them moves the picture. Nor are there speed lines in the
-// highlight, which is filmed from the side.
+// the lower tiers fewer lines and fewer marks. With reduced motion (motion.ts) there are no speed lines and
+// no hit flash (a sudden full-screen change, §3.3.120); the vignette and the marks stay. Nor are there speed
+// lines in the highlight, which is filmed from the side.
 
 import * as THREE from 'three';
 import type { World } from '../sim/world';
@@ -42,6 +42,7 @@ export class RaceFx {
 
   /** The player was hit (`k` below 1) or thrown (1): a red glow at the screen's edges, gone in a moment. */
   flash(k: number): void {
+    if (MOTION.calm) return;
     this.flashK = Math.max(this.flashK, FLASH.peak * k);
   }
 

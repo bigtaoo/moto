@@ -70,7 +70,7 @@ function fetchRaw(n: Name): Promise<ArrayBuffer | null> {
 
 /** A tune made in code, in slices of about 4 ms between frames so the countdown doesn't hitch. */
 async function made(t: Track, ctx: AudioContext): Promise<AudioBuffer | null> {
-  const tune = await load('tune', () => import('./tune'), { loud: false });
+  const tune = await load('tune', () => import('./composer'), { loud: false });
   if (!tune) {
     decoding.delete(t); // asked again (the next screen's music), it is fetched again
     return null;

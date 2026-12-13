@@ -74,6 +74,11 @@ export class Tags {
   /** The HUD's width: a tag is kept inside it, so a name never hangs off the screen. */
   private roomW = 0;
   private readonly pt = { x: 0, y: 0 };
+  /**
+   * The call-outs' lane while one is up (hud.ts pop), in this layer's pixels, or `on` false. §3.3.120: a
+   * "KO! +$60" printed over a rival's name garbled both, as the banner did before 3.3.66 hid the tags.
+   */
+  readonly pops = { on: false, l: 0, r: 0, t: 0, b: 0 };
 
   /** `box`: the HUD's `.labels` layer, which clips whatever hangs over its edge. */
   constructor(private readonly box: HTMLElement) {}
@@ -150,7 +155,7 @@ export class Tags {
         const age = near ? w.time - this.tagSince[i] : 0;
         const worth = flag || (near && age < TAG_HOLD);
         const show = worth && r.state === 'ride' && dz > -6 && dz < 45 && view.projectRider(i, 2.55, this.pt);
-        l.classList.toggle('on', show);
+        cls(l, 'on', show);
         if (!show) {
           // the inline fade would otherwise keep a hidden tag visible: `.tag` hides by opacity
           if (this.tagA[i] !== -1) {
@@ -205,6 +210,16 @@ export class Tags {
         // clear of their helmet instead; the stacking pass below then parts it from any other name up there.
         const pb = view.pbox;
         if (pb.ok && y > pb.top && y - TAG_H < pb.bot && Math.abs(x - pb.x) < half + pb.half) y = pb.top - 3;
+        // Nor over a call-out in its lane (§3.3.120). A name to act on now steps up clear of it, as over the
+        // player; any other stands down while the call-out is up, the way all of them do under the banner.
+        const po = this.pops;
+        if (po.on && y > po.t && y - TAG_H < po.b && x + half > po.l && x - half < po.r) {
+          if (nem || tell) y = po.t - 3;
+          else {
+            this.standDown(i, l);
+            continue;
+          }
+        }
         // Far out, the lift is itself what puts a name over the road (TAG_LIFT): there a tag gets no rows at
         // all, so one that lands on a name already placed stands down instead of climbing over the horizon.
         const lift = dz <= TAG_LIFT ? TAG_ROWS : 0;
@@ -222,11 +237,7 @@ export class Tags {
         if (rows > lift) {
           // Another row would put the name further above its rider, out over the road the player is reading.
           // The road is worth more than the name: this one stands down for the frame.
-          l.classList.remove('on');
-          if (this.tagA[i] !== -1) {
-            this.tagA[i] = -1;
-            l.style.opacity = '';
-          }
+          this.standDown(i, l);
           continue;
         }
         placed.push(x, y, half);
@@ -239,5 +250,14 @@ export class Tags {
         this.tagS[i] = sq;
         l.style.transform = `translate(${tx / 10}px, ${ty / 10}px) translate(-50%, -100%) scale(${s.toFixed(2)})`;
       }
+  }
+
+  /** Tag `i` sits this frame out (its inline fade would otherwise keep it visible: `.tag` hides by opacity). */
+  private standDown(i: number, l: HTMLElement): void {
+    l.classList.remove('on');
+    if (this.tagA[i] !== -1) {
+      this.tagA[i] = -1;
+      l.style.opacity = '';
+    }
   }
 }

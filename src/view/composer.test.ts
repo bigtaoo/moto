@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { compose, Renderer, TARGET_RMS, PEAK_CEIL } from './tune';
+import { compose, Renderer, TARGET_RMS, PEAK_CEIL } from './composer';
 
 describe('race tunes made in code', () => {
   it('is the same tune for the same seed, and a different one for another', () => {

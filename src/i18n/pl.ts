@@ -119,12 +119,12 @@ export const PL: Table = {
   back: 'Wstecz',
   haymaker: 'SIERPOWY!',
   daily: 'Zadania dnia',
-  dKos: 'Zrzuć {n} rywali',
-  dShoves: 'Wypchnij {n} rywali pod auta albo w ścianę',
+  dKos: 'Zrzuć {n} {n|rywala|rywali|rywali}',
+  dShoves: 'Wypchnij {n} {n|rywala|rywali|rywali} pod auta albo w ścianę',
   dPodium: 'Stań {n}× na podium',
-  dNear: 'Minij o włos {n} aut, nie dotykając ich',
-  dRaces: 'Ukończ {n} wyścigów',
-  dChain: 'Zrób serię 3 zrzuceń {n} razy',
+  dNear: 'Minij o włos {n} {n|auto|auta|aut}, nie dotykając ich',
+  dRaces: 'Ukończ {n} {n|wyścig|wyścigi|wyścigów}',
+  dChain: 'Zrób serię 3 zrzuceń {n} {n|raz|razy|razy}',
   dGrudge: 'Zemścij się albo spłać dług {n}×',
   firstWinTip: 'Wygraj dziś wyścig: +${n}',
   dRace: 'Wyścig dnia',
@@ -263,4 +263,6 @@ export const PL: Table = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: 'Nie udało się wczytać. Sprawdź połączenie i spróbuj ponownie.',
   loadRetry: 'Spróbuj ponownie',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n} m',
 };

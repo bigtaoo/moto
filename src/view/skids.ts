@@ -51,6 +51,11 @@ export class Skids {
   /** Per strip: 1 skid, 2 scrape, 0 faded out. */
   readonly kind: Uint8Array;
   private next = 0;
+  /**
+   * No later than the oldest live strip's `born` (Infinity with none): while even that one is short of its
+   * fade, fade() has nothing to do and skips the walk over every strip (§3.3.120).
+   */
+  private oldest = Infinity;
   /** Strips laid so far, up to the cap (also what the mesh draws). */
   used = 0;
   private now = 0;
@@ -111,6 +116,7 @@ export class Skids {
   /** A rerun of the race (the highlight): the road starts clean. */
   reset(): void {
     this.used = this.next = this.mesh.count = 0;
+    this.oldest = Infinity;
     this.lx = [];
     this.lz = [];
     this.run = [];
@@ -182,6 +188,7 @@ export class Skids {
     this.mesh.setMatrixAt(i, o.matrix);
     this.mesh.instanceMatrix.needsUpdate = true;
     this.born[i] = this.now;
+    this.oldest = Math.min(this.oldest, this.now);
     this.kind[i] = kind;
     this.mesh.setColorAt(i, kind === 2 ? SCRAPE.c : SKID.c);
     this.mesh.instanceColor!.needsUpdate = true;
@@ -192,16 +199,25 @@ export class Skids {
 
   /** Strips in their last FADE seconds go back toward white (no change to the road); a gone one is kind 0. */
   private fade(): void {
+    if (this.now - this.oldest < LIFE - FADE) return;
     let changed = false;
+    let oldest = Infinity;
     for (let i = 0; i < this.used; i++) {
+      if (this.kind[i] === 0) continue;
       const age = this.now - this.born[i];
-      if (this.kind[i] === 0 || age < LIFE - FADE) continue;
+      if (age < LIFE - FADE) {
+        oldest = Math.min(oldest, this.born[i]);
+        continue;
+      }
       const t = Math.min(1, (age - (LIFE - FADE)) / FADE);
       this.c.copy(this.kind[i] === 2 ? SCRAPE.c : SKID.c).lerp(WHITE, t);
       this.mesh.setColorAt(i, this.c);
-      if (t >= 1) this.kind[i] = 0; // white even if a long frame jumped past the fade
+      if (t >= 1)
+        this.kind[i] = 0; // white even if a long frame jumped past the fade
+      else oldest = Math.min(oldest, this.born[i]);
       changed = true;
     }
+    this.oldest = oldest;
     if (changed) this.mesh.instanceColor!.needsUpdate = true;
   }
 }

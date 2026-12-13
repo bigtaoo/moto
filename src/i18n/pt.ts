@@ -119,13 +119,13 @@ export const PT: Table = {
   back: 'Voltar',
   haymaker: 'PANCADÃO!',
   daily: 'Desafios diários',
-  dKos: 'Derrube {n} pilotos',
-  dShoves: 'Jogue {n} pilotos no trânsito ou num muro',
-  dPodium: 'Termine entre os 3 primeiros {n} vezes',
-  dNear: 'Passe raspando por {n} carros sem tocar',
-  dRaces: 'Termine {n} corridas',
-  dChain: 'Faça uma sequência de 3 derrubadas {n} vezes',
-  dGrudge: 'Vingue-se ou acerte as contas {n} vezes',
+  dKos: 'Derrube {n} {n|piloto|pilotos}',
+  dShoves: 'Jogue {n} {n|piloto|pilotos} no trânsito ou num muro',
+  dPodium: 'Termine entre os 3 primeiros {n} {n|vez|vezes}',
+  dNear: 'Passe raspando por {n} {n|carro|carros} sem tocar',
+  dRaces: 'Termine {n} {n|corrida|corridas}',
+  dChain: 'Faça uma sequência de 3 derrubadas {n} {n|vez|vezes}',
+  dGrudge: 'Vingue-se ou acerte as contas {n} {n|vez|vezes}',
   firstWinTip: 'Vença uma corrida hoje: +${n}',
   dRace: 'Corrida do dia',
   dRaceMut: 'Hoje: {name}',
@@ -263,4 +263,6 @@ export const PT: Table = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: 'Não foi possível carregar. Verifique sua conexão e tente de novo.',
   loadRetry: 'Tentar de novo',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n} m',
 };

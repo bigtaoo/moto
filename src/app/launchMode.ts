@@ -183,7 +183,7 @@ export class LaunchMode {
 
   private hud(): void {
     const l = this.l;
-    this.root.querySelector('.ld')!.textContent = `${Math.round(l.dist)} m`;
+    this.root.querySelector('.ld')!.textContent = t('unitM', { n: Math.round(l.dist) });
     this.root.querySelector('.lp')!.textContent = String(l.score);
     if (l.phase === 'run') {
       const before = LAUNCH.lip - l.z;
@@ -210,7 +210,7 @@ export class LaunchMode {
     let doubled = false;
     const draw = (): void => {
       el.innerHTML = `<h2>${t('launchGo')}</h2>
-        <div class="st"><span>${tl('launchDist')}</span><b>${Math.round(l.dist)} m</b></div>
+        <div class="st"><span>${tl('launchDist')}</span><b>${t('unitM', { n: Math.round(l.dist) })}</b></div>
         <div class="st"><span>${tl('launchSmashed')}</span><b>${l.smashed}</b></div>
         <div class="st"><span>${tl('launchScore')}</span><b>${l.score}</b></div>
         <div class="st me"><span>${doubled ? tl('adBonus') : t('earned')}</span><b>+${money(cash)}</b></div>

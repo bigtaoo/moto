@@ -4,7 +4,7 @@
 // finished page has a reward to take.
 //
 // Scrolling on a phone: the grid is plain HTML whose pictures are data URLs drawn once and cached (the
-// garage's src/view/thumbs.ts), each card is `content-visibility: auto` (style.s14.css), and nothing
+// garage's src/view/thumbs.ts), each card is `content-visibility: auto` (style.collect.css), and nothing
 // listens to the scroll. The pictures of a tab are drawn on the frame after it opens, so the tab shows
 // at once and the pictures follow.
 
@@ -23,10 +23,16 @@ import { riderLabel } from '../names';
 import { storeSave, type Save } from '../meta';
 import { t, money, type Key } from '../i18n';
 import { tl, loadLate, type LateKey } from '../i18n/late';
+import { loadRivals, rivals } from './rivalsLoad';
+import type { Gear } from '../i18n/talk.en';
 import * as funnel from '../funnel';
-import '../style.s14.css';
+import '../style.collect.css';
 
 const CARRY: Record<string, LateKey> = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' };
+/** S12's four are named in the rivals' lazy text (src/view/talk.ts); null if it could not be fetched. */
+let gear: Gear | null = null;
+const weaponName = (id: string): string =>
+  CARRY[id] ? tl(CARRY[id]) : (gear?.weapon[id as Exclude<WeaponKind, 'pan' | 'bat' | 'oil'>]?.[0] ?? '???');
 const big = (i: Parameters<typeof icon>[0]): string => `<span class="ic-big">${icon(i)}</span>`;
 
 /** A card: its picture (drawn after the tab opens, from `art`), its name, and a line under it. */
@@ -49,7 +55,8 @@ function art(key: string): string {
     case 'ride':
       return rideThumb(Number(id), 0xf2c230);
     case 'w':
-      return id === 'oil' || id === 'pan' || id === 'bat' ? weaponThumb(id as WeaponKind) : big('bang');
+      // S12's four are modelled in the rivals' chunk: without it a bat would stand in (and be cached)
+      return CARRY[id] || rivals()?.gear ? weaponThumb(id as WeaponKind) : big('bang');
     case 'h':
       return big('warn');
     case 't':
@@ -76,7 +83,7 @@ function grid(save: Save, c: Col, p: Page, fresh: Unlocked[]): string {
       case 'ride':
         return card(e, `ride:${e.id}`, rideName(Number(e.id)));
       case 'w':
-        return card(e, `w:${e.id}`, tl(CARRY[e.id]));
+        return card(e, `w:${e.id}`, weaponName(e.id));
       case 'h':
         return card(e, `h:${e.id}`, tl(`hz_${e.id}` as LateKey));
       case 't':
@@ -139,7 +146,10 @@ const TAB: Record<Page, LateKey> = {
 
 /** Open the book over `app` (on the achievements, or `at`); `fresh`: achievements just won, marked new. */
 export function openBook(app: HTMLElement, save: Save, fresh: Unlocked[] = [], at: Page = 'ach'): void {
-  void loadLate().then(() => {
+  const named = loadRivals().then(async () => {
+    gear = (await rivals()?.talk.gearLoad()) ?? null;
+  });
+  void Promise.all([loadLate(), named]).then(() => {
     const c = colOf(save);
     const { n, all } = bookCount(save, c);
     const page = openPage(

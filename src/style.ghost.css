@@ -1,5 +1,5 @@
-/* S15 (§3.3.112): the ghost's part of the free race page (src/view/freeGhost.ts), and the results card's
-   "challenge a friend" (src/view/dareCard.ts). Loaded with them, off the first screen. */
+/* S15 (§3.3.112; style.s15.css until §3.3.120): the ghost's part of the free race page
+   (src/view/freeGhost.ts), and the results card's "challenge a friend" (src/view/dareCard.ts). Loaded with them, off the first screen. */
 .subpage .gmark {
   display: block;
   font-style: normal;

@@ -1,7 +1,7 @@
 // The race's best moment, shown again before the results: the race is re-simulated from its replay (the
 // same seed and the player's recorded input reproduce it exactly), fast and unseen up to a little before the
 // moment, then drawn at half speed from a camera at the roadside. A tap or a key skips it. This is which
-// moment, and how long it runs; the playing of it is src/view/highlight.ts (S02).
+// moment, and how long it runs; the playing of it is src/view/highlight.ts (S02). Called src/highlight.ts until §3.3.120.
 
 import type { World } from './sim/world';
 import type { SimEvent } from './sim/types';

@@ -151,7 +151,7 @@ export class ResultsScreen {
     const n = save.races;
     card.innerHTML = `
       <h2 class="${res.place === 1 ? 'win' : ''}">${t('place', { o: ord(res.place) })}</h2>
-      <div class="sub">${res.time.toFixed(1)} s</div>
+      <div class="sub">${tl('unitS', { n: res.time.toFixed(1) })}</div>
       ${billHtml(res)}
       ${n >= NEW.double && res.double > 0 && !res.doubled ? `<button class="double"><span>${icon('play')} ${tl('double', { n: res.double })}</span><small>${tl('watchAd')}</small></button>` : ''}
       ${more(res, d, n)}

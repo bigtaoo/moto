@@ -15,7 +15,7 @@ import { MOTION } from '../view/motion';
 import { EngineBed } from '../view/engineBed';
 import { RaceRun, ghostHook } from './race';
 import { GameFlow, type Screen } from '../gameFlow';
-import { HIGHLIGHT } from '../highlight';
+import { HIGHLIGHT } from '../moments';
 import { storeSave, type Save } from '../meta';
 import { FIRST_CUP, isFinale } from '../cup';
 import { pickDiv } from '../garageRules';

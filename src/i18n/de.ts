@@ -263,4 +263,6 @@ export const DE: Table = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: 'Konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch mal.',
   loadRetry: 'Nochmal',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n} m',
 };

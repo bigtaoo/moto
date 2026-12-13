@@ -336,4 +336,7 @@ export const LATE: LateTable = {
   dRacePay: '今天第一跑',
   toMenu: '主菜单',
   tapSkip: '点击跳过',
+  // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
+  unitS: '{n} 秒',
+  hz_cones: '路锥',
 };

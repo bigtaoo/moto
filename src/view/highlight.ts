@@ -1,5 +1,6 @@
 // The race's best moment, playing again on the race's view before the results (what counts as one, and
-// how long it runs, is src/highlight.ts's). Moved out of src/highlight.ts in S02: it draws.
+// how long it runs, is src/moments.ts's). Moved out of src/highlight.ts, as that file was called, in S02: it
+// draws.
 
 import * as C from '../sim/config';
 import type { World } from '../sim/world';
@@ -10,7 +11,7 @@ import type { Hud } from './hud';
 import { sfx } from './audio';
 import { t } from '../i18n';
 import { tl } from '../i18n/late';
-import { HIGHLIGHT } from '../highlight';
+import { HIGHLIGHT } from '../moments';
 
 /** The highlight playing on the race's view; `done` is called once, when it ends or is skipped. */
 export class Highlight {

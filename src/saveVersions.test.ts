@@ -30,6 +30,9 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   expect([s.played, s.at]).toEqual([s.races, 0]);
   delete s.played;
   delete s.at;
+  // T05 (still v5, an added field): no latest day seen yet (src/clock.ts)
+  expect(s.clock).toBe(0);
+  delete s.clock;
   return s;
 }
 

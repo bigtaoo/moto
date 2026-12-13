@@ -14,7 +14,7 @@ import { tierName } from '../names';
 import { money } from '../i18n';
 import { tl, type LateKey } from '../i18n/late';
 import { TIERS } from '../sim/ladder';
-import '../style.s14.css';
+import '../style.collect.css';
 
 const CARRY_KEY = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' } as const;
 /** §3.3.110's four join the three once their names are here (the lazy text, src/view/talk.ts gearText). */
@@ -60,7 +60,7 @@ const wearCard = (
 ): string =>
   `<button class="${cls} ${st}" ${data} ${off ? 'disabled' : ''}>${art}<b>${name}</b><i class="tagline ${st}">${label}</i></button>`;
 
-/** One kind of look's cards; the rarity colours the card's edge (style.s14.css). */
+/** One kind of look's cards; the rarity colours the card's edge (style.collect.css). */
 function looks(save: Save, k: Wardrobe, n: number, skip: (i: number) => boolean): string {
   let out = '';
   for (let i = 0; i < n; i++) {

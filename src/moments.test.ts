@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { World } from './sim/world';
 import type { SimEvent } from './sim/types';
-import { HIGHLIGHT, Moments } from './highlight';
+import { HIGHLIGHT, Moments } from './moments';
 
 /** `note` reads only the tick and who the nemesis is. */
 const at = (tick: number, nemesis = 3): World => ({ tick, nemesis }) as World;

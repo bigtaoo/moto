@@ -124,13 +124,13 @@ export const EN = {
   back: 'Back',
   haymaker: 'HAYMAKER!',
   daily: 'Daily challenges',
-  dKos: 'Knock off {n} riders',
-  dShoves: 'Slap {n} riders into traffic or a wall',
-  dPodium: 'Finish in the top 3 {n} times',
-  dNear: 'Slip past {n} cars without touching one',
-  dRaces: 'Finish {n} races',
-  dChain: 'Land a 3-knockdown chain {n} times',
-  dGrudge: 'Get revenge or settle a grudge {n} times',
+  dKos: 'Knock off {n} {n|rider|riders}',
+  dShoves: 'Slap {n} {n|rider|riders} into traffic or a wall',
+  dPodium: 'Finish in the top 3 {n} {n|time|times}',
+  dNear: 'Slip past {n} {n|car|cars} without touching one',
+  dRaces: 'Finish {n} {n|race|races}',
+  dChain: 'Land a 3-knockdown chain {n} {n|time|times}',
+  dGrudge: 'Get revenge or settle a grudge {n} {n|time|times}',
   firstWinTip: 'Win a race today for +${n}',
   dRace: "Today's race",
   dRaceMut: 'Today: {name}',
@@ -219,9 +219,9 @@ export const EN = {
   looks: 'Looks',
   garageTip: 'Upgrades, rides, paint and hats',
   canBuy: '{n} you can afford',
-  goalUp: '{n} pts off the top 3',
+  goalUp: '{n} {n|pt|pts} off the top 3',
   goalHold: 'top 3 · hold on',
-  goalWin: '{n} pts off 1st',
+  goalWin: '{n} {n|pt|pts} off 1st',
   goalLead: '1st · hold on',
   firstUp: 'First upgrade in reach!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
@@ -269,6 +269,8 @@ export const EN = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: "Couldn't load that. Check your connection and try again.",
   loadRetry: 'Try again',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n} m',
 };
 
 export type Key = keyof typeof EN;

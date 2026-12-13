@@ -16,7 +16,8 @@ import { t, money, type Key } from '../i18n';
 import { tl, loadLate, type LateKey } from '../i18n/late';
 import type { Save } from '../meta';
 import { adStepHtml, bindAds } from './adButtons';
-import '../style.s14.css';
+import '../style.collect.css';
+import { gameNow } from '../clock';
 
 /** The task's line: the seven the day's challenges share use the day's words. */
 const SHARED: Partial<Record<WKind, Key>> = {
@@ -41,7 +42,7 @@ export function untilMonday(now: number, week: number): { d: number; h: number }
 }
 
 /** The page's body. */
-export function weekHtml(save: Save, now = Date.now()): string {
+export function weekHtml(save: Save, now = gameNow()): string {
   const c = colOf(save, now);
   const m = weeklyMutator(now);
   const pay = Math.round(WEEK_PAY * dayMult(stage(save.div, save.tier, save.endless).prize));
@@ -74,7 +75,7 @@ export function openWeek(app: HTMLElement, save: Save, ride: (f: Free) => void):
     if (go)
       go.onclick = () => {
         page.close();
-        ride({ div: save.div, tier: save.tier, stake: 0, mut: weeklyMutator(Date.now()) });
+        ride({ div: save.div, tier: save.tier, stake: 0, mut: weeklyMutator(gameNow()) });
       };
     // S16: a step on a task for an ad; whatever the ad did, the page is drawn again
     bindAds(page.el, save, () => {

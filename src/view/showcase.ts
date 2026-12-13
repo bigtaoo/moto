@@ -162,8 +162,10 @@ export class Showcase {
       if (now.carry) this.rider.swing(1);
     }
     if (now.top > was.top) {
-      if (!calm) this.shake = 0.7;
-      this.puffAt = 0.75;
+      if (!calm) {
+        this.shake = 0.7;
+        this.puffAt = 0.75; // no smoke for a calm player either (§3.3.120)
+      }
       sfx.whoosh();
     }
     if (now.steer > was.steer && !calm) this.wag = 0.9;

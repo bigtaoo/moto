@@ -150,7 +150,8 @@ export function compose({ seed, boss }: TuneOpts): Song {
     // player kept hearing as "the accent": measured, it put beats 1 and 3 five decibels over 2 and 4, and
     // taking the tuba out was the only version of less that they liked. It costs the low end -- until the
     // banjo arrives at bar 12 there is a piccolo and drums and nothing underneath -- which is the trade
-    // they chose after hearing both. `git show 8ecdb08^:src/view/tune.ts` has the tuba if it is ever wanted.
+    // they chose after hearing both. `git show 8ecdb08^:src/view/tune.ts` (this file's name until §3.3.120)
+    // has the tuba if it is ever wanted.
     // arpeggio over the climb: chord tones up in sixteenths. It used to run from bar 8, which put
     // sixteenths under the lead for half of every loop; four bars make it the lift it was meant to be.
     if (bi >= 12)

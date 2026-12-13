@@ -263,4 +263,6 @@ export const ZH: Table = {
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: '加载失败，请检查网络后再试。',
   loadRetry: '重试',
+  // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
+  unitM: '{n} 米',
 };
