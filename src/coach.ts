@@ -4,7 +4,7 @@
 // the first time a rival comes into reach the race all but stops and a big card asks for the key; the slap,
 // or a few seconds with no key, lets it go.
 
-import type { Hint } from './view/hud';
+import type { Hint } from './view/hudHint';
 
 // 3.3.65: each half of the controls line stays up until that control has been used, not for six seconds from
 // GO: on r46 a tenth of desktop players took over 28 s to steer and over 34 s to slap, so the whole tail went

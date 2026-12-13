@@ -7,7 +7,6 @@
 // culling only its far side shows, as a rim around the part. No post-processing pass.
 
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const INK = 0x1b1b22;
 
@@ -39,6 +38,40 @@ export function shared<T extends object>(o: T): T {
 export const isShared = (o: object) => keepers.has(o);
 
 let unitBox: THREE.BufferGeometry | null = null;
+/**
+ * A capsule along y: a tube of `len` between two half-spheres of radius `r`, `cap` rings per half-sphere and
+ * `rad` around. T02 (3.3.118): three's CapsuleGeometry, rebuilt for the riders' limbs without its 0.8 kB in
+ * the first screen. Rows run top to bottom, x = sin and z = cos as in three's cylinder, so the winding faces out.
+ */
+export function capsule(r: number, len: number, cap = 2, rad = 8): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const rows: [number, number][] = []; // [phi, y of the half-sphere's centre]
+  for (let i = 0; i <= cap; i++) rows.push([Math.PI / 2 - (i / cap) * (Math.PI / 2), len / 2]);
+  for (let i = 0; i <= cap; i++) rows.push([-(i / cap) * (Math.PI / 2), -len / 2]);
+  for (const [phi, y0] of rows) {
+    const c = Math.cos(phi);
+    const sn = Math.sin(phi);
+    for (let x = 0; x <= rad; x++) {
+      const th = (x / rad) * Math.PI * 2;
+      pos.push(r * c * Math.sin(th), y0 + r * sn, r * c * Math.cos(th));
+      nor.push(c * Math.sin(th), sn, c * Math.cos(th));
+    }
+  }
+  const idx: number[] = [];
+  for (let y = 0; y < rows.length - 1; y++)
+    for (let x = 0; x < rad; x++) {
+      const a = y * (rad + 1) + x;
+      const b = a + rad + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setIndex(idx);
+  return g;
+}
+
 /**
  * A box with rounded corners and edges, the same shape three's `RoundedBoxGeometry` makes with one
  * segment, built from a unit box kept across calls and without texture coordinates. Kits delete those
@@ -194,15 +227,41 @@ export class Kit {
       parts.push(paintAttrs(g, i % 2 ? light : INK, 0));
     }
     for (const p of parts) p.deleteAttribute('uv');
-    const g = mergeGeometries(parts)!;
+    const g = concat(parts);
     return this.add(g, -1, { ...o, ink: false });
   }
 
   build(): THREE.BufferGeometry {
-    const g = mergeGeometries([...this.body, ...this.hull])!;
+    const g = concat([...this.body, ...this.hull]);
     g.computeBoundingSphere();
     return g;
   }
+}
+
+/**
+ * Parts with the same attributes end to end in one geometry. T02 (3.3.118): what three's mergeGeometries did
+ * here, without its 1.4 kB in the first screen; every part is non-indexed by then (an indexed one is
+ * unrolled), and a part that lacks an attribute the first one has is a bug, so it throws.
+ */
+function concat(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  const flat = parts.map((p) => (p.index ? p.toNonIndexed() : p));
+  const out = new THREE.BufferGeometry();
+  for (const [name, a0] of Object.entries(flat[0].attributes) as [string, THREE.BufferAttribute][]) {
+    const arrays = flat.map((p) => {
+      const a = p.attributes[name] as THREE.BufferAttribute | undefined;
+      if (!a) throw new Error(`concat: a part has no ${name}`);
+      return a.array;
+    });
+    const Arr = a0.array.constructor as new (n: number) => THREE.TypedArray;
+    const arr = new Arr(arrays.reduce((n, a) => n + a.length, 0));
+    let at = 0;
+    for (const a of arrays) {
+      arr.set(a, at);
+      at += a.length;
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, a0.itemSize, a0.normalized));
+  }
+  return out;
 }
 
 /** Colour every vertex (color < 0 keeps existing colours) and set the paint mask. */
@@ -327,7 +386,7 @@ function hullOf(g: THREE.BufferGeometry, ink: number, color: number): THREE.Buff
  * parts move apart (a rider's torso and arms, a ragdoll's limbs) in one draw call instead of one each.
  */
 export function rigidParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
-  const merged = mergeGeometries(
+  const merged = concat(
     parts.map((p, k) => {
       const g = p.clone();
       const n = g.attributes.position.count;
@@ -341,7 +400,7 @@ export function rigidParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry 
       g.setAttribute('skinWeight', new THREE.BufferAttribute(wt, 4, true));
       return g;
     }),
-  )!;
+  );
   return merged;
 }
 

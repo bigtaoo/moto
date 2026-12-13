@@ -21,7 +21,8 @@
 // the same trees on every tier.
 
 import * as THREE from 'three';
-import { CUT, ROAD_HALF } from '../sim/config';
+import { ROAD_HALF } from '../sim/config';
+import { CUT } from '../sim/roadConfig';
 import { Prng } from '../sim/rng';
 import type { Road } from '../sim/road';
 import { Chunks } from './chunks';

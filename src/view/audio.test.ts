@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { admit, bed, duckMusic, setVolume, sfx, type Voice } from './audio';
+import { bed, duckMusic, setVolume, sfx } from './audio';
+import { admit, type Voice } from './voices';
 
 /** A voice of length `len` starting at `start`; `n` is cast because the test names needn't be real samples. */
 const v = (n: string, start: number, vol = 1, len = 0.5): Voice => ({

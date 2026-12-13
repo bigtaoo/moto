@@ -3,7 +3,8 @@
 // built, because they are the one thing on a course that moves -- a crash knocks the nearby ones flat.
 
 import * as THREE from 'three';
-import { ROAD_HALF, LANE_X, WORKS } from '../sim/config';
+import { ROAD_HALF, LANE_X } from '../sim/config';
+import { WORKS } from '../sim/roadConfig';
 import type { Road } from '../sim/road';
 import { place } from './road';
 import { makeCanvasTexture } from './textures';

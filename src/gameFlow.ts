@@ -24,8 +24,27 @@ export const MOVES: Readonly<Record<Screen, readonly Screen[]>> = {
   results: ['race', 'title'],
 };
 
+/**
+ * What stands over a screen and takes its frame while it is up (T02, §3.3.118: before, four nullable fields
+ * on the Director said this). The garage over the title card or the results (and the stop before the next
+ * race, which opens from the results); launch mode over the title card; the race's best moment played again
+ * and the podium, between a cup race's finish and its results card, which is already the screen by then.
+ * One at a time.
+ */
+export type Over = 'garage' | 'launch' | 'replay' | 'podium';
+
+/** Which screen each can stand over. */
+export const OVER_ON: Readonly<Record<Over, readonly Screen[]>> = {
+  garage: ['title', 'results'],
+  launch: ['title'],
+  replay: ['results'],
+  podium: ['results'],
+};
+
 export class GameFlow {
   screen: Screen = 'title';
+  /** What stands over the screen, if anything. */
+  over: Over | null = null;
   kind: Kind = 'cup';
   /** The free race's stage and stake, while `kind` is 'free'. */
   free: Free | null = null;
@@ -65,8 +84,24 @@ export class GameFlow {
       return false;
     }
     this.screen = to;
+    this.over = null; // a new screen: whatever stood over the old one has gone with it
     this.onScreen(to);
     return true;
+  }
+
+  /** Put `o` over the screen: false, and nothing changes, when it can't stand there or another is up. */
+  enter(o: Over): boolean {
+    if (this.over !== null || !OVER_ON[o].includes(this.screen)) {
+      console.warn(`flow: no ${o} over ${this.over ?? this.screen}`);
+      return false;
+    }
+    this.over = o;
+    return true;
+  }
+
+  /** `o` has closed (nothing, if it is not the one up). */
+  leave(o: Over): void {
+    if (this.over === o) this.over = null;
   }
 
   /** Tell `onScreen` the screen it is on (the boot's first, once a race waits behind the card). */

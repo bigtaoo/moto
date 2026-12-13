@@ -46,12 +46,71 @@ function cowGeo(): THREE.BufferGeometry {
   });
 }
 
+const T = (1 + Math.sqrt(5)) / 2;
+const ICO_V = [
+  -1,
+  T,
+  0,
+  1,
+  T,
+  0,
+  -1,
+  -T,
+  0,
+  1,
+  -T,
+  0,
+  0,
+  -1,
+  T,
+  0,
+  1,
+  T,
+  0,
+  -1,
+  -T,
+  0,
+  1,
+  -T,
+  T,
+  0,
+  -1,
+  T,
+  0,
+  1,
+  -T,
+  0,
+  -1,
+  -T,
+  0,
+  1,
+];
+const ICO_F = [
+  0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3,
+  2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1,
+];
+/**
+ * A flat-shaded icosahedron of radius `r`. T02 (3.3.118): built by hand because three's IcosahedronGeometry
+ * brings PolyhedronGeometry with it, about 1 kB of the first screen for this one tumbleweed core.
+ */
+function ico(r: number): THREE.BufferGeometry {
+  const k = r / Math.sqrt(1 + T * T);
+  const pos = new Float32Array(ICO_F.length * 3);
+  ICO_F.forEach((v, i) => {
+    for (let a = 0; a < 3; a++) pos[i * 3 + a] = ICO_V[v * 3 + a] * k;
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 /** A tumbleweed: a loose ball of twigs, on y = 0. */
 function weedGeo(): THREE.BufferGeometry {
   return cached('weed', () => {
     const k = new Kit(0.02);
     const r = H.weed.r;
-    k.add(new THREE.IcosahedronGeometry(r * 0.8, 0), 0xb08a52, { at: [0, 0, 0] });
+    k.add(ico(r * 0.8), 0xb08a52, { at: [0, 0, 0] });
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2;
       k.add(new THREE.TorusGeometry(r * 0.85, 0.025, 4, 10), i % 2 ? 0x9a7444 : 0xc49a5c, {

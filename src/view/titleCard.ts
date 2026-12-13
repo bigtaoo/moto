@@ -9,6 +9,7 @@ import { today } from '../daily';
 import * as platform from '../platform';
 import * as tele from '../telemetry';
 import { t } from '../i18n';
+import { load, withLate } from '../lazy';
 import { stageName } from '../names';
 import type { Save } from '../meta';
 import type { Unlocked } from '../rewards';
@@ -97,24 +98,29 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   if (pg)
     pg.onclick = () => {
       if (on.onTitle())
-        void Promise.all([import('./profilePage'), import('../i18n/late').then((l) => l.loadLate())]).then(([m]) =>
-          m.openProfile(on.app, save),
-        );
+        void load('profile', () =>
+          Promise.all([import('./profilePage'), import('../i18n/late').then((l) => l.loadLate())]),
+        ).then((r) => r && on.onTitle() && r[0].openProfile(on.app, save));
     };
   // S16: the store, in its own chunk; the button is only there where the host sells anything
   const sg = info.querySelector<HTMLButtonElement>('.storego');
   if (sg)
     sg.onclick = () => {
       if (on.onTitle())
-        void import('./storePage').then((m) => m.openStore(on.app, save, () => on.onTitle() && drawTitle(save, on)));
+        void load('store', () => import('./storePage')).then(
+          (m) => m && on.onTitle() && m.openStore(on.app, save, () => on.onTitle() && drawTitle(save, on)),
+        );
     };
   // 3.3.66: the two folds are pages of their own now, so the card itself stays one screen
   const dl = info.querySelector<HTMLButtonElement>('.dailygo');
   if (dl)
     dl.onclick = () => {
       if (!on.onTitle()) return;
-      void import('./dailyPage').then((m) =>
-        m.openDaily(
+      void load(
+        'daily',
+        withLate(() => import('./dailyPage')),
+      ).then((m) =>
+        m?.openDaily(
           on.app,
           save,
           () => on.onTitle() && on.dailyRace(),
@@ -126,20 +132,22 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   const ac = info.querySelector<HTMLButtonElement>('.achsgo');
   if (ac)
     ac.onclick = () => {
-      if (on.onTitle()) void import('./bookPage').then((m) => m.openBook(on.app, save, on.ach));
+      if (on.onTitle()) void load('book', () => import('./bookPage')).then((m) => m?.openBook(on.app, save, on.ach));
     };
   const wk = info.querySelector<HTMLButtonElement>('.wkgo');
   if (wk)
     wk.onclick = () => {
       if (on.onTitle())
-        void import('./weekPage').then((m) => m.openWeek(on.app, save, (f) => on.onTitle() && on.free(f)));
+        void load('week', () => import('./weekPage')).then((m) =>
+          m?.openWeek(on.app, save, (f) => on.onTitle() && on.free(f)),
+        );
     };
   const cal = info.querySelector<HTMLElement>('.calgo');
   if (cal) {
     cal.onclick = (e) => {
       // the double-up ad sits in the row: its tap is its own
       if (on.onTitle() && !(e.target as HTMLElement).closest('.x2'))
-        void import('./weekPage').then((m) => m.openCalendar(on.app, save));
+        void load('week', () => import('./weekPage')).then((m) => m?.openCalendar(on.app, save));
     };
     cal.onkeydown = (e) => {
       if (e.target === cal && (e.key === 'Enter' || e.key === ' ')) {

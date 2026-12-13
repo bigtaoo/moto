@@ -2,6 +2,7 @@
 // lines from being safe - or merging round a closure, and running riders down.
 
 import * as C from './config';
+import * as RC from './roadConfig';
 import * as LAW from './law';
 import { clamp, type Car } from './types';
 import type { World } from './world';
@@ -80,12 +81,12 @@ export function updateTraffic(w: World): void {
     if (c.speed > 0 || c.cruise > 0) {
       let cap = c.cruise;
       // the lane closes ahead (cones, a ramp): merge over when there's room (cars and buggy), else stop short of it
-      const block = R.blockAhead(c.lane, c.z, C.WORKS.carMerge);
+      const block = R.blockAhead(c.lane, c.z, RC.WORKS.carMerge);
       if (block < Infinity) {
         const opts = c.lane === 3 ? [2] : c.lane === 2 ? [1, 3] : [2];
         const to = opts.find(
           (l) =>
-            R.blockAhead(l, c.z - 10, C.WORKS.carMerge + 20) === Infinity &&
+            R.blockAhead(l, c.z - 10, RC.WORKS.carMerge + 20) === Infinity &&
             w.cars.every((o) => o === c || o.lane !== l || Math.abs(o.z - c.z) > C.TRAFFIC.gap) &&
             !(
               pt.active &&

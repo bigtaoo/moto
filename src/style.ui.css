@@ -147,3 +147,13 @@
 .tl.calgo { cursor: pointer; border-radius: 8px; }
 .tl.calgo:active { background: var(--panel); }
 .iconbtn.storego { right: auto; left: 56px; }
+
+/* T02 (3.3.118): a chunk that failed twice (src/lazy.ts) says so here, low in the middle, above every card
+   and below nothing that must stay tappable: the button that asked stays live behind it. */
+.loadnote {
+  position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40;
+  display: none; align-items: center; gap: 10px; max-width: 92vw; padding: 8px 12px; pointer-events: none;
+  background: var(--ink); color: var(--paper); border: 2px solid var(--paper); border-radius: 12px; font-size: 14px; font-weight: 800;
+}
+.loadnote.on { display: flex; }
+.loadnote button { pointer-events: auto; min-height: 36px; padding: 4px 12px; font: inherit; background: var(--yellow); border: 2px solid var(--paper); border-radius: 8px; cursor: pointer; }

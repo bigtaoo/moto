@@ -30,6 +30,7 @@ import * as funnel from '../funnel';
 import type { GameFlow } from '../gameFlow';
 import type { Save } from '../meta';
 import type { WorldOpts } from '../sim/types';
+import { load } from '../lazy';
 
 /** S15: a ghost riding beside the race (src/app/ghostRun.ts, a chunk of its own, which fills `ghostHook` in). */
 export interface GhostRide {
@@ -99,7 +100,7 @@ export class RaceRun {
     // S13: the entrance rental is for a cup race; save.pit is read bare so the pit's rules stay off this screen
     this.view.entrance = !flow.chase && !flow.free && !flow.daily && save.pit.intro === true;
     this.ghost = side ? (ghostHook.make?.(this, opts, !!flow.daily) ?? null) : null;
-    if (save.races >= C.CHASE.unlock) void import('./ghostRun'); // there for the first free or daily race
+    if (save.races >= C.CHASE.unlock) void load('ghostRun', () => import('./ghostRun'), { loud: false }); // there for the first free or daily race
     hud.setup(this.world, paint.body);
     const lazy = rivals();
     this.talk = lazy ? new lazy.talk.Talk(hud.tags, this.world) : null;

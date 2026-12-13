@@ -5,6 +5,7 @@ import { Road } from './road';
 import { spawnCar } from './traffic';
 import { Prng } from './rng';
 import * as C from './config';
+import * as RC from './roadConfig';
 import * as L from './ladder';
 
 /** A division-`div` world past the countdown, its rivals placid. */
@@ -70,7 +71,7 @@ describe('road features and divisions', () => {
         expect(lanes.length).toBeLessThanOrEqual(div.ramps);
         placed += road.works.length + road.cuts.length + lanes.length;
         const spans: [number, number][] = [
-          ...road.works.map((x): [number, number] => [x.z0 - C.WORKS.taper, x.z1 + C.WORKS.out]),
+          ...road.works.map((x): [number, number] => [x.z0 - RC.WORKS.taper, x.z1 + RC.WORKS.out]),
           ...road.cuts.map((x): [number, number] => [x.z0 - 10, x.z1]),
           ...lanes.map((x): [number, number] => [x.z - 20, x.z + 20]),
         ];
@@ -105,11 +106,11 @@ describe('road features and divisions', () => {
   it('riding into the cones throws the player off; a lane over rides past', () => {
     const into = seedWith(4, (w) => w.road.works.length > 0);
     const wk = into.road.works[0];
-    place(into, C.LANE_X[3], wk.z0 - C.WORKS.taper - 20);
+    place(into, C.LANE_X[3], wk.z0 - RC.WORKS.taper - 20);
     expect(crashOf(run(into, () => into.player.state !== 'ride' || into.player.z > wk.z1))).toBe('cones');
 
     const past = seedWith(4, (w) => w.road.works.length > 0);
-    place(past, C.LANE_X[2], wk.z0 - C.WORKS.taper - 20);
+    place(past, C.LANE_X[2], wk.z0 - RC.WORKS.taper - 20);
     const ev = run(past, () => past.player.z > wk.z1 + 10);
     expect(crashOf(ev)).toBe(null);
     expect(past.player.z).toBeGreaterThan(wk.z1 + 10);
@@ -119,7 +120,7 @@ describe('road features and divisions', () => {
     for (const boxedIn of [false, true]) {
       const w = seedWith(4, (x) => x.road.works.length > 0);
       const wk = w.road.works[0];
-      const start = wk.z0 - C.WORKS.taper;
+      const start = wk.z0 - RC.WORKS.taper;
       w.cars.length = 0;
       place(w, 0, start - 60);
       w.player.speed = 0;
@@ -154,7 +155,7 @@ describe('road features and divisions', () => {
         () => car.z > wk.z1 || !w.cars.includes(car),
         () => {
           w.cars.splice(0, w.cars.length, ...w.cars.filter((c) => c.id >= 900));
-          if (car.lane === 3 && car.z + C.CAR.halfL > start - 1 && car.z < wk.z1 + C.WORKS.out) intoCones = true;
+          if (car.lane === 3 && car.z + C.CAR.halfL > start - 1 && car.z < wk.z1 + RC.WORKS.out) intoCones = true;
         },
         [],
         false,
@@ -214,13 +215,13 @@ describe('road features and divisions', () => {
           n++;
           const p = w.player;
           if (!take) return;
-          const mid = p.z > c.z0 + C.CUT.gap + 20 && p.z < c.z1 - C.CUT.merge - 20;
+          const mid = p.z > c.z0 + RC.CUT.gap + 20 && p.z < c.z1 - RC.CUT.merge - 20;
           if (w.road.trailAt(p.x, p.z) !== 0) onTrail = true;
           if (mid) {
             // try to steer back onto the road through the barrier
             w.input.targetX = 0;
-            if (p.x * s < C.CUT.inner - 1e-6) held = false;
-          } else w.input.targetX = p.z > c.z1 - C.CUT.merge ? s * C.LANE_X[2] : s * C.CUT.mid;
+            if (p.x * s < RC.CUT.inner - 1e-6) held = false;
+          } else w.input.targetX = p.z > c.z1 - RC.CUT.merge ? s * C.LANE_X[2] : s * RC.CUT.mid;
         },
       );
       expect(crashOf(ev)).toBe(null);
@@ -237,8 +238,8 @@ describe('road features and divisions', () => {
   it('caught halfway across when the opening ends: into the post', () => {
     const w = seedWith(2, (x) => x.road.cuts.length > 0);
     const c = w.road.cuts[0];
-    place(w, c.side * 8, c.z0 + C.CUT.gap - 6);
-    expect(crashOf(run(w, () => w.player.state !== 'ride' || w.player.z > c.z0 + C.CUT.gap + 10))).toBe('wall');
+    place(w, c.side * 8, c.z0 + RC.CUT.gap - 6);
+    expect(crashOf(run(w, () => w.player.state !== 'ride' || w.player.z > c.z0 + RC.CUT.gap + 10))).toBe('wall');
   });
 
   it('a ramp: out of reach in the air, lands faster, and on whoever is below', () => {

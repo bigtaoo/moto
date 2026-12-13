@@ -4,6 +4,7 @@
 // mirror the player's moves.
 
 import * as C from './config';
+import * as RC from './roadConfig';
 import type { World } from './world';
 import type { Rider } from './types';
 import { avoid, clampEdge, cutLine, laneClearance, nearestLane } from './lanes';
@@ -50,7 +51,7 @@ function pickFoe(w: World, r: Rider): Rider | null {
 /**
  * Has the player shown their hand for the trail coming up -- out past the barrier line on its side, or
  * already on it? Whoever is on them goes with them (3.3.51). Waiting until they are actually on the trail
- * is too late: the opening is only C.CUT.gap long, and a chaser on their shoulder is past it by then.
+ * is too late: the opening is only RC.CUT.gap long, and a chaser on their shoulder is past it by then.
  */
 function playerCutting(w: World): boolean {
   const p = w.player;
@@ -58,7 +59,7 @@ function playerCutting(w: World): boolean {
   const i = w.road.nextCut(p.z);
   if (i < 0) return false;
   const c = w.road.cuts[i];
-  return p.z > c.z0 - C.CUT.lineUp && p.z < c.z0 + C.CUT.gap && p.x * c.side > C.EDGE - 0.6;
+  return p.z > c.z0 - RC.CUT.lineUp && p.z < c.z0 + RC.CUT.gap && p.x * c.side > C.EDGE - 0.6;
 }
 
 export function rivalThink(w: World, r: Rider): void {
@@ -138,11 +139,11 @@ export function rivalThink(w: World, r: Rider): void {
     w.road.trailAt(p.x, p.z) === side &&
     Math.abs(p.z - r.z) < 14 &&
     cut &&
-    r.z < cut.z1 - C.CUT.merge
+    r.z < cut.z1 - RC.CUT.merge
   ) {
     // Both out on the dirt. The trail used to be ridden single file down its middle, which put every rider
     // on the player's own line -- too close together for a blow to land, so nobody could be touched out here.
-    const K = C.CUT;
+    const K = RC.CUT;
     const x = w.seen(p, r.react).x + r.foeSide * (onPlayer ? r.foeOff : 1.4);
     want = side * Math.max(K.inner + 0.4, Math.min(K.outer - 0.4, x * side));
   } else if (onPlayer && side === 0 && playerCutting(w)) {

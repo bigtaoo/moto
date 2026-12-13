@@ -21,11 +21,18 @@ import * as platform from './platform';
 import { setLang, t } from './i18n';
 import { SlapCoach, StartCoach } from './coach';
 import { KeyWait } from './keyWait';
+import { onLazyFail } from './lazy';
+import { loadNote } from './view/loadNote';
 
 const params = new URLSearchParams(location.search);
 // English until the platform says otherwise (3.4.2: the language comes from the Bridge only); ?lang=xx wins
 setLang(params.get('lang') ?? 'en');
 installIconCss();
+// T02: a chunk that fails twice is reported, and told on screen when the player asked for it (src/lazy.ts)
+onLazyFail((what, loud, retry) => {
+  errs.report('lazy_load', { what });
+  if (loud) loadNote(retry);
+});
 // no long-press menu, text selection callout or drag ghost on a phone (Playgama 1.4.5)
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 const BOT = params.has('bot');
@@ -87,7 +94,7 @@ const wiring: Wiring = {
   start: d.startRace,
   relocalize: () => {
     localize();
-    if (d.flow.screen === 'title' && !d.launch) d.showTitle();
+    if (d.flow.screen === 'title' && d.flow.over !== 'launch') d.showTitle();
   },
   restart: d.restart,
 };

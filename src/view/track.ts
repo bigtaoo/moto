@@ -4,7 +4,8 @@
 // into slices the camera can drop; the construction zones are a piece of their own (roadworks.ts).
 
 import * as THREE from 'three';
-import { ROAD_HALF, LANE_X, CUT, RAMP } from '../sim/config';
+import { ROAD_HALF, LANE_X } from '../sim/config';
+import { CUT, RAMP } from '../sim/roadConfig';
 import { Prng } from '../sim/rng';
 import type { Road } from '../sim/road';
 import { makeCanvasTexture, testSymbolTexture } from './textures';

@@ -35,15 +35,15 @@ function lineRow(res: RaceResult, l: BillLine): string {
     case 'shoves':
       return row(t('shoves', { n: res.shoves }), money(l.pay), good);
     case 'grudgeKos':
-      return row(t('grudgeKos', { n: res.grudgeKos }), money(l.pay), good);
+      return row(tl('grudgeKos', { n: res.grudgeKos }), money(l.pay), good);
     case 'fines':
-      return row(t('fines'), money(l.pay), 'bad');
+      return row(tl('fines'), money(l.pay), 'bad');
     case 'bounty':
-      return row(t('bounty'), money(l.pay), good);
+      return row(tl('bounty'), money(l.pay), good);
     case 'adBonus':
-      return row(t('adBonus'), money(l.pay), good);
+      return row(tl('adBonus'), money(l.pay), good);
     case 'firstWin':
-      return row(t('firstWin'), `+${money(l.pay)}`, good);
+      return row(tl('firstWin'), `+${money(l.pay)}`, good);
   }
 }
 
@@ -71,7 +71,7 @@ const pitRows = (res: RaceResult) =>
 
 /** The closed bill: the prize, the biggest lines, the totals. */
 export function billHtml(res: RaceResult): string {
-  const purse = res.show > 0 ? row(t('showCash'), money(res.show), 'total purse') : '';
+  const purse = res.show > 0 ? row(tl('showCash'), money(res.show), 'total purse') : '';
   return `<div class="rows">${billRows(res, highlights(billLines(res)))}${purse}</div>`;
 }
 
@@ -83,7 +83,7 @@ function fullBill(res: RaceResult): string {
 
 export function againLabel(l: League): string {
   const e = l.end;
-  if (!e) return t('nextRace');
+  if (!e) return tl('nextRace');
   if (e.nextTier) return tl('onSeason', { s: l.season });
   if (e.promoted) return tl('onTo', { d: l.next });
   if (e.champion) return tl('onTo', { d: l.next });
@@ -129,14 +129,14 @@ export function more(res: RaceResult, d: DailyOutcome, n: number): string {
 function showRows(res: RaceResult): string {
   if (res.show <= 0) return '';
   const f = res.flair;
-  return `<div class="cuphead">${t('showHead')}</div>
+  return `<div class="cuphead">${tl('showHead')}</div>
     <div class="rows">
       ${f.near ? row(tl('nearMisses', { n: f.near }), money(f.nearPay), 'good') : ''}
       ${f.chainPay ? row(tl('koChains', { n: f.best }), money(f.chainPay), 'good') : ''}
       ${f.bowls ? row(tl('bowlRow', { n: f.bowls }), money(f.bowlPay), 'good') : ''}
       ${f.taunts ? row(tl('tauntRow', { n: f.taunts }), money(f.tauntPay), 'good') : ''}
       ${f.bossPay ? row(`${icon('star')} ${tl('bossRow')}`, money(f.bossPay), 'good') : ''}
-      ${row(t('showCash'), money(res.show), 'total')}
+      ${row(tl('showCash'), money(res.show), 'total')}
     </div>`;
 }
 
@@ -160,7 +160,7 @@ function feudCard(res: RaceResult): string {
   if (out.fresh !== null)
     return `<div class="nemres">${icon('skull')} ${tl('newNem')} <b>${name(out.fresh)}</b><small>${tl('newNemTip', { n: BREAK_AT })}</small></div>`;
   if (nemesis)
-    return `<div class="nemres small">${icon('skull')} ${t('nem')} <b>${name(nemesis.id)}</b> · ${t('nemBeaten', { p: nemesis.paid, n: BREAK_AT })}<small>${t('nemTip')}</small></div>`;
+    return `<div class="nemres small">${icon('skull')} ${t('nem')} <b>${name(nemesis.id)}</b> · ${t('nemBeaten', { p: nemesis.paid, n: BREAK_AT })}<small>${tl('nemTip')}</small></div>`;
   return '';
 }
 
@@ -183,7 +183,7 @@ function leagueHtml(l: League): string {
         ? `<div class="cupend win">${tl('champion', { n: e.bonus })}</div>`
         : e.promoted
           ? `<div class="cupend win">${tl('promoted', { o: ord(e.rank) })}${bonus}</div>`
-          : `<div class="cupend">${tl('cupRank', { o: ord(e.rank) })}${bonus} · ${t(e.last ? (e.gateNext ? 'topAgain' : 'topWin') : 'top3')}</div>`
+          : `<div class="cupend">${tl('cupRank', { o: ord(e.rank) })}${bonus} · ${tl(e.last ? (e.gateNext ? 'topAgain' : 'topWin') : 'top3')}</div>`
     : '';
   // after the second-to-last race, say what is coming: the finale scores double (career.ts FINALE_PTS)
   // and, while it runs, the one thing the next race is for: the points to the places that go up (3.3.59)

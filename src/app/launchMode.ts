@@ -14,6 +14,7 @@ import { type Save, storeSave } from '../meta';
 import { sfx, music, raceTrack, TITLE_TRACK } from '../view/audio';
 import { buzz } from '../haptics';
 import { t, money } from '../i18n';
+import { tl } from '../i18n/late';
 import { icon } from '../view/icons';
 import * as platform from '../platform';
 import * as tele from '../telemetry';
@@ -87,7 +88,7 @@ export class LaunchMode {
     this.root.innerHTML = `<button class="lx" aria-label="${t('back')}">✕</button>
       <div class="lhud"><b class="ld">0 m</b><span class="lp">0</span></div>
       <div class="lmeter"><i class="lzone"></i><i class="lsweet"></i><b class="lmark"></b></div>
-      <div class="lhint">${t('launchTap')}</div><div class="ljudge"></div><div class="lpop"></div>`;
+      <div class="lhint">${tl('launchTap')}</div><div class="ljudge"></div><div class="lpop"></div>`;
     this.root.querySelector<HTMLButtonElement>('.lx')!.onclick = () => this.exit();
     const zone = this.root.querySelector<HTMLElement>('.lzone')!;
     zone.style.left = `${(1 - LAUNCH.timing / METER) * 100}%`;
@@ -151,7 +152,7 @@ export class LaunchMode {
         : e.power >= 0.92
           ? 'launchPerfect'
           : 'launchGood';
-      this.judge(t(key), e.timed && e.power >= 0.92 ? 'perfect' : e.timed ? 'good' : 'miss');
+      this.judge(tl(key), e.timed && e.power >= 0.92 ? 'perfect' : e.timed ? 'good' : 'miss');
       this.root.querySelector('.lmeter')?.classList.add('off');
       this.root.querySelector('.lhint')?.classList.add('off');
       buzz(e.timed ? 30 : 12);
@@ -209,13 +210,13 @@ export class LaunchMode {
     let doubled = false;
     const draw = (): void => {
       el.innerHTML = `<h2>${t('launchGo')}</h2>
-        <div class="st"><span>${t('launchDist')}</span><b>${Math.round(l.dist)} m</b></div>
-        <div class="st"><span>${t('launchSmashed')}</span><b>${l.smashed}</b></div>
-        <div class="st"><span>${t('launchScore')}</span><b>${l.score}</b></div>
-        <div class="st me"><span>${t(doubled ? 'adBonus' : 'earned')}</span><b>+${money(cash)}</b></div>
-        <div class="lbest">${best ? `<em>${t('launchNewBest')}</em>` : t('launchBest', { n: s.launchBest })}</div>
-        ${dbl ? `<button class="double"><span>${icon('play')} ${t('double', { n: cash })}</span><small>${t('watchAd')}</small></button>` : ''}
-        <button class="primary lagain">${t('launchAgain')}</button><button class="shift lback">${t('back')}</button>`;
+        <div class="st"><span>${tl('launchDist')}</span><b>${Math.round(l.dist)} m</b></div>
+        <div class="st"><span>${tl('launchSmashed')}</span><b>${l.smashed}</b></div>
+        <div class="st"><span>${tl('launchScore')}</span><b>${l.score}</b></div>
+        <div class="st me"><span>${doubled ? tl('adBonus') : t('earned')}</span><b>+${money(cash)}</b></div>
+        <div class="lbest">${best ? `<em>${tl('launchNewBest')}</em>` : t('launchBest', { n: s.launchBest })}</div>
+        ${dbl ? `<button class="double"><span>${icon('play')} ${tl('double', { n: cash })}</span><small>${tl('watchAd')}</small></button>` : ''}
+        <button class="primary lagain">${tl('launchAgain')}</button><button class="shift lback">${t('back')}</button>`;
       el.querySelector<HTMLButtonElement>('.lagain')!.onclick = () => this.start();
       el.querySelector<HTMLButtonElement>('.lback')!.onclick = () => this.exit();
       const d = el.querySelector<HTMLButtonElement>('.double');

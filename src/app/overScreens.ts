@@ -1,0 +1,204 @@
+// What stands over a screen and takes its frame while it is up: the garage (and its show stand), launch mode,
+// the race's best moment played again, the podium. Which one is up is GameFlow's `over` (src/gameFlow.ts);
+// this file opens and closes them. Out of director.ts in T02 (§3.3.118), where they were four nullable
+// fields that said the same thing between them.
+
+import type { Stage } from '../view/stage';
+import type { Hud } from '../view/hud';
+import { openGarage } from '../view/garageOpen';
+import { MOTION } from '../view/motion';
+import type { World } from '../sim/world';
+import type { Replay } from '../sim/replay';
+import { HATS, BACKS } from '../shop';
+import type { RaceRun } from './race';
+import type { GameFlow, Over } from '../gameFlow';
+import type { Save } from '../meta';
+import type { shopActions } from '../shopping';
+import * as funnel from '../funnel';
+import { load, withLate } from '../lazy';
+import type { Showcase } from '../view/showcase';
+
+/** The extras: a chunk that fails leaves the player without them, quietly (the garage without its stand,
+ *  the results without the podium or the replay), so their failures are reported but never shown. */
+const showcase = () => load('showcase', () => import('../view/showcase'), { loud: false });
+const podium = () =>
+  load(
+    'podium',
+    withLate(() => import('../view/podium')),
+    { loud: false },
+  );
+/** Fetched while racing (12-10, to keep the first screen in budget). */
+const highlight = () =>
+  load(
+    'highlight',
+    withLate(() => import('../view/highlight')),
+    { loud: false },
+  );
+
+/** What the over-screens need from the Director. */
+export interface OverCtx {
+  flow: GameFlow;
+  hud: Hud;
+  app: HTMLElement;
+  titleEl: HTMLElement;
+  stage: () => Stage;
+  save: () => Save;
+  race: () => RaceRun;
+  showTitle: () => void;
+  home: () => void;
+}
+
+export class OverScreens {
+  /** The one that is up, as its frame; read only while the flow says something is over the screen. */
+  private up: { frame(dt: number): void } | null = null;
+  /** The garage's show stand, up while the garage is (S09). */
+  private stand: Showcase | null = null;
+  /** A picker's or launch mode's chunk is on its way (S03: they and the garage load on first use). */
+  private loading = false;
+
+  constructor(private readonly c: OverCtx) {}
+
+  /** Run the frame of whatever is over the screen. False: nothing is (or it has nothing to draw). */
+  frame(dt: number): boolean {
+    const up = this.c.flow.over ? this.up : null;
+    if (!up) return false;
+    up.frame(dt);
+    return true;
+  }
+
+  /** Fetch what the end of a race may want, at every race start: a failure here is reported, never shown,
+   *  and the next race start tries again. Item 6 of T02: the pit's settlement (src/career.ts `hooks.pit`)
+   *  is registered by the garage chunk, so a race whose garage never came would be settled without it. */
+  prefetch(): void {
+    const { hud } = this.c;
+    void hud.loadGarage(false);
+    void hud.results.preload();
+    void hud.menu.preload();
+    void showcase();
+    void podium();
+    void highlight();
+  }
+
+  private put(o: Over, up: { frame(dt: number): void } | null): boolean {
+    if (!this.c.flow.enter(o)) return false;
+    this.up = up;
+    return true;
+  }
+
+  private drop(o: Over): void {
+    if (this.c.flow.over === o) this.up = null;
+    this.c.flow.leave(o);
+  }
+
+  /** The garage over the card that asked for it, and the stop before a race (src/view/garageOpen.ts). */
+  garage(acts: ReturnType<typeof shopActions>, back: () => void, from: 'results' | 'title' | 'stop'): void {
+    const { flow, hud } = this.c;
+    const screen = flow.screen;
+    // a chunk that failed to load leaves the player where they were rather than on a dead button
+    void Promise.all([hud.loadGarage(), showcase()]).then(([g, sc]) => {
+      const el = document.getElementById('garage');
+      this.stand?.close();
+      this.stand = sc && el ? new sc.Showcase(this.c.stage(), this.c.race().view.group, this.c.save(), el) : null;
+      this.drop('garage'); // opened again over itself: the new one stands
+      if (!g || !this.put('garage', this.stand)) return back();
+      const shut = () => {
+        this.stand?.close();
+        this.stand = null;
+        this.drop('garage');
+        back();
+      };
+      // S13: a rebuilt career leaves the garage for the title card of the new one, wherever it was opened
+      const rebuilt = () => {
+        this.stand?.close();
+        this.stand = null;
+        this.drop('garage');
+        g.hide();
+        funnel.setScreen('title');
+        if (flow.screen !== 'title') return this.c.home();
+        this.c.race().build(this.c.save());
+        this.c.titleEl.classList.remove('hidden');
+        this.c.showTitle();
+      };
+      openGarage(g, this.c.save(), { ...acts, rebuilt }, shut, from, screen);
+    });
+  }
+
+  /** The race's best moment played again before the results, if its chunk is in; `after` either way. */
+  replay(rec: Replay, after: () => void): void {
+    const race = this.c.race();
+    const w = race.world;
+    void highlight().then((m) => {
+      // fetched at the start, so this is a tick later; a race left meanwhile, or no chunk, skips it
+      if (this.c.race() !== race || this.c.flow.screen !== 'results') return;
+      if (!m) return after();
+      const cine = new m.Highlight(rec, race.moments.tick, race.view, this.c.hud, (skipped) => {
+        this.drop('replay');
+        race.view.cine = 0;
+        race.view.rebind(w);
+        funnel.event('highlight', { skipped });
+        after();
+      });
+      if (!this.put('replay', cine)) after();
+    });
+  }
+
+  /** A top-three cup finish stands on the podium first (S09), not for a calm player. The bot gets it too, so
+   *  the smoke test walks through it when its race ends on the podium. */
+  celebrate(w: World, place: number, show: () => void): void {
+    if (MOTION.calm || place > 3) return show();
+    void podium().then((m) => {
+      if (this.c.flow.screen !== 'results') return;
+      if (!m) return show();
+      const save = this.c.save();
+      const p = new m.Podium(
+        this.c.stage(),
+        this.c.race().view,
+        w,
+        HATS[save.hat.cur],
+        BACKS[save.back.cur],
+        this.c.hud,
+        () => {
+          this.drop('podium');
+          show();
+        },
+      );
+      if (!this.put('podium', p)) show();
+    });
+  }
+
+  /** Launch mode over the title card, once its chunk is in. */
+  openLaunch(): void {
+    if (this.c.flow.over === 'launch') return;
+    this.lazy(
+      'launch',
+      () => import('./launchMode'),
+      this.onTitle,
+      ({ LaunchMode }) => {
+        const m = new LaunchMode(this.c.stage(), this.c.race().view.group, this.c.save(), this.c.app, () => {
+          this.drop('launch');
+          this.c.showTitle();
+        });
+        this.put('launch', m);
+      },
+    );
+  }
+
+  /** The title card is up with nothing over it: what a picker that was waiting on its chunk asks before it opens. */
+  readonly onTitle = (): boolean =>
+    this.c.flow.screen === 'title' && this.c.flow.over === null && !this.c.titleEl.classList.contains('hidden');
+
+  /**
+   * A screen that loads on first use (S03). One at a time: a second tap while a chunk is on its way does
+   * nothing, so two pickers can't stack. `still` is asked once it lands, so a race started in the meantime
+   * (Enter, the shift tile) doesn't get a picker on top of it. A chunk that fails twice is told on screen
+   * (src/lazy.ts) and leaves the player where they were; the next tap tries again.
+   */
+  lazy<M>(what: string, chunk: () => Promise<M>, still: () => boolean, open: (m: M) => void): void {
+    if (this.loading) return;
+    this.loading = true;
+    void load(what, withLate(chunk)).then((m) => {
+      this.loading = false;
+      if (m && still()) open(m);
+    });
+  }
+}

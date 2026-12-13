@@ -7,7 +7,18 @@
 import * as THREE from 'three';
 import { rivals } from './rivalsLoad';
 import type { WeaponKind } from '../sim/config';
-import { Kit, cached, kitMaterial, prim, rigidMesh, rigidParts, roundedBox, shared, toonMaterial } from './toon';
+import {
+  Kit,
+  cached,
+  capsule,
+  kitMaterial,
+  prim,
+  rigidMesh,
+  rigidParts,
+  roundedBox,
+  shared,
+  toonMaterial,
+} from './toon';
 import { Wobble } from './hats';
 
 export const JOINT = 0x34343c;
@@ -24,8 +35,7 @@ export const rbox = (w: number, h: number, d: number, r = Math.min(w, h, d) * 0.
   prim(`rb:${w},${h},${d},${r}`, () => roundedBox(w, h, d, r));
 export const ball = (r: number, seg = 8) => new THREE.SphereGeometry(r, seg, Math.round(seg * 0.75));
 /** A capsule along z. */
-export const rod = (r: number, len: number) =>
-  new THREE.CapsuleGeometry(r, Math.max(0.001, len - 2 * r), 2, 8).rotateX(Math.PI / 2);
+export const rod = (r: number, len: number) => capsule(r, Math.max(0.001, len - 2 * r)).rotateX(Math.PI / 2);
 
 import { buildRide } from './rides';
 

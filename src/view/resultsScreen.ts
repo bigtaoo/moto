@@ -24,6 +24,7 @@ import { Beats } from './resultBeat';
 import { MOTION } from './motion';
 import { sfx } from './audio';
 import { addDare } from './dareCard';
+import { load } from '../lazy';
 
 import type { RaceResult, ResultActions } from './results';
 
@@ -152,11 +153,11 @@ export class ResultsScreen {
       <h2 class="${res.place === 1 ? 'win' : ''}">${t('place', { o: ord(res.place) })}</h2>
       <div class="sub">${res.time.toFixed(1)} s</div>
       ${billHtml(res)}
-      ${n >= NEW.double && res.double > 0 && !res.doubled ? `<button class="double"><span>${icon('play')} ${t('double', { n: res.double })}</span><small>${t('watchAd')}</small></button>` : ''}
+      ${n >= NEW.double && res.double > 0 && !res.doubled ? `<button class="double"><span>${icon('play')} ${tl('double', { n: res.double })}</span><small>${tl('watchAd')}</small></button>` : ''}
       ${more(res, d, n)}
-      <div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.show ? ` <em>${t('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>
+      <div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.show ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>
       <div class="acts"><button class="primary again">${againLabel(res.league)}</button>
-      <div class="tiles">${garageButton(save)}${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${t('toMenu')}</button>` : ''}</div></div>`;
+      <div class="tiles">${garageButton(save)}${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${tl('toMenu')}</button>` : ''}</div></div>`;
     const guard = (f: () => void) => () => {
       if (this.armed) f();
     };
@@ -178,9 +179,8 @@ export class ResultsScreen {
     // S13: the fireworks rental goes up once per race, not again on every redraw; its own small chunk
     if (res.pit?.fx && this.boomed !== res) {
       this.boomed = res;
-      void import('./fireworks').then(
-        (m) => m.fireworks(this.el.parentElement ?? this.el),
-        () => {},
+      void load('fireworks', () => import('./fireworks'), { loud: false }).then((m) =>
+        m?.fireworks(this.el.parentElement ?? this.el),
       );
     }
     const wait = this.count(res, card);

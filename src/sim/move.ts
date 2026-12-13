@@ -2,6 +2,7 @@
 // until §3.3.98.
 
 import * as C from './config';
+import * as RC from './roadConfig';
 import { crash } from './combat';
 import { moveDown } from './down';
 import { land } from './stunts';
@@ -58,14 +59,14 @@ export function moveRider(w: World, r: Rider): void {
   const slip = air ? null : grip(w, r);
   const g = slip ? slip.grip : 1;
   if (!air) {
-    const target = r.braking || (r.finished && r.isPlayer) ? 0 : topNow(r) * (trail ? C.CUT.top : 1);
+    const target = r.braking || (r.finished && r.isPlayer) ? 0 : topNow(r) * (trail ? RC.CUT.top : 1);
     if (r.speed < target) r.speed = Math.min(target, r.speed + r.accel * pull(r) * C.DT);
     else r.speed = Math.max(target, r.speed - (r.braking ? C.BRAKE : C.COAST) * C.DT);
   }
   // Steering. On the road it is the grip that scales it; in the air there is none to carve with, so a
-  // lean is worth C.RAMP.airSteer of it -- enough to choose the lane to come down in (3.3.80).
+  // lean is worth RC.RAMP.airSteer of it -- enough to choose the lane to come down in (3.3.80).
   // A blow carries the rider sideways for a moment before they can steer against it either way.
-  const sg = air ? C.RAMP.airSteer : g;
+  const sg = air ? RC.RAMP.airSteer : g;
   if (r.isPlayer) {
     const step = r.steer * sg * C.DT;
     if (r.stagT === 0) r.x += clamp(r.wantX - r.x, -step, step);
@@ -93,7 +94,7 @@ export function moveRider(w: World, r: Rider): void {
   const cones =
     !air &&
     r.invT === 0 &&
-    r.speed > C.WORKS.crashSpeed &&
+    r.speed > RC.WORKS.crashSpeed &&
     r.x > hi + 0.05 &&
     hi < C.EDGE - 1e-6 &&
     R.worksHi(r.z) <= hi + 1e-6;
@@ -107,17 +108,17 @@ export function moveRider(w: World, r: Rider): void {
     if (!air) r.speed *= 0.985;
   }
   r.vx *= slip ? slip.carry : r.stagT > 0 ? C.SHOVE.carry : 0.82;
-  r.z += r.speed * C.DT * (trail ? C.CUT.gain : 1);
+  r.z += r.speed * C.DT * (trail ? RC.CUT.gain : 1);
   if (cones) return crash(w, r, 'cones', -3);
   if (slam) return crash(w, r, 'wall', r.x > 0 ? -3 : 3);
   if (air) return;
   // the end post of a trail's opening, for one caught halfway across
-  if (r.speed > C.WORKS.crashSpeed && R.postHit(r.x, r.pz, r.z)) return crash(w, r, 'wall', r.x > 0 ? -3 : 3);
+  if (r.speed > RC.WORKS.crashSpeed && R.postHit(r.x, r.pz, r.z)) return crash(w, r, 'wall', r.x > 0 ? -3 : 3);
   const ramp = R.rampHit(r.x, r.pz, r.z);
-  if (ramp && r.speed > C.RAMP.minSpeed) {
+  if (ramp && r.speed > RC.RAMP.minSpeed) {
     r.airT = r.airMax = Math.max(
       2,
-      Math.round(r.speed * C.RAMP.air * C.TICK_HZ * (w.mutator === 'lowgrav' ? MUTATOR.air : 1)),
+      Math.round(r.speed * RC.RAMP.air * C.TICK_HZ * (w.mutator === 'lowgrav' ? MUTATOR.air : 1)),
     );
     r.atkT = 0;
     w.events.push({ type: 'jump', rider: r.id });

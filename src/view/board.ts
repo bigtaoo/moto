@@ -5,6 +5,7 @@
 import { icon } from './icons';
 import { t } from '../i18n';
 import * as platform from '../platform';
+import { load } from '../lazy';
 
 /** Whether the platform has a board this game can open at all. */
 const have = (): boolean => {
@@ -27,8 +28,8 @@ export const dailyBoardButton = (): string =>
 
 /** One board, as a card over whatever is behind it (src/view/boardView.ts, fetched on the first press). */
 export function openBoard(app: HTMLElement, which: platform.BoardId): void {
-  void Promise.all([import('./boardView'), import('../i18n/late').then((l) => l.loadLate())]).then(([m]) =>
-    m.openBoard(app, which),
+  void load('board', () => Promise.all([import('./boardView'), import('../i18n/late').then((l) => l.loadLate())])).then(
+    (m) => m?.[0].openBoard(app, which),
   );
 }
 

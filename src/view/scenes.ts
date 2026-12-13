@@ -5,6 +5,7 @@
 import { icon } from './icons';
 import { openPage } from './subpage';
 import { t, money } from '../i18n';
+import { tl } from '../i18n/late';
 import { scenes, stakes, FREE_BACK, type Free, type Scene } from '../free';
 import { reached } from '../garageRules';
 import type { Save } from '../meta';
@@ -13,7 +14,7 @@ import { ghostBlock, ghostMark, wireGhost } from './freeGhost';
 /** One stage as a tile: its name, the odds it pays at, and a mark on the one the cup is at. */
 const sceneTile = (s: Scene, i: number, odds: boolean, mark = ''): string =>
   `<button class="shift pick${s.here ? ' on' : ''}" data-i="${i}"><span>${icon('flag')} ${s.name}</span>
-    <small>${s.here ? t('sceneHere') : odds ? t('sceneOdds', { n: s.edge.toFixed(1) }) : t('scenePurse', { n: s.prize.toFixed(1) })}${mark}</small></button>`;
+    <small>${s.here ? tl('sceneHere') : odds ? tl('sceneOdds', { n: s.edge.toFixed(1) }) : tl('scenePurse', { n: s.prize.toFixed(1) })}${mark}</small></button>`;
 
 /** Wire every tile on a page to `go`, and close the page behind it. */
 function wirePicks(page: { el: HTMLElement; close: () => void }, go: (i: number) => void): void {
@@ -35,9 +36,9 @@ export function openFree(app: HTMLElement, save: Save, go: (f: Free) => void): v
   // they go out of their way to put up, and at an outgrown stage it is a bad bet -- which is the point.
   const bets = [0, ...stakes(save.cash)];
   let bet = 0;
-  const rules = t('freeRules', { a: FREE_BACK[0].toFixed(1), b: FREE_BACK[1].toFixed(1), c: FREE_BACK[2].toFixed(1) });
+  const rules = tl('freeRules', { a: FREE_BACK[0].toFixed(1), b: FREE_BACK[1].toFixed(1), c: FREE_BACK[2].toFixed(1) });
   const chip = (b: number): string =>
-    `<button class="bet${b === bet ? ' on' : ''}" data-b="${b}">${b === 0 ? t('freeNoStake') : money(b)}</button>`;
+    `<button class="bet${b === bet ? ' on' : ''}" data-b="${b}">${b === 0 ? tl('freeNoStake') : money(b)}</button>`;
   const tiles = (): string => list.map((s, i) => sceneTile(s, i, bet > 0, ghostMark(s))).join('');
   const body = `<p class="ptip">${rules}</p>
       <div class="bets">${bets.map(chip).join('')}</div>
@@ -65,7 +66,7 @@ export function openFree(app: HTMLElement, save: Save, go: (f: Free) => void): v
 /** Where the next cup runs: this season's divisions, as far as the career has climbed. */
 export function openStop(app: HTMLElement, save: Save, go: (div: number) => void): void {
   const list = scenes(save).filter((s) => s.tier === save.tier && s.div <= reached(save));
-  const body = `<p class="ptip">${t('stopTip')}</p>
+  const body = `<p class="ptip">${tl('stopTip')}</p>
     <div class="tiles scenes">${list.map((s, i) => sceneTile(s, i, false)).join('')}</div>`;
   wirePicks(openPage(app, t('stopPick'), body), (i) => go(list[i].div));
 }

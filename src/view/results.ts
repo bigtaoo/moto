@@ -9,6 +9,7 @@
 // arrives waits for it, the latest one wins.
 
 import type { Save } from '../meta';
+import { LazySlot } from '../lazySlot';
 import type { CupEnd } from '../cup';
 import type { FeudOutcome, Nemesis } from '../feud';
 import type { DailyOutcome } from '../daily';
@@ -90,36 +91,40 @@ export interface ResultActions {
 }
 
 export class Results {
-  private screen: ResultsScreen | null = null;
-  private load: Promise<ResultsScreen> | null = null;
+  private readonly slot: LazySlot<ResultsScreen>;
   private pending: ((s: ResultsScreen) => void) | null = null;
 
-  constructor(private readonly el: HTMLElement) {}
-
-  /** Fetches the screen's chunk (once; again after a failure). */
-  preload(): Promise<ResultsScreen> {
+  constructor(el: HTMLElement) {
     // the cards' words are in the late table (src/i18n/late.ts), fetched with the chunk; it never fails
-    this.load ??= Promise.all([import('./resultsScreen'), import('../i18n/late').then((l) => l.loadLate())]).then(
-      ([m]) => (this.screen ??= new m.ResultsScreen(this.el)),
-      (e: unknown) => {
-        this.load = null;
-        throw e;
-      },
+    this.slot = new LazySlot('results', () =>
+      Promise.all([import('./resultsScreen'), import('../i18n/late').then((l) => l.loadLate())]).then(
+        ([m]) => new m.ResultsScreen(el),
+      ),
     );
-    return this.load;
   }
 
+  private get screen(): ResultsScreen | null {
+    return this.slot.value;
+  }
+
+  /** Fetches the screen's chunk (once; again after a failure), quietly: a race start's prefetch. */
+  preload(): Promise<ResultsScreen | null> {
+    return this.slot.get(false);
+  }
+
+  /** T02: a chunk that would not come at the finish says so, and its "try again" asks again, so the card the
+   *  player is waiting on still comes (before, they were left on a finished race with nothing to tap). */
   private run(f: (s: ResultsScreen) => void): void {
     if (this.screen) return f(this.screen);
     this.pending = f;
-    void this.preload().then(
-      (s) => {
+    void this.slot
+      .get(true, () => this.pending && this.run(this.pending))
+      .then((s) => {
         const p = this.pending;
+        if (!s) return; // still pending: the note's button tries again
         this.pending = null;
         p?.(s);
-      },
-      () => {},
-    );
+      });
   }
 
   get open(): boolean {

@@ -14,6 +14,7 @@ import * as platform from '../platform';
 import type { Hud } from './hud';
 import type { Controls } from './input';
 import type { Stage } from './stage';
+import { load } from '../lazy';
 
 /** What the pause menu and the page chrome need to reach back into the game. */
 export interface Wiring {
@@ -79,9 +80,9 @@ export function wireMenu(w: Wiring): void {
     // S11: the second page comes in its own chunk, with its words
     more: (card, offRoad) => {
       // its words are the late table's (src/i18n/late.ts), fetched with it: until then they would read English
-      void Promise.all([import('./moreOpts'), import('../i18n/late').then((l) => l.loadLate())]).then(([m]) =>
-        m.drawMore(card, w.save(), offRoad),
-      );
+      void load('moreOpts', () =>
+        Promise.all([import('./moreOpts'), import('../i18n/late').then((l) => l.loadLate())]),
+      ).then((m) => m?.[0].drawMore(card, w.save(), offRoad));
     },
   };
 }
@@ -107,25 +108,30 @@ const driving = (w: Wiring): boolean => (w.at() === 'race' && !w.paused()) || !!
  * browser says one is plugged in -- or already was, on a page that loaded with it.
  */
 function wireNav(w: Wiring): void {
-  let nav: Promise<typeof import('./menuNav')> | null = null;
+  let nav: Promise<typeof import('./menuNav') | null> | null = null;
   document.addEventListener('keydown', (e) => {
     if (!e.key.startsWith('Arrow') || driving(w)) return;
     e.preventDefault();
-    nav ??= import('./menuNav');
-    void nav.then((m) => m.key(e.key));
+    // quiet: the mouse and the fingers still work; the next arrow press tries again
+    nav ??= load('menuNav', () => import('./menuNav'), { loud: false }).then((m) => {
+      if (!m) nav = null;
+      return m;
+    });
+    void nav.then((m) => m?.key(e.key));
   });
   let pad = false;
   const plug = (): void => {
     if (pad) return;
     pad = true;
-    void import('./pad').then((m) =>
+    void load('pad', () => import('./pad'), { loud: false }).then((m) => {
+      if (!m) return void (pad = false); // the next plug-in tries again
       new m.Pad({
         controls: w.controls,
         racing: () => w.at() === 'race' && !w.paused(),
         paused: w.paused,
         setPaused: w.setPaused,
-      }).start(),
-    );
+      }).start();
+    });
   };
   addEventListener('gamepadconnected', plug);
   if ([...(navigator.getGamepads?.() ?? [])].some((g) => g)) plug();

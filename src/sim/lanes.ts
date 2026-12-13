@@ -3,6 +3,7 @@
 // Rivals, thugs and the headless bot all steer with these (src/sim/rival.ts, thug.ts, bot.ts).
 
 import * as C from './config';
+import * as RC from './roadConfig';
 import type { World } from './world';
 import type { Rider } from './types';
 import { cowAhead } from './hazards';
@@ -41,7 +42,7 @@ export function cutLine(w: World, r: Rider, want: number, plan: CutPlan = r, alw
   const i = R.nextCut(r.z);
   if (i < 0) return want;
   const c = R.cuts[i];
-  const K = C.CUT;
+  const K = RC.CUT;
   const s = c.side;
   if (R.trailAt(r.x, r.z) === s) {
     if (r.z > c.z1 - K.merge) return s > 0 ? C.LANE_X[3] : C.LANE_X[1];

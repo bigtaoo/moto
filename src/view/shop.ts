@@ -11,7 +11,7 @@ import type { WeaponKind } from '../sim/config';
 import { icon } from './icons';
 import { rivals } from './rivalsLoad';
 import { tierName } from '../names';
-import { t, money } from '../i18n';
+import { money } from '../i18n';
 import { tl, type LateKey } from '../i18n/late';
 import { TIERS } from '../sim/ladder';
 import '../style.s14.css';
@@ -35,9 +35,9 @@ function tag(save: Save, k: Wardrobe, i: number): { st: string; off: boolean; la
   const off = st === 'on' || st === 'locked' || (st === 'buy' && save.show < price);
   const label =
     st === 'on'
-      ? t('wearing')
+      ? tl('wearing')
       : st === 'owned'
-        ? t('wearIt')
+        ? tl('wearIt')
         : st === 'locked'
           ? `${icon('lock')} ${why(k, i)}`
           : money(price);
@@ -94,17 +94,17 @@ export function shopHtml(save: Save): string {
         `data-w="${k}"`,
         off,
         weaponThumb(k),
-        k === 'pan' || k === 'bat' || k === 'oil' ? t(CARRY_KEY[k]) : g!.weapon[k][0],
+        k === 'pan' || k === 'bat' || k === 'oil' ? tl(CARRY_KEY[k]) : g!.weapon[k][0],
         mine ? 'on' : 'buy',
-        mine ? t('packed') : money(price),
+        mine ? tl('packed') : money(price),
       );
     })
     .join('');
-  return `<div class="shop"><div class="cuphead">${t('paintShop')}</div><div class="paints">${paints}</div>
-    <div class="cuphead">${t('hatShop')}</div><div class="paints">${hats}</div>
+  return `<div class="shop"><div class="cuphead">${tl('paintShop')}</div><div class="paints">${paints}</div>
+    <div class="cuphead">${tl('hatShop')}</div><div class="paints">${hats}</div>
     <div class="cuphead">${tl('backShop')}</div><div class="paints">${backs}</div>
-    <small class="tip">${t('showTip')}</small>
-    <div class="cuphead">${t('bringWeapon')}</div><div class="carries">${carry}</div><small class="tip">${t('carryTip')}</small></div>`;
+    <small class="tip">${tl('showTip')}</small>
+    <div class="cuphead">${tl('bringWeapon')}</div><div class="carries">${carry}</div><small class="tip">${tl('carryTip')}</small></div>`;
 }
 
 /** Wire the shop's buttons; `guard` holds taps until the screen can be read. */

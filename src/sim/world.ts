@@ -4,6 +4,7 @@
 
 import { Prng } from './rng';
 import * as C from './config';
+import * as RC from './roadConfig';
 import * as L from './ladder';
 import * as LAW from './law';
 import { rivalThink } from './rival';
@@ -237,7 +238,7 @@ export class World {
     const speed = o.hv[i];
     const vx = (x - o.hx[at(l + 3)]) * (C.TICK_HZ / 3);
     const t = l * C.DT;
-    return { x: clamp(x + vx * t * predict, -C.CUT.outer, C.CUT.outer), z: z + speed * t, speed, vx };
+    return { x: clamp(x + vx * t * predict, -RC.CUT.outer, RC.CUT.outer), z: z + speed * t, speed, vx };
   }
 
   /** Progress in seconds since the start signal. */

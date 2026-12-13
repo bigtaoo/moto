@@ -11,7 +11,8 @@ import { DESKTOP } from '../device';
 import { CAN_BUZZ } from '../haptics';
 import type { QualityMode } from './quality';
 import { CUP_RACES } from '../cup';
-import { t, NATIVE, CODES, isLang, type Key, type Lang } from '../i18n';
+import { t, NATIVE, CODES, isLang, type Lang } from '../i18n';
+import { tl, type LateKey } from '../i18n/late';
 
 export interface MenuSettings {
   music: boolean;
@@ -42,7 +43,7 @@ export interface MenuActions {
 
 const QUALITIES: QualityMode[] = ['auto', 'low', 'high'];
 
-const Q_NAMES: Record<QualityMode, Key> = { auto: 'qAuto', low: 'qLow', high: 'qHigh' };
+const Q_NAMES: Record<QualityMode, LateKey> = { auto: 'qAuto', low: 'qLow', high: 'qHigh' };
 
 export class Menu {
   /** Set by the game; the menu calls these. */
@@ -167,9 +168,9 @@ export class Menu {
       `<button class="opt ${on ? '' : 'off'}" data-a="${a}"><span>${label}</span><b>${val}</b></button>`;
     if (this.page === 'langs') {
       const cur = s.lang;
-      card.innerHTML = `<h2>${t('language')}</h2>
+      card.innerHTML = `<h2>${tl('language')}</h2>
         <div class="opts langs">
-          ${sw('l:', t('langAuto'), s.auto.toUpperCase(), cur === null)}
+          ${sw('l:', tl('langAuto'), s.auto.toUpperCase(), cur === null)}
           ${CODES.map((c) => sw(`l:${c}`, NATIVE[c], '', cur === c)).join('')}
         </div>
         <button class="primary" data-a="back">${icon('left')} ${t('back')}</button>`;
@@ -184,36 +185,36 @@ export class Menu {
       const kind = controlKind();
       const tips = [
         `${t(STEER_WORD[kind])} · ${t(SLAP_WORD[kind])}`,
-        t('howTell'),
-        t(DESKTOP ? 'howChargeKeys' : 'howCharge'),
-        t('howShove'),
-        t('howTaunt'),
-        t('howHeat'),
-        t('howCup', { n: s.cupOf }),
-        `${t('nem')}: ${t('nemTip')}`,
+        tl('howTell'),
+        tl(DESKTOP ? 'howChargeKeys' : 'howCharge'),
+        tl('howShove'),
+        tl('howTaunt'),
+        tl('howHeat'),
+        tl('howCup', { n: s.cupOf }),
+        `${t('nem')}: ${tl('nemTip')}`,
       ];
-      card.innerHTML = `<h2>${t('howTo')}</h2><ul class="howto">${tips.map((x) => `<li>${x}</li>`).join('')}</ul>
+      card.innerHTML = `<h2>${tl('howTo')}</h2><ul class="howto">${tips.map((x) => `<li>${x}</li>`).join('')}</ul>
         <button class="primary" data-a="back">${t('back')}</button>`;
       return;
     }
     const race = this.mode === 'pause';
     card.innerHTML = `<h2>${t(race ? 'paused' : 'settings')}</h2>
-      <button class="primary" data-a="resume">${icon(race ? 'play' : 'left')} ${t(race ? 'resume' : 'back')}</button>
+      <button class="primary" data-a="resume">${icon(race ? 'play' : 'left')} ${race ? tl('resume') : t('back')}</button>
       <div class="opts">
         ${sw('music', t('music'), t(s.music ? 'on' : 'off'), s.music)}
-        ${sw('sfx', t('effects'), t(s.sfx ? 'on' : 'off'), s.sfx)}
-        ${CAN_BUZZ ? sw('haptics', t('vibration'), t(s.haptics ? 'on' : 'off'), s.haptics) : ''}
+        ${sw('sfx', tl('effects'), t(s.sfx ? 'on' : 'off'), s.sfx)}
+        ${CAN_BUZZ ? sw('haptics', tl('vibration'), t(s.haptics ? 'on' : 'off'), s.haptics) : ''}
         ${sw('shake', t('shake'), t(s.shake ? 'on' : 'off'), s.shake)}
-        ${sw('quality', t('graphics'), t(Q_NAMES[s.quality]))}
-        ${sw('langs', t('language'), (s.lang ?? s.auto).toUpperCase())}
+        ${sw('quality', tl('graphics'), tl(Q_NAMES[s.quality]))}
+        ${sw('langs', tl('language'), (s.lang ?? s.auto).toUpperCase())}
         <button class="opt" data-a="more"><span>${t('moreOpts')}</span><b>${icon('right')}</b></button>
-        <button class="opt" data-a="help"><span>${t('howTo')}</span><b>?</b></button>
+        <button class="opt" data-a="help"><span>${tl('howTo')}</span><b>?</b></button>
       </div>
       ${
         race
           ? `<div class="opts">
         <button class="opt" data-a="restart"><span>${icon('left')} ${t('restart')}</span></button>
-        <button class="opt" data-a="home"><span>${icon('left')} ${t('toMenu')}</span></button>
+        <button class="opt" data-a="home"><span>${icon('left')} ${tl('toMenu')}</span></button>
       </div>`
           : ''
       }`;

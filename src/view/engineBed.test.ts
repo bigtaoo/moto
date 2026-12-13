@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import type { BedName, BedOut } from './audio';
+import type { BedOut } from './audio';
+import type { BedName } from './audioFiles';
 import { EngineBed, RIVAL_SLOTS, type Heard } from './engineBed';
 
 vi.mock('./audio', () => ({ bed: () => null, duckMusic: vi.fn(), sfx: { tyre: vi.fn() } }));

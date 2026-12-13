@@ -18,6 +18,7 @@ import type { RaceResult } from './view/results';
 import * as platform from './platform';
 import * as funnel from './funnel';
 import * as tele from './telemetry';
+import { load } from './lazy';
 
 /**
  * What a race counts beyond its pay -- the profile (S11, cup races: `prof`), the week, the book and S14's
@@ -25,13 +26,11 @@ import * as tele from './telemetry';
  * in between loses this one race from those counts and nothing else.
  */
 export function tallyLater(save: Save, w: World, falls: number, prof?: ProfCount): void {
-  void import('./raceTally').then(
-    (m) => {
-      m.tallyRace(save, w, falls, prof);
-      storeSave(save);
-    },
-    () => {},
-  );
+  void load('raceTally', () => import('./raceTally'), { loud: false }).then((m) => {
+    if (!m) return;
+    m.tallyRace(save, w, falls, prof);
+    storeSave(save);
+  });
 }
 
 /** `falls`: times the player came off this race. */
