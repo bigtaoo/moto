@@ -1,0 +1,170 @@
+// T03 (§3.3.119): the boot (src/app/boot.ts) had no test. Everything it reaches out to is a stand-in
+// here; what is checked is its order and its two ends -- no WebGL puts up the blocker and stops, a good
+// boot builds the race behind the card, lets the card's button work and starts a new player's first race.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { parseSave } from '../meta';
+
+const h = vi.hoisted(() => ({
+  noGl: false,
+  saved: 0,
+  off: false,
+  races: 0,
+  log: [] as string[],
+}));
+
+vi.mock('../saveStore', async (orig) => {
+  const m = await orig<typeof import('../saveStore')>();
+  const store = new m.SaveStore();
+  store.write = () => {
+    h.saved++;
+  };
+  return { ...m, store };
+});
+vi.mock('../view/stage', () => ({
+  Stage: class {
+    tier = 2;
+    qualityMode = 'auto';
+    constructor() {
+      if (h.noGl) throw new Error('no WebGL');
+    }
+    setQualityMode() {}
+  },
+}));
+vi.mock('../view/audio', () => ({
+  setMuted: () => undefined,
+  setChannel: () => undefined,
+  setVolume: () => undefined,
+}));
+vi.mock('../view/audioFiles', () => ({ preloadAudio: () => undefined }));
+vi.mock('../view/access', () => ({ ACCESS: { cb: false } }));
+vi.mock('../view/blocker', () => ({
+  blocker: (_app: unknown, why: string) => {
+    h.log.push(`blocker:${why}`);
+    return { remove: () => undefined };
+  },
+}));
+vi.mock('../view/motion', () => ({ setCalm: () => undefined }));
+vi.mock('../view/sceneryLoad', () => ({ loadScenery: () => Promise.resolve() }));
+vi.mock('../view/screenFxLoad', () => ({ loadScreenFx: () => Promise.resolve() }));
+vi.mock('../view/rivalsLoad', () => ({ loadRivals: () => Promise.resolve() }));
+vi.mock('../saveBoot', async () => {
+  const { parseSave } = await import('../meta');
+  return {
+    loadSave: () => {
+      const save = parseSave(null);
+      save.races = h.races;
+      return Promise.resolve({ save, off: h.off });
+    },
+  };
+});
+vi.mock('../shopping', () => ({ counted: () => [] }));
+vi.mock('../haptics', () => ({ setHaptics: () => undefined }));
+vi.mock('../i18n', () => ({ loadLang: () => Promise.resolve(), t: (k: string) => k }));
+vi.mock('../lazy', () => ({ load: () => Promise.resolve(null) }));
+vi.mock('../platform', () => ({
+  initPlatform: () => Promise.resolve(),
+  language: () => 'en',
+  audioEnabled: () => true,
+  payOn: () => false,
+  gameReady: () => h.log.push('gameReady'),
+}));
+vi.mock('../funnel', () => ({
+  event: () => undefined,
+  startTutorial: () => h.log.push('tutorial'),
+}));
+vi.mock('../telemetry', () => ({ begin: () => undefined, qualityChanged: () => undefined }));
+vi.mock('../errorReport', () => ({
+  bootMark: (m: string) => h.log.push(`mark:${m}`),
+  noWebgl: () => h.log.push('noWebgl'),
+  bootDone: () => h.log.push('bootDone'),
+}));
+
+vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+  cb(0);
+  return 1;
+});
+
+const { boot } = await import('./boot');
+
+function parts() {
+  const hidden = new Set<string>();
+  let enabled = false;
+  const button = { removeAttribute: () => (enabled = true) };
+  const titleEl = {
+    classList: { add: (c: string) => hidden.add(c) },
+    querySelector: (sel: string) => (sel === 'button' ? button : null),
+  };
+  const d = {
+    parts: { app: {}, titleEl, hud: { flash: (k: string) => h.log.push(`flash:${k}`), setSound: () => undefined } },
+    flow: { announce: () => h.log.push('announce'), glLost: false },
+    race: {
+      build: () => h.log.push('build'),
+      view: { prewarm: () => Promise.resolve() },
+    },
+    showTitle: () => h.log.push('title'),
+    startRace: () => h.log.push('startRace'),
+    setPaused: () => undefined,
+    stage: null as unknown,
+    save: null as unknown,
+    bootAch: null as unknown,
+  };
+  const canvas = { addEventListener: () => undefined };
+  const frame = vi.fn();
+  const b = { canvas, params: new URLSearchParams(), localize: () => h.log.push('localize'), frame, bot: false };
+  return { d, b, hidden, enabled: () => enabled, frame };
+}
+
+beforeEach(() => {
+  h.noGl = false;
+  h.saved = 0;
+  h.off = false;
+  h.races = 0;
+  h.log.length = 0;
+});
+
+describe('boot', () => {
+  it('without WebGL puts up the blocker, hides the title card and stops there', async () => {
+    h.noGl = true;
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { d, b, hidden, frame } = parts();
+    await boot(d as never, b as never);
+    err.mockRestore();
+    expect(h.log).toEqual(['mark:bridge', 'localize', 'blocker:noGl', 'noWebgl']);
+    expect(hidden.has('hidden')).toBe(true);
+    expect(d.save).toBeNull();
+    expect(frame).not.toHaveBeenCalled();
+  });
+
+  it("builds the first race behind the card, frees its button and starts a new player's first race", async () => {
+    const { d, b, enabled, frame } = parts();
+    await boot(d as never, b as never);
+    expect(h.log).toEqual([
+      'mark:bridge',
+      'localize',
+      'mark:save',
+      'build',
+      'announce',
+      'title',
+      'startRace',
+      'tutorial',
+      'gameReady',
+      'bootDone',
+    ]);
+    expect(enabled()).toBe(true);
+    expect(frame).toHaveBeenCalled();
+    expect(h.saved).toBe(1);
+    expect(d.bootAch).toEqual([]);
+  });
+
+  it('leaves a returning player on the title card, and writes nothing on a save it could not read', async () => {
+    h.races = 4;
+    h.off = true;
+    const { d, b } = parts();
+    await boot(d as never, b as never);
+    expect(h.log).not.toContain('startRace');
+    expect(h.log).not.toContain('tutorial');
+    expect(h.log).toContain('flash:savesOff');
+    expect(h.saved).toBe(0);
+    expect((d.save as ReturnType<typeof parseSave>).races).toBe(4);
+  });
+});

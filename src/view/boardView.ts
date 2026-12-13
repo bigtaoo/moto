@@ -8,6 +8,7 @@ import { tl } from '../i18n/late';
 import * as platform from '../platform';
 import { signIn } from '../accountSave';
 import * as funnel from '../funnel';
+import { need } from './dom';
 
 function row(e: platform.BoardEntry): HTMLElement {
   const r = document.createElement('div');
@@ -65,9 +66,9 @@ export function openBoard(app: HTMLElement, which: platform.BoardId): void {
   el.className = 'overlay boardview';
   const head = which === 'daily_points' ? t('boardDaily') : tl('boardTitle');
   el.innerHTML = `<div class="card small"><h2>${icon('star')} ${head}</h2><div class="rows"></div><button class="primary">${t('back')}</button></div>`;
-  el.querySelector('button')!.onclick = () => el.remove();
+  need<HTMLButtonElement>(el, 'button').onclick = () => el.remove();
   app.appendChild(el);
-  const rows = el.querySelector<HTMLElement>('.rows')!;
+  const rows = need<HTMLElement>(el, '.rows');
   load(rows, which);
-  signInButton(el.querySelector<HTMLElement>('.card')!, rows, which);
+  signInButton(need<HTMLElement>(el, '.card'), rows, which);
 }

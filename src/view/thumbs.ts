@@ -61,19 +61,23 @@ function shot(key: string, make: () => THREE.Object3D | null): string {
   if (hit !== undefined) return hit;
   let url = '';
   try {
-    if (open()) {
+    const ok = open();
+    const sc = scene;
+    const cm = cam;
+    const g = gl;
+    if (ok && sc && cm && g) {
       const obj = make();
       if (obj) {
-        scene!.add(obj);
+        sc.add(obj);
         const box = new THREE.Box3().setFromObject(obj);
         const c = box.getCenter(new THREE.Vector3());
         // far enough back that the bounding sphere fits the 30 degree frame, from three quarters above
-        const d = (box.getSize(new THREE.Vector3()).length() / 2 / Math.sin((cam!.fov * Math.PI) / 360)) * 0.98;
-        cam!.position.set(c.x + d * 0.62, c.y + d * 0.42, c.z + d * 0.66);
-        cam!.lookAt(c);
-        gl!.render(scene!, cam!);
-        url = gl!.domElement.toDataURL('image/png');
-        scene!.remove(obj);
+        const d = (box.getSize(new THREE.Vector3()).length() / 2 / Math.sin((cm.fov * Math.PI) / 360)) * 0.98;
+        cm.position.set(c.x + d * 0.62, c.y + d * 0.42, c.z + d * 0.66);
+        cm.lookAt(c);
+        g.render(sc, cm);
+        url = g.domElement.toDataURL('image/png');
+        sc.remove(obj);
       }
     }
   } catch {

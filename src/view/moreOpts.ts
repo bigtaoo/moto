@@ -8,7 +8,7 @@ import { ACCESS } from './access';
 import { icon } from './icons';
 import { t } from '../i18n';
 import { tl } from '../i18n/late';
-import { storeSave, type Save } from '../meta';
+import type { Save } from '../meta';
 import { changeMore } from '../settingsMore';
 import { store } from '../saveStore';
 
@@ -76,8 +76,8 @@ export function drawMore(card: HTMLElement, save: Save, offRoad: boolean): void 
         return;
       }
       const b = (e.target as Element).closest<HTMLElement>('[data-m]');
-      if (!b || b.tagName === 'INPUT') return;
-      const m = b.dataset.m!;
+      const m = b?.dataset.m;
+      if (!b || !m || b.tagName === 'INPUT') return;
       switch (m) {
         case 'cb':
           changeMore.cb(save, !save.cb);
@@ -109,7 +109,7 @@ export function drawMore(card: HTMLElement, save: Save, offRoad: boolean): void 
           return;
         case 'yes': {
           ac.abort();
-          storeSave(changeMore.wipe(save));
+          changeMore.wipe(save); // kept by the flow layer (src/settingsMore.ts)
           card.innerHTML = `<h2>${tl('wipe')}</h2>`;
           // the fresh save is written before the page starts over on it
           void store.settled().then(() => location.reload());

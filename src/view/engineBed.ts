@@ -202,6 +202,8 @@ export class EngineBed {
     const o = this.where();
     if (!o) return this.stop(false);
     if (!this.mix) this.open(o);
+    const { mix, tone } = this;
+    if (!mix || !tone) return;
     if (ride !== this.ride) this.mount(ride);
     const r = rideOf(ride);
     // a race can start a moment after the tap that unlocks audio, before the files are decoded: each loop
@@ -211,19 +213,19 @@ export class EngineBed {
       if (!l) {
         const b = o.buf(L.n);
         if (!b) return;
-        l = this.engine[i] = new Loop(o, L.n, b, this.tone!);
+        l = this.engine[i] = new Loop(o, L.n, b, tone);
       }
       l.set(L.lo + (L.hi - L.lo) * s, BED_VOL * (L.v0 + (L.v1 - L.v0) * s));
     });
-    this.tone!.frequency.setTargetAtTime(900 + 5000 * s, o.ctx.currentTime, 0.1);
+    tone.frequency.setTargetAtTime(900 + 5000 * s, o.ctx.currentTime, 0.1);
     if (!this.wind) {
       const w = o.buf('wind');
-      if (w) this.wind = new Loop(o, 'wind', w, this.mix!);
+      if (w) this.wind = new Loop(o, 'wind', w, mix);
     }
     const g = clamp01((s - 0.25) / 0.75) ** 1.5;
     this.wind?.set(0.8 + 0.5 * s, BED_VOL * WIND_VOL * g);
-    this.scatter(o, dt, r, s);
-    this.rivals(o, heard);
+    this.scatter(o, mix, dt, r, s);
+    this.rivals(o, mix, heard);
     this.tyres(turn, mps);
     const d = Math.round(s * 10) / 10;
     if (d !== this.ducked) duckMusic((this.ducked = d));
@@ -270,7 +272,7 @@ export class EngineBed {
   }
 
   /** The cart's rattle and the chair's casters: random grains, more of them the faster it goes. */
-  private scatter(o: BedOut, dt: number, r: Ride, s: number): void {
+  private scatter(o: BedOut, mix: GainNode, dt: number, r: Ride, s: number): void {
     const gr = r.grain;
     const b = gr && s > 0.05 ? o.buf(gr.n) : undefined;
     if (!gr || !b) return;
@@ -281,7 +283,7 @@ export class EngineBed {
       src.playbackRate.value = 0.9 + Math.random() * 0.25;
       const g = o.ctx.createGain();
       g.gain.value = BED_VOL * gr.vol * (0.6 + 0.4 * Math.random()) * (0.5 + 0.5 * s);
-      src.connect(g).connect(this.mix!);
+      src.connect(g).connect(mix);
       src.onended = () => {
         this.grains.delete(src);
         src.disconnect();
@@ -296,7 +298,7 @@ export class EngineBed {
    * The RIVAL_SLOTS nearest rivals, each on its ride's signature loop, fading with distance. A rival keeps
    * its slot while it stays among the nearest, so its engine doesn't jump from one loop to another.
    */
-  private rivals(o: BedOut, heard: readonly Heard[]): void {
+  private rivals(o: BedOut, mix: GainNode, heard: readonly Heard[]): void {
     const near = [...heard].sort((a, b) => a.dz - b.dz).slice(0, RIVAL_SLOTS);
     const slots = this.slots;
     for (let k = 0; k < slots.length; k++) {
@@ -317,7 +319,7 @@ export class EngineBed {
         const k = slots.indexOf(null);
         const b = o.buf(L.n);
         if (k < 0 || !b) continue;
-        sl = slots[k] = { id: h.id, loop: new Loop(o, L.n, b, this.mix!) };
+        sl = slots[k] = { id: h.id, loop: new Loop(o, L.n, b, mix) };
       }
       // a small detune per rider, so two on the same ride don't beat against the player's own loop
       const detune = 1 + 0.03 * ((h.id % 3) - 1);

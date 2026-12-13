@@ -295,7 +295,7 @@ export class Hud {
    */
   pop(text: string, kind = ''): void {
     const box = this.popBox;
-    while (box.childElementCount >= POP_MAX) box.firstElementChild!.remove();
+    while (box.childElementCount >= POP_MAX) box.firstElementChild?.remove();
     const el = document.createElement('div');
     el.className = `pop ${kind}`;
     el.textContent = text;

@@ -24,6 +24,7 @@ import { loadScenery } from '../view/sceneryLoad';
 import { loadScreenFx } from '../view/screenFxLoad';
 import { loadRivals } from '../view/rivalsLoad';
 import type { Director } from './director';
+import { need } from '../view/dom';
 
 /** How long the first race waits for the scenery chunk (S07), in ms. */
 const SCENERY_WAIT = 2500;
@@ -139,7 +140,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   // every shader built before the first frame, so the race doesn't hitch on its first hits
   await d.race.view.prewarm();
   d.flow.announce();
-  titleEl.querySelector('button')!.removeAttribute('disabled'); // a race is ready: the card's button works now
+  need<HTMLButtonElement>(titleEl, 'button').removeAttribute('disabled'); // a race is ready: the card's button works now
   d.showTitle();
   requestAnimationFrame(b.frame);
   // The first real draw costs a frame of its own - the uploads and pipeline validation the prewarm's compile

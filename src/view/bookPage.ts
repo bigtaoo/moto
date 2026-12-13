@@ -14,19 +14,19 @@ import { lookArt, lookName } from './lookArt';
 import { rideThumb, weaponThumb } from './thumbs';
 import { rideName } from './garage';
 import { colOf, type Col } from '../col';
-import { PAGES, PAGE_PRIZE, entries, pageDone, claimPage, bookCount, type Page, type Entry } from '../book';
+import { PAGES, PAGE_PRIZE, entries, pageDone, takePage, bookCount, type Page, type Entry } from '../book';
 import { TRACKS, target } from '../ach2';
 import { ACHIEVEMENTS, type Unlocked } from '../rewards';
 import { ROSTER, type WeaponKind } from '../sim/config';
 import { rarity, source, type Look } from '../wardrobe';
 import { riderLabel } from '../names';
-import { storeSave, type Save } from '../meta';
+import type { Save } from '../meta';
 import { t, money, type Key } from '../i18n';
 import { tl, loadLate, type LateKey } from '../i18n/late';
 import { loadRivals, rivals } from './rivalsLoad';
 import type { Gear } from '../i18n/talk.en';
-import * as funnel from '../funnel';
 import '../style.collect.css';
+import { need } from './dom';
 
 const CARRY: Record<string, LateKey> = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' };
 /** S12's four are named in the rivals' lazy text (src/view/talk.ts); null if it could not be fetched. */
@@ -157,10 +157,10 @@ export function openBook(app: HTMLElement, save: Save, fresh: Unlocked[] = [], a
       tl('bkHead', { n, m: all }),
       '<div class="book"><div class="tabs"></div><div class="pg"></div></div>',
     );
-    const body = page.el.querySelector<HTMLElement>('.pbody')!;
+    const body = need<HTMLElement>(page.el, '.pbody');
     body.classList.add('bookbody');
-    const tabs = page.el.querySelector<HTMLElement>('.tabs')!;
-    const pg = page.el.querySelector<HTMLElement>('.pg')!;
+    const tabs = need<HTMLElement>(page.el, '.tabs');
+    const pg = need<HTMLElement>(page.el, '.pg');
     let frame = 0;
     const show = (p: Page): void => {
       tabs.innerHTML = PAGES.map(
@@ -176,9 +176,7 @@ export function openBook(app: HTMLElement, save: Save, fresh: Unlocked[] = [], a
       const take = pg.querySelector<HTMLButtonElement>('.take');
       if (take)
         take.onclick = () => {
-          if (!claimPage(save, c, p)) return;
-          storeSave(save);
-          funnel.event('book_page', { page: p });
+          if (!takePage(save, c, p)) return;
           show(p);
         };
       // the pictures on the next frame: the tab is up first

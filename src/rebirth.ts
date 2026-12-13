@@ -5,7 +5,8 @@
 //
 // Rules only; the screen and its ceremony are src/view/rebirthScreen.ts. Not on the first screen.
 
-import type { Save } from './meta';
+import { storeSave, type Save } from './meta';
+import * as funnel from './funnel';
 import { TIERS } from './sim/ladder';
 import { newCup } from './cup';
 import { newFeud } from './feud';
@@ -65,4 +66,15 @@ export function rebuild(save: Save): Rebuilt | null {
     save.paint.cur = paint;
   }
   return { n: save.reborn, pay: rebornPay(save.reborn), was, paint };
+}
+
+/** T03: the rebuild screen's second tap. Rebuilt, saved at once (a tab closed in the middle of the ceremony
+ *  still wakes up rebuilt) and reported with what the career had; null, and nothing kept, if it can't be. */
+export function rebuildNow(save: Save): Rebuilt | null {
+  const before = { cash: save.cash, races: save.races, endless: save.endless };
+  const r = rebuild(save);
+  if (!r) return null;
+  storeSave(save);
+  funnel.event('rebirth', { n: r.n, pay: r.pay, paint: r.paint, ...before });
+  return r;
 }

@@ -99,6 +99,8 @@ function bodyGeo(body: number, ride: number, mark: number): THREE.BufferGeometry
 export class DollRig {
   readonly group = new THREE.Group();
   private readonly mesh: THREE.SkinnedMesh;
+  /** The mesh's bounding sphere: moved with the pelvis and grown with the head, by hand. */
+  private readonly sphere = new THREE.Sphere(new THREE.Vector3(), 2.4);
   private readonly bones = Array.from({ length: BONES }, () => new THREE.Bone());
   private readonly torso = this.bones[TORSO];
   private readonly head = this.bones[HEADB];
@@ -113,7 +115,7 @@ export class DollRig {
       cached(`rag:${body}:${ride}:${mark}`, () => bodyGeo(body, ride, mark)),
       mat,
       this.bones,
-      new THREE.Sphere(new THREE.Vector3(), 2.4),
+      this.sphere,
     );
     this.group.add(this.mesh, ...this.bones);
     this.show(false);
@@ -122,7 +124,7 @@ export class DollRig {
   /** A hat on the head, and a head `scale` times the size (the big-heads week). */
   dress(hat: THREE.Object3D | null, scale = 1): void {
     this.head.scale.setScalar(scale);
-    this.mesh.boundingSphere!.radius = 2.4 + scale - 1;
+    this.sphere.radius = 2.4 + scale - 1;
     if (!hat) return;
     hat.position.y = 0.17;
     this.head.add(hat);
@@ -152,7 +154,7 @@ export class DollRig {
     this.torso.position.copy(w[PELVIS]);
     this.torso.quaternion.setFromRotationMatrix(m4);
     this.head.position.copy(w[HEAD]);
-    this.mesh.boundingSphere!.center.copy(w[PELVIS]);
+    this.sphere.center.copy(w[PELVIS]);
     this.head.quaternion.copy(this.torso.quaternion);
     if (roll) this.head.rotateZ(roll);
     // dazed: stars round the head once the body has hit the road

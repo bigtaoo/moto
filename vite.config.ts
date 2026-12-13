@@ -94,15 +94,26 @@ export default defineConfig({
     exclude: ['**/node_modules/**', '**/.git/**', '.claude/**'],
     coverage: {
       provider: 'v8',
-      include: ['src/*.ts', 'src/sim/**/*.ts', 'src/i18n/index.ts', 'src/view/audio.ts', 'src/view/quality.ts'],
+      include: [
+        'src/*.ts',
+        'src/app/**/*.ts',
+        'src/sim/**/*.ts',
+        'src/i18n/index.ts',
+        'src/view/audio.ts',
+        'src/view/quality.ts',
+      ],
       exclude: ['src/**/*.test.ts', 'src/main.ts', 'src/platform.ts', 'src/haptics.ts'],
       reporter: ['text-summary'],
       // S03: floors a little under what the suite reached on 12-08 (sim 98.9 / 98.3 / 99.4 / 97.6 and
       // flow 90.1 / 86.1 / 82.7 / 82.9, lines / statements / functions / branches), so a change that
-      // lands untested code in either layer fails `npm run check` instead of slowly wearing them down
+      // lands untested code in either layer fails `npm run check` instead of slowly wearing them down.
+      // T03 (§3.3.119): src/app/ counted too (73.0 / 69.8 / 47.6 / 57.4 on 12-13, with director, boot,
+      // launch mode, the ghost and the race tested; the over-screens are the gap), and the flow's floors
+      // raised to what its new tests reached (93.9 / 92.3 / 90.2 / 86.8)
       thresholds: {
         'src/sim/**/*.ts': { lines: 98, statements: 97, functions: 98, branches: 96 },
-        'src/*.ts': { lines: 89, statements: 85, functions: 81, branches: 81 },
+        'src/*.ts': { lines: 92, statements: 90, functions: 88, branches: 84 },
+        'src/app/**/*.ts': { lines: 70, statements: 67, functions: 45, branches: 55 },
       },
     },
   },

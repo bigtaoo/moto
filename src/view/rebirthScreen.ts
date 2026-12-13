@@ -6,14 +6,15 @@ import '../style.rebirth.css';
 import { icon } from './icons';
 import { t } from '../i18n';
 import { tl, type LateKey } from '../i18n/late';
-import { canRebuild, rebirthNeed, rebirthPaint, rebuild, type Rebuilt } from '../rebirth';
+import { canRebuild, rebirthNeed, rebirthPaint, rebuildNow, type Rebuilt } from '../rebirth';
 import { rebornPay } from '../career';
 import { PAINTS } from '../shop';
 import { TIERS } from '../sim/ladder';
 import { stageName, tierName } from '../names';
-import { storeSave, type Save } from '../meta';
+import type { Save } from '../meta';
 import * as funnel from '../funnel';
 import { sfx } from './audio';
+import { need } from './dom';
 
 // the rebuild's paints are all reborn ones, named in the late table. Not view/shop.ts's paintName: importing
 // the garage chunk from this one split i18n and names out of the first screen (0.6 kB, 3.3.109).
@@ -61,7 +62,7 @@ export function openRebirth(save: Save, back: () => void, done: () => void): voi
     <button class="back">${icon('left')} ${t('back')}</button></div>
     <p class="rbbody">${tl('rbBody', { stage: stageName(0, 0) })}</p><p class="rbkeep">${tl('rbKeep')}</p>${gets(save)}
     ${ready ? `<button class="primary rbgo">${tl('rbGo')}</button>` : `<div class="rbneed">${icon('lock')} ${tl('rbNeed', { tier: tierName(top), n: rebirthNeed(save) })}</div>`}</div>`;
-  el.querySelector<HTMLButtonElement>('.back')!.onclick = close;
+  need<HTMLButtonElement>(el, '.back').onclick = close;
   el.onclick = (e) => {
     if (e.target === el) close();
   };
@@ -76,14 +77,10 @@ function sure(el: HTMLElement, save: Save, close: () => void, done: () => void):
   const card = el.querySelector('.card') as HTMLElement;
   card.innerHTML = `<h2>${tl('rbHead')}</h2><p class="rbbody">${tl('rbSure')}</p>
     <button class="primary rbyes">${tl('rbYes')}</button><button class="back rbno">${tl('rbNo')}</button>`;
-  card.querySelector<HTMLButtonElement>('.rbno')!.onclick = close;
-  card.querySelector<HTMLButtonElement>('.rbyes')!.onclick = () => {
-    const before = { cash: save.cash, races: save.races, endless: save.endless };
-    const r = rebuild(save);
+  need<HTMLButtonElement>(card, '.rbno').onclick = close;
+  need<HTMLButtonElement>(card, '.rbyes').onclick = () => {
+    const r = rebuildNow(save);
     if (!r) return close();
-    // saved at once: a tab closed in the middle of the ceremony still wakes up rebuilt
-    storeSave(save);
-    funnel.event('rebirth', { n: r.n, pay: r.pay, paint: r.paint, ...before });
     el.onclick = null;
     ceremony(card, r, done, el);
   };
@@ -98,7 +95,7 @@ function ceremony(card: HTMLElement, r: Rebuilt, done: () => void, el: HTMLEleme
     ${r.paint >= 0 ? `<div class="rbline rb3">${swatch(r.paint)}<span>${paintName(r.paint)}</span></div>` : ''}
     <button class="primary rbride">${tl('rbRide')} ${icon('play')}</button>`;
   sfx.fanfare();
-  card.querySelector<HTMLButtonElement>('.rbride')!.onclick = () => {
+  need<HTMLButtonElement>(card, '.rbride').onclick = () => {
     el.remove();
     done();
   };

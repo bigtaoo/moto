@@ -292,13 +292,13 @@ export class HazardView {
         const x = Math.abs(h.x - h.px) > 2 ? h.x : lerp(h.px, h.x, alpha);
         v.root.visible = h.t === 0 && Math.abs(x) < ROAD_HALF + 1.8;
         place(v.root, x, Math.abs(Math.sin(this.t * 6 + h.id)) * 0.35, h.z);
-        v.spin!.rotation.z = x / H.weed.r;
+        if (v.spin) v.spin.rotation.z = x / H.weed.r;
       } else if (h.kind === 'hydrant') {
         const on = spraying(w, h);
-        v.spray!.visible = on;
+        if (v.spray) v.spray.visible = on;
         if (on && !v.heard && dz < EAR) sfx.spray(1 - dz / EAR);
         v.heard = on;
-        if (on) v.spray!.scale.set(0.9 + Math.random() * 0.15, 1 + Math.random() * 0.25, 1 + Math.random() * 0.25);
+        if (on) v.spray?.scale.set(0.9 + Math.random() * 0.15, 1 + Math.random() * 0.25, 1 + Math.random() * 0.25);
       }
     }
     const seen = this.seen;

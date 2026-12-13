@@ -8,9 +8,7 @@ import { collect } from './collect';
 import { within } from './within';
 import { store } from './saveStore';
 import { load } from './lazy';
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type Bridge = any;
+import type { Bridge } from './bridgeApi';
 
 const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
 let bridge: Bridge | null = null;
@@ -36,7 +34,7 @@ const READ_MS = 5000;
 
 /** Set up the Bridge if it loaded. Never rejects: on any failure the game runs on the fallbacks. */
 export async function initPlatform(): Promise<void> {
-  const b = (window as any).bridge as Bridge | undefined;
+  const b = (window as unknown as { bridge?: Bridge }).bridge;
   if (b) {
     try {
       // a Bridge that never answers must not hold the game on a blank page: past this it runs on the fallbacks
@@ -145,9 +143,11 @@ export const interstitialOpen = (): boolean => adState === 'loading' || adState 
 
 function watchInterstitial(): void {
   if (adWatched) return;
+  const b = bridge;
+  if (!b) return;
   adWatched = true;
   try {
-    bridge.advertisement.on(bridge.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, (s: string) => {
+    b.advertisement.on(b.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, (s: string) => {
       adState = String(s);
       if (!adAsk) return; // an ad the game did not ask for (the one at start is platform.ts's own)
       adAsk.heard = true;
@@ -160,13 +160,14 @@ function watchInterstitial(): void {
 
 /** A between-races ad; the Bridge decides whether one is due. */
 export function interstitial(placement: string): void {
-  if (fake || !bridge) return;
+  const b = bridge;
+  if (fake || !b) return;
   watchInterstitial();
   const ask = { placement, at: performance.now(), heard: false };
   adAsk = ask;
   track('ad_interstitial', { placement, state: 'asked', sec: 0 });
   try {
-    bridge.advertisement.showInterstitial(placement);
+    b.advertisement.showInterstitial(placement);
   } catch {
     track('ad_interstitial', { placement, state: 'error', sec: 0 });
   }
@@ -199,8 +200,9 @@ export function showRewarded(placement: string): Promise<boolean> {
         ? m.fakeAd(placement, host.onPause).then((ok) => (result('rewarded'), done(ok)))
         : (result('failed'), done(false)),
     );
+  const b = bridge;
+  if (!b) return (result('unavailable'), Promise.resolve(done(false)));
   return new Promise<boolean>((resolve) => {
-    const b = bridge;
     const E = b.EVENT_NAME.REWARDED_STATE_CHANGED;
     let granted = false;
     let over = false;
@@ -271,7 +273,9 @@ export function submitScore(board: BoardId, score: number): void {
   const ms = () => Math.round(performance.now() - t0);
   let p: Promise<unknown>;
   try {
-    p = within(bridge.leaderboards.setScore(board, score), READ_MS, 'leaderboard write');
+    const lb = bridge?.leaderboards;
+    if (!lb) throw new Error('no leaderboards');
+    p = within(lb.setScore(board, score), READ_MS, 'leaderboard write');
   } catch (e) {
     p = Promise.reject(e);
   }
@@ -290,14 +294,17 @@ export function submitScore(board: BoardId, score: number): void {
 export async function boardEntries(board: BoardId): Promise<BoardEntry[]> {
   const me = String(bridge?.player?.id ?? '');
   const t0 = performance.now();
-  let raw: any[];
+  let raw: unknown;
   try {
-    raw = await within<any[]>(bridge.leaderboards.getEntries(board), READ_MS, 'leaderboard read');
+    const lb = bridge?.leaderboards;
+    if (!lb) throw new Error('no leaderboards');
+    raw = await within(lb.getEntries(board), READ_MS, 'leaderboard read');
   } catch (e) {
     track('board_read', { ok: false, ms: Math.round(performance.now() - t0), board, err: why(e) });
     throw e;
   }
-  const list = (Array.isArray(raw) ? raw : []).slice(0, 50).map((e, i) => ({
+  const rows = (Array.isArray(raw) ? raw : []) as (Record<string, unknown> | null)[];
+  const list = rows.slice(0, 50).map((e, i) => ({
     name: String(e?.name ?? '').slice(0, 24),
     score: Number(e?.score) || 0,
     rank: Number(e?.rank) || i + 1,
@@ -317,7 +324,7 @@ export async function boardEntries(board: BoardId): Promise<BoardEntry[]> {
 /** The platform's own board overlay (a `native_popup` board). */
 export function showBoardPopup(board: BoardId): void {
   try {
-    bridge.leaderboards.showNativePopup(board).catch(() => {
+    bridge?.leaderboards?.showNativePopup(board).catch(() => {
       /* closed or none */
     });
   } catch {

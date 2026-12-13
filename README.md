@@ -23,7 +23,7 @@ npm run dev
 | 命令 | 做什么 |
 |---|---|
 | `npm run check` | 提交前必须全过：前后端类型检查、lint（Biome）、平衡表是否过期、文件长度（≤ 500 行）、全部测试和覆盖率下限、正式构建、包体预算 |
-| `npm run smoke` | 构建之后跑：无头 Chrome 玩一局，走结算、车库和标题卡上每个入口（`scripts/smoke.mjs`）；`CHROME=` 指定浏览器 |
+| `npm run smoke` | 构建之后跑：无头 Chrome 分六遍跑老玩家、S11–S17 的新界面、商店、新玩家前三局、竖屏、懒加载块拿不到（`scripts/smoke.mjs`，各遍在 `scripts/smoke/`）；`--only screens` 只跑一遍，`--shots 目录` 每个检查点存一张图，`CHROME=` 指定浏览器 |
 | `npm test` | vitest；`src/sim/determinism.test.ts` 扫模拟层的禁用 API，`world.test.ts` 比黄金哈希 |
 | `npm run bot` / `first20` / `seasons` | 无头跑模拟：每局时长、名次、经济曲线、开局 20 秒 |
 | `npm run telemetry:pull` / `telemetry:trace` | 拉自己收集器的数据（存在 `telemetry-archive/`，不进 git）；按会话回放事件 |

@@ -10,7 +10,8 @@ export function makeCanvasTexture(
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  draw(c.getContext('2d')!, w, h);
+  const g = c.getContext('2d');
+  if (g) draw(g, w, h); // no 2D canvas at all: a blank texture, not a dead page
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;

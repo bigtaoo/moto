@@ -88,7 +88,8 @@ export function cupGoal(cup: Cup, div: number, gate = 0): CupGoal | null {
   if (cup.race === 0) return null;
   const line = div >= L.DIVISIONS.length - 1 && gate + 1 < GATE_AT ? 1 : L.PROMOTE;
   const table = standings(cup);
-  const me = table.find((s) => s.id === 0)!;
+  const me = table.find((s) => s.id === 0);
+  if (!me) throw new Error('the player is not in the cup');
   if (me.rank <= line) return { gap: 0, line };
   const gap = table.filter((s) => s.id !== 0)[line - 1].pts - me.pts;
   let left = 0;
@@ -137,7 +138,9 @@ export const GATE_AT = 2;
 
 /** Close a finished cup: the player's rank, the bonus, and whether they go up (or won the top division). */
 export function endCup(cup: Cup, div: number, tier = 0, plus = 0, gate = 0): CupEnd {
-  const rank = standings(cup).find((s) => s.id === 0)!.rank;
+  const me = standings(cup).find((s) => s.id === 0);
+  if (!me) throw new Error('the player is not in the cup');
+  const rank = me.rank;
   const top = rank <= L.PROMOTE;
   const last = div >= L.DIVISIONS.length - 1;
   const bonus = Math.round((CUP_BONUS[rank - 1] ?? 0) * L.stage(div, tier, plus).prize);

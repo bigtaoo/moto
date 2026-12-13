@@ -20,9 +20,16 @@ for (let seed = 1; seed <= 20; seed++) {
       if (e.type === 'ambush')
         for (const id of e.riders)
           live.set(id, { kind: 'ambush', reach: false, swings: 0, hits: 0, ko: false, t0: w.tick });
-      if (e.type === 'swing' && live.has(e.rider)) live.get(e.rider)!.swings++;
-      if (e.type === 'hit' && live.has(e.from) && e.to === 0) live.get(e.from)!.hits++;
-      if (e.type === 'hit' && e.ko && live.has(e.to)) live.get(e.to)!.ko = true;
+      if (e.type === 'swing') {
+        const s = live.get(e.rider);
+        if (s) s.swings++;
+      }
+      if (e.type === 'hit') {
+        const from = live.get(e.from);
+        if (from && e.to === 0) from.hits++;
+        const to = live.get(e.to);
+        if (to && e.ko) to.ko = true;
+      }
     }
     w.events.length = 0;
     for (const [id, s] of live) {

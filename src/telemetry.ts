@@ -243,9 +243,10 @@ function milestones(s: Settlement): void {
     if (e.nextTier) track('season_reached', { tier: save.tier, season: L.TIERS[save.tier].name.toLowerCase() });
     const was = L.rung(s.div, s.tier);
     const is = L.rung(save.div, save.tier);
+    const cash = save.cash;
     L.VEHICLES.forEach((v, i) => {
       if (i > 0 && v.rung > was && v.rung <= is)
-        track('ride_unlocked', { ride: i, rung: v.rung, cash: save!.cash, affordable: save!.cash >= v.price });
+        track('ride_unlocked', { ride: i, rung: v.rung, cash, affordable: cash >= v.price });
     });
   }
   const f = s.feud;
