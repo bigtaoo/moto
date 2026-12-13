@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { ENVS, type Env } from './env';
+import { NOON_LIGHT } from './daytime';
 import { Governor, TIERS, TOP, forcedTier, isSoftware, probeDevice, startTier, type QualityMode } from './quality';
 
 export class Stage {
@@ -37,6 +38,8 @@ export class Stage {
   private mode: QualityMode = 'auto';
   private applied: number;
   private env: Env = ENVS.meadow;
+  /** The last time-of-day Env set (daytime.ts): a studio that borrowed its daylight puts this back. */
+  private graded: Env | null = null;
   private readonly retired: { dispose(): void }[] = [];
 
   /** Throws when the browser has no WebGL. */
@@ -67,7 +70,6 @@ export class Stage {
     this.scene.fog = new THREE.Fog(0xffffff, 110, 330);
     this.hemi = new THREE.HemisphereLight();
     this.sun = new THREE.DirectionalLight();
-    this.sun.position.set(-30, 60, -20);
     this.scene.add(this.hemi, this.sun);
     this.setEnv(ENVS.meadow);
     this.resize();
@@ -92,12 +94,24 @@ export class Stage {
     return TIERS[this.gov.tier].fx;
   }
 
-  /** The environment the scene is lit for. */
+  /**
+   * The environment the scene is lit for, as daylight: a race at night or dusk hands back its zone's own day
+   * (Env.day), so a studio built from it (the podium, the garage showcase) is lit as it always was, and
+   * setting that same object again puts the race's time back (setEnv).
+   */
   get envNow(): Env {
+    return this.env.day ?? this.env;
+  }
+
+  /** The environment exactly as it is lit, time of day and all. */
+  get lit(): Env {
     return this.env;
   }
 
   setEnv(e: Env): void {
+    if (this.graded && e === this.graded.day) e = this.graded;
+    // a race's own Env carries its time; a studio's (spread from envNow's daylight) carries none and leaves it
+    if (e.time) this.graded = e.day ? e : null;
     this.env = e;
     (this.scene.background as THREE.Color).set(e.sky);
     (this.scene.fog as THREE.Fog).color.set(e.sky);
@@ -107,6 +121,8 @@ export class Stage {
     this.hemi.intensity = e.hemi;
     this.sun.color.set(e.sun);
     this.sun.intensity = e.sunI;
+    const [x, y, z] = e.light ?? NOON_LIGHT;
+    this.sun.position.set(x, y, z);
   }
 
   resize(): void {

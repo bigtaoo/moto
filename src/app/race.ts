@@ -96,7 +96,17 @@ export class RaceRun {
     this.recorder = new Recorder(opts);
     this.moments = new Moments();
     const paint = PAINTS[save.paint.cur];
-    this.view = new RaceView(this.p.stage(), this.world, opts.seed, paint, HATS[save.hat.cur], BACKS[save.back.cur]);
+    // a cup race's place in the cup picks its time of day (T09); a free, daily or chase race goes by its seed
+    const slot = flow.free || flow.daily || flow.chase ? -1 : save.cup.race;
+    this.view = new RaceView(
+      this.p.stage(),
+      this.world,
+      opts.seed,
+      paint,
+      HATS[save.hat.cur],
+      BACKS[save.back.cur],
+      slot,
+    );
     // S13: the entrance rental is for a cup race; save.pit is read bare so the pit's rules stay off this screen
     this.view.entrance = !flow.chase && !flow.free && !flow.daily && save.pit.intro === true;
     this.ghost = side ? (ghostHook.make?.(this, opts, !!flow.daily) ?? null) : null;

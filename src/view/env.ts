@@ -27,6 +27,8 @@ export type Mark =
   | 'target'
   | 'stand'
   | 'crowd';
+/** The time of day a race is lit for (daytime.ts, T09). */
+export type Daytime = 'morning' | 'noon' | 'dusk' | 'night';
 /** What falls or flies round the camera (weather.ts); null: a clear day. */
 export type Weather = 'dust' | 'leaves' | 'snow' | 'gulls' | null;
 
@@ -61,6 +63,12 @@ export interface Env {
   /** Landmarks along the road (the crash-test props every zone has are added to these: landmarks.ts PROPS). */
   marks: Mark[];
   weather: Weather;
+  /** The time of day (daytime.ts, T09); unset: the zone's own look, lit as it always was. */
+  time?: Daytime;
+  /** Where the sun or moon shines from, a world point the light aims from at the origin; unset: noon's. */
+  light?: [number, number, number];
+  /** For a graded time, the zone's own daylight: what a studio screen borrows (Stage.envNow). */
+  day?: Env;
 }
 
 export const ENVS: Record<Division['env'], Env> = {
