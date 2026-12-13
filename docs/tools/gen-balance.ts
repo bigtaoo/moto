@@ -1,5 +1,6 @@
 // Writes docs/平衡表.md from the numbers in the code. The code is the source of truth: never edit the table
-// by hand, change src/sim/config.ts, ladder.ts, law.ts or src/shop.ts and run this again.
+// by hand, change src/sim/config.ts, ladder.ts, law.ts, src/shop.ts (or wardrobe.ts, weekly.ts, ach2.ts, book.ts,
+// adSlots.ts, platformPay.ts) and run this again.
 //
 //   npx tsx docs/tools/gen-balance.ts            (writes docs/平衡表.md)
 //   npx tsx docs/tools/gen-balance.ts --check    (exits 1 if the file on disk is out of date)
@@ -14,6 +15,15 @@ import * as L from '../../src/sim/ladder';
 import * as LAW from '../../src/sim/law';
 import * as S from '../../src/shop';
 import * as PIT from '../../src/pit';
+// S14 and S16: importing wardrobe.ts pushes the later hats, paints and back items onto shop.ts' lists
+import * as W from '../../src/wardrobe';
+import * as WK from '../../src/weekly';
+import * as A2 from '../../src/ach2';
+import * as BK from '../../src/book';
+import * as AD from '../../src/adSlots';
+import * as PAY from '../../src/paidGoods';
+import { ACHIEVEMENTS, ACH_ALL, dayMult } from '../../src/rewards';
+import { TUNE_MAX } from '../../src/tune';
 import { K_CAP, SHAPES } from '../../src/sim/bend';
 import { rebornPay } from '../../src/career';
 import type { Save } from '../../src/meta';
@@ -276,16 +286,82 @@ for (let t = 0; t < L.TIERS.length; t++)
     const at = { div: d, tier: t, endless: 0 } as Parameters<typeof S.carryPrice>[0];
     p(row(L.stage(d, t).name, ...kinds.map((k) => money(S.carryPrice(at, k)))));
   }
-p('', '外观（只用表演奖金 `save.show` 买，§3.3.79）：', '');
-p(...head('涂装', '价格', '开卖赛季'));
+p(
+  '',
+  `外观（只用表演奖金 \`save.show\` 买，§3.3.79；S14 起涂装 ${S.PAINTS.length}、帽子 ${S.HATS.length}、背饰 ${S.BACKS.length - 1}，价格写 0 的不卖，来源见最后一列）：`,
+  '',
+);
+const RARITY = ['普通', '稀有', '史诗', '传说'];
+const SOURCE = { shop: '商店', week: '周任务', book: '图鉴', ach: '成就', reborn: '重造' } as const;
+const sale = (tier: number) => (tier === S.NOT_SOLD ? '不卖' : L.TIERS[tier].name);
+const from = (k: S.Wardrobe, i: number) => {
+  const r = S.PAINTS[i]?.reborn;
+  return k === 'paint' && r ? `第 ${r} 次重造送` : SOURCE[W.source(k, i)];
+};
+p(...head('涂装', '价格', '开卖赛季', '稀有度', '来源'));
 S.PAINTS.forEach((x, i) =>
-  p(row(`paint${i}`, money(x.price), x.reborn ? `第 ${x.reborn} 次重造送` : L.TIERS[S.PAINT_TIER[i]].name)),
+  p(row(`paint${i}`, money(x.price), sale(S.PAINT_TIER[i]), RARITY[W.rarity('paint', i)], from('paint', i))),
 );
 p('');
-p(...head('帽子', '价格', '开卖赛季'));
-S.HATS.forEach((h, i) => p(row(h, money(S.HAT_PRICE[i]), L.TIERS[S.HAT_TIER[i]].name)));
-const wardrobe = S.PAINTS.reduce((a, x) => a + x.price, 0) + S.HAT_PRICE.reduce((a, b) => a + b, 0);
-p('', `整个衣柜 ${money(wardrobe)}。`, '');
+p(...head('帽子', '价格', '开卖赛季', '稀有度', '来源'));
+S.HATS.forEach((h, i) =>
+  p(row(h, money(S.HAT_PRICE[i]), sale(S.HAT_TIER[i]), RARITY[W.rarity('hat', i)], from('hat', i))),
+);
+p('');
+p(...head('背饰', '价格', '开卖赛季', '稀有度', '来源'));
+S.BACKS.forEach((b, i) =>
+  p(row(b, money(S.BACK_PRICE[i]), sale(S.BACK_TIER[i]), RARITY[W.rarity('back', i)], from('back', i))),
+);
+const wardrobe =
+  S.PAINTS.reduce((a, x) => a + x.price, 0) +
+  S.HAT_PRICE.reduce((a, b) => a + b, 0) +
+  S.BACK_PRICE.reduce((a, b) => a + b, 0);
+p('', `整个衣柜（只算卖的）${money(wardrobe)}：涂装、帽子、背饰合计，三张表各自的价格相加。`, '');
+
+p('## 周任务（S14）', '');
+const wk0 = dayMult(L.stage(0, 0).prize);
+const wk1 = dayMult(L.stage(L.DIVISIONS.length - 1, L.TIERS.length - 1).prize);
+p(
+  `每个 UTC 周（周一到周一）${WK.PER_WEEK} 个任务，其中一个总是 \`theme\`（本周主题自由赛）。每个任务做完付 ${WK.WEEK_PAY} × 当前站的日倍数（\`dayMult\` = √奖金倍数；第一站 ×${n(wk0)}，最后一站 ×${n(wk1)}，即 ${money(WK.WEEK_PAY * wk0)} 到 ${money(WK.WEEK_PAY * wk1)}）。六个都做完给本周的史诗外观（\`EPIC\`，共 ${W.EPIC.length} 件，按周轮流；已全有就改发 ${money(WK.PRIZE_SHOW)} 表演奖金）。看广告推进一格（S16）：目标的 1/5，向上取整。`,
+  '',
+);
+p(...head('任务', '目标', '看广告推进一格'));
+for (const [k, g] of Object.entries(WK.WGOALS)) p(row(`\`${k}\``, g, WK.weekStep(k as WK.WKind)));
+p('', `连击类（\`chain\`）一次要连续 ${WK.CHAIN_LINKS} 环以上。`, '');
+
+p('## 成就（S14 分级）', '');
+p(
+  `${ACHIEVEMENTS.length} 个老成就加 ${A2.ACH2_IDS.length} 个分级成就，共 ${A2.achTotal()} 个（\`ACH_ALL\` = ${ACH_ALL}，标题卡的计数用它）。老成就付现金，分级成就付表演奖金；最后一档的目标写 "全部" 的，等于图鉴里东西的总数。`,
+  '',
+);
+p(...head('轨道', '目标（各档）', '表演奖金（各档）', '最后一档另给'));
+for (const t of A2.TRACKS) {
+  const prize = t.prize ? `${t.prize.k}${t.prize.i}（${RARITY[W.rarity(t.prize.k, t.prize.i)]}）` : '—';
+  p(row(`\`${t.id}\``, t.steps.map((s) => s || '全部').join(' / '), t.pay.map(money).join(' / '), prize));
+}
+p('');
+p(...head('图鉴页', '集齐奖励'));
+for (const pg of BK.PAGES) {
+  const z = BK.PAGE_PRIZE[pg];
+  p(row(`\`${pg}\``, typeof z === 'number' ? `${money(z)} 表演奖金` : `${z.k}${z.i}`));
+}
+p('');
+
+p('## 激励位和内购（S16）', '');
+p(`激励位每个 UTC 日的次数上限（\`CAP\`）；没有广告可看或当天用完，按钮不画。`, '');
+p(...head('位', '每日上限', '给什么'));
+const gives: Record<AD.Slot, string> = {
+  daily_swap: '换掉一个没做完的每日挑战',
+  week_step: '周任务推进一格',
+  free_tune: `免费一级改装（单项最多 ${TUNE_MAX} 级）`,
+  test_ride: '试骑一辆没买的车，管下一场杯赛',
+};
+for (const [k, c] of Object.entries(AD.CAP)) p(row(`\`${k}\``, c, gives[k as AD.Slot]));
+p(
+  '',
+  `内购两件，都是永久型：\`no_ads\`（去掉插屏，激励位照旧）和 \`starter_pack\`（${L.VEHICLES[PAY.STARTER.ride].name} 一辆、${money(PAY.STARTER.cash)} 现金、帽子 ${S.HATS[PAY.STARTER.hat]}）。价格由各平台后台定。`,
+  '',
+);
 
 p('## 维修区（S13）', '');
 const deals = Object.entries(PIT.PIT.deals)
