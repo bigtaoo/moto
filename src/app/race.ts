@@ -99,6 +99,7 @@ export class RaceRun {
     this.view = new RaceView(this.p.stage(), this.world, opts.seed, paint, HATS[save.hat.cur], BACKS[save.back.cur]);
     // S13: the entrance rental is for a cup race; save.pit is read bare so the pit's rules stay off this screen
     this.view.entrance = !flow.chase && !flow.free && !flow.daily && save.pit.intro === true;
+    this.view.rookie = save.races === 0; // T10: the short opener
     this.ghost = side ? (ghostHook.make?.(this, opts, !!flow.daily) ?? null) : null;
     if (save.races >= C.CHASE.unlock) void load('ghostRun', () => import('./ghostRun'), { loud: false }); // there for the first free or daily race
     hud.setup(this.world, paint.body);

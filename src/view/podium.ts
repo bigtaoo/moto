@@ -2,6 +2,9 @@
 // is put away for a moment and the first three stand on their blocks; the winner hops and punches the air
 // under confetti, and a player on the second or third block thumps away at it in a sulk. 1.6 s, and any tap
 // or key skips it (as the highlight is skipped). A chunk of its own, fetched while the race is on.
+// T10 (§3.3.126): the other two act as well -- second place swipes jealously towards the winner, third is
+// just happy to be there -- and a player who missed the podium gets a beat of their own in front of it
+// (podiumMiss.ts), under a second.
 
 import * as THREE from 'three';
 import type { World } from '../sim/world';
@@ -16,6 +19,7 @@ import { wearBack } from './wardrobeModels';
 import { Kit, cached, kitMaterial, isShared } from './toon';
 import { sfx } from './audio';
 import { tl } from '../i18n/late';
+import { PodiumMiss, MISS_S } from './podiumMiss';
 
 /** How long it stands before the results come up. */
 export const PODIUM_S = 1.6;
@@ -46,6 +50,9 @@ const blocksGeo = () =>
 export class Podium {
   private readonly group = new THREE.Group();
   private readonly riders: { v: RiderView; place: number; me: boolean; y: number }[] = [];
+  /** The player off the podium (T10), and how long this runs. */
+  private miss: PodiumMiss | null = null;
+  private len = PODIUM_S;
   private readonly env0: Env;
   private readonly fov0: number;
   private readonly tag: HTMLElement;
@@ -85,11 +92,19 @@ export class Podium {
     view.group.visible = false;
     this.group.add(new THREE.Mesh(blocksGeo(), kitMaterial()));
     w.riders.forEach((r, i) => {
-      if (r.thug || r.place < 1 || r.place > 3) return;
+      if (r.thug || r.place < 1 || (r.place > 3 && i !== 0)) return;
       const src = view.riders[i];
       const v = new RiderView(src.body, src.ride, src.vehicle, src.mark);
       v.dress(makeHat(r.boss ? 'crown' : i === 0 ? hat : 'none'));
       if (i === 0) wearBack(v, back);
+      if (r.place > 3) {
+        this.miss = new PodiumMiss(v);
+        this.len = MISS_S;
+        this.group.add(this.miss.group);
+        return;
+      }
+      // third place is just glad to be up there
+      if (i !== 0 && r.place === 3) v.cheer = true;
       const b = BLOCKS[r.place - 1];
       v.root.position.set(b.x, b.h, 0);
       // the two either side turn in a little towards the winner
@@ -145,9 +160,13 @@ export class Podium {
         // a sulk: thumping the block, squashed by each blow
         r.v.hit(beat % 2 ? 1 : -1);
         if (beat < 4) sfx.thunk(false);
+      } else if (!r.me && r.place === 2 && newBeat && beat % 2 === 1) {
+        // second place: a jealous swipe towards the winner on every other beat (it never reaches)
+        r.v.swing(-1);
       }
       r.v.update(dt, 0, 0);
     }
+    this.miss?.frame(this.t, dt);
     for (const [i, b] of this.bits.entries()) {
       b.y -= b.vy * dt;
       b.r += b.vr * dt;
@@ -158,7 +177,7 @@ export class Podium {
     this.conf.instanceMatrix.needsUpdate = true;
     this.frameCamera();
     this.stage.render();
-    if (this.t >= PODIUM_S) this.end();
+    if (this.t >= this.len) this.end();
   }
 
   /** In front of the blocks, a little above, all three in frame and the camera easing in. */
@@ -171,9 +190,14 @@ export class Podium {
     }
     const half = Math.tan(((fov / 2) * Math.PI) / 180);
     // the blocks' feet to the winner's raised fist (about 3.8 m up) high, the three blocks wide
-    const d = Math.max(2.15 / half, 3.1 / (half * cam.aspect)) * (1.08 - 0.06 * Math.min(1, this.t / PODIUM_S));
-    cam.position.set(0, 1.8 + d * 0.12, d);
-    cam.lookAt(0, 1.75, 0);
+    // a miss (T10) also needs the floor in front, where the player's dummy lies: a little further back and lower
+    const low = this.miss ? 0.4 : 0;
+    const d =
+      Math.max(2.15 / half, 3.1 / (half * cam.aspect)) *
+      (1.08 - 0.06 * Math.min(1, this.t / this.len)) *
+      (this.miss ? 1.12 : 1);
+    cam.position.set(0, 1.8 - low + d * 0.12, d);
+    cam.lookAt(0, 1.75 - low, 0);
   }
 
   /** Gives the scene back to the race (the results go over it). */

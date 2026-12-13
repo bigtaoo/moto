@@ -41,6 +41,16 @@ function say(hud: Hud, how: 'pop' | 'flash', text: string, kind?: string): void 
 const INTO = { car: 'intoTraffic', cones: 'intoCones', wall: 'intoWall', oil: 'intoOil', cow: 'intoCow' } as const;
 const FELL = { ko: 'knockedOff', car: 'wipeout', wall: 'slammed', cones: 'cones', oil: 'slipped', cow: 'moo' } as const;
 
+/** T10: real seconds of slow motion as the player crosses the line (§3.3.126: about 0.65 s on the clock). */
+const FINISH_SLOW = 1;
+
+/** T10: how hard a fall throws the player, 0..1: a car always all the way, a hit or a wall by the speed. */
+function knockPower(cause: keyof typeof FELL, speed: number): number {
+  if (cause === 'car') return 1;
+  if (cause === 'oil' || cause === 'cones') return 0;
+  return Math.max(0, Math.min(1, (speed - 18) / 14));
+}
+
 /** Falls this session the bowling tip was shown on (it stops at 2, or once the player has bowled someone). */
 let bowlTips = 0;
 
@@ -139,6 +149,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       if (e.rider === 0) {
         tele.crashed(e.cause);
         feel.slow = 0.55;
+        view.knocked(knockPower(e.cause, e.speed));
         buzz([45, 40, 90]);
         view.shake(0.8);
         view.flash(1);
@@ -207,6 +218,9 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         sfx.coin();
         // a photo finish: someone right on the player's wheel as they cross
         if (w.riders.some((r) => r.id !== 0 && !r.finished && w.player.z - r.z < 5)) feel.slow = 0.6;
+        // T10: the roadside camera and a slowed beat as they ride past it (neither when calm)
+        view.finishShot();
+        feel.slow = Math.max(feel.slow, FINISH_SLOW);
       }
       break;
     case 'sweep':

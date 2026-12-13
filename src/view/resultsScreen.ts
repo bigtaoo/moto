@@ -19,7 +19,7 @@ import {
   type FreeActions,
   type ShiftActions,
 } from './sideResults';
-import { NEW, againLabel, billHtml, more } from './resultBill';
+import { NEW, againLabel, billHtml, goalHtml, more } from './resultBill';
 import { Beats } from './resultBeat';
 import { MOTION } from './motion';
 import { sfx } from './audio';
@@ -157,7 +157,8 @@ export class ResultsScreen {
       ${more(res, d, n)}
       <div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.show ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>
       <div class="acts"><button class="primary again">${againLabel(res.league)}</button>
-      <div class="tiles">${garageButton(save)}${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${tl('toMenu')}</button>` : ''}</div></div>`;
+      <div class="tiles">${garageButton(save)}${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${tl('toMenu')}</button>` : ''}</div>
+      ${goalHtml(res.league)}</div>`;
     const guard = (f: () => void) => () => {
       if (this.armed) f();
     };
