@@ -4,6 +4,9 @@
 // a new ride, paint or hat swaps the model with a hop, and each upgrade has its own small act -- top speed
 // coughs smoke out of the exhaust and shakes the ride, steering wags the bars, toughness gets a knock on
 // the head. Reads the save; never writes to it. A chunk of its own (loaded with the garage's).
+// T10 (§3.3.126): the room is cleared, not just the road: every frame, whatever else is in the scene (the sky
+// and its horizon, a race built while the garage is open, its traffic) is put away until the stand closes,
+// so the dummy stands alone on the dark ground from whichever screen the garage was opened.
 
 import * as THREE from 'three';
 import type { WeaponKind } from '../sim/config';
@@ -96,6 +99,8 @@ export class Showcase {
   private puffAt = 0;
   private drag: { x: number; a: number } | null = null;
   private readonly card: HTMLElement | null;
+  /** What the stand put away, to be shown again when it closes. */
+  private readonly away = new Set<THREE.Object3D>();
 
   /** `hide`: the race's view, put away while the stand is up; `el`: the garage overlay the card is in. */
   constructor(
@@ -124,6 +129,7 @@ export class Showcase {
     }
     this.build();
     stage.scene.add(this.group);
+    this.clear();
     el.addEventListener('pointerdown', this.onDown);
     addEventListener('pointermove', this.onMove);
     addEventListener('pointerup', this.onUp);
@@ -197,7 +203,17 @@ export class Showcase {
     this.exhaust(dt);
     this.table.rotation.y = this.angle;
     this.frameCamera();
+    this.clear();
     this.stage.render();
+  }
+
+  /** Everything in the scene but the lights and the stand, out of sight (T10). */
+  private clear(): void {
+    for (const o of this.stage.scene.children) {
+      if (o === this.group || !o.visible || (o as THREE.Light).isLight) continue;
+      o.visible = false;
+      this.away.add(o);
+    }
   }
 
   /** Smoke out of the back of the ride while `puffAt` lasts, each puff swelling and thinning as it drifts. */
@@ -275,6 +291,8 @@ export class Showcase {
     this.el.classList.remove('showcase');
     this.free(this.group);
     this.group.removeFromParent();
+    for (const o of this.away) o.visible = true;
+    this.away.clear();
     this.hide.visible = true;
     this.stage.setEnv(this.env0);
     const cam = this.stage.camera;

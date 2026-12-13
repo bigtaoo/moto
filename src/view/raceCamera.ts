@@ -1,11 +1,13 @@
 // Where the race camera stands, where it points, and how a sim point lands on the screen. It is told a focus
 // point each frame (the player, or the dummy while it is down) and follows it with a spring; everything else
-// -- the framing per orientation, the speed-widened fov, the shake, the highlight's side camera, and the
-// steering gain the drag scale is read from -- is its own. Reads nothing from the World.
+// -- the framing per orientation, the speed-widened fov, the shake, the highlight's side camera, the shots
+// it cuts away to (cameraShots.ts), and the steering gain the drag scale is read from -- is its own. Reads
+// nothing from the World.
 
 import * as THREE from 'three';
 import { bankRoll, centreX, toWorld } from './road';
 import { MOTION } from './motion';
+import { CameraShots } from './cameraShots';
 import type { Stage } from './stage';
 
 /** Camera framing per orientation: portrait sees more road ahead from higher up. */
@@ -59,6 +61,9 @@ export class RaceCamera {
   private roll = 0;
   private shakeAmp = 0;
   private first = true;
+  private rollOff = 1;
+  /** The opener, the finish and the knock (T10). */
+  readonly shots = new CameraShots();
 
   constructor(private readonly stage: Stage) {}
 
@@ -71,6 +76,7 @@ export class RaceCamera {
   reset(): void {
     this.first = true;
     this.shakeAmp = 0;
+    this.shots.reset();
   }
 
   shake(amount: number): void {
@@ -105,6 +111,8 @@ export class RaceCamera {
       this.lean += (bend - this.lean) * k;
       this.look.x -= this.lean * LEAN * (MOTION.calm ? CALM_LEAN : 1);
       this.roll += (bankRoll(this.focusX, this.focusZ) - this.roll) * k;
+      // T10: the opener, the finish and the knock move this pose; the bank's roll fades out under them
+      this.rollOff = 1 - this.shots.apply(this.pos, this.look, fx, this.focusZ, dt);
     }
     if (this.shakeAmp > 0.001) {
       const s = this.shakeAmp;
@@ -115,7 +123,7 @@ export class RaceCamera {
     cam.position.copy(this.pos);
     cam.lookAt(this.look);
     // the surface rises toward world +x, the screen's left: roll clockwise to sit level with it
-    if (!cine && !MOTION.calm) cam.rotateZ(-this.roll * ROLL);
+    if (!cine && !MOTION.calm) cam.rotateZ(-this.roll * ROLL * this.rollOff);
     this.fovBoost += (speedFov(speed) * (MOTION.calm ? 0.4 : 1) - this.fovBoost) * Math.min(1, dt * 3);
     const fov = cfg.fov + this.fovBoost;
     if (Math.abs(cam.fov - fov) > 0.05) {

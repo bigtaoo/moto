@@ -37,3 +37,17 @@
 @media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (min-width: 560px) {
   .beat { left: calc(25% + 4px); max-width: calc(50% - 16px); }
 }
+
+/* T10 (§3.3.126): the cup's progress in the right half of a wide card, under the buttons (resultBill.ts
+   goalHtml): the run's races as pips, the table and the goal line. Only where the half has room for it;
+   there the details drop their copy, and everywhere else the details keep it and this stays hidden. */
+.goalcol { display: none; }
+.goalpips { display: flex; gap: 5px; margin: 4px 0 6px; }
+.goalpips i { flex: 1; height: 8px; border-radius: 4px; background: var(--ink); opacity: 0.14; }
+.goalpips i.done { background: var(--yellow-dk); opacity: 1; }
+.goalpips i.now { box-shadow: 0 0 0 2px var(--ink); }
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 600px) {
+  #results .acts .goalcol { display: block; }
+  #results .acts .goalcol .cup { margin: 2px 0 0; }
+  #results .more .cup { display: none; }
+}

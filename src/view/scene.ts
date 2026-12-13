@@ -67,6 +67,9 @@ export class RaceView {
   cine = 0;
   /** The show purse's entrance rental (S13): the player's dummy plays to the crowd through the countdown. */
   entrance = false;
+  /** A new player's first race: the opener is the short one (T10). */
+  rookie = false;
+  private opened = false;
   /** Drawn lateral position and speed per rider: a short spring over the sim's x, so contact can't shake. */
   private drawX: number[] = [];
   private drawVx: number[] = [];
@@ -196,6 +199,7 @@ export class RaceView {
    * buffers, and the track's textures.
    */
   dispose(): void {
+    this.cam.shots.reset();
     this.gear?.dispose();
     const bin = new Set<{ dispose(): void }>();
     this.track.collect(bin);
@@ -398,6 +402,22 @@ export class RaceView {
       fx = this.v2.x;
       fz = Math.max(fz, this.v2.z - 2);
     }
+    // T10: the countdown's first tick drops the camera in from above (not in the highlight's re-run)
+    if (!this.opened && this.w.tick > 0) {
+      this.opened = true;
+      if (this.w.countdown > 0 && this.cine === 0) this.cam.shots.open(this.rookie);
+    }
     this.cam.follow(fx, fz, p.speed, dt, this.cine);
+  }
+
+  /** T10: the player crossed the line; the camera waits at the roadside on the open side of them. */
+  finishShot(): void {
+    const p = this.w.player;
+    if (this.cine === 0) this.cam.shots.finish(p.x > 0 ? -1 : 1, p.z, p.speed);
+  }
+
+  /** T10: the player was knocked flying, `power` 0..1: the camera backs off for a moment. */
+  knocked(power: number): void {
+    if (this.cine === 0) this.cam.shots.knock(power);
   }
 }

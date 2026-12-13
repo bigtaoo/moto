@@ -142,10 +142,10 @@ export class OverScreens {
     });
   }
 
-  /** A top-three cup finish stands on the podium first (S09), not for a calm player. The bot gets it too, so
-   *  the smoke test walks through it when its race ends on the podium. */
+  /** A top-three cup finish stands on the podium first (S09), and a miss gets its short beat in front of it
+   *  (T10); neither for a calm player. The bot gets them too, so the smoke test walks through them. */
   celebrate(w: World, place: number, show: () => void): void {
-    if (MOTION.calm || place > 3) return show();
+    if (MOTION.calm || place < 1) return show();
     void podium().then((m) => {
       if (this.c.flow.screen !== 'results') return;
       if (!m) return show();

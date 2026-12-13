@@ -167,7 +167,20 @@ function feudCard(res: RaceResult): string {
 }
 
 /** The cup table after this race (the top 3 and the player), and how the cup ended if it did. */
-function leagueHtml(l: League): string {
+/**
+ * T10 (§3.3.126): the cup in the right half of a wide results card, under where to go next -- the races
+ * of the run as pips, then the same table and goal line the details hold (which hide theirs there, so it
+ * is never told twice). Narrower screens have no room beside the buttons and keep it in the details.
+ */
+export function goalHtml(l: League): string {
+  const pips = Array.from(
+    { length: l.races },
+    (_, i) => `<i class="${i < l.race ? 'done' : ''}${i === l.race - 1 ? ' now' : ''}"></i>`,
+  ).join('');
+  return `<div class="goalcol">${leagueHtml(l, `<div class="goalpips">${pips}</div>`)}</div>`;
+}
+
+function leagueHtml(l: League, pips = ''): string {
   const rows = l.table
     .filter((r) => r.rank <= 3 || r.me)
     .map(
@@ -192,5 +205,5 @@ function leagueHtml(l: League): string {
   const fin = !e && l.race === l.races - 1 ? `${tl('final')} · ${t('x2pts')}` : '';
   const goal = [fin, l.goal].filter(Boolean).join(' · ');
   const next = goal ? `<div class="cupend">${goal}</div>` : '';
-  return `<div class="cup"><div class="cuphead">${tl('cupHead', { div: l.div })} · ${e ? tl('final') : tl('raceN', { n: l.race, m: l.races })}</div>${head}${rows}${next}</div>`;
+  return `<div class="cup"><div class="cuphead">${tl('cupHead', { div: l.div })} · ${e ? tl('final') : tl('raceN', { n: l.race, m: l.races })}</div>${pips}${head}${rows}${next}</div>`;
 }
