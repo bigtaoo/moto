@@ -15,7 +15,7 @@ import { makeHat } from './hats';
 import { wearBack } from './wardrobeModels';
 import { Kit, cached, kitMaterial, isShared } from './toon';
 import { sfx } from './audio';
-import { t } from '../i18n';
+import { tl } from '../i18n/late';
 
 /** How long it stands before the results come up. */
 export const PODIUM_S = 1.6;
@@ -119,7 +119,7 @@ export class Podium {
     if (won) sfx.fanfare();
     this.tag = document.createElement('div');
     this.tag.className = 'replaytag on podtag';
-    this.tag.innerHTML = `<small>${t('tapSkip')}</small>`;
+    this.tag.innerHTML = `<small>${tl('tapSkip')}</small>`;
     hud.root.classList.add('cine');
     hud.root.appendChild(this.tag);
     // not on the tap that ended the race (or skipped the highlight)

@@ -1,7 +1,7 @@
 // Fetches the screen-effects chunk (screenFx.ts: speed lines, the vignette, the hit flash and the wheel marks,
 // S10) and holds it once it is here. In the first-screen bundle, so it is kept to this.
 
-import { loadErrors } from '../loadErrors';
+import { load } from '../lazy';
 
 type ScreenFx = typeof import('./screenFx');
 let mod: ScreenFx | null = null;
@@ -19,14 +19,9 @@ export const screenFx = (): ScreenFx | null => {
 
 /** Starts the fetch; never rejects (a failure is counted and the game goes on). */
 export function loadScreenFx(): Promise<void> {
-  wait ??= import('./screenFx').then(
-    (m) => {
-      mod = m;
-    },
-    () => {
-      wait = null;
-      loadErrors.n++;
-    },
-  );
+  wait ??= load('screenFx', () => import('./screenFx'), { loud: false }).then((m) => {
+    if (!m) return void (wait = null);
+    mod = m;
+  });
   return wait;
 }

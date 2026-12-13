@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { GameFlow, MOVES } from './gameFlow';
+import { GameFlow, MOVES, OVER_ON } from './gameFlow';
 import type { World } from './sim/world';
 
 describe('GameFlow', () => {
@@ -22,6 +22,33 @@ describe('GameFlow', () => {
 
   it('has a way out of every screen', () => {
     for (const to of Object.values(MOVES)) expect(to.length).toBeGreaterThan(0);
+  });
+
+  it('puts one thing at a time over a screen, only where it can stand, and drops it on a move', () => {
+    const f = new GameFlow();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(f.enter('podium')).toBe(false); // no podium over the title card
+    expect(f.enter('launch')).toBe(true);
+    expect(f.enter('garage')).toBe(false); // launch mode is up
+    f.leave('garage'); // not the one up: nothing
+    expect(f.over).toBe('launch');
+    f.leave('launch');
+    expect(f.enter('garage')).toBe(true);
+    f.go('race'); // the garage went with the title card
+    expect(f.over).toBeNull();
+    expect(f.enter('garage')).toBe(false); // never over a race
+    f.go('results');
+    expect(f.enter('replay')).toBe(true);
+    f.leave('replay');
+    expect(f.enter('podium')).toBe(true);
+    f.leave('podium');
+    expect(f.enter('garage')).toBe(true); // the results' garage, and the stop before the next race
+    expect(warn).toHaveBeenCalledTimes(3);
+    warn.mockRestore();
+  });
+
+  it('stands nothing over a race', () => {
+    for (const on of Object.values(OVER_ON)) expect(on).not.toContain('race');
   });
 
   it('counts shifts and free races, each its own seed', () => {

@@ -2,6 +2,7 @@
 // someone, the taunt after a takedown, and the boss of the cup's last race.
 
 import * as C from './config';
+import * as RC from './roadConfig';
 import { BOWL, TAUNT, BOSS } from './fun';
 import { clamp, type Rider } from './types';
 import type { World } from './world';
@@ -33,11 +34,11 @@ export function bowl(w: World, r: Rider): void {
 
 /** Down off a ramp: a little faster, and anyone landed on is knocked off. */
 export function land(w: World, r: Rider): void {
-  r.speed = Math.min(r.speed * C.RAMP.boost, r.top * 1.15);
+  r.speed = Math.min(r.speed * RC.RAMP.boost, r.top * 1.15);
   let stomp = -1;
   for (const o of w.riders) {
     if (o === r || o.state !== 'ride' || o.airT > 0 || o.invT > 0) continue;
-    if (Math.abs(o.x - r.x) < C.RAMP.stompX && Math.abs(o.z - r.z) < C.RAMP.stompZ) {
+    if (Math.abs(o.x - r.x) < RC.RAMP.stompX && Math.abs(o.z - r.z) < RC.RAMP.stompZ) {
       stomp = o.id;
       r.atkSide = o.x >= r.x ? 1 : -1;
       o.hitBy = r.id;

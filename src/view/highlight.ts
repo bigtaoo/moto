@@ -9,6 +9,7 @@ import type { RaceView } from './scene';
 import type { Hud } from './hud';
 import { sfx } from './audio';
 import { t } from '../i18n';
+import { tl } from '../i18n/late';
 import { HIGHLIGHT } from '../highlight';
 
 /** The highlight playing on the race's view; `done` is called once, when it ends or is skipped. */
@@ -37,7 +38,7 @@ export class Highlight {
     this.to = Math.min(rep.end, at + HIGHLIGHT.after);
     this.tag = document.createElement('div');
     this.tag.className = 'replaytag';
-    this.tag.innerHTML = `<b>${t('replay')}</b><small>${t('tapSkip')}</small>`;
+    this.tag.innerHTML = `<b>${t('replay')}</b><small>${tl('tapSkip')}</small>`;
     hud.root.classList.add('cine');
     hud.root.appendChild(this.tag);
     // on the next frame's input, so the tap or key that ended the race doesn't skip it

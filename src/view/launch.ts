@@ -27,15 +27,33 @@ const NO_ROAD = { works: [], cuts: [], ramps: [] } as unknown as Road;
 const SLOPE = Math.atan(LAUNCH.rampH / LAUNCH.rampL);
 const CAR_COLS = [0xe8463c, 0x3c7be8, 0xf2c230, 0x4cb85c, 0xf0f0ea, 0x8a5ad8];
 
+/**
+ * A triangle (x, y pairs) pushed `depth` along z, centred on z = 0: what three's ExtrudeGeometry made of it,
+ * two caps and three flat sides, built by hand so the shape and curve code stays out of the bundle (T02).
+ */
+function prism(t: number[], depth: number): THREE.BufferGeometry {
+  const [z0, z1] = [-depth / 2, depth / 2];
+  const p = (i: number, z: number) => [t[i * 2], t[i * 2 + 1], z];
+  const tris: number[][] = [
+    [...p(0, z0), ...p(2, z0), ...p(1, z0)],
+    [...p(0, z1), ...p(1, z1), ...p(2, z1)],
+  ];
+  for (let i = 0; i < 3; i++) {
+    const j = (i + 1) % 3;
+    tris.push([...p(i, z0), ...p(j, z0), ...p(j, z1)], [...p(i, z0), ...p(j, z1), ...p(i, z1)]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(tris.flat()), 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 /** The ramp: a plywood wedge up to the lip, a yellow-and-black lip edge and a target on each side. */
 function rampGeo(): THREE.BufferGeometry {
   return cached('launch-ramp', () => {
     const { rampL: L, rampH: H } = LAUNCH;
     const W = 5;
-    const sh = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(L, 0), new THREE.Vector2(L, H)]);
-    const wedge = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: false })
-      .translate(0, 0, -W / 2)
-      .rotateY(-Math.PI / 2);
+    const wedge = prism([0, 0, L, 0, L, H], W).rotateY(-Math.PI / 2);
     const k = new Kit(0.04).add(wedge, 0xd9b27a);
     for (let i = 0; i < 6; i++) {
       k.add(rbox(W / 6, 0.12, 0.3, 0.02), i % 2 ? 0x1b1b22 : 0xf2c230, {

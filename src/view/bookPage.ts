@@ -26,7 +26,7 @@ import { tl, loadLate, type LateKey } from '../i18n/late';
 import * as funnel from '../funnel';
 import '../style.s14.css';
 
-const CARRY: Record<string, Key> = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' };
+const CARRY: Record<string, LateKey> = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' };
 const big = (i: Parameters<typeof icon>[0]): string => `<span class="ic-big">${icon(i)}</span>`;
 
 /** A card: its picture (drawn after the tab opens, from `art`), its name, and a line under it. */
@@ -76,7 +76,7 @@ function grid(save: Save, c: Col, p: Page, fresh: Unlocked[]): string {
       case 'ride':
         return card(e, `ride:${e.id}`, rideName(Number(e.id)));
       case 'w':
-        return card(e, `w:${e.id}`, t(CARRY[e.id]));
+        return card(e, `w:${e.id}`, tl(CARRY[e.id]));
       case 'h':
         return card(e, `h:${e.id}`, tl(`hz_${e.id}` as LateKey));
       case 't':
@@ -105,7 +105,7 @@ function achList(save: Save, c: Col, fresh: Unlocked[]): string {
       const id = `${tr.id}${i + 1}`;
       const got = c.ach.includes(id);
       const n = target(tr, i, all);
-      return `<div class="ac${got ? ' got' : ''}"><span><b>${tl(`a2_${id}` as LateKey)}</b><small>${tl(`ad2_${tr.id}` as LateKey, { n })}</small></span><i>${got ? icon('star') : `+${money(tr.pay[i])} ${t('showCash')}`}</i></div>`;
+      return `<div class="ac${got ? ' got' : ''}"><span><b>${tl(`a2_${id}` as LateKey)}</b><small>${tl(`ad2_${tr.id}` as LateKey, { n })}</small></span><i>${got ? icon('star') : `+${money(tr.pay[i])} ${tl('showCash')}`}</i></div>`;
     }),
   );
   return [...old, ...tiers].join('');
@@ -117,7 +117,9 @@ function claimStrip(save: Save, c: Col, p: Page): string {
   const n = es.filter((e) => e.got).length;
   const prize = PAGE_PRIZE[p];
   const what =
-    typeof prize === 'number' ? `+${money(prize)} ${t('showCash')}` : `${lookName(prize.k, prize.i)} ${rareTag(prize)}`;
+    typeof prize === 'number'
+      ? `+${money(prize)} ${tl('showCash')}`
+      : `${lookName(prize.k, prize.i)} ${rareTag(prize)}`;
   if (c.book.includes(p)) return `<div class="claim done">${icon('star')} ${n}/${es.length} · ${what}</div>`;
   const ready = pageDone(save, c, p);
   return `<div class="claim"><span>${n}/${es.length} · ${tl('bkPrize')} ${what}</span><button class="take" ${ready ? '' : 'disabled'}>${tl('bkTake')}</button></div>`;

@@ -45,7 +45,7 @@ export function shiftHtml(r: ShiftResult, save: Save): string {
     <div class="cashline">${t('cash')} <b>${money(save.cash)}</b></div>
     <div class="acts"><button class="primary again">${tl('backToCup')}</button>
     ${shiftButton(save, 'shift shiftgo')}
-    <button class="shift home">${t('toMenu')}</button></div>`;
+    <button class="shift home">${tl('toMenu')}</button></div>`;
 }
 
 /** A finished free race: the stake, what the place brought back, and nothing else (3.3.69). */
@@ -69,7 +69,7 @@ export function freeHtml(r: FreeResult, save: Save, again: boolean): string {
     <div class="cashline">${t('cash')} <b>${money(save.cash)}</b></div>
     <div class="acts"><button class="primary again"${again ? '' : ' disabled'}>${r.stake === 0 ? tl('freeAgainFree') : tl('freeAgain', { n: money(r.stake) })}</button>
     <div class="tiles"><button class="shift freego">${icon('flag')} ${t('freeRace')}</button>
-      <button class="shift home">${t('toMenu')}</button></div></div>`;
+      <button class="shift home">${tl('toMenu')}</button></div></div>`;
 }
 
 /**
@@ -82,7 +82,7 @@ export function dailyRaceHtml(r: DailyRaceResult, save: Save): string {
   const pts = (n: number) => (n < 0 ? '−' : '') + num(Math.abs(n));
   return `
     <h2 class="${r.best ? 'win' : ''}">${num(s.total)}</h2>
-    <div class="sub">${r.best ? tl('dRaceBeat') : t('dRaceBest', { n: num(r.was) })} · ${r.name}${r.mutator ? ` · ${t(`mut_${r.mutator}`)}` : ''}</div>
+    <div class="sub">${r.best ? tl('dRaceBeat') : tl('dRaceBest', { n: num(r.was) })} · ${r.name}${r.mutator ? ` · ${t(`mut_${r.mutator}`)}` : ''}</div>
     <div class="rows">
       ${row(t('place', { o: ord(s.place) }), pts(s.placePts))}
       ${s.kos ? row(t('kos', { n: s.kos }), pts(s.koPts), 'good') : ''}
@@ -93,8 +93,8 @@ export function dailyRaceHtml(r: DailyRaceResult, save: Save): string {
       ${row(tl('dRaceTime', { n: s.time.toFixed(1) }), pts(s.timePts), 'bad')}
       ${row(tl('dRaceScore'), num(s.total), 'total')}
     </div>
-    <div class="rows">${r.paid ? row(t('dRacePay'), money(r.paid), 'good') : ''}${row(t('boardDaily'), num(r.pts), 'total')}</div>
+    <div class="rows">${r.paid ? row(tl('dRacePay'), money(r.paid), 'good') : ''}${row(t('boardDaily'), num(r.pts), 'total')}</div>
     <div class="cashline">${t('cash')} <b>${money(save.cash)}</b></div>
     <div class="acts"><button class="primary again">${tl('dRaceAgain')}</button>
-    <button class="shift home">${t('toMenu')}</button></div>`;
+    <button class="shift home">${tl('toMenu')}</button></div>`;
 }

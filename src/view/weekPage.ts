@@ -61,7 +61,7 @@ export function weekHtml(save: Save, now = Date.now()): string {
     ? `<div class="wkprize got">${icon('star')} ${tl('wkPrizeGot')}</div>`
     : look
       ? `<div class="wkprize">${lookArt(look)}<span><small>${tl('wkPrize')}</small><b>${lookName(look.k, look.i)}</b><em>${tl('rare2')}</em></span></div>`
-      : `<div class="wkprize"><span><small>${tl('wkPrize')}</small><b>+${money(PRIZE_SHOW)} ${t('showCash')}</b></span></div>`;
+      : `<div class="wkprize"><span><small>${tl('wkPrize')}</small><b>+${money(PRIZE_SHOW)} ${tl('showCash')}</b></span></div>`;
   const { d, h } = untilMonday(now, c.wk.week);
   return `${head}<div class="cuphead">${tl('wkTasks')}<small>${tl('wkEnds', { d, h })}</small></div><div class="daily">${rows}</div>${prize}<p class="ptip">${tl('wkTip')}</p>`;
 }

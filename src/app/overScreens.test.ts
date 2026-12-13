@@ -1,0 +1,63 @@
+// T02 item 6 (§3.3.118): the pit's settlement (src/career.ts `hooks.pit`) is registered by the garage chunk,
+// so every race start must fetch it, and a fetch that failed must be tried again at the next one.
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { LazySlot } from '../lazySlot';
+import { GameFlow } from '../gameFlow';
+
+vi.mock('../view/showcase', () => ({}));
+vi.mock('../view/podium', () => ({}));
+vi.mock('../view/highlight', () => ({}));
+
+const { OverScreens } = await import('./overScreens');
+type Ctx = ConstructorParameters<typeof OverScreens>[0];
+
+function over(make: () => Promise<object>) {
+  const garage = new LazySlot('garage', make);
+  const hud = {
+    loadGarage: vi.fn((loud = true) => garage.get(loud)),
+    results: { preload: vi.fn(() => Promise.resolve()) },
+    menu: { preload: vi.fn(() => Promise.resolve()) },
+  };
+  const ctx = { flow: new GameFlow(), hud } as unknown as Ctx;
+  return { o: new OverScreens(ctx), hud, garage };
+}
+
+const settle = () => new Promise((r) => setTimeout(r, 0));
+
+describe('race-start prefetch (T02 item 6)', () => {
+  it('fetches the garage, quietly, with the results and the menu', async () => {
+    const make = vi.fn(() => Promise.resolve({}));
+    const { o, hud, garage } = over(make);
+    o.prefetch();
+    await settle();
+    expect(hud.loadGarage).toHaveBeenCalledWith(false);
+    expect(hud.results.preload).toHaveBeenCalled();
+    expect(hud.menu.preload).toHaveBeenCalled();
+    expect(garage.value).not.toBeNull();
+    expect(make).toHaveBeenCalledTimes(1);
+  });
+
+  it('a garage that failed at one race start is fetched again at the next', async () => {
+    let fail = true;
+    const make = vi.fn(() => (fail ? Promise.reject(new Error('net')) : Promise.resolve({})));
+    const { o, garage } = over(make);
+    o.prefetch();
+    await settle();
+    expect(garage.value).toBeNull(); // tried twice (src/lazy.ts), reported, not shown
+    fail = false;
+    o.prefetch();
+    await settle();
+    expect(garage.value).not.toBeNull();
+  });
+
+  it('runs at both race starts: off the title card and the next race or a restart', () => {
+    const src = readFileSync(new URL('./director.ts', import.meta.url), 'utf8');
+    for (const name of ['startRace', 'nextRace']) {
+      const at = src.indexOf(`readonly ${name} = `);
+      expect(at).toBeGreaterThan(0);
+      const body = src.slice(at, src.indexOf('\n  };', at));
+      expect(body).toContain('this.over.prefetch()');
+    }
+  });
+});

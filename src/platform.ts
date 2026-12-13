@@ -7,6 +7,7 @@
 import { collect } from './collect';
 import { within } from './within';
 import { store } from './saveStore';
+import { load } from './lazy';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Bridge = any;
@@ -193,9 +194,10 @@ export function showRewarded(placement: string): Promise<boolean> {
   };
   // S16: the stand-in ad of a local run is a chunk of its own, so the first screen never carries it
   if (fake)
-    return import('./fakeAd').then(
-      (m) => m.fakeAd(placement, host.onPause).then((ok) => (result('rewarded'), done(ok))),
-      () => (result('failed'), done(false)),
+    return load('fakeAd', () => import('./fakeAd'), { loud: false }).then((m) =>
+      m
+        ? m.fakeAd(placement, host.onPause).then((ok) => (result('rewarded'), done(ok)))
+        : (result('failed'), done(false)),
     );
   return new Promise<boolean>((resolve) => {
     const b = bridge;

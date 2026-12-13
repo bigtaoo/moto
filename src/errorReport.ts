@@ -26,7 +26,8 @@ type ErrKind =
   | 'save_corrupt'
   | 'save_write'
   | 'frame_crash'
-  | 'board_cap';
+  | 'board_cap'
+  | 'lazy_load';
 const reported = new Map<ErrKind, number>();
 /** Counts since the last performance_sample (the guide wants them per window). */
 const win = { js: 0, rej: 0, gl: 0, lt: 0, ltMs: 0, ltMax: 0, assets: loadErrors.n };

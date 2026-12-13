@@ -11,16 +11,26 @@ const POW_LIFE = 0.3;
 
 /** A spiky burst in the xy plane: ink rim, colour, white core. */
 function burst(fill: number): THREE.BufferGeometry {
+  // a fan from the centre: the star is star-shaped about it, so this fills it exactly as three's Shape
+  // triangulation did, without pulling the shape, curve and earcut code into the first download (T02)
   const star = (r: number, z: number) => {
-    const sh = new THREE.Shape();
     const spikes = [1, 0.78, 0.95, 0.7, 1, 0.85, 0.92, 0.74, 1, 0.8];
-    for (let i = 0; i < spikes.length * 2; i++) {
-      const a = (i / (spikes.length * 2)) * Math.PI * 2;
+    const n = spikes.length * 2;
+    const rim: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
       const l = i % 2 ? r * 0.5 : r * spikes[i / 2];
-      if (i) sh.lineTo(Math.cos(a) * l, Math.sin(a) * l);
-      else sh.moveTo(Math.cos(a) * l, Math.sin(a) * l);
+      rim.push(Math.cos(a) * l, Math.sin(a) * l);
     }
-    return new THREE.ShapeGeometry(sh).translate(0, 0, z);
+    const pos = new Float32Array(n * 9);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      pos.set([0, 0, z, rim[i * 2], rim[i * 2 + 1], z, rim[j * 2], rim[j * 2 + 1], z], i * 9);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    return g;
   };
   return new Kit(0)
     .add(star(1.18, 0), INK, { ink: false })

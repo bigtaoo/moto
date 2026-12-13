@@ -1,7 +1,7 @@
 // Fetches the scenery chunk (scenery.ts: the sky and the landmarks, S07) and holds it once it is here. In the
 // first-screen bundle, so it is kept to this.
 
-import { loadErrors } from '../loadErrors';
+import { load } from '../lazy';
 import type { Stage } from './stage';
 
 type Scenery = typeof import('./scenery');
@@ -22,15 +22,10 @@ export const scenery = (): Scenery | null => {
 /** Starts the fetch and puts the sky up when it lands; never rejects (a failure is counted and the game goes on). */
 export function loadScenery(on: Stage): Promise<void> {
   stage = on;
-  wait ??= import('./scenery').then(
-    (m) => {
-      mod = m;
-      m.install(on);
-    },
-    () => {
-      wait = null;
-      loadErrors.n++;
-    },
-  );
+  wait ??= load('scenery', () => import('./scenery'), { loud: false }).then((m) => {
+    if (!m) return void (wait = null);
+    mod = m;
+    m.install(on);
+  });
   return wait;
 }

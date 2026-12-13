@@ -16,13 +16,13 @@ import { UP_NAMES, rideName, stopPick, stopStack, tuneOpen, type GarageActions, 
 import { TAB_AT } from '../unlocks';
 import type { Save } from '../meta';
 import { pitHtml, bindPit } from './pitTab';
-import { tl, lateReady, loadLate } from '../i18n/late';
+import { tl, lateReady, loadLate, type LateKey } from '../i18n/late';
 import { openRebirth } from './rebirthScreen';
 import { adTuneHtml, adRideHtml, bindAds } from './adButtons';
 
 /** What each level does, in the player's words. Only the race-1 stop shows these (3.3.72). */
-const UP_WHAT: Record<UpKey, Key> = { top: 'upTopWhat', steer: 'upSteerWhat', hp: 'upHpWhat' };
-const locked = (what: string) => `${icon('lock')} ${t('unlocks', { s: what })}`;
+const UP_WHAT: Record<UpKey, LateKey> = { top: 'upTopWhat', steer: 'upSteerWhat', hp: 'upHpWhat' };
+const locked = (what: string) => `${icon('lock')} ${tl('unlocks', { s: what })}`;
 
 /** The ride's knack (§3.3.110, src/sim/ladder.ts PERK), once the lazy text naming it is here. */
 function knack(v: Vehicle): string {
@@ -33,12 +33,12 @@ function knack(v: Vehicle): string {
 /** What a vehicle adds over the scooter, in the player's words. */
 function statLine(v: Vehicle): string {
   const sg = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
-  if (!v.top && !v.steer && !v.hp && !v.accel) return t('baseline');
+  if (!v.top && !v.steer && !v.hp && !v.accel) return tl('baseline');
   return [
     v.top ? `${sg(Math.round(v.top * 3.6))} ${t('kmh')}` : '',
-    v.accel ? `${sg(v.accel)} ${t('kick')}` : '',
+    v.accel ? `${sg(v.accel)} ${tl('kick')}` : '',
     v.steer ? `${sg(v.steer)} ${t('grip')}` : '',
-    v.hp ? `${sg(v.hp)} ${t('tough')}` : '',
+    v.hp ? `${sg(v.hp)} ${tl('tough')}` : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -69,10 +69,10 @@ function upsHtml(save: Save, pick: UpKey | null): string {
       const tp = tunePrice(save, k);
       const tune = !tuneOpen(save)
         ? ''
-        : `<button class="tune${fit ? ' on' : ''}" data-t="${k}"${full || save.cash < tp ? ' disabled' : ''}>${full ? t('tuneOn') : `+${fit + 1} · ${money(tp)}`}</button>`;
+        : `<button class="tune${fit ? ' on' : ''}" data-t="${k}"${full || save.cash < tp ? ' disabled' : ''}>${full ? tl('tuneOn') : `+${fit + 1} · ${money(tp)}`}</button>`;
       const first = pick !== null && k === pick;
-      const rec = first ? ` <em class="rec">${t('recUp')}</em>` : '';
-      return `<div class="up${first ? ' rec' : ''}"><div class="upname">${t(UP_NAMES[k])}${rec}<div class="pips">${pips}</div>${pick ? `<small class="what">${t(UP_WHAT[k])}</small>` : ''}</div>
+      const rec = first ? ` <em class="rec">${tl('recUp')}</em>` : '';
+      return `<div class="up${first ? ' rec' : ''}"><div class="upname">${t(UP_NAMES[k])}${rec}<div class="pips">${pips}</div>${pick ? `<small class="what">${tl(UP_WHAT[k])}</small>` : ''}</div>
       ${tune}<button data-k="${k}" ${cost === null || save.cash < cost ? 'disabled' : ''}>${label}</button></div>`;
     })
     .join('');
@@ -84,7 +84,7 @@ function condHtml(save: Save): string {
   const price = repairPrice(save);
   const mint = save.wear <= 0;
   return `<div class="up cond"><div class="upname">${t('cond')}<div class="bar"><i style="width:${Math.round((1 - save.wear) * 100)}%"></i></div></div>
-    <button class="fix" data-r="1"${mint || save.cash < price ? ' disabled' : ''}>${mint ? t('mint') : `${t('repair')} · ${money(price)}`}</button></div>`;
+    <button class="fix" data-r="1"${mint || save.cash < price ? ' disabled' : ''}>${mint ? tl('mint') : `${tl('repair')} · ${money(price)}`}</button></div>`;
 }
 
 /** The rides: the one being ridden, the others owned, the next to buy, and what is still locked. */
@@ -95,7 +95,7 @@ function ridesHtml(save: Save): string {
       st === 'riding'
         ? t('riding')
         : st === 'owned'
-          ? t('rideIt')
+          ? tl('rideIt')
           : st === 'buy'
             ? money(v.price)
             : locked(stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length)));
@@ -196,7 +196,7 @@ export class Garage {
     const on = this.on;
     if (!save || !on) return;
     const card = this.el.querySelector('.card') as HTMLElement;
-    const names: Record<Tab, string> = { up: t('upgrades'), rides: t('rides'), looks: t('looks'), pit: tl('pitTab') };
+    const names: Record<Tab, string> = { up: tl('upgrades'), rides: t('rides'), looks: t('looks'), pit: tl('pitTab') };
     // one tab is not a choice: on the race-1 stop the lone "Upgrades" tab was a 60 px black slab above
     // the three rows it labelled, on the one screen that should read as a single step (3.3.72)
     const open = this.tabs(save);
@@ -209,7 +209,7 @@ export class Garage {
     const pick = this.mustBuy ? stopPick(save) : null;
     const body =
       this.tab === 'up'
-        ? `<div class="ups">${upsHtml(save, pick)}${condHtml(save)}${tuneOpen(save) ? `<small class="tip">${t('tuneTip')}</small>` : ''}${pick ? '' : adTuneHtml(save)}</div>`
+        ? `<div class="ups">${upsHtml(save, pick)}${condHtml(save)}${tuneOpen(save) ? `<small class="tip">${tl('tuneTip')}</small>` : ''}${pick ? '' : adTuneHtml(save)}</div>`
         : this.tab === 'rides'
           ? ridesHtml(save) + adRideHtml(save)
           : this.tab === 'pit'
@@ -221,7 +221,7 @@ export class Garage {
     const hint =
       !on.next || !pick
         ? ''
-        : `<div class="ghint">${pick === 'top' ? t('gearUp', { d: stageName(save.div, save.tier) }) : t('firstUp')}</div>`;
+        : `<div class="ghint">${pick === 'top' ? tl('gearUp', { d: stageName(save.div, save.tier) }) : t('firstUp')}</div>`;
     // 3.3.66: leaving is not what this screen is for, so Back is a small white button at the top, where
     // every second-level page keeps it. The big yellow button at the foot is left for the one case where
     // going on IS the point: the stop that stands between the results and the next race.
@@ -239,11 +239,11 @@ export class Garage {
     const go = !on.next
       ? ''
       : sell
-        ? `<button class="primary gfirst">${t('firstBuy', sell)}</button>`
-        : `<button class="primary gback">${t('nextRace')} ${icon('play')}</button>`;
+        ? `<button class="primary gfirst">${tl('firstBuy', sell)}</button>`
+        : `<button class="primary gback">${tl('nextRace')} ${icon('play')}</button>`;
     // both purses once the looks are open, because from there on half of what is on sale is priced in the
     // other one and a player looking at a $400 paint needs to see which $400 the game means (3.3.79)
-    const purses = `<div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.races >= TAB_AT.looks ? ` <em>${t('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>`;
+    const purses = `<div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.races >= TAB_AT.looks ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>`;
     // S13: the rebuild is offered from the last season on, and its badge stays up for good after the first
     const legend = save.tier === TIERS.length - 1 || save.reborn > 0;
     const badge = save.reborn > 0 ? `<span class="rbadge">${tl('rbBadge', { n: save.reborn })}</span>` : '';

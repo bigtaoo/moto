@@ -5,6 +5,7 @@
 
 import { getLang, num, type Lang } from '.';
 import { LATE_EN, type LateKey, type LateTable } from './late/en.late';
+import { load } from '../lazy';
 
 export type { LateKey };
 
@@ -34,13 +35,11 @@ export function loadLate(lang: Lang = getLang()): Promise<void> {
   if (TABLES[lang] || lang === 'en') return Promise.resolve();
   let p = pending.get(lang);
   if (!p) {
-    p = MORE[lang]()
-      .then((t) => {
-        TABLES[lang] = t;
-      })
-      .catch(() => {
-        pending.delete(lang);
-      });
+    // T02: through src/lazy.ts, quiet: tried once more, then counted and reported, and English stays
+    p = load(`late.${lang}`, MORE[lang], { loud: false }).then((t) => {
+      if (t) TABLES[lang] = t;
+      else pending.delete(lang);
+    });
     pending.set(lang, p);
   }
   return p;

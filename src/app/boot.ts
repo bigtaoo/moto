@@ -3,7 +3,8 @@
 
 import * as L from '../sim/ladder';
 import { Stage } from '../view/stage';
-import { setMuted, setChannel, setVolume, preloadAudio } from '../view/audio';
+import { setMuted, setChannel, setVolume } from '../view/audio';
+import { preloadAudio } from '../view/audioFiles';
 import { ACCESS } from '../view/access';
 import { blocker } from '../view/blocker';
 import { setCalm } from '../view/motion';
@@ -18,7 +19,7 @@ import * as platform from '../platform';
 import * as funnel from '../funnel';
 import * as tele from '../telemetry';
 import * as errs from '../errorReport';
-import { loadErrors } from '../loadErrors';
+import { load } from '../lazy';
 import { loadScenery } from '../view/sceneryLoad';
 import { loadScreenFx } from '../view/screenFxLoad';
 import { loadRivals } from '../view/rivalsLoad';
@@ -77,18 +78,14 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   });
   if (params.has('stats')) {
     // its own chunk (S03): only a measuring run asks for it
-    void import('../view/devStats').then(
-      ({ statsOverlay }) => {
-        d.showStats = statsOverlay(
-          stage.renderer,
-          () =>
-            `${d.launch ? 'launch' : d.flow.chase && d.flow.screen === 'race' ? 'shift' : d.flow.screen} d${d.save?.div ?? 0} q${stage.tier}×${stage.resScale.toFixed(2)}`,
-        );
-      },
-      () => {
-        loadErrors.n++;
-      },
-    ); // the run goes on without its overlay
+    void load('devStats', () => import('../view/devStats'), { loud: false }).then((m) => {
+      if (!m) return; // the run goes on without its overlay
+      d.showStats = m.statsOverlay(
+        stage.renderer,
+        () =>
+          `${d.flow.over === 'launch' ? 'launch' : d.flow.chase && d.flow.screen === 'race' ? 'shift' : d.flow.screen} d${d.save?.div ?? 0} q${stage.tier}×${stage.resScale.toFixed(2)}`,
+      );
+    });
   }
   preloadAudio(); // after the Bridge is up (its required step 2), small and in the background
   const read = await loadSave(); // src/saveBoot.ts: a broken save is set aside, the backup slot kept fresh
@@ -123,9 +120,11 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   setVolume('music', save.musicVol);
   setVolume('sfx', save.sfxVol);
   // S16: what the store sold this player, on this or another device (src/platformPay.ts), where there is a store
-  if (platform.payOn() && !read.off) void import('../platformPay').then((m) => m.restore(save));
+  if (platform.payOn() && !read.off)
+    void load('platformPay', () => import('../platformPay'), { loud: false }).then((m) => m?.restore(save));
   // the key preset only when it is not the default: its own chunk (view/keyset.ts)
-  if (save.keys) void import('../view/keyset').then((m) => m.setKeyset(save.keys));
+  if (save.keys)
+    void load('keyset', () => import('../view/keyset'), { loud: false }).then((m) => m?.setKeyset(save.keys));
   ACCESS.cb = save.cb;
   setHaptics(!save.hapticsOff);
   setCalm(save.calm);

@@ -7,6 +7,7 @@
 // a keyboard player's keys don't reach it (keysReach).
 
 import * as C from '../sim/config';
+import * as RC from '../sim/roadConfig';
 import { DESKTOP } from '../device';
 import type { World } from '../sim/world';
 
@@ -290,9 +291,9 @@ export function riderBounds(w: World): [number, number] {
   hi = Math.max(hi, C.EDGE);
   const i = R.nextCut(p.z);
   const c = i >= 0 ? R.cuts[i] : null;
-  if (c && c.z0 - p.z < 50 && p.z < c.z0 + C.CUT.gap) {
-    if (c.side > 0) hi = C.CUT.outer;
-    else lo = -C.CUT.outer;
+  if (c && c.z0 - p.z < 50 && p.z < c.z0 + RC.CUT.gap) {
+    if (c.side > 0) hi = RC.CUT.outer;
+    else lo = -RC.CUT.outer;
   }
   return [lo, hi];
 }

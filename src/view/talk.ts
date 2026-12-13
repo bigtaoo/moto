@@ -11,6 +11,7 @@ import type { SimEvent } from '../sim/types';
 import type { World } from '../sim/world';
 import type { Tags } from './hudtags';
 import { getLang, type Lang } from '../i18n';
+import { load } from '../lazy';
 import type { Gear, Lines } from '../i18n/talk.en';
 
 /** Seconds a line stays up, seconds the field keeps quiet after one, seconds before the same rival speaks again. */
@@ -24,7 +25,7 @@ const NEAR_BACK = -6;
 const NEAR_AHEAD = 14;
 
 /** Which line: the habit's big moment, the player knocked off, hit by the player. Lower is said first. */
-export const enum Say {
+export enum Say {
   Moment = 0,
   Ko = 1,
   Hit = 2,
@@ -58,10 +59,10 @@ function table(): Table | null {
   const got = loaded.get(lang);
   if (got || fetching.has(lang)) return got ?? null;
   fetching.add(lang);
-  TABLES[lang]().then(
-    (m) => loaded.set(lang, m),
-    () => fetching.delete(lang),
-  );
+  void load(`talk.${lang}`, TABLES[lang], { loud: false }).then((m) => {
+    if (m) loaded.set(lang, m);
+    else fetching.delete(lang);
+  });
   return null;
 }
 const lines = () => table()?.LINES ?? null;

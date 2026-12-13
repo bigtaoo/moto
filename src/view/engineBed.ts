@@ -9,7 +9,8 @@
 // the loops are stopped and let go rather than left running at zero.
 
 import type { World } from '../sim/world';
-import { bed, duckMusic, sfx, type BedName, type BedOut } from './audio';
+import { bed, duckMusic, sfx, type BedOut } from './audio';
+import type { BedName } from './audioFiles';
 
 /**
  * The loops are three identical, crossfaded cycles of `CYCLE` seconds each; playing only the middle one

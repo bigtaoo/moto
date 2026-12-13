@@ -2,7 +2,7 @@
 // new weapons, the bosses' moves and the rides' knacks (gear.ts, §3.3.110) --
 // and holds it once it is here. In the first-screen bundle, so it is kept to this.
 
-import { loadErrors } from '../loadErrors';
+import { load } from '../lazy';
 
 type Rivals = {
   looks: typeof import('./looks');
@@ -22,15 +22,15 @@ export const rivals = (): Rivals | null => {
 
 /** Starts the fetch; never rejects (a failure is counted, and tried again on the next race). */
 export function loadRivals(): Promise<void> {
-  wait ??= Promise.all([import('./looks'), import('./talk'), import('./gear'), import('./wardrobeModels')]).then(
-    ([looks, talk, gear, ward]) => {
-      mod = { looks, talk, gear, ward };
-      talk.gearText(); // the shop and the garage name the new weapons and knacks from it (§3.3.110)
-    },
-    () => {
-      wait = null;
-      loadErrors.n++;
-    },
-  );
+  wait ??= load(
+    'rivals',
+    () => Promise.all([import('./looks'), import('./talk'), import('./gear'), import('./wardrobeModels')]),
+    { loud: false },
+  ).then((m) => {
+    if (!m) return void (wait = null);
+    const [looks, talk, gear, ward] = m;
+    mod = { looks, talk, gear, ward };
+    talk.gearText(); // the shop and the garage name the new weapons and knacks from it (§3.3.110)
+  });
   return wait;
 }

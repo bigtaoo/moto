@@ -1,33 +1,24 @@
 // DOM overlay. Per-frame changes go through transform/opacity only; text is touched only when it changes.
 
 import { icon } from './icons';
-import {
-  controlKind,
-  STEER_WORD as STEER,
-  SLAP_WORD as SLAP,
-  SLAP_BIG_WORD as SLAP_BIG,
-  STEER_BIG_WORD as STEER_BIG,
-} from './input';
+import { controlKind } from './input';
 import { DESKTOP } from '../device';
 import type { World } from '../sim/world';
 import { ATTACK, WEAPON } from '../sim/config';
 import type { RaceView } from './scene';
 import { BREAK_AT, type Nemesis } from '../feud';
 import { Results } from './results';
-import { Menu } from './menu';
+import { MenuSlot } from './menuSlot';
 import type { Garage } from './garageScreen';
 import { Tags } from './hudtags';
+import { HudHint, type Hint } from './hudHint';
 import { t, money } from '../i18n';
 import { riderLabel } from '../names';
-import { loadErrors } from '../loadErrors';
+import { LazySlot } from '../lazySlot';
+import { withLate } from '../lazy';
 import '../style.coach.css';
 
 const $ = <T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
-
-/** Which halves of the controls line are still unlearnt. `null` is the ask for a click instead. */
-export type Hint = { steer: boolean; slap: boolean } | null;
-/** The same, as the HUD holds it: `null` has already become the click ask. */
-type Want = { steer: boolean; slap: boolean } | 'off' | 'click';
 
 /** Set a class only when it would change: a no-op `toggle` still dirties the element's style. */
 const cls = (el: HTMLElement, name: string, on: boolean) => {
@@ -57,13 +48,8 @@ export class Hud {
   private readonly popBox: HTMLElement;
   private readonly banner: HTMLElement;
   private readonly chaser: HTMLElement;
-  private readonly hint: HTMLElement;
-  private readonly coachEl: HTMLElement;
-  private coachOn = false;
-  /** Which lesson the big card is showing (3.3.82 added the steer one). */
-  private coachKind: 'slap' | 'steer' = 'slap';
-  private hintKey = '';
-  private want: Want = 'off';
+  /** The controls line and the big teaching card (src/view/hudHint.ts). */
+  private readonly hint: HudHint;
   private readonly slapL: HTMLElement;
   private readonly slapR: HTMLElement;
   private readonly incL: HTMLElement;
@@ -84,12 +70,10 @@ export class Hud {
   /** Per rider: seconds left of a swing wound up at the player. */
   private tellT: number[] = [];
   readonly results: Results;
-  readonly menu: Menu;
-  /** Upgrades, rides and looks: reached from the title card and from the results. Null until the first
-   *  `loadGarage`, which fetches the screen's own chunk (S03). */
-  garage: Garage | null = null;
-  private garageEl: HTMLElement;
-  private garageLoad: Promise<Garage> | null = null;
+  /** The pause menu and the settings card, in a chunk of their own since T02 (src/view/menuSlot.ts). */
+  readonly menu: MenuSlot;
+  /** Upgrades, rides and looks: reached from the title card and from the results, in a chunk of its own (S03). */
+  private readonly garageSlot: LazySlot<Garage>;
   readonly pauseBtn: HTMLButtonElement;
   /** The player's sound switch, on every screen. */
   readonly muteBtn: HTMLButtonElement;
@@ -156,8 +140,7 @@ export class Hud {
     this.popBox = $(this.root, '.pops');
     this.tags = new Tags($(this.root, '.labels'));
     this.chaser = $(this.root, '.chaser');
-    this.hint = $(this.root, '.hint');
-    this.coachEl = $(this.root, '.coach');
+    this.hint = new HudHint(this.root, $(this.root, '.hint'), $(this.root, '.coach'));
     this.slapL = $(this.root, '.slap.l');
     this.slapR = $(this.root, '.slap.r');
     this.incL = $(this.root, '.inc.l');
@@ -170,8 +153,11 @@ export class Hud {
     this.tauntBtn = $(this.root, '.taunt');
     this.brakeBtn = $(this.root, '.brakebtn');
     this.results = new Results($(host, '#results'));
-    this.menu = new Menu($(host, '#paused'));
-    this.garageEl = $(host, '#garage');
+    this.menu = new MenuSlot($(host, '#paused'));
+    const garageEl = $(host, '#garage');
+    this.garageSlot = new LazySlot('garage', () =>
+      withLate(() => import('./garageScreen'))().then(({ Garage }) => new Garage(garageEl)),
+    );
     this.pauseBtn = $(this.root, '.pausebtn');
     this.muteBtn = host.appendChild(document.createElement('button'));
     this.muteBtn.className = 'mutebtn';
@@ -183,10 +169,7 @@ export class Hud {
   localize(): void {
     this.slapL.innerHTML = `${icon('left')} ${t('slap')}`;
     this.slapR.innerHTML = `${t('slap')} ${icon('right')}`;
-    this.coachEl.textContent = t((this.coachKind === 'steer' ? STEER_BIG : SLAP_BIG)[controlKind()]);
-    const want = this.want;
-    this.hintKey = '';
-    this.paintHint(want);
+    this.hint.localize();
     this.pauseBtn.setAttribute('aria-label', t('pause'));
     this.unitEl.textContent = t('kmh');
     this.tauntBtn.textContent = DESKTOP ? `${t('taunt')} [T]` : t('taunt');
@@ -196,18 +179,15 @@ export class Hud {
     this.garage?.redraw();
   }
 
-  /** The garage screen, loaded once: a race start asks for it early so the results never wait on it. */
-  loadGarage(): Promise<Garage> {
-    this.garageLoad ??= import('./garageScreen').then(
-      ({ Garage }) => (this.garage = new Garage(this.garageEl)),
-      // a dropped chunk is counted with the other failed loads, and the next open tries again
-      (e: unknown) => {
-        this.garageLoad = null;
-        loadErrors.n++;
-        throw e;
-      },
-    );
-    return this.garageLoad;
+  /** The garage screen, once its chunk is in. */
+  get garage(): Garage | null {
+    return this.garageSlot.value;
+  }
+
+  /** The garage screen, loaded once: a race start asks for it early (quietly) so the results never wait on
+   *  it. Null when its chunk would not come (src/lazy.ts has said so); the next ask tries again. */
+  loadGarage(loud = true): Promise<Garage | null> {
+    return this.garageSlot.get(loud);
   }
 
   /** Show the sound switch as on or off. */
@@ -282,47 +262,14 @@ export class Hud {
     this.nemEl.className = 'nemcard show';
   }
 
-  /**
-   * The line low on the screen: whichever controls the player has not used yet, a pulsing ask for a click
-   * while the keys can't reach the game, or nothing. 3.3.65: it used to be one line for the first 8 s of
-   * the first two races, but in r46 the median first steer came at 7 s and the median first slap at 12 s,
-   * with the slowest tenth at 28 s and 34 s - most of the tail only started looking for the controls after
-   * the line had gone. Now each half stays up until that control has been used.
-   */
+  /** The controls line (src/view/hudHint.ts). */
   showHint(need: Hint | 'off'): void {
-    this.paintHint(need === null ? 'click' : need);
+    this.hint.show(need);
   }
 
-  private paintHint(want: Want): void {
-    const kind = controlKind();
-    const key = typeof want === 'string' ? want : `${kind}:${want.steer ? 1 : 0}${want.slap ? 1 : 0}`;
-    if (key === this.hintKey) return;
-    this.hintKey = key;
-    this.want = want;
-    let on = want !== 'off';
-    if (want === 'click') this.hint.textContent = t('clickForKeys');
-    else if (typeof want !== 'string') {
-      const parts: string[] = [];
-      if (want.steer) parts.push(t(STEER[kind]));
-      if (want.slap) parts.push(t(SLAP[kind]));
-      on = parts.length > 0;
-      if (on) this.hint.textContent = parts.join(' · ');
-    }
-    this.hint.classList.toggle('on', on);
-    this.hint.classList.toggle('ask', want === 'click');
-    this.root.classList.toggle('hinting', on);
-  }
-
-  /**
-   * The big ask over a held or slowed race: `steer` on the last beat of the countdown (3.3.82) and `slap`
-   * the first time a rival comes into reach (3.3.64).
-   */
+  /** The big teaching card over a held or slowed race (src/view/hudHint.ts). */
   coach(on: boolean, kind: 'slap' | 'steer' = 'slap'): void {
-    if (on === this.coachOn && kind === this.coachKind) return;
-    this.coachOn = on;
-    this.coachKind = kind;
-    if (on) this.coachEl.textContent = t((kind === 'steer' ? STEER_BIG : SLAP_BIG)[controlKind()]);
-    this.coachEl.classList.toggle('on', on);
+    this.hint.coach(on, kind);
   }
 
   flash(text: string, kind = ''): void {

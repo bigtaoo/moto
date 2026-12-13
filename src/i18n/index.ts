@@ -5,6 +5,7 @@
 
 import { EN, type Key, type Table } from './en';
 import { MORE } from './more';
+import { load as fetchChunk } from '../lazy';
 
 export type { Key };
 
@@ -101,13 +102,12 @@ export function setLang(code: string | null | undefined): Lang {
 /** Fetch a language's chunk, then switch to it. The only way to switch and be sure of the words. */
 export async function loadLang(code: string | null | undefined): Promise<Lang> {
   const want = resolve(code);
-  const load = TABLES[want] ? null : MORE[want];
-  if (load) {
-    try {
-      TABLES[want] = await load();
-    } catch {
-      return setLang('en'); // offline mid-session: English is already here
-    }
+  const get = TABLES[want] ? null : MORE[want];
+  if (get) {
+    // T02: through src/lazy.ts, quiet -- tried once more, then counted and reported; English is already here
+    const table = await fetchChunk(`lang.${want}`, get, { loud: false });
+    if (!table) return setLang('en');
+    TABLES[want] = table;
   }
   return setLang(want);
 }

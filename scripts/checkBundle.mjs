@@ -24,8 +24,12 @@ const LAZY_EACH_GZ_KB = 12;
 // pit and the rebuild, S14 the collection and the weekly tasks, S16 the shop), each loaded the first time it
 // is opened. The cap on each chunk is what keeps any one of them small. 60 from 12-10, then 80 the same day
 // when merging S14: keeping the first screen at 250 moved the board and the highlight into chunks of their
-// own, and S15-S17 still add screens.
-const LAZY_TOTAL_GZ_KB = 80;
+// own, and S15-S17 still add screens. 100 from T02 (12-13, §3.3.118), meant to hold for all of round two
+// (docs/第二轮升级方案.md): to make 15 kB of room in the first screen T02 moved the music and the synth
+// voices, the menu and 79 words only lazy screens read out of it, which took the total from 73.8 to 80.9,
+// and the round's other cards add screens of their own. Twenty more is about eight more
+// screens the size of the ones there are. Raise it again only with a card's reason written here.
+const LAZY_TOTAL_GZ_KB = 100;
 const TOTAL_MB = 6;
 
 // A chunk named after one of the language codes src/i18n/more.ts loads is one language's words. A player

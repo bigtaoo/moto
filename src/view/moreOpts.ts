@@ -33,7 +33,7 @@ export function drawMore(card: HTMLElement, save: Save, offRoad: boolean): void 
       <button class="primary" data-a="back">${icon('left')} ${t('back')}</button>
       <div class="opts">
         ${slider('music', t('music'), save.musicVol)}
-        ${slider('sfx', t('effects'), save.sfxVol)}
+        ${slider('sfx', tl('effects'), save.sfxVol)}
         ${sw('cb', tl('cbMode'), t(save.cb ? 'on' : 'off'), save.cb)}
         ${canFull() ? sw('full', tl('fullscreen'), t(full ? 'on' : 'off'), full) : ''}
         ${sw('keys', tl('keyset'), KEYSETS[save.keys])}
