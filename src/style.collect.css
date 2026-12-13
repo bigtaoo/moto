@@ -58,3 +58,11 @@
 .shop .paint.r1 { box-shadow: inset 0 0 0 2px var(--sky); }
 .shop .paint.r2 { box-shadow: inset 0 0 0 2px var(--pink); }
 .shop .paint.r3 { box-shadow: inset 0 0 0 3px var(--orange); }
+/* T06 (§3.3.123): on a wide screen the book takes the room -- at 1280 x 720 its nine tabs were cut after the
+   fourth with nothing to say there were five more (the row's fade is style.pages.css) */
+@media (orientation: landscape) and (min-width: 560px) {
+  .subpage .card.small:has(.book) { max-width: min(860px, calc(100vw - 32px)); }
+  .book .grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .book .pg:has(> .ac) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
+  .book .pg > :not(.ac) { grid-column: 1 / -1; }
+}

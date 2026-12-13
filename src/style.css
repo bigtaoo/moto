@@ -1,5 +1,6 @@
 @import './style.tokens.css';
 @import './style.ui.css';
+@import './style.pages.css';
 @import './style.garage.css';
 @import './style.landscape.css';
 @import './style.launch.css';

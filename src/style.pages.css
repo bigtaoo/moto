@@ -1,0 +1,56 @@
+/* T06 (§3.3.123): the title card's two layers, and the pages over it on a wide screen.
+   @import-ed at the top of style.css, so every rule here carries a tie-breaker of its own. */
+
+/* ---------- the card ---------- */
+/* today's one thing: the accent on its edge, not its fill -- the Race button and the garage's first upgrade
+   are the two yellow things on the card */
+#titleinfo .tiles .shift.today { border-color: var(--yellow-dk); box-shadow: 0 3px 0 var(--yellow-dk); }
+/* what the last race opened: a ring round More, and round its tile inside, until the player has been in.
+   Not a dot: a dot means something to collect, and nothing here is (the card's rule, docs/设计.md). */
+.tiles .shift.fresh { box-shadow: 0 0 0 3px var(--yellow), 0 3px 0 var(--ink); }
+/* the rebuild, once the career qualifies: the show money's pink, which is what it pays out in */
+#titleinfo .dests .shift.rebuildgo { background: var(--pink); color: var(--paper); }
+#titleinfo .dests .shift.rebuildgo small { color: inherit; opacity: 0.9; }
+
+/* ---------- More ---------- */
+.morepage .morebody > .tl, .morepage .morebody > .wkgo { margin: 0 0 6px; }
+.morepage .morebody .tiles { margin: 6px 0 2px; }
+
+/* ---------- a tab row that is wider than its card ----------
+   The row scrolls sideways (src/view/tabHint.ts maps a mouse wheel onto it); the edge that has more behind
+   it fades out, so the cut tab reads as "there is more this way" and not as the end of the row. */
+.tabs.over { overflow-x: auto; scrollbar-width: none; }
+.tabs.over::-webkit-scrollbar { display: none; }
+.tabs.over.r { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.tabs.over.l { mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+.tabs.over.l.r {
+  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+
+/* ---------- a page on a wide screen ----------
+   Every page was a 340 px phone column, which at 1280 x 720 left two thirds of the screen to the backdrop
+   and ran the lists long. Landscape (a desktop window, a phone on its side) gets a wider card and two
+   columns of whatever the page is a list of. The gate is the title card's (style.landscape.css). */
+@media (orientation: landscape) and (min-width: 560px) {
+  .overlay.subpage .card.small { max-width: min(680px, calc(100vw - 32px)); }
+  .overlay.subpage .card.small .ghead { column-span: all; }
+  /* More: its rows two by two, its tiles three across under them */
+  .morepage .morebody { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; }
+  .overlay.morepage .card .morebody > .tiles { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); }
+  .overlay.subpage .morebody .tiles .shift { grid-column: auto; }
+  /* the profile's rows, the day's challenges, the free picker's and the division picker's tracks */
+  .overlay.subpage .prof { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .overlay.subpage .prof > h3 { grid-column: 1 / -1; }
+  .overlay.subpage .pbody > .daily { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; align-items: start; }
+  .overlay.subpage .pbody > .daily > .cuphead { grid-column: 1 / -1; }
+  .overlay.subpage .tiles.scenes { grid-column: auto; grid-template-columns: repeat(3, 1fr); }
+  /* the week: its banner and prize on the left, the six tasks down the right */
+  .overlay.subpage .pbody:has(> .wkban) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
+  .overlay.subpage .pbody:has(> .wkban) > * { grid-column: 1; }
+  .overlay.subpage .pbody:has(> .wkban) > .cuphead { grid-column: 2; grid-row: 1; }
+  .overlay.subpage .pbody:has(> .wkban) > .daily { grid-column: 2; grid-row: 2 / span 9; display: block; }
+  .overlay.subpage .pbody:has(> .wkban) > .wkban { grid-row: 1 / span 2; }
+}
+
+/* the garage's tabs keep their names on one line: in a long language the row scrolls instead of wrapping */
+#garage .tabs .tab { flex: 1 0 auto; white-space: nowrap; }

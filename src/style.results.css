@@ -15,6 +15,9 @@
 .beat b svg, .beat b .ic { vertical-align: -3px; }
 .beat em { font-style: normal; font-weight: 900; font-size: 15px; }
 .beat.on { animation: beat 1.9s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+/* T06: a system's beat says in a line what it is for, and holds 3.4 s (BEAT_LONG_MS) */
+.beat i { font-style: normal; font-size: 13px; font-weight: 700; line-height: 1.25; max-width: 300px; }
+.beat.long.on { animation-duration: 3.4s; }
 @keyframes beat {
   0% { opacity: 0; transform: translate(-50%, -140%); }
   14% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }

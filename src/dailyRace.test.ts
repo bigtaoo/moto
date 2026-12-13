@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import * as C from './sim/config';
+import { OPEN_AT } from './opens';
 import * as L from './sim/ladder';
 import { MUTATORS } from './sim/fun';
 import { World } from './sim/world';
@@ -194,11 +194,11 @@ describe('the save', () => {
     expect(readDailyRace({ day: DAY, best: 900, runs: 2 }, DAY)).toEqual({ day: DAY, best: 900, runs: 2 });
   });
 
-  it('opens where the shift and the free race do', () => {
+  it('opens with the free race (T06: src/opens.ts)', () => {
     const save = parseSave(null);
-    save.races = C.CHASE.unlock - 1;
+    save.races = OPEN_AT.free - 1;
     expect(dailyRaceOpen(save)).toBe(false);
-    save.races = C.CHASE.unlock;
+    save.races = OPEN_AT.free;
     expect(dailyRaceOpen(save)).toBe(true);
   });
 });

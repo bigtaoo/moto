@@ -1,8 +1,11 @@
 // The title card's live parts: where the player stands, the streak's double-up ad, the security shift,
 // the dummy launch and the leaderboard. Drawn again whenever one of them changes something.
+// T06 (§3.3.123): the card keeps the garage, today's one thing and the More button; the rest is on the
+// More page (src/view/title.ts `moreInfo`), wired by the same `wire` and drawn again with the card.
 
-import { titleInfo } from './title';
+import { moreInfo, titleInfo } from './title';
 import { wireBoard } from './board';
+import { openPage } from './subpage';
 import { streakDouble } from '../shopping';
 import { cupGoal, cupRaces, goalText } from '../cup';
 import { today } from '../daily';
@@ -33,6 +36,116 @@ export interface TitleCardActions {
   garage: () => void;
   /** The settings card (the pause menu without the race's rows). */
   opts: () => void;
+  /** T06: back to the factory, from the card once the career qualifies (src/rebirthRule.ts). */
+  rebuild: () => void;
+}
+
+/** The More page while it is open: drawn again with the card, closed when the player leaves the title. */
+let more: { el: HTMLElement; close: () => void } | null = null;
+
+const closeMore = (): void => {
+  more?.close();
+  more = null;
+};
+
+/** The streak's double-up ad is on offer today. */
+const adUp = (save: Save): boolean =>
+  !save.streak.doubled && save.streak.pay > 0 && save.streak.day === today() && platform.rewardedReady();
+
+/** Wire every button `root` holds (the card, or the More page's body) to `on`. */
+function wire(root: HTMLElement, save: Save, on: TitleCardActions, redraw: () => void): void {
+  const btn = (sel: string, fn: () => void): void => {
+    const b = root.querySelector<HTMLElement>(sel);
+    if (b) b.onclick = () => on.onTitle() && fn();
+  };
+  /** An action that leaves the title: the More page goes first, so it isn't left over the race. */
+  const away =
+    (fn: () => void): (() => void) =>
+    () => {
+      closeMore();
+      fn();
+    };
+  const x2 = root.querySelector<HTMLButtonElement>('.x2');
+  if (x2) streakDouble(save, x2, redraw);
+  btn('.shiftgo', away(on.shift));
+  btn(
+    '.freego',
+    away(() => on.free()),
+  );
+  btn('.stopgo', away(on.stop));
+  btn('.launchgo', away(on.launch));
+  btn('.garagego', away(on.garage));
+  btn('.rebuildgo', away(on.rebuild));
+  btn('.optsgo', on.opts);
+  btn('.morego', () => openMore(save, on, redraw));
+  // S11: the profile, in its own chunk
+  btn('.profgo', () => {
+    void load('profile', () =>
+      Promise.all([import('./profilePage'), import('../i18n/late').then((l) => l.loadLate())]),
+    ).then((r) => r && on.onTitle() && r[0].openProfile(on.app, save));
+  });
+  // S16: the store, in its own chunk; the button is only there where the host sells anything
+  btn('.storego', () => {
+    void load('store', () => import('./storePage')).then((m) => m && on.onTitle() && m.openStore(on.app, save, redraw));
+  });
+  // 3.3.66: the two folds are pages of their own now, so the card itself stays one screen
+  const dl = root.querySelector<HTMLButtonElement>('.dailygo');
+  btn('.dailygo', () => {
+    void load(
+      'daily',
+      withLate(() => import('./dailyPage')),
+    ).then((m) =>
+      m?.openDaily(
+        on.app,
+        save,
+        () => on.onTitle() && away(on.dailyRace)(),
+        () => dl?.isConnected && dl.click(),
+      ),
+    );
+  });
+  // S14: the achievements are the first page of the book (src/view/bookPage.ts), in its own chunk
+  btn('.achsgo', () => {
+    void load('book', () => import('./bookPage')).then((m) => m?.openBook(on.app, save, on.ach));
+  });
+  btn('.wkgo', () => {
+    void load('week', () => import('./weekPage')).then((m) =>
+      m?.openWeek(on.app, save, (f) => on.onTitle() && away(() => on.free(f))()),
+    );
+  });
+  const cal = root.querySelector<HTMLElement>('.calgo');
+  if (cal) {
+    cal.onclick = (e) => {
+      // the double-up ad sits in the row: its tap is its own
+      if (on.onTitle() && !(e.target as HTMLElement).closest('.x2'))
+        void load('week', () => import('./weekPage')).then((m) => m?.openCalendar(on.app, save));
+    };
+    cal.onkeydown = (e) => {
+      if (e.target === cal && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        cal.click();
+      }
+    };
+  }
+  wireBoard(root, on.app);
+}
+
+/** Fill the More page's body (again, when the card is drawn again under it). */
+function fillMore(save: Save, on: TitleCardActions, redraw: () => void): void {
+  const body = more?.el.querySelector<HTMLElement>('.pbody');
+  if (!body) return;
+  const ad = adUp(save);
+  body.innerHTML = moreInfo(save, on.ach, ad);
+  if (ad) tele.adOffer('streak_double');
+  wire(body, save, on, redraw);
+}
+
+/** T06: the More page, a screen of its own over the title (its Back, or the backdrop, closes it). */
+function openMore(save: Save, on: TitleCardActions, redraw: () => void): void {
+  closeMore();
+  more = openPage(on.app, t('more'), '');
+  more.el.classList.add('morepage');
+  fillMore(save, on, redraw);
+  more.el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
 }
 
 /** The title card for a returning player: where they stand, and what to go for. */
@@ -55,106 +168,11 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   if (tag) tag.classList.toggle('gone', save.races > 0);
   const info = document.getElementById('titleinfo');
   if (!info) return;
-  const ad = !save.streak.doubled && save.streak.pay > 0 && save.streak.day === today() && platform.rewardedReady();
-  info.innerHTML = titleInfo(save, on.ach, ad);
-  if (ad) tele.adOffer('streak_double');
-  const x2 = info.querySelector<HTMLButtonElement>('.x2');
-  if (x2)
-    streakDouble(save, x2, () => {
-      if (on.onTitle()) drawTitle(save, on);
-    });
-  const sh = info.querySelector<HTMLButtonElement>('.shiftgo');
-  if (sh)
-    sh.onclick = () => {
-      if (on.onTitle()) on.shift();
-    };
-  const fr = info.querySelector<HTMLButtonElement>('.freego');
-  if (fr)
-    fr.onclick = () => {
-      if (on.onTitle()) on.free();
-    };
-  const st = info.querySelector<HTMLButtonElement>('.stopgo');
-  if (st)
-    st.onclick = () => {
-      if (on.onTitle()) on.stop();
-    };
-  const lg = info.querySelector<HTMLButtonElement>('.launchgo');
-  if (lg)
-    lg.onclick = () => {
-      if (on.onTitle()) on.launch();
-    };
-  const gg = info.querySelector<HTMLButtonElement>('.garagego');
-  if (gg)
-    gg.onclick = () => {
-      if (on.onTitle()) on.garage();
-    };
-  const og = info.querySelector<HTMLButtonElement>('.optsgo');
-  if (og)
-    og.onclick = () => {
-      if (on.onTitle()) on.opts();
-    };
-  // S11: the profile, in its own chunk
-  const pg = info.querySelector<HTMLButtonElement>('.profgo');
-  if (pg)
-    pg.onclick = () => {
-      if (on.onTitle())
-        void load('profile', () =>
-          Promise.all([import('./profilePage'), import('../i18n/late').then((l) => l.loadLate())]),
-        ).then((r) => r && on.onTitle() && r[0].openProfile(on.app, save));
-    };
-  // S16: the store, in its own chunk; the button is only there where the host sells anything
-  const sg = info.querySelector<HTMLButtonElement>('.storego');
-  if (sg)
-    sg.onclick = () => {
-      if (on.onTitle())
-        void load('store', () => import('./storePage')).then(
-          (m) => m && on.onTitle() && m.openStore(on.app, save, () => on.onTitle() && drawTitle(save, on)),
-        );
-    };
-  // 3.3.66: the two folds are pages of their own now, so the card itself stays one screen
-  const dl = info.querySelector<HTMLButtonElement>('.dailygo');
-  if (dl)
-    dl.onclick = () => {
-      if (!on.onTitle()) return;
-      void load(
-        'daily',
-        withLate(() => import('./dailyPage')),
-      ).then((m) =>
-        m?.openDaily(
-          on.app,
-          save,
-          () => on.onTitle() && on.dailyRace(),
-          () => dl.click(),
-        ),
-      );
-    };
-  // S14: the achievements are the first page of the book (src/view/bookPage.ts), in its own chunk
-  const ac = info.querySelector<HTMLButtonElement>('.achsgo');
-  if (ac)
-    ac.onclick = () => {
-      if (on.onTitle()) void load('book', () => import('./bookPage')).then((m) => m?.openBook(on.app, save, on.ach));
-    };
-  const wk = info.querySelector<HTMLButtonElement>('.wkgo');
-  if (wk)
-    wk.onclick = () => {
-      if (on.onTitle())
-        void load('week', () => import('./weekPage')).then((m) =>
-          m?.openWeek(on.app, save, (f) => on.onTitle() && on.free(f)),
-        );
-    };
-  const cal = info.querySelector<HTMLElement>('.calgo');
-  if (cal) {
-    cal.onclick = (e) => {
-      // the double-up ad sits in the row: its tap is its own
-      if (on.onTitle() && !(e.target as HTMLElement).closest('.x2'))
-        void load('week', () => import('./weekPage')).then((m) => m?.openCalendar(on.app, save));
-    };
-    cal.onkeydown = (e) => {
-      if (e.target === cal && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        cal.click();
-      }
-    };
-  }
-  wireBoard(info, on.app);
+  const redraw = (): void => {
+    if (on.onTitle()) drawTitle(save, on);
+  };
+  info.innerHTML = titleInfo(save);
+  wire(info, save, on, redraw);
+  if (more?.el.isConnected) fillMore(save, on, redraw);
+  else more = null;
 }

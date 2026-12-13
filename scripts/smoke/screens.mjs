@@ -8,7 +8,7 @@ import { PAGE, SHOWN, SUBPAGE, TITLE } from './checks.mjs';
 import { QUERY, toTitle } from './veteran.mjs';
 
 /** In the page: `sel` is inside the open page over the card. */
-const inPage = (sel) => `!!document.querySelector('.overlay.subpage ${sel}')`;
+const inPage = (sel) => `!!document.querySelector('.overlay.subpage:not(.morepage) ${sel}')`;
 const GARAGE = `${SHOWN('#garage')} && !!document.querySelector('#garage .gback')`;
 
 export async function screens(b, c) {
@@ -32,7 +32,10 @@ export async function screens(b, c) {
   if (await opened('week', '#titleinfo .wkgo')) {
     await c.reach('week: its banner', inPage('.wkban b'));
     await c.fact('week: the theme is named', `document.querySelector('.wkban b').textContent.trim().length > 0`);
-    await c.fact('week: its six tasks', `document.querySelectorAll('.overlay.subpage .dc.wk').length === 6`);
+    await c.fact(
+      'week: its six tasks',
+      `document.querySelectorAll('.overlay.subpage:not(.morepage) .dc.wk').length === 6`,
+    );
     await c.fact('week: the prize', inPage('.wkprize'));
     await c.closePage('week');
   }
@@ -40,7 +43,10 @@ export async function screens(b, c) {
   // the book: a tab for each chapter, its page drawn, another tab turns to it
   if (await opened('book', '#titleinfo .achsgo')) {
     await c.reach('book: a page drawn', inPage('.book .pg *'));
-    await c.fact('book: chapter tabs', `document.querySelectorAll('.overlay.subpage .book .tabs button').length >= 2`);
+    await c.fact(
+      'book: chapter tabs',
+      `document.querySelectorAll('.overlay.subpage:not(.morepage) .book .tabs button').length >= 2`,
+    );
     const other = '.book .tabs button:not(.on)';
     if (await c.press('book: another chapter', other, PAGE))
       await c.reach(
@@ -89,7 +95,7 @@ export async function screens(b, c) {
     await c.press('ghost: switch', '.gbox .gon', PAGE);
     await c.fact('ghost: switched', `document.querySelector('.gbox .gon').classList.contains('off') === ${!was}`);
     await c.press('ghost: switch back', '.gbox .gon', PAGE);
-    await b.evaluate(`(() => { const f = document.querySelector('.overlay.subpage form.dare');
+    await b.evaluate(`(() => { const f = document.querySelector('.overlay.subpage:not(.morepage) form.dare');
       f.querySelector('input').value = 'not-a-code'; f.requestSubmit(); })()`);
     await c.reach('dare: a bad code is told', `document.querySelector('.gbox .dmsg').textContent.trim().length > 0`);
   }

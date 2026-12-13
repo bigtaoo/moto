@@ -36,7 +36,9 @@ function fakeOverlay() {
     innerHTML: '',
     querySelectorAll: () => [],
     // the stop's foot button is the purchase since 3.3.72, and `.gback` is what the other ways out use
-    querySelector: (q: string) => (q === '.gfirst' ? (card.innerHTML.includes('gfirst') ? first : null) : back),
+    // (T06: the tab row is not drawn here -- the stand-in has no layout for the sideways hint to read)
+    querySelector: (q: string) =>
+      q === '.tabs' ? null : q === '.gfirst' ? (card.innerHTML.includes('gfirst') ? first : null) : back,
   };
   const shown = new Set<string>(['hidden']);
   const el = {

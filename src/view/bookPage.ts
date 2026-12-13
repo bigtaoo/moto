@@ -27,6 +27,7 @@ import { loadRivals, rivals } from './rivalsLoad';
 import type { Gear } from '../i18n/talk.en';
 import '../style.collect.css';
 import { need } from './dom';
+import { tabHint } from './tabHint';
 
 const CARRY: Record<string, LateKey> = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' };
 /** S12's four are named in the rivals' lazy text (src/view/talk.ts); null if it could not be fetched. */
@@ -171,6 +172,7 @@ export function openBook(app: HTMLElement, save: Save, fresh: Unlocked[] = [], a
         b.onclick = () => show(b.dataset.p as Page);
       });
       tabs.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      tabHint(tabs);
       pg.innerHTML = claimStrip(save, c, p) + grid(save, c, p, fresh);
       body.scrollTop = 0;
       const take = pg.querySelector<HTMLButtonElement>('.take');

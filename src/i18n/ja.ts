@@ -265,4 +265,13 @@ export const JA: Table = {
   loadRetry: '再試行',
   // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
   unitM: '{n}m',
+  // T06: the title card's More button and its "new" mark, the rebuild tile, the names the beat uses (§3.3.123)
+  more: 'その他',
+  moreTip: '連続ボーナス・ミニゲーム・図鑑',
+  moreNew: 'NEW: {name}',
+  rbTitle: '再生産',
+  rbTitleTip: '強くなって最初から',
+  nmWeek: '週間タスク',
+  nmPit: 'ピット',
+  nmBook: '図鑑',
 };

@@ -341,4 +341,14 @@ export const LATE: LateTable = {
   // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
   unitS: '{n} sn',
   hz_cones: 'Trafik konileri',
+  // T06: what each system is for, under its name on the results' beat (src/view/resultBeat.ts, §3.3.123)
+  tip_daily: 'Her gün yeni görevler, hepsi para kazandırır.',
+  tip_rides: 'Garajda daha hızlı motorlar satılıyor.',
+  tip_shift: 'Kaçan sürücüleri yakala, ödülü al.',
+  tip_launch: 'Mankeni olabildiğince uzağa fırlat. Rekorunu geç.',
+  tip_free: 'Ulaştığın bir etabı seç ve bahisli yarış.',
+  tip_week: 'Haftada altı görev, hepsini bitirene ödül.',
+  tip_looks: 'Gösteri kesesiyle alınan boya ve şapkalar.',
+  tip_pit: 'Bir sonraki kupa yarışın için hizmetler.',
+  tip_book: 'Bulduğun her şey kitaba girer. Bir sayfayı doldur, ödülü al.',
 };

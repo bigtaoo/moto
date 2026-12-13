@@ -343,4 +343,14 @@ export const LATE: LateTable = {
   // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
   unitS: '{n} s',
   hz_cones: 'Leitkegel',
+  // T06: what each system is for, under its name on the results' beat (src/view/resultBeat.ts, §3.3.123)
+  tip_daily: 'Jeden Tag neue Aufgaben, und jede zahlt.',
+  tip_rides: 'In der Garage gibt es schnellere Maschinen.',
+  tip_shift: 'Schnapp dir die flüchtigen Fahrer und kassier das Kopfgeld.',
+  tip_launch: 'Schieß den Dummy so weit es geht. Schlag deinen Rekord.',
+  tip_free: 'Wähl eine Strecke, die du erreicht hast, und fahr um einen Einsatz.',
+  tip_week: 'Sechs Aufgaben pro Woche und ein Preis, wenn alle erledigt sind.',
+  tip_looks: 'Lack und Hüte, bezahlt mit der Showkasse.',
+  tip_pit: 'Service für dein nächstes Cup-Rennen.',
+  tip_book: 'Alles, was du findest, kommt ins Buch. Volle Seite, Preis.',
 };

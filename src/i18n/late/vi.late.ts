@@ -341,4 +341,14 @@ export const LATE: LateTable = {
   // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
   unitS: '{n} giây',
   hz_cones: 'Cọc tiêu',
+  // T06: what each system is for, under its name on the results' beat (src/view/resultBeat.ts, §3.3.123)
+  tip_daily: 'Thử thách mới mỗi ngày, cái nào cũng có thưởng.',
+  tip_rides: 'Trong gara có xe nhanh hơn để mua.',
+  tip_shift: 'Bắt những tay đua bỏ trốn để lấy tiền thưởng.',
+  tip_launch: 'Bắn hình nộm xa nhất có thể. Phá kỷ lục của bạn.',
+  tip_free: 'Chọn chặng bạn đã tới và đua có đặt cược.',
+  tip_week: 'Sáu nhiệm vụ mỗi tuần, xong hết thì có quà.',
+  tip_looks: 'Sơn và mũ, mua bằng tiền biểu diễn.',
+  tip_pit: 'Dịch vụ cho chặng đua cúp tiếp theo.',
+  tip_book: 'Mọi thứ bạn tìm thấy đều vào sổ. Đầy một trang là có quà.',
 };

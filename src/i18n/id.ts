@@ -265,4 +265,13 @@ export const ID: Table = {
   loadRetry: 'Coba lagi',
   // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
   unitM: '{n} m',
+  // T06: the title card's More button and its "new" mark, the rebuild tile, the names the beat uses (§3.3.123)
+  more: 'Lainnya',
+  moreTip: 'Beruntun, permainan sampingan, buku',
+  moreNew: 'Baru: {name}',
+  rbTitle: 'Rakit ulang',
+  rbTitleTip: 'Mulai lagi, lebih kuat',
+  nmWeek: 'Tugas mingguan',
+  nmPit: 'Pit',
+  nmBook: 'Buku',
 };

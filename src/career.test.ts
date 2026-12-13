@@ -17,7 +17,8 @@ import {
 } from './cup';
 import { newFeud, settleFeud, REVENGE_PAY, AHEAD_PAY, BREAK_PAY, BREAK_AT, COOL } from './feud';
 import { rebornPay, settleRace, type RaceSummary } from './career';
-import { canRebuild, rebuild, rebirthNeed } from './rebirth';
+import { rebuild } from './rebirth';
+import { canRebuild, rebirthNeed } from './rebirthRule';
 import { buyUpgrade, upgradePrice, upgradeLock, rideState, chooseRide } from './garageRules';
 import { parseSave } from './meta';
 import { SAVE_V } from './saveVersions';
@@ -442,7 +443,7 @@ describe('saves before and after a rebuild', () => {
     const v1 = JSON.stringify({ v: 1, cash: 500, races: 40, tier: 2, endless: 2 });
     const s = parseSave(v1);
     expect(s.v).toBe(SAVE_V);
-    expect(SAVE_V).toBe(5);
+    expect(SAVE_V).toBe(6);
     expect(s.reborn).toBe(0);
     expect(s.pit).toEqual({});
     expect(s.cash).toBe(500);

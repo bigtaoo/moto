@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { OPEN_AT } from './opens';
 import { DIVISIONS, stage } from './sim/ladder';
 import { parseSave } from './meta';
 import { pickDiv, reached } from './garageRules';
@@ -16,11 +17,11 @@ function at(div: number, tier: number, reach = div, cash = 10000) {
 }
 
 describe('which tracks are open', () => {
-  it('opens with the security shift, not before', () => {
+  it('opens on its own race (T06: src/opens.ts), not before', () => {
     const save = parseSave(null);
-    save.races = 0;
+    save.races = OPEN_AT.free - 1;
     expect(freeOpen(save)).toBe(false);
-    save.races = 3;
+    save.races = OPEN_AT.free;
     expect(freeOpen(save)).toBe(true);
   });
 

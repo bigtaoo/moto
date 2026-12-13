@@ -5,6 +5,7 @@
 import * as C from './sim/config';
 import type { World } from './sim/world';
 import type { Save } from './meta';
+import { isOpen } from './opens';
 
 export interface ShiftResult {
   caught: number;
@@ -25,7 +26,7 @@ export function settleShift(save: Save, w: World): ShiftResult {
 }
 
 /** Shifts open up once the player knows the game. */
-export const shiftOpen = (save: Save): boolean => save.races >= C.CHASE.unlock;
+export const shiftOpen = (save: Save): boolean => isOpen(save, 'shift');
 
 /**
  * What a shift pays, against the stage's purse: a bounty per runner caught, a bonus for catching the lot.

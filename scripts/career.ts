@@ -43,7 +43,8 @@ import {
   fitted,
 } from '../src/tune';
 import { buy, can, price, sign, stakeOf, type DealKind } from '../src/pit';
-import { canRebuild, rebuild } from '../src/rebirth';
+import { rebuild } from '../src/rebirth';
+import { canRebuild } from '../src/rebirthRule';
 
 const careers = Number(process.argv[2] ?? 3);
 const skill = Number(process.argv[3] ?? 0.8);

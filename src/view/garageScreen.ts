@@ -13,12 +13,13 @@ import { shopHtml, bindShop } from './shop';
 import { rideThumb } from './thumbs';
 import { stageName } from '../names';
 import { UP_NAMES, rideName, stopPick, stopStack, tuneOpen, type GarageActions, type Tab } from './garage';
-import { TAB_AT } from '../unlocks';
+import { isOpen } from '../opens';
 import type { Save } from '../meta';
 import { pitHtml, bindPit } from './pitTab';
 import { tl, lateReady, loadLate, type LateKey } from '../i18n/late';
 import { openRebirth } from './rebirthScreen';
 import { adTuneHtml, adRideHtml, bindAds } from './adButtons';
+import { tabHint } from './tabHint';
 
 /** What each level does, in the player's words. Only the race-1 stop shows these (3.3.72). */
 const UP_WHAT: Record<UpKey, LateKey> = { top: 'upTopWhat', steer: 'upSteerWhat', hp: 'upHpWhat' };
@@ -185,9 +186,9 @@ export class Garage {
 
   private tabs(save: Save): Tab[] {
     const ts: Tab[] = ['up'];
-    if (save.races >= TAB_AT.rides) ts.push('rides');
-    if (save.races >= TAB_AT.looks) ts.push('looks');
-    if (save.races >= TAB_AT.pit) ts.push('pit');
+    if (isOpen(save, 'rides')) ts.push('rides');
+    if (isOpen(save, 'looks')) ts.push('looks');
+    if (isOpen(save, 'pit')) ts.push('pit');
     return ts;
   }
 
@@ -243,7 +244,7 @@ export class Garage {
         : `<button class="primary gback">${tl('nextRace')} ${icon('play')}</button>`;
     // both purses once the looks are open, because from there on half of what is on sale is priced in the
     // other one and a player looking at a $400 paint needs to see which $400 the game means (3.3.79)
-    const purses = `<div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.races >= TAB_AT.looks ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>`;
+    const purses = `<div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${isOpen(save, 'looks') ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>`;
     // S13: the rebuild is offered from the last season on, and its badge stays up for good after the first
     const legend = save.tier === TIERS.length - 1 || save.reborn > 0;
     const badge = save.reborn > 0 ? `<span class="rbadge">${tl('rbBadge', { n: save.reborn })}</span>` : '';
@@ -252,6 +253,8 @@ export class Garage {
       ${hint}${tabs ? `<div class="tabs">${tabs}</div>` : ''}
       <div class="gbody${hint ? ' first' : ''}">${body}</div>
       ${go}`;
+    const row = card.querySelector<HTMLElement>('.tabs');
+    if (row) tabHint(row);
     const pass = (f: () => void) => () => f();
     card.querySelectorAll<HTMLButtonElement>('.ups:not(.pits) .up button').forEach((b) => {
       b.onclick = b.dataset.t

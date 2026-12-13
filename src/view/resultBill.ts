@@ -7,6 +7,7 @@ import { icon } from './icons';
 import { GRUDGE_BONUS } from '../sim/config';
 import { BREAK_AT } from '../feud';
 import type { DailyOutcome } from '../daily';
+import { OPEN_AT } from '../opens';
 import { t, ord, money, type Key } from '../i18n';
 import { tl } from '../i18n/late';
 import { billLines, highlights, type BillLine } from '../bill';
@@ -18,7 +19,7 @@ import type { League, RaceResult } from './results';
  * 3.3.72: the rewarded ad that doubles the pay joins them. It was the first button a new player met after
  * their first race, sitting above the one that starts the second -- and 14 of 126 of them never started it.
  */
-export const NEW = { daily: 2, home: 2, double: 2 };
+export const NEW = { daily: OPEN_AT.daily, home: 2, double: 2 };
 
 /** One line of the bill, as a row. */
 function lineRow(res: RaceResult, l: BillLine): string {
