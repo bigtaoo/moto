@@ -1,13 +1,13 @@
-// What carries over between races: cash, upgrades, grudges, the career, the feuds. Stored through the
-// platform (src/platform.ts) as one JSON string.
+// What carries over between races: cash, upgrades, grudges, the career, the feuds. Stored through
+// src/saveStore.ts as one JSON string.
 
 import type { Upgrades } from './sim/types';
 import { ROSTER, WEAPON, type WeaponKind } from './sim/config';
 import { DIVISIONS, TIERS, VEHICLES, UPGRADE_MAX } from './sim/ladder';
-import { newCup, GATE_AT, FIRST_CUP, CUP_RACES, type Cup } from './cup';
+import { newCup, cupRaces, GATE_AT, FIRST_CUP, CUP_RACES, type Cup } from './cup';
 import { newFeud, type Feud } from './feud';
 import { TUNE_MAX } from './tune';
-import { saveData } from './platform';
+import { store } from './saveStore';
 import { newPlayerId } from './collect';
 import { readDaily, today, type Daily } from './daily';
 import { newDailyRace, readDailyRace, type DailyRace } from './dailyRace';
@@ -30,6 +30,10 @@ export interface Save {
   up: Upgrades;
   grudges: number[];
   races: number;
+  /** T01 (v5): races run, ever -- kept through a rebuild and a deleted save; with `at`, how far a copy has got. */
+  played: number;
+  /** T01 (v5): when this save was written (ms since 1970); 0 before v5. */
+  at: number;
   best: number;
   /** Division index into DIVISIONS: where this cup is being run. */
   div: number;
@@ -107,7 +111,8 @@ export interface Save {
   back: { cur: number; owned: number[] };
   /** S14: the weekly tasks, the book and the new achievements; src/col.ts checks it where it is read. */
   col: Record<string, unknown>;
-  /** S16: what the store sold and the ads lent (`noAds`, `starter`, `trial`, `ads`); src/mon.ts checks it. */
+  /** S16: what the store sold and the ads lent (`noAds`, `starter`, `trial`, `ads`), checked field by field
+   *  on read (T01); src/platformPay.ts and src/adSlots.ts use them. */
   mon: Record<string, unknown>;
 }
 
@@ -117,6 +122,26 @@ const num = (v: unknown): number => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
 };
+const whole = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
+
+/** T01: how many paints, hats and back items there are with src/wardrobe.ts in (a test holds these to it). */
+export const LOOKS = { paint: 15, hat: 20, back: 8 } as const;
+
+/** T01: `mon`, field by field -- what a lazy chunk reads from it is the right type; anything else is left. */
+function readMon(m: Record<string, unknown>): Record<string, unknown> {
+  const out = { ...m };
+  for (const k of ['noAds', 'starter'] as const) if (out[k] !== true) delete out[k];
+  if (!whole(out.trial) || out.trial >= VEHICLES.length) delete out.trial;
+  const a = rec(out.ads) as { day?: unknown; n?: unknown };
+  const n: Record<string, number> = {};
+  for (const [k, v] of Object.entries(rec(a.n))) if (whole(v)) n[k] = v;
+  if (whole(a.day)) out.ads = { day: a.day, n };
+  else delete out.ads;
+  return out;
+}
+
+/** T01: what a save from a newer build holds that this one does not know, put back when it is written. */
+const unknown = new WeakMap<Save, Record<string, unknown>>();
 
 function readFeud(f: Partial<Feud> | undefined): Feud {
   const out = newFeud();
@@ -148,6 +173,8 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     up: { top: 0, steer: 0, hp: 0 },
     grudges: [],
     races: 0,
+    played: 0,
+    at: 0,
     best: 0,
     div: 0,
     reach: 0,
@@ -203,9 +230,10 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     const s = migrate(parsed as RawSave) as Partial<Save>;
     const cup = newCup(s.cup?.of === FIRST_CUP ? FIRST_CUP : CUP_RACES);
     if (s.cup && Array.isArray(s.cup.pts)) {
-      cup.race = Math.max(0, Math.floor(Number(s.cup.race) || 0));
+      // T01: never past the cup's last race, and points only as whole numbers, 0 or more
+      cup.race = Math.max(0, Math.min(cupRaces(cup), Math.floor(Number(s.cup.race) || 0)));
       s.cup.pts.forEach((p, i) => {
-        if (i < cup.pts.length) cup.pts[i] = Number(p) || 0;
+        if (i < cup.pts.length && whole(p)) cup.pts[i] = p;
       });
     }
     const lvl = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.floor(num(v))));
@@ -244,6 +272,8 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       },
       grudges,
       races: count(s.races),
+      played: count(s.played),
+      at: count(s.at),
       best: count(s.best),
       div,
       // never short of where it stands (a save from before 3.3.69 has no reach: it has been everywhere up to there)
@@ -255,9 +285,9 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       feud: readFeud(s.feud),
       tier: Math.max(0, Math.min(TIERS.length - 1, Math.floor(num(s.tier)))),
       garage: { cur: owned.includes(cur) ? cur : 0, owned },
-      // S14: the lists are longer once src/wardrobe.ts is in, which may be after this read
-      paint: kept(s.paint, 64),
-      hat: kept(s.hat, 64),
+      // S14: the lists are longer once src/wardrobe.ts is in, which may be after this read: LOOKS has them
+      paint: kept(s.paint, LOOKS.paint),
+      hat: kept(s.hat, LOOKS.hat),
       launchBest: count(s.launchBest),
       carry: typeof s.carry === 'string' && Object.keys(WEAPON).includes(s.carry) ? s.carry : null,
       tune: { top: lvl(s.tune?.top, TUNE_MAX), steer: lvl(s.tune?.steer, TUNE_MAX), hp: lvl(s.tune?.hp, TUNE_MAX) },
@@ -290,10 +320,15 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       prof: readProf(s.prof),
       reborn: count(s.reborn),
       pit: rec(s.pit),
-      back: kept(s.back, 64),
+      back: kept(s.back, LOOKS.back),
       col: rec(s.col),
-      mon: rec(s.mon),
+      mon: readMon(rec(s.mon)),
     };
+    if (save.v > SAVE_V) {
+      const more: Record<string, unknown> = {};
+      for (const k of Object.keys(s)) if (!(k in save)) more[k] = (s as Record<string, unknown>)[k];
+      unknown.set(save, more);
+    }
     return { save, ok: true };
   } catch {
     // JSON that parsed but that a check above tripped on: still the player's, so it counts as unreadable
@@ -302,5 +337,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
 }
 
 export function storeSave(s: Save): void {
-  saveData(JSON.stringify(s));
+  s.at = Date.now();
+  const more = unknown.get(s);
+  store.write(JSON.stringify(more ? { ...more, ...s } : s));
 }

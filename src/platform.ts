@@ -1,10 +1,12 @@
-// The host platform, through the Playgama Bridge (index.html loads it first). Saves, ads, the host's
-// pause and audio switches, and the ready signal all go through here, so the game itself never touches
-// `window.bridge`. The Bridge loads from Playgama's CDN, as its docs recommend. Without it (blocked)
+// The host platform, through the Playgama Bridge (index.html loads it first). Ads, the host's pause and
+// audio switches, and the ready signal all go through here (saves through src/saveStore.ts, which gets
+// the Bridge from here), so the game itself never touches `window.bridge`. The Bridge loads from Playgama's CDN, as its docs recommend. Without it (blocked)
 // everything falls back: saves to localStorage, no ads. On the Bridge's mock platform (local runs) ads are faked in dev builds, or with `?fakeads`,
 // so the rewarded flows can be played through.
 
 import { collect } from './collect';
+import { within } from './within';
+import { store } from './saveStore';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Bridge = any;
@@ -30,16 +32,6 @@ export const host = {
 
 const INIT_MS = 8000;
 const READ_MS = 5000;
-const AUTH_MS = 60000; // the platform's own sign-in window: the player types in it, so give them a minute
-
-/** `p`, or a rejection after `ms`. */
-function within<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
-  let timer: ReturnType<typeof setTimeout>;
-  const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`${what} timed out`)), ms);
-  });
-  return Promise.race([p, late]).finally(() => clearTimeout(timer));
-}
 
 /** Set up the Bridge if it loaded. Never rejects: on any failure the game runs on the fallbacks. */
 export async function initPlatform(): Promise<void> {
@@ -49,6 +41,7 @@ export async function initPlatform(): Promise<void> {
       // a Bridge that never answers must not hold the game on a blank page: past this it runs on the fallbacks
       await within(b.initialize(), INIT_MS, 'init');
       bridge = b;
+      store.attach(b);
       const E = b.EVENT_NAME;
       b.platform.on(E.PAUSE_STATE_CHANGED, (p: boolean) => host.onPause(!!p));
       b.platform.on(E.AUDIO_STATE_CHANGED, (on: boolean) => host.onAudio(!!on));
@@ -72,6 +65,7 @@ export async function initPlatform(): Promise<void> {
     } catch (e) {
       console.warn('Bridge failed to start, running without it', e);
       bridge = null;
+      store.attach(null);
     }
   }
   const mock = !bridge || bridge.platform.id === 'mock';
@@ -130,135 +124,6 @@ export function lifecycle(msg: string, data?: Record<string, string>): void {
   } catch {
     /* not relayed here */
   }
-}
-
-// ---- saves -------------------------------------------------------------------------------------
-
-// Three slots (S01): the save; the last save that was read whole, copied once a session (`bak`); and a save
-// that could not be read, set aside before anything is written over it (`broken`). On a real platform all
-// three are Bridge storage keys -- Playgama 3.2.1 allows no other storage -- so a write that fails is tried
-// again through the Bridge, never parked in localStorage.
-const LOCAL_KEY = 'dummy-brawl-v1';
-const KEY = 'save';
-const SLOT = { bak: 'save_bak', broken: 'save_broken' } as const;
-type Slot = keyof typeof SLOT;
-
-/** Our own localStorage is only for runs without the Bridge, or its local mock (an older save there);
- *  on a real platform every byte goes through Bridge storage (Playgama 3.2.1). */
-const ownStorage = (): boolean => !bridge || bridge.platform.id === 'mock';
-const localKey = (slot: Slot | null) => (slot ? `${LOCAL_KEY}-${slot}` : LOCAL_KEY);
-const str = (v: unknown): string | null =>
-  v === null || v === undefined || v === '' ? null : typeof v === 'string' ? v : JSON.stringify(v);
-
-/**
- * The saved game as JSON (null: there is none yet) and the backup slot's, or `ok: false` when they could not
- * be read. A read that failed is not an empty save: writing a fresh career over it would wipe the player's
- * progress, so the game then plays without writing (`savesOff`).
- */
-export async function loadData(): Promise<{ ok: boolean; data: string | null; backup: string | null }> {
-  if (bridge) {
-    let failed = false;
-    for (let i = 0; i < 3; i++) {
-      try {
-        const [v, b] = await within<unknown[]>(bridge.storage.get([KEY, SLOT.bak]), READ_MS, 'storage read');
-        failed = false;
-        if (str(v) !== null || str(b) !== null) return { ok: true, data: str(v), backup: str(b) };
-        break;
-      } catch (e) {
-        failed = true;
-        console.warn('Bridge storage read failed', e);
-        await new Promise((r) => setTimeout(r, 400 * (i + 1)));
-      }
-    }
-    if (failed && !ownStorage()) return ((writable = false), { ok: false, data: null, backup: null });
-  }
-  if (!ownStorage()) return { ok: true, data: null, backup: null };
-  try {
-    return { ok: true, data: localStorage.getItem(localKey(null)), backup: localStorage.getItem(localKey('bak')) };
-  } catch {
-    return { ok: true, data: null, backup: null };
-  }
-}
-
-/** False when the save could not be read this session: nothing is written over it. */
-let writable = true;
-export const savesOff = (): boolean => !writable;
-/** Write nothing to the save for the rest of this session (a save that could not be read, and no backup). */
-export const holdSaves = (): void => {
-  writable = false;
-};
-/** The newest snapshot waiting for the write in flight: writes go one at a time, so an older one never lands last. */
-let queued: string | null = null;
-let writing = false;
-/** A write ran out of retries this session: `onWriteFailed` has been told, and is told once. */
-let writeFailed = false;
-export const saves = { onWriteFailed: () => {} };
-const WRITE_MS = 10_000;
-/** Waits before each retry of a failed write. Past the last one the snapshot waits for the next save. */
-export const WRITE_RETRY_MS = [1000, 3000, 9000];
-
-export function saveData(json: string): void {
-  if (!writable) return;
-  if (bridge) {
-    queued = json;
-    if (!writing) void drain();
-    return;
-  }
-  try {
-    localStorage.setItem(localKey(null), json);
-  } catch {
-    /* private mode: progress lasts for this page */
-  }
-}
-
-/** One of the side slots, written once: they are not on the save's queue, and a failure there costs nothing. */
-export function saveSlot(slot: Slot, json: string): void {
-  if (!bridge) {
-    try {
-      localStorage.setItem(localKey(slot), json);
-    } catch {
-      /* private mode */
-    }
-    return;
-  }
-  try {
-    within(bridge.storage.set([SLOT[slot]], [json]), WRITE_MS, 'storage write').catch((e: unknown) =>
-      console.warn(`Bridge storage ${slot} write failed`, e),
-    );
-  } catch (e) {
-    console.warn(`Bridge storage ${slot} write failed`, e);
-  }
-}
-
-/** Resolves once no save write is in flight (S11: deleting the save reloads the page after it). */
-export async function savesSettled(): Promise<void> {
-  while (writing) await new Promise((r) => setTimeout(r, 100));
-}
-
-async function drain(): Promise<void> {
-  writing = true;
-  let tries = 0;
-  while (queued !== null) {
-    const json = queued;
-    queued = null;
-    try {
-      await within(bridge.storage.set([KEY], [json]), WRITE_MS, 'storage write');
-      tries = 0;
-    } catch (e) {
-      console.warn('Bridge storage write failed', e);
-      queued ??= json; // a newer snapshot that came in meanwhile goes instead
-      if (tries >= WRITE_RETRY_MS.length) {
-        // out of retries: it goes with the next save, and the player is told once
-        if (!writeFailed) {
-          writeFailed = true;
-          saves.onWriteFailed();
-        }
-        break;
-      }
-      await new Promise((r) => setTimeout(r, WRITE_RETRY_MS[tries++]));
-    }
-  }
-  writing = false;
 }
 
 // ---- ads ---------------------------------------------------------------------------------------
@@ -358,8 +223,9 @@ export function showRewarded(placement: string): Promise<boolean> {
       }
     };
     const guard = setTimeout(() => finish(true), 120_000); // never leave the game waiting on a lost event
-    b.advertisement.on(E, onState);
     try {
+      // T01: inside the try -- a Bridge that throws here left `rewardedBusy` set, and no ad again all session
+      b.advertisement.on(E, onState);
       b.advertisement.showRewarded(placement);
     } catch {
       failed = true;
@@ -469,17 +335,6 @@ export function resendScore(): void {
 // ---- the player's name on the board --------------------------------------------------------------
 
 /** The platform can sign the player in, and they are not signed in yet. The board offers it there and
- *  nowhere else: the game never asks for a sign-in by itself (Playgama 1.2.2). */
+ *  nowhere else: the game never asks for a sign-in by itself (Playgama 1.2.2). The sign-in itself is
+ *  src/accountSave.ts (a chunk of its own). */
 export const canSignIn = (): boolean => !!bridge?.player?.isAuthorizationSupported && !bridge.player.isAuthorized;
-
-/** Sign in through the platform, from a tap the player made. True when they are authorized afterwards.
- *  A sign-in that fails or is closed changes nothing: the board stays open and playable (1.2.3). */
-export async function signIn(): Promise<boolean> {
-  if (!bridge?.player) return false;
-  try {
-    await within(bridge.player.authorize(), AUTH_MS, 'authorize');
-  } catch (e) {
-    console.warn('Authorization failed or was closed', e);
-  }
-  return !!bridge.player.isAuthorized;
-}

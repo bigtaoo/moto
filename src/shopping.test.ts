@@ -12,12 +12,17 @@ const host = vi.hoisted(() => ({
   ad: false,
 }));
 
+vi.mock('./saveStore', async (orig) => {
+  const m = await orig<typeof import('./saveStore')>();
+  const store = new m.SaveStore();
+  store.write = (json: string) => {
+    host.saved.push(json);
+  };
+  return { ...m, store };
+});
 vi.mock('./platform', () => ({
   track: (name: string, data?: Record<string, unknown>) => {
     host.sent.push({ name, data: data ?? {} });
-  },
-  saveData: (json: string) => {
-    host.saved.push(json);
   },
   showRewarded: () => Promise.resolve(host.ad),
 }));

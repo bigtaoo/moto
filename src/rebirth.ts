@@ -11,6 +11,7 @@ import { newCup } from './cup';
 import { newFeud } from './feud';
 import { rebornPay } from './career';
 import { PAINTS } from './shop';
+import { keepPaid } from './paidGoods';
 
 /** The endless level (`save.endless`, "+N") the next rebuild asks for: +1 for the first, +2 the second... */
 export const rebirthNeed = (save: Save): number => 1 + save.reborn;
@@ -33,10 +34,10 @@ export interface Rebuilt {
 
 /**
  * Wipe the career and count the rebuild. What goes is what the career's money bought and what the climb
- * stood on: cash, upgrades, rides, the stage and season, the cup, the feuds, the tune-up, the wear, a
- * weapon packed, the pit's services for the next race (a running sponsor deal is lost with its stake). What
- * stays is the player's: the looks and the show purse, titles and records, achievements, the days, the
- * settings and a nameplate's week.
+ * stood on: cash, upgrades, rides (not one bought in the store), the stage and season, the cup, the feuds, the
+ * tune-up, the wear, a weapon packed, the pit's services for the next race (a running sponsor deal is lost with
+ * its stake). What stays is the player's: what the store sold, the looks and the show purse, titles and records,
+ * achievements, the days, the settings and a nameplate's week.
  */
 export function rebuild(save: Save): Rebuilt | null {
   if (!canRebuild(save)) return null;
@@ -44,6 +45,7 @@ export function rebuild(save: Save): Rebuilt | null {
   save.cash = 0;
   save.up = { top: 0, steer: 0, hp: 0 };
   save.garage = { cur: 0, owned: [0] };
+  keepPaid(save); // T01: a ride the player paid real money for is not the career's to lose
   save.tier = 0;
   save.div = 0;
   save.reach = 0;

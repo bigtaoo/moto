@@ -5,6 +5,7 @@
 
 import { parseSave, storeSave, type Save } from './meta';
 import * as funnel from './funnel';
+import { keepPaid } from './paidGoods';
 
 /** Kept and reported, the same as src/settings.ts does it. */
 function kept(save: Save, name: string, value: string | boolean): void {
@@ -12,7 +13,8 @@ function kept(save: Save, name: string, value: string | boolean): void {
   funnel.event('settings_changed', { setting: name, value });
 }
 
-/** What a deleted save keeps: the player's settings, and the analytics' player id and session count (not progress). */
+/** What a deleted save keeps: the player's settings, and the analytics' player id and session count (not progress);
+ *  T01: and the races run ever (`played`), so this save stays ahead of a copy from before the wipe. */
 const KEEP = [
   'uid',
   'sessions',
@@ -28,6 +30,7 @@ const KEEP = [
   'sfxVol',
   'cb',
   'keys',
+  'played',
 ] as const;
 
 export const changeMore = {
@@ -45,11 +48,18 @@ export const changeMore = {
     kept(s, 'keys', String(n));
   },
   fullscreen: (s: Save, on: boolean): void => kept(s, 'fullscreen', on),
-  /** Every bit of progress gone: a fresh save, with KEEP carried over, is stored over it. */
+  /**
+   * Every bit of progress gone: a fresh save, with KEEP carried over, is stored over it. T01: what the store
+   * sold stays, goods included, and so do today's ad counts (`mon`); only a ride lent for the next race goes.
+   */
   wipe: (s: Save): Save => {
     const fresh = parseSave(null) as unknown as Record<string, unknown>;
     for (const k of KEEP) fresh[k] = s[k];
-    kept(fresh as unknown as Save, 'wipe', true);
-    return fresh as unknown as Save;
+    const f = fresh as unknown as Save;
+    f.mon = { ...s.mon };
+    delete f.mon.trial;
+    keepPaid(f);
+    kept(f, 'wipe', true);
+    return f;
   },
 };

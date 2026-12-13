@@ -8,14 +8,19 @@ import { CHAIN_LINKS } from './daily';
 
 /** The host: a race must settle the same whether or not there is a Bridge, a board or an ad to offer. */
 const host = vi.hoisted(() => ({ scores: [] as number[], saved: [] as string[], ad: false }));
+vi.mock('./saveStore', async (orig) => {
+  const m = await orig<typeof import('./saveStore')>();
+  const store = new m.SaveStore();
+  store.write = (json: string) => {
+    host.saved.push(json);
+  };
+  return { ...m, store };
+});
 vi.mock('./platform', async (orig) => ({
   ...(await orig<typeof import('./platform')>()),
   track: () => {},
   submitScore: (_b: string, n: number) => {
     host.scores.push(n);
-  },
-  saveData: (json: string) => {
-    host.saved.push(json);
   },
   rewardedReady: () => host.ad,
 }));
