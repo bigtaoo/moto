@@ -210,6 +210,7 @@ export function stepWeek(w: Weekly, i: number, mult: number, save: WearSave): We
 export function readWeekly(v: unknown, week: number): Weekly {
   const o = v as Partial<Weekly> | undefined;
   if (!o || typeof o !== 'object' || !Number.isInteger(o.week) || !Array.isArray(o.prog)) return newWeekly(week);
-  const prog = Array.from({ length: PER_WEEK }, (_, i) => Math.max(0, Math.floor(Number(o.prog![i]) || 0)));
+  const was = o.prog;
+  const prog = Array.from({ length: PER_WEEK }, (_, i) => Math.max(0, Math.floor(Number(was[i]) || 0)));
   return weeklyFor({ week: o.week as number, prog, prize: o.prize === true }, week);
 }

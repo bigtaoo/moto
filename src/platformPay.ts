@@ -68,8 +68,9 @@ export function grant(save: Save, id: Product): boolean {
 export async function catalog(): Promise<Record<Product, string> | null> {
   const { bridge, fake } = payHost();
   if (fake) return { ...FAKE_PRICE };
-  if (!bridge?.payments?.isSupported) return null;
-  const list = await soft<unknown[]>(Promise.resolve().then(() => bridge.payments.getCatalog()));
+  const pay = bridge?.payments;
+  if (!pay?.isSupported) return null;
+  const list = await soft<unknown[]>(Promise.resolve().then(() => pay.getCatalog()));
   if (!Array.isArray(list)) return null;
   const out: Partial<Record<Product, string>> = {};
   for (const x of list) {
@@ -89,11 +90,12 @@ export async function purchase(save: Save, id: Product): Promise<boolean> {
   const { bridge, fake } = payHost();
   funnel.event('iap', { product: id, step: 'start' });
   let ok = fake;
-  if (!fake && bridge?.payments?.isSupported) {
+  const pay = bridge?.payments;
+  if (!fake && pay?.isSupported) {
     try {
       // T01: a window that never answers is a failure, not a store stuck for the session
       const r = await soft(
-        Promise.resolve().then(() => bridge.payments.purchase(id)),
+        Promise.resolve().then(() => pay.purchase(id)),
         PAY_MS,
       );
       ok = r !== false && r !== null;
@@ -112,8 +114,9 @@ export async function purchase(save: Save, id: Product): Promise<boolean> {
  */
 export async function restore(save: Save): Promise<Product[]> {
   const { bridge, fake } = payHost();
-  if (fake || !bridge?.payments?.isSupported) return [];
-  const list = await soft<unknown[]>(Promise.resolve().then(() => bridge.payments.getPurchases()));
+  const pay = bridge?.payments;
+  if (fake || !pay?.isSupported) return [];
+  const list = await soft<unknown[]>(Promise.resolve().then(() => pay.getPurchases()));
   if (!Array.isArray(list)) return [];
   const back = list
     .map(idOf)

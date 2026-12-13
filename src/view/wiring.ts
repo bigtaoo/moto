@@ -15,6 +15,7 @@ import type { Hud } from './hud';
 import type { Controls } from './input';
 import type { Stage } from './stage';
 import { load } from '../lazy';
+import { need } from './dom';
 
 /** What the pause menu and the page chrome need to reach back into the game. */
 export interface Wiring {
@@ -199,7 +200,7 @@ export function wireChrome(w: Wiring): void {
     hold('hidden', document.hidden);
     if (document.hidden) w.setPaused(true);
   });
-  titleEl.querySelector('button')!.addEventListener('click', () => w.start());
+  need<HTMLButtonElement>(titleEl, 'button').addEventListener('click', () => w.start());
   window.addEventListener('resize', () => {
     w.stage()?.resize();
     hud.resize();

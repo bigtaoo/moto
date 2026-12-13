@@ -153,7 +153,8 @@ function riderParts(vehicle: number, body: number, ride: number, mark: number): 
 
   const rideG = sc.build();
   const armG = arm.build();
-  const rs = rideG.boundingSphere!;
+  if (!rideG.boundingSphere) rideG.computeBoundingSphere();
+  const rs = rideG.boundingSphere ?? new THREE.Sphere();
   const p = {
     skin: shared(rigidParts([rideG, legs.build(), top.build(), armG, armG])),
     reach: Math.max(2.2, rs.center.distanceTo(BODY_C) + rs.radius),

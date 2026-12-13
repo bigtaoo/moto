@@ -24,13 +24,16 @@
   "javascript": { "formatter": { "quoteStyle": "single" } },
   "css": { "formatter": { "enabled": false } },
   "assist": { "enabled": false },
-  "overrides": [{ "includes": ["server/**"], "formatter": { "lineEnding": "lf" } }],
+  "overrides": [
+    { "includes": ["server/**"], "formatter": { "lineEnding": "lf" } },
+    { "includes": ["**/*.test.ts"], "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } } }
+  ],
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
       "style": {
-        "noNonNullAssertion": "off",
+        "noNonNullAssertion": "error",
         "useTemplate": "off",
         "noDescendingSpecificity": "off"
       },

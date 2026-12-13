@@ -45,8 +45,9 @@ export function openStore(app: HTMLElement, save: Save, changed: () => void): vo
   const draw = (): void => {
     if (page && !page.el.isConnected) return; // closed while the platform was busy: leave it closed
     page?.close();
-    const body = prices
-      ? PRODUCTS.map((id) => itemHtml(save, id, prices![id], busy)).join('') +
+    const p = prices;
+    const body = p
+      ? PRODUCTS.map((id) => itemHtml(save, id, p[id], busy)).join('') +
         `<button class="restore"${busy ? ' disabled' : ''}>${tl('restore')}</button>`
       : `<p class="note">${prices === null ? tl('storeOff') : '…'}</p>`;
     page = openPage(app, t('store'), `<div class="store">${body}</div>`);

@@ -91,7 +91,7 @@ export class Skids {
     this.mesh.renderOrder = 1; // over the road, under the riders' transparent bits
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.setColorAt(0, WHITE);
-    this.mesh.instanceColor!.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.instanceColor?.setUsage(THREE.DynamicDrawUsage);
     this.born = new Float32Array(CAP_MAX);
     this.kind = new Uint8Array(CAP_MAX);
     this.setTier(tier);
@@ -184,7 +184,8 @@ export class Skids {
     this.born[i] = this.now;
     this.kind[i] = kind;
     this.mesh.setColorAt(i, kind === 2 ? SCRAPE.c : SKID.c);
-    this.mesh.instanceColor!.needsUpdate = true;
+    const ic = this.mesh.instanceColor;
+    if (ic) ic.needsUpdate = true;
     this.next = (i + 1) % this.cap;
     this.used = Math.min(this.cap, this.used + 1);
     this.mesh.count = this.used;
@@ -202,6 +203,6 @@ export class Skids {
       if (t >= 1) this.kind[i] = 0; // white even if a long frame jumped past the fade
       changed = true;
     }
-    if (changed) this.mesh.instanceColor!.needsUpdate = true;
+    if (changed && this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
   }
 }

@@ -127,7 +127,8 @@ export function scoreDaily(d: Daily, r: RaceStats, mult: number): DailyOutcome {
 export function readDaily(v: unknown, day: number): Daily {
   const o = v as Partial<Daily> | undefined;
   if (!o || typeof o !== 'object' || o.day !== day || !Array.isArray(o.prog)) return newDaily(day);
-  const prog = Array.from({ length: PER_DAY }, (_, i) => Math.max(0, Math.floor(Number(o.prog![i]) || 0)));
+  const was = o.prog;
+  const prog = Array.from({ length: PER_DAY }, (_, i) => Math.max(0, Math.floor(Number(was[i]) || 0)));
   const k = o.kinds;
   const kinds = Array.isArray(k) && k.length === PER_DAY && k.every((x, i) => KINDS.includes(x) && k.indexOf(x) === i);
   return kinds ? { day, prog, won: o.won === true, kinds: [...k] } : { day, prog, won: o.won === true };

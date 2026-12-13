@@ -231,10 +231,12 @@ for (let run = 0; run < careers; run++) {
     for (;;) {
       const keys: UpKey[] = ['top', 'steer', 'hp'];
       const k = keys
-        .map((k) => [k, upgradePrice(save, k)] as const)
-        .filter(([, p]) => p !== null)
-        .sort((a, b) => a[1]! - b[1]!)[0];
-      if (!k || save.cash - k[1]! < keep || !buyUpgrade(save, k[0])) break;
+        .flatMap((k) => {
+          const p = upgradePrice(save, k);
+          return p === null ? [] : [[k, p] as const];
+        })
+        .sort((a, b) => a[1] - b[1])[0];
+      if (!k || save.cash - k[1] < keep || !buyUpgrade(save, k[0])) break;
     }
     // 3.3.78: the per-race sinks, in the order a player meets them. The dents first -- a dented ride
     // costs levels, so beating them out is worth more than any tune-up -- then tune-ups, cheapest stat
@@ -313,7 +315,8 @@ for (let run = 0; run < careers; run++) {
       if (e.champion && !e.nextTier && save.reborn >= rebuilds) done = true;
     }
     if (save.reborn < rebuilds && canRebuild(save)) {
-      const r = rebuild(save)!;
+      const r = rebuild(save);
+      if (!r) throw new Error('canRebuild said yes, rebuild said no');
       const at = `career ${run + 1} rebuild ${r.n}: race ${save.races}, ${mins.toFixed(0)} min, day ${day - 1000}, pays x${r.pay.toFixed(2)}`;
       rebuiltAt.push(at);
       console.log(`=== ${at}`);

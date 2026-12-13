@@ -45,8 +45,9 @@ export class Chunks {
     const buckets = new Map<number, Placed[]>();
     for (const it of items) {
       const b = Math.floor(it.z / CHUNK);
-      if (!buckets.has(b)) buckets.set(b, []);
-      buckets.get(b)!.push(it);
+      const list = buckets.get(b);
+      if (list) list.push(it);
+      else buckets.set(b, [it]);
     }
     for (const list of buckets.values()) {
       const mesh = new THREE.InstancedMesh(geo, mat, list.length);

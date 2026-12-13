@@ -1,0 +1,147 @@
+// The smoke test's checkpoints (T03 split them out of scripts/smoke.mjs): step the fake clock until a
+// screen is there, press its buttons, see the canvas is lit. Every run records into one `Checks`, which
+// gives the verdict at the end.
+
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { between, sleep } from './browser.mjs';
+import { LIT } from './shim.mjs';
+
+export const BEAT = 1000 / 60;
+
+export const SHOWN = (id) =>
+  `!!document.querySelector('${id}') && !document.querySelector('${id}').classList.contains('hidden')`;
+export const TITLE = `__game.state === 'title' && ${SHOWN('#title')} && !document.querySelector('.launch') && !document.querySelector('.overlay.subpage')`;
+export const RESULTS = `__game.state === 'results' && ${SHOWN('#results')}`;
+export const RACING = `__game.state === 'race' && !!__game.world && __game.world.countdown <= 0`;
+export const BOOTED = `!!(window.__game && __game.world && __game.state === 'race')`;
+export const SUBPAGE = `!!document.querySelector('.overlay.subpage')`;
+export const PAGE = 'document.querySelector(".overlay.subpage")';
+/** S09: the results' main button is on the first screen, not under the fold of the card. */
+const FIRST_SCREEN = `(() => { const b = document.querySelector('#results .again, #results .home'); if (!b) return false;
+  const r = b.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; })()`;
+
+export class Checks {
+  passed = [];
+  failed = [];
+  #shot = 0;
+
+  constructor(browser, shots) {
+    this.b = browser;
+    this.shots = shots;
+  }
+
+  beats(n) {
+    return this.b.evaluate(`__clock.beats(${n}, ${BEAT})`);
+  }
+
+  /** Step the clock `n` frames at a time, with real time in between for chunks and promises, until `expr`
+   *  holds in the page. False if it never did within `tries`. A throw out of the stepping (one the shim did
+   *  not catch) is the page's error, and is counted as one. */
+  async until(expr, { n = 4, tries = 200, real = 15 } = {}) {
+    for (let i = 0; i < tries; i++) {
+      try {
+        if (await this.b.evaluate(expr)) return true;
+      } catch {
+        /* the page is between documents, or not there yet */
+      }
+      await sleep(real);
+      try {
+        await this.beats(n);
+      } catch (e) {
+        if (!between(e)) this.b.errors.push(`stepping: ${e instanceof Error ? e.message : e}`);
+      }
+    }
+    return false;
+  }
+
+  /** A fact about the page, checked once: pass or fail under `name`. */
+  async fact(name, expr) {
+    let ok = false;
+    try {
+      ok = !!(await this.b.evaluate(expr));
+    } catch {
+      /* counted as a fail */
+    }
+    this.mark(name, ok);
+    return ok;
+  }
+
+  mark(name, ok, why = '') {
+    (ok ? this.passed : this.failed).push(name);
+    console.log(`${ok ? '  ok ' : 'FAIL '} ${name}${why ? `: ${why}` : ''}`);
+  }
+
+  /** One checkpoint: `expr` must come true in the page. */
+  async reach(name, expr, opts) {
+    const ok = await this.until(expr, opts);
+    this.mark(name, ok);
+    if (ok && this.shots) {
+      const { data } = await this.b.cdp('Page.captureScreenshot', { format: 'png', fromSurface: true });
+      writeFileSync(
+        join(this.shots, `${String(++this.#shot).padStart(3, '0')}_${name.replace(/[^a-z0-9]+/gi, '_')}.png`),
+        Buffer.from(data, 'base64'),
+      );
+    }
+    return ok;
+  }
+
+  /** Click the first `sel` in the page (inside `within`, if given); false if there is none. */
+  click(sel, within = 'document') {
+    return this.b.evaluate(
+      `(() => { const b = (${within}).querySelector(${JSON.stringify(sel)}); if (!b) return false; b.click(); return true; })()`,
+    );
+  }
+
+  /** Click, and count a missing button as a failed checkpoint. */
+  async press(name, sel, within) {
+    if (await this.click(sel, within)) return true;
+    this.mark(`${name} (no ${sel})`, false, `no ${sel} to press`);
+    return false;
+  }
+
+  async lit(name, floor = 0.05) {
+    const f = await this.b.evaluate(LIT);
+    this.mark(`${name} lit`, f >= floor, `${(f * 100).toFixed(0)}% of the canvas lit`);
+  }
+
+  /** The results' buttons arm 600 ms after they show; a second of game time clears it. */
+  armResults() {
+    return this.beats(70);
+  }
+
+  /** The race the bot starts at boot, from the page's load. */
+  booted(kind) {
+    return this.reach(`${kind}: boot`, BOOTED, { n: 2, tries: 600, real: 50 });
+  }
+
+  /** A race from its countdown to its results, the bot riding it. */
+  async raceToResults(kind) {
+    if (!(await this.reach(`${kind}: racing`, RACING, { n: 30, tries: 100 }))) return false;
+    await this.lit(`${kind} race`);
+    if (!(await this.reach(`${kind}: results`, RESULTS, { n: 120, tries: 200, real: 2 }))) return false;
+    await this.armResults();
+    await this.fact(`${kind} results: main button on the first screen`, FIRST_SCREEN);
+    return true;
+  }
+
+  /** From the results back to the title card. */
+  async resultsHome(kind) {
+    await this.armResults();
+    if (!(await this.press(`${kind}: home`, '#results .home'))) return false;
+    return this.reach(`${kind}: back on the title`, TITLE);
+  }
+
+  /** A title tile that opens a page over the card, closed by its Back. */
+  async subpage(name, tile) {
+    if (!(await this.press(name, `#titleinfo ${tile}`))) return;
+    if (!(await this.reach(`${name}: page`, SUBPAGE))) return;
+    await this.closePage(name);
+  }
+
+  /** The page over the card, closed by its Back. */
+  async closePage(name) {
+    await this.press(`${name}: back`, '.back', PAGE);
+    await this.reach(`${name}: closed`, TITLE);
+  }
+}

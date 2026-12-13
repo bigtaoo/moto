@@ -94,7 +94,7 @@ export function shopHtml(save: Save): string {
         `data-w="${k}"`,
         off,
         weaponThumb(k),
-        k === 'pan' || k === 'bat' || k === 'oil' ? tl(CARRY_KEY[k]) : g!.weapon[k][0],
+        k === 'pan' || k === 'bat' || k === 'oil' ? tl(CARRY_KEY[k]) : (g?.weapon[k][0] ?? k),
         mine ? 'on' : 'buy',
         mine ? tl('packed') : money(price),
       );

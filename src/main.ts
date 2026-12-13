@@ -23,6 +23,7 @@ import { SlapCoach, StartCoach } from './coach';
 import { KeyWait } from './keyWait';
 import { onLazyFail } from './lazy';
 import { loadNote } from './view/loadNote';
+import { need } from './view/dom';
 
 const params = new URLSearchParams(location.search);
 // English until the platform says otherwise (3.4.2: the language comes from the Bridge only); ?lang=xx wins
@@ -39,14 +40,14 @@ const BOT = params.has('bot');
 const LEN = Number(params.get('len')) || undefined;
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
-const app = document.getElementById('app')!;
-const titleEl = document.getElementById('title')!;
+const app = need(document, '#app');
+const titleEl = need(document, '#title');
 const hud = new Hud(app);
 
 /** The title screen and the HUD's fixed text, in the current language. */
 function localize(): void {
-  titleEl.querySelector('p')!.textContent = t('tagline');
-  titleEl.querySelector('button')!.textContent = t('race');
+  need<HTMLParagraphElement>(titleEl, 'p').textContent = t('tagline');
+  need<HTMLButtonElement>(titleEl, 'button').textContent = t('race');
   hud.localize();
 }
 

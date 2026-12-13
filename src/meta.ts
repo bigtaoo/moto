@@ -311,7 +311,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
         pay: count(s.streak?.pay),
         doubled: s.streak?.doubled === true,
       },
-      ach: Array.isArray(s.ach) ? ACH_IDS.filter((id) => s.ach!.includes(id)) : [],
+      ach: Array.isArray(s.ach) ? ACH_IDS.filter((id) => s.ach?.includes(id)) : [],
       life: { kos: count(s.life?.kos), wins: count(s.life?.wins) },
       musicVol: vol(s.musicVol),
       sfxVol: vol(s.sfxVol),

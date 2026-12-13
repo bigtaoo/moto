@@ -1,0 +1,82 @@
+// What the smoke test puts in the page before the game's own scripts (T03 split it out of scripts/smoke.mjs),
+// the saves its runs start from, and the lit-canvas probe.
+//
+// The clock is capture_cover.mjs's: requestAnimationFrame only queues, and performance.now() is whatever
+// the script last stepped it to, so a run plays the same on a slow CI box as on a fast one.
+
+/** The save key the game reads (src/saveStore.ts). */
+const KEY = 'dummy-brawl-v1';
+
+/**
+ * A veteran: every door on the card is open (the shift and the free race at 3 races, launch at 2), the
+ * garage has something to sell, and there is cash for the free race's stakes. The race the bot rides at
+ * boot is the cup's last, so the cup ends on it and the card offers the division picker after (it hides
+ * mid-cup). No store here: the run has no `?fakeads`, so this is the host that sells nothing.
+ */
+export const VETERAN = '{"races":20,"div":2,"cash":5000,"garage":{"cur":3,"owned":[0,3]},"cup":{"race":3,"pts":[]}}';
+
+/**
+ * T03: a save in today's format (v5) with every field S11–S17 added in use: the profile's counts, a rebuild
+ * behind it (so the garage offers the next one), the pit's services, the book and the week's tasks, and
+ * what the store sold. Past race 6, so the garage has its looks and its pit tabs.
+ */
+export const CURRENT = JSON.stringify({
+  v: 5,
+  played: 3,
+  at: 1,
+  races: 24,
+  div: 1,
+  tier: 1,
+  cash: 9000,
+  show: 1200,
+  reborn: 1,
+  garage: { cur: 3, owned: [0, 3] },
+  cup: { race: 3, pts: [] },
+  pit: { insure: true },
+  prof: {},
+  col: { n: { near: 40, shoves: 12, falls: 6, tasks: 2 }, ach: [], book: [] },
+  mon: { starter: true },
+});
+
+/** The script run in every new document: the fake clock, the save seeded once per run, the collector off. */
+export const shim = (save, run) => `(() => {
+  let t = 0;
+  let q = [];
+  window.requestAnimationFrame = (cb) => { q.push(cb); return q.length; };
+  window.cancelAnimationFrame = () => {};
+  Object.defineProperty(performance, 'now', { value: () => t, configurable: true });
+  window.__clock = {
+    get t() { return t; },
+    // a frame that throws is reported as uncaught, as the browser would, and the rest of the frame still runs
+    beat(ms) { t += ms; const due = q; q = []; for (const cb of due) { try { cb(t); } catch (e) { reportError(e); } } },
+    beats(n, ms) { for (let i = 0; i < n; i++) this.beat(ms); },
+  };
+  try {
+    if (sessionStorage.getItem('smoke-run') !== ${JSON.stringify(run)}) {
+      localStorage.clear();
+      ${save === null ? '' : `localStorage.setItem(${JSON.stringify(KEY)}, ${JSON.stringify(save)});`}
+      sessionStorage.setItem('smoke-run', ${JSON.stringify(run)});
+    }
+  } catch (e) {}
+  const ours = (u) => String(u || '').includes('dx.gamestao.com');
+  const fetch0 = window.fetch.bind(window);
+  window.fetch = (u, o) => (ours(typeof u === 'string' ? u : u && u.url) ? Promise.resolve(new Response(null, { status: 204 })) : fetch0(u, o));
+  navigator.sendBeacon = () => true;
+})();`;
+
+/** In the page: draw one frame, shrink the canvas onto a small 2D one, and say how much of it is lit.
+ *  Read back in the same task as the draw, so the WebGL buffer has not been cleared yet. */
+export const LIT = `(() => {
+  const st = window.__game && __game.view && __game.view.stage;
+  if (!st) return -1;
+  st.render();
+  const src = document.getElementById('c');
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 36;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(src, 0, 0, c.width, c.height);
+  const px = g.getImageData(0, 0, c.width, c.height).data;
+  let lit = 0;
+  for (let i = 0; i < px.length; i += 4) if (Math.max(px[i], px[i + 1], px[i + 2]) > 24) lit++;
+  return lit / (c.width * c.height);
+})()`;

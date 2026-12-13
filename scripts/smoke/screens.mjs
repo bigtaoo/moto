@@ -1,0 +1,118 @@
+// T03 (§3.3.119): the screens S11–S17 added, from a save in today's format with all their fields in use --
+// the profile, the streak's calendar, the week page and a race on its theme, the book's pages, the second
+// page of the settings, the garage's looks and pit tabs, the rebuild, the free picker's ghost and its
+// dare box; and the store, which is only on the card where the host sells something.
+
+import { CURRENT } from './shim.mjs';
+import { PAGE, SHOWN, SUBPAGE, TITLE } from './checks.mjs';
+import { QUERY, toTitle } from './veteran.mjs';
+
+/** In the page: `sel` is inside the open page over the card. */
+const inPage = (sel) => `!!document.querySelector('.overlay.subpage ${sel}')`;
+const GARAGE = `${SHOWN('#garage')} && !!document.querySelector('#garage .gback')`;
+
+export async function screens(b, c) {
+  if (!(await toTitle(b, c, 'screens', CURRENT))) return;
+  // a page that opens but draws wrong fails its own checks and is still closed, so the next screen starts
+  // from the card and one broken screen is one red block
+  const opened = async (name, door) => (await c.press(name, door)) && (await c.reach(`${name}: opens`, SUBPAGE));
+  await c.fact('screens: no store where nothing is sold', `!document.querySelector('.storego')`);
+
+  // the profile and the streak's calendar
+  if (await opened('profile', '.profgo')) {
+    await c.reach('profile: its rows', inPage('.prof .tl'));
+    await c.closePage('profile');
+  }
+  if (await opened('calendar', '#titleinfo .calgo')) {
+    await c.reach('calendar: today marked', inPage('.cals .cal.now'));
+    await c.closePage('calendar');
+  }
+
+  // the week page: its theme, its tasks and its prize
+  if (await opened('week', '#titleinfo .wkgo')) {
+    await c.reach('week: its banner', inPage('.wkban b'));
+    await c.fact('week: the theme is named', `document.querySelector('.wkban b').textContent.trim().length > 0`);
+    await c.fact('week: its six tasks', `document.querySelectorAll('.overlay.subpage .dc.wk').length === 6`);
+    await c.fact('week: the prize', inPage('.wkprize'));
+    await c.closePage('week');
+  }
+
+  // the book: a tab for each chapter, its page drawn, another tab turns to it
+  if (await opened('book', '#titleinfo .achsgo')) {
+    await c.reach('book: a page drawn', inPage('.book .pg *'));
+    await c.fact('book: chapter tabs', `document.querySelectorAll('.overlay.subpage .book .tabs button').length >= 2`);
+    const other = '.book .tabs button:not(.on)';
+    if (await c.press('book: another chapter', other, PAGE))
+      await c.reach(
+        'book: chapter turned',
+        `!!document.querySelector('.book .tabs button.on') && ${inPage('.book .pg *')}`,
+      );
+    await c.closePage('book');
+  }
+
+  // the settings' second page, and back to the first
+  if ((await c.press('settings', '#titleinfo .optsgo')) && (await c.reach('settings open', SHOWN('#paused')))) {
+    if (
+      (await c.press('settings: more', '#paused [data-a="more"]')) &&
+      (await c.reach('settings: page 2', `!!document.querySelector('#paused [data-m]')`))
+    ) {
+      await c.press('settings: page 2 back', '#paused [data-a="back"]');
+      await c.reach('settings: page 1 again', `!!document.querySelector('#paused [data-a="more"]')`);
+    }
+    await c.press('settings: close', '#paused [data-a=resume]');
+    await c.reach('settings closed', `${TITLE} && !(${SHOWN('#paused')})`);
+  }
+
+  // the garage: the looks, the pit, and the rebuild off its head
+  if ((await c.press('garage', '#titleinfo .garagego')) && (await c.reach('garage open', GARAGE))) {
+    if (await c.press('garage: looks', '#garage button.tab[data-tab=looks]'))
+      await c.reach('garage: looks tab', `!!document.querySelector('#garage button.tab.on[data-tab=looks]')`);
+    if (await c.press('garage: pit', '#garage button.tab[data-tab=pit]'))
+      await c.reach(
+        'garage: pit tab',
+        `!!document.querySelector('#garage button.tab.on[data-tab=pit]') && !!document.querySelector('#garage .up.pit')`,
+      );
+    if (await c.press('garage: rebuild', '#garage .rbopen')) {
+      const RB = '.overlay.subpage.rebirth';
+      if (await c.reach('rebuild: page', `!!document.querySelector('${RB} .rbgo, ${RB} .rbneed')`)) {
+        await c.press('rebuild: back', `${RB} .back`);
+        await c.reach('rebuild: closed', `!document.querySelector('${RB}') && ${GARAGE}`);
+      }
+    }
+    await c.press('garage: back', '#garage .gback');
+    await c.reach('garage: closed', TITLE);
+  }
+
+  // the free picker's ghost: the switch, and a code that is no code
+  if ((await opened('ghost', '#titleinfo .freego')) && (await c.reach('ghost: box', inPage('.gbox .gon')))) {
+    const was = await b.evaluate(`document.querySelector('.gbox .gon').classList.contains('off')`);
+    await c.press('ghost: switch', '.gbox .gon', PAGE);
+    await c.fact('ghost: switched', `document.querySelector('.gbox .gon').classList.contains('off') === ${!was}`);
+    await c.press('ghost: switch back', '.gbox .gon', PAGE);
+    await b.evaluate(`(() => { const f = document.querySelector('.overlay.subpage form.dare');
+      f.querySelector('input').value = 'not-a-code'; f.requestSubmit(); })()`);
+    await c.reach('dare: a bad code is told', `document.querySelector('.gbox .dmsg').textContent.trim().length > 0`);
+  }
+  if (await b.evaluate(SUBPAGE)) await c.closePage('ghost');
+
+  // a race on the week's theme, from its page
+  if (
+    (await c.press('theme', '#titleinfo .wkgo')) &&
+    (await c.reach('theme: page', SUBPAGE)) &&
+    (await c.press('theme: ride', '.themego', PAGE)) &&
+    (await c.raceToResults('theme'))
+  )
+    await c.resultsHome('theme');
+}
+
+/** The store, where the host sells something (`?fakeads`: the mock platform's catalog): its goods, one
+ *  bought, and the card redrawn. */
+export async function store(b, c) {
+  if (!(await toTitle(b, c, 'store', CURRENT, `${QUERY}&fakeads`))) return;
+  if (!(await c.press('store', '.storego'))) return;
+  if (!(await c.reach('store: goods', inPage('.store .buy')))) return;
+  await c.fact('store: restore', inPage('.store .restore'));
+  if (await c.press('store: buy', '.store .buy[data-p="no_ads"]', PAGE))
+    await c.reach('store: bought', inPage('.store .item.got'));
+  await c.closePage('store');
+}

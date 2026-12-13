@@ -2,6 +2,10 @@
 // (src/app/) at run time, and the view never reaches into the app layer. src/app/ wires the flow to the
 // view; main.ts makes the parts and hands them over. A type-only import couples nothing and is allowed.
 // The sim's own rule (no view, no DOM) is src/sim/determinism.test.ts's.
+//
+// T03: the app layer is scanned too (it never reaches back into main.ts), and the view never writes the
+// save itself: what a screen changes is kept by a flow-layer function (book.ts takePage, rebirth.ts
+// rebuildNow, settingsMore.ts), so every write sits where the tests can reach it.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,16 +30,20 @@ export function importsOf(text: string): Imp[] {
   return out;
 }
 
+/** The calls that write the save: only the flow and the app layer make them. */
+export const SAVE_WRITE = /\b(?:storeSave|store\.(?:write|slot|hold))\s*\(/;
+
 const read = (dir: string) =>
   readdirSync(join(__dirname, dir))
     .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
-    .map((f) => ({
-      rel: dir === '.' ? f : `${dir}/${f}`,
-      imps: importsOf(readFileSync(join(__dirname, dir, f), 'utf8')),
-    }));
+    .map((f) => {
+      const text = readFileSync(join(__dirname, dir, f), 'utf8');
+      return { rel: dir === '.' ? f : `${dir}/${f}`, imps: importsOf(text), text };
+    });
 
 const flow = read('.');
 const view = read('view');
+const app = read('app');
 
 describe('layers', () => {
   it('scans the flow and the view', () => {
@@ -43,6 +51,30 @@ describe('layers', () => {
       expect.arrayContaining(['gameFlow.ts', 'loop.ts', 'shopping.ts', 'telemetry.ts', 'main.ts']),
     );
     expect(view.map((f) => f.rel)).toEqual(expect.arrayContaining(['view/hud.ts', 'view/react.ts', 'view/wiring.ts']));
+    expect(app.map((f) => f.rel)).toEqual(
+      expect.arrayContaining(['app/boot.ts', 'app/director.ts', 'app/race.ts', 'app/overScreens.ts']),
+    );
+  });
+
+  it('keeps the app layer from reaching back into the entry', () => {
+    const leaks = app.flatMap((f) =>
+      f.imps.filter((i) => !i.typeOnly && /^\.\.\/main(\.ts)?$/.test(i.path)).map((i) => `${f.rel}: ${i.path}`),
+    );
+    expect(leaks).toEqual([]);
+  });
+
+  it('leaves writing the save to the flow and the app layer, never a screen', () => {
+    const writers = view.filter((f) => SAVE_WRITE.test(f.text)).map((f) => f.rel);
+    expect(writers).toEqual([]);
+  });
+
+  it('knows a save write when it sees one', () => {
+    expect(SAVE_WRITE.test('storeSave(save);')).toBe(true);
+    expect(SAVE_WRITE.test('  storeSave (changeMore.wipe(save));')).toBe(true);
+    expect(SAVE_WRITE.test('store.write(json, now);')).toBe(true);
+    expect(SAVE_WRITE.test('void store.hold(true)')).toBe(true);
+    expect(SAVE_WRITE.test('void store.settled().then(reload)')).toBe(false);
+    expect(SAVE_WRITE.test("import { storeSave, type Save } from '../meta';")).toBe(false);
   });
 
   it('keeps the flow out of the view and the app layer', () => {

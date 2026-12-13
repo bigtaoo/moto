@@ -7,9 +7,7 @@
 // Bridge, or its local mock (an older save there).
 
 import { within } from './within';
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-type Bridge = any;
+import type { Bridge } from './bridgeApi';
 export type Slot = 'bak' | 'broken';
 export interface SaveRead {
   ok: boolean;
@@ -162,7 +160,9 @@ export class SaveStore {
       const json = this.queued;
       this.queued = null;
       try {
-        await within(this.bridge.storage.set([KEY], [json]), WRITE_MS, 'storage write');
+        const b = this.bridge;
+        if (!b) throw new Error('Bridge gone'); // detached mid-queue: counted as a failed write, as before
+        await within(b.storage.set([KEY], [json]), WRITE_MS, 'storage write');
         tries = 0;
       } catch (e) {
         console.warn('Bridge storage write failed', e);

@@ -98,7 +98,7 @@ export function againLabel(l: League): string {
 function newsLine(res: RaceResult): string {
   const { out, name } = res.feud;
   const e = res.league.end;
-  if (out.broken) return tl('brokenCard', { name: name(out.vs!) });
+  if (out.broken && out.vs !== null) return tl('brokenCard', { name: name(out.vs) });
   if (out.fresh !== null) return `${tl('newNem')} ${name(out.fresh)}`;
   if (e?.champion) return tl('champion', { n: e.bonus });
   if (e?.promoted) return tl('promoted', { o: ord(e.rank) });
@@ -156,7 +156,8 @@ function feudRows(res: RaceResult): string {
 /** A new nemesis, or one just broken: the big news of the race. */
 function feudCard(res: RaceResult): string {
   const { out, nemesis, name } = res.feud;
-  if (out.broken) return `<div class="nemres win">${icon('skull')} ${tl('brokenCard', { name: name(out.vs!) })}</div>`;
+  if (out.broken && out.vs !== null)
+    return `<div class="nemres win">${icon('skull')} ${tl('brokenCard', { name: name(out.vs) })}</div>`;
   if (out.fresh !== null)
     return `<div class="nemres">${icon('skull')} ${tl('newNem')} <b>${name(out.fresh)}</b><small>${tl('newNemTip', { n: BREAK_AT })}</small></div>`;
   if (nemesis)

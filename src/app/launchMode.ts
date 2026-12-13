@@ -19,6 +19,7 @@ import { icon } from '../view/icons';
 import * as platform from '../platform';
 import * as tele from '../telemetry';
 import * as funnel from '../funnel';
+import { need } from '../view/dom';
 
 /** Ticks at most per frame (a slow frame catches up, a long stall doesn't). */
 const MAX_STEPS = 8;
@@ -89,10 +90,10 @@ export class LaunchMode {
       <div class="lhud"><b class="ld">0 m</b><span class="lp">0</span></div>
       <div class="lmeter"><i class="lzone"></i><i class="lsweet"></i><b class="lmark"></b></div>
       <div class="lhint">${tl('launchTap')}</div><div class="ljudge"></div><div class="lpop"></div>`;
-    this.root.querySelector<HTMLButtonElement>('.lx')!.onclick = () => this.exit();
-    const zone = this.root.querySelector<HTMLElement>('.lzone')!;
+    need<HTMLButtonElement>(this.root, '.lx').onclick = () => this.exit();
+    const zone = need<HTMLElement>(this.root, '.lzone');
     zone.style.left = `${(1 - LAUNCH.timing / METER) * 100}%`;
-    this.root.querySelector<HTMLElement>('.lsweet')!.style.left = `${(1 - LAUNCH.sweet / METER) * 100}%`;
+    need<HTMLElement>(this.root, '.lsweet').style.left = `${(1 - LAUNCH.sweet / METER) * 100}%`;
     funnel.event('launch_start', { round: Math.min(this.round, 20) });
   }
 
@@ -163,7 +164,7 @@ export class LaunchMode {
   }
 
   private judge(text: string, cls: string): void {
-    const j = this.root.querySelector<HTMLElement>('.ljudge')!;
+    const j = need<HTMLElement>(this.root, '.ljudge');
     j.textContent = text;
     j.className = `ljudge ${cls}`;
     void j.offsetWidth; // restart the animation
@@ -171,7 +172,7 @@ export class LaunchMode {
   }
 
   private pop(text: string): void {
-    const p = this.root.querySelector<HTMLElement>('.lpop')!;
+    const p = need<HTMLElement>(this.root, '.lpop');
     this.view.screenOf(this.at);
     p.textContent = text;
     p.style.left = `${Math.max(40, Math.min(innerWidth - 40, this.at.x))}px`;
@@ -183,12 +184,12 @@ export class LaunchMode {
 
   private hud(): void {
     const l = this.l;
-    this.root.querySelector('.ld')!.textContent = `${Math.round(l.dist)} m`;
-    this.root.querySelector('.lp')!.textContent = String(l.score);
+    need(this.root, '.ld').textContent = `${Math.round(l.dist)} m`;
+    need(this.root, '.lp').textContent = String(l.score);
     if (l.phase === 'run') {
       const before = LAUNCH.lip - l.z;
-      this.root.querySelector<HTMLElement>('.lmark')!.style.left = `${(1 - Math.min(METER, before) / METER) * 100}%`;
-      this.root.querySelector('.lmeter')!.classList.toggle('near', before <= METER);
+      need<HTMLElement>(this.root, '.lmark').style.left = `${(1 - Math.min(METER, before) / METER) * 100}%`;
+      need(this.root, '.lmeter').classList.toggle('near', before <= METER);
     }
   }
 
@@ -217,8 +218,8 @@ export class LaunchMode {
         <div class="lbest">${best ? `<em>${tl('launchNewBest')}</em>` : t('launchBest', { n: s.launchBest })}</div>
         ${dbl ? `<button class="double"><span>${icon('play')} ${tl('double', { n: cash })}</span><small>${tl('watchAd')}</small></button>` : ''}
         <button class="primary lagain">${tl('launchAgain')}</button><button class="shift lback">${t('back')}</button>`;
-      el.querySelector<HTMLButtonElement>('.lagain')!.onclick = () => this.start();
-      el.querySelector<HTMLButtonElement>('.lback')!.onclick = () => this.exit();
+      need<HTMLButtonElement>(el, '.lagain').onclick = () => this.start();
+      need<HTMLButtonElement>(el, '.lback').onclick = () => this.exit();
       const d = el.querySelector<HTMLButtonElement>('.double');
       if (d)
         d.onclick = () => {

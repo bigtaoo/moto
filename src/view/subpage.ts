@@ -5,6 +5,7 @@
 
 import { icon } from './icons';
 import { t } from '../i18n';
+import { need } from './dom';
 
 /**
  * Open a card over `app` holding `body`, closed by its Back button or the backdrop.
@@ -18,7 +19,7 @@ export function openPage(app: HTMLElement, title: string, body: string): { el: H
   el.innerHTML = `<div class="card small"><div class="ghead"><h2>${title}</h2>
     <button class="back">${icon('left')} ${t('back')}</button></div><div class="pbody">${body}</div></div>`;
   const close = (): void => el.remove();
-  el.querySelector<HTMLButtonElement>('.back')!.onclick = close;
+  need<HTMLButtonElement>(el, '.back').onclick = close;
   // a tap on the backdrop, not on the card
   el.onclick = (e) => {
     if (e.target === el) close();

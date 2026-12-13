@@ -11,6 +11,7 @@ import { dareCode, ghostNews, payloadDare, readDare, secs, type Dare } from '../
 import { today } from '../daily';
 import { t } from '../i18n';
 import '../style.s15.css';
+import { need } from './dom';
 
 export interface Stage {
   div: number;
@@ -41,15 +42,15 @@ export function ghostBlock(): string {
 export function wireGhost(el: HTMLElement, open: Stage[], go: (s: Stage) => void): void {
   const st = ghostStore();
   st.stale = false; // said once
-  const sw = el.querySelector<HTMLButtonElement>('.gon')!;
+  const sw = need<HTMLButtonElement>(el, '.gon');
   sw.onclick = () => {
     st.on = !st.on;
     sw.classList.toggle('off', !st.on);
-    sw.querySelector('b')!.textContent = t(st.on ? 'on' : 'off');
+    need(sw, 'b').textContent = t(st.on ? 'on' : 'off');
   };
-  const form = el.querySelector<HTMLFormElement>('.dare')!;
-  const input = form.querySelector('input')!;
-  const msg = el.querySelector<HTMLElement>('.dmsg')!;
+  const form = need<HTMLFormElement>(el, '.dare');
+  const input = need<HTMLInputElement>(form, 'input');
+  const msg = need<HTMLElement>(el, '.dmsg');
   const take = (d: Dare | null): void => {
     if (!d) return void (msg.textContent = tl('dareBad'));
     if (d.daily) {

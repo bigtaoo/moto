@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 const MAX_LINES = 500;
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DIRS = ['src', 'scripts'];
+/** T03: and the leaderboard and ghost server, which has its own tests and grows like the rest. */
+const DIRS = ['src', 'scripts', 'server'];
+const SKIP = ['node_modules', 'dist'];
 const EXTS = ['.ts', '.mts', '.mjs', '.js', '.py', '.css', '.html'];
 /** Over the limit and waiting to be split (none left: world.ts was split on 2026-11-10). */
 const BASELINE = {};
@@ -15,8 +17,9 @@ const BASELINE = {};
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) yield* walk(p);
-    else if (EXTS.some((e) => name.endsWith(e))) yield p;
+    if (statSync(p).isDirectory()) {
+      if (!SKIP.includes(name)) yield* walk(p);
+    } else if (EXTS.some((e) => name.endsWith(e))) yield p;
   }
 }
 

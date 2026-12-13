@@ -3,7 +3,8 @@
 // src/view/bookPage.ts (lazy). "Met" is counted at a race's end (src/raceTally.ts): the riders in that race,
 // the weapons on its road and in hands, its hazards, its theme.
 
-import type { Save } from './meta';
+import { storeSave, type Save } from './meta';
+import * as funnel from './funnel';
 import type { Col, SeenKind } from './col';
 import { ACH_IDS } from './rewards';
 import { ACH2_IDS } from './ach2';
@@ -92,5 +93,13 @@ export function claimPage(save: Save, c: Col, p: Page): boolean {
   const prize = PAGE_PRIZE[p];
   if (typeof prize === 'number') save.show += prize;
   else give(save, prize);
+  return true;
+}
+
+/** T03: the book's take button. The prize taken, the save kept and the take reported; false if there was nothing to take. */
+export function takePage(save: Save, c: Col, p: Page): boolean {
+  if (!claimPage(save, c, p)) return false;
+  storeSave(save);
+  funnel.event('book_page', { page: p });
   return true;
 }

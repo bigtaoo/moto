@@ -1,0 +1,266 @@
+// T03 (§3.3.119): the director (src/app/director.ts) moves the game between the title card, a race and its
+// results, and had no test. Its race, its over-screens and everything drawn are stand-ins here; what is real
+// is the flow it drives (src/gameFlow.ts), the save and the rules it reads (the first cup, the highlight bar).
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { parseSave, type Save } from '../meta';
+import { FIRST_CUP } from '../cup';
+
+const h = vi.hoisted(() => ({
+  saved: 0,
+  log: [] as string[],
+  music: [] as unknown[],
+  race: null as null | {
+    parts: { over: () => void };
+    world: { div: { name: string }; chase: boolean; countdown: number };
+    builds: number;
+    moments: { score: number };
+    falls: number;
+  },
+  result: null as null | { place: number; league: { race: number }; earned: number; doubled: boolean; ach: unknown[] },
+  shown: null as null | Record<string, () => void>,
+  rewarded: true,
+  stop: false,
+}));
+
+vi.mock('../saveStore', async (orig) => {
+  const m = await orig<typeof import('../saveStore')>();
+  const store = new m.SaveStore();
+  store.write = () => {
+    h.saved++;
+  };
+  return { ...m, store };
+});
+vi.mock('./race', () => ({
+  ghostHook: {},
+  RaceRun: class {
+    builds = 0;
+    world = { div: { name: 'dirt' }, chase: false, countdown: 3 };
+    moments = { score: 0 };
+    falls = 0;
+    recorder = { finish: () => 'tape' };
+    constructor(readonly parts: { over: () => void }) {
+      h.race = this as never;
+    }
+    build() {
+      this.builds++;
+      h.log.push('build');
+    }
+    intro() {
+      h.log.push('intro');
+    }
+  },
+}));
+vi.mock('./overScreens', () => ({
+  OverScreens: class {
+    prefetch() {
+      h.log.push('prefetch');
+    }
+    garage(_shop: unknown, done: () => void, from: string) {
+      h.log.push(`garage:${from}`);
+      done();
+    }
+    celebrate(_w: unknown, place: number, show: () => void) {
+      h.log.push(`celebrate:${place}`);
+      show();
+    }
+    replay(tape: string, after: () => void) {
+      h.log.push(`replay:${tape}`);
+      after();
+    }
+    lazy() {}
+    onTitle = () => true;
+    openLaunch() {}
+    frame() {
+      return false;
+    }
+  },
+}));
+vi.mock('../raceEnd', () => ({ settleWorld: () => h.result }));
+vi.mock('../sideRaces', () => ({
+  finishFree: () => h.log.push('finishFree'),
+  finishDaily: () => h.log.push('finishDaily'),
+  finishShift: () => h.log.push('finishShift'),
+}));
+vi.mock('../shopping', () => ({ shopActions: () => ({}) }));
+vi.mock('../view/titleCard', () => ({ drawTitle: () => h.log.push('title') }));
+vi.mock('../view/garageOpen', () => ({ garageStop: () => h.stop }));
+vi.mock('../view/wiring', () => ({ menuSettings: () => ({}) }));
+vi.mock('../view/input', () => ({ controlKind: () => 'touch', keysReach: () => true }));
+vi.mock('../view/motion', () => ({ MOTION: { calm: false } }));
+vi.mock('../view/engineBed', () => ({
+  EngineBed: class {
+    stop() {}
+    race() {}
+  },
+}));
+vi.mock('../view/audio', () => ({
+  sfx: { coin: () => h.log.push('coin') },
+  unlockAudio: () => undefined,
+  hold: () => undefined,
+  music: (t: unknown) => h.music.push(t),
+  raceTrack: () => 'race',
+  shiftTrack: () => 'shift',
+  TITLE_TRACK: 'title',
+}));
+vi.mock('../platform', () => ({
+  interstitial: (p: string) => h.log.push(`ad:${p}`),
+  lifecycle: (e: string) => h.log.push(e),
+  showRewarded: () => Promise.resolve(h.rewarded),
+}));
+vi.mock('../telemetry', () => ({
+  raceStart: () => undefined,
+  raceRestart: () => undefined,
+  paused: () => undefined,
+  frame: () => undefined,
+}));
+vi.mock('../funnel', () => ({ setScreen: () => undefined, event: () => undefined, playing: () => undefined }));
+
+vi.stubGlobal('document', { hidden: false });
+
+const { Director } = await import('./director');
+
+class Classes {
+  readonly set = new Set<string>();
+  add = (c: string) => this.set.add(c);
+  remove = (c: string) => this.set.delete(c);
+  toggle = (c: string, on: boolean) => (on ? this.set.add(c) : this.set.delete(c));
+}
+
+function make(save: Save = parseSave(null)) {
+  const app = { classList: new Classes() };
+  const titleEl = { classList: new Classes() };
+  const results = {
+    show: (_r: unknown, _s: unknown, acts: Record<string, () => void>) => {
+      h.shown = acts;
+      h.log.push('results');
+    },
+    hide: () => undefined,
+  };
+  const hud = { results, menu: { show: () => undefined }, garage: null };
+  const parts = {
+    app,
+    titleEl,
+    hud,
+    controls: { grab: () => undefined },
+    coach: { stop: () => h.log.push('coach stop') },
+    startCoach: {},
+    keys: {},
+    bot: false,
+  };
+  const d = new Director(parts as never);
+  d.save = save;
+  d.stage = { raceStart: () => undefined } as never;
+  return { d, app, titleEl, save };
+}
+
+/** A race underway: on the title card, then into the race. */
+function racing(save?: Save) {
+  const m = make(save);
+  m.d.startRace();
+  h.log.length = 0;
+  return m;
+}
+
+beforeEach(() => {
+  h.saved = 0;
+  h.log.length = 0;
+  h.music.length = 0;
+  h.shown = null;
+  h.rewarded = true;
+  h.stop = false;
+  h.result = { place: 1, league: { race: 1 }, earned: 50, doubled: false, ach: [] };
+});
+
+describe('director', () => {
+  it('starts the race behind the title card and marks the page as racing', () => {
+    const { d, app, titleEl } = make();
+    d.startRace();
+    expect(d.flow.screen).toBe('race');
+    expect(app.classList.set.has('racing')).toBe(true);
+    expect(titleEl.classList.set.has('hidden')).toBe(true);
+    expect(h.log).toEqual(['intro', 'prefetch', 'level_started']);
+    expect(h.music).toEqual(['race']);
+    d.startRace(); // already racing: nothing
+    expect(h.log.filter((x) => x === 'intro')).toHaveLength(1);
+  });
+
+  it('settles a cup race once, shows the results, and "again" builds the next race', () => {
+    const { d, app } = racing();
+    h.race?.parts.over();
+    h.race?.parts.over(); // the world says so every frame after; it is settled once
+    expect(d.flow.screen).toBe('results');
+    expect(app.classList.set.has('racing')).toBe(false);
+    expect(h.log).toEqual(['coach stop', 'level_completed', 'celebrate:1', 'results']);
+    h.log.length = 0;
+    h.shown?.again();
+    expect(d.flow.screen).toBe('race');
+    expect(h.log).toEqual(['build', 'prefetch', 'level_started']); // no ad inside the first cup
+  });
+
+  it('a lost race is level_failed; a good one runs its replay first', () => {
+    h.result = { place: 9, league: { race: 1 }, earned: 0, doubled: false, ach: [] };
+    racing();
+    if (h.race) h.race.moments.score = 1e9;
+    h.race?.parts.over();
+    expect(h.log).toEqual(['coach stop', 'level_failed', 'replay:tape', 'celebrate:9', 'results']);
+  });
+
+  it('shows the interstitial only after the first cup, and never once ads are bought off', () => {
+    const save = parseSave(null);
+    save.races = FIRST_CUP + 1;
+    racing(save);
+    h.race?.parts.over();
+    h.shown?.again();
+    expect(h.log).toContain('ad:race_end');
+    save.mon.noAds = true;
+    h.log.length = 0;
+    h.shown?.shift();
+    expect(h.log).not.toContain('ad:race_end');
+  });
+
+  it('"again" goes by the garage when a stop is due', () => {
+    h.stop = true;
+    racing();
+    h.race?.parts.over();
+    h.log.length = 0;
+    h.shown?.again();
+    expect(h.log).toEqual(['garage:stop', 'build', 'prefetch', 'level_started']);
+  });
+
+  it('doubles the pay for an ad once, into the save', async () => {
+    const { save } = racing();
+    save.cash = 100;
+    h.race?.parts.over();
+    h.shown?.double();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(save.cash).toBe(150);
+    expect(h.result?.doubled).toBe(true);
+    expect(h.saved).toBe(1);
+    h.shown?.double(); // already doubled: nothing more
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(save.cash).toBe(150);
+  });
+
+  it('hands side races to their own settling', () => {
+    const { d } = make();
+    d.flow.pick('daily');
+    d.startRace();
+    h.race?.parts.over();
+    expect(h.log).toContain('finishDaily');
+    expect(d.flow.screen).toBe('race'); // the side race's own code moves on to the results
+  });
+
+  it('goes home from a race and puts the title card back', () => {
+    const { d, titleEl } = racing();
+    d.home();
+    expect(d.flow.screen).toBe('title');
+    expect(titleEl.classList.set.has('hidden')).toBe(false);
+    expect(h.log).toEqual(['build', 'title']);
+    expect(h.music[h.music.length - 1]).toBe('title');
+    h.log.length = 0;
+    d.home(); // already home
+    expect(h.log).toEqual([]);
+  });
+});

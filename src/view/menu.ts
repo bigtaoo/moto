@@ -77,7 +77,8 @@ export class Menu {
   constructor(private readonly el: HTMLElement) {
     el.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('button[data-a]');
-      if (b) this.act(b.dataset.a!);
+      const a = b?.dataset.a;
+      if (a) this.act(a);
     });
   }
 
