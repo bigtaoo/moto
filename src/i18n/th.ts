@@ -265,4 +265,13 @@ export const TH: Table = {
   loadRetry: 'ลองอีกครั้ง',
   // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
   unitM: '{n} ม.',
+  // T06: the title card's More button and its "new" mark, the rebuild tile, the names the beat uses (§3.3.123)
+  more: 'เพิ่มเติม',
+  moreTip: 'สตรีค มินิเกม สมุดสะสม',
+  moreNew: 'ใหม่: {name}',
+  rbTitle: 'สร้างใหม่',
+  rbTitleTip: 'เริ่มใหม่ให้แกร่งกว่าเดิม',
+  nmWeek: 'ภารกิจประจำสัปดาห์',
+  nmPit: 'พิต',
+  nmBook: 'สมุดสะสม',
 };

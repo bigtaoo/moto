@@ -339,4 +339,14 @@ export const LATE: LateTable = {
   // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
   unitS: '{n} 秒',
   hz_cones: '路锥',
+  // T06: what each system is for, under its name on the results' beat (src/view/resultBeat.ts, §3.3.123)
+  tip_daily: '每天都有新挑战，每一项都给钱。',
+  tip_rides: '车库里能买更快的车了。',
+  tip_shift: '追上逃跑的车手，领取赏金。',
+  tip_launch: '把假人射得越远越好，刷新你的纪录。',
+  tip_free: '挑一个已到达的赛段，押上赌注去跑。',
+  tip_week: '每周六个任务，全部完成有大奖。',
+  tip_looks: '涂装和帽子，用表演奖金买。',
+  tip_pit: '为下一场杯赛准备的服务。',
+  tip_book: '找到的东西都收进图鉴，集满一页有奖。',
 };

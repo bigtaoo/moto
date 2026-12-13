@@ -6,8 +6,9 @@
 
 import { icon } from './icons';
 import { t, money, type Key } from '../i18n';
-import { tl } from '../i18n/late';
+import { tl, type LateKey } from '../i18n/late';
 import type { News } from '../unlocks';
+import { GARAGE_TAB, sysName } from './sysNames';
 import { rideName } from './garage';
 import { sfx } from './audio';
 import type { RaceResult } from './results';
@@ -15,18 +16,23 @@ import type { RaceResult } from './results';
 /** How long each beat is up, in ms (style.results.css times its animation to it). */
 export const BEAT_MS = 1900;
 
+/** T06: a system's beat carries a line on what it is for, and stays up long enough to read it. */
+export const BEAT_LONG_MS = 3400;
+
 interface Beat {
   label: string;
   name: string;
   pay?: number;
+  tip?: string;
 }
 
 const told = (n: News): Beat =>
-  n.kind === 'shift'
-    ? { label: tl('beatUnlock'), name: `${icon('target')} ${t('shiftGo')}` }
+  n.kind === 'ride'
+    ? { label: tl('beatGarage'), name: `${icon('wrench')} ${rideName(n.v)}` }
     : {
-        label: tl('beatGarage'),
-        name: `${icon('wrench')} ${n.kind === 'ride' ? rideName(n.v) : t(n.kind)}`,
+        label: GARAGE_TAB.includes(n.sys) ? tl('beatGarage') : tl('beatUnlock'),
+        name: sysName(n.sys),
+        tip: tl(`tip_${n.sys}` as LateKey),
       };
 
 export class Beats {
@@ -78,16 +84,20 @@ export class Beats {
       this.box.classList.remove('on');
       return;
     }
-    this.box.innerHTML = `<small>${b.label}</small><b>${b.name}</b>${b.pay ? `<em>+${money(b.pay)}</em>` : ''}`;
+    this.box.innerHTML = `<small>${b.label}</small><b>${b.name}</b>${b.pay ? `<em>+${money(b.pay)}</em>` : ''}${b.tip ? `<i>${b.tip}</i>` : ''}`;
     // restart the animation for each beat
     this.box.classList.remove('on');
+    this.box.classList.toggle('long', !!b.tip);
     void this.box.offsetWidth;
     this.box.classList.add('on');
     sfx.pickup();
-    this.timer = window.setTimeout(() => {
-      this.queue.shift();
-      this.next();
-    }, BEAT_MS);
+    this.timer = window.setTimeout(
+      () => {
+        this.queue.shift();
+        this.next();
+      },
+      b.tip ? BEAT_LONG_MS : BEAT_MS,
+    );
   }
 
   /** The card closed (for the garage, say): stop, and tell the rest when it is back. The beat that was up

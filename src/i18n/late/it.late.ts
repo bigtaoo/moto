@@ -342,4 +342,14 @@ export const LATE: LateTable = {
   // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
   unitS: '{n} s',
   hz_cones: 'Coni stradali',
+  // T06: what each system is for, under its name on the results' beat (src/view/resultBeat.ts, §3.3.123)
+  tip_daily: 'Nuove sfide ogni giorno, e ognuna paga.',
+  tip_rides: 'In garage ci sono moto più veloci in vendita.',
+  tip_shift: 'Acchiappa i piloti in fuga per la taglia.',
+  tip_launch: 'Spara il manichino più lontano che puoi. Batti il tuo record.',
+  tip_free: 'Scegli una tappa che hai raggiunto e corrila con una posta.',
+  tip_week: 'Sei compiti a settimana e un premio se li finisci tutti.',
+  tip_looks: 'Vernici e cappelli, pagati con la cassa dello show.',
+  tip_pit: 'Servizi per la tua prossima gara di coppa.',
+  tip_book: 'Tutto quello che trovi finisce nel libro. Pagina piena, premio.',
 };

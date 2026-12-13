@@ -32,6 +32,8 @@ const PATHS = {
   wrench: 'M21.7 5.6l-3.4 3.4-2.3-2.3 3.4-3.4a6 6 0 0 0-7.7 7.3L3 20.3 4.7 22l8.7-8.7a6 6 0 0 0 8.3-7.7z',
   // S16: the store's button on the title, a shopping bag and its handle
   bag: 'M4.5 8.5h15L18.2 22H5.8zM8 8.5V7a4 4 0 0 1 8 0v1.5h-2.3V7a1.7 1.7 0 0 0-3.4 0v1.5z',
+  // T06: the title's More button, three dots
+  dots: 'M3 9.5h5v5H3zM9.5 9.5h5v5h-5zM16 9.5h5v5h-5z',
 } as const;
 
 export type IconName = keyof typeof PATHS;

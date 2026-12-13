@@ -341,6 +341,16 @@ export const LATE_EN = {
   // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
   unitS: '{n} s',
   hz_cones: 'Traffic cones',
+  // T06: what each system is for, under its name on the results' beat (src/view/resultBeat.ts, §3.3.123)
+  tip_daily: 'New challenges every day, and each one pays.',
+  tip_rides: 'Faster rides are for sale in the garage.',
+  tip_shift: 'Catch the riders on the run for a bounty.',
+  tip_launch: 'Fire the dummy as far as it goes. Beat your best.',
+  tip_free: 'Pick any stage you have reached and race it for a stake.',
+  tip_week: 'Six tasks a week, and a prize for finishing them all.',
+  tip_looks: 'Paint and hats, bought with the show purse.',
+  tip_pit: 'Services for your next cup race.',
+  tip_book: 'Everything you find goes in the book. Fill a page for a prize.',
 };
 
 export type LateKey = keyof typeof LATE_EN;

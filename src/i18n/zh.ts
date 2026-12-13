@@ -265,4 +265,13 @@ export const ZH: Table = {
   loadRetry: '重试',
   // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
   unitM: '{n} 米',
+  // T06: the title card's More button and its "new" mark, the rebuild tile, the names the beat uses (§3.3.123)
+  more: '更多',
+  moreTip: '连签、小游戏、图鉴',
+  moreNew: '新：{name}',
+  rbTitle: '回炉',
+  rbTitleTip: '从头再来，更强',
+  nmWeek: '每周任务',
+  nmPit: '维修区',
+  nmBook: '图鉴',
 };

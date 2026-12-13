@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { OPEN_AT } from './opens';
 import { CHASE } from './sim/config';
 import { World } from './sim/world';
 import { parseSave } from './meta';
@@ -47,9 +48,9 @@ describe('a security shift settles', () => {
   it('opens only once the player knows the game', () => {
     const save = parseSave(null);
     expect(shiftOpen(save)).toBe(false);
-    save.races = CHASE.unlock - 1;
+    save.races = OPEN_AT.shift - 1;
     expect(shiftOpen(save)).toBe(false);
-    save.races = CHASE.unlock;
+    save.races = OPEN_AT.shift;
     expect(shiftOpen(save)).toBe(true);
   });
 });

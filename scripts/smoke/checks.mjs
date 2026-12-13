@@ -15,8 +15,11 @@ export const TITLE = `__game.state === 'title' && ${SHOWN('#title')} && !documen
 export const RESULTS = `__game.state === 'results' && ${SHOWN('#results')}`;
 export const RACING = `__game.state === 'race' && !!__game.world && __game.world.countdown <= 0`;
 export const BOOTED = `!!(window.__game && __game.world && __game.state === 'race')`;
-export const SUBPAGE = `!!document.querySelector('.overlay.subpage')`;
-export const PAGE = 'document.querySelector(".overlay.subpage")';
+/** A page over the card (T06: or over the More page, which is a page of its own and not counted here). */
+export const SUBPAGE = `!!document.querySelector('.overlay.subpage:not(.morepage)')`;
+export const PAGE = 'document.querySelector(".overlay.subpage:not(.morepage)")';
+/** T06: the More page, where the card's doors past Race, the garage and today's one thing are. */
+export const MORE = 'document.querySelector(".overlay.morepage")';
 /** S09: the results' main button is on the first screen, not under the fold of the card. */
 const FIRST_SCREEN = `(() => { const b = document.querySelector('#results .again, #results .home'); if (!b) return false;
   const r = b.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; })()`;
@@ -93,11 +96,21 @@ export class Checks {
     );
   }
 
-  /** Click, and count a missing button as a failed checkpoint. */
+  /** Click, and count a missing button as a failed checkpoint. T06: a door asked for on the card
+   *  (`#titleinfo …`) that is not there is looked for on the More page, opened from the card's More. */
   async press(name, sel, within) {
     if (await this.click(sel, within)) return true;
+    if (!within && sel.startsWith('#titleinfo ') && (await this.viaMore(sel.slice('#titleinfo '.length)))) return true;
     this.mark(`${name} (no ${sel})`, false, `no ${sel} to press`);
     return false;
+  }
+
+  /** T06: open the More page (if it is not open already) and click `tile` on it; false if it is not there. */
+  async viaMore(tile) {
+    const on = `${MORE} && ${MORE}.querySelector(${JSON.stringify(tile)})`;
+    if (!(await this.b.evaluate(`!!(${MORE})`)) && !(await this.click('#titleinfo .morego'))) return false;
+    if (!(await this.until(`!!(${on})`, { tries: 60 }))) return false;
+    return this.click(tile, MORE);
   }
 
   async lit(name, floor = 0.05) {
@@ -139,9 +152,12 @@ export class Checks {
     await this.closePage(name);
   }
 
-  /** The page over the card, closed by its Back. */
+  /** The page over the card, closed by its Back (T06: and the More page under it, if it was opened from
+   *  there). */
   async closePage(name) {
-    await this.press(`${name}: back`, '.back', PAGE);
+    if (await this.b.evaluate(`!!(${PAGE})`)) await this.press(`${name}: back`, '.back', PAGE);
+    if (await this.until(`!(${PAGE}) && !!(${MORE})`, { tries: 10 }))
+      await this.press(`${name}: more back`, '.back', MORE);
     await this.reach(`${name}: closed`, TITLE);
   }
 }

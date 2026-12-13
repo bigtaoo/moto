@@ -8,6 +8,7 @@
 import { upgradeCost } from './sim/config';
 import { UPGRADE_MAX } from './sim/ladder';
 import { FIRST_CUP } from './cup';
+import { keptAt } from './opens';
 
 /** A save as JSON.parse gave it: nothing in it is trusted yet. */
 export type RawSave = Record<string, unknown>;
@@ -71,6 +72,11 @@ const STEPS: ((s: RawSave) => void)[] = [
   (s) => {
     s.played = Math.max(0, Math.floor(num(s.played)), Math.floor(num(s.races)));
     s.at = Math.max(0, Math.floor(num(s.at)));
+  },
+  // v5 -> v6 (T06, §3.3.123): one system a race, in a new order (src/opens.ts). A career that had something
+  // open under the old table keeps it, though the new one would open it a few races later.
+  (s) => {
+    s.open = keptAt(Math.max(0, Math.floor(num(s.races))));
   },
 ];
 

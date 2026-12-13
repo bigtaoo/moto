@@ -265,4 +265,13 @@ export const TR: Table = {
   loadRetry: 'Tekrar dene',
   // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
   unitM: '{n} m',
+  // T06: the title card's More button and its "new" mark, the rebuild tile, the names the beat uses (§3.3.123)
+  more: 'Daha fazla',
+  moreTip: 'Seri, yan oyunlar, kitap',
+  moreNew: 'Yeni: {name}',
+  rbTitle: 'Yeniden yap',
+  rbTitleTip: 'Baştan başla, daha güçlü',
+  nmWeek: 'Haftalık görevler',
+  nmPit: 'Pit',
+  nmBook: 'Kitap',
 };

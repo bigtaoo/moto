@@ -18,6 +18,7 @@ import { newStreak, ACH_IDS, type Streak, type Life } from './rewards';
 import { migrate, SAVE_V, type RawSave } from './saveVersions';
 import { newProf, readProf, type Prof } from './profile';
 import type { Pit } from './pit';
+import { SYSTEMS, type Sys } from './opens';
 
 export interface Save {
   /** The save's format version (src/saveVersions.ts); a save without one is v0. */
@@ -117,6 +118,8 @@ export interface Save {
   /** S16: what the store sold and the ads lent (`noAds`, `starter`, `trial`, `ads`), checked field by field
    *  on read (T01); src/platformPay.ts and src/adSlots.ts use them. */
   mon: Record<string, unknown>;
+  /** T06: systems an older save had open that today's table (src/opens.ts) opens later; kept for good. */
+  open: Sys[];
 }
 
 /** An object field kept as it is (a lazy chunk checks what is inside); anything else is a fresh `{}`. */
@@ -221,6 +224,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     back: { cur: 0, owned: [0] },
     col: {},
     mon: {},
+    open: [],
   };
   if (!raw) return { save: fresh, ok: true };
   let parsed: unknown;
@@ -329,6 +333,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       back: kept(s.back, LOOKS.back),
       col: rec(s.col),
       mon: readMon(rec(s.mon)),
+      open: Array.isArray(s.open) ? SYSTEMS.filter((k) => (s.open as unknown[]).includes(k)) : [],
     };
     if (save.v > SAVE_V) {
       const more: Record<string, unknown> = {};

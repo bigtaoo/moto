@@ -1,6 +1,9 @@
-// The title screen for a returning player: where they stand, a grid of places to go (the garage, the side
-// games, the board, the settings) and, folded away under it, today's challenges and the achievements.
-// Before 3.3.40 it was one long column of everything, 783 px of it on a 719 px phone.
+// The title screen for a returning player. T06 (§3.3.123) split it in two: the card itself keeps the Race
+// button, the garage, the one thing worth doing today and a More button (and, once the career qualifies,
+// the way into the rebuild); everything else -- the streak, the week, where the next cup runs, the next ride,
+// the nemesis, the shift, the side games, the book and the board -- is on the More page, a screen of its own.
+// Before that it was a dozen rows and tiles on one card, and a new player's second and third races each
+// added four or five of them at once. Before 3.3.40 it was one long column of everything.
 
 import { icon } from './icons';
 import { shiftButton } from './resultBits';
@@ -10,22 +13,23 @@ import type { Save } from '../meta';
 import { BREAK_AT } from '../feud';
 import { reached, rideState } from '../garageRules';
 import { riderName } from '../cup';
-import { rows } from '../daily';
 import { t, money, type Key } from '../i18n';
 import { ACH_ALL, type Unlocked } from '../rewards';
 import { weeklyMutator } from '../sim/fun';
 import { shiftOpen } from '../shift';
 import { freeOpen } from '../free';
-import { dailyRaceOpen } from '../dailyRace';
 import { boardButton } from './board';
-import { LAUNCH } from '../sim/launch';
 import { stageName } from '../names';
 import { payOn } from '../platform';
 import { gameNow } from '../clock';
+import { isOpen } from '../opens';
+import { canRebuild } from '../rebirthRule';
+import { sysName } from './sysNames';
+import { bookHas, dailyTile, freshSys, todayPick, weekLeft } from './titleRules';
 
 /** The button into the dummy launch, once it's open: its best score under it. */
 const launchButton = (save: Save): string =>
-  save.races < LAUNCH.unlock
+  !isOpen(save, 'launch')
     ? ''
     : `<button class="shift launchgo"><span>${icon('burst')} ${t('launchGo')}</span><small>${save.launchBest ? t('launchBest', { n: save.launchBest }) : t('launchTip')}</small></button>`;
 
@@ -47,6 +51,8 @@ const storeButton = (): string =>
 
 /** The next ride the player doesn't own, and how far off it is. */
 function nextRide(save: Save): string {
+  // T06: not before the garage sells rides (src/opens.ts)
+  if (!isOpen(save, 'rides')) return '';
   const i = VEHICLES.findIndex((_, v) => {
     const st = rideState(save, v);
     return st === 'buy' || st === 'locked';
@@ -93,44 +99,76 @@ function streak(save: Save, ad: boolean): string {
   return `<div class="tl streak calgo" role="button" tabindex="0"><span>${icon('flame')} ${t('streakDay', { n: s.n })}</span><span><em>+${money(paid)}</em>${x2}</span></div>`;
 }
 
-/** Today's challenges for the tile: how many are done, and whether today's race is still to ride (the page
- *  itself is src/view/dailyPage.ts, a chunk of its own since S16). */
-function dailyTile(save: Save): { done: number; of: number; race: boolean } {
-  const rs = rows(save.daily);
-  return { done: rs.filter((r) => r.done).length, of: rs.length, race: dailyRaceOpen(save) && save.drace.runs === 0 };
-}
-
 /** S14: the week's theme, a banner that opens the week page (its tasks, and a free race on the theme). */
 const weekBanner = (save: Save): string =>
-  freeOpen(save)
+  isOpen(save, 'week')
     ? `<button class="wkgo">${icon('flag')} ${t('weekGo', { name: `<b>${t(`mut_${weeklyMutator(gameNow())}` as Key)}</b>` })}</button>`
     : '';
 
-/** The returning player's goals, as HTML for the title card; `ad`: the streak's doubling ad is on offer. */
-export function titleInfo(save: Save, fresh: Unlocked[] = [], ad = false): string {
-  if (save.races === 0) return '';
+/** The day's challenges as a tile: how many are done, and whether today's race is still to ride. */
+function dailyButton(save: Save, cls = ''): string {
   const d = dailyTile(save);
+  return `<button class="shift dailygo${cls}"><span>${icon('bang')} ${t('daily')}</span><small>${d.done}/${d.of}${d.race ? ` · ${t('dRace')}` : ''}</small></button>`;
+}
+
+/** The book (its first page is the achievements); a dot only when a finished page's prize is there to take. */
+function bookButton(save: Save, fresh: Unlocked[]): string {
   const got = save.ach.length + ((save.col.ach as unknown[] | undefined)?.length ?? 0);
-  // where they stand, then where they can go: one tap each, instead of a column to scroll through.
-  // 3.3.67: in two ranks. The garage and the shift are what a race sends you to, so they are wide and
-  // come first; the four side screens are small tiles under them. One flat grid of six made every
-  // destination look as important as the next, and four of them could turn the same yellow as Race.
-  const dests = garageButton(save) + (shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : '');
-  const side =
-    `<button class="shift dailygo${d.done < d.of ? '' : ' has'}"><span>${icon('bang')} ${t('daily')}</span><small>${d.done}/${d.of}${d.race ? ` · ${t('dRace')}` : ''}</small></button>` +
-    `<button class="shift achsgo${fresh.length ? ' has' : ''}"><span>${icon('star')} ${t('achievements', { n: got, m: ACH_ALL })}</span><small>${fresh.length ? t('achNew', { n: fresh.length }) : t('achTip')}</small></button>` +
-    boardButton() +
-    launchButton(save) +
-    freeTile(save);
+  return `<button class="shift achsgo${bookHas(save) ? ' has' : ''}"><span>${icon('star')} ${t('achievements', { n: got, m: ACH_ALL })}</span><small>${fresh.length ? t('achNew', { n: fresh.length }) : t('achTip')}</small></button>`;
+}
+
+/** T06: the one thing worth doing today, one tile: today's race, else the day's challenges, else the week. */
+function today(save: Save): string {
+  const pick = todayPick(save);
+  if (pick === 'week') {
+    const w = weekLeft(save);
+    return `<button class="shift wkgo today"><span>${icon('flag')} ${t('nmWeek')}</span><small>${w.done}/${w.of}</small></button>`;
+  }
+  return pick ? dailyButton(save, ' today') : '';
+}
+
+/** T06: the rebuild, on the card from the moment the career qualifies (src/rebirthRule.ts). */
+const rebuildButton = (save: Save): string =>
+  canRebuild(save)
+    ? `<button class="shift rebuildgo has"><span>${icon('up')} ${t('rbTitle')}</span><small>${t('rbTitleTip')}</small></button>`
+    : '';
+
+/** T06: the way to the More page; it names the system this race opened if that is in there, and carries a dot
+ *  when something in there does. */
+function moreButton(save: Save): string {
+  const s = freshSys(save);
+  const tip = s ? t('moreNew', { name: sysName(s) }) : t('moreTip');
+  return `<button class="shift morego${bookHas(save) ? ' has' : ''}${s ? ' fresh' : ''}"><span>${icon('dots')} ${t('more')}</span><small>${tip}</small></button>`;
+}
+
+/** The returning player's card, as HTML for #titleinfo. */
+export function titleInfo(save: Save): string {
+  if (save.races === 0) return '';
   return (
     optsButton() +
     profButton() +
     storeButton() +
-    streak(save, ad) +
-    weekBanner(save) +
-    nextStop(save) +
-    nextRide(save) +
-    nemesis(save) +
-    `<div class="tiles dests">${dests}</div><div class="tiles mini">${side}</div>`
+    `<div class="tiles dests">${garageButton(save)}${rebuildButton(save)}</div>` +
+    `<div class="tiles mini">${today(save)}${moreParts(save) ? moreButton(save) : ''}</div>`
   );
 }
+
+/** The More page's rows and tiles; empty when there is nothing in it yet (then the card has no More). */
+function moreParts(save: Save, fresh: Unlocked[] = [], ad = false): string {
+  const s = freshSys(save);
+  const mark = (html: string, sys: string) => (s === sys ? html.replace('class="shift ', 'class="shift fresh ') : html);
+  const side =
+    mark(shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : '', 'shift') +
+    (isOpen(save, 'daily') ? dailyButton(save) : '') +
+    mark(isOpen(save, 'book') ? bookButton(save, fresh) : '', 'book') +
+    mark(launchButton(save), 'launch') +
+    mark(freeTile(save), 'free') +
+    boardButton();
+  const week = s === 'week' ? weekBanner(save).replace('class="wkgo"', 'class="wkgo fresh"') : weekBanner(save);
+  const rows = streak(save, ad) + week + nextStop(save) + nextRide(save) + nemesis(save);
+  return rows || side ? `${rows}${side ? `<div class="tiles mini">${side}</div>` : ''}` : '';
+}
+
+/** The More page's body: `fresh` achievements the boot found won; `ad`: the streak's doubling ad is on offer. */
+export const moreInfo = (save: Save, fresh: Unlocked[] = [], ad = false): string =>
+  `<div class="morebody">${moreParts(save, fresh, ad)}</div>`;

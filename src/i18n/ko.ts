@@ -266,4 +266,13 @@ export const KO: Table = {
   loadRetry: '다시 시도',
   // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
   unitM: '{n}m',
+  // T06: the title card's More button and its "new" mark, the rebuild tile, the names the beat uses (§3.3.123)
+  more: '더 보기',
+  moreTip: '연속 보상, 미니게임, 도감',
+  moreNew: '새로 열림: {name}',
+  rbTitle: '재조립',
+  rbTitleTip: '더 강해져서 처음부터',
+  nmWeek: '주간 과제',
+  nmPit: '피트',
+  nmBook: '도감',
 };

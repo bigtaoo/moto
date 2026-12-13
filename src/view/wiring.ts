@@ -168,8 +168,10 @@ export function wireChrome(w: Wiring): void {
       if (e.key === ' ') b.click();
       return;
     }
-    if (w.at() === 'title' && !titleEl.classList.contains('hidden')) w.start();
-    else if (w.at() === 'results') {
+    // T06: not while a page is open over the card (the More page, and what it opens)
+    if (w.at() === 'title' && !titleEl.classList.contains('hidden')) {
+      if (!document.querySelector('.overlay.subpage')) w.start();
+    } else if (w.at() === 'results') {
       if (!hud.garage?.continue()) hud.results.continue();
     } else return;
     e.preventDefault();

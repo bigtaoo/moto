@@ -340,4 +340,14 @@ export const LATE: LateTable = {
   // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
   unitS: '{n}秒',
   hz_cones: 'カラーコーン',
+  // T06: what each system is for, under its name on the results' beat (src/view/resultBeat.ts, §3.3.123)
+  tip_daily: '毎日新しいチャレンジ。どれも報酬あり。',
+  tip_rides: 'ガレージでもっと速いマシンが買える。',
+  tip_shift: '逃げるライダーを捕まえて賞金をゲット。',
+  tip_launch: 'ダミーをどこまで飛ばせるか。自己ベストを狙おう。',
+  tip_free: '到達したステージを選んで、賭け金ありで走ろう。',
+  tip_week: '週に6つのタスク。全部こなすと賞品。',
+  tip_looks: 'ペイントと帽子。ショーの賞金で買える。',
+  tip_pit: '次のカップレースのためのサービス。',
+  tip_book: '見つけたものはすべて図鑑へ。1ページ埋めると賞品。',
 };

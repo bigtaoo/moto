@@ -6,7 +6,6 @@
 // src/free.ts set in 3.3.69. Today's challenges (three goals tracked across the cup's races) are the other
 // file, src/daily.ts; this is a race.
 
-import * as C from './sim/config';
 import * as L from './sim/ladder';
 import { MUTATORS, type Mutator } from './sim/fun';
 import { dayMult } from './rewards';
@@ -14,6 +13,7 @@ import { stageLabel } from './names';
 import type { World } from './sim/world';
 import type { WorldOpts } from './sim/types';
 import type { Save } from './meta';
+import { isOpen } from './opens';
 
 /** What the daily challenge keeps on the save: the day it is for, the best score set on it, and the runs. */
 export interface DailyRace {
@@ -26,7 +26,7 @@ export const newDailyRace = (day: number): DailyRace => ({ day, best: 0, runs: 0
 
 /** The challenge opens where the shift and the free race do: with the first cup behind the player. Before
  *  that a new player has one road in front of them, and it is the cup's (3.3.71, 3.3.72). */
-export const dailyRaceOpen = (save: Save): boolean => save.races >= C.CHASE.unlock;
+export const dailyRaceOpen = (save: Save): boolean => isOpen(save, 'free');
 
 /** The state for `day`: a day that has turned starts the challenge afresh. */
 export const dailyRaceFor = (d: DailyRace, day: number): DailyRace => (d.day === day ? d : newDailyRace(day));

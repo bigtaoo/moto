@@ -4,11 +4,11 @@
 // 3.3.69: until this there was no way at all to decide which of the fifteen stages to ride; the cup said
 // where you went, and a stage you liked was gone the moment its cup was won.
 
-import * as C from './sim/config';
 import * as L from './sim/ladder';
 import type { World } from './sim/world';
 import type { Mutator } from './sim/fun';
 import type { Save } from './meta';
+import { isOpen } from './opens';
 import { reached } from './garageRules';
 import { stageLabel, stageName } from './names';
 
@@ -36,7 +36,7 @@ export interface Free {
 
 /** Free races open as the security shift does: with the first cup over, there is both a track to pick
  *  and cash to stake. */
-export const freeOpen = (save: Save): boolean => save.races >= C.CHASE.unlock;
+export const freeOpen = (save: Save): boolean => isOpen(save, 'free');
 
 /** The purse of the stage the career is on: the yardstick for every other stage's odds. */
 export const careerPrize = (save: Save): number => L.stage(save.div, save.tier, save.endless).prize;

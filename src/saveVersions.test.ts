@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { keptAt } from './opens';
 import { parseSave, readSave } from './meta';
 import { migrate, SAVE_V } from './saveVersions';
 // Five v0 saves and what the reader made of them before S01, when it still guessed a save's age from its
@@ -33,6 +34,9 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   // T05 (still v5, an added field): no latest day seen yet (src/clock.ts)
   expect(s.clock).toBe(0);
   delete s.clock;
+  // T06 (v5 -> v6): the systems the old unlock table had already opened stay open (src/opens.ts)
+  expect(s.open).toEqual(keptAt(s.races as number));
+  delete s.open;
   return s;
 }
 
@@ -136,7 +140,7 @@ describe('save versions', () => {
 
   it('v4 -> v5 (T01) counts the races already run as played, and leaves the write time at 0', () => {
     const raw = migrate({ v: 4, races: 37, cash: 5 });
-    expect([raw.v, raw.played, raw.at, raw.cash]).toEqual([5, 37, 0, 5]);
+    expect([raw.v, raw.played, raw.at, raw.cash]).toEqual([SAVE_V, 37, 0, 5]);
     expect(parseSave(JSON.stringify({ v: 4, races: 37 })).played).toBe(37);
     // a v0 save goes through every step
     const old = parseSave(JSON.stringify({ cash: 10, races: 5 }));

@@ -31,9 +31,11 @@ import * as platform from '../platform';
 import * as funnel from '../funnel';
 import * as tele from '../telemetry';
 import { OverScreens } from './overScreens';
+import { withLate } from '../lazy';
 
 /** The free race's and the division stop's pickers, fetched the first time either is asked for. */
 const scenes = () => import('../view/scenes');
+const rebirth = withLate(() => import('../view/rebirthScreen'));
 
 /** What the screens are drawn with and on. */
 export interface Parts {
@@ -314,6 +316,14 @@ export class Director {
         ),
       launch: () => this.over.openLaunch(),
       opts: () => hud.menu.show(true, menuSettings(save), 'settings'),
+      // T06: the rebuild from the card; after its ceremony, the new career's title (as from the garage)
+      rebuild: () =>
+        this.over.lazy('rebirth', rebirth, this.over.onTitle, (m) =>
+          m.openRebirth(save, this.showTitle, () => {
+            this.race.build(save);
+            this.showTitle();
+          }),
+        ),
     });
   };
 

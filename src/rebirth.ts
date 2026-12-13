@@ -7,18 +7,12 @@
 
 import { storeSave, type Save } from './meta';
 import * as funnel from './funnel';
-import { TIERS } from './sim/ladder';
+import { canRebuild } from './rebirthRule';
 import { newCup } from './cup';
 import { newFeud } from './feud';
 import { rebornPay } from './career';
 import { PAINTS } from './shop';
 import { keepPaid } from './paidGoods';
-
-/** The endless level (`save.endless`, "+N") the next rebuild asks for: +1 for the first, +2 the second... */
-export const rebirthNeed = (save: Save): number => 1 + save.reborn;
-
-/** Whether this career can go back to the factory now. */
-export const canRebuild = (save: Save): boolean => save.tier === TIERS.length - 1 && save.endless >= rebirthNeed(save);
 
 /** The paint rebuild number `n` gives (index into PAINTS), or -1 past the last one. */
 export const rebirthPaint = (n: number): number => PAINTS.findIndex((p) => p.reborn === n);

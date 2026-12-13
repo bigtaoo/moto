@@ -339,4 +339,14 @@ export const LATE: LateTable = {
   // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
   unitS: '{n}초',
   hz_cones: '라바콘',
+  // T06: what each system is for, under its name on the results' beat (src/view/resultBeat.ts, §3.3.123)
+  tip_daily: '매일 새로운 도전, 모두 보상이 있습니다.',
+  tip_rides: '차고에서 더 빠른 바이크를 살 수 있습니다.',
+  tip_shift: '도망치는 라이더를 잡아 현상금을 받으세요.',
+  tip_launch: '더미를 최대한 멀리 날리세요. 최고 기록에 도전!',
+  tip_free: '도달한 스테이지를 골라 판돈을 걸고 달리세요.',
+  tip_week: '일주일에 과제 6개, 모두 끝내면 상품이 있습니다.',
+  tip_looks: '쇼 상금으로 사는 페인트와 모자.',
+  tip_pit: '다음 컵 레이스를 위한 서비스.',
+  tip_book: '찾은 것은 모두 도감에. 한 페이지를 채우면 상품.',
 };

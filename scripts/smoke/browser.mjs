@@ -60,10 +60,13 @@ export class Browser {
   #runs = 0;
   #urls = new Map();
 
-  constructor(dir, w, h) {
+  /** `scrollbars`: draw them (T06, §3.3.123): a desktop check of what fits must see the bar a desktop
+   *  window really has, which `--hide-scrollbars` takes away. */
+  constructor(dir, w, h, { scrollbars = false } = {}) {
     this.dir = dir;
     this.w = w;
     this.h = h;
+    this.scrollbars = scrollbars;
   }
 
   /** Serve `dir`, start Chrome and connect to it. Throws (with Chrome and its profile cleaned up by `quit`). */
@@ -94,7 +97,7 @@ export class Browser {
         '--no-first-run',
         '--no-default-browser-check',
         '--mute-audio',
-        '--hide-scrollbars',
+        ...(this.scrollbars ? [] : ['--hide-scrollbars']),
         `--window-size=${this.w},${this.h}`,
         '--force-device-scale-factor=1',
         '--autoplay-policy=no-user-gesture-required',

@@ -1,34 +1,29 @@
-// T03 (§3.3.119): the runs at the edges -- a new player's first three title cards, a phone held upright,
+// T03 (§3.3.119): the runs at the edges -- a new player's first title cards (six since T06), a phone held upright,
 // and a chunk the network will not give.
 
 import { CURRENT, VETERAN } from './shim.mjs';
-import { PAGE, SHOWN, SUBPAGE, TITLE } from './checks.mjs';
+import { MORE, PAGE, SHOWN, SUBPAGE, TITLE } from './checks.mjs';
 import { QUERY, toTitle } from './veteran.mjs';
 
-/** The title card's doors (by their class), in a fixed order: what is on the card. */
-const DOORS = [
-  'launchgo',
-  'shiftgo',
-  'freego',
-  'dailygo',
-  'stopgo',
-  'achsgo',
-  'wkgo',
-  'calgo',
-  'garagego',
-  'optsgo',
-  'profgo',
-];
-const ON_CARD = `${JSON.stringify(DOORS)}.filter((d) => !!document.querySelector('#title .' + d + ', #titleinfo .' + d))`;
+/** The doors a system opens (T06, src/opens.ts), by class, on the card or on its More page. The rides are a
+ *  tab in the garage and the looks and the pit are the garage's too, so they are not here. */
+const SYS_DOORS = ['dailygo', 'shiftgo', 'launchgo', 'freego', 'wkgo', 'achsgo'];
+/** The race after which each first shows (OPEN_AT in src/opens.ts). */
+const OPENS_AFTER = { dailygo: 2, shiftgo: 4, launchgo: 5, freego: 6, wkgo: 7, achsgo: 10 };
+/** The doors (their `…go` class) on the card, and on the More page while it is open. */
+const ON_CARD = `[...document.querySelectorAll('#title button, #titleinfo button, #titleinfo [role=button]')]
+  .map((e) => [...e.classList].find((k) => k.endsWith('go'))).filter(Boolean)`;
+const IN_MORE = `[...document.querySelectorAll('.overlay.morepage .pbody button, .overlay.morepage [role=button]')]
+  .map((e) => [...e.classList].find((k) => k.endsWith('go'))).filter(Boolean)`;
 /** The title card without the bot (`__game` is not on the page then), once the game has drawn it: index.html
  *  has a card of its own from the first byte, its button disabled until the boot is done. */
 const TITLE_DOM = `${SHOWN('#title')} && !!document.querySelector('#title button:not([disabled])') && !document.querySelector('.overlay.subpage')`;
 
 /**
- * A new player: race 1 (the boot starts it, and its results have no Home yet), then the page again as a
- * returning player sees it; race 2 and its Home; race 3 from the card. What the card shows after each is
- * printed, and the doors that open by race count are checked: launch mode from race 2 (LAUNCH.unlock),
- * the shift and the free race from race 3 (CHASE.unlock).
+ * A new player's first six races (T06, §3.3.123): race 1 (the boot starts it, and its results have no Home
+ * yet), then the page again as a returning player sees it; race 2 and its Home; races 3 to 6 from the card.
+ * After each, what the card and its More page show is printed, each system door shows from its own race
+ * (OPENS_AFTER) and not before, and no race opens more than one.
  */
 export async function fresh(b, c) {
   await b.open(QUERY, null);
@@ -36,33 +31,49 @@ export async function fresh(b, c) {
   await c.fact('new player 1: no Home on the first results', `!document.querySelector('#results .home')`);
   // the same save, a returning player's load: no bot, so the boot shows the card
   await b.open('lang=en', undefined);
+  let had = [];
   const card = async (n, title) => {
-    if (!(await c.reach(`new player ${n}: title`, title, { n: 4, tries: 400, real: 25 }))) return;
+    if (!(await c.reach(`new player ${n}: title`, title, { n: 4, tries: 400, real: 25 }))) return false;
     const on = await b.evaluate(ON_CARD);
-    console.log(`      after race ${n} the card shows: ${on.join(' ') || '(the race button only)'}`);
-    c.mark(`new player ${n}: launch ${n >= 2 ? 'open' : 'shut'}`, on.includes('launchgo') === n >= 2);
-    c.mark(
-      `new player ${n}: shift and free race ${n >= 3 ? 'open' : 'shut'}`,
-      on.includes('shiftgo') === n >= 3 && on.includes('freego') === n >= 3,
+    let more = [];
+    if (on.includes('morego') && (await c.click('#titleinfo .morego')) && (await c.until(`!!(${MORE})`))) {
+      more = await b.evaluate(IN_MORE);
+      await c.closePage(`new player ${n}: More`);
+    }
+    console.log(
+      `      after race ${n} the card shows: ${on.join(' ')}${more.length ? `; More: ${more.join(' ')}` : ''}`,
     );
+    const doors = SYS_DOORS.filter((d) => on.includes(d) || more.includes(d));
+    const wrong = SYS_DOORS.filter((d) => doors.includes(d) !== n >= OPENS_AFTER[d]);
+    c.mark(`new player ${n}: the doors open by race`, !wrong.length, wrong.join(' '));
+    const added = doors.filter((d) => !had.includes(d));
+    c.mark(`new player ${n}: at most one new door`, added.length <= 1, added.join(' '));
+    c.mark(`new player ${n}: More only with something in it`, on.includes('morego') === more.length > 0);
+    had = doors;
+    return true;
   };
-  await card(1, TITLE_DOM);
+  if (!(await card(1, TITLE_DOM))) return;
   await b.open(QUERY, undefined);
   if (
     !(
       (await c.booted('new player 2')) &&
       (await c.raceToResults('new player 2')) &&
-      (await c.resultsHome('new player 2'))
+      (await c.resultsHome('new player 2')) &&
+      (await card(2, TITLE))
     )
   )
     return;
-  await card(2, TITLE);
-  if (
-    (await c.press('new player 3', '#title button')) &&
-    (await c.raceToResults('new player 3')) &&
-    (await c.resultsHome('new player 3'))
-  )
-    await card(3, TITLE);
+  for (let n = 3; n <= 6; n++) {
+    if (
+      !(
+        (await c.press(`new player ${n}`, '#title button')) &&
+        (await c.raceToResults(`new player ${n}`)) &&
+        (await c.resultsHome(`new player ${n}`)) &&
+        (await card(n, TITLE))
+      )
+    )
+      return;
+  }
 }
 
 /** In the page: `sel` is drawn whole inside the viewport. */
@@ -113,17 +124,17 @@ export async function blocked(b, c) {
   await b.block(['*bookPage-*', '*/menu-*']);
   try {
     if (!(await toTitle(b, c, 'blocked', CURRENT))) return;
+    // the book is on the More page (T06): the tap there says so, and More stays where it was
     await c.press('blocked: book', '#titleinfo .achsgo');
     await c.reach('blocked: book says so', NOTE);
-    await c.reach('blocked: still on the card', `${TITLE} && !!document.querySelector('#titleinfo .achsgo')`);
+    await c.reach('blocked: still on More', `!(${PAGE}) && !!(${MORE}) && !!${MORE}.querySelector('.achsgo')`);
+    await c.closePage('blocked: More');
     await c.press('blocked: settings', '#titleinfo .optsgo');
     await c.reach('blocked: settings say so', `${NOTE} && !(${SHOWN('#paused')})`);
     await b.block([]);
     await c.beats(400); // the note's own timer
-    if ((await c.press('unblocked: book', '#titleinfo .achsgo')) && (await c.reach('unblocked: book opens', SUBPAGE))) {
-      await c.press('unblocked: book back', '.back', PAGE);
-      await c.reach('unblocked: back on the card', TITLE);
-    }
+    if ((await c.press('unblocked: book', '#titleinfo .achsgo')) && (await c.reach('unblocked: book opens', SUBPAGE)))
+      await c.closePage('unblocked: book');
     if (
       (await c.press('unblocked: settings', '#titleinfo .optsgo')) &&
       (await c.reach('unblocked: settings open', SHOWN('#paused')))

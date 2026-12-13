@@ -342,4 +342,14 @@ export const LATE: LateTable = {
   // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
   unitS: '{n} dtk',
   hz_cones: 'Kerucut lalu lintas',
+  // T06: what each system is for, under its name on the results' beat (src/view/resultBeat.ts, §3.3.123)
+  tip_daily: 'Tantangan baru tiap hari, dan semuanya membayar.',
+  tip_rides: 'Motor yang lebih cepat dijual di garasi.',
+  tip_shift: 'Tangkap pembalap yang kabur untuk hadiah buruan.',
+  tip_launch: 'Tembakkan boneka sejauh mungkin. Kalahkan rekormu.',
+  tip_free: 'Pilih tahap yang sudah kamu capai dan balapan dengan taruhan.',
+  tip_week: 'Enam tugas seminggu, dan hadiah kalau semuanya selesai.',
+  tip_looks: 'Cat dan topi, dibeli dengan dompet pertunjukan.',
+  tip_pit: 'Layanan untuk balapan piala berikutnya.',
+  tip_book: 'Semua yang kamu temukan masuk buku. Penuhi satu halaman untuk hadiah.',
 };

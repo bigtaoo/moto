@@ -8,7 +8,7 @@
 //              week page and its theme race, the book, settings page 2, the garage's looks, pit and
 //              rebuild, the free picker's ghost and dare box, and no store where nothing is sold
 //   store      the same save where the host sells something (?fakeads): the store, and one thing bought
-//   fresh      a new player's title card after races 1, 2 and 3
+//   fresh      a new player's title card and its More page after races 1 to 6 (T06: one new door a race)
 //   portrait   a phone held upright, 390 × 844
 //   blocked    two chunks the network will not give, then gives
 //

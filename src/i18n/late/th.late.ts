@@ -339,4 +339,14 @@ export const LATE: LateTable = {
   // T05: a time with its unit (results, side results, dare card); the book's cones page (src/book.ts)
   unitS: '{n} วิ',
   hz_cones: 'กรวยจราจร',
+  // T06: what each system is for, under its name on the results' beat (src/view/resultBeat.ts, §3.3.123)
+  tip_daily: 'ภารกิจใหม่ทุกวัน และทุกข้อมีรางวัล',
+  tip_rides: 'ในโรงรถมีรถที่เร็วกว่าขาย',
+  tip_shift: 'ไล่จับนักบิดที่หนี แล้วรับค่าหัว',
+  tip_launch: 'ยิงหุ่นให้ไกลที่สุด ทำลายสถิติของคุณ',
+  tip_free: 'เลือกด่านที่ไปถึงแล้ว แล้วแข่งแบบมีเดิมพัน',
+  tip_week: 'หกภารกิจต่อสัปดาห์ ทำครบรับรางวัล',
+  tip_looks: 'สีและหมวก ซื้อด้วยเงินโชว์',
+  tip_pit: 'บริการสำหรับการแข่งถ้วยครั้งถัดไป',
+  tip_book: 'ทุกอย่างที่เจอจะอยู่ในสมุดสะสม เติมให้เต็มหน้ารับรางวัล',
 };

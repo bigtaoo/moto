@@ -271,6 +271,15 @@ export const EN = {
   loadRetry: 'Try again',
   // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
   unitM: '{n} m',
+  // T06: the title card's More button and its "new" mark, the rebuild tile, the names the beat uses (§3.3.123)
+  more: 'More',
+  moreTip: 'Streak, side games, the book',
+  moreNew: 'New: {name}',
+  rbTitle: 'Rebuild',
+  rbTitleTip: 'Start over, stronger',
+  nmWeek: 'Weekly tasks',
+  nmPit: 'Pit',
+  nmBook: 'Book',
 };
 
 export type Key = keyof typeof EN;

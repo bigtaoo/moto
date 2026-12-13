@@ -12,7 +12,7 @@ import { rideState, upgradePrice, type UpKey } from '../garageRules';
 import { PAINTS, HATS, wearState, wearPrice } from '../shop';
 import { tunePrice, repairPrice, TUNE_MAX } from '../tune';
 import type { Save } from '../meta';
-import { TAB_AT } from '../unlocks';
+import { isOpen } from '../opens';
 
 export type Tab = 'up' | 'rides' | 'looks' | 'pit';
 
@@ -65,12 +65,12 @@ export function buyable(save: Save): number {
       (k) => save.tune[k] < TUNE_MAX && save.cash >= tunePrice(save, k),
     ).length;
   if (save.wear > 0 && save.cash >= repairPrice(save)) n++;
-  if (save.races >= TAB_AT.rides)
+  if (isOpen(save, 'rides'))
     VEHICLES.forEach((v, i) => {
       if (rideState(save, i) === 'buy' && save.cash >= v.price) n++;
     });
   // the looks are bought with show money, not cash (3.3.79)
-  if (save.races >= TAB_AT.looks) {
+  if (isOpen(save, 'looks')) {
     PAINTS.forEach((_, i) => {
       if (wearState(save, 'paint', i) === 'buy' && save.show >= wearPrice('paint', i)) n++;
     });

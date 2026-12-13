@@ -265,4 +265,13 @@ export const FR: Table = {
   loadRetry: 'Réessayer',
   // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
   unitM: '{n} m',
+  // T06: the title card's More button and its "new" mark, the rebuild tile, the names the beat uses (§3.3.123)
+  more: 'Plus',
+  moreTip: 'Série, jeux annexes, le carnet',
+  moreNew: 'Nouveau : {name}',
+  rbTitle: 'Reconstruire',
+  rbTitleTip: 'Repartir de zéro, plus fort',
+  nmWeek: 'Défis de la semaine',
+  nmPit: 'Stand',
+  nmBook: 'Carnet',
 };

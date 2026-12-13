@@ -265,4 +265,13 @@ export const RU: Table = {
   loadRetry: 'Повторить',
   // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
   unitM: '{n} м',
+  // T06: the title card's More button and its "new" mark, the rebuild tile, the names the beat uses (§3.3.123)
+  more: 'Ещё',
+  moreTip: 'Серия, мини-игры, книга',
+  moreNew: 'Новое: {name}',
+  rbTitle: 'Пересборка',
+  rbTitleTip: 'Начать заново, сильнее',
+  nmWeek: 'Задания недели',
+  nmPit: 'Бокс',
+  nmBook: 'Книга',
 };
