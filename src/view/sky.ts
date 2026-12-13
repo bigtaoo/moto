@@ -211,6 +211,25 @@ export class Sky {
   }
 }
 
+/** Stars, each a speck of two triangles, laid down after the dome so they draw over it. */
+function stars(s: Soup, sky: THREE.Color, a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3): void {
+  const rnd = new Prng(0x57a75);
+  const k = new THREE.Color();
+  const white = new THREE.Color(0xf4f6ff);
+  for (let i = 0; i < 220; i++) {
+    const az = rnd.float() * 360;
+    const el = 3 + 60 * rnd.float() ** 1.6;
+    const r = (0.08 + rnd.float() * 0.12) * (1 + el / 40);
+    k.copy(sky).lerp(white, Math.min(1, 0.35 + el / 25) * (0.5 + rnd.float() * 0.5));
+    dir(az, el + r, 0.99, a);
+    dir(az - r, el, 0.99, b);
+    dir(az + r, el, 0.99, c);
+    s.face(a, b, c, k);
+    dir(az, el - r, 0.99, a);
+    s.face(a, c, b, k);
+  }
+}
+
 /** The whole sky for one zone with `clouds` clouds, as one geometry in drawing order. */
 export function build(env: Env, clouds: number): Built {
   const s = new Soup();
@@ -241,6 +260,9 @@ export function build(env: Env, clouds: number): Built {
     }
   }
 
+  // a night's stars (T09): specks over the dome, thicker and dimmer toward the horizon's haze
+  if (env.time === 'night') stars(s, sky, a, b, c);
+
   // the sun: a halo halfway to the sky round it, then the disc
   const [sAz, sEl, sR] = env.sunAt;
   const sun = new THREE.Color(env.sunDisc);
@@ -269,7 +291,9 @@ export function build(env: Env, clouds: number): Built {
   // clouds: flat puffs standing square to the centre, lit from above. A corner's colour is half where it
   // stands in the whole cloud (dark underside, bright top) and half where it stands on its own puff, so a
   // front puff's lower rim shows against the puff behind it.
-  const rnd = new Prng(env.sky ^ 0x5eed);
+  // a time of day (daytime.ts) keeps its zone's clouds and ridges where they were: the dice go by the day's colours
+  const day = env.day ?? env;
+  const rnd = new Prng(day.sky ^ 0x5eed);
   const top = new THREE.Color(env.cloud);
   const under = top.clone().lerp(sky, 0.3).multiplyScalar(0.86);
   const m = new THREE.Matrix4();
@@ -311,8 +335,10 @@ export function build(env: Env, clouds: number): Built {
 
   // the skyline: the far ridge paler and higher, then the near one over it
   const far = new THREE.Color(env.far);
+  // the peaks' snow takes the time's light: pink at dusk, blue-grey under the moon
   const snow = new THREE.Color(0xf4f8fc);
-  const rr = new Prng(env.far ^ 0x51e7);
+  if (env.day) snow.lerp(top, 0.5);
+  const rr = new Prng(day.far ^ 0x51e7);
   for (const back of [true, false]) {
     const h = ridge(env.skyline, back, rr);
     const body = far.clone().lerp(sky, back ? 0.5 : 0);

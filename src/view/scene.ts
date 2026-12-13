@@ -6,7 +6,8 @@ import { CAR, CHARGE, DOWN, TICK_HZ } from '../sim/config';
 import { VEHICLES, rung } from '../sim/ladder';
 import { Track } from './track';
 import { place, rampLift, RAMP_LOOK } from './road';
-import { ENVS } from './env';
+import { raceEnv } from './daytime';
+import { NightGlow } from './nightGlow';
 
 import { RiderView } from './rider';
 import type { Hat, Paint } from '../shop';
@@ -55,6 +56,8 @@ export class RaceView {
   private readonly patrol = new PatrolView();
   private readonly pickups = new Pickups();
   private readonly shadows = new Shadows();
+  /** Night's lamps (nightGlow.ts), null by day. */
+  private readonly glow: NightGlow | null;
   private readonly hazards: HazardView;
   /** Each rider's bowling slide already applied to its ragdoll. */
   private readonly slid: number[] = [];
@@ -80,7 +83,10 @@ export class RaceView {
     return this.sight.pbox;
   }
 
-  /** `paint`, `hat`, `back`: the player's paint job, hat and back item (looks only: the sim keeps the stock colours). */
+  /**
+   * `paint`, `hat`, `back`: the player's paint job, hat and back item (looks only: the sim keeps the stock
+   * colours). `slot`: the race's place in its cup, which picks the time of day (daytime.ts); -1 outside a cup.
+   */
   constructor(
     private readonly stage: Stage,
     public w: World,
@@ -88,10 +94,12 @@ export class RaceView {
     paint?: Paint,
     hat: Hat = 'none',
     back = 'none',
+    slot = -1,
   ) {
     this.cam = new RaceCamera(stage);
-    const env = ENVS[w.div.env];
+    const env = raceEnv(w.div.env, slot, seed);
     stage.setEnv(env);
+    this.shadows.light(env.light ?? [0, 1, 0], env.time === 'night');
     this.sight = new Sight(stage, (i, h, out) => this.projectRider(i, h, out));
     // the course's bends and hills, as the sim rides them (S17 pushes riders out by the full bend). Reduced
     // motion used to draw them half as strong (3.3.99), which put the road and the push out of step; since
@@ -101,6 +109,8 @@ export class RaceView {
     const marks = scenery()?.landmarks(env, seed, w.length, w.road, stage.tier) ?? null;
     this.track = new Track(w.length, seed, env, w.road, w.bend, true, marks?.keepOut);
     if (marks) this.group.add(marks.build());
+    this.glow = env.time === 'night' ? new NightGlow(w.length, w.road, marks?.keepOut) : null;
+    if (this.glow) this.group.add(this.glow.group);
     this.riders = w.riders.map((r, i) =>
       i === 0 && paint
         ? new RiderView(paint.body, paint.ride, w.vehicle, paint.mark)
@@ -277,6 +287,7 @@ export class RaceView {
     // which the loop below fills in as soon as they are drawn.
     this.sight.begin(w, this.drawX, this.drawX[0] ?? lerp(w.player.px, w.player.x, alpha), pz, alpha, this.cam.back);
     this.shadows.begin();
+    this.glow?.begin();
     for (let i = 0; i < w.riders.length; i++) {
       const r = w.riders[i];
       const rv = this.riders[i];
@@ -301,8 +312,10 @@ export class RaceView {
       // The player's box first, so every rival after it can be measured against the thing it must not hide.
       if (i === 0) this.sight.player();
       rv.ghost(i === 0 ? 0 : this.sight.hide(i, x, z, pz, this.drawX[0]));
-      if (r.state === 'ride') this.shadows.add(x, z, 0.5, 0.75);
-      else this.shadows.add(x, z, 0.6, 0.6);
+      if (r.state === 'ride') {
+        this.shadows.add(x, z, 0.5, 0.75);
+        if (rv.root.visible) this.glow?.rider(x, z, rv.yaw);
+      } else this.shadows.add(x, z, 0.6, 0.6);
       const rd = this.ragdolls[i];
       // the player leaning the tumbling body (bowling): the ragdoll moves with the sim's slide
       if (down) rd.nudge(r.slide - (this.slid[i] ?? 0));
@@ -328,10 +341,15 @@ export class RaceView {
         this.shadows.add(this.v2.x, this.v2.z, 0.6, 0.6);
       }
     }
-    for (const c of w.cars) this.shadows.add(c.x, lerp(c.pz, c.z, alpha), CAR.halfW * 1.25, CAR.halfL * 1.1);
+    for (const c of w.cars) {
+      const cz = lerp(c.pz, c.z, alpha);
+      this.shadows.add(c.x, cz, CAR.halfW * 1.25, CAR.halfL * 1.1);
+      this.glow?.car(c.x, cz, c.speed < 0);
+    }
     if (w.patrol.active)
       this.shadows.add(lerp(w.patrol.px, w.patrol.x, alpha), lerp(w.patrol.pz, w.patrol.z, alpha), 1.2, 1.9);
     this.shadows.end();
+    this.glow?.end();
     this.traffic.update(w, alpha);
     this.patrol.update(w, alpha, dt);
     this.pickups.update(w, dt);

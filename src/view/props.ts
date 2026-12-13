@@ -331,6 +331,11 @@ let disc: THREE.BufferGeometry | null = null;
 export class Shadows {
   readonly mesh: THREE.InstancedMesh;
   private n = 0;
+  /** Which way, on the ground, the light throws them (world x, z), how far (m) and how much longer along it. */
+  private ux = 0;
+  private uz = 0;
+  private off = 0;
+  private stretch = 0;
 
   constructor(max = 80) {
     disc ??= shared(new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2));
@@ -340,6 +345,22 @@ export class Shadows {
     this.mesh.renderOrder = 1;
   }
 
+  /**
+   * Aim them away from where the light shines from (T09, §3.3.125): still round spots, pushed a little off
+   * what casts them and drawn out along the light, more the lower it is. Noon's high sun barely moves them;
+   * a morning or dusk sun lays them out long; the moon's are fainter.
+   */
+  light(from: readonly [number, number, number], night: boolean): void {
+    const [lx, ly, lz] = from;
+    const h = Math.hypot(lx, lz);
+    const low = h / Math.max(1, ly); // cot of the light's height
+    this.ux = h > 0 ? -lx / h : 0;
+    this.uz = h > 0 ? -lz / h : 0;
+    this.off = Math.min(0.9, 0.35 * low);
+    this.stretch = Math.min(0.8, 0.25 * low);
+    (this.mesh.material as THREE.MeshBasicMaterial).opacity = night ? 0.2 : 0.28;
+  }
+
   begin(): void {
     this.n = 0;
   }
@@ -347,9 +368,20 @@ export class Shadows {
   add(x: number, z: number, w: number, l: number): void {
     if (this.n >= this.mesh.instanceMatrix.count) return;
     place(o, x, 0.03, z);
+    o.position.x += this.ux * this.off;
+    o.position.z += this.uz * this.off;
     o.scale.set(w, 1, l);
     o.updateMatrix();
     o.scale.set(1, 1, 1);
+    if (this.stretch > 0) {
+      // each axis of the spot drawn out along the light's line on the ground, about the spot's own centre
+      const e = o.matrix.elements;
+      for (const c of [0, 4, 8]) {
+        const k = this.stretch * (e[c] * this.ux + e[c + 2] * this.uz);
+        e[c] += k * this.ux;
+        e[c + 2] += k * this.uz;
+      }
+    }
     this.mesh.setMatrixAt(this.n++, o.matrix);
   }
 
