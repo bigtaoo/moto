@@ -10,8 +10,9 @@
 //   `ad_interstitial{state}` for the between-races ad (platform.ts), `ad_open` on session_end
 // - common fields on every event: device, orientation, language, build, career bucket, session number,
 //   days since the first session, whether the game has the keyboard
-// Bridge counts sessions, playtime, ads and purchases itself; none of that is repeated. No messages, URLs,
-// stacks or names: every value is a number, a flag or one of a fixed few words.
+// Bridge counts sessions, playtime, ads and purchases itself; none of that is repeated. No URLs or names:
+// every value is a number, a flag or one of a fixed few words. The one exception is `error_report`, which
+// carries `msg` (80 characters) and `at` (the stack's first frame, 90), both redacted by src/errInfo.ts.
 
 import * as C from './sim/config';
 import * as L from './sim/ladder';
