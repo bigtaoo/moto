@@ -21,3 +21,8 @@
 .store .item.got button { background: var(--mute); color: var(--mute-ink); }
 .store .note { font-size: 12px; opacity: 0.8; text-align: center; }
 .store .restore { align-self: center; font: inherit; font-size: 13px; font-weight: 800; padding: 6px 12px; min-height: 36px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); cursor: pointer; }
+/* §3.3.135: the cash at the top of the store, and what a buy just added, fading out; the no-ads screen */
+.store > .cashline { margin: 0 0 2px; font-size: 16px; text-align: center; }
+.store > .cashline .gain { margin-left: 6px; font-weight: 800; color: var(--green); animation: gain 3.5s ease-in forwards; }
+@keyframes gain { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.store .item .art .ic svg.noads { width: 34px; height: 34px; }

@@ -5,9 +5,11 @@
 // stands between the player and the game, Back is always there.
 // T13 (§3.3.133): a third thing, the cash pack, bought as often as the player likes (never "Owned"); and the page
 // lists only what the catalog priced, in PRODUCTS order -- a product the platform does not sell is not shown.
+// §3.3.135: the player's cash at the top, with what a buy just added beside it for a few seconds (a pack used to
+// be a "ding" and an unchanged page); what is owned goes below what can still be bought; no ads is a screen
+// struck through, not the pause bars it used to borrow.
 
 import { openPage } from './subpage';
-import { icon } from './icons';
 import { lookArt, lookName } from './lookArt';
 import { rideThumb } from './thumbs';
 import { rideName } from './garage';
@@ -20,6 +22,18 @@ import * as funnel from '../funnel';
 import { cue } from '../cues';
 import type { Save } from '../meta';
 import '../style.store.css';
+
+/** No ads: a screen with a red stroke through it, drawn here so it stays out of the first screen's icon set. */
+const NO_ADS_ART =
+  '<svg class="noads" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" ' +
+  'd="M2 4h20v14H2zM4.4 6.4h15.2v9.2H4.4zM9 19h6v2.4H9z"/><path d="M3.5 21L20.5 2.5" stroke="var(--red)" ' +
+  'stroke-width="2.8" stroke-linecap="round"/></svg>';
+
+/** The products to show: priced ones, in PRODUCTS order, with what this save already owns moved to the end. */
+export function shelfOrder(save: Save, prices: Prices): Product[] {
+  const sold = PRODUCTS.filter((id) => prices[id]);
+  return [...sold.filter((id) => !owns(save, id)), ...sold.filter((id) => owns(save, id))];
+}
 
 /** What each product is called, what it gives, and its picture. */
 function itemHtml(save: Save, id: Product, price: string, busy: boolean): string {
@@ -34,7 +48,7 @@ function itemHtml(save: Save, id: Product, price: string, busy: boolean): string
         : `${rideName(STARTER.ride)} · ${money(STARTER.cash)} · ${lookName('hat', STARTER.hat)}`;
   const art =
     id === 'no_ads'
-      ? `<span class="ic">${icon('pause')}</span>`
+      ? `<span class="ic">${NO_ADS_ART}</span>`
       : pack
         ? `<span class="ic coin">$</span>`
         : rideThumb(STARTER.ride, PAINTS[save.paint.cur].ride) + lookArt({ k: 'hat', i: STARTER.hat });
@@ -49,12 +63,19 @@ export function openStore(app: HTMLElement, save: Save, changed: () => void): vo
   let prices: Prices | null | undefined; // undefined: the catalog is still on its way
   let busy = false;
   let page: { el: HTMLElement; close: () => void } | null = null;
+  let gain = 0; // what the last buy or restore added to the player's cash, shown once beside it
   const draw = (): void => {
     if (page && !page.el.isConnected) return; // closed while the platform was busy: leave it closed
     page?.close();
     const p = prices;
+    const plus = gain > 0 ? ` <em class="gain">+${money(gain)}</em>` : '';
+    gain = 0;
+    const wallet = `<div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${plus}</div>`;
     const body = p
-      ? PRODUCTS.flatMap((id) => (p[id] ? [itemHtml(save, id, p[id], busy)] : [])).join('') +
+      ? wallet +
+        shelfOrder(save, p)
+          .map((id) => itemHtml(save, id, p[id] ?? '', busy))
+          .join('') +
         `<button class="restore"${busy ? ' disabled' : ''}>${tl('restore')}</button>`
       : `<p class="note">${prices === null ? tl('storeOff') : '…'}</p>`;
     page = openPage(app, t('store'), `<div class="store">${body}</div>`);
@@ -62,8 +83,10 @@ export function openStore(app: HTMLElement, save: Save, changed: () => void): vo
       b.onclick = () => {
         busy = true;
         draw();
+        const before = save.cash;
         void purchase(save, b.dataset.p as Product).then((ok) => {
           busy = false;
+          gain = save.cash - before;
           if (ok) cue('coin'), changed();
           draw();
         });
@@ -74,8 +97,10 @@ export function openStore(app: HTMLElement, save: Save, changed: () => void): vo
       rs.onclick = () => {
         busy = true;
         draw();
+        const before = save.cash;
         void restore(save).then((back) => {
           busy = false;
+          gain = save.cash - before;
           if (back.length) cue('coin'), changed();
           draw();
         });

@@ -20,7 +20,7 @@ import * as funnel from '../funnel';
 import * as tele from '../telemetry';
 import * as errs from '../errorReport';
 import { load } from '../lazy';
-import { setSelling } from '../storeShelf';
+import { setReader } from '../storeShelf';
 import { loadScenery } from '../view/sceneryLoad';
 import { loadScreenFx } from '../view/screenFxLoad';
 import { loadRivals } from '../view/rivalsLoad';
@@ -126,7 +126,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
     void load('platformPay', () => import('../platformPay'), { loud: false }).then((m) => {
       if (!m) return;
       if (!read.off) void m.restore(save);
-      void m.catalog().then((c) => setSelling(!!c));
+      void setReader(() => m.catalog().then((c) => !!c), performance.now()); // §3.3.135: retried on the title
     });
   // the key preset only when it is not the default: its own chunk (view/keyset.ts)
   if (save.keys)
