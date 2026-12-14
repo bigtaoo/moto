@@ -10,7 +10,8 @@ describe("the dummy's takes", () => {
   it('only picks a take that is decoded, and none before any is', () => {
     expect(take(names, undefined, () => false)).toBeUndefined();
     expect(take(names, undefined, (n) => n === 'vo_hit')).toBe('vo_hit');
-    for (let i = 0; i < 50; i++) expect(['vo_hit', 'vo_hit3']).toContain(take(names, undefined, (n) => n === 'vo_hit' || n === 'vo_hit3'));
+    for (let i = 0; i < 50; i++)
+      expect(['vo_hit', 'vo_hit3']).toContain(take(names, undefined, (n) => n === 'vo_hit' || n === 'vo_hit3'));
   });
 
   it('never says the same take twice in a row while there is another', () => {
@@ -39,7 +40,14 @@ function fakeOut() {
       pans.push(p.pan);
       return p;
     },
-    createBufferSource: () => ({ ...node(), buffer: null, playbackRate: { value: 1 }, start: vi.fn(), stop: vi.fn(), onended: null }),
+    createBufferSource: () => ({
+      ...node(),
+      buffer: null,
+      playbackRate: { value: 1 },
+      start: vi.fn(),
+      stop: vi.fn(),
+      onended: null,
+    }),
   };
   const duck = vi.fn();
   return { out: { ctx: ctx as unknown as AudioContext, bus: node() as unknown as AudioNode, duck }, pans, duck };

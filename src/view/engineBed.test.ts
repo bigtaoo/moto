@@ -181,13 +181,17 @@ describe('the engine bed', () => {
   it('places a rival left or right, and pitches it up coming closer and down going away', () => {
     const f = fakeOut();
     const bed = new EngineBed(() => f.out);
-    for (let i = 0; i < 5; i++) bed.frame(1 / 60, true, 0.5, 15, 0, 0, [rival(1, 5, 1, -0.7, 8), rival(2, 6, 1, 0.6, -8)]);
+    for (let i = 0; i < 5; i++)
+      bed.frame(1 / 60, true, 0.5, 15, 0, 0, [rival(1, 5, 1, -0.7, 8), rival(2, 6, 1, 0.6, -8)]);
     expect(f.panners).toHaveLength(2);
     expect(f.panners[0].pan.value).toBeCloseTo(-0.7);
     expect(f.panners[1].pan.value).toBeCloseTo(0.6);
     const loops = f.made.filter((s) => s.loop);
     // [player's cart, wind, rival 1, rival 2]: same ride and speed, rival 1 closing, rival 2 dropping back
-    const [r1, r2] = [loops[2].playbackRate.value / (1 + 0.03 * ((1 % 3) - 1)), loops[3].playbackRate.value / (1 + 0.03 * ((2 % 3) - 1))];
+    const [r1, r2] = [
+      loops[2].playbackRate.value / (1 + 0.03 * ((1 % 3) - 1)),
+      loops[3].playbackRate.value / (1 + 0.03 * ((2 % 3) - 1)),
+    ];
     expect(r1).toBeGreaterThan(r2);
     expect(r1 / r2).toBeCloseTo(1.02 / 0.98, 2);
   });

@@ -12,6 +12,12 @@ import type { BedName } from './audioFiles';
  * listed here loops whole.
  */
 export const CYCLE: Partial<Record<BedName, number>> = {
+  eng_scooter: 0.5,
+  eng_cart: 0.9,
+  eng_chair: 1,
+  eng_mobility: 1,
+  eng_rocket: 0.35,
+  eng_tub: 1,
   eng_fire: 1.2,
   eng_jet: 1.2,
   wind: 3,
