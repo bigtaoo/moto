@@ -347,7 +347,7 @@ export class Director {
     tele.frame(ms, racing && !bot, !stopped && !waiting);
     this.stage.frame(ms, racing && !stopped && !waiting && !document.hidden);
     const live = racing && !stopped && !waiting && !document.hidden && flow.over !== 'replay' && flow.over !== 'launch';
-    this.engine.race(dt, live, race.world, race.view.riders);
+    this.engine.race(dt, live, race.world, race.view.riders, this.stage.camera);
     if (stopped) return;
     if (this.over.frame(dt)) return;
     let simDt = race.loop.scale(dt, race.feel, MOTION.calm);

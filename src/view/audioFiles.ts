@@ -38,14 +38,41 @@ export const SFX = [
   'tyre',
 ] as const;
 /**
- * S08: what the engine bed (./engineBed) loops and scatters, 162 kB. Not fetched at boot with SFX, where it
- * would queue in front of the first screen: the first race frame asks for them (`bed`), and each loop starts
- * once its file is decoded.
+ * S08: what the engine bed (./engineBed) loops and scatters. Not fetched at boot with SFX, where it would
+ * queue in front of the first screen: the first race frame asks for them (`bed`), and each loop starts once
+ * its file is decoded. T08 (§3.3.124): an engine per ride, and only the player's ride and the rivals' near
+ * enough to hear are ever fetched.
  */
-const BED = ['eng_base', 'eng_whine', 'eng_fire', 'eng_jet', 'wind', 'rattle', 'casters'] as const;
+const BED = [
+  'eng_scooter',
+  'eng_cart',
+  'eng_chair',
+  'eng_mobility',
+  'eng_rocket',
+  'eng_tub',
+  'eng_fire',
+  'eng_jet',
+  'wind',
+  'rattle',
+  'casters',
+] as const;
 /** A recorded file the engine bed (./engineBed) may ask for. */
 export type BedName = (typeof BED)[number];
-export type Name = (typeof SFX)[number] | BedName | Track | SynthName;
+/**
+ * T08 (§3.3.124): the dummy's other takes, 3-4 per kind with the first ones in SFX. Fetched when the first
+ * race starts (`late`), not at boot: until one is decoded the dummy just uses the takes it has.
+ */
+export const LATE = [
+  'vo_hit3',
+  'vo_hit4',
+  'vo_crash2',
+  'vo_crash3',
+  'vo_taunt2',
+  'vo_taunt3',
+  'vo_up2',
+  'vo_up3',
+] as const;
+export type Name = (typeof SFX)[number] | (typeof LATE)[number] | BedName | Track | SynthName;
 const isMade = (n: Name): n is Track => n.startsWith('gen') || n.startsWith('boss');
 
 const url = (n: Name) => `${import.meta.env.BASE_URL}audio/${n}.mp3`;
@@ -124,6 +151,11 @@ export function forget(t: Track): void {
 /** Start downloading the effects (small) so they are there by the first race. */
 export function preloadAudio(): void {
   for (const n of SFX) void fetchRaw(n);
+}
+
+/** The first race: fetch and decode the dummy's other takes (`LATE`), once. */
+export function late(ctx: AudioContext): void {
+  for (const n of LATE) void decode(n, ctx);
 }
 
 /** Once audio is unlocked: decode the effects, and make the code-made ones a few frames apart (~50 ms of maths in all). */
