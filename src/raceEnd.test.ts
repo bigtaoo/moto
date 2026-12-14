@@ -4,7 +4,8 @@ import { botInput } from './sim/bot';
 import { World } from './sim/world';
 import { FIRST_CUP } from './cup';
 import { parseSave, type Save } from './meta';
-import { CHAIN_LINKS } from './daily';
+import { CHAIN_LINKS, today } from './daily';
+import { DOUBLE_CAP, countAd } from './adCap';
 
 /** The host: a race must settle the same whether or not there is a Bridge, a board or an ad to offer. */
 const host = vi.hoisted(() => ({ scores: [] as number[], saved: [] as string[], ad: false }));
@@ -100,6 +101,21 @@ describe('a cup race settles into the save', () => {
     const res = settleWorld(b.save, b.w, 0);
     expect(res.double).toBe(res.earned > 0 ? res.earned : 0);
     expect(res.doubled).toBe(false);
+    host.ad = false;
+  });
+
+  it("T13: a day's doubles spent hide the offer; the next UTC day brings it back", () => {
+    host.ad = true;
+    const a = raced();
+    for (let i = 0; i < DOUBLE_CAP.double_cash; i++) countAd(a.save, 'double_cash');
+    const spent = settleWorld(a.save, a.w, 0);
+    expect(spent.earned).toBeGreaterThan(0);
+    expect(spent.double).toBe(0);
+
+    const b = raced();
+    for (let i = 0; i < DOUBLE_CAP.double_cash; i++) countAd(b.save, 'double_cash');
+    (b.save.mon.ads as { day: number }).day = today() - 1; // yesterday's count
+    expect(settleWorld(b.save, b.w, 0).double).toBeGreaterThan(0);
     host.ad = false;
   });
 

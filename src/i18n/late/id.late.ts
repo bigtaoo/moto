@@ -363,4 +363,7 @@ export const LATE: LateTable = {
   mendHead: 'Pulihkan runtunan {n} hari',
   mendTip: 'Kamu melewatkan satu hari. Sekali seminggu.',
   mendAd: 'Pulihkan',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: 'Paket uang',
+  packTip: '{n} tunai. Bertambah di setiap tahap.',
 };

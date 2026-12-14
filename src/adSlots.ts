@@ -8,6 +8,7 @@ import { showRewarded, rewardedReady } from './platform';
 import * as tele from './telemetry';
 import * as funnel from './funnel';
 import { storeSave, type Save } from './meta';
+import { adsToday, countAd } from './adCap';
 import { today, dailyFor, kindsOf, GOALS, type Kind } from './daily';
 import { stepWeek, weekRows, type WeekOutcome } from './weekly';
 import { colOf } from './col';
@@ -20,18 +21,8 @@ export type Slot = 'daily_swap' | 'week_step' | 'free_tune' | 'test_ride' | 'str
 /** How many of each a UTC day. */
 export const CAP: Record<Slot, number> = { daily_swap: 1, week_step: 1, free_tune: 2, test_ride: 1, streak_mend: 1 };
 
-/** The day's count, in `save.mon.ads`; a new day starts it afresh. */
-interface Ads {
-  day: number;
-  n: Partial<Record<Slot, number>>;
-}
-function adsOf(save: Save, day = today()): Ads {
-  const a = save.mon.ads as Ads | undefined;
-  return a && a.day === day && a.n && typeof a.n === 'object' ? a : { day, n: {} };
-}
-
-/** How many of `slot` the player has had today. */
-export const usedToday = (save: Save, slot: Slot): number => adsOf(save).n[slot] ?? 0;
+/** How many of `slot` the player has had today (T13: counted by src/adCap.ts, with the two doubles). */
+export const usedToday = (save: Save, slot: Slot): number => adsToday(save, slot);
 
 /** Whether to draw `slot`'s button at all: an ad can be shown and today's cap is not spent. */
 export const slotOpen = (save: Save, slot: Slot): boolean => rewardedReady() && usedToday(save, slot) < CAP[slot];
@@ -53,10 +44,8 @@ export async function watch(save: Save, slot: Slot, grant: () => boolean): Promi
   if (!slotOpen(save, slot)) return false;
   const ok = await showRewarded(slot).catch(() => false);
   if (!ok) return false;
-  const a = adsOf(save);
-  if ((a.n[slot] ?? 0) >= CAP[slot] || !grant()) return false;
-  a.n[slot] = (a.n[slot] ?? 0) + 1;
-  save.mon.ads = a;
+  if (usedToday(save, slot) >= CAP[slot] || !grant()) return false;
+  countAd(save, slot);
   storeSave(save);
   return true;
 }

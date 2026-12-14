@@ -4,7 +4,9 @@
 // `mon.starter` is first set. Lazy, like everything that sells or wipes.
 
 import type { Save } from './meta';
-import { VEHICLES } from './sim/ladder';
+import { VEHICLES, stage } from './sim/ladder';
+import { PRIZE } from './sim/config';
+import { rebornPay } from './career';
 
 /** What the starter pack gives: a ride (index in VEHICLES), cash, and a hat (index in the wardrobe). */
 export const STARTER = { ride: 2, cash: 5000, hat: 9 } as const;
@@ -23,3 +25,17 @@ export function keepPaid(save: Save): boolean {
   }
   return gave;
 }
+
+/**
+ * T13 (§3.3.133): the small cash pack, a consumable (E6: one small pack, nothing else). It pays `wins` first
+ * places at the player's own stage, rebuild multiplier and all (src/career.ts pays a race the same way), so
+ * it is worth the same few races early and late: $1,200 at the first stage, about $13,000 at the last.
+ * Cash cannot skip the climb: rides unlock by stage and upgrades are capped by season (src/sim/ladder.ts),
+ * neither for sale. The starter pack's $5,000, ride and hat stay the better buy per dollar.
+ */
+export const PACK = { wins: 2 } as const;
+
+/** What one cash pack pays this save now, rounded to ten. */
+export const packCash = (save: Save): number =>
+  Math.round((PACK.wins * PRIZE[0] * stage(save.div, save.tier, save.endless).prize * rebornPay(save.reborn)) / 10) *
+  10;

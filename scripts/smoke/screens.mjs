@@ -115,9 +115,12 @@ export async function screens(b, c) {
  *  bought, and the card redrawn. */
 export async function store(b, c) {
   if (!(await toTitle(b, c, 'store', CURRENT, `${QUERY}&fakeads`))) return;
+  // T13: the bag waits for the launch's catalog read (src/storeShelf.ts)
+  if (!(await c.reach('store: bag', `!!document.querySelector('.storego')`))) return;
   if (!(await c.press('store', '.storego'))) return;
   if (!(await c.reach('store: goods', inPage('.store .buy')))) return;
   await c.fact('store: restore', inPage('.store .restore'));
+  await c.fact('store: cash pack', inPage('.store .buy[data-p="cash_pack_small"]'));
   if (await c.press('store: buy', '.store .buy[data-p="no_ads"]', PAGE))
     await c.reach('store: bought', inPage('.store .item.got'));
   await c.closePage('store');

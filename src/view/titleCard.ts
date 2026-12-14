@@ -13,6 +13,7 @@ import * as platform from '../platform';
 import * as tele from '../telemetry';
 import { t } from '../i18n';
 import { load, withLate } from '../lazy';
+import { onSelling } from '../storeShelf';
 import { stageName } from '../names';
 import type { Save } from '../meta';
 import type { Unlocked } from '../rewards';
@@ -173,6 +174,7 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   };
   info.innerHTML = titleInfo(save);
   wire(info, save, on, redraw);
+  onSelling(redraw); // T13: the bag appears when the launch's catalog read finds something to sell
   if (more?.el.isConnected) fillMore(save, on, redraw);
   else more = null;
 }

@@ -48,6 +48,8 @@ export interface Bridge {
     getCatalog(): Promise<unknown[]>;
     purchase(id: string): Promise<unknown>;
     getPurchases(): Promise<unknown[]>;
+    /** T13: a consumable, given in the game, is spent here; until it is it stays in `getPurchases`. */
+    consumePurchase?(id: string): Promise<unknown>;
   };
   leaderboards?: {
     type?: string;

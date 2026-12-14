@@ -362,4 +362,7 @@ export const LATE: LateTable = {
   mendHead: 'Cứu chuỗi {n} ngày',
   mendTip: 'Bạn đã lỡ một ngày. Mỗi tuần một lần.',
   mendAd: 'Cứu',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: 'Gói tiền',
+  packTip: '{n} tiền mặt. Tăng dần theo từng chặng.',
 };

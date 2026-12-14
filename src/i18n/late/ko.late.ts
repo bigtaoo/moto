@@ -360,4 +360,7 @@ export const LATE: LateTable = {
   mendHead: '{n}일 연속 기록 되살리기',
   mendTip: '하루를 놓쳤어요. 일주일에 한 번.',
   mendAd: '되살리기',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: '현금 팩',
+  packTip: '현금 {n}. 단계가 오를수록 늘어납니다.',
 };

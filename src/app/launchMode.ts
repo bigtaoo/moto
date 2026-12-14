@@ -11,6 +11,7 @@ import { ENVS } from '../view/env';
 import type { Stage } from '../view/stage';
 import { PAINTS, HATS, BACKS } from '../shop';
 import { type Save, storeSave } from '../meta';
+import { countAd, doubleLeft } from '../adCap';
 import { sfx, music, raceTrack, TITLE_TRACK } from '../view/audio';
 import { buzz } from '../haptics';
 import { t, money } from '../i18n';
@@ -207,7 +208,7 @@ export class LaunchMode {
     const el = document.createElement('div');
     el.className = 'lcard card';
     // The same offer the race's results card makes: an ad for twice the round's pay, once.
-    let dbl = cash > 0 && platform.rewardedReady();
+    let dbl = cash > 0 && platform.rewardedReady() && doubleLeft(s, 'launch_double'); // T13: a cap a day
     let doubled = false;
     const draw = (): void => {
       el.innerHTML = `<h2>${t('launchGo')}</h2>
@@ -226,6 +227,7 @@ export class LaunchMode {
           d.disabled = true;
           void platform.showRewarded('launch_double').then((ok) => {
             if (ok) {
+              countAd(s, 'launch_double');
               s.cash += cash;
               cash *= 2;
               doubled = true;

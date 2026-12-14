@@ -361,4 +361,7 @@ export const LATE: LateTable = {
   mendHead: '{n}日連続を取り戻す',
   mendTip: '1日休んだぶんを週に1回だけ補える',
   mendAd: '取り戻す',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: '現金パック',
+  packTip: '現金 {n}。ステージが上がるほど増えます。',
 };

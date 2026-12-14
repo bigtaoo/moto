@@ -360,4 +360,7 @@ export const LATE: LateTable = {
   mendHead: '补回 {n} 天连签',
   mendTip: '你漏了一天。每周能补一次。',
   mendAd: '补签',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: '现金包',
+  packTip: '{n} 现金，随关卡提升而增加。',
 };

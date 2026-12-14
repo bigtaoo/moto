@@ -362,6 +362,9 @@ export const LATE_EN = {
   mendHead: 'Mend your {n}-day streak',
   mendTip: 'You missed one day. One mend a week.',
   mendAd: 'Mend',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: 'Cash pack',
+  packTip: '{n} in cash. It grows as you climb the stages.',
 };
 
 export type LateKey = keyof typeof LATE_EN;

@@ -5,21 +5,30 @@
 // `getPurchases` lists them on every launch: `no_ads` (no interstitial between races; the rewarded ads
 // the player asks for stay) and `starter_pack` (the Office Chair, cash and the pirate hat, once a save).
 // Prices are only ever the catalog's: when it cannot be read the store says it is closed.
+// T13 (§3.3.133): a third, the consumable `cash_pack_small` (src/paidGoods.ts `packCash`). It is paid once
+// and then spent with `consumePurchase`; until it is, the platform lists it in `getPurchases` and will not
+// sell another. `mon.packDue` marks one paid but not yet spent, so a launch that finds it listed spends it
+// without paying twice, and one listed without the mark (bought, but the game never heard) is paid then.
+// The catalog may price only some products: the store sells those, and with none it is not there at all.
 
 import { payHost } from './platform';
 import * as funnel from './funnel';
 import { storeSave, type Save } from './meta';
-import { STARTER, keepPaid } from './paidGoods';
+import { STARTER, keepPaid, packCash } from './paidGoods';
 
-export type Product = 'no_ads' | 'starter_pack';
-export const PRODUCTS: readonly Product[] = ['no_ads', 'starter_pack'];
+export type Product = 'no_ads' | 'starter_pack' | 'cash_pack_small';
+export const PRODUCTS: readonly Product[] = ['no_ads', 'starter_pack', 'cash_pack_small'];
+/** T13: the one consumable. */
+export const PACK_ID = 'cash_pack_small';
+/** The store's price list: the products the catalog prices, in `PRODUCTS` order. */
+export type Prices = Partial<Record<Product, string>>;
 /** How long to wait on the catalog or the purchase list before calling the store closed. */
 const READ_MS = 8000;
 /** T01: how long the platform's purchase window may stay without an answer before it counts as failed. A
  *  purchase that goes through after it is given back by `restore` on the next launch. */
 export const PAY_MS = 180_000;
 /** A faked run's catalog (dev builds and `?fakeads` on the mock platform), so the page can be played. */
-const FAKE_PRICE: Record<Product, string> = { no_ads: '$2.99', starter_pack: '$4.99' };
+const FAKE_PRICE: Record<Product, string> = { no_ads: '$2.99', starter_pack: '$4.99', cash_pack_small: '$0.99' };
 
 /** `p`, or null after `ms` or on a rejection. */
 function soft<T>(p: Promise<T>, ms = READ_MS): Promise<T | null> {
@@ -41,8 +50,9 @@ const idOf = (x: unknown): unknown =>
     ? ((x as Record<string, unknown>).id ?? (x as Record<string, unknown>).productId)
     : undefined;
 
-/** Whether the save already has what `id` gives. */
+/** Whether the save already has what `id` gives. The cash pack is never owned: it can be bought again. */
 export function owns(save: Save, id: Product): boolean {
+  if (id === PACK_ID) return false;
   return id === 'no_ads' ? save.mon.noAds === true : save.mon.starter === true;
 }
 
@@ -51,6 +61,7 @@ export function owns(save: Save, id: Product): boolean {
  * goes with the first grant only; its ride and hat come back whenever they are missing (src/paidGoods.ts).
  */
 export function grant(save: Save, id: Product): boolean {
+  if (id === PACK_ID) return payPack(save);
   if (id === 'no_ads') {
     if (owns(save, id)) return false;
     save.mon.noAds = true;
@@ -64,8 +75,34 @@ export function grant(save: Save, id: Product): boolean {
   return keepPaid(save) || first;
 }
 
-/** The store's price list: each product's price as the platform words it. Null: the store is closed. */
-export async function catalog(): Promise<Record<Product, string> | null> {
+/**
+ * T13: pay one cash pack and mark it paid-not-spent, unless one already is (then the platform's listing is
+ * that same one, paid when it was bought). Whether it paid.
+ */
+function payPack(save: Save): boolean {
+  if (save.mon.packDue === true) return false;
+  save.cash += packCash(save);
+  save.mon.packDue = true;
+  return true;
+}
+
+/** T13: spend the paid cash pack on the platform; the mark goes once the platform says it is spent. */
+async function spendPack(save: Save): Promise<boolean> {
+  const pay = payHost().bridge?.payments;
+  if (save.mon.packDue !== true || !pay?.consumePurchase) return false;
+  const r = await soft(Promise.resolve().then(() => pay.consumePurchase?.(PACK_ID)));
+  if (r === null) return false; // failed or no answer: still listed, spent on the next launch
+  delete save.mon.packDue;
+  storeSave(save);
+  funnel.event('iap', { product: PACK_ID, step: 'consume' });
+  return true;
+}
+
+/**
+ * The store's price list: each product's price as the platform words it, for those the catalog prices.
+ * Null: nothing to sell (no payments, the catalog unread, or no product in it with a price).
+ */
+export async function catalog(): Promise<Prices | null> {
   const { bridge, fake } = payHost();
   if (fake) return { ...FAKE_PRICE };
   const pay = bridge?.payments;
@@ -79,7 +116,10 @@ export async function catalog(): Promise<Record<Product, string> | null> {
     if (isProduct(id) && (r.price || r.priceValue))
       out[id] = String(r.price ?? `${r.priceValue} ${r.priceCurrencyCode ?? ''}`.trim());
   }
-  return PRODUCTS.every((p) => out[p]) ? (out as Record<Product, string>) : null;
+  // T13: in PRODUCTS order, whichever are priced; none and the store is not there (src/storeShelf.ts)
+  const sold: Prices = {};
+  for (const p of PRODUCTS) if (out[p]) sold[p] = out[p];
+  return Object.keys(sold).length ? sold : null;
 }
 
 /**
@@ -92,6 +132,13 @@ export async function purchase(save: Save, id: Product): Promise<boolean> {
   let ok = fake;
   const pay = bridge?.payments;
   if (!fake && pay?.isSupported) {
+    // T13: a pack paid but not spent yet blocks buying another: settle it first (spent, or found already
+    // spent), and if it still stands, do not open a purchase that would be paid and never given
+    if (id === PACK_ID && save.mon.packDue === true) await restore(save);
+    if (id === PACK_ID && save.mon.packDue === true) {
+      funnel.event('iap', { product: id, step: 'fail' });
+      return false;
+    }
     try {
       // T01: a window that never answers is a failure, not a store stuck for the session
       const r = await soft(
@@ -104,13 +151,20 @@ export async function purchase(save: Save, id: Product): Promise<boolean> {
     }
   }
   funnel.event('iap', { product: id, step: ok ? 'done' : 'fail' });
-  if (ok && grant(save, id)) storeSave(save);
+  if (ok && grant(save, id)) {
+    if (fake) delete save.mon.packDue; // the mock platform has nothing to spend
+    storeSave(save);
+  }
+  if (ok && id === PACK_ID) await spendPack(save);
   return ok;
 }
 
 /**
  * Give back whatever the platform says this player has bought and the save does not show (another device,
  * a wiped save). On launch and from the store's button. Resolves what was given back; never rejects.
+ * T13: a cash pack is never given back once spent -- the platform no longer lists it. One it still lists
+ * was either paid and not spent (`mon.packDue`: spent now, not paid again) or bought and never heard of
+ * (paid now, once, then spent). A mark with no listing was spent without the game hearing: dropped.
  */
 export async function restore(save: Save): Promise<Product[]> {
   const { bridge, fake } = payHost();
@@ -118,11 +172,13 @@ export async function restore(save: Save): Promise<Product[]> {
   if (fake || !pay?.isSupported) return [];
   const list = await soft<unknown[]>(Promise.resolve().then(() => pay.getPurchases()));
   if (!Array.isArray(list)) return [];
-  const back = list
-    .map(idOf)
-    .filter(isProduct)
-    .filter((id) => grant(save, id));
+  const ids = list.map(idOf).filter(isProduct);
+  const listed = ids.includes(PACK_ID);
+  const back = [...new Set(ids)].filter((id) => grant(save, id));
   for (const id of back) funnel.event('iap', { product: id, step: 'restore' });
-  if (back.length) storeSave(save);
+  const spent = !listed && save.mon.packDue === true;
+  if (spent) delete save.mon.packDue;
+  if (back.length || spent) storeSave(save);
+  if (listed) await spendPack(save);
   return back;
 }

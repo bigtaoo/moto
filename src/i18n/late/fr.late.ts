@@ -364,4 +364,7 @@ export const LATE: LateTable = {
   mendHead: 'Répare ta série de {n} jours',
   mendTip: 'Tu as raté un jour. Une fois par semaine.',
   mendAd: 'Réparer',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: "Pack d'argent",
+  packTip: '{n} en liquide. Augmente à chaque étape.',
 };

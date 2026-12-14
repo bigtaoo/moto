@@ -360,4 +360,7 @@ export const LATE: LateTable = {
   mendHead: 'กู้สถิติเข้าต่อเนื่อง {n} วัน',
   mendTip: 'คุณพลาดไปหนึ่งวัน กู้ได้สัปดาห์ละครั้ง',
   mendAd: 'กู้คืน',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: 'แพ็กเงินสด',
+  packTip: 'เงินสด {n} เพิ่มขึ้นตามด่านที่ไต่ขึ้นไป',
 };

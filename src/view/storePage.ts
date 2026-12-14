@@ -3,6 +3,8 @@
 // as the platform's catalog words it, and Buy -- or Owned. A button at the foot gives back what was bought
 // on another device. If the catalog cannot be read the page says the store is closed; nothing here ever
 // stands between the player and the game, Back is always there.
+// T13 (§3.3.133): a third thing, the cash pack, bought as often as the player likes (never "Owned"); and the page
+// lists only what the catalog priced, in PRODUCTS order -- a product the platform does not sell is not shown.
 
 import { openPage } from './subpage';
 import { icon } from './icons';
@@ -12,8 +14,8 @@ import { rideName } from './garage';
 import { t, money } from '../i18n';
 import { tl, loadLate } from '../i18n/late';
 import { PAINTS } from '../shop';
-import { catalog, purchase, restore, owns, PRODUCTS, type Product } from '../platformPay';
-import { STARTER } from '../paidGoods';
+import { catalog, purchase, restore, owns, PRODUCTS, PACK_ID, type Product, type Prices } from '../platformPay';
+import { STARTER, packCash } from '../paidGoods';
 import * as funnel from '../funnel';
 import { cue } from '../cues';
 import type { Save } from '../meta';
@@ -22,15 +24,20 @@ import '../style.store.css';
 /** What each product is called, what it gives, and its picture. */
 function itemHtml(save: Save, id: Product, price: string, busy: boolean): string {
   const got = owns(save, id);
-  const name = id === 'no_ads' ? tl('noAds') : tl('starter');
+  const pack = id === PACK_ID;
+  const name = id === 'no_ads' ? tl('noAds') : pack ? tl('packName') : tl('starter');
   const tip =
     id === 'no_ads'
       ? tl('noAdsTip')
-      : `${rideName(STARTER.ride)} · ${money(STARTER.cash)} · ${lookName('hat', STARTER.hat)}`;
+      : pack
+        ? tl('packTip', { n: money(packCash(save)) })
+        : `${rideName(STARTER.ride)} · ${money(STARTER.cash)} · ${lookName('hat', STARTER.hat)}`;
   const art =
     id === 'no_ads'
       ? `<span class="ic">${icon('pause')}</span>`
-      : rideThumb(STARTER.ride, PAINTS[save.paint.cur].ride) + lookArt({ k: 'hat', i: STARTER.hat });
+      : pack
+        ? `<span class="ic coin">$</span>`
+        : rideThumb(STARTER.ride, PAINTS[save.paint.cur].ride) + lookArt({ k: 'hat', i: STARTER.hat });
   const btn = got
     ? `<button class="x2" disabled>${tl('owned')}</button>`
     : `<button class="x2 buy" data-p="${id}"${busy ? ' disabled' : ''}>${price}</button>`;
@@ -39,7 +46,7 @@ function itemHtml(save: Save, id: Product, price: string, busy: boolean): string
 
 /** Open the store over `app`; `changed` redraws the title once something was bought or given back. */
 export function openStore(app: HTMLElement, save: Save, changed: () => void): void {
-  let prices: Record<Product, string> | null | undefined; // undefined: the catalog is still on its way
+  let prices: Prices | null | undefined; // undefined: the catalog is still on its way
   let busy = false;
   let page: { el: HTMLElement; close: () => void } | null = null;
   const draw = (): void => {
@@ -47,7 +54,7 @@ export function openStore(app: HTMLElement, save: Save, changed: () => void): vo
     page?.close();
     const p = prices;
     const body = p
-      ? PRODUCTS.map((id) => itemHtml(save, id, p[id], busy)).join('') +
+      ? PRODUCTS.flatMap((id) => (p[id] ? [itemHtml(save, id, p[id], busy)] : [])).join('') +
         `<button class="restore"${busy ? ' disabled' : ''}>${tl('restore')}</button>`
       : `<p class="note">${prices === null ? tl('storeOff') : '…'}</p>`;
     page = openPage(app, t('store'), `<div class="store">${body}</div>`);
@@ -78,7 +85,7 @@ export function openStore(app: HTMLElement, save: Save, changed: () => void): vo
   void loadLate().then(draw);
   void catalog().then((c) => {
     prices = c;
-    for (const id of PRODUCTS) if (c && !owns(save, id)) funnel.event('iap', { product: id, step: 'offer' });
+    for (const id of PRODUCTS) if (c?.[id] && !owns(save, id)) funnel.event('iap', { product: id, step: 'offer' });
     draw();
   });
 }
