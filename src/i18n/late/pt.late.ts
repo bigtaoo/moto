@@ -362,4 +362,8 @@ export const LATE: LateTable = {
   mendHead: 'Recupere sua sequência de {n} dias',
   mendTip: 'Você perdeu um dia. Uma vez por semana.',
   mendAd: 'Recuperar',
+  // T12
+  topAhead: '{v} à frente de uma das melhores corridas do dia',
+  topBehind: 'Uma das melhores corridas do dia estava {v} à frente',
+  topTie: 'Empatado com uma das melhores corridas do dia',
 };

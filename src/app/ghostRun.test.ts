@@ -14,6 +14,19 @@ const host = vi.hoisted(() => ({
   fin: 0,
   daily: 0,
   bad: false,
+  top: null as Ghost | null,
+  sent: [] as Ghost[],
+  asked: [] as [number, number][],
+}));
+vi.mock('../netGhost', () => ({
+  netGhost: {
+    peek: () => host.top,
+    send: (g: Ghost) => host.sent.push(g),
+    prefetch: (day: number, near: number) => {
+      host.asked.push([day, near]);
+      return Promise.resolve(host.top);
+    },
+  },
 }));
 vi.mock('../ghostStore', async (orig) => ({
   ...(await orig<typeof import('../ghostStore')>()),
@@ -39,8 +52,8 @@ vi.mock('../ghostCode', async (orig) => ({
     return { v: g.v, opts: g.o, rows: [], end: g.end, hash: g.h };
   },
 }));
-vi.mock('../dailyRace', async (orig) => ({
-  ...(await orig<typeof import('../dailyRace')>()),
+vi.mock('../dailyDay', async (orig) => ({
+  ...(await orig<typeof import('../dailyDay')>()),
   dailyScore: () => ({ total: host.daily }),
 }));
 vi.mock('../sim/replay', () => ({
@@ -68,8 +81,10 @@ vi.mock('../view/scene', () => ({ RaceView: class {} }));
 
 const { ghostHook } = await import('./race');
 await import('./ghostRun');
+await new Promise((r) => setTimeout(r, 0));
+const bootAsk = [...host.asked]; // the chunk asks for today's run to chase once the store is read
 const { ghostNews } = await import('../challenge');
-const { dailyOpts } = await import('../dailyRace');
+const { dailyOpts } = await import('../dailyDay');
 const { today } = await import('../daily');
 
 const ghost = (o: WorldOpts, s: number): Ghost => ({ v: 0, o, end: 0, h: '', s, d: '' });
@@ -89,6 +104,9 @@ beforeEach(() => {
   host.bad = false;
   host.fin = 0;
   host.daily = 0;
+  host.top = null;
+  host.sent.length = 0;
+  host.asked.length = 0;
   ghostNews.dare = null;
   ghostNews.last = null;
 });
@@ -182,5 +200,80 @@ describe('the ghost chunk', () => {
     expect(ghostNews.last?.dare).toEqual({ val: 600, beat: true });
     expect(ghostNews.dare).toBeNull();
     expect(host.put.map(([slot, g]) => [slot, g.s])).toEqual([['d', 700]]);
+  });
+});
+
+// T12 (§3.3.132): the daily's run to chase may be one of the day's best from other players (src/netGhost.ts)
+describe("the day's top run", () => {
+  const make = ghostHook.make as NonNullable<typeof ghostHook.make>;
+  const keep = ghostHook.keep as NonNullable<typeof ghostHook.keep>;
+  const o = (): WorldOpts => dailyOpts(today());
+
+  it('is asked for as the chunk loads, above no own ghost', () => {
+    expect(bootAsk).toEqual([[today(), 0]]);
+  });
+
+  it('is ridden when it has come back and beats the own ghost', () => {
+    host.kept.set('d', ghost(o(), 3000));
+    host.top = ghost(o(), 3500);
+    const r = run(o());
+    expect(make(r, o(), true)).not.toBeNull();
+    host.daily = 3200;
+    keep(run(o(), true), true);
+    expect(ghostNews.last).toMatchObject({ daily: true, s: 3200, was: 3000, top: 3500 });
+  });
+
+  it('is not ridden when the own ghost is better, or on a free race', () => {
+    host.kept.set('d', ghost(o(), 4000));
+    host.top = ghost(o(), 3500);
+    make(run(o()), o(), true);
+    host.daily = 100;
+    keep(run(o(), true), true);
+    expect(ghostNews.last?.top).toBeNull();
+    const free: WorldOpts = { seed: 5, div: 1, tier: 0 };
+    make(run(free), free, false);
+    host.fin = 900;
+    keep(run(free, true), false);
+    expect(ghostNews.last?.top).toBeNull();
+  });
+
+  it('is not ridden when it is of another road', () => {
+    host.top = ghost({ ...o(), seed: o().seed + 1 }, 3500);
+    expect(make(run(o()), o(), true)).toBeNull();
+  });
+
+  it('falls back to the own ghost when it has not come back (offline)', () => {
+    host.kept.set('d', ghost(o(), 3000));
+    expect(make(run(o()), o(), true)).not.toBeNull();
+    host.daily = 2000;
+    keep(run(o(), true), true);
+    expect(ghostNews.last).toMatchObject({ raced: true, top: null, was: 3000 });
+  });
+
+  it('falls back to the own ghost when it cannot be played', () => {
+    host.kept.set('d', ghost(o(), 3000));
+    host.top = ghost(o(), 3500);
+    host.bad = true;
+    expect(make(run(o()), o(), true)).toBeNull(); // the own one cannot be either, here: same stand-in
+  });
+
+  it("sends the day's new best, and asks for one above it", () => {
+    host.kept.set('d', ghost(o(), 3000));
+    host.daily = 3300;
+    keep(run(o()), true);
+    expect(host.sent.map((g) => g.s)).toEqual([3300]);
+    expect(host.asked).toEqual([[today(), 3300]]);
+    host.daily = 10; // not a new best: nothing sent
+    host.kept.set('d', ghost(o(), 3300));
+    keep(run(o()), true);
+    expect(host.sent).toHaveLength(1);
+  });
+
+  it('never sends a free race', () => {
+    const free: WorldOpts = { seed: 5, div: 1, tier: 0 };
+    host.fin = 900;
+    keep(run(free), false);
+    expect(host.put).toHaveLength(1);
+    expect(host.sent).toHaveLength(0);
   });
 });

@@ -362,4 +362,8 @@ export const LATE: LateTable = {
   mendHead: 'Cứu chuỗi {n} ngày',
   mendTip: 'Bạn đã lỡ một ngày. Mỗi tuần một lần.',
   mendAd: 'Cứu',
+  // T12
+  topAhead: 'Hơn một lượt đua hàng đầu hôm nay {v}',
+  topBehind: 'Một lượt đua hàng đầu hôm nay hơn bạn {v}',
+  topTie: 'Ngang một lượt đua hàng đầu hôm nay',
 };

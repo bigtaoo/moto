@@ -47,6 +47,8 @@ export interface News {
   was: number | null;
   /** A ghost rode alongside. */
   raced: boolean;
+  /** T12: the daily rode against one of the day's best runs from other players, which scored this. */
+  top?: number | null;
   /** The dare taken on: its result, and whether this run beat it. */
   dare: { val: number; beat: boolean } | null;
   /** The code for this run, to dare a friend with (null: nothing to dare, a free race not finished). */

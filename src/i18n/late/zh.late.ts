@@ -360,4 +360,8 @@ export const LATE: LateTable = {
   mendHead: '补回 {n} 天连签',
   mendTip: '你漏了一天。每周能补一次。',
   mendAd: '补签',
+  // T12
+  topAhead: '领先今日的一条高分幽灵 {v}',
+  topBehind: '今日的一条高分幽灵领先你 {v}',
+  topTie: '和今日的一条高分幽灵打平',
 };

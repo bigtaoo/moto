@@ -363,4 +363,8 @@ export const LATE: LateTable = {
   mendHead: 'Pulihkan runtunan {n} hari',
   mendTip: 'Kamu melewatkan satu hari. Sekali seminggu.',
   mendAd: 'Pulihkan',
+  // T12
+  topAhead: 'Unggul {v} dari salah satu balapan terbaik hari ini',
+  topBehind: 'Salah satu balapan terbaik hari ini unggul {v}',
+  topTie: 'Seri dengan salah satu balapan terbaik hari ini',
 };

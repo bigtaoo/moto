@@ -1,12 +1,13 @@
 # The telemetry collector. No dependencies and no build step: node 22.18+ runs TypeScript directly,
-# stripping the types as it loads, which is why the four files are copied in as they are and why their
-# imports name each other with the .ts extension (server/tsconfig.json says the same).
+# stripping the types as it loads, which is why the files are copied in as they are and why their
+# imports name each other with the .ts extension (server/tsconfig.json says the same). verify.gen.ts is the
+# game's sim, bundled into plain JS by scripts/genVerify.mjs, for the ghost board (ghosts.ts, T12).
 # The image is pinned to one Node release so a rebuild does not pick up a new one unasked -- the same
 # release Potion Siege's collector is on, so the box already has the layer. Bump it here and in the
 # backup service's image in docker-compose.yml together.
 FROM node:22.23.4-alpine
 WORKDIR /app
-COPY main.ts index.ts limits.ts wire.ts ./
+COPY main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts ./
 # compose bind-mounts ./data here; without this, node could not create the directory itself
 RUN mkdir /data && chown node:node /data
 USER node

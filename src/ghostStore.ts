@@ -7,9 +7,13 @@
 // anything a cloud save would mind: CAP.each per ghost (it is not kept past that), CAP.n ghosts and
 // CAP.bytes in all. Past either, the one raced least recently goes (`u`, a count in the index: no clock).
 // A write that fails drops one more and tries once again; failing that, the ghost lasts for the session.
+// T12 (§3.3.132) looked for the real limit again: the docs still name none, and the true one sits on
+// Playgama's servers, which only a live Playgama page could probe. Other players' ghosts (`netGhost.ts`)
+// stay in memory and are never written here, so T12 adds nothing to what this file stores.
 
 import { live } from './platform';
-import { fresh, readGhost, type Ghost } from './ghostCode';
+import { fresh, type Ghost } from './ghostCode';
+import { readGhost } from './ghostCheck';
 import type { WorldOpts } from './sim/types';
 
 export const CAP = { each: 16_000, n: 8, bytes: 96_000 };

@@ -360,4 +360,8 @@ export const LATE: LateTable = {
   mendHead: '{n}일 연속 기록 되살리기',
   mendTip: '하루를 놓쳤어요. 일주일에 한 번.',
   mendAd: '되살리기',
+  // T12
+  topAhead: '오늘의 상위 주행보다 {v} 앞섬',
+  topBehind: '오늘의 상위 주행이 {v} 앞섬',
+  topTie: '오늘의 상위 주행과 동점',
 };

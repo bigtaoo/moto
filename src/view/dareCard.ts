@@ -25,6 +25,11 @@ function line(n: News): string {
     const by = n.daily ? num(Math.abs(d)) : tl('unitS', { n: secs(Math.abs(d)) });
     out.push(d === 0 ? tl('ghostTie') : tl(d > 0 ? 'ghostAhead' : 'ghostBehind', { v: by }));
   } else if (n.s > 0) out.push(tl('ghostKept'));
+  if (n.daily && n.top != null && n.s > 0) {
+    // T12: the run it chased was another player's, one of the day's best (src/netGhost.ts)
+    const d = n.s - n.top;
+    out.push(d === 0 ? tl('topTie') : tl(d > 0 ? 'topAhead' : 'topBehind', { v: num(Math.abs(d)) }));
+  }
   if (n.dare) {
     const v = n.daily ? num(n.dare.val) : tl('unitS', { n: secs(n.dare.val) });
     out.push(tl(n.dare.beat ? 'dareBeat' : 'dareShort', { v }));

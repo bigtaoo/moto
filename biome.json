@@ -8,6 +8,7 @@
       "server/**",
       "docs/tools/**",
       "vite.config.ts",
+      "!server/verify.gen.ts",
       "!**/*.json",
       "!**/*.md",
       "!**/*.yml",
