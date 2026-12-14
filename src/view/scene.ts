@@ -58,6 +58,8 @@ export class RaceView {
   private readonly shadows = new Shadows();
   /** Night's lamps (nightGlow.ts), null by day. */
   private readonly glow: NightGlow | null;
+  /** The landmarks (scenery chunk), whose moving parts are posed each frame; null until that chunk is here. */
+  private readonly marks: { animate(dt: number, cam: THREE.Camera): void } | null;
   private readonly hazards: HazardView;
   /** Each rider's bowling slide already applied to its ragdoll. */
   private readonly slid: number[] = [];
@@ -112,6 +114,7 @@ export class RaceView {
     const marks = scenery()?.landmarks(env, seed, w.length, w.road, stage.tier) ?? null;
     this.track = new Track(w.length, seed, env, w.road, w.bend, true, marks?.keepOut);
     if (marks) this.group.add(marks.build());
+    this.marks = marks;
     this.glow = env.time === 'night' ? new NightGlow(w.length, w.road, marks?.keepOut) : null;
     if (this.glow) this.group.add(this.glow.group);
     this.riders = w.riders.map((r, i) =>
@@ -362,6 +365,7 @@ export class RaceView {
     this.fx.scale = this.stage.fxScale;
     this.fx.update(dt, this.stage.camera);
     this.updateCamera(dt, alpha);
+    this.marks?.animate(dt, this.stage.camera);
     this.sfx?.update(w, dt, this.cine !== 0);
     this.stage.render(dt);
   }

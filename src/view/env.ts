@@ -6,6 +6,8 @@ import type { Division } from '../sim/ladder';
 
 /** What the far ring of the sky shows (sky.ts). */
 export type Skyline = 'hills' | 'mesas' | 'woods' | 'peaks' | 'sea';
+/** A tree's shape (treeModels.ts, T09 3.3.128). */
+export type Tree = 'oak' | 'poplar' | 'acacia' | 'shrub' | 'maple' | 'birch' | 'fir' | 'pine' | 'cypress' | 'bush';
 /** A landmark by the road (landmarks.ts). */
 export type Mark =
   | 'farm'
@@ -30,7 +32,7 @@ export type Mark =
 /** The time of day a race is lit for (daytime.ts, T09). */
 export type Daytime = 'morning' | 'noon' | 'dusk' | 'night';
 /** What falls or flies round the camera (weather.ts); null: a clear day. */
-export type Weather = 'dust' | 'leaves' | 'snow' | 'gulls' | null;
+export type Weather = 'dust' | 'leaves' | 'snow' | 'gulls' | 'fluff' | 'fireflies' | null;
 
 export interface Env {
   sky: number;
@@ -49,6 +51,8 @@ export interface Env {
   leaves: number[];
   /** Trees per 6 m of road (1: the meadow's). */
   trees: number;
+  /** The zone's two tree shapes (treeModels.ts), the first the more common. */
+  grove: [Tree, Tree];
   /** The top of the sky; `sky` is its colour at the horizon, where it meets the fog. */
   zenith: number;
   skyline: Skyline;
@@ -84,6 +88,7 @@ export const ENVS: Record<Division['env'], Env> = {
     ground: [0x7cc25a, 0x5fa847],
     dirt: 0xa8865a,
     trunk: 0x7a5236,
+    grove: ['oak', 'poplar'],
     leaves: [0x3f8f45, 0x4f9e3a, 0x2f7a4a, 0x6aa83c],
     trees: 1,
     zenith: 0x5ea8e0,
@@ -108,6 +113,7 @@ export const ENVS: Record<Division['env'], Env> = {
     ground: [0xe0bd7e, 0xcda469],
     dirt: 0xb07a48,
     trunk: 0x8a6a3a,
+    grove: ['acacia', 'shrub'],
     leaves: [0x7a9a48, 0x8aa65a, 0x6d8a3e],
     trees: 0.15,
     zenith: 0x7fb6e0,
@@ -132,6 +138,7 @@ export const ENVS: Record<Division['env'], Env> = {
     ground: [0xa3aa58, 0x8c9446],
     dirt: 0x9a6a42,
     trunk: 0x5e3e28,
+    grove: ['maple', 'birch'],
     leaves: [0xd9622b, 0xe8a33a, 0xb8432a, 0xc9b03a, 0x8a9a3a],
     trees: 1.2,
     zenith: 0x86a8c8,
@@ -156,6 +163,7 @@ export const ENVS: Record<Division['env'], Env> = {
     ground: [0xf4f7fa, 0xdfe7ef],
     dirt: 0x9a9088,
     trunk: 0x4e3a2c,
+    grove: ['fir', 'pine'],
     leaves: [0x2f5d4a, 0x3a6b52, 0x29503f],
     trees: 1.1,
     zenith: 0x8eaed0,
@@ -180,6 +188,7 @@ export const ENVS: Record<Division['env'], Env> = {
     ground: [0x7a8a5a, 0x5f7050],
     dirt: 0x8a6448,
     trunk: 0x5a3a30,
+    grove: ['cypress', 'bush'],
     leaves: [0x2a8a7a, 0x3aa08a, 0x1f6f6a],
     trees: 0.8,
     zenith: 0x5b4f8e,

@@ -10,8 +10,9 @@ import { Prng } from '../sim/rng';
 import type { Road } from '../sim/road';
 import { makeCanvasTexture, testSymbolTexture } from './textures';
 import type { Env } from './env';
-import { toonMaterial } from './toon';
-import { Chunks } from './chunks';
+import { paintedMaterial, toonMaterial } from './toon';
+import { CHUNK, Chunks } from './chunks';
+import { DOWN, TREE_CY, TREE_R, groveGeo } from './treeModels';
 import { Roadworks } from './roadworks';
 import { toWorld, place, useBend, wedge, RAMP_LOOK, BANK_W, BANK_FADE, heightAt, bankLift } from './road';
 import type { Bend } from '../sim/bend';
@@ -174,16 +175,17 @@ export class Track {
     this.C.sliced(geo, this.C.keep(toonMaterial()), items);
   }
 
+  /**
+   * The zone's trees, two shapes (treeModels.ts, T09 3.3.128) in one geometry and one draw call a slice.
+   * Where each stands is the same draw sequence as the single cone tree before: the shape comes from a
+   * hash of the spot, not a draw, so no tree moved when the second shape arrived.
+   */
   private trees(from: number, to: number, seed: number, keepOut?: (x: number, z: number) => boolean): void {
     const rnd = new Prng(seed * 31 + 7);
     const n = Math.round(((to - from) / 6) * this.env.trees);
-    const trunkGeo = this.C.keep(new THREE.CylinderGeometry(0.18, 0.25, 1.6, 5));
-    trunkGeo.translate(0, 0.8, 0);
-    const leafGeo = this.C.keep(new THREE.ConeGeometry(1.4, 3.6, 6));
-    leafGeo.translate(0, 3.1, 0);
     const o = new THREE.Object3D();
     const greens = this.env.leaves.map((c) => new THREE.Color(c));
-    const items: { z: number; m: THREE.Matrix4; c: THREE.Color }[] = [];
+    const slices = new Map<number, { m: THREE.Matrix4; c: THREE.Color; at: THREE.Vector3; s: number }[]>();
     for (let i = 0; i < n; i++) {
       const z = from + rnd.float() * (to - from);
       const side = rnd.float() < 0.5 ? -1 : 1;
@@ -200,14 +202,30 @@ export class Track {
       o.rotation.set(0, turn, 0);
       o.scale.set(s, s * tall, s);
       o.updateMatrix();
-      items.push({ z, m: o.matrix.clone(), c });
+      const m = o.matrix.clone();
+      // about one in three is the zone's second shape, lowered out of its park (treeModels.ts PARK)
+      if ((((z * 0.7548 + x * 0.5698) % 1) + 1) % 1 < 0.36) m.multiply(DOWN);
+      const b = Math.floor(z / CHUNK);
+      const list = slices.get(b) ?? [];
+      list.push({ m, c, at: o.position.clone(), s: s * Math.max(1, tall) });
+      slices.set(b, list);
     }
-    this.C.sliced(
-      trunkGeo,
-      this.C.keep(toonMaterial({ color: this.env.trunk })),
-      items.map(({ z, m }) => ({ z, m })),
-    );
-    this.C.sliced(leafGeo, this.C.keep(toonMaterial({ color: 0xffffff })), items);
+    const geo = this.C.keep(groveGeo(this.env));
+    const mat = paintedMaterial();
+    for (const list of slices.values()) {
+      const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+      list.forEach((t, i) => {
+        mesh.setMatrixAt(i, t.m);
+        mesh.setColorAt(i, t.c);
+      });
+      // its own sphere round where the trees stand: one from the geometry would reach up to the parked shapes
+      const box = new THREE.Box3();
+      for (const t of list) box.expandByPoint(t.at.clone().setY(t.at.y + TREE_CY * t.s));
+      const sphere = box.getBoundingSphere(new THREE.Sphere());
+      sphere.radius += TREE_R * 1.5;
+      mesh.boundingSphere = sphere;
+      this.C.add(mesh);
+    }
   }
 
   /** Crash-test target boards on poles, every 120 m on alternating sides. */

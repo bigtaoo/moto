@@ -5,7 +5,9 @@ import * as THREE from 'three';
 import { toWorld } from './road';
 import { Kit, INK, cached, shared } from './toon';
 
-const MAX = 160;
+/** The pool on the tiers up to share 1 (quality.ts fx); a higher share grows it, up to MAX. */
+export const POOL = 160;
+const MAX = POOL * 2;
 const POWS = 6;
 const POW_LIFE = 0.3;
 
@@ -101,6 +103,11 @@ export class Fx {
     this.mesh.count = 0;
     this.mesh.frustumCulled = false;
     this.mesh.setColorAt(0, this.col.set(0xffffff));
+  }
+
+  /** How many particles this tier keeps at once: the oldest makes way past it. */
+  get cap(): number {
+    return Math.min(MAX, Math.round(POOL * Math.max(1, this.scale)));
   }
 
   /** How many of `n` particles this quality tier throws. */
@@ -206,7 +213,7 @@ export class Fx {
     color: number,
   ): void {
     const b = this.bits[this.next];
-    this.next = (this.next + 1) % MAX;
+    this.next = (this.next + 1) % this.cap;
     b.x = x;
     b.y = y;
     b.z = z;

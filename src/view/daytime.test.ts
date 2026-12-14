@@ -39,10 +39,13 @@ describe('times of day (T09, §3.3.125)', () => {
 
   it("leaves the zone's own time as the zone always looked", () => {
     const noon = lit('meadow', 'noon');
-    const { time, light, ...rest } = noon;
+    const { time, light, weather, ...rest } = noon;
     expect(time).toBe('noon');
     expect(light).toEqual(NOON_LIGHT);
-    expect(rest).toEqual(ENVS.meadow);
+    // T09 (3.3.128): all but what flies in it, which the meadow's clear day now has (weatherAt)
+    const { weather: _w, ...zone } = ENVS.meadow;
+    expect(rest).toEqual(zone);
+    expect(weather).toBe('fluff');
     expect(noon.day).toBeUndefined();
   });
 

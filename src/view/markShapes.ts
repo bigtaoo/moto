@@ -26,7 +26,7 @@ const JOINT = 0x2a2a30;
  * A limb `len` long hung from `from` (x, y, z), swung `a` radians out from hanging straight down, to the
  * side `side` (+1: +x). Its middle, and the roll about z that points it there.
  */
-function limb(from: [number, number, number], len: number, a: number, side: number) {
+export function limb(from: [number, number, number], len: number, a: number, side: number) {
   const at: [number, number, number] = [
     from[0] + side * Math.sin(a) * (len / 2),
     from[1] - Math.cos(a) * (len / 2),
@@ -41,9 +41,10 @@ export type Pose = 'wave' | 'sit' | 'splat';
 /**
  * A crash-test dummy facing +z with its feet (or seat) at `at`, about 1.8 m tall standing: a yellow body
  * with black joints and a half-black head. `body` recolours the torso, so a crowd isn't all one; `arms`, in
- * radians up from hanging, overrides the pose's (a seated crowd cheering).
+ * radians up from hanging, overrides the pose's (a seated crowd cheering); null leaves the arms off, for a
+ * model whose arms move on their own (movers.ts).
  */
-export function dummy(k: Kit, at: [number, number, number], pose: Pose, body = DUMMY, arms?: number): Kit {
+export function dummy(k: Kit, at: [number, number, number], pose: Pose, body = DUMMY, arms?: number | null): Kit {
   const [x, y, z] = at;
   // sitting, the hips are on the seat; standing, 0.9 up on the legs
   const hip = pose === 'sit' ? y + 0.12 : y + 0.9;
@@ -71,6 +72,7 @@ export function dummy(k: Kit, at: [number, number, number], pose: Pose, body = D
       at: [x, hip + 0.9, z],
       ink: false,
     });
+  if (arms === null) return k;
   for (const s of [-1, 1]) {
     // waving: one arm high, the other higher still
     const a = pose === 'wave' ? armOut - (s > 0 ? 0.25 : 0) : armOut;

@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { ENVS } from './env';
-import { FADE, KINDS, MAX, WeatherPool } from './weather';
+import { FADE, KINDS, MAX, TIER_SHARE, WeatherPool } from './weather';
+import { TIMES, lit } from './daytime';
 
 // The weather (S07, 3.3.103): a capped pool, thinner on the cheap tiers, none in the meadow, and every particle
 // in a box by the camera wherever the camera has gone, shrunk to nothing at the box's faces so none pops up.
@@ -66,5 +67,47 @@ describe('weather (3.3.103)', () => {
     }
     pool.follow(cam, ENVS.meadow, 5, 0);
     expect(pool.mesh.visible).toBe(false);
+  });
+});
+
+// T09 (3.3.128): the meadow's own weather by time of day, fireflies at night, and the top tiers' bigger share.
+describe('weather by time of day (3.3.128)', () => {
+  it('gives the meadow fluff by day and fireflies from dusk, and the coast fireflies at night', () => {
+    for (const time of TIMES.meadow)
+      expect(lit('meadow', time).weather).toBe(time === 'dusk' || time === 'night' ? 'fireflies' : 'fluff');
+    for (const time of TIMES.dusk) expect(lit('dusk', time).weather).toBe(time === 'night' ? 'fireflies' : 'gulls');
+    for (const zone of ['desert', 'autumn', 'snow'] as const)
+      for (const time of TIMES[zone]) expect(lit(zone, time).weather).toBe(ENVS[zone].weather);
+  });
+
+  it('keeps the tiers up to the A16 as they were and doubles the top one, under the pool', () => {
+    expect(TIER_SHARE.slice(0, 4)).toEqual([0.4, 0.55, 0.7, 0.85]);
+    expect(WeatherPool.count(ENVS.snow, 3)).toBe(136);
+    expect(WeatherPool.count(ENVS.snow, 5)).toBe(MAX);
+    expect(WeatherPool.count(lit('meadow', 'night'), 5)).toBe(KINDS.fireflies.n * 2);
+  });
+
+  it('blinks a firefly out for most of its beat', () => {
+    const pool = new WeatherPool();
+    const cam = new THREE.PerspectiveCamera();
+    cam.position.set(0, 3, 0);
+    cam.lookAt(0, 3, 10);
+    cam.updateMatrixWorld();
+    const env = lit('meadow', 'night');
+    const m = new THREE.Matrix4();
+    const sc = new THREE.Vector3();
+    let dark = 0;
+    let lit_ = 0;
+    for (const t of [1, 2.5, 4, 7]) {
+      pool.follow(cam, env, 3, t);
+      for (let i = 0; i < pool.mesh.count; i++) {
+        pool.mesh.getMatrixAt(i, m);
+        sc.setFromMatrixScale(m);
+        if (sc.x < 1e-6) dark++;
+        else lit_++;
+      }
+    }
+    expect(dark).toBeGreaterThan(lit_);
+    expect(lit_).toBeGreaterThan(0);
   });
 });

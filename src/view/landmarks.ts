@@ -28,6 +28,7 @@ import type { Road } from '../sim/road';
 import { Chunks } from './chunks';
 import type { Env, Mark } from './env';
 import { glowGeo, glowMaterial, markGeo } from './landmarkModels';
+import { type Moving, Movers } from './movers';
 import { toWorld, yawAt } from './road';
 import { kitMaterial } from './toon';
 import { groundAt } from './track';
@@ -223,6 +224,8 @@ export class Landmarks {
   readonly keepOut: (x: number, z: number) => boolean;
   /** What this tier builds. */
   readonly spots: Spot[];
+  /** The moving parts (T09 3.3.128: sails, beams, chairs, arms), once built. */
+  movers: Movers | null = null;
   private readonly C = new Chunks();
 
   /** `all`: the whole layout (plan); `tier`: the quality tier, which decides how many small ones are built. */
@@ -237,14 +240,24 @@ export class Landmarks {
   build(): THREE.Group {
     const o = new THREE.Object3D();
     const kinds = new Set(this.spots.map((s) => s.kind));
+    const moving: Moving[] = [];
     for (const kind of kinds) {
-      const items = this.spots.filter((s) => s.kind === kind).map((s) => ({ z: s.z, m: matrixOf(s, o) }));
+      const spots = this.spots.filter((s) => s.kind === kind);
+      const items = spots.map((s) => ({ z: s.z, m: matrixOf(s, o) }));
       this.C.sliced(markGeo(kind), kitMaterial(), items);
       // the lit parts (a lighthouse's lamp, a sign's neon) draw unlit, in a second mesh where there are any
       const glow = glowGeo(kind);
       if (glow) this.C.sliced(glow, glowMaterial(), items);
+      spots.forEach((s, i) => moving.push({ kind, m: items[i].m, x: s.x, z: s.z }));
     }
     this.C.seal();
+    this.movers = new Movers(moving);
+    if (this.movers.meshes.length) this.group.add(...this.movers.meshes);
     return this.group;
+  }
+
+  /** Each frame, before drawing: the moving parts, `dt` on, posed for what `cam` sees. */
+  animate(dt: number, cam: THREE.Camera): void {
+    this.movers?.animate(dt, cam);
   }
 }

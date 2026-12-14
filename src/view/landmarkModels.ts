@@ -28,26 +28,15 @@ function farm(): THREE.BufferGeometry {
   return k.build();
 }
 
-/** A white tower windmill with a dark cap and four sails, set as an X: about 15 m across the sails, 18 high. */
+/** A white tower windmill with a dark cap; its four sails turn on their own (moverModels.ts): 18 m high. */
 function windmill(): THREE.BufferGeometry {
-  const k = new Kit(0.13)
+  return new Kit(0.13)
     .add(cyl(2.1, 3.3, 12, 8), 0xf0e9dc, { at: [0, 5.5, 0] })
     .add(new THREE.ConeGeometry(2.7, 3, 8), 0x5a3c30, { at: [0, 12.9, 0] })
     .add(box(1.5, 2.6, 0.3), 0x5a3c30, { at: [0, 1.3, 3.2] })
     .add(box(1, 1.1, 0.3), 0x6d8fae, { at: [0, 7, 2.55], ink: false })
-    .add(cyl(0.45, 0.45, 1.6, 8), 0x3a2a24, { at: [0, 12, 2.6], rot: [Math.PI / 2, 0, 0] });
-  for (let i = 0; i < 4; i++) {
-    const a = Math.PI / 4 + (i * Math.PI) / 2;
-    const ca = Math.cos(a);
-    const sa = Math.sin(a);
-    // a spar from the hub and a lattice sail along its outer two thirds
-    k.add(box(0.35, 7.6, 0.25), 0x4a342a, { at: [-sa * 3.8, 12 + ca * 3.8, 3.3], rot: [0, 0, a] });
-    k.add(box(1.7, 5, 0.15), 0xe8dfcf, {
-      at: [-sa * 4.9 - ca * 0.95, 12 + ca * 4.9 - sa * 0.95, 3.15],
-      rot: [0, 0, a],
-    });
-  }
-  return k.build();
+    .add(cyl(0.45, 0.45, 1.6, 8), 0x3a2a24, { at: [0, 12, 2.6], rot: [Math.PI / 2, 0, 0] })
+    .build();
 }
 
 /** Four round hay bales, two down, one up, one leaning: about 4 m across. */
@@ -101,14 +90,12 @@ function cactus(): THREE.BufferGeometry {
   return k.build();
 }
 
-/** An oil pumpjack with its beam along x, the horse head to +x: about 8 m long, 5.5 high. */
+/** An oil pumpjack, its beam along x with the horse head to +x (that nods on its own: moverModels.ts): 8 m long. */
 function pumpjack(): THREE.BufferGeometry {
   const k = new Kit(0.08)
     .add(box(8, 0.8, 2), 0x6a6a70, { at: [0, 0, 0] })
     .add(box(0.35, 4.6, 0.35), 0x3a3a42, { at: [0, 2.5, 0.8], rot: [-0.2, 0, 0] })
     .add(box(0.35, 4.6, 0.35), 0x3a3a42, { at: [0, 2.5, -0.8], rot: [0.2, 0, 0] })
-    .add(box(8, 0.55, 0.55), 0xe0a12a, { at: [0.3, 4.75, 0], rot: [0, 0, 0.08] })
-    .add(box(1.2, 2.2, 0.62), 0xe0a12a, { at: [4.5, 4.4, 0], rot: [0, 0, 0.08] })
     .add(box(1.8, 1.6, 0.4), 0xa8382a, { at: [-2.6, 2.1, 0.6] })
     .add(box(1.8, 1.6, 0.4), 0xa8382a, { at: [-2.6, 2.1, -0.6] })
     .add(box(0.2, 2.6, 0.2), 0x3a3a42, { at: [-3.1, 3.4, 0], rot: [0, 0, 0.2] })

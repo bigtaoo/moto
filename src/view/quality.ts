@@ -20,7 +20,10 @@
 export interface Tier {
   /** Highest pixel ratio drawn (the screen's own is used when lower). */
   dpr: number;
-  /** Share of spark and dust particles kept. */
+  /**
+   * Share of spark and dust particles thrown, and over 1, how much bigger the particle pools grow (the hit
+   * sparks', the weather's, the podium's confetti): T09 (3.3.128) gives the top two tiers half again and twice.
+   */
   fx: number;
   /** Share of the environment's fog distance (and so of the view distance) kept. */
   view: number;
@@ -31,8 +34,8 @@ export const TIERS: readonly Tier[] = [
   { dpr: 0.75, fx: 0.5, view: 0.75 },
   { dpr: 1, fx: 1, view: 0.9 },
   { dpr: 1.25, fx: 1, view: 1 },
-  { dpr: 1.5, fx: 1, view: 1 },
-  { dpr: 2, fx: 1, view: 1 },
+  { dpr: 1.5, fx: 1.5, view: 1 },
+  { dpr: 2, fx: 2, view: 1 },
 ];
 export const TOP = TIERS.length - 1;
 
