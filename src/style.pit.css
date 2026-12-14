@@ -11,4 +11,6 @@
   display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 8px; font-size: 12px;
   background: var(--ink); color: var(--yellow); border-radius: 999px;
 }
+.rbadge.m-bronze { color: #e09a5c; } .rbadge.m-silver { color: #dfe4ea; } .rbadge.m-gold { color: #f5cd52; }
+.rbadge.m-diamond { color: #9ff0fb; box-shadow: 0 0 0 2px #4fb7cc; }
 .ghead .rbopen { order: 1; background: var(--yellow); }

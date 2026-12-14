@@ -17,7 +17,7 @@ export const LATE_EN = {
     'Pay the stake now. Hold the deal for {n} cup {n|race|races} and the sponsor pays back more. Break it and the stake is gone.',
   dealPodium: 'Top three in every race',
   dealKos: 'Knock down {n} {n|rider|riders}',
-  dealClean: 'No fines at all',
+  dealClean: 'Never run from security',
   dealTerms: 'Stake ${s} · pays ${p}',
   dealSign: 'Sign',
   dealOn: 'Deal on: {what} · {n} of {m} {m|race|races} done',
@@ -351,6 +351,17 @@ export const LATE_EN = {
   tip_looks: 'Paint and hats, bought with the show purse.',
   tip_pit: 'Services for your next cup race.',
   tip_book: 'Everything you find goes in the book. Fill a page for a prize.',
+  // T07: the rebuilds' seal and frame from the fifth (src/rebirthGifts.ts); the streak's mend (src/streakMend.ts)
+  rbM_bronze: 'Bronze',
+  rbM_silver: 'Silver',
+  rbM_gold: 'Gold',
+  rbM_diamond: 'Diamond',
+  rbSeal: '{metal} seal',
+  rbSealStar: '{metal} seal +{n}',
+  rbFrame: '{metal} nameplate frame in the standings',
+  mendHead: 'Mend your {n}-day streak',
+  mendTip: 'You missed one day. One mend a week.',
+  mendAd: 'Mend',
 };
 
 export type LateKey = keyof typeof LATE_EN;

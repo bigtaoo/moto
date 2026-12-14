@@ -11,12 +11,18 @@ export interface Streak {
   /** What that day's visit paid, and whether an ad doubled it. */
   pay: number;
   doubled: boolean;
+  /**
+   * T07 (§3.3.127): the run today's visit broke by missing one day (0 if it did not), which can be mended
+   * today (src/streakMend.ts), and the UTC week (weekly.ts `weekOf`) of the last mend: one a week.
+   */
+  lost: number;
+  mendWk: number;
 }
 
 /** Pay for the 1st, 2nd.. day in a row (the last holds from then on), times the stage's prize multiplier. */
 export const STREAK_PAY = [100, 150, 200, 300, 400, 500, 750];
 
-export const newStreak = (): Streak => ({ day: 0, n: 0, pay: 0, doubled: false });
+export const newStreak = (): Streak => ({ day: 0, n: 0, pay: 0, doubled: false, lost: 0, mendWk: 0 });
 
 /**
  * What the day's rewards (streak, challenges, first win) are multiplied by at a stage: the root of its prize
@@ -32,6 +38,7 @@ export const dayMult = (prize: number): number => Math.sqrt(prize);
  */
 export function visit(s: Streak, day: number, mult: number, pays: boolean): number {
   if (s.day === day) return 0;
+  s.lost = s.day === day - 2 && s.n >= 2 ? s.n : 0;
   s.n = s.day === day - 1 ? s.n + 1 : 1;
   s.day = day;
   s.doubled = false;

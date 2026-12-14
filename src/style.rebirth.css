@@ -7,10 +7,19 @@
 .rbneed { margin-top: 12px; font-weight: 900; opacity: 0.7; }
 .rbseal {
   flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-  background: radial-gradient(circle, var(--yellow) 0 55%, var(--yellow-dk) 56% 64%, var(--ink) 65%);
+  --m: var(--yellow); --m-dk: var(--yellow-dk); position: relative;
+  background: radial-gradient(circle, var(--m) 0 55%, var(--m-dk) 56% 64%, var(--ink) 65%);
   border: 3px solid var(--ink);
 }
 .rbseal b { font-size: 18px; font-weight: 900; }
+/* T07: the seal's metal from the fifth rebuild, and a diamond's stars as "+k" under the number */
+.rbseal.m-bronze { --m: #d08a4f; --m-dk: #8a5228; }
+.rbseal.m-silver { --m: #e4e8ee; --m-dk: #8d96a3; }
+.rbseal.m-gold { --m: #f5cd52; --m-dk: #b07f12; }
+.rbseal.m-diamond { --m: #c8f4fb; --m-dk: #4fb7cc; }
+.rbseal i { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); padding: 0 4px; font-style: normal; font-size: 11px; font-weight: 900; background: var(--ink); color: var(--m); border-radius: 999px; }
+.rbstamp .rbseal i { font-size: 22px; bottom: -10px; padding: 0 8px; }
+.rbfr { flex: none; display: grid; place-items: center; width: 40px; height: 28px; border-radius: 6px; font-weight: 900; background: var(--yellow); box-shadow: inset 0 0 0 3px var(--fr), inset 0 0 0 5px var(--ink); }
 .rbx { flex: none; min-width: 40px; font-weight: 900; font-size: 18px; color: var(--green); }
 .rbsw { flex: none; position: relative; width: 40px; height: 40px; border-radius: 10px; border: 3px solid var(--ink); overflow: hidden; }
 .rbsw i { position: absolute; left: 0; right: 0; top: 44%; height: 14%; }

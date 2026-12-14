@@ -25,6 +25,7 @@ import { gameNow } from '../clock';
 import { isOpen } from '../opens';
 import { canRebuild } from '../rebirthRule';
 import { sysName } from './sysNames';
+import { mendable } from '../streakMend';
 import { bookHas, dailyTile, freshSys, todayPick, weekLeft } from './titleRules';
 
 /** The button into the dummy launch, once it's open: its best score under it. */
@@ -95,8 +96,9 @@ function streak(save: Save, ad: boolean): string {
   if (!s.pay) return '';
   const paid = s.doubled ? s.pay * 2 : s.pay;
   const x2 = ad ? `<button class="x2">${icon('play')} ${t('streakX2')}</button>` : '';
-  // S14: the row opens the streak's 7-day calendar (src/view/weekPage.ts)
-  return `<div class="tl streak calgo" role="button" tabindex="0"><span>${icon('flame')} ${t('streakDay', { n: s.n })}</span><span><em>+${money(paid)}</em>${x2}</span></div>`;
+  // S14: the row opens the streak's 7-day calendar (src/view/weekPage.ts); T07: marked when a missed day's
+  // run can be mended there, the row it always was and no new line
+  return `<div class="tl streak calgo${mendable(s) ? ' mend' : ''}" role="button" tabindex="0"><span>${icon('flame')} ${t('streakDay', { n: s.n })}</span><span><em>+${money(paid)}</em>${x2}</span></div>`;
 }
 
 /** S14: the week's theme, a banner that opens the week page (its tasks, and a free race on the theme). */

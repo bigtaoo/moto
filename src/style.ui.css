@@ -146,6 +146,8 @@
 .wkgo b { color: var(--yellow); }
 .tl.calgo { cursor: pointer; border-radius: 8px; }
 .tl.calgo:active { background: var(--panel); }
+/* T07: a missed day's run can be mended on the calendar: a pink dot on the flame's row */
+.tl.streak.mend > span:first-child::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--pink); vertical-align: middle; }
 .iconbtn.storego { right: auto; left: 56px; }
 
 /* T02 (3.3.118): a chunk that failed twice (src/lazy.ts) says so here, low in the middle, above every card

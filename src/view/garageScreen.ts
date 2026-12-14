@@ -20,6 +20,7 @@ import { tl, lateReady, loadLate, type LateKey } from '../i18n/late';
 import { openRebirth } from './rebirthScreen';
 import { adTuneHtml, adRideHtml, bindAds } from './adButtons';
 import { tabHint } from './tabHint';
+import { metalOf } from '../rebirthGifts';
 
 /** What each level does, in the player's words. Only the race-1 stop shows these (3.3.72). */
 const UP_WHAT: Record<UpKey, LateKey> = { top: 'upTopWhat', steer: 'upSteerWhat', hp: 'upHpWhat' };
@@ -247,7 +248,11 @@ export class Garage {
     const purses = `<div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${isOpen(save, 'looks') ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>`;
     // S13: the rebuild is offered from the last season on, and its badge stays up for good after the first
     const legend = save.tier === TIERS.length - 1 || save.reborn > 0;
-    const badge = save.reborn > 0 ? `<span class="rbadge">${tl('rbBadge', { n: save.reborn })}</span>` : '';
+    // T07: in the rebuilds' metal from the fifth on (src/rebirthGifts.ts)
+    const badge =
+      save.reborn > 0
+        ? `<span class="rbadge m-${metalOf(save.reborn)}">${tl('rbBadge', { n: save.reborn })}</span>`
+        : '';
     const rb = legend && !on.next ? `<button class="back rbopen">${tl('rbOpen')}</button>` : '';
     card.innerHTML = `<div class="ghead"><h2>${t('garage')}${badge}</h2>${rb}${back}${purses}</div>
       ${hint}${tabs ? `<div class="tabs">${tabs}</div>` : ''}

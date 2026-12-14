@@ -55,32 +55,51 @@ const ten = (n: number) => Math.round(n / 10) * 10;
 /** The most insurance pays back: one ticket at full heat, the worst single stop there is. */
 export const insureCap = (save: Save): number =>
   Math.round((PATROL.ticket + HEAT.max * PATROL.ticketStar) * purse(save));
+/** T07: the clean deal holds while every race's fines stay under one ticket at no heat, which only running
+ *  from a buggy costs: pulling over every time keeps it, running once breaks it. */
+export const cleanCap = (save: Save): number => Math.round(PATROL.ticket * purse(save));
 
 /**
- * Prices, in the scale above (cash) or the purse (insurance). The probe (scripts/career.ts) measures what
- * each is worth: none of them pays for itself on average, they are bets and comforts, not investments.
+ * Prices, in the scale above (cash) or the purse (insurance and the bribe). T07 (§3.3.127) priced each off
+ * what scripts/pitValue.ts measures it is worth, so each is a good buy for someone and a bad one for someone
+ * else: the log has the table.
  */
 export const PIT = {
   /**
-   * Insurance: priced like a two-star ticket. Pays back the race's fines, up to one ticket at full heat
-   * (`insureCap`), or the wear the race added if there were none.
+   * Insurance: pays back the race's fines, up to one ticket at full heat (`insureCap`), or the wear the race
+   * added if there were none. One who runs from security pays about 110x the purse a race in fines, one who
+   * pulls over 25-35x: at 60x it pays for the first and not the second. It was 90, which paid for nobody.
    */
-  insure: 90,
+  insure: 60,
   /** The sponsor's stake, and what each deal pays back on it if it holds. */
   stake: 400,
   races: 3,
-  deals: { podium: 2.3, kos: 1.8, clean: 1.9 } as Record<DealKind, number>,
+  /**
+   * T07: by risk. The knockdowns are the safe one (won 71-100% of the time in the probe) and pay least,
+   * a little over the stake; the podium
+   * pays most and is won or lost on the player's placings; clean is a promise to pull over every time,
+   * which costs places, and is all but lost to anyone who runs. Before, kos paid less than the podium at
+   * the same odds and clean (no fines at all) was never once won in the probe.
+   */
+  deals: { podium: 2.4, kos: 1.3, clean: 2.0 } as Record<DealKind, number>,
   /**
    * The `kos` deal wants the player's own pace over its races, times kosOver (and never fewer than kosMin):
-   * a fixed count was free money for a brawler (9 a race in the probe) and out of reach for a racer. So it
-   * is a bet on matching yourself, won about half the time, and pays less than the others for it.
+   * a fixed count was free money for a brawler (9 a race in the probe) and out of reach for a racer. Under
+   * their own pace, so it is the steady bet.
    */
-  kosOver: 1.0,
+  kosOver: 0.8,
   kosMin: 6,
   /** The pace a save starts from before its first race, in tenths. */
   pace0: 40,
-  bribe: 350,
-  mate: 600,
+  /**
+   * The bribe, times the purse like the fines it saves (it used to be 350 in the cash scale, dearer than
+   * anything it could save): security never gets past `PIT_HEAT` stars for the race (src/raceOpts.ts). One who
+   * runs saves about 24x the purse a race by it over the fifteen stages (noisy: the race's places move too),
+   * one who pulls over about 5x; at 20 it pays for the runner in Pro and Legend and not in the first season.
+   */
+  bribe: 20,
+  /** The teammate: worth about nothing in money (the probe), bought for the company and the knockdowns. */
+  mate: 450,
   /** Show purse rentals: per race, and the nameplate per week. */
   fx: 250,
   intro: 150,
@@ -93,7 +112,7 @@ export type Service = 'insure' | 'bribe' | 'mate' | 'fx' | 'intro' | 'plate';
 export const fromShow = (k: Service | 'deal'): boolean => k === 'fx' || k === 'intro' || k === 'plate';
 
 export function price(save: Save, k: Service): number {
-  if (k === 'insure') return ten(PIT.insure * purse(save));
+  if (k === 'insure' || k === 'bribe') return ten(PIT[k] * purse(save));
   return ten(PIT[k] * paysAt(save));
 }
 export const stakeOf = (save: Save): number => ten(PIT.stake * paysAt(save));
@@ -191,7 +210,7 @@ export function settlePit(save: Save, s: RaceSummary, ctx: { wearWas: number; ch
   if (d) {
     d.left--;
     d.got += s.kos;
-    const broke = (d.kind === 'podium' && s.place > 3) || (d.kind === 'clean' && s.fines > 0);
+    const broke = (d.kind === 'podium' && s.place > 3) || (d.kind === 'clean' && s.fines >= cleanCap(save));
     if (broke || (d.left === 0 && d.got < d.need)) {
       out.lines.push({ label: tl('pitDealLost'), cash: 0 });
       delete p.deal;

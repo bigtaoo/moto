@@ -320,6 +320,8 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
         n: count(s.streak?.n),
         pay: count(s.streak?.pay),
         doubled: s.streak?.doubled === true,
+        lost: count(s.streak?.lost),
+        mendWk: count(s.streak?.mendWk),
       },
       ach: Array.isArray(s.ach) ? ACH_IDS.filter((id) => s.ach?.includes(id)) : [],
       life: { kos: count(s.life?.kos), wins: count(s.life?.wins) },

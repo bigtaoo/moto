@@ -150,7 +150,7 @@ describe('the tiered achievements', () => {
   it("award each tier once, in show money, with the last tier's look", () => {
     const s = fresh();
     const c = colOf(s);
-    s.life.kos = 5000;
+    s.life.kos = 2500;
     const show = s.show;
     const won = unlock2(s, c, { n: 0, all: 100 });
     expect(won.map((w) => w.id)).toEqual(['kos1', 'kos2', 'kos3']);
@@ -158,6 +158,14 @@ describe('the tiered achievements', () => {
     expect(won[2].look).toEqual(ASTRO);
     expect(owns(s, ASTRO)).toBe(true);
     expect(unlock2(s, c, { n: 0, all: 100 })).toEqual([]);
+  });
+
+  it('end within three rebuilds of play, the book apart (T07, §3.3.127)', () => {
+    const last = Object.fromEntries(TRACKS.map((t) => [t.id, t.steps[t.steps.length - 1]]));
+    // the slowest of scripts/career.ts' three careers at its third rebuild
+    const slowest = { kos: 2535, wins: 92, races: 311, near: 967, shoves: 481, tasks: 33, falls: 1031 };
+    for (const [k, v] of Object.entries(slowest)) expect(last[k]).toBeLessThanOrEqual(v);
+    expect(last.book).toBe(0);
   });
 
   it("read the book's total as the last collector tier's target", () => {

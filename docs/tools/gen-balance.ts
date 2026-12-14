@@ -15,6 +15,7 @@ import * as L from '../../src/sim/ladder';
 import * as LAW from '../../src/sim/law';
 import * as S from '../../src/shop';
 import * as PIT from '../../src/pit';
+import { PIT_HEAT } from '../../src/raceOpts';
 // S14 and S16: importing wardrobe.ts pushes the later hats, paints and back items onto shop.ts' lists
 import * as W from '../../src/wardrobe';
 import * as WK from '../../src/weekly';
@@ -27,6 +28,9 @@ import { ACHIEVEMENTS, ACH_ALL, dayMult } from '../../src/rewards';
 import { TUNE_MAX } from '../../src/tune';
 import { K_CAP, SHAPES } from '../../src/sim/bend';
 import { rebornPay } from '../../src/career';
+import { HP_COST, HP_CURVE, upgradePrice } from '../../src/garageRules';
+import * as RG from '../../src/rebirthGifts';
+import { MEND } from '../../src/streakMend';
 import type { Save } from '../../src/meta';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', '平衡表.md');
@@ -104,7 +108,23 @@ p(...head('当前等级', ...Array.from({ length: maxLv }, (_, i) => String(i)))
 p(row('价格', ...Array.from({ length: maxLv }, (_, i) => money(C.upgradeCost(i)))));
 const total = (k: 'top' | 'steer' | 'hp') =>
   Array.from({ length: L.UPGRADE_MAX[k] }, (_, i) => C.upgradeCost(i)).reduce((a, b) => a + b, 0);
-p('', `全部买满：top ${money(total('top'))}，steer ${money(total('steer'))}，hp ${money(total('hp'))}。`, '');
+p('', `全部买满：top ${money(total('top'))}，steer ${money(total('steer'))}（hp 不走这张表，见下）。`, '');
+p(
+  `hp（抗揍）从 T07（§3.3.127）起单独定价：第 1/2/3 级基价 ${HP_COST.map(money).join(' / ')} × 本站奖金倍数^${HP_CURVE}，取整到 10（\`src/garageRules.ts\`）。每级要等到对应赛季才开，所以按"在该赛季第一站买"：`,
+  '',
+);
+p(...head('级', '最早的站', '价格'));
+{
+  let sum = 0;
+  for (let lv = 0; lv < L.UPGRADE_MAX.hp; lv++) {
+    const t = L.UPGRADE_CAP.findIndex((c) => c.hp > lv);
+    const at = { div: 0, tier: t, endless: 0, up: { top: 0, steer: 0, hp: lv } } as Save;
+    const pr = upgradePrice(at, 'hp') ?? 0;
+    sum += pr;
+    p(row(lv + 1, L.stage(0, t).name, money(pr)));
+  }
+  p('', `三级合计（各在最早的站买）：${money(sum)}；在本赛季最后一站买更贵。`, '');
+}
 
 p('## 弯道（S17）', '');
 p(
@@ -278,13 +298,13 @@ p(
 p('');
 
 p('## 商店', '');
-p(`带进场的武器（每局一件，价格 = 基价 × 奖金倍数^${S.CARRY_CURVE}，取整到 10）：`, '');
+p(`带进场的武器（每局一件，价格 = 基价 × 奖金倍数^${S.CARRY_CURVE} × 重造倍数，取整到 10；下表未重造）：`, '');
 const kinds = Object.keys(S.CARRY) as C.WeaponKind[];
 p(...head('站', ...kinds));
 for (let t = 0; t < L.TIERS.length; t++)
   for (let d = 0; d < L.DIVISIONS.length; d++) {
-    // carryPrice reads only div, tier and endless from the save.
-    const at = { div: d, tier: t, endless: 0 } as Parameters<typeof S.carryPrice>[0];
+    // carryPrice reads only div, tier, endless and reborn from the save.
+    const at = { div: d, tier: t, endless: 0, reborn: 0 } as Parameters<typeof S.carryPrice>[0];
     p(row(L.stage(d, t).name, ...kinds.map((k) => money(S.carryPrice(at, k)))));
   }
 p(
@@ -356,6 +376,7 @@ const gives: Record<AD.Slot, string> = {
   week_step: '周任务推进一格',
   free_tune: `免费一级改装（单项最多 ${TUNE_MAX} 级）`,
   test_ride: '试骑一辆没买的车，管下一场杯赛',
+  streak_mend: '补回只断了一天的连登（每 UTC 周一次，和现金补签共用）',
 };
 for (const [k, c] of Object.entries(AD.CAP)) p(row(`\`${k}\``, c, gives[k as AD.Slot]));
 p(
@@ -369,8 +390,8 @@ const deals = Object.entries(PIT.PIT.deals)
   .map(([k, v]) => `${k} ×${v}`)
   .join('、');
 p(
-  `每样只管下一局杯赛（名牌管 ${PIT.PIT.plateDays} 天），用完再买。保险 = 本站奖金 × ${PIT.PIT.insure}；其余 = 系数 × 本站奖金^0.45 × 重造倍数，取整到 10（\`src/pit.ts\` 的 \`PIT\`）。`,
-  `赞助合同押金系数 ${PIT.PIT.stake}，连守 ${PIT.PIT.races} 局赔回押金的倍数：${deals}；kos 要 ${PIT.PIT.races} 局里打下的人数不少于自己平均速度的 ${PIT.PIT.kosOver} 倍（至少 ${PIT.PIT.kosMin} 个；速度是每局击倒数的滑动平均，每局占 1/5）。保险最多赔回一张满星罚单。烟花、入场、名牌只用表演奖金。贿赂、队友${PIT.SIM_READY ? '只管下一场杯赛（贿赂：热度最多一星，`src/raceOpts.ts`；队友：`src/sim/wingman.ts`）' : '还没上架（`SIM_READY` = false）'}。`,
+  `每样只管下一局杯赛（名牌管 ${PIT.PIT.plateDays} 天），用完再买。保险 = 本站奖金 × ${PIT.PIT.insure}，贿赂 = 本站奖金 × ${PIT.PIT.bribe}；其余 = 系数 × 本站奖金^0.45 × 重造倍数，取整到 10（\`src/pit.ts\` 的 \`PIT\`）。`,
+  `赞助合同押金系数 ${PIT.PIT.stake}，连守 ${PIT.PIT.races} 局赔回押金的倍数：${deals}；kos 要 ${PIT.PIT.races} 局里打下的人数不少于自己平均速度的 ${PIT.PIT.kosOver} 倍（至少 ${PIT.PIT.kosMin} 个；速度是每局击倒数的滑动平均，每局占 1/5）；clean 要每局罚款都不到一张零星罚单（每次都靠边就守得住，跑一次就破）。保险最多赔回一张满星罚单。烟花、入场、名牌只用表演奖金。贿赂、队友${PIT.SIM_READY ? `只管下一场杯赛（贿赂：热度封顶 \`PIT_HEAT\` = ${PIT_HEAT} 星，\`src/raceOpts.ts\`；队友：\`src/sim/wingman.ts\`）` : '还没上架（`SIM_READY` = false）'}。`,
   '',
 );
 const svc = ['insure', 'fx', 'intro', 'plate', 'bribe', 'mate'] as const;
@@ -383,13 +404,33 @@ for (let t = 0; t < L.TIERS.length; t++)
     p(row(L.stage(d, t).name, pr[0], money(PIT.stakeOf(at)), ...pr.slice(1)));
   }
 p('', '## 返厂重造（S13）', '');
-p('Legend 赛季冠军后，无尽打到 +n（第 n 次重造要 +n）才开。之后每局和杯赛奖金乘上倍数，维修区的现金价格跟着乘。', '');
-p(...head('重造次数', '要无尽', '奖金倍数', '送的涂装'));
-for (let k = 1; k <= 6; k++) {
+p(
+  'Legend 赛季冠军后，无尽打到 +n（第 n 次重造要 +n）才开。之后每局和杯赛奖金乘上倍数，维修区、随身武器的现金价格跟着乘。T07（§3.3.127）起没有尽头：前四次各送一款涂装，第五次起徽章和排行榜名牌边框按金属升级（`src/rebirthGifts.ts`），倍数每次涨得少一点，但每次至少 +0.1。',
+  '',
+);
+p(...head('重造次数', '要无尽', '奖金倍数', '送的涂装', '徽章', '名牌边框'));
+for (let k = 1; k <= 14; k++) {
   const paint = S.PAINTS.findIndex((x) => x.reborn === k);
-  p(row(k, `+${k}`, `×${n(rebornPay(k))}`, paint < 0 ? '—' : `paint${paint}`));
+  const g = RG.giftsAt(k);
+  const seal = g.metal === 'plain' ? '—' : `${g.metal}${g.stars ? ` +${g.stars}` : ''}`;
+  p(
+    row(
+      k,
+      `+${k}`,
+      `×${n(rebornPay(k))}`,
+      paint < 0 ? '—' : `paint${paint}`,
+      seal,
+      g.newFrame ? `${g.metal}（新）` : (RG.frameOf(k) ?? '—'),
+    ),
+  );
 }
 p('');
+p(
+  '## 连登补签（T07）',
+  '',
+  `漏了正好一天、原来连登至少 2 天时，回来的那天可以补回：花 ${MEND.perDay} × 日倍数 × min(原天数, ${MEND.days}) 现金，或看一次激励广告（\`streak_mend\`）；每个 UTC 周一次。补回后今天算原连登的下一天，当天的差价当场补发（\`src/streakMend.ts\`）。第一站补 7 天连登 ${money(MEND.perDay * MEND.days * dayMult(L.stage(0, 0).prize))}，最后一站 ${money(Math.round((MEND.perDay * MEND.days * dayMult(L.stage(L.DIVISIONS.length - 1, L.TIERS.length - 1).prize)) / 10) * 10)}。`,
+  '',
+);
 
 const text = md.join('\n');
 if (process.argv.includes('--check')) {

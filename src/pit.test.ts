@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parseSave } from './meta';
 import { settleRace, type RaceSummary } from './career';
-import { buy, can, insureCap, kosNeed, PIT, plateOn, price, sign, stakeOf, SIM_READY } from './pit';
+import { buy, can, cleanCap, insureCap, kosNeed, PIT, plateOn, price, sign, stakeOf, SIM_READY } from './pit';
 import { today } from './daily';
 import * as C from './sim/config';
 
@@ -93,9 +93,11 @@ describe('the pit', () => {
     expect(paid).toBe(d.pay);
     expect(d.pay).toBeGreaterThan(d.stake * 2);
     expect(s.pit.deal).toBeUndefined();
+    // clean (T07): every race's fines under one ticket -- a pullover or two keeps it, running breaks it
     sign(s, 'clean');
-    settleRace(s, race(1));
-    expect(settleRace(s, race(1, { fines: 10 })).pit!.cash).toBe(0);
+    settleRace(s, race(1, { fines: cleanCap(s) - 10 }));
+    expect(s.pit.deal?.kind).toBe('clean');
+    expect(settleRace(s, race(1, { fines: cleanCap(s) })).pit!.cash).toBe(0);
     expect(s.pit.deal).toBeUndefined();
     sign(s, 'kos');
     for (let i = 0; i < PIT.races; i++) settleRace(s, race(6, { kos: 3 }));
@@ -106,19 +108,21 @@ describe('the pit', () => {
     const brawler = rich();
     for (let i = 0; i < 20; i++) settleRace(brawler, race(4, { kos: 9 }));
     expect(brawler.pit.pace).toBe(90);
-    expect(kosNeed(brawler)).toBe(27); // 3 races x 9 a race
+    expect(kosNeed(brawler)).toBe(Math.round(27 * PIT.kosOver)); // 3 races x 9 a race, under the pace (T07)
     const racer = rich();
     for (let i = 0; i < 20; i++) settleRace(racer, race(2, { kos: 1 }));
     expect(kosNeed(racer)).toBe(PIT.kosMin);
-    // the target is fixed when signed: a brawler who keeps their pace loses, one who beats it is paid
+    // the target is fixed when signed: a brawler who falls well off their pace loses, one who keeps it is paid
     sign(brawler, 'kos');
-    expect(brawler.pit.deal!.need).toBe(27);
+    const need = brawler.pit.deal!.need;
+    expect(need).toBe(kosNeed(brawler));
     let paid = 0;
-    for (let i = 0; i < PIT.races; i++) paid += settleRace(brawler, race(4, { kos: i === 2 ? 8 : 9 })).pit!.cash;
+    for (let i = 0; i < PIT.races; i++)
+      paid += settleRace(brawler, race(4, { kos: i === 2 ? need - 2 * 7 - 1 : 7 })).pit!.cash;
     expect(paid).toBe(0);
     sign(brawler, 'kos');
     const d = brawler.pit.deal!;
-    for (let i = 0; i < PIT.races; i++) paid += settleRace(brawler, race(4, { kos: 10 })).pit!.cash;
+    for (let i = 0; i < PIT.races; i++) paid += settleRace(brawler, race(4, { kos: 9 })).pit!.cash;
     expect(paid).toBe(d.pay);
   });
 

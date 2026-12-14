@@ -11,11 +11,19 @@ import { settleFeud, type FeudOutcome } from './feud';
 import type { PitOut } from './pit';
 
 /**
- * S13: what a career rebuilt `k` times pays, as a multiple of the race prize and the cup bonus. Each
- * rebuild adds a little more than the last (x1.2, x1.45, x1.75, x2.1 ..), so the next one is always worth
- * the climb. src/rebirth.ts does the rebuilding; this is here because every race pays it.
+ * S13: what a career rebuilt `k` times pays, as a multiple of the race prize and the cup bonus. The first
+ * four each add a little more than the last (x1.2, x1.45, x1.75, x2.1), so the next one is worth the climb.
+ * T07 (§3.3.127): from the fifth the step shrinks instead (+0.3, +0.25, +0.2, +0.15, then +0.1 every time
+ * after), so it rises for good without running away from the prices that follow it (pit.ts `paysAt`).
+ * src/rebirth.ts does the rebuilding; this is here because every race pays it.
  */
-export const rebornPay = (k: number): number => 1 + 0.2 * k + 0.025 * k * (k - 1);
+export function rebornPay(k: number): number {
+  const n = Math.max(0, Math.floor(k));
+  if (n <= 4) return 1 + 0.2 * n + 0.025 * n * (n - 1);
+  let x = 2.1;
+  for (let j = 5; j <= n; j++) x += Math.max(0.1, 0.35 - 0.05 * (j - 4));
+  return Math.round(x * 100) / 100;
+}
 
 /**
  * S13: the pit's services (src/pit.ts) settle with the race. pit.ts registers this when its chunk loads,

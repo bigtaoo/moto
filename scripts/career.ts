@@ -12,7 +12,7 @@
 // the career goes on past the Legend title into the endless stages and starts again from nothing as soon as
 // it may, that many times. The money curve: cash on hand after each cup, and how often the bot ended a race
 // with money and nothing left to spend it on outside the pit.
-// Usage: npx tsx scripts/career.ts [careers] [skill 0..1] [fight|race] [max races] [races a day] [rebuilds]
+// Usage: npx tsx scripts/career.ts [careers] [skill 0..1] [fight|race] [max races] [races a day] [rebuilds] [first career]
 
 import { World } from '../src/sim/world';
 import * as C from '../src/sim/config';
@@ -29,7 +29,7 @@ import { afterRace, unlock, visit, dayMult } from '../src/rewards';
 import { PAINTS, HATS, BACKS, NOT_SOLD, wear, wearState, wearPrice, wearTier } from '../src/shop';
 import { extend } from '../src/wardrobe';
 import { tallyRace } from '../src/raceTally';
-import { PAGES, claimPage } from '../src/book';
+import { PAGES, bookCount, claimPage } from '../src/book';
 import { colOf } from '../src/col';
 import {
   buyTune,
@@ -46,12 +46,21 @@ import { buy, can, price, sign, stakeOf, type DealKind } from '../src/pit';
 import { rebuild } from '../src/rebirth';
 import { canRebuild } from '../src/rebirthRule';
 
+/** T07: the lifetime counts the tiered achievements (src/ach2.ts) read, to set their last tiers by. */
+const lifeLine = (save: ReturnType<typeof parseSave>): string => {
+  const c = colOf(save);
+  const b = bookCount(save, c);
+  return `life: kos ${save.life.kos} wins ${save.life.wins} races ${save.races} near ${c.n.near} shoves ${c.n.shoves} falls ${c.n.falls} tasks ${c.n.tasks} book ${b.n}/${b.all} ach2 ${c.ach.length}`;
+};
+
 const careers = Number(process.argv[2] ?? 3);
 const skill = Number(process.argv[3] ?? 0.8);
 const fight = process.argv[4] !== 'race';
 const maxRaces = Number(process.argv[5] ?? 300);
 const perDay = Number(process.argv[6] ?? 6);
 const rebuilds = Number(process.argv[7] ?? 0);
+/** T07: the first career's number, so careers can run apart in parallel and still be different careers. */
+const first = Number(process.argv[8] ?? 0);
 /** S13: the pit, counted on its own: what went in, what came back, how the deals went. */
 const pit: Record<string, number> = {};
 const inPit = (k: string, v: number) => (pit[k] = (pit[k] ?? 0) + v);
@@ -80,7 +89,7 @@ const shown: Record<string, number> = {};
 const show = (k: string, v: number) => (shown[k] = (shown[k] ?? 0) + v);
 
 const totals: number[] = [];
-for (let run = 0; run < careers; run++) {
+for (let run = first; run < first + careers; run++) {
   const save = parseSave(null);
   let mins = 0;
   let cupMins = 0;
@@ -319,11 +328,12 @@ for (let run = 0; run < careers; run++) {
       const r = rebuild(save);
       if (!r) throw new Error('canRebuild said yes, rebuild said no');
       const at = `career ${run + 1} rebuild ${r.n}: race ${save.races}, ${mins.toFixed(0)} min, day ${day - 1000}, pays x${r.pay.toFixed(2)}`;
-      rebuiltAt.push(at);
+      rebuiltAt.push(`${at} | ${lifeLine(save)}`);
       console.log(`=== ${at}`);
     }
   }
   totals.push(mins);
+  console.log(`career ${run + 1} end | ${lifeLine(save)}`);
   console.log(
     `career ${run + 1}: ${save.races} races, ${mins.toFixed(0)} min${done ? '' : ' (not finished)'}, ${day - 1000} days; looks bought ${looks}/${LOOKS.length} of the $${WARDROBE} wardrobe, $${save.show} show money left over`,
   );

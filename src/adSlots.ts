@@ -16,9 +16,9 @@ import { stage, VEHICLES } from './sim/ladder';
 import { TUNE_MAX } from './tune';
 import { rideState, type UpKey } from './garageRules';
 
-export type Slot = 'daily_swap' | 'week_step' | 'free_tune' | 'test_ride';
+export type Slot = 'daily_swap' | 'week_step' | 'free_tune' | 'test_ride' | 'streak_mend';
 /** How many of each a UTC day. */
-export const CAP: Record<Slot, number> = { daily_swap: 1, week_step: 1, free_tune: 2, test_ride: 1 };
+export const CAP: Record<Slot, number> = { daily_swap: 1, week_step: 1, free_tune: 2, test_ride: 1, streak_mend: 1 };
 
 /** The day's count, in `save.mon.ads`; a new day starts it afresh. */
 interface Ads {
