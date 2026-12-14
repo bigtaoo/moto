@@ -7,7 +7,7 @@
 // download and means no screen is on the same loop twice in a career.
 
 import { hear } from '../cues';
-import { buffers, decode, forget, prepare, type BedName, type Track } from './audioFiles';
+import { buffers, decode, forget, late, prepare, type BedName, type Track } from './audioFiles';
 import { effects } from './voices';
 
 /** The lobby's tune: one seed, so it is the same each time the player comes back to it. */
@@ -15,7 +15,7 @@ export const TITLE_TRACK: Track = 'gen777';
 
 /** 3.3.74: 0.32 was set against a tune squashed to an RMS of 0.27. The band is normalised to a peak
  *  instead, which leaves it quieter on the bus, so the bus gives that back. Same loudness as before,
- *  dynamics kept: the music peaks near 0.37 here, well under the master limiter's -3 dBFS. The number is
+ *  dynamics kept: the music peaks near 0.37 here, well under the master limiter's -1 dBFS. The number is
  *  arithmetic, not taste -- 0.0858 / the tune's own RMS, which is 0.185-0.197 across the three tunes
  *  measured -- so it moves whenever the band changes. 3.3.75 levelled the kick against the snare, which
  *  lets the peak normalisation push the whole tune up again, so this fell a second time (0.53 -> 0.45). */
@@ -28,6 +28,13 @@ let sfxBus: GainNode | null = null;
 let musicBus: GainNode | null = null;
 /** S08: between the music bus and the master, the engine bed's dip (`duckMusic`). */
 let musicDuck: GainNode | null = null;
+/** T08 (§3.3.124): the engine bed's own bus into the effects bus, and a second dip on the music, both for `duck`. */
+let bedBus: GainNode | null = null;
+let musicHit: GainNode | null = null;
+/** When the current `duck` lets go, and how deep it is, so a lighter one inside it doesn't lift it early. */
+const ducking = { until: 0, depth: 0 };
+/** The dummy's later takes are fetched once, when the first race asks for the bed. */
+let lateAsked = false;
 /** S08: the player's music and effects volume, 0..1, for S11's sliders (`setVolume`). */
 const volume = { music: 1, sfx: 1 };
 /** Why the game is silent right now ('host', 'pause', 'hidden', 'ad' ...); playing only when empty. */
@@ -49,21 +56,25 @@ export function unlockAudio(): void {
     ctx = new AudioContext();
     master = ctx.createGain();
     // Nothing else stops a pile-up reaching the speakers: six effects and a music track summed past full
-    // scale and the output hard-clipped (peak 1.33, doc 3.3.29). The threshold sits above a race's 90th
-    // percentile, so ordinary moments pass through untouched and only the pile-ups are held down.
+    // scale and the output hard-clipped (peak 1.33, doc 3.3.29). T08 (§3.3.124, "don't over-compress it"):
+    // clip protection only -- at -1 dBFS with a quick release it touches nothing but the peaks that would
+    // clip; making room for a crash or a voice is `duck`'s job now, not a compressor's.
     const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -3;
+    limiter.threshold.value = -1;
     limiter.knee.value = 0;
     limiter.ratio.value = 20;
-    limiter.attack.value = 0.001;
-    limiter.release.value = 0.15;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.06;
     limiter.connect(ctx.destination);
     master.connect(limiter);
     sfxBus = ctx.createGain();
     sfxBus.connect(master);
+    bedBus = ctx.createGain();
+    bedBus.connect(sfxBus);
     musicBus = ctx.createGain();
     musicDuck = ctx.createGain();
-    musicBus.connect(musicDuck).connect(master);
+    musicHit = ctx.createGain();
+    musicBus.connect(musicDuck).connect(musicHit).connect(master);
     prepare(ctx);
     apply();
     if (wanted) music(wanted);
@@ -100,7 +111,28 @@ export function duckMusic(amount: number): void {
   musicDuck.gain.setTargetAtTime(1 - 0.29 * Math.max(0, Math.min(1, amount)), ctx.currentTime, 0.3);
 }
 
-/** What the engine bed plays into: the context, the effects bus and the decoded files. */
+/**
+ * T08 (§3.3.124): the engine bed and the music give way by `depth` (0..1) for `hold` seconds, in ~10 ms and
+ * back over ~0.1 s: a crash or the dummy's voice is heard because the bed steps aside, not because the bus
+ * squeezes everything. A deeper duck wins while it lasts; a lighter one inside it only stretches it.
+ */
+export function duck(depth: number, hold: number): void {
+  if (!ctx || !bedBus || !musicHit) return;
+  const now = ctx.currentTime;
+  const d = Math.max(0, Math.min(0.9, depth));
+  const live = now < ducking.until;
+  const deep = live ? Math.max(d, ducking.depth) : d;
+  const until = Math.max(live ? ducking.until : 0, now + hold);
+  ducking.depth = deep;
+  ducking.until = until;
+  for (const g of [bedBus.gain, musicHit.gain]) {
+    g.cancelScheduledValues(now);
+    g.setTargetAtTime(1 - deep, now, 0.01);
+    g.setTargetAtTime(1, until, 0.1);
+  }
+}
+
+/** What the engine bed plays into: the context, the bed's bus and the decoded files. */
 export interface BedOut {
   ctx: AudioContext;
   bus: AudioNode;
@@ -113,11 +145,15 @@ export interface BedOut {
  * stops its loops on null, so a long pause or a muted race keeps no sources running.
  */
 export function bed(): BedOut | null {
-  if (!ctx || !sfxBus || holds.size || mutes.host || mutes.player || !channels.sfx || volume.sfx <= 0) return null;
+  if (!ctx || !bedBus || holds.size || mutes.host || mutes.player || !channels.sfx || volume.sfx <= 0) return null;
   if (ctx.state !== 'running') return null;
+  if (!lateAsked) {
+    lateAsked = true;
+    late(ctx);
+  }
   // a file not there yet is fetched and decoded now, once (`decode` remembers), and is there a few frames on
   const c = ctx;
-  return { ctx: c, bus: sfxBus, buf: (n) => buffers.get(n) ?? void decode(n, c) };
+  return { ctx: c, bus: bedBus, buf: (n) => buffers.get(n) ?? void decode(n, c) };
 }
 
 /** Hold (or release) all sound for a reason; the context runs only with no holds left. */
@@ -180,7 +216,7 @@ export function raceTrack(div: number, tier = 0, race = 0, boss = false): Track 
 /** A security shift's music: a tune of its own per shift. */
 export const shiftTrack = (n: number): Track => `gen${900 + (n % 8)}`;
 
-export const sfx = effects(() => (ctx && sfxBus && !holds.size ? { ctx, bus: sfxBus } : null));
+export const sfx = effects(() => (ctx && sfxBus && !holds.size ? { ctx, bus: sfxBus, duck } : null));
 
 // the flow layer's sounds (src/cues.ts): a purchase or a payout cues the coin
 hear((c) => sfx[c]());

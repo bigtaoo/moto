@@ -10,7 +10,7 @@ scrape, alarm, tell, pickup, count, go, click: Kenney, "Interface Sounds"  https
 cash: Kenney, "Casino Audio"  https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
 
 Engine, wind, tyres and the dummy's voice (S08, doc 3.3.100):
-eng_base, eng_whine, vo_hit, vo_hit2, vo_crash, vo_taunt, vo_up, rattle, casters: rubberduck, "100 CC0 SFX"
+vo_hit, vo_hit2, vo_crash, vo_taunt, vo_up, rattle, casters: rubberduck, "100 CC0 SFX"
   https://opengameart.org/node/85570
 eng_fire, eng_jet: Kenney, "Sci-Fi Sounds"  https://opengameart.org/content/sci-fi-sounds
 wind: SketchMan3, "wind whoosh loop"  https://opengameart.org/node/98839
@@ -18,3 +18,14 @@ tyre: Scribe, "SuperTuxKart sound effects"  https://opengameart.org/content/supe
 The loops hold three identical crossfaded cycles; rattle and casters are sprites of short grains 0.15 s apart.
 
 Trimmed, normalised and re-encoded to mono mp3 for the game.
+
+Each ride's own engine and the dummy's extra takes (T08, doc 3.3.124):
+eng_scooter: domasx2, "Racing car engine sound loops" (loop_3)  https://opengameart.org/content/racing-car-engine-sound-loops
+eng_cart: rubberduck, "30 CC0 SFX loops" (rolling)  https://opengameart.org/content/30-cc0-sfx-loops
+eng_chair: rubberduck, "30 CC0 SFX loops" (machine_05)  https://opengameart.org/content/30-cc0-sfx-loops
+eng_mobility: qubodup, "Defect motor loop" (fan_interval)  https://opengameart.org/content/defect-motor-loop
+eng_rocket: themightyglider, "Catching fire" (flame)  https://opengameart.org/content/catching-fire
+eng_tub: rubberduck, "30 CC0 SFX loops" (water_boiling)  https://opengameart.org/content/30-cc0-sfx-loops
+vo_hit3, vo_hit4, vo_crash2: qubodup, "Squeaky rat" (pain, attack, death)  https://opengameart.org/content/squeaky-rat
+vo_crash3, vo_taunt3, vo_up2, vo_up3: rubberduck, "100 CC0 SFX" (spring_05, other_07, spring_07, plop_02)  https://opengameart.org/node/85570
+vo_taunt2: AntumDeluge, "Bicycle horn"  https://opengameart.org/content/bicycle-horn

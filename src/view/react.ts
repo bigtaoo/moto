@@ -13,6 +13,7 @@ import * as C from '../sim/config';
 import type { RaceView } from './scene';
 import type { Hud } from './hud';
 import { sfx } from './audio';
+import { panOf, panSide } from './ear';
 import * as tele from '../telemetry';
 import { REVENGE_PAY } from '../feud';
 import { FIRST_KO_PAY } from '../rewards';
@@ -116,9 +117,11 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       }
       // the nemesis going down is the race's moment: let it play slowly
       if (e.from === 0 && e.ko && e.to === w.nemesis) feel.slow = 0.5;
-      if (near(e.to)) sfx.thunk(e.ko);
+      // T08: heard from where the one taking it is on screen
+      const at = panOf(view.riders[e.to]?.root);
+      if (near(e.to)) sfx.thunk(e.ko, at);
       // S08: the one taking it squeaks -- when the player is in it, or it's a knockout nearby
-      if (mine || (e.ko && near(e.to))) sfx.ouch('hit', e.to === 0 ? 1 : 0.7);
+      if (mine || (e.ko && near(e.to))) sfx.ouch('hit', e.to === 0 ? 1 : 0.7, at);
       if (e.from === 0 && e.counter && !e.ko) hud.flash(t('counter'), 'ko');
       if (e.from === 0 && e.ko && feel.firstKo && !w.chase) {
         feel.firstKo = false;
@@ -167,8 +170,9 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         }
       }
       if (near(e.rider)) {
-        sfx.crash();
-        sfx.ouch('crash', e.rider === 0 ? 1 : 0.6);
+        const at = panOf(view.riders[e.rider]?.root);
+        sfx.crash(at);
+        sfx.ouch('crash', e.rider === 0 ? 1 : 0.6, at);
         if (e.cause === 'cow') sfx.moo(1);
         else if (e.cause === 'oil') sfx.slip();
       }
@@ -177,7 +181,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
     case 'recover':
       view.riders[e.rider].setDown(false);
       view.ragdolls[e.rider].hide();
-      if (near(e.rider)) sfx.ouch('up', e.rider === 0 ? 1 : 0.5);
+      if (near(e.rider)) sfx.ouch('up', e.rider === 0 ? 1 : 0.5, panOf(view.riders[e.rider]?.root));
       break;
     case 'pickup':
       if (e.rider === 0) {
@@ -229,7 +233,9 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       break;
     case 'rub':
       view.fx.scrape(e.x, e.z, Math.random);
-      if (e.player || Math.abs(e.z - w.player.z) < 20) sfx.scrape(e.player);
+      // T08: the player's own rub from the side it is on, a little; anyone else's from where it is on the road
+      if (e.player || Math.abs(e.z - w.player.z) < 20)
+        sfx.scrape(e.player, e.player ? 0.35 * e.side : panSide(e.x - w.player.x));
       if (e.player) sfx.tyre(0.5);
       break;
     case 'drop':

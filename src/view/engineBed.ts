@@ -1,77 +1,27 @@
 // S08 (3.3.100): the sound under a race -- the player's engine, the two nearest rivals' engines, the wind,
 // and the tyres on a hard turn. Every one of them is a CC0 recording from public/audio (Playgama's rule
 // 3.3.2 takes no sound made in code): what changes here is only how fast a file plays, how loud, through how
-// open a filter, and which grain of a sprite goes next.
+// open a filter, from which side, and which grain of a sprite goes next.
 //
-// None of it goes through audio.ts's voice budget (MAX_VOICES): the bed is always on, and counting it would
-// leave the slaps and crashes fighting it for room. It plays into the effects bus, so the effects switch,
-// the mute and every hold (pause, hidden page, ad, iOS interruption) silence it -- and while `bed()` says no,
-// the loops are stopped and let go rather than left running at zero.
+// T08 (§3.3.124): each ride has its own engine, with gears and load (./engineRides); the rivals are placed
+// left and right by where they are on screen (./ear) and rise a little in pitch coming up and fall going
+// away; and a frame allocates nothing and sends an AudioParam only what changed (./engineLoop).
+//
+// None of it goes through the effects' voice budget (./voices, MAX_VOICES): the bed is always on, and
+// counting it would leave the slaps and crashes fighting it for room. It plays into the bed's own bus under
+// the effects, so the effects switch, the mute and every hold (pause, hidden page, ad, iOS interruption)
+// silence it -- and while `bed()` says no, the loops are stopped and let go rather than left running at zero.
 
+import type { Camera } from 'three';
 import type { World } from '../sim/world';
 import { bed, duckMusic, sfx, type BedOut } from './audio';
-import type { BedName } from './audioFiles';
+import { listen, panOf } from './ear';
+import { Loop } from './engineLoop';
+import { Drive, LAYERS, RIDES, rideAt, signature, type Ride } from './engineRides';
 
-/**
- * The loops are three identical, crossfaded cycles of `CYCLE` seconds each; playing only the middle one
- * (loopStart = T, loopEnd = 2T) skips the silence an mp3 encoder puts at both ends of a file.
- */
-const CYCLE: Partial<Record<BedName, number>> = {
-  eng_base: 0.45,
-  eng_whine: 0.42,
-  eng_fire: 1.2,
-  eng_jet: 1.2,
-  wind: 3,
-};
 /** Sprites: grains at every SLOT seconds, each one under GRAIN long. */
 const SLOT = 0.15;
 const GRAIN = 0.12;
-
-interface Layer {
-  n: BedName;
-  /** Playback rate at a standstill and at the ride's top speed. */
-  lo: number;
-  hi: number;
-  /** Gain at a standstill and at top speed. */
-  v0: number;
-  v1: number;
-}
-interface Ride {
-  base: Layer;
-  /** A second loop over the base: the mobility scooter's whine, the rocket's fire, the bathtub's jet. */
-  extra?: Layer;
-  /** A sprite scattered faster with speed: the cart's rattle, the chair's casters. */
-  grain?: { n: BedName; slots: number; lo: number; hi: number; vol: number };
-}
-/** L.VEHICLES order. The numbers came out of the third audition round (doc 3.3.100). */
-const RIDES: readonly Ride[] = [
-  { base: { n: 'eng_base', lo: 0.75, hi: 1.7, v0: 0.55, v1: 1 } },
-  {
-    base: { n: 'eng_base', lo: 0.6, hi: 1.3, v0: 0.55, v1: 1 },
-    grain: { n: 'rattle', slots: 5, lo: 4, hi: 16, vol: 0.5 },
-  },
-  {
-    base: { n: 'eng_base', lo: 0.95, hi: 2, v0: 0.55, v1: 1 },
-    grain: { n: 'casters', slots: 3, lo: 6, hi: 22, vol: 0.55 },
-  },
-  {
-    base: { n: 'eng_base', lo: 0.55, hi: 1, v0: 0.55, v1: 1 },
-    extra: { n: 'eng_whine', lo: 0.4, hi: 0.75, v0: 0, v1: 0.25 },
-  },
-  {
-    base: { n: 'eng_base', lo: 0.7, hi: 1.4, v0: 0.4, v1: 0.6 },
-    extra: { n: 'eng_fire', lo: 0.85, hi: 1.25, v0: 0.35, v1: 1 },
-  },
-  {
-    base: { n: 'eng_base', lo: 0.7, hi: 1.4, v0: 0.4, v1: 0.6 },
-    extra: { n: 'eng_jet', lo: 0.8, hi: 1.5, v0: 0.3, v1: 1 },
-  },
-];
-/** The player's engine: the base loop and, on three of the rides, a second one. */
-const layers = (r: Ride): Layer[] => (r.extra ? [r.base, r.extra] : [r.base]);
-const rideOf = (i: number): Ride => RIDES[Math.max(0, Math.min(RIDES.length - 1, i))];
-/** A rival is heard by its ride's loudest loop: the base for the first four, the fire or the jet after. */
-const signature = (r: Ride): Layer => (r.extra && r.extra.n !== 'eng_whine' ? r.extra : r.base);
 
 /** The whole bed against the other effects. */
 const BED_VOL = 0.5;
@@ -79,61 +29,24 @@ const BED_VOL = 0.5;
 export const RIVAL_SLOTS = 2;
 const RIVAL_RANGE = 40;
 const RIVAL_VOL = 0.45;
+/** A rival closing at CLOSE m/s plays DOPPLER higher; going away as fast, as much lower. */
+const DOPPLER = 0.03;
+const CLOSE = 12;
 const WIND_VOL = 0.4;
 /** The tyres: a turn this hard (|vx| over the ride's steer) at this speed (m/s); re-armed under REARM. */
 const TYRE_TURN = 0.55;
 const TYRE_REARM = 0.35;
 const TYRE_SPEED = 11;
+/** The filter over the player's engine only moves when it would move this much (Hz). */
+const TONE_EPS = 40;
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
-/** One looping file with its own gain; started on creation, stopped and let go by `stop`. */
-class Loop {
-  private readonly src: AudioBufferSourceNode;
-  private readonly gain: GainNode;
-  constructor(
-    private readonly o: BedOut,
-    readonly n: BedName,
-    buf: AudioBuffer,
-    to: AudioNode,
-  ) {
-    const t = CYCLE[n] ?? 0;
-    this.src = o.ctx.createBufferSource();
-    this.src.buffer = buf;
-    this.src.loop = true;
-    if (t > 0 && buf.duration >= 2 * t) {
-      this.src.loopStart = t;
-      this.src.loopEnd = 2 * t;
-    }
-    this.gain = o.ctx.createGain();
-    this.gain.gain.value = 0;
-    this.src.connect(this.gain).connect(to);
-    this.src.start(o.ctx.currentTime, t);
-  }
-  set(rate: number, vol: number): void {
-    const now = this.o.ctx.currentTime;
-    this.src.playbackRate.setTargetAtTime(rate, now, 0.06);
-    this.gain.gain.setTargetAtTime(vol, now, 0.08);
-  }
-  /** `fade`: glide out first (a race ending); without, cut now (a hold, where time may not run on). */
-  stop(fade: boolean): void {
-    const { src, gain } = this;
-    const now = this.o.ctx.currentTime;
-    src.onended = () => {
-      src.disconnect();
-      gain.disconnect();
-    };
-    if (fade) {
-      gain.gain.setTargetAtTime(0, now, 0.06);
-      src.stop(now + 0.3);
-    } else src.stop();
-  }
-}
-
-/** A rival heard in one of the RIVAL_SLOTS: who, and on what loop. */
+/** A rival heard in one of the RIVAL_SLOTS: who, on what loop, and its engine's gears. */
 interface Slot {
   id: number;
   loop: Loop;
+  drive: Drive;
 }
 
 /** What the bed needs to know of one rival each frame. */
@@ -144,14 +57,26 @@ export interface Heard {
   /** Speed over the rider's own top, 0..1. */
   s: number;
   ride: number;
+  /** -1 (left) .. 1 (right), from where it is on screen (./ear). */
+  pan: number;
+  /** Metres a second it is closing on the player (negative: going away). */
+  close: number;
+}
+
+/** The view of one rider the bed reads: which ride, and where it is drawn (for its place left to right). */
+interface RiderLook {
+  readonly vehicle: number;
+  readonly root?: import('three').Object3D;
 }
 
 export class EngineBed {
-  /** The bed's own gain into the effects bus: the player's chain and the rivals all go through it. */
+  /** The bed's own gain into its bus: the player's chain and the rivals all go through it. */
   private mix: GainNode | null = null;
   private tone: BiquadFilterNode | null = null;
+  private toneHz = -1;
   /** The player's engine layers (base, extra); a slot stays null until its file has been decoded. */
   private engine: (Loop | null)[] = [];
+  private readonly drive = new Drive();
   private ride = -1;
   private wind: Loop | null = null;
   private slots: (Slot | null)[] = [];
@@ -160,7 +85,10 @@ export class EngineBed {
   private ducked = -1;
   /** Live grain sources (tests count them); each takes itself off when it ends. */
   readonly grains = new Set<AudioBufferSourceNode>();
+  /** The rivals heard this frame: a pool reused frame to frame, `count` of them in use. */
   private readonly heard: Heard[] = [];
+  /** The two nearest of `heard`, by index (a frame's sort used to copy and slice the whole list). */
+  private readonly near: number[] = [];
 
   /** `where`: audio.ts's `bed`, or a stand-in in tests. */
   constructor(private readonly where: () => BedOut | null = bed) {}
@@ -170,29 +98,52 @@ export class EngineBed {
     return this.engine.filter(Boolean).length + (this.wind ? 1 : 0) + this.slots.filter(Boolean).length;
   }
 
-  /** A race frame, read off the world; `views` are the race view's riders, for each one's L.VEHICLES index. */
-  race(dt: number, on: boolean, w: World, views: readonly { readonly vehicle: number }[]): void {
+  /**
+   * A race frame, read off the world; `views` are the race view's riders, for each one's L.VEHICLES index
+   * and where it is drawn; `cam` the race camera, which sounds are placed against (./ear).
+   */
+  race(dt: number, on: boolean, w: World, views: readonly RiderLook[], cam: Camera | null = null): void {
+    listen(on ? cam : null);
     const p = w.player;
     const heard = this.heard;
-    heard.length = 0;
+    let n = 0;
     if (on) {
       for (let i = 1; i < w.riders.length; i++) {
         const r = w.riders[i];
         if (r.state !== 'ride' || r.finished) continue;
         const dz = Math.abs(r.z - p.z);
-        if (dz < RIVAL_RANGE) heard.push({ id: i, dz, s: clamp01(r.speed / r.top), ride: views[i].vehicle });
+        if (dz >= RIVAL_RANGE) continue;
+        const h = heard[n] ?? (heard[n] = { id: 0, dz: 0, s: 0, ride: 0, pan: 0, close: 0 });
+        h.id = i;
+        h.dz = dz;
+        h.s = clamp01(r.speed / r.top);
+        h.ride = views[i].vehicle;
+        h.pan = panOf(views[i].root);
+        // behind and faster, or ahead and slower: coming closer
+        h.close = (r.z < p.z ? 1 : -1) * (r.speed - p.speed);
+        n++;
       }
     }
     const up = p.state === 'ride';
     const turn = up && p.steer > 0 ? Math.abs(p.vx) / p.steer : 0;
-    this.frame(dt, on, up ? clamp01(p.speed / p.top) : 0, up ? p.speed : 0, turn, views[0].vehicle, heard);
+    this.frame(dt, on, up ? clamp01(p.speed / p.top) : 0, up ? p.speed : 0, turn, views[0].vehicle, heard, n);
   }
 
   /**
    * `s`: the player's speed over their top, 0..1; `mps` the same in m/s (for the tyres); `turn` how hard
-   * they turn, |vx| over their steer; `ride` their L.VEHICLES index; `heard` the rivals near enough.
+   * they turn, |vx| over their steer; `ride` their L.VEHICLES index; `heard` the rivals near enough, the
+   * first `count` of them.
    */
-  frame(dt: number, on: boolean, s: number, mps: number, turn: number, ride: number, heard: readonly Heard[]): void {
+  frame(
+    dt: number,
+    on: boolean,
+    s: number,
+    mps: number,
+    turn: number,
+    ride: number,
+    heard: readonly Heard[],
+    count = heard.length,
+  ): void {
     // off (the race over, a replay, a wait): glide out if sound still runs; silenced (a hold, the mute, the
     // effects switch): cut, since a suspended context's clock won't reach a scheduled stop
     if (!on) {
@@ -204,20 +155,30 @@ export class EngineBed {
     if (!this.mix) this.open(o);
     const { mix, tone } = this;
     if (!mix || !tone) return;
-    if (ride !== this.ride) this.mount(ride);
-    const r = rideOf(ride);
+    const ri = rideAt(ride);
+    if (ri !== this.ride) this.mount(ri);
+    const r = RIDES[ri];
+    const d = this.drive;
+    d.step(dt, s, r.gears);
     // a race can start a moment after the tap that unlocks audio, before the files are decoded: each loop
     // starts on the first frame its file is there (3.3.100, found on the phone)
-    layers(r).forEach((L, i) => {
+    const ls = LAYERS[ri];
+    for (let i = 0; i < ls.length; i++) {
+      const L = ls[i];
       let l = this.engine[i];
       if (!l) {
         const b = o.buf(L.n);
-        if (!b) return;
+        if (!b) continue;
         l = this.engine[i] = new Loop(o, L.n, b, tone);
       }
-      l.set(L.lo + (L.hi - L.lo) * s, BED_VOL * (L.v0 + (L.v1 - L.v0) * s));
-    });
-    tone.frequency.setTargetAtTime(900 + 5000 * s, o.ctx.currentTime, 0.1);
+      l.set(d.rate(L), BED_VOL * d.vol(L, s), d.shifted);
+    }
+    // pulling, the engine opens up; coasting, it closes
+    const hz = (900 + 5000 * s) * (0.7 + 0.6 * d.load);
+    if (Math.abs(hz - this.toneHz) > TONE_EPS) {
+      tone.frequency.setTargetAtTime(hz, o.ctx.currentTime, 0.1);
+      this.toneHz = hz;
+    }
     if (!this.wind) {
       const w = o.buf('wind');
       if (w) this.wind = new Loop(o, 'wind', w, mix);
@@ -225,10 +186,10 @@ export class EngineBed {
     const g = clamp01((s - 0.25) / 0.75) ** 1.5;
     this.wind?.set(0.8 + 0.5 * s, BED_VOL * WIND_VOL * g);
     this.scatter(o, mix, dt, r, s);
-    this.rivals(o, mix, heard);
+    this.rivals(o, mix, dt, heard, count);
     this.tyres(turn, mps);
-    const d = Math.round(s * 10) / 10;
-    if (d !== this.ducked) duckMusic((this.ducked = d));
+    const dk = Math.round(s * 10) / 10;
+    if (dk !== this.ducked) duckMusic((this.ducked = dk));
   }
 
   /** Stop everything and let it go; `fade` glides it out first. Safe to call when nothing is playing. */
@@ -245,6 +206,7 @@ export class EngineBed {
     this.ride = -1;
     const { mix, tone } = this;
     this.mix = this.tone = null;
+    this.toneHz = -1;
     const cut = () => {
       mix.disconnect();
       tone?.disconnect();
@@ -253,6 +215,7 @@ export class EngineBed {
     else cut();
     this.ducked = -1;
     duckMusic(0);
+    listen(null);
   }
 
   private open(o: BedOut): void {
@@ -264,11 +227,12 @@ export class EngineBed {
     this.slots = Array.from({ length: RIVAL_SLOTS }, () => null);
   }
 
-  /** A new ride: the old engine glides out, and `frame` starts the new one's layers. */
+  /** A new ride: the old engine glides out, and `frame` starts the new one's layers in first gear. */
   private mount(ride: number): void {
     for (const l of this.engine) l?.stop(true);
-    this.engine = layers(rideOf(ride)).map(() => null);
+    this.engine = LAYERS[ride].map(() => null);
     this.ride = ride;
+    this.drive.reset();
   }
 
   /** The cart's rattle and the chair's casters: random grains, more of them the faster it goes. */
@@ -294,37 +258,64 @@ export class EngineBed {
     }
   }
 
+  /** Indices into `heard` of the RIVAL_SLOTS nearest of its first `count`, into `this.near`. */
+  private nearest(heard: readonly Heard[], count: number): number[] {
+    const near = this.near;
+    let len = 0;
+    for (let i = 0; i < count; i++) {
+      let k = len;
+      while (k > 0 && heard[near[k - 1]].dz > heard[i].dz) k--;
+      if (k >= RIVAL_SLOTS) continue;
+      for (let j = Math.min(len, RIVAL_SLOTS - 1); j > k; j--) near[j] = near[j - 1];
+      near[k] = i;
+      len = Math.min(len + 1, RIVAL_SLOTS);
+    }
+    near.length = len;
+    return near;
+  }
+
   /**
-   * The RIVAL_SLOTS nearest rivals, each on its ride's signature loop, fading with distance. A rival keeps
-   * its slot while it stays among the nearest, so its engine doesn't jump from one loop to another.
+   * The RIVAL_SLOTS nearest rivals, each on its ride's signature loop, fading with distance, placed left or
+   * right. A rival keeps its slot while it stays among the nearest, so its engine doesn't jump from one loop
+   * to another.
    */
-  private rivals(o: BedOut, mix: GainNode, heard: readonly Heard[]): void {
-    const near = [...heard].sort((a, b) => a.dz - b.dz).slice(0, RIVAL_SLOTS);
+  private rivals(o: BedOut, mix: GainNode, dt: number, heard: readonly Heard[], count: number): void {
+    const near = this.nearest(heard, count);
     const slots = this.slots;
     for (let k = 0; k < slots.length; k++) {
       const sl = slots[k];
-      if (sl && !near.some((h) => h.id === sl.id)) {
+      if (!sl) continue;
+      let kept = false;
+      for (let j = 0; j < near.length; j++) if (heard[near[j]].id === sl.id) kept = true;
+      if (!kept) {
         sl.loop.stop(true);
         slots[k] = null;
       }
     }
-    for (const h of near) {
-      let sl = slots.find((x) => x?.id === h.id) ?? null;
-      const L = signature(rideOf(h.ride));
+    for (let q = 0; q < near.length; q++) {
+      const h = heard[near[q]];
+      const L = signature(RIDES[rideAt(h.ride)]);
+      let k = -1;
+      for (let j = 0; j < slots.length; j++) if (slots[j]?.id === h.id) k = j;
+      let sl = k >= 0 ? slots[k] : null;
       if (sl && sl.loop.n !== L.n) {
         sl.loop.stop(true);
-        slots[slots.indexOf(sl)] = sl = null;
+        slots[k] = sl = null;
       }
       if (!sl) {
-        const k = slots.indexOf(null);
+        k = slots.indexOf(null);
         const b = o.buf(L.n);
         if (k < 0 || !b) continue;
-        sl = slots[k] = { id: h.id, loop: new Loop(o, L.n, b, mix) };
+        sl = slots[k] = { id: h.id, loop: new Loop(o, L.n, b, mix, true), drive: new Drive() };
       }
-      // a small detune per rider, so two on the same ride don't beat against the player's own loop
+      sl.drive.step(dt, h.s, RIDES[rideAt(h.ride)].gears);
+      // a small detune per rider, so two on the same ride don't beat against the player's own loop; and a
+      // touch of Doppler, so a rival coming past is heard going by
       const detune = 1 + 0.03 * ((h.id % 3) - 1);
+      const doppler = 1 + DOPPLER * Math.max(-1, Math.min(1, h.close / CLOSE));
       const fall = (1 - h.dz / RIVAL_RANGE) ** 2;
-      sl.loop.set((L.lo + (L.hi - L.lo) * h.s) * detune, BED_VOL * RIVAL_VOL * fall * (L.v0 + (L.v1 - L.v0) * h.s));
+      sl.loop.set(sl.drive.rate(L) * detune * doppler, BED_VOL * RIVAL_VOL * fall * sl.drive.vol(L, h.s));
+      sl.loop.place(h.pan);
     }
   }
 
