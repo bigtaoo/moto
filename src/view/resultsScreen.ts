@@ -25,6 +25,7 @@ import { MOTION } from './motion';
 import { sfx } from './audio';
 import { addDare } from './dareCard';
 import { load } from '../lazy';
+import { eventHtml, type EventResult, type EventActions } from './eventResults';
 
 import type { RaceResult, ResultActions } from './results';
 
@@ -137,6 +138,21 @@ export class ResultsScreen {
     };
     this.again = on.again;
     (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
+    (card.querySelector('.home') as HTMLButtonElement).onclick = guard(on.home);
+    this.reveal();
+  }
+
+  /** T11: a finished event run (src/eventRace.ts). */
+  showEvent(r: EventResult, save: Save, on: EventActions): void {
+    this.shownAt = performance.now();
+    const card = this.el.querySelector('.card') as HTMLElement;
+    card.innerHTML = eventHtml(r, save);
+    const guard = (f: () => void) => () => {
+      if (this.armed) f();
+    };
+    this.again = r.on ? on.again : on.home;
+    const again = card.querySelector<HTMLButtonElement>('.again');
+    if (again) again.onclick = guard(on.again);
     (card.querySelector('.home') as HTMLButtonElement).onclick = guard(on.home);
     this.reveal();
   }

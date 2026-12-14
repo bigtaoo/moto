@@ -18,6 +18,10 @@ export const OPEN_AT = {
   looks: 8,
   pit: 9,
   book: 10,
+  // T11 (§3.3.134): the progress track and the timed events, late enough that a new player's first ten races
+  // stay as T06 laid them out; the welcome back rides on the week (it is about coming back too)
+  track: 11,
+  events: 12,
 } as const;
 
 export type Sys = keyof typeof OPEN_AT;
@@ -34,6 +38,9 @@ export const OLD_AT: Record<Sys, number> = {
   looks: 3,
   pit: 6,
   book: 1,
+  // not in the old table: no older save had them
+  track: 99,
+  events: 99,
 };
 
 /** What the old table had open at `races` that the new one does not yet: the systems an older save keeps. */

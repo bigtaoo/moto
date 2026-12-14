@@ -33,7 +33,7 @@ export function dailyWrong(save: Save, run: number, day: number): string | null 
 }
 
 /** Send the score, or keep it off the board and say why. */
-export function submitSane(board: 'takedowns' | 'daily_points', score: number, wrong: string | null): void {
+export function submitSane(board: platform.BoardId, score: number, wrong: string | null): void {
   if (wrong) errs.boardCapped(board, score, wrong);
   else platform.submitScore(board, score);
 }

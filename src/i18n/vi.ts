@@ -274,4 +274,7 @@ export const VI: Table = {
   nmWeek: 'Nhiệm vụ tuần',
   nmPit: 'Trạm dừng',
   nmBook: 'Sổ',
+  // T11
+  nmTrack: 'Vé mùa',
+  nmEvents: 'Sự kiện',
 };

@@ -43,7 +43,7 @@ export function bookHas(save: Save): boolean {
 }
 
 /** The systems that live on the More page (the rest are the garage's tabs, or the card's own today tile). */
-const ON_MORE: Sys[] = ['shift', 'launch', 'free', 'week', 'book'];
+const ON_MORE: Sys[] = ['shift', 'launch', 'free', 'week', 'book', 'track', 'events'];
 
 /** The More-page system the race just finished opened (and an older save did not have already), if any. */
 export function freshSys(save: Save): Sys | null {

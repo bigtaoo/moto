@@ -274,4 +274,7 @@ export const FR: Table = {
   nmWeek: 'Défis de la semaine',
   nmPit: 'Stand',
   nmBook: 'Carnet',
+  // T11
+  nmTrack: 'Pass',
+  nmEvents: 'Événements',
 };

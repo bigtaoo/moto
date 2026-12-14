@@ -274,4 +274,7 @@ export const TH: Table = {
   nmWeek: 'ภารกิจประจำสัปดาห์',
   nmPit: 'พิต',
   nmBook: 'สมุดสะสม',
+  // T11
+  nmTrack: 'พาส',
+  nmEvents: 'อีเวนต์',
 };

@@ -1,4 +1,4 @@
-// T03 (§3.3.119): the screens S11–S17 added, from a save in today's format with all their fields in use --
+// T03 (§3.3.119): the screens S11–S17 added (T11: and the progress track and the events page), from a save in today's format with all their fields in use --
 // the profile, the streak's calendar, the week page and a race on its theme, the book's pages, the second
 // page of the settings, the garage's looks and pit tabs, the rebuild, the free picker's ghost and its
 // dare box; and the store, which is only on the card where the host sells something.
@@ -54,6 +54,22 @@ export async function screens(b, c) {
         `!!document.querySelector('.book .tabs button.on') && ${inPage('.book .pg *')}`,
       );
     await c.closePage('book');
+  }
+
+  // T11 (§3.3.134): the progress track (30 tiers drawn) and the events page (a banner, live or the next one),
+  // both off the More page
+  if (await opened('track', '#titleinfo .trkgo')) {
+    await c.reach('track: its tiers', inPage('.trows .trow'));
+    await c.fact(
+      'track: thirty tiers',
+      `document.querySelectorAll('.overlay.subpage:not(.morepage) .trow').length === 30`,
+    );
+    await c.closePage('track');
+  }
+  if (await opened('events', '#titleinfo .evgo')) {
+    await c.reach('events: its banner', inPage('.evban b'));
+    await c.fact('events: the calendar', inPage('.evcal .cds'));
+    await c.closePage('events');
   }
 
   // the settings' second page, and back to the first

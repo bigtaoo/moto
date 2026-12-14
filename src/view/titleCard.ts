@@ -17,6 +17,7 @@ import { stageName } from '../names';
 import type { Save } from '../meta';
 import type { Unlocked } from '../rewards';
 import type { Free } from '../free';
+import { fillLive, welcomeCheck } from './liveSlot';
 
 export interface TitleCardActions {
   /** Achievements the boot found won (an older save, a long streak): marked new on the card. */
@@ -137,6 +138,15 @@ function fillMore(save: Save, on: TitleCardActions, redraw: () => void): void {
   body.innerHTML = moreInfo(save, on.ach, ad);
   if (ad) tele.adOffer('streak_double');
   wire(body, save, on, redraw);
+  fillLive(body, save, {
+    app: on.app,
+    onTitle: on.onTitle,
+    ride: (f) => {
+      closeMore();
+      on.free(f);
+    },
+    redraw,
+  });
 }
 
 /** T06: the More page, a screen of its own over the title (its Back, or the backdrop, closes it). */
@@ -175,4 +185,5 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   wire(info, save, on, redraw);
   if (more?.el.isConnected) fillMore(save, on, redraw);
   else more = null;
+  welcomeCheck(save, on.app, redraw);
 }

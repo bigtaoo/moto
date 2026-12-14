@@ -274,4 +274,7 @@ export const ZH: Table = {
   nmWeek: '每周任务',
   nmPit: '维修区',
   nmBook: '图鉴',
+  // T11
+  nmTrack: '进度轨',
+  nmEvents: '限时活动',
 };

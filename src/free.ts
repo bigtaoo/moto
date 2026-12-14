@@ -7,6 +7,7 @@
 import * as L from './sim/ladder';
 import type { World } from './sim/world';
 import type { Mutator } from './sim/fun';
+import type { WeaponKind } from './sim/config';
 import type { Save } from './meta';
 import { isOpen } from './opens';
 import { reached } from './garageRules';
@@ -32,6 +33,21 @@ export interface Free {
   stake: number;
   /** S14: ridden on this week's theme (the weekly mutator), from the week page. */
   mut?: Mutator;
+  /** T11: a run of the week's event (src/events.ts): its week, its track and the rules on top of `mut`. */
+  ev?: FreeEvent;
+}
+
+/** What an event run adds to a free race; all of it things the race already knows how to do. */
+export interface FreeEvent {
+  w: number;
+  /** The rule set's id (src/events.ts RECIPES), for its name. */
+  id: string;
+  /** Its name in the player's language, for the race's pill: the page that starts the run has the late words loaded, the race does not. */
+  name: string;
+  seed: number;
+  boss: boolean;
+  weapon?: WeaponKind;
+  wingman: boolean;
 }
 
 /** Free races open as the security shift does: with the first cup over, there is both a track to pick

@@ -274,4 +274,7 @@ export const RU: Table = {
   nmWeek: 'Задания недели',
   nmPit: 'Бокс',
   nmBook: 'Книга',
+  // T11
+  nmTrack: 'Пропуск',
+  nmEvents: 'События',
 };

@@ -274,4 +274,7 @@ export const ID: Table = {
   nmWeek: 'Tugas mingguan',
   nmPit: 'Pit',
   nmBook: 'Buku',
+  // T11
+  nmTrack: 'Pass',
+  nmEvents: 'Event',
 };

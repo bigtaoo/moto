@@ -37,6 +37,9 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   // T06 (v5 -> v6): the systems the old unlock table had already opened stay open (src/opens.ts)
   expect(s.open).toEqual(keptAt(s.races as number));
   delete s.open;
+  // T11 (still v6, an added field): no track, event or welcome back yet (src/live.ts)
+  expect(s.live).toEqual({});
+  delete s.live;
   return s;
 }
 
