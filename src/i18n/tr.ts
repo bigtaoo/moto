@@ -274,4 +274,7 @@ export const TR: Table = {
   nmWeek: 'Haftalık görevler',
   nmPit: 'Pit',
   nmBook: 'Kitap',
+  // T11
+  nmTrack: 'Bilet',
+  nmEvents: 'Etkinlikler',
 };

@@ -19,6 +19,8 @@ const NAME: Record<Sys, Key> = {
   looks: 'looks',
   pit: 'nmPit',
   book: 'nmBook',
+  track: 'nmTrack',
+  events: 'nmEvents',
 };
 
 const ICON: Record<Sys, IconName> = {
@@ -31,6 +33,8 @@ const ICON: Record<Sys, IconName> = {
   looks: 'wrench',
   pit: 'wrench',
   book: 'star',
+  track: 'up',
+  events: 'flame',
 };
 
 /** The system's name, with its icon. */

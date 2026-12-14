@@ -120,6 +120,8 @@ export interface Save {
   mon: Record<string, unknown>;
   /** T06: systems an older save had open that today's table (src/opens.ts) opens later; kept for good. */
   open: Sys[];
+  /** T11: the progress track, the week's event and the welcome back (src/live.ts checks it where it is read). */
+  live: Record<string, unknown>;
 }
 
 /** An object field kept as it is (a lazy chunk checks what is inside); anything else is a fresh `{}`. */
@@ -131,7 +133,7 @@ const num = (v: unknown): number => {
 const whole = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 
 /** T01: how many paints, hats and back items there are with src/wardrobe.ts in (a test holds these to it). */
-export const LOOKS = { paint: 15, hat: 20, back: 8 } as const;
+export const LOOKS = { paint: 21, hat: 20, back: 8 } as const;
 
 /** T01: `mon`, field by field -- what a lazy chunk reads from it is the right type; anything else is left. */
 function readMon(m: Record<string, unknown>): Record<string, unknown> {
@@ -225,6 +227,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     col: {},
     mon: {},
     open: [],
+    live: {},
   };
   if (!raw) return { save: fresh, ok: true };
   let parsed: unknown;
@@ -336,6 +339,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       col: rec(s.col),
       mon: readMon(rec(s.mon)),
       open: Array.isArray(s.open) ? SYSTEMS.filter((k) => (s.open as unknown[]).includes(k)) : [],
+      live: rec(s.live),
     };
     if (save.v > SAVE_V) {
       const more: Record<string, unknown> = {};

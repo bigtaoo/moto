@@ -79,7 +79,13 @@ function looks(save: Save, k: Wardrobe, n: number, skip: (i: number) => boolean)
 export function shopHtml(save: Save): string {
   // the rebuild paints show from the last season on, locked until the rebuild that gives them (S13)
   const late = save.tier === TIERS.length - 1 || save.reborn > 0;
-  const paints = looks(save, 'paint', PAINTS.length, (i) => !!PAINTS[i].reborn && !late);
+  // T11: a progress-track paint only shows once owned -- it is a period's prize, not a goal on the rack
+  const paints = looks(
+    save,
+    'paint',
+    PAINTS.length,
+    (i) => (!!PAINTS[i].reborn && !late) || (source('paint', i) === 'track' && !save.paint.owned.includes(i)),
+  );
   const hats = looks(save, 'hat', HATS.length, () => false);
   const backs = looks(save, 'back', BACKS.length, () => false);
   const g = rivals()?.talk.gearText();

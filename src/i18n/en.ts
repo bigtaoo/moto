@@ -280,6 +280,9 @@ export const EN = {
   nmWeek: 'Weekly tasks',
   nmPit: 'Pit',
   nmBook: 'Book',
+  // T11
+  nmTrack: 'Pass',
+  nmEvents: 'Events',
 };
 
 export type Key = keyof typeof EN;

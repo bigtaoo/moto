@@ -275,4 +275,7 @@ export const KO: Table = {
   nmWeek: '주간 과제',
   nmPit: '피트',
   nmBook: '도감',
+  // T11
+  nmTrack: '패스',
+  nmEvents: '이벤트',
 };

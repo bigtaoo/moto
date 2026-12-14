@@ -10,7 +10,7 @@ import { VEHICLES } from './sim/ladder';
 import { today } from './daily';
 import type { WorldOpts } from './sim/types';
 import type { Save } from './meta';
-import type { Free } from './free';
+import type { Free, FreeEvent } from './free';
 import { gameNow } from './clock';
 
 /** The most heat a bribed race can reach (LAW.HEAT): T07 made it none, so every fine is the no-star one and the buggies never come sooner or keener for a fight. */
@@ -26,6 +26,27 @@ export interface RaceMode {
   length?: number;
 }
 
+/** An event run: the career's stage and garage, the week's track, and the event's boss, weapon or teammate. */
+function eventOpts(save: Save, m: RaceMode, ev: FreeEvent): WorldOpts {
+  const f = m.free as Free;
+  return {
+    seed: ev.seed,
+    chase: false,
+    upgrades: fitted(save, true),
+    grudges: [],
+    length: m.length,
+    div: f.div,
+    tier: f.tier,
+    endless: f.tier < save.tier ? 0 : save.endless,
+    rookie: -1,
+    vehicle: save.garage.cur,
+    weapon: ev.weapon,
+    boss: ev.boss,
+    mutator: f.mut,
+    wingman: ev.wingman,
+  };
+}
+
 export function raceOpts(save: Save, m: RaceMode): WorldOpts {
   // the day's race is built from the day and nothing else: the same race for everyone who rides it
   if (m.daily) return { ...dailyOpts(today()), length: m.length };
@@ -36,6 +57,9 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
   const seed = ((save.races * 7919 + 17) % 99991) + 1;
   const nem = side ? null : save.feud.nemesis;
   const trial = save.mon.trial;
+  // T11: an event run (src/events.ts) is a free race with the event's own track and rules
+  const ev = m.free?.ev;
+  if (ev) return eventOpts(save, m, ev);
   return {
     seed: m.chase ? seed + 5003 * m.n : m.free ? seed + 7919 * m.n : seed,
     chase: m.chase,

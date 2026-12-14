@@ -33,6 +33,9 @@ import { HP_COST, HP_CURVE, upgradePrice } from '../../src/garageRules';
 import * as RG from '../../src/rebirthGifts';
 import { MEND } from '../../src/streakMend';
 import type { Save } from '../../src/meta';
+import * as SN from '../../src/season';
+import * as EV from '../../src/events';
+import * as WB from '../../src/welcome';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', '平衡表.md');
 const md: string[] = [];
@@ -314,7 +317,7 @@ p(
   '',
 );
 const RARITY = ['普通', '稀有', '史诗', '传说'];
-const SOURCE = { shop: '商店', week: '周任务', book: '图鉴', ach: '成就', reborn: '重造' } as const;
+const SOURCE = { shop: '商店', week: '周任务', book: '图鉴', ach: '成就', reborn: '重造', track: '进度轨' } as const;
 const sale = (tier: number) => (tier === S.NOT_SOLD ? '不卖' : L.TIERS[tier].name);
 const from = (k: S.Wardrobe, i: number) => {
   const r = S.PAINTS[i]?.reborn;
@@ -444,6 +447,44 @@ p(
   '## 连登补签（T07）',
   '',
   `漏了正好一天、原来连登至少 2 天时，回来的那天可以补回：花 ${MEND.perDay} × 日倍数 × min(原天数, ${MEND.days}) 现金，或看一次激励广告（\`streak_mend\`）；每个 UTC 周一次。补回后今天算原连登的下一天，当天的差价当场补发（\`src/streakMend.ts\`）。第一站补 7 天连登 ${money(MEND.perDay * MEND.days * dayMult(L.stage(0, 0).prize))}，最后一站 ${money(Math.round((MEND.perDay * MEND.days * dayMult(L.stage(L.DIVISIONS.length - 1, L.TIERS.length - 1).prize)) / 10) * 10)}。`,
+  '',
+);
+
+// T11 (§3.3.134): the progress track, the events, the welcome back
+const m0 = dayMult(L.stage(0, 0).prize);
+const mN = dayMult(L.stage(L.DIVISIONS.length - 1, L.TIERS.length - 1).prize);
+const r10 = (x: number) => Math.round(x / 10) * 10;
+const trackCashAll = (m: number) =>
+  Array.from({ length: SN.TIERS }, (_, i) => SN.rewardAt(i + 1, 0, m)).reduce(
+    (a, r) => a + (r.kind === 'cash' ? r.n : 0),
+    0,
+  );
+const trackShowAll = Object.values(SN.TRACK_SHOW).reduce((a, b) => a + b, 0);
+p(
+  '## 进度轨（T11）',
+  '',
+  `一期 ${SN.SEASON_WEEKS} 个 UTC 周（从周一起），${SN.TIERS} 级，每级 ${SN.TIER_PTS} 分。积分：每局 ${SN.PTS.race}，每个每日挑战 ${SN.PTS.daily}，每个周任务 ${SN.PTS.week}，活动比赛再加 ${SN.PTS.event}，活动目标和回归目标另给。现金级付 (${SN.trackCash(0)} + 10 × 级数) × 日倍数，每 5 级付表演奖金，第 ${SN.TIERS} 级是本期涂装（共 ${W.TRACK_PAINTS.length} 套，按期轮流；已有就改发 ${money(SN.LOOK_SHOW)} 表演奖金）。期末没领的作废。免费，没有付费档。`,
+  `整条轨的现金：第一站 ${money(trackCashAll(m0))}，最后一站 ${money(trackCashAll(mN))}；表演奖金 ${money(trackShowAll)}。`,
+  '',
+);
+p(...head('级', '表演奖金'));
+for (const [k, v] of Object.entries(SN.TRACK_SHOW)) p(row(k, money(v)));
+p(
+  '',
+  '## 限时活动（T11）',
+  '',
+  `每个 UTC 周一场，${EV.RECIPES.length} 套规则按周轮流（步长 3，不会连着两周一样），长 3–5 天，总在下周一 00:00 UTC 结束。首局付 ${EV.EV_FIRST} × 日倍数（第一站 ${money(r10(EV.EV_FIRST * m0))}，最后一站 ${money(r10(EV.EV_FIRST * mN))}）；本周最好一局到分数目标当场付。本周榜留最好的 ${EV.EV_TOP} 局。`,
+  '',
+);
+p(...head('目标分', '现金（× 日倍数）', '表演奖金', '进度轨积分'));
+for (const g of EV.EV_GOALS) p(row(g.at, g.cash ? money(g.cash) : '—', g.show ? money(g.show) : '—', g.pts));
+p('', ...head('规则', '突变', '首领', '开局武器', '队友'));
+for (const r of EV.RECIPES) p(row(`\`${r.id}\``, r.mut, r.boss ? '有' : '—', r.weapon ?? '—', r.wingman ? '有' : '—'));
+p(
+  '',
+  '## 回归礼（T11）',
+  '',
+  `离开 ${WB.AWAY_DAYS} 天以上回来（周任务开放后），送 ${WB.WB_CASH} × 日倍数现金和 ${money(WB.WB_SHOW)} 表演奖金，并开一个目标：${WB.WB_DAYS} 天内跑 ${WB.WB_RACES} 局，付 ${WB.WB_GOAL_CASH} × 日倍数和 ${WB.WB_GOAL_PTS} 进度轨积分。两次回归礼至少隔 ${WB.WB_EVERY} 天。`,
   '',
 );
 

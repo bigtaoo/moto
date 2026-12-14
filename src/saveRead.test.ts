@@ -25,7 +25,7 @@ describe('reading a save, at its edges (T01)', () => {
     expect(S.PAINTS.length).toBe(LOOKS.paint);
     const s = parseSave(
       raw({
-        paint: { cur: 14, owned: [14, 15, 40] },
+        paint: { cur: 14, owned: [14, 21, 40] },
         hat: { cur: 20, owned: [19, 20, 63] },
         back: { cur: 7, owned: [7, 8, 63] },
       }),

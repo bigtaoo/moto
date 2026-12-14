@@ -134,23 +134,31 @@ export class RaceRun {
     const { free, daily } = this.p.flow;
     const nem = w.chase || free || daily ? null : save.feud.nemesis;
     // the daily's twist is the day's, and it pays no purse: "this week · prize ×1.25" would be two lies
-    const extra = daily
+    // T11: an event run is a free race with no stake, and its twist pays nothing extra: the event's name and its twist
+    const ev = free?.ev;
+    const extra = ev
       ? w.mutator
-        ? t('dRaceMut', { name: t(`mut_${w.mutator}`) })
+        ? t(`mut_${w.mutator}`)
         : ''
-      : w.mutator
-        ? t('mutPill', { name: t(`mut_${w.mutator}`) })
-        : w.boss >= 0
-          ? `${t('bossPill', { n: Math.round(BOSS.pay * w.div.prize) })} · ${t('x2pts')}`
-          : '';
+      : daily
+        ? w.mutator
+          ? t('dRaceMut', { name: t(`mut_${w.mutator}`) })
+          : ''
+        : w.mutator
+          ? t('mutPill', { name: t(`mut_${w.mutator}`) })
+          : w.boss >= 0
+            ? `${t('bossPill', { n: Math.round(BOSS.pay * w.div.prize) })} · ${t('x2pts')}`
+            : '';
     // a free race is nobody's cup: the stage's name and the stake, not "race 1 of 4" (3.3.69)
     const league = w.chase
       ? t('shiftPill')
-      : daily
-        ? `${stageLabel(w.div, w.divIndex)} · ${t('dRace')}`
-        : free
-          ? `${stageLabel(w.div, w.divIndex)} · ${t('freeStake')} ${money(free.stake)}`
-          : t('pill', { div: stageLabel(w.div, w.divIndex), n: save.cup.race + 1, m: cupRaces(save.cup) });
+      : ev
+        ? `${stageLabel(w.div, w.divIndex)}${ev.name ? ` · ${ev.name}` : ''}`
+        : daily
+          ? `${stageLabel(w.div, w.divIndex)} · ${t('dRace')}`
+          : free
+            ? `${stageLabel(w.div, w.divIndex)} · ${t('freeStake')} ${money(free.stake)}`
+            : t('pill', { div: stageLabel(w.div, w.divIndex), n: save.cup.race + 1, m: cupRaces(save.cup) });
     this.p.hud.setLeague(league, extra);
     this.p.hud.setNemesis(nem, nem ? riderName(nem.id) : '', Math.round(REVENGE_PAY * w.div.prize));
   }

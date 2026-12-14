@@ -10,7 +10,7 @@
 import * as S from './shop';
 
 export type Rarity = 0 | 1 | 2 | 3;
-export type Source = 'shop' | 'week' | 'book' | 'ach' | 'reborn';
+export type Source = 'shop' | 'week' | 'book' | 'ach' | 'reborn' | 'track';
 export interface Look {
   k: S.Wardrobe;
   i: number;
@@ -58,14 +58,22 @@ const BACKS: Extra[] = [
   given('wings', 3, 'book'),
   given('jetpack', 3, 'ach'),
 ];
-/** Paints 10..14. */
+/** Paints 10..20: 15..20 are the progress track's, one a period (T11, src/season.ts). */
 const PAINTS: (S.Paint & { tier: number; rare: Rarity; src: Source })[] = [
   { body: 0x3a6fd8, ride: 0xf2c230, mark: 0xffffff, price: 2400, tier: 0, rare: 0, src: 'shop' },
   { body: 0x101418, ride: 0x39ff88, mark: 0x39ff88, price: 9000, tier: 1, rare: 1, src: 'shop' },
   { body: 0xffd84a, ride: 0x3b2a1a, mark: 0x111111, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'week' },
   { body: 0xb8e1ff, ride: 0xffffff, mark: 0x4aa3ff, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'week' },
   { body: 0x2b0f3a, ride: 0xff8a00, mark: 0xfff3a0, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'book' },
+  { body: 0x0f6b5c, ride: 0xff5fa2, mark: 0xfff3a0, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'track' },
+  { body: 0xf05a28, ride: 0x1b1b3a, mark: 0x7fe3ff, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'track' },
+  { body: 0xe8e2d0, ride: 0xc0392b, mark: 0x1f3a93, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'track' },
+  { body: 0x5b2a86, ride: 0xc6ff3a, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'track' },
+  { body: 0x1d2b53, ride: 0xffb000, mark: 0xff4d6d, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'track' },
+  { body: 0x9be564, ride: 0x2e1a47, mark: 0xff8a00, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'track' },
 ];
+/** The progress track's paints, in the order the periods give them out. */
+export const TRACK_PAINTS: readonly number[] = [15, 16, 17, 18, 19, 20];
 
 /** The first screen's lengths: where the new things start. */
 export const OLD = { paint: 10, hat: 7, back: 1 } as const;

@@ -274,4 +274,7 @@ export const JA: Table = {
   nmWeek: '週間タスク',
   nmPit: 'ピット',
   nmBook: '図鑑',
+  // T11
+  nmTrack: 'パス',
+  nmEvents: 'イベント',
 };

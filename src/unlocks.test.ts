@@ -32,7 +32,19 @@ describe('what a race opened', () => {
       expect(news.length).toBeLessThanOrEqual(1);
       for (const x of news) if (x.kind === 'sys') seen.push(x.sys);
     }
-    expect(seen).toEqual(['daily', 'rides', 'shift', 'launch', 'free', 'week', 'looks', 'pit', 'book']);
+    expect(seen).toEqual([
+      'daily',
+      'rides',
+      'shift',
+      'launch',
+      'free',
+      'week',
+      'looks',
+      'pit',
+      'book',
+      'track',
+      'events',
+    ]);
     expect(new Set(Object.values(OPEN_AT)).size).toBe(SYSTEMS.length);
   });
 

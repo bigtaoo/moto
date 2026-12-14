@@ -23,6 +23,7 @@ import type { ShiftResult } from '../shift';
 import type { PitOut } from '../pit';
 import type { ShiftActions, FreeActions, DailyRaceActions } from './sideResults';
 import type { ResultsScreen } from './resultsScreen';
+import type { EventResult, EventActions } from './eventResults';
 
 export interface League {
   /** The division this race was in. */
@@ -153,6 +154,10 @@ export class Results {
 
   showDailyRace(r: DailyRaceResult, save: Save, on: DailyRaceActions): void {
     this.run((s) => s.showDailyRace(r, save, on));
+  }
+
+  showEvent(r: EventResult, save: Save, on: EventActions): void {
+    this.run((s) => s.showEvent(r, save, on));
   }
 
   show(res: RaceResult, save: Save, on: ResultActions): void {

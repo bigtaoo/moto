@@ -54,7 +54,7 @@ describe('the save keeps the collection safely', () => {
 describe('the wardrobe', () => {
   it('has about 20 hats, 15 paints and 8 back items, old indices first', () => {
     expect(HATS.length).toBe(20);
-    expect(PAINTS.length).toBe(15);
+    expect(PAINTS.length).toBe(21);
     expect(BACKS.length).toBe(8);
     expect(count('hat')).toBe(20);
     expect(HATS[0]).toBe('none');
@@ -69,7 +69,7 @@ describe('the wardrobe', () => {
       for (let i = 0; i < count(k); i++) {
         const r = rarity(k, i);
         const src = source(k, i);
-        if (r === 2) expect(src, `${k}${i}`).toBe('week');
+        if (r === 2) expect(['week', 'track'], `${k}${i}`).toContain(src);
         if (r === 3) expect(['book', 'ach', 'reborn'], `${k}${i}`).toContain(src);
         if (src !== 'shop') expect(wearTier(k, i) === NOT_SOLD || src === 'reborn', `${k}${i}`).toBe(true);
       }

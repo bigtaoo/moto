@@ -1,0 +1,57 @@
+/* T11 (§3.3.134): the progress track, the events and the welcome back -- the More page's block (the event
+   calendar) and their three pages. Loaded with them, not on the first screen. */
+.liveslot:empty { display: none; }
+.liveslot .tiles.mini:empty { display: none; }
+.shift.evgo.on { border-color: var(--pink); }
+.shift.has { position: relative; }
+.shift.has::after {
+  content: ''; position: absolute; top: -6px; right: -6px; width: 9px; height: 9px;
+  border-radius: 50%; background: var(--yellow); border: 2px solid var(--ink);
+}
+.wbrow b { color: var(--green); }
+/* the next two weeks: fourteen days in two rows of seven, each event its own colour */
+.evcal { margin: 8px 0 4px; }
+.evcal .cuphead { margin-bottom: 4px; }
+.cds { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.cd { display: flex; flex-direction: column; align-items: center; font-style: normal; padding: 2px 0; border: 2px solid var(--mute); border-radius: 6px; line-height: 1.1; }
+.cd small { font-size: 9px; opacity: 0.7; text-transform: uppercase; }
+.cd b { font-size: 13px; }
+.cd.on.e0, .sw.e0 { background: var(--pink); border-color: var(--ink); color: var(--paper); }
+.cd.on.e1, .sw.e1 { background: var(--sky); border-color: var(--ink); color: var(--ink); }
+.cd.now { outline: 3px solid var(--yellow); outline-offset: -1px; font-weight: 900; }
+.cn { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-top: 4px; }
+.cn span { flex: 1; font-weight: 900; text-align: left; }
+.cn small { opacity: 0.7; }
+.sw.e0, .sw.e1 { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 3px; }
+/* the track's page */
+.trkhead { display: flex; flex-direction: column; gap: 4px; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+.trkhead > span { font-size: 18px; font-weight: 900; color: var(--yellow); display: flex; align-items: center; gap: 6px; }
+.trkhead small { font-size: 12px; opacity: 0.85; }
+.trkhead .bar { height: 8px; }
+.trkclaim { width: 100%; margin: 0 0 8px; background: var(--yellow); box-shadow: 0 3px 0 var(--ink); }
+.trows { display: flex; flex-direction: column; align-self: stretch; width: 100%; box-sizing: border-box; gap: 3px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
+.trow { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border: 2px solid var(--mute); border-radius: 8px; font-size: 13px; }
+.trow > em { flex: none; font-style: normal; font-weight: 900; width: 22px; text-align: center; opacity: 0.6; }
+.trow > span { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; text-align: left; }
+.trow > span small { opacity: 0.7; font-size: 11px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trow > small { flex: none; font-size: 11px; opacity: 0.6; min-width: 34px; text-align: right; }
+.trow.tshow { border-color: var(--sky); }
+.trow.tlook { border-color: var(--pink); border-width: 3px; }
+.trow.tlook .sw { width: 36px; height: 36px; margin: 0; flex: none; }
+.trow.ready { background: var(--panel-warm); border-color: var(--ink); }
+.trow.ready > small { opacity: 1; color: var(--pink); }
+.trow.got { opacity: 0.55; }
+.trow.got > small { color: var(--green); opacity: 1; }
+/* the event's page */
+.evban .evmut { font-weight: 900; color: var(--pink); }
+.evride { width: 100%; margin: 0 0 8px; background: var(--yellow); box-shadow: 0 3px 0 var(--ink); }
+.evpage .evboard .tl { padding: 2px 4px; }
+/* the welcome back */
+.wbgift { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px; margin-bottom: 8px; border: 3px solid var(--ink); border-radius: 12px; background: var(--yellow); }
+.wbgift p { margin: 0; font-weight: 700; }
+.wbgift b { font-size: 26px; }
+.wbgift small { font-weight: 700; opacity: 0.8; }
+.wbgift .ic { font-size: 28px; }
+.wbtake { width: 100%; margin-top: 8px; }
+.evboard { margin: 6px 0; }
+.evboard .tl.me { background: var(--yellow); border-radius: 6px; font-weight: 900; }

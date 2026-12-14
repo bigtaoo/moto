@@ -13,6 +13,7 @@ import { tallyLater } from './raceEnd';
 import * as funnel from './funnel';
 import type { Results } from './view/results';
 import type { World } from './sim/world';
+import { load } from './lazy';
 
 /** What a side race needs of the app (src/app/director.ts): the save, the card, and the ways out of it. */
 export interface SideCtx {
@@ -33,6 +34,11 @@ export interface SideCtx {
 
 /** A free race is over: the stake pays by place, and nothing in the career has moved. */
 export function finishFree(c: SideCtx, w: World, f: Free, falls: number): void {
+  // T11: an event run is a free race with no stake and a board of its own; settled in its own chunk
+  if (f.ev) {
+    void load('eventRace', () => import('./eventRace')).then((m) => m?.finishEvent(c, w, f, falls));
+    return;
+  }
   const r = settleFree(c.save, w, f);
   storeSave(c.save);
   tallyLater(c.save, w, falls);

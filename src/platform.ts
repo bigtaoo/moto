@@ -245,7 +245,9 @@ export function showRewarded(placement: string): Promise<boolean> {
  * takedowns, and the daily challenge's points. Both only ever climb, which is what lets `sent` below
  * hold the last number each one got and skip a write that would say the same thing again.
  */
-export type BoardId = 'takedowns' | 'daily_points';
+/** T11: `event_points` (every event's best, added up) is written only once the board exists in the console
+ *  (src/eventBoard.ts); it is not in BOARDS, so nothing shows it until then. */
+export type BoardId = 'takedowns' | 'daily_points' | 'event_points';
 export const BOARDS: BoardId[] = ['takedowns', 'daily_points'];
 export type BoardType = 'not_available' | 'in_game' | 'native' | 'native_popup';
 export interface BoardEntry {
@@ -263,7 +265,7 @@ export const boardType = (): BoardType => {
 /** How a board call failed, as one of two words (no messages in analytics). */
 const why = (e: unknown): string => (e instanceof Error && e.message.endsWith('timed out') ? 'timeout' : 'error');
 
-const sent: Record<BoardId, number> = { takedowns: -1, daily_points: -1 };
+const sent: Record<BoardId, number> = { takedowns: -1, daily_points: -1, event_points: -1 };
 /** The player's score after a race; skipped where there is no board, or when it hasn't changed. A failed
  *  write is tried again after the next race. `board_write{ok}` says whether it landed (3.3.63). */
 export function submitScore(board: BoardId, score: number): void {
