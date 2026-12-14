@@ -19,6 +19,11 @@
 .wkprize small { font-size: 11px; opacity: 0.75; }
 .wkprize em { font-style: normal; font-size: 11px; font-weight: 900; color: var(--pink); text-transform: uppercase; }
 .wkprize.got { border-style: solid; font-weight: 900; color: var(--green); }
+/* T07: the streak's mend, over the calendar (src/streakMend.ts) */
+.mend { display: flex; align-items: center; gap: 8px; padding: 8px; margin: 6px 0; border: 3px solid var(--pink); border-radius: 10px; }
+.mend > span:first-child { flex: 1; display: flex; flex-direction: column; text-align: left; }
+.mend small { font-size: 12px; opacity: 0.75; }
+.mendgo { display: flex; flex-direction: column; gap: 4px; }
 .cals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0; }
 .cal { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 2px solid var(--mute); border-radius: 8px; font-size: 12px; min-height: 64px; justify-content: space-between; }
 .cal.got { border-color: var(--green); color: var(--green); }

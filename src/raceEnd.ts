@@ -19,6 +19,7 @@ import * as platform from './platform';
 import * as funnel from './funnel';
 import * as tele from './telemetry';
 import { load } from './lazy';
+import { frameOf } from './rebirthGifts';
 
 /**
  * What a race counts beyond its pay -- the profile (S11, cup races: `prof`), the week, the book and S14's
@@ -105,6 +106,7 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
       next: stageName(save.div, save.tier, save.endless),
       season: tierName(save.tier),
       plate: (save.pit.plate ?? 0) > today(),
+      frame: frameOf(save.reborn),
     },
     feud: { out: s.feud, nemesis: save.feud.nemesis, name: riderName },
     daily,

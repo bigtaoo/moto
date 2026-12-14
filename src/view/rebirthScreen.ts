@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { tl, type LateKey } from '../i18n/late';
 import { rebirthPaint, rebuildNow, type Rebuilt } from '../rebirth';
 import { canRebuild, rebirthNeed } from '../rebirthRule';
-import { rebornPay } from '../career';
+import { giftsAt, sealHtml, type Metal } from '../rebirthGifts';
 import { PAINTS } from '../shop';
 import { TIERS } from '../sim/ladder';
 import { stageName, tierName } from '../names';
@@ -32,17 +32,34 @@ function swatch(i: number): string {
   return `<span class="rbsw" style="background:linear-gradient(135deg, ${hex(p.body)} 0 55%, ${hex(p.ride)} 55%)"><i style="background:${hex(p.mark)}"></i></span>`;
 }
 
-/** The badge: a seal with the rebuild's number on it. */
-const seal = (n: number) => `<div class="rbseal"><b>${n}</b></div>`;
+const metalName = (m: Metal): string => tl(`rbM_${m}` as LateKey);
 
-/** What the next rebuild gives: the badge, the pay and (for the first four) a paint. */
+/** T07: the seal's line, which names its metal from the fifth rebuild on (src/rebirthGifts.ts). */
+function sealLine(n: number): string {
+  const g = giftsAt(n);
+  if (g.metal === 'plain') return tl('rbBadge', { n });
+  return `${tl('rbBadge', { n })} · ${tl(g.stars > 0 ? 'rbSealStar' : 'rbSeal', { metal: metalName(g.metal), n: g.stars })}`;
+}
+
+/** The frame's row, on the rebuild that first gives a frame or changes its metal. */
+const frameRow = (n: number): string => {
+  const g = giftsAt(n);
+  return g.newFrame
+    ? `<span class="rbfr fr-${g.metal}">${n}</span><span>${tl('rbFrame', { metal: metalName(g.metal) })}</span>`
+    : '';
+};
+
+/** What the next rebuild gives: the badge, the pay, and a paint (the first four) or a frame (from the fifth). */
 function gets(save: Save): string {
   const n = save.reborn + 1;
   const paint = rebirthPaint(n);
+  const pay = times(giftsAt(n).pay);
+  const fr = frameRow(n);
   return `<div class="rbgets"><div class="cuphead">${tl('rbGet')}</div>
-    <div class="rbrow">${seal(n)}<span>${tl('rbBadge', { n })}</span></div>
-    <div class="rbrow"><span class="rbx">×${times(rebornPay(n))}</span><span>${tl('rbPay', { x: times(rebornPay(n)) })}</span></div>
-    ${paint >= 0 ? `<div class="rbrow">${swatch(paint)}<span>${tl('rbPaint', { name: paintName(paint) })}</span></div>` : ''}</div>`;
+    <div class="rbrow">${sealHtml(n)}<span>${sealLine(n)}</span></div>
+    <div class="rbrow"><span class="rbx">×${pay}</span><span>${tl('rbPay', { x: pay })}</span></div>
+    ${paint >= 0 ? `<div class="rbrow">${swatch(paint)}<span>${tl('rbPaint', { name: paintName(paint) })}</span></div>` : ''}
+    ${fr ? `<div class="rbrow">${fr}</div>` : ''}</div>`;
 }
 
 /**
@@ -91,9 +108,10 @@ function sure(el: HTMLElement, save: Save, close: () => void, done: () => void):
 function ceremony(card: HTMLElement, r: Rebuilt, done: () => void, el: HTMLElement): void {
   el.classList.add('show');
   card.innerHTML = `<div class="rbrays"></div><h2 class="win rbtitle">${tl('rbDone')}</h2>
-    <div class="rbstamp">${seal(r.n)}</div><div class="rbline rb1">${tl('rbBadge', { n: r.n })}</div>
+    <div class="rbstamp">${sealHtml(r.n)}</div><div class="rbline rb1">${sealLine(r.n)}</div>
     <div class="rbline rb2"><s>×${times(r.was)}</s> <span class="rbx">×${times(r.pay)}</span></div>
     ${r.paint >= 0 ? `<div class="rbline rb3">${swatch(r.paint)}<span>${paintName(r.paint)}</span></div>` : ''}
+    ${frameRow(r.n) ? `<div class="rbline rb3">${frameRow(r.n)}</div>` : ''}
     <button class="primary rbride">${tl('rbRide')} ${icon('play')}</button>`;
   sfx.fanfare();
   need<HTMLButtonElement>(card, '.rbride').onclick = () => {

@@ -15,7 +15,9 @@ import { freeOpen, type Free } from '../free';
 import { t, money, type Key } from '../i18n';
 import { tl, loadLate, type LateKey } from '../i18n/late';
 import type { Save } from '../meta';
-import { adStepHtml, bindAds } from './adButtons';
+import { adStepHtml, adMendHtml, bindAds } from './adButtons';
+import { mendable, mendPrice, mendNow } from '../streakMend';
+import { cue } from '../cues';
 import '../style.collect.css';
 import { gameNow } from '../clock';
 
@@ -101,13 +103,35 @@ export function calendarHtml(save: Save): string {
     const pay = Math.round(STREAK_PAY[Math.min(n, STREAK_PAY.length) - 1] * mult);
     return `<div class="cal ${cls}"><small>${tl('calDay', { n })}</small>${n < s.n ? icon('star') : n === s.n ? icon('flame') : ''}<b>+${money(pay)}</b></div>`;
   }).join('');
-  return `<div class="cuphead">${t('streakDay', { n: s.n })}</div><div class="cals">${days}</div><p class="ptip">${tl('calTip')}</p>`;
+  return `<div class="cuphead">${t('streakDay', { n: s.n })}</div>${mendHtml(save)}<div class="cals">${days}</div><p class="ptip">${tl('calTip')}</p>`;
+}
+
+/** T07: the run a missed day broke, and the two ways to put it back (src/streakMend.ts); nothing otherwise. */
+function mendHtml(save: Save): string {
+  if (!mendable(save.streak)) return '';
+  const price = mendPrice(save);
+  return `<div class="mend"><span><b>${tl('mendHead', { n: save.streak.lost })}</b><small>${tl('mendTip')}</small></span>
+    <span class="mendgo"><button class="mendcash"${save.cash < price ? ' disabled' : ''}>${money(price)}</button>${adMendHtml(save)}</span></div>`;
 }
 
 /** Open the calendar over `app`. */
 export function openCalendar(app: HTMLElement, save: Save): void {
-  void loadLate().then(() => {
+  const draw = (): void => {
     const page = openPage(app, tl('calHead'), calendarHtml(save));
+    const again = () => {
+      if (!page.el.isConnected) return;
+      page.close();
+      draw();
+    };
+    const cash = page.el.querySelector<HTMLButtonElement>('.mendcash');
+    if (cash)
+      cash.onclick = () => {
+        if (!mendNow(save, 'cash')) return;
+        cue('coin');
+        again();
+      };
+    bindAds(page.el, save, again);
     page.el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
-  });
+  };
+  void loadLate().then(draw);
 }

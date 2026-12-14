@@ -14,6 +14,7 @@ import { TUNE_MAX } from '../tune';
 import { weekRows, weekStep } from '../weekly';
 import { colOf } from '../col';
 import { rows } from '../daily';
+import { mendNow, mendable } from '../streakMend';
 import { UP_NAMES, rideName, tuneOpen } from './garage';
 import type { Save } from '../meta';
 import '../style.store.css';
@@ -50,6 +51,13 @@ export function adStepHtml(save: Save, i: number): string {
   return `<button class="x2 adstep" data-ws="${i}">${play} ${tl('adStep', { n: weekStep(r.kind) })}</button>`;
 }
 
+/** T07: the streak calendar's mend for an ad, while the day's run can be mended (src/streakMend.ts). */
+export function adMendHtml(save: Save): string {
+  if (!mendable(save.streak) || !slotOpen(save, 'streak_mend')) return '';
+  offer('streak_mend');
+  return `<button class="x2" data-sm="1">${play} ${tl('mendAd')}</button>`;
+}
+
 /** Put a swap button on each of today's challenges not done yet, on the open daily page. */
 export async function addSwaps(page: HTMLElement, save: Save, redraw: () => void): Promise<void> {
   await loadLate();
@@ -81,4 +89,5 @@ export function bindAds(el: HTMLElement, save: Save, redraw: () => void): void {
   on('tr', 'test_ride', (v) => lendRide(save, Number(v)));
   on('ws', 'week_step', (i) => stepTask(save, Number(i)) !== null);
   on('ds', 'daily_swap', (i) => swapDaily(save, Number(i)));
+  on('sm', 'streak_mend', () => mendNow(save, 'ad'));
 }

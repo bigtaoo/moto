@@ -143,11 +143,11 @@ describe('the results screen does the shopping', () => {
     const first = at(0, 0);
     const last = at(L.DIVISIONS.length - 1, L.TIERS.length - 1);
     expect(first).toBe(CARRY.bat);
-    // the purse multiplies about elevenfold across the ladder; what a race pays the player barely doubles,
-    // and the weapon follows the pay (3.3.45)
+    // the purse multiplies about elevenfold across the ladder; the weapon follows what a race pays (3.3.45),
+    // and from T07 (3.3.127) a little steeper, about threefold, so it is not pocket change at Legend
     expect(L.stage(L.DIVISIONS.length - 1, L.TIERS.length - 1).prize).toBeGreaterThan(10);
-    expect(last).toBeGreaterThan(first);
-    expect(last).toBeLessThan(first * 2.5);
+    expect(last).toBeGreaterThan(first * 2.5);
+    expect(last).toBeLessThan(first * 4);
     // never cheaper further up a season (a new season restarts at the first division, purse and all)
     for (const tier of [0, 1, 2]) {
       let prev = 0;

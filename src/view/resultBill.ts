@@ -185,7 +185,7 @@ function leagueHtml(l: League, pips = ''): string {
     .filter((r) => r.rank <= 3 || r.me)
     .map(
       (r) =>
-        `<div class="st ${r.me ? (l.plate ? 'me plate' : 'me') : ''} ${r.rank <= 3 ? 'up' : ''}"><span>${r.rank}. ${r.name}</span><b>${r.pts}</b></div>`,
+        `<div class="st ${r.me ? `me${l.plate ? ' plate' : ''}${l.frame ? ` fr fr-${l.frame}` : ''}` : ''} ${r.rank <= 3 ? 'up' : ''}"><span>${r.rank}. ${r.name}</span><b>${r.pts}</b></div>`,
     )
     .join('');
   const e = l.end;

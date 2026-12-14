@@ -20,13 +20,20 @@ export interface Track {
   prize?: Look;
 }
 
+/**
+ * T07 (§3.3.127): every last tier is now a career's worth of play: the three careers of scripts/career.ts
+ * (skill 0.8, three rebuilds each, 311-483 races) all reach every one by the third rebuild, the slowest
+ * of them only just. The old ones asked for 5,000 knockdowns (a career made 2,500-3,600 by then), 150 wins
+ * and 100 weekly tasks -- years. The one ceiling left is the book's "all", which needs the store and the
+ * weekly rewards as well; the falls stay where they were, since they come by the hundred anyway.
+ */
 export const TRACKS: readonly Track[] = [
-  { id: 'kos', steps: [1000, 2500, 5000], pay: [2500, 5000, 10000], of: (s) => s.life.kos, prize: ASTRO },
-  { id: 'wins', steps: [10, 50, 150], pay: [1000, 3000, 8000], of: (s) => s.life.wins, prize: JETPACK },
-  { id: 'races', steps: [50, 200, 500], pay: [800, 2500, 6000], of: (s) => s.races },
-  { id: 'near', steps: [100, 500, 2000], pay: [800, 2500, 6000], of: (_, c) => c.n.near },
-  { id: 'shoves', steps: [100, 400, 1500], pay: [800, 2500, 6000], of: (_, c) => c.n.shoves },
-  { id: 'tasks', steps: [10, 40, 100], pay: [1000, 3000, 8000], of: (_, c) => c.n.tasks },
+  { id: 'kos', steps: [800, 1600, 2500], pay: [2500, 5000, 10000], of: (s) => s.life.kos, prize: ASTRO },
+  { id: 'wins', steps: [20, 50, 90], pay: [1000, 3000, 8000], of: (s) => s.life.wins, prize: JETPACK },
+  { id: 'races', steps: [50, 150, 300], pay: [800, 2500, 6000], of: (s) => s.races },
+  { id: 'near', steps: [100, 400, 900], pay: [800, 2500, 6000], of: (_, c) => c.n.near },
+  { id: 'shoves', steps: [100, 250, 450], pay: [800, 2500, 6000], of: (_, c) => c.n.shoves },
+  { id: 'tasks', steps: [10, 20, 30], pay: [1000, 3000, 8000], of: (_, c) => c.n.tasks },
   { id: 'book', steps: [25, 50, 0], pay: [1000, 3000, 8000], of: (_, __, b) => b },
   // the slapstick one: the game puts the player on the tarmac four to eight times a race by design
   { id: 'falls', steps: [100, 500], pay: [500, 1500], of: (_, c) => c.n.falls },

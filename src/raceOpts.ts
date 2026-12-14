@@ -13,8 +13,8 @@ import type { Save } from './meta';
 import type { Free } from './free';
 import { gameNow } from './clock';
 
-/** The most heat a bribed race can reach: one star (LAW.HEAT), so one buggy at a time and star-1 fines. */
-const PIT_HEAT = 1;
+/** The most heat a bribed race can reach (LAW.HEAT): T07 made it none, so every fine is the no-star one and the buggies never come sooner or keener for a fight. */
+export const PIT_HEAT = 0;
 
 /** `n`: which shift or free race of this session it is, so each gets a seed of its own. */
 export interface RaceMode {

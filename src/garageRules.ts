@@ -8,9 +8,27 @@ import { tierName } from './names';
 
 export type UpKey = 'top' | 'steer' | 'hp';
 
+/**
+ * T07 (§3.3.127): toughness, level by level, at the first rung. Its three levels open one a season, and at
+ * sim/config's `upgradeCost` they came to $1,290 all told against top speed's $45,395 -- a purchase no one
+ * had to think about. Now each is priced like the tune-ups, times the stage's purse to the 0.45, so a level
+ * bought later in a season costs more: about $6,000 for the three, each bought as its season opens. The
+ * first stays $250 at the first rung, which is the buy race 1's garage stop waits for (3.3.64). The third
+ * was first 4800 ($7,870 at Legend's first rung): scripts/career.ts' bot, which tunes up with whatever it
+ * has, never saved that much and sat forty cups in Legend's second division.
+ */
+export const HP_COST: readonly number[] = [250, 1200, 2400];
+export const HP_CURVE = 0.45;
+const hpCost = (save: Save): number =>
+  Math.round(
+    ((HP_COST[save.up.hp] ?? C.upgradeCost(save.up.hp)) *
+      L.stage(save.div, save.tier, save.endless).prize ** HP_CURVE) /
+      10,
+  ) * 10;
+
 /** Price of the next level of an upgrade; null at the top, or at this season's cap (see `upgradeLock`). */
 export const upgradePrice = (save: Save, k: UpKey): number | null =>
-  save.up[k] >= L.UPGRADE_CAP[save.tier][k] ? null : C.upgradeCost(save.up[k]);
+  save.up[k] >= L.UPGRADE_CAP[save.tier][k] ? null : k === 'hp' ? hpCost(save) : C.upgradeCost(save.up[k]);
 
 /** The season that opens the next level, when this one has it capped; null if open or maxed. */
 export function upgradeLock(save: Save, k: UpKey): string | null {

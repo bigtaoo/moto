@@ -4,6 +4,7 @@
 import type { Save } from './meta';
 import * as C from './sim/config';
 import * as L from './sim/ladder';
+import { rebornPay } from './career';
 
 export interface Paint {
   /** The dummy, the ride's paint and the target marks on the chest and head. */
@@ -128,11 +129,16 @@ export const CARRY: Record<C.WeaponKind, number> = {
  * gets richer, so a capped player takes $1292 at the first rung and $2471 at the last, x1.9 against the
  * purse's x10.8. A top-rung bat was 44% of a race for one extra knockdown. `purse ** CARRY_CURVE` tracks
  * that x1.9 instead, holding the weapon at about 8% of a race's take all career.
+ * T07 (§3.3.127): on the pit's and the tune-up's scale now (purse ** 0.45 times the rebuild's pay), so a
+ * weapon costs the same share of a race after a rebuild as before it; at 0.3 and with no rebuild in it, a
+ * third-rebuild bat was half the price, in race money, it was the first time round.
  */
-export const CARRY_CURVE = 0.3;
+export const CARRY_CURVE = 0.45;
 
 export const carryPrice = (save: Save, k: C.WeaponKind): number =>
-  Math.round((CARRY[k] * L.stage(save.div, save.tier, save.endless).prize ** CARRY_CURVE) / 10) * 10;
+  Math.round(
+    (CARRY[k] * L.stage(save.div, save.tier, save.endless).prize ** CARRY_CURVE * rebornPay(save.reborn)) / 10,
+  ) * 10;
 
 /** Buy a weapon for the next race: one at a time, so not while one is already bought. */
 export function buyCarry(save: Save, k: C.WeaponKind): boolean {
