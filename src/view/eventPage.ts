@@ -47,7 +47,7 @@ export function eventHtml(save: Save, now = gameNow()): string {
     const bar = done ? '' : `<i class="bar"><i style="width:${Math.round((100 * best) / g.at)}%"></i></i>`;
     return `<div class="dc wk${done ? ' done' : ''}"><span>${tl('evGoal', { n: num(g.at) })}${bar}</span><b>${done ? icon('star') : ''}</b><small>${pay}</small></div>`;
   }).join('');
-  const ride = `<button class="shift evride"><span>${icon('play')} ${tl('evRide')}</span><small>${ev?.runs ? tl('evRuns', { n: ev.runs }) : tl('evFirstTip', { n: money(EV_FIRST) })}</small></button>`;
+  const ride = `<button class="shift evride"><span>${icon('play')} ${tl('evRide')}</span><small>${ev?.runs ? tl('evRuns', { n: ev.runs }) : tl('evFirstTip', { n: money(Math.round((EV_FIRST * mult) / 10) * 10) })}</small></button>`;
   const head = `<div class="cuphead">${tl('evGoals')}<small>${tl('trkEnds', { d: Math.floor(hours / 24), h: hours % 24 })}</small></div>`;
   return `${rules(e)}${ride}${head}<div class="daily">${goals}</div>${boardHtml(ev?.top ?? [], 0)}${calHtml(now)}<p class="ptip">${tl('evTip')}</p>`;
 }
