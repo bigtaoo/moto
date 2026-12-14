@@ -137,12 +137,16 @@ const PARK = 1000;
  */
 function rig(): THREE.BufferGeometry {
   const f = new Fans();
-  f.fan([0, 0.06, 7.5], [3.2, 0, 0], [0, 0, 5.5], BEAM, 16);
+  // §3.3.129: the beams lie flat in the vehicle's frame, so where the road rolls or banks under a 13 m beam
+  // its far part sank up to 0.4 m into the road and was cut off along the road's triangles (17-37% of car
+  // beams, every zone but the flat coast). Held this high, none is cut; soft added light floating a little
+  // over the road does not show from the chase camera.
+  f.fan([0, 0.4, 7.5], [3.2, 0, 0], [0, 0, 5.5], BEAM, 16);
   for (const x of [-0.62, 0.62]) {
     f.fan([x, 0.72, 2.28], [0.38, 0, 0], [0, 0.24, 0], HEAD);
     f.fan([x, 0.78, -2.26], [0.42, 0, 0], [0, 0.26, 0], TAIL);
   }
-  f.fan([0, PARK + 0.06, 3.8], [1.3, 0, 0], [0, 0, 2.8], BEAM, 14);
+  f.fan([0, PARK + 0.2, 3.8], [1.3, 0, 0], [0, 0, 2.8], BEAM, 14);
   f.fan([0, PARK + 0.95, 0.9], [0.22, 0, 0], [0, 0.18, 0], HEAD);
   f.fan([0, PARK + 0.7, -0.85], [0.26, 0, 0], [0, 0.2, 0], TAIL);
   return f.geometry();
