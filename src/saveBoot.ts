@@ -6,6 +6,8 @@
 //   that reads. With no good backup, play on a fresh career and write nothing over the broken one this
 //   session -- before S01 the boot wrote the fresh career straight over it.
 // - It could not be read at all (the platform's storage failed): a fresh career, nothing written, as before.
+//   §3.3.131: the boot waits at most about 6 s for it, and it is read again behind the game; if that read
+//   finds nothing there, this session's career becomes the save (src/saveStore.ts `readLater`).
 // - T01: the main key is empty and the backup reads: play on the backup. The backup is only replaced by a
 //   save written after it.
 
@@ -55,5 +57,6 @@ export async function loadSave(): Promise<{ save: Save; off: boolean }> {
   if (c.backup !== undefined) store.slot('bak', c.backup);
   if (c.corrupt) errs.saveCorrupt(c.restored, c.broken?.length ?? 0);
   if (c.off) store.hold();
+  if (!read.ok) store.readLater(errs.saveReadLate);
   return { save: c.save, off: c.off };
 }

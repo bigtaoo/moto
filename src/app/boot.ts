@@ -88,7 +88,6 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
       );
     });
   }
-  preloadAudio(); // after the Bridge is up (its required step 2), small and in the background
   const read = await loadSave(); // src/saveBoot.ts: a broken save is set aside, the backup slot kept fresh
   const save = (d.save = read.save);
   // the player's own pick beats the platform's language; ?lang=xx beats both (3.3.38)
@@ -149,10 +148,15 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   // player goes straight into that race, so the session's first drawn frame was the race's. Spend it here
   // instead, behind the title card where nothing is moving, and start the race on a warm pipeline.
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  // ready once the shaders are built and a frame of it is on the screen (3.4: game_ready at the first playable frame)
+  platform.gameReady();
+  // §3.3.131: what the first screen doesn't need goes only after game_ready, which Playgama measures the first
+  // load by: the recorded effects (~105 kB, a fifth of it; nothing plays before the first tap unlocks audio,
+  // and that tap decodes whatever has come or fetches it), and the end-of-race screens a race start prefetches
+  // (~35 kB), which is why a new player's first race now starts after the message, not before it
+  preloadAudio();
   // a new player is straight into their first race, no menu tap; the countdown is the tutorial's start
   if (bot || save.races === 0) d.startRace();
   if (!bot && save.races === 0) funnel.startTutorial();
-  // ready once the shaders are built and a frame of it is on the screen (3.4: game_ready at the first playable frame)
-  platform.gameReady();
   errs.bootDone();
 }

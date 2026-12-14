@@ -25,6 +25,7 @@ type ErrKind =
   | 'boot_slow'
   | 'save_corrupt'
   | 'save_write'
+  | 'save_read_late'
   | 'frame_crash'
   | 'board_cap'
   | 'lazy_load';
@@ -127,6 +128,12 @@ export function noWebgl(): void {
 }
 /** The save couldn't be read (so this session won't write over it). */
 export const saveReadFailed = (): void => report('save_read');
+/**
+ * §3.3.131: after a `save_read`, a read behind the game answered: `had` a save there (saves stay off) or not
+ * (saves back on), after `tries` reads, `ms` after the boot gave up.
+ */
+export const saveReadLate = (had: boolean, tries: number, ms: number): void =>
+  report('save_read_late', { had, tries, ms });
 /** The save was there but was not JSON: `restored` when the backup slot took its place, `len` its size. */
 export const saveCorrupt = (restored: boolean, len: number): void => report('save_corrupt', { restored, len });
 /** A save write ran out of retries (it goes again with the next save). */

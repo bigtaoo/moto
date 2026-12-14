@@ -19,6 +19,15 @@ const LOCAL_KEY = 'dummy-brawl-v1';
 const KEY = 'save';
 const SLOT: Record<Slot, string> = { bak: 'save_bak', broken: 'save_broken' };
 const READ_MS = 5000;
+/**
+ * §3.3.131: a read that failed fast (an error, not the 5 s timeout) is tried once more at boot after this
+ * wait; past that the game starts on a fresh career and keeps reading behind it (`readLater`). Before, three
+ * reads with backoff kept a slow storage's player on the title card for 17-18 s.
+ */
+const QUICK_FAIL_MS = 1000;
+/** §3.3.131: waits before each read tried again behind the game, each given `LATE_READ_MS` to answer. */
+export const LATE_READ_WAITS = [2000, 6000, 18000];
+const LATE_READ_MS = 15_000;
 const WRITE_MS = 10_000;
 /** Waits before each retry of a failed write. Past the last one the snapshot waits for the next save. */
 export const WRITE_RETRY_MS = [1000, 3000, 9000];
@@ -54,6 +63,12 @@ export class SaveStore {
   private writing = false;
   /** A write ran out of retries this session: `onWriteFailed` has been told, and is told once. */
   private failed = false;
+  /**
+   * §3.3.131: the save could not be read at boot and is being read again behind the game: until that read
+   * answers, the newest snapshot is kept here (`pending`) rather than written.
+   */
+  private blind = false;
+  private pending: string | null = null;
   /** The last snapshot handed to `write` (src/accountSave.ts compares an account's copy with it). */
   last: string | null = null;
   onWriteFailed = () => {};
@@ -77,16 +92,18 @@ export class SaveStore {
     let got: SaveRead | null = null;
     if (b) {
       let failed = false;
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 2; i++) {
+        const t0 = performance.now();
         try {
-          const [v, k] = await within<unknown[]>(b.storage.get([KEY, SLOT.bak]), READ_MS, 'storage read');
+          got = await this.read(b, READ_MS);
           failed = false;
-          if (str(v) !== null || str(k) !== null) got = { ok: true, data: str(v), backup: str(k) };
           break;
         } catch (e) {
           failed = true;
           console.warn('Bridge storage read failed', e);
-          await wait(400 * (i + 1));
+          // §3.3.131: a timeout is not tried again here (readLater does, behind the game); a quick error is, once
+          if (performance.now() - t0 > QUICK_FAIL_MS) break;
+          await wait(400);
         }
       }
       if (failed && !this.own()) return ((this.writable = false), { ok: false, data: null, backup: null });
@@ -106,16 +123,62 @@ export class SaveStore {
     return got && !ahead(mine.data, got.data) ? got : mine;
   }
 
+  /** The save and the backup slot as the Bridge reads them; null when both are empty. Throws when the read fails. */
+  private async read(b: Bridge, ms: number): Promise<SaveRead | null> {
+    const [v, k] = await within<unknown[]>(b.storage.get([KEY, SLOT.bak]), ms, 'storage read');
+    return str(v) !== null || str(k) !== null ? { ok: true, data: str(v), backup: str(k) } : null;
+  }
+
+  /**
+   * §3.3.131: after a boot whose read failed (saves off), read again behind the game. Empty: there was never a
+   * save here (a new player on a slow storage), so this session's career is the save: writes go back on and
+   * the newest snapshot goes now. A save there: saves stay off, as they were, so nothing goes over it. Either
+   * way `late` is told what was found (`had`), after how many reads (`tries`) and how long after the boot gave
+   * up (`ms`); nothing is told if no read answers.
+   */
+  readLater(late: (had: boolean, tries: number, ms: number) => void): void {
+    if (!this.bridge || this.own()) return;
+    this.blind = true;
+    const t0 = performance.now();
+    void (async () => {
+      for (let i = 0; i < LATE_READ_WAITS.length; i++) {
+        await wait(LATE_READ_WAITS[i]);
+        const b = this.bridge;
+        if (!this.blind || !b) return; // held for another reason meanwhile (src/accountSave.ts)
+        try {
+          const got = await this.read(b, LATE_READ_MS);
+          if (!this.blind) return;
+          const p = this.pending;
+          this.blind = false;
+          this.pending = null;
+          if (got === null) {
+            this.writable = true;
+            if (p !== null) this.write(p);
+          }
+          late(got !== null, i + 1, Math.round(performance.now() - t0));
+          return;
+        } catch (e) {
+          console.warn('Bridge storage read failed again', e);
+        }
+      }
+    })();
+  }
+
   get off(): boolean {
     return !this.writable;
   }
   /** Write nothing to the save for the rest of this session (a save that could not be read, and no backup). */
   hold(): void {
     this.writable = false;
+    this.blind = false;
+    this.pending = null;
   }
 
   write(json: string): void {
-    if (!this.writable) return;
+    if (!this.writable) {
+      if (this.blind) this.pending = json;
+      return;
+    }
     this.last = json;
     if (this.bridge) {
       this.queued = json;

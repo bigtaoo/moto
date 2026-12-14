@@ -35,7 +35,7 @@ vi.mock('../view/audio', () => ({
   setChannel: () => undefined,
   setVolume: () => undefined,
 }));
-vi.mock('../view/audioFiles', () => ({ preloadAudio: () => undefined }));
+vi.mock('../view/audioFiles', () => ({ preloadAudio: () => h.log.push('audio') }));
 vi.mock('../view/access', () => ({ ACCESS: { cb: false } }));
 vi.mock('../view/blocker', () => ({
   blocker: (_app: unknown, why: string) => {
@@ -145,9 +145,11 @@ describe('boot', () => {
       'build',
       'announce',
       'title',
+      // §3.3.131: game_ready before the race start's prefetch and the effects' download
+      'gameReady',
+      'audio',
       'startRace',
       'tutorial',
-      'gameReady',
       'bootDone',
     ]);
     expect(enabled()).toBe(true);

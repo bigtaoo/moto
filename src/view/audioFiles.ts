@@ -1,5 +1,5 @@
 // What the sound plays, and getting it ready: the recorded effects from public/audio (all CC0, see
-// public/audio/CREDITS.txt), fetched at boot and decoded once audio is unlocked; the engine bed's files,
+// public/audio/CREDITS.txt), fetched once the game is ready (§3.3.131) and decoded once audio is unlocked; the engine bed's files,
 // fetched when the first race frame asks; the tunes made in code (./tune) and the round-4 effects made in
 // code (./synth). T02 (3.3.118) moved this out of ./audio, which mixes and plays, and fetches ./tune and
 // ./synth on demand (`load`, quiet): neither is needed before the first tap, and they were 4 kB of the first
@@ -148,7 +148,7 @@ export function forget(t: Track): void {
   decoding.delete(t);
 }
 
-/** Start downloading the effects (small) so they are there by the first race. */
+/** Start downloading the effects, once the game is ready (§3.3.131: they were a fifth of the first screen). */
 export function preloadAudio(): void {
   for (const n of SFX) void fetchRaw(n);
 }
