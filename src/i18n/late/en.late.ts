@@ -362,6 +362,10 @@ export const LATE_EN = {
   mendHead: 'Mend your {n}-day streak',
   mendTip: 'You missed one day. One mend a week.',
   mendAd: 'Mend',
+  // T12: the daily raced against one of the day's best runs from other players (src/view/dareCard.ts)
+  topAhead: 'Ahead of a top run of the day by {v}',
+  topBehind: 'A top run of the day was ahead by {v}',
+  topTie: 'Level with a top run of the day',
 };
 
 export type LateKey = keyof typeof LATE_EN;

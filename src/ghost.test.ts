@@ -8,7 +8,8 @@ import { World } from './sim/world';
 import { botInput } from './sim/bot';
 import { Recorder, Playback, type InputRow } from './sim/replay';
 import { SIM_VERSION, TICK_HZ } from './sim/config';
-import { finTicks, packRows, readGhost, toGhost, toReplay, unpackRows, type Ghost } from './ghostCode';
+import { finTicks, packRows, toGhost, toReplay, unpackRows, type Ghost } from './ghostCode';
+import { readGhost } from './ghostCheck';
 import { CAP, GhostStore, evict, sameRoad, slotOf, type Kv } from './ghostStore';
 import { dareCode, readDare } from './challenge';
 import type { WorldOpts } from './sim/types';
@@ -144,7 +145,7 @@ const ghostOf = (s: number, pad = 0): Ghost => ({
   v: SIM_VERSION,
   o: { ...OPTS, seed: s },
   end: 10,
-  h: 'x',
+  h: '00000000',
   s,
   d: 'A'.repeat(pad),
 });

@@ -53,7 +53,9 @@ jobs:
           name: dummy-brawl-playgama
           path: dummy-brawl-playgama.zip
 
-  # The collector is four .ts files node runs as they are: nothing to build, nothing to install.
+  # The collector is a few .ts files node runs as they are: nothing to build, nothing to install (the
+  # sim it replays ghosts on, verify.gen.ts, is generated and committed; `npm run check` fails if it is stale).
+  # A box whose ci-deploy.sh is from before T12 takes only the first four out of the tar, and /g answers 503.
   # The forced command on the box takes them out of this tar.gz and restarts the containers; the
   # Dockerfile and compose file there stay as they were installed by hand (server/ci-deploy.sh).
   deploy-collector:
@@ -94,7 +96,7 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           # pinned, never StrictHostKeyChecking=no: the key and the payload go to this box or nowhere
           echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          tar czf - -C server main.ts index.ts limits.ts wire.ts |
+          tar czf - -C server main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts |
             ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "deploy@$DEPLOY_HOST"
       - name: verify from the outside
         if: steps.tip.outputs.go == '1'

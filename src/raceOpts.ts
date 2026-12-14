@@ -5,7 +5,7 @@
 import { isFinale } from './cup';
 import { fitted } from './tune';
 import { raceMutator } from './sim/fun';
-import { dailyOpts } from './dailyRace';
+import { dailyOpts } from './dailyDay';
 import { VEHICLES } from './sim/ladder';
 import { today } from './daily';
 import type { WorldOpts } from './sim/types';

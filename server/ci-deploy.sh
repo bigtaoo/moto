@@ -18,11 +18,11 @@
 set -eu
 
 TARGET="$HOME/dummy-brawl"
-DOCKERFILE_SHA256=6ec111f700cf2be417d321adea6e12bf9e3b818fa2b7e65900a52ccb978569a6
+DOCKERFILE_SHA256=a00d67a603f5318e6265a41a4d71192610c110af7a6b9035c30d3b3323836aa1
 COMPOSE_SHA256=26fd9f3adef9dd3498ebf0a835118eb2a65a79722e76fd67f535e1dc5b9f1821
 # the collector's own files, in the order CI packs them (the Dockerfile copies the same)
-FILES="main.ts index.ts limits.ts wire.ts"
-# the collector is ~25 KB of source; anything near this is not it
+FILES="main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts"
+# the collector is ~35 KB of source and ~80 KB of bundled sim (verify.gen.ts); anything near this is not it
 MAX_PAYLOAD=1048576
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT

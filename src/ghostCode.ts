@@ -127,23 +127,7 @@ export function toGhost(r: Replay, s: number): Ghost | null {
 /** The replay a ghost was made from (it must be this build's SIM_VERSION to be played). */
 export const toReplay = (g: Ghost): Replay => ({ v: g.v, opts: g.o, rows: unpackRows(g.d), end: g.end, hash: g.h });
 
-/** A ghost out of storage, or null for junk. One from another SIM_VERSION is read, and found stale by the caller. */
-export function readGhost(v: unknown): Ghost | null {
-  try {
-    const g = (typeof v === 'string' ? JSON.parse(v) : v) as Ghost;
-    const ok =
-      g &&
-      typeof g === 'object' &&
-      typeof g.v === 'number' &&
-      typeof g.d === 'string' &&
-      typeof g.end === 'number' &&
-      typeof g.s === 'number' &&
-      typeof g.o?.seed === 'number';
-    return ok ? g : null;
-  } catch {
-    return null;
-  }
-}
+// Reading a ghost back from storage or the network, field by field, is src/ghostCheck.ts (T12).
 
 export const fresh = (g: Ghost): boolean => g.v === SIM_VERSION;
 

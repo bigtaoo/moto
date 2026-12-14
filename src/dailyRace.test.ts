@@ -4,18 +4,8 @@ import * as L from './sim/ladder';
 import { MUTATORS } from './sim/fun';
 import { World } from './sim/world';
 import { parseSave } from './meta';
-import {
-  dailyOpts,
-  dailyStage,
-  dailyMutator,
-  dailyScore,
-  settleDailyRace,
-  readDailyRace,
-  dailyRaceOpen,
-  newDailyRace,
-  SCORE,
-  DAILY_PAY,
-} from './dailyRace';
+import { dailyOpts, dailyStage, dailyMutator, dailyScore, SCORE } from './dailyDay';
+import { settleDailyRace, readDailyRace, dailyRaceOpen, newDailyRace, DAILY_PAY } from './dailyRace';
 
 const DAY = 20780;
 

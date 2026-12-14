@@ -362,4 +362,8 @@ export const LATE: LateTable = {
   mendHead: '{n} günlük seriyi kurtar',
   mendTip: 'Bir gün kaçırdın. Haftada bir kez.',
   mendAd: 'Kurtar',
+  // T12
+  topAhead: 'Günün en iyi yarışlarından birinin {v} önündesin',
+  topBehind: 'Günün en iyi yarışlarından biri {v} öndeydi',
+  topTie: 'Günün en iyi yarışlarından biriyle berabere',
 };

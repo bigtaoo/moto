@@ -166,6 +166,9 @@ export function identify(id: string): void {
   uid = id;
 }
 
+/** T12: the id `identify` was given, for the ghost board (src/netGhost.ts); undefined before the save is read. */
+export const playerId = (): string | undefined => uid;
+
 /** Queue one event. `s` is the page clock, in seconds, as it is everywhere else here. */
 export function collect(event: string, data?: Record<string, string | number | boolean>): void {
   if (!telemetryUrl()) return;

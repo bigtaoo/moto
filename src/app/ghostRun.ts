@@ -11,8 +11,9 @@ import { ghostHook, type GhostRide, type RaceRun } from './race';
 import { ghostStore, slotOf, sameRoad } from '../ghostStore';
 import { finTicks, toGhost, toReplay } from '../ghostCode';
 import { dareCode, ghostNews, type News } from '../challenge';
-import { dailyScore, dailyOpts } from '../dailyRace';
+import { dailyScore, dailyOpts } from '../dailyDay';
 import { GhostView } from '../view/ghostView';
+import { netGhost } from '../netGhost';
 import { today } from '../daily';
 import type { World } from '../sim/world';
 
@@ -63,12 +64,29 @@ ghostHook.road = (opts) => {
   if (g && sameRoad(g.o, { ...opts, seed: g.o.seed })) opts.seed = g.o.seed;
 };
 
+/** T12: the score of the day's top run the daily now rides against, or null (its own ghost, or none). */
+let chasing: number | null = null;
+
 ghostHook.make = (run, opts, daily) => {
+  chasing = null;
   const st = ghostStore();
   if (!st.on) return null;
   const slot = slotOf(opts, daily);
-  const g = st.peek(slot);
-  if (!g || !sameRoad(g.o, opts)) return null;
+  const own = st.peek(slot);
+  const g = own && sameRoad(own.o, opts) ? own : null;
+  // the daily rides against one of the day's best runs when one has come back and beats the player's own;
+  // what has not come back yet is not waited for (src/netGhost.ts)
+  const top = daily ? netGhost.peek(dayOf(opts.seed)) : null;
+  if (top && sameRoad(top.o, opts) && top.s > (g?.s ?? 0)) {
+    try {
+      const ride = new GhostRun(run, toReplay(top));
+      chasing = top.s;
+      return ride;
+    } catch (e) {
+      console.warn('top run could not be played', e);
+    }
+  }
+  if (!g) return null;
   try {
     return new GhostRun(run, toReplay(st.take(slot) ?? g));
   } catch (e) {
@@ -99,6 +117,7 @@ ghostHook.keep = (run, daily) => {
     s,
     was,
     raced: run.ghost !== null,
+    top: run.ghost !== null ? chasing : null,
     dare: took && dare ? { val: dare.val, beat: s > 0 && (daily ? s > dare.val : s < dare.val) } : null,
     code:
       s > 0
@@ -107,9 +126,15 @@ ghostHook.keep = (run, daily) => {
   };
   ghostNews.last = news;
   if (news.dare?.beat) ghostNews.dare = null; // beaten: the next race on the stage is a road of its own
+  chasing = null;
   if (s <= 0 || (was !== null && (daily ? s <= was : s >= was))) return;
   const g = toGhost(rec, s);
-  if (g) void st.put(slot, g);
+  if (!g) return;
+  void st.put(slot, g);
+  if (!daily) return;
+  // the day's new best goes to the board, and the next run to chase is one above it
+  netGhost.send(g);
+  void netGhost.prefetch(dayOf(o.seed), s);
 };
 
 /** The day a daily seed is for: today, or one of the two before it (a run that began before midnight). */
@@ -119,4 +144,13 @@ function dayOf(seed: number): number {
   return d;
 }
 
-void ghostStore().ready;
+// T12: start fetching today's run to chase as soon as the player's own best of the day is known
+void ghostStore().ready.then(
+  () => {
+    const st = ghostStore();
+    const d = today();
+    const own = st.on ? st.peek(slotOf({}, true)) : null;
+    void netGhost.prefetch(d, own && sameRoad(own.o, dailyOpts(d)) ? own.s : 0);
+  },
+  () => {},
+);

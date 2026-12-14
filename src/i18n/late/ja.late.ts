@@ -361,4 +361,8 @@ export const LATE: LateTable = {
   mendHead: '{n}日連続を取り戻す',
   mendTip: '1日休んだぶんを週に1回だけ補える',
   mendAd: '取り戻す',
+  // T12
+  topAhead: '今日の上位走行より {v} 先行',
+  topBehind: '今日の上位走行が {v} 先行',
+  topTie: '今日の上位走行と互角',
 };

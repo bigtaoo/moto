@@ -16,6 +16,7 @@
 //   GET  /export?day=   that day's batches as NDJSON, exactly as stored (bearer EXPORT_TOKEN)
 //   GET  /days          which days hold data (bearer EXPORT_TOKEN)
 //   GET  /health        200 while the disk takes writes -- for the container healthcheck
+//   POST /g, GET /g     other players' daily runs, replayed before they are kept (ghosts.ts, T12)
 //   GET  /              one line saying what this is
 import {
   appendFileSync,
@@ -31,6 +32,9 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { join } from 'node:path';
 import { addressOf, Budget, countryOf, readBody } from './limits.ts';
 import { LIMITS, parseBatch, type Stored } from './wire.ts';
+import type { GhostBoard, GhostOptions } from './ghosts.ts';
+
+type GhostModule = typeof import('./ghosts.ts');
 
 /** A day's file stops growing past this, so a flood cannot fill a disk three other games are on. */
 const MAX_FILE = 512 * 1024 * 1024;
@@ -60,17 +64,39 @@ export interface Options {
   keepDays?: number;
   /** ...and the minute's request cap without 245 requests, which take longer than the minute. */
   maxReqs?: number;
+  /**
+   * T12: how the ghost board (ghosts.ts) is loaded, and its caps and clock for a test. It is loaded, not
+   * imported: a box still on the Dockerfile from before T12 copies only main, index, limits and wire into
+   * the image, and there /g answers 503 while the rest of the collector runs as it did.
+   */
+  ghosts?: Partial<Omit<GhostOptions, 'dir' | 'budget'>> & { load?: () => Promise<GhostModule> };
 }
 
-export function collector({ dir, token = '', maxFile = MAX_FILE, keepDays = KEEP_DAYS, maxReqs }: Options): Server {
+export function collector({
+  dir,
+  token = '',
+  maxFile = MAX_FILE,
+  keepDays = KEEP_DAYS,
+  maxReqs,
+  ghosts = {},
+}: Options): Server {
   mkdirSync(dir, { recursive: true });
   const budget = new Budget(maxReqs);
+  const { load = () => import('./ghosts.ts'), ...ghostOpts } = ghosts;
+  let board: GhostBoard | null = null;
+  const boardReady = load().then(
+    (m) => {
+      board = new m.GhostBoard({ ...ghostOpts, dir, budget });
+    },
+    (e) => console.warn(`no ghost board (/g answers 503): ${String(e)}`),
+  );
   const fileFor = (day: string): string => join(dir, `events-${day}.ndjson`);
 
   // Nothing here runs between requests except this: a sweep of addresses nobody has used in a minute,
   // so the map cannot grow without end, and one line in the log when anyone was turned away.
   const sweeper = setInterval(() => {
     budget.sweep();
+    board?.sweep();
     if (budget.over) {
       console.log(`over budget: ${budget.over} request(s) refused, ${budget.size} address(es) tracked`);
       budget.over = 0;
@@ -226,6 +252,18 @@ export function collector({ dir, token = '', maxFile = MAX_FILE, keepDays = KEEP
       void collect(req, res);
       return;
     }
+    if (path === '/g' && (req.method === 'POST' || req.method === 'GET')) {
+      void boardReady.then(() => {
+        const head = cors(req);
+        if (!board) return text(res, 503, 'no ghosts here\n', head);
+        if (req.method === 'GET') return board.get(url, res, head);
+        return board.post(req, res, head).catch((e) => {
+          console.error(`ghost post: ${String(e)}`);
+          if (!res.headersSent) text(res, 500, 'sorry\n', head);
+        });
+      });
+      return;
+    }
     if (req.method === 'GET' && path === '/health') return health(res);
     if (req.method === 'GET' && path === '/export') {
       if (!guarded(req, res)) return;
@@ -248,7 +286,7 @@ export function collector({ dir, token = '', maxFile = MAX_FILE, keepDays = KEEP
   return server;
 }
 
-/** The game posts from a portal's page, cross-origin, and never reads the answer. */
+/** The game posts from a portal's page, cross-origin, and never reads the answer (but for GET /g's ghost). */
 function cors(req: IncomingMessage): Record<string, string> {
   const origin = req.headers.origin;
   return {
@@ -256,7 +294,7 @@ function cors(req: IncomingMessage): Record<string, string> {
     // request against `*` fails the browser's own check. The batch still arrives -- the check is on
     // the answer -- but it fails loudly in every console, and the exit flush is the send we most need.
     'access-control-allow-origin': typeof origin === 'string' && origin ? origin : '*',
-    'access-control-allow-methods': 'POST,OPTIONS',
+    'access-control-allow-methods': 'GET,POST,OPTIONS',
     'access-control-allow-headers': 'content-type',
     'access-control-max-age': '86400',
     // Without this a cache that saw one page's answer would hand it to the next page's browser, with

@@ -36,6 +36,27 @@ is the whole of what `limits.ts` reads — nothing else can reach the port to se
 | `GET /days` | which days hold data. Bearer `EXPORT_TOKEN` |
 | `GET /health` | 200 while the disk takes writes and has 256 MB free; the container healthcheck |
 | `GET /` | one line saying what this is |
+| `POST /g` | a finished daily run, `{uid, g}` (T12). Replayed on the game's own sim before it is kept: 201 kept, 200 checked but not in the day's top ten, 400 not a ghost at all, 422 a ghost the replay refuses (wrong version or road, ends early or late, forged hash or score; the body says which), 413 (over 16.2 KB), 429 (over the minute's budget), 503 (this box's image predates `ghosts.ts`) |
+| `GET /g?v=&day=&near=` | one of that day's best runs, `{s, g}`: the lowest one above `near`, else the top. 204 when the day has none, 400 for a bad query |
+
+### The ghost board (`/g`, T12)
+
+The daily race chases one of the day's best runs, and this is where they come from. `ghosts.ts` keeps the
+day's ten best per SIM_VERSION in `data/ghosts/v{SIM}/YYYY-MM-DD.json` (seven days, then deleted). A run is
+believed only after it has been played again here: `verify.gen.ts` is `src/ghostVerify.ts` and the whole sim,
+bundled by `npm run gen:verify` (`check:verify` in `npm run check` goes red when the bundle is stale). It
+must be this build's version and one day's race exactly, end on the tick it claims, land on the hash it
+claims and score what it claims; then the score stored is the one this server found. A replay costs 30–70
+ms, so on top of `limits.ts` there are six an address and thirty in all a minute, and a run too low for the
+board is turned away before it is replayed.
+
+Kept: the inputs, the day's options, the score and the anonymous `uid` the telemetry already carries (one
+place per player on a board). Never kept: a name, the address, the country. A fetch hands out `s` and `g`
+only, never the `uid`.
+
+`index.ts` loads `ghosts.ts` lazily. A box whose image is older (the Dockerfile copied four files) has no
+`ghosts.ts` in the container, and there `/g` answers 503 while `/c` carries on as before; the game then
+falls back to the player's own ghost.
 
 Without `EXPORT_TOKEN` set, `/export` and `/days` answer 404 — no token, no door — and collecting
 carries on regardless, which is why a missing one is a warning in the log rather than a refusal to
@@ -44,8 +65,8 @@ start.
 ## No build step
 
 Node 22.18+ runs TypeScript directly, stripping the types as it loads. There is no bundler, no
-`node_modules` in the image and nothing to build before a deploy: the four files are copied in as they
-are. That is why their imports name each other with the `.ts` extension, and why
+`node_modules` in the image and nothing to build before a deploy: the six files (`main.ts`, `index.ts`,
+`limits.ts`, `wire.ts`, `ghosts.ts`, and the generated `verify.gen.ts`) are copied in as they are. That is why their imports name each other with the `.ts` extension, and why
 `server/tsconfig.json` sets `erasableSyntaxOnly` — an enum or a parameter property would typecheck
 and then crash in the container.
 
@@ -119,16 +140,33 @@ install the file on the box again).
 ## Deploying
 
 ```sh
-tar czf - -C server main.ts index.ts limits.ts wire.ts | ssh -i <deploy key> deploy@<COLLECTOR_DEPLOY_HOST>
+tar czf - -C server main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts | ssh -i <deploy key> deploy@<COLLECTOR_DEPLOY_HOST>
 ```
 
-The forced command is the only thing that key can run: it unpacks those four files and nothing else,
+The forced command is the only thing that key can run: it unpacks those six files and nothing else,
 checks the hashes and the `.env`, and restarts the containers — or exits 0 saying "unchanged" when the
 files are already there and all three containers are up. CI does the same thing in
 `.github/workflows/ci.yml`'s `deploy-collector` job, which stays switched off — and CI green —
 until the repository has all three of `COLLECTOR_DEPLOY_KEY` (secret, the private half of the key
 registered above), `COLLECTOR_SSH_KNOWN_HOSTS` (variable, the box's pinned host key line, so the
 key and the payload go to this box or nowhere) and `COLLECTOR_DEPLOY_ENABLED = true`.
+
+### T12: moving the box from four files to six (once)
+
+The Dockerfile and `ci-deploy.sh` on the box decide which files a deploy copies, and both now name six.
+They are root-owned, so this takes a hand, in this order:
+
+1. Merge to main. CI deploys with the box's **old** script, which unpacks the four files it knows and
+   ignores the rest; the new `index.ts` finds no `ghosts.ts` and `/g` answers 503. `/c` is unaffected.
+2. Install the new `Dockerfile` and `ci-deploy.sh` exactly as in step 3 above (`docker-compose.yml` is
+   unchanged, installing it again does no harm).
+3. Deploy again: rerun the `deploy-collector` job (Actions → CI → Run workflow) or push anything to main.
+   The new script unpacks six files, the hash check passes, the image is rebuilt with `ghosts.ts`, and
+   `curl -s -o /dev/null -w '%{http_code}' "https://dx.gamestao.com/g?v=53&day=$(( $(date +%s) / 86400 ))&near=0"`
+   says 204 (or 200 once a run is in).
+
+Doing step 2 before step 1 breaks a deploy: the new script asks the tarball for `ghosts.ts`, which main's
+CI does not send yet, and the unpack fails (the old containers keep running).
 
 ## Reading the data back
 
