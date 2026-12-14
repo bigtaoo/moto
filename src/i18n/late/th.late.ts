@@ -364,4 +364,7 @@ export const LATE: LateTable = {
   topAhead: 'นำหนึ่งในรอบที่ดีที่สุดของวัน {v}',
   topBehind: 'หนึ่งในรอบที่ดีที่สุดของวันนำคุณ {v}',
   topTie: 'เสมอกับหนึ่งในรอบที่ดีที่สุดของวัน',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: 'แพ็กเงินสด',
+  packTip: 'เงินสด {n} เพิ่มขึ้นตามด่านที่ไต่ขึ้นไป',
 };

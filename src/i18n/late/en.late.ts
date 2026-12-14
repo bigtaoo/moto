@@ -366,6 +366,9 @@ export const LATE_EN = {
   topAhead: 'Ahead of a top run of the day by {v}',
   topBehind: 'A top run of the day was ahead by {v}',
   topTie: 'Level with a top run of the day',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: 'Cash pack',
+  packTip: '{n} in cash. It grows as you climb the stages.',
 };
 
 export type LateKey = keyof typeof LATE_EN;

@@ -1,9 +1,11 @@
-import { STARTER } from './paidGoods';
+import { STARTER, packCash } from './paidGoods';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // S16 (§3.3.113): the store over the Bridge's payments module, with a fake Bridge: a host without
 // payments has no store at all, a purchase gives its goods once, a cancel gives nothing, and a restore
 // gives back what the platform lists without paying the starter pack's cash a second time.
+// T13 (§3.3.133): a catalog that prices some products sells those; the cash pack is a consumable, paid
+// once per purchase and spent on the platform, never given back once spent.
 
 type Sent = { name: string; data: Record<string, unknown> };
 
@@ -12,6 +14,7 @@ interface Pay {
   catalog?: () => Promise<unknown[]>;
   buy?: (id: string) => Promise<unknown>;
   bought?: () => Promise<unknown[]>;
+  consume?: (id: string) => Promise<unknown>;
 }
 
 async function boot(pay: Pay | null) {
@@ -29,6 +32,7 @@ async function boot(pay: Pay | null) {
         getCatalog: pay.catalog ?? (() => Promise.resolve([])),
         purchase: pay.buy ?? ((id: string) => Promise.resolve({ id })),
         getPurchases: pay.bought ?? (() => Promise.resolve([])),
+        consumePurchase: pay.consume ?? ((id: string) => Promise.resolve({ id })),
       },
     }),
   };
@@ -46,6 +50,30 @@ const CATALOG = [
   { id: 'no_ads', price: '1.99 USD', priceValue: 1.99, priceCurrencyCode: 'USD' },
   { id: 'starter_pack', price: '3.99 USD', priceValue: 3.99, priceCurrencyCode: 'USD' },
 ];
+const PACK = { id: 'cash_pack_small', priceValue: 0.99, priceCurrencyCode: 'USD' };
+
+/** T13: a platform that keeps a consumable listed from its purchase until it is spent. */
+function shelf(opts: { consumeFails?: () => boolean; held?: string[] } = {}) {
+  const held = [...(opts.held ?? [])];
+  const spent: string[] = [];
+  let buys = 0;
+  const pay: Pay = {
+    buy: (id) => {
+      if (held.includes(id)) return Promise.reject(new Error('already owned, not consumed'));
+      buys++;
+      held.push(id);
+      return Promise.resolve({ id });
+    },
+    bought: () => Promise.resolve(held.map((id) => ({ id }))),
+    consume: (id) => {
+      if (opts.consumeFails?.()) return Promise.reject(new Error('consume failed'));
+      spent.push(id);
+      held.splice(held.indexOf(id), 1);
+      return Promise.resolve({ id });
+    },
+  };
+  return { pay, held, spent, buys: () => buys };
+}
 
 describe('in-app purchases', () => {
   beforeEach(() => vi.unstubAllGlobals());
@@ -61,12 +89,18 @@ describe('in-app purchases', () => {
     }
   });
 
-  it("prices come from the platform's catalog, and a catalog missing a product closes the store", async () => {
-    let { pp } = await boot({ catalog: () => Promise.resolve(CATALOG) });
-    expect(await pp.catalog()).toEqual({ no_ads: '1.99 USD', starter_pack: '3.99 USD' });
-    ({ pp } = await boot({ catalog: () => Promise.resolve(CATALOG.slice(0, 1)) }));
-    expect(await pp.catalog()).toBeNull();
-    ({ pp } = await boot({ catalog: () => Promise.reject(new Error('offline')) }));
+  it("prices come from the platform's catalog; it sells what is priced, and nothing priced is no store", async () => {
+    const sells = async (list: unknown) =>
+      (await boot({ catalog: () => Promise.resolve(list as unknown[]) })).pp.catalog();
+    const all = await sells([PACK, ...CATALOG]);
+    expect(all).toEqual({ no_ads: '1.99 USD', starter_pack: '3.99 USD', cash_pack_small: '0.99 USD' });
+    expect(Object.keys(all ?? {})).toEqual(['no_ads', 'starter_pack', 'cash_pack_small']); // PRODUCTS order
+    expect(await sells(CATALOG.slice(0, 1))).toEqual({ no_ads: '1.99 USD' });
+    expect(await sells([PACK])).toEqual({ cash_pack_small: '0.99 USD' });
+    expect(await sells([])).toBeNull();
+    expect(await sells([{ id: 'no_ads' }, { id: 'gold_bar', price: '9 USD' }])).toBeNull(); // unpriced, unknown
+    expect(await sells({ not: 'a list' })).toBeNull();
+    const { pp } = await boot({ catalog: () => Promise.reject(new Error('offline')) });
     expect(await pp.catalog()).toBeNull();
   });
 
@@ -116,5 +150,78 @@ describe('in-app purchases', () => {
     await vi.advanceTimersByTimeAsync(9000);
     expect(await back).toEqual([]);
     vi.useRealTimers();
+  });
+
+  it('the cash pack pays once per purchase and is spent on the platform; it can be bought again', async () => {
+    const sh = shelf();
+    const { pp, save, iap } = await boot(sh.pay);
+    const cash = save.cash;
+    const each = packCash(save);
+    expect(each).toBeGreaterThan(0);
+    expect(await pp.purchase(save, 'cash_pack_small')).toBe(true);
+    expect(save.cash).toBe(cash + each);
+    expect(sh.spent).toEqual(['cash_pack_small']);
+    expect(save.mon.packDue).toBeUndefined();
+    expect(pp.owns(save, 'cash_pack_small')).toBe(false); // never "Owned"
+    expect(await pp.purchase(save, 'cash_pack_small')).toBe(true);
+    expect(save.cash).toBe(cash + 2 * each);
+    expect(await pp.restore(save)).toEqual([]); // spent: not restorable
+    expect(save.cash).toBe(cash + 2 * each);
+    expect(iap().map((d) => d.step)).toEqual(['start', 'done', 'consume', 'start', 'done', 'consume']);
+  });
+
+  it('a pack whose spend failed is spent at the next launch, not paid again', async () => {
+    let fail = true;
+    const sh = shelf({ consumeFails: () => fail });
+    const { pp, save } = await boot(sh.pay);
+    const cash = save.cash;
+    expect(await pp.purchase(save, 'cash_pack_small')).toBe(true);
+    expect(save.cash).toBe(cash + packCash(save));
+    expect(save.mon.packDue).toBe(true);
+    expect(sh.held).toEqual(['cash_pack_small']);
+    expect(await pp.restore(save)).toEqual([]); // still failing: listed, marked, nothing paid
+    expect(save.cash).toBe(cash + packCash(save));
+    fail = false;
+    expect(await pp.restore(save)).toEqual([]);
+    expect(save.cash).toBe(cash + packCash(save));
+    expect(sh.held).toEqual([]);
+    expect(save.mon.packDue).toBeUndefined();
+  });
+
+  it('buying a pack while one is unspent settles it first, and refuses if it cannot be spent', async () => {
+    let fail = true;
+    const sh = shelf({ consumeFails: () => fail });
+    const { pp, save } = await boot(sh.pay);
+    await pp.purchase(save, 'cash_pack_small');
+    const cash = save.cash;
+    expect(await pp.purchase(save, 'cash_pack_small')).toBe(false); // never opens a window that pays nothing
+    expect(sh.buys()).toBe(1);
+    expect(save.cash).toBe(cash);
+    fail = false;
+    expect(await pp.purchase(save, 'cash_pack_small')).toBe(true);
+    expect(sh.buys()).toBe(2);
+    expect(save.cash).toBe(cash + packCash(save));
+    expect(sh.held).toEqual([]);
+  });
+
+  it('a pack bought but never heard of (closed mid-purchase, wiped save) is paid once at launch, then spent', async () => {
+    const sh = shelf({ held: ['cash_pack_small'] });
+    const { pp, save, iap } = await boot(sh.pay);
+    const cash = save.cash;
+    expect(await pp.restore(save)).toEqual(['cash_pack_small']);
+    expect(save.cash).toBe(cash + packCash(save));
+    expect(sh.spent).toEqual(['cash_pack_small']);
+    expect(save.mon.packDue).toBeUndefined();
+    expect(iap().map((d) => d.step)).toEqual(['restore', 'consume']);
+  });
+
+  it('a pack marked unspent that the platform no longer lists was spent: the mark goes, nothing is paid', async () => {
+    const sh = shelf();
+    const { pp, save } = await boot(sh.pay);
+    save.mon.packDue = true;
+    const cash = save.cash;
+    expect(await pp.restore(save)).toEqual([]);
+    expect(save.mon.packDue).toBeUndefined();
+    expect(save.cash).toBe(cash);
   });
 });

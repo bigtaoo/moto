@@ -20,6 +20,7 @@ import * as funnel from '../funnel';
 import * as tele from '../telemetry';
 import * as errs from '../errorReport';
 import { load } from '../lazy';
+import { setReader } from '../storeShelf';
 import { loadScenery } from '../view/sceneryLoad';
 import { loadScreenFx } from '../view/screenFxLoad';
 import { loadRivals } from '../view/rivalsLoad';
@@ -119,9 +120,14 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   // S11: the second settings page's volumes and colour-blind shapes
   setVolume('music', save.musicVol);
   setVolume('sfx', save.sfxVol);
-  // S16: what the store sold this player, on this or another device (src/platformPay.ts), where there is a store
-  if (platform.payOn() && !read.off)
-    void load('platformPay', () => import('../platformPay'), { loud: false }).then((m) => m?.restore(save));
+  // S16: what the store sold this player, on this or another device (src/platformPay.ts), where there is a store.
+  // T13: and whether it has anything to sell at all -- the title's bag waits for that (src/storeShelf.ts).
+  if (platform.payOn())
+    void load('platformPay', () => import('../platformPay'), { loud: false }).then((m) => {
+      if (!m) return;
+      if (!read.off) void m.restore(save);
+      void setReader(() => m.catalog().then((c) => !!c), performance.now()); // §3.3.135: retried on the title
+    });
   // the key preset only when it is not the default: its own chunk (view/keyset.ts)
   if (save.keys)
     void load('keyset', () => import('../view/keyset'), { loud: false }).then((m) => m?.setKeyset(save.keys));

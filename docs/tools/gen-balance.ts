@@ -24,6 +24,7 @@ import * as A2 from '../../src/ach2';
 import * as BK from '../../src/book';
 import * as AD from '../../src/adSlots';
 import * as PAY from '../../src/paidGoods';
+import * as CAP from '../../src/adCap';
 import { ACHIEVEMENTS, ACH_ALL, dayMult } from '../../src/rewards';
 import { TUNE_MAX } from '../../src/tune';
 import { K_CAP, SHAPES } from '../../src/sim/bend';
@@ -368,7 +369,7 @@ for (const pg of BK.PAGES) {
 }
 p('');
 
-p('## 激励位和内购（S16）', '');
+p('## 激励位和内购（S16、T13）', '');
 p(`激励位每个 UTC 日的次数上限（\`CAP\`）；没有广告可看或当天用完，按钮不画。`, '');
 p(...head('位', '每日上限', '给什么'));
 const gives: Record<AD.Slot, string> = {
@@ -379,11 +380,25 @@ const gives: Record<AD.Slot, string> = {
   streak_mend: '补回只断了一天的连登（每 UTC 周一次，和现金补签共用）',
 };
 for (const [k, c] of Object.entries(AD.CAP)) p(row(`\`${k}\``, c, gives[k as AD.Slot]));
+// T13 (§3.3.133): the two "double it" offers, counted beside them (src/adCap.ts)
+const dbl: Record<CAP.Double, string> = {
+  double_cash: '结算卡把这一局赢的钱翻倍（只在真看完、真给了钱时记一次）',
+  launch_double: '弹射小游戏把这次的钱翻倍',
+};
+for (const [k, c] of Object.entries(CAP.DOUBLE_CAP)) p(row(`\`${k}\``, c, dbl[k as CAP.Double]));
 p(
+  row('`streak_double`', 1, '连登奖励翻倍：连登每天只发一次，翻倍跟着它（`streak.doubled`），不另计数'),
   '',
-  `内购两件，都是永久型：\`no_ads\`（去掉插屏，激励位照旧）和 \`starter_pack\`（${L.VEHICLES[PAY.STARTER.ride].name} 一辆、${money(PAY.STARTER.cash)} 现金、帽子 ${S.HATS[PAY.STARTER.hat]}）。价格由各平台后台定。`,
+  `内购三件（T13 起）：\`no_ads\`（永久，去掉插屏，激励位照旧）、\`starter_pack\`（永久，${L.VEHICLES[PAY.STARTER.ride].name} 一辆、${money(PAY.STARTER.cash)} 现金、帽子 ${S.HATS[PAY.STARTER.hat]}）和 \`cash_pack_small\`（消耗品，可反复买：发一次现金就在平台上消耗掉，消耗过的不恢复）。价格由各平台后台定（Playgama：$2.99 / $4.99 / $0.99）。店里只列平台目录里标了价的；一件都没有就不出商店入口。`,
+  '',
+  `现金包 = ${PAY.PACK.wins} × 冠军奖金（${money(C.PRIZE[0])}）× 本站奖金倍数 × 重造倍数，取整到 10（\`src/paidGoods.ts\` 的 \`packCash\`），也就是本站 ${PAY.PACK.wins} 场第一的钱，跟着进度涨。买不到进度：车按站解锁，改装按赛季封顶。按标价每美元算，新手包（第一站约 ${money(Math.round((L.VEHICLES[PAY.STARTER.ride].price + PAY.STARTER.cash) / 4.99))}/美元，还带帽子）比现金包（第一站约 ${money(Math.round(PAY.packCash({ div: 0, tier: 0, endless: 0, reborn: 0 } as Save) / 0.99))}/美元）划算。`,
   '',
 );
+p(...head('站（未重造）', '现金包'));
+for (let t = 0; t < L.TIERS.length; t++)
+  for (let d = 0; d < L.DIVISIONS.length; d++)
+    p(row(L.stage(d, t).name, money(PAY.packCash({ div: d, tier: t, endless: 0, reborn: 0 } as Save))));
+p('');
 
 p('## 维修区（S13）', '');
 const deals = Object.entries(PIT.PIT.deals)

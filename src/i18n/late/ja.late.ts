@@ -365,4 +365,7 @@ export const LATE: LateTable = {
   topAhead: '今日の上位走行より {v} 先行',
   topBehind: '今日の上位走行が {v} 先行',
   topTie: '今日の上位走行と互角',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: '現金パック',
+  packTip: '現金 {n}。ステージが上がるほど増えます。',
 };

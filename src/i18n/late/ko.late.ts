@@ -364,4 +364,7 @@ export const LATE: LateTable = {
   topAhead: '오늘의 상위 주행보다 {v} 앞섬',
   topBehind: '오늘의 상위 주행이 {v} 앞섬',
   topTie: '오늘의 상위 주행과 동점',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: '현금 팩',
+  packTip: '현금 {n}. 단계가 오를수록 늘어납니다.',
 };

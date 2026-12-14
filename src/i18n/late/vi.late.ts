@@ -366,4 +366,7 @@ export const LATE: LateTable = {
   topAhead: 'Hơn một lượt đua hàng đầu hôm nay {v}',
   topBehind: 'Một lượt đua hàng đầu hôm nay hơn bạn {v}',
   topTie: 'Ngang một lượt đua hàng đầu hôm nay',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: 'Gói tiền',
+  packTip: '{n} tiền mặt. Tăng dần theo từng chặng.',
 };

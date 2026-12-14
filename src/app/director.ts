@@ -17,6 +17,7 @@ import { RaceRun, ghostHook } from './race';
 import { GameFlow, type Screen } from '../gameFlow';
 import { HIGHLIGHT } from '../moments';
 import { storeSave, type Save } from '../meta';
+import { countAd } from '../adCap';
 import { FIRST_CUP, isFinale } from '../cup';
 import { pickDiv } from '../garageRules';
 import { settleWorld } from '../raceEnd';
@@ -219,6 +220,7 @@ export class Director {
       void platform.showRewarded('double_cash').then((ok) => {
         const paid = ok && !res.doubled;
         if (paid) {
+          countAd(save, 'double_cash'); // T13: a cap a day (src/adCap.ts)
           save.cash += res.earned;
           res.earned *= 2;
           res.doubled = true;

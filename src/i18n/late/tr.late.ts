@@ -366,4 +366,7 @@ export const LATE: LateTable = {
   topAhead: 'Günün en iyi yarışlarından birinin {v} önündesin',
   topBehind: 'Günün en iyi yarışlarından biri {v} öndeydi',
   topTie: 'Günün en iyi yarışlarından biriyle berabere',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: 'Para paketi',
+  packTip: '{n} nakit. Her aşamada artar.',
 };

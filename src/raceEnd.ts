@@ -20,6 +20,7 @@ import * as funnel from './funnel';
 import * as tele from './telemetry';
 import { load } from './lazy';
 import { frameOf } from './rebirthGifts';
+import { doubleLeft } from './adCap';
 
 /**
  * What a race counts beyond its pay -- the profile (S11, cup races: `prof`), the week, the book and S14's
@@ -114,7 +115,8 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
     news: newsOf(save, before),
     mutator: w.mutator,
     pit: s.pit,
-    double: s.earned > 0 && platform.rewardedReady() ? s.earned : 0,
+    // T13: and only while today's cap on it is not spent (src/adCap.ts)
+    double: s.earned > 0 && platform.rewardedReady() && doubleLeft(save, 'double_cash') ? s.earned : 0,
     doubled: false,
   };
   if (res.double) tele.adOffer('double_cash');

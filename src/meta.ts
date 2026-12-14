@@ -115,8 +115,8 @@ export interface Save {
   back: { cur: number; owned: number[] };
   /** S14: the weekly tasks, the book and the new achievements; src/col.ts checks it where it is read. */
   col: Record<string, unknown>;
-  /** S16: what the store sold and the ads lent (`noAds`, `starter`, `trial`, `ads`), checked field by field
-   *  on read (T01); src/platformPay.ts and src/adSlots.ts use them. */
+  /** S16: what the store sold and the ads lent (`noAds`, `starter`, `trial`, `ads`; T13 `packDue`), checked
+   *  field by field on read (T01); src/platformPay.ts, src/adSlots.ts and src/adCap.ts use them. */
   mon: Record<string, unknown>;
   /** T06: systems an older save had open that today's table (src/opens.ts) opens later; kept for good. */
   open: Sys[];
@@ -136,7 +136,7 @@ export const LOOKS = { paint: 15, hat: 20, back: 8 } as const;
 /** T01: `mon`, field by field -- what a lazy chunk reads from it is the right type; anything else is left. */
 function readMon(m: Record<string, unknown>): Record<string, unknown> {
   const out = { ...m };
-  for (const k of ['noAds', 'starter'] as const) if (out[k] !== true) delete out[k];
+  for (const k of ['noAds', 'starter', 'packDue'] as const) if (out[k] !== true) delete out[k];
   if (!whole(out.trial) || out.trial >= VEHICLES.length) delete out.trial;
   const a = rec(out.ads) as { day?: unknown; n?: unknown };
   const n: Record<string, number> = {};

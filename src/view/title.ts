@@ -21,6 +21,7 @@ import { freeOpen } from '../free';
 import { boardButton } from './board';
 import { stageName } from '../names';
 import { payOn } from '../platform';
+import { selling } from '../storeShelf';
 import { gameNow } from '../clock';
 import { isOpen } from '../opens';
 import { canRebuild } from '../rebirthRule';
@@ -44,9 +45,10 @@ const optsButton = (): string =>
 const profButton = (): string =>
   `<button class="iconbtn profgo" title="${t('profile')}" aria-label="${t('profile')}">${icon('user')}</button>`;
 
-/** S16: the store, beside the profile; only on a host that sells anything (src/platformPay.ts). */
+/** S16: the store, beside the profile; only on a host that sells anything (src/platformPay.ts).
+ *  T13: and only once the catalog has priced something (src/storeShelf.ts). */
 const storeButton = (): string =>
-  payOn()
+  payOn() && selling()
     ? `<button class="iconbtn storego" title="${t('store')}" aria-label="${t('store')}">${icon('bag')}</button>`
     : '';
 

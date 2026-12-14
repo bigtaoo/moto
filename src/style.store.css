@@ -14,9 +14,15 @@
 .store .item .art { display: flex; gap: 4px; flex: none; }
 .store .item .art > * { width: 44px; height: 44px; margin: 0; flex: none; }
 .store .item .art .ic { display: grid; place-items: center; font-size: 30px; }
+.store .item .art .ic.coin { font-weight: 800; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); font-size: 26px; } /* T13: the cash pack */
 .store .item .txt { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .store .item small { font-size: 12px; opacity: 0.8; }
 .store .item button { flex: none; min-width: 84px; margin-left: auto; }
 .store .item.got button { background: var(--mute); color: var(--mute-ink); }
 .store .note { font-size: 12px; opacity: 0.8; text-align: center; }
 .store .restore { align-self: center; font: inherit; font-size: 13px; font-weight: 800; padding: 6px 12px; min-height: 36px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); cursor: pointer; }
+/* §3.3.135: the cash at the top of the store, and what a buy just added, fading out; the no-ads screen */
+.store > .cashline { margin: 0 0 2px; font-size: 16px; text-align: center; }
+.store > .cashline .gain { margin-left: 6px; font-weight: 800; color: var(--green); animation: gain 3.5s ease-in forwards; }
+@keyframes gain { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.store .item .art .ic svg.noads { width: 34px; height: 34px; }

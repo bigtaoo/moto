@@ -364,4 +364,7 @@ export const LATE: LateTable = {
   topAhead: '领先今日的一条高分幽灵 {v}',
   topBehind: '今日的一条高分幽灵领先你 {v}',
   topTie: '和今日的一条高分幽灵打平',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: '现金包',
+  packTip: '{n} 现金，随关卡提升而增加。',
 };

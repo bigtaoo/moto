@@ -367,4 +367,7 @@ export const LATE: LateTable = {
   topAhead: 'Unggul {v} dari salah satu balapan terbaik hari ini',
   topBehind: 'Salah satu balapan terbaik hari ini unggul {v}',
   topTie: 'Seri dengan salah satu balapan terbaik hari ini',
+  // T13: the store's cash pack (src/view/storePage.ts, src/paidGoods.ts packCash)
+  packName: 'Paket uang',
+  packTip: '{n} tunai. Bertambah di setiap tahap.',
 };
