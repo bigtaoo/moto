@@ -24,7 +24,7 @@ export class Stage {
    * The sky (sky.ts, S07): its own chunk, so until it arrives (or if it never does) the background is the
    * plain fog colour it always was. Each frame it is stood round whatever the camera is doing.
    */
-  sky?: { follow(cam: THREE.PerspectiveCamera, env: Env, tier: number): void };
+  sky?: { follow(cam: THREE.PerspectiveCamera, env: Env, tier: number, t: number): void };
   /** The weather (weather.ts, S07 3.3.103): in the scenery chunk too, and stood round the camera the same way. */
   weather?: { follow(cam: THREE.Camera, env: Env, tier: number, t: number): void };
   /** Scene seconds drawn so far: the race's own time, still in a hitstop and slowed in slow motion (see render). */
@@ -165,7 +165,7 @@ export class Stage {
    */
   render(dt = 0): void {
     this.time += dt;
-    this.sky?.follow(this.camera, this.env, this.gov.tier);
+    this.sky?.follow(this.camera, this.env, this.gov.tier, this.time);
     this.weather?.follow(this.camera, this.env, this.gov.tier, this.time);
     this.renderer.render(this.scene, this.camera);
     if (this.retired.length) {

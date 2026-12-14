@@ -8,7 +8,7 @@
 // zone always has, and night comes fourth, so the rookie cup (three races) has none: a new player meets the
 // dark only after the first cup.
 
-import { ENVS, type Daytime, type Env } from './env';
+import { ENVS, type Daytime, type Env, type Weather } from './env';
 import type { Division } from '../sim/ladder';
 
 type Zone = Division['env'];
@@ -168,9 +168,21 @@ export function lit(zone: Zone, time: Daytime): Env {
     if (time === 'noon' || time === TIMES[zone][0])
       e = { ...base, time, light: time === 'noon' ? NOON_LIGHT : GRADES[time].light };
     else e = grade(zone, time);
+    e.weather = weatherAt(zone, time);
     made.set(key, e);
   }
   return e;
+}
+
+/**
+ * What flies in a race at a time (T09 3.3.128): the zone's own weather, except that the meadow, clear before,
+ * has seed fluff by day and fireflies from dusk, and the coast's night has fireflies where its gulls were.
+ */
+export function weatherAt(zone: Zone, time: Daytime): Weather {
+  const dark = time === 'dusk' || time === 'night';
+  if (zone === 'meadow') return dark ? 'fireflies' : 'fluff';
+  if (zone === 'dusk' && time === 'night') return 'fireflies';
+  return ENVS[zone].weather;
 }
 
 /** The time a race is run at: `slot` is its place in the cup (from 0), or -1 outside a cup, where `seed` picks. */

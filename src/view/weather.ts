@@ -13,10 +13,12 @@
 import * as THREE from 'three';
 import type { Env, Weather } from './env';
 
-/** The pool's size: the most any zone throws, on the top tiers. */
-export const MAX = 160;
-/** Share of a zone's count drawn on each quality tier (0 cheapest). */
-export const TIER_SHARE = [0.4, 0.55, 0.7, 0.85, 1, 1];
+/** A kind's count at share 1; the snow throws this many. */
+const FULL = 160;
+/** Share of a zone's count drawn on each quality tier (0 cheapest): T09 (3.3.128) doubles it on the top tier. */
+export const TIER_SHARE = [0.4, 0.55, 0.7, 0.85, 1.5, 2];
+/** The pool's size: the most any zone throws, on the top tier. */
+export const MAX = FULL * TIER_SHARE[5];
 
 /** How close to the camera a particle may come and still be drawn, in metres. */
 const NEAR = 2.5;
@@ -41,6 +43,8 @@ interface Kind {
   size: [number, number];
   /** Spin, rad/s; gulls instead turn to where they fly and beat their wings. */
   spin: number;
+  /** Blinks, rad/s: lit on the upper part of a sine of this rate, out below it (fireflies). */
+  blink?: number;
   geo: () => THREE.BufferGeometry;
   colors: (env: Env) => number[];
 }
@@ -92,7 +96,7 @@ export const KINDS: Record<Exclude<Weather, null>, Kind> = {
     colors: (env) => env.leaves,
   },
   snow: {
-    n: MAX,
+    n: FULL,
     box: [44, 20, 56],
     lift: 4,
     vel: [0.7, -2.3, 0.2],
@@ -117,6 +121,33 @@ export const KINDS: Record<Exclude<Weather, null>, Kind> = {
     spin: 0,
     geo: gull,
     colors: () => [0x4a3f5e, 0x3d3552, 0x574a66],
+  },
+  // seed fluff on a meadow breeze: a few, slow, wandering, pale against the grass
+  fluff: {
+    n: 60,
+    box: [48, 10, 56],
+    lift: 0.5,
+    vel: [0.9, 0.2, 0.3],
+    jitter: 0.6,
+    sway: 1.6,
+    size: [0.06, 0.1],
+    spin: 1.5,
+    geo: cube,
+    colors: () => [0xffffff, 0xfff6dc, 0xf1efe4],
+  },
+  // fireflies low over the grass, hardly drifting, each blinking in its own time; unlit, so they glow at night
+  fireflies: {
+    n: 70,
+    box: [44, 5, 50],
+    lift: -1.4,
+    vel: [0.25, 0.12, 0.25],
+    jitter: 1,
+    sway: 1.1,
+    size: [0.08, 0.13],
+    spin: 1.2,
+    blink: 1.7,
+    geo: cube,
+    colors: () => [0xe6ff7a, 0xc8f25a, 0xfff2a0],
   },
 };
 
@@ -205,6 +236,8 @@ export class WeatherPool {
         o.scale.set(m.size, m.size * (Math.sin(t * 0.6 + m.phase) > 0.3 ? 1 + beat * 1.4 : 1), m.size);
       }
       o.scale.multiplyScalar(Math.min(edge(u, bw, fw), edge(v, bh, fh), edge(w, bd, fd)));
+      // a firefly is lit for a little over a third of its beat, swelling in and out
+      if (k.blink) o.scale.multiplyScalar(Math.max(0, Math.sin(t * k.blink + m.phase * 3) - 0.45) / 0.55);
       // one right by the lens would fill the screen with a flat square: it is not drawn till it has passed
       if (o.position.distanceToSquared(cam.position) < NEAR * NEAR) o.scale.setScalar(0);
       o.updateMatrix();

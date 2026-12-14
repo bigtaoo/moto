@@ -56,7 +56,10 @@ export function stand(): THREE.BufferGeometry {
   return k.build();
 }
 
-/** Four dummies by the road cheering the riders on, one with a flag: about 4.5 m across. */
+/**
+ * Four dummies by the road cheering the riders on, one with a flag: about 4.5 m across. Three of them have
+ * no arms here: theirs wave on their own (moverModels.ts, WAVERS, which keeps these places).
+ */
 export function crowd(): THREE.BufferGeometry {
   const k = new Kit(0.06);
   const at: [number, number, number][] = [
@@ -66,7 +69,7 @@ export function crowd(): THREE.BufferGeometry {
     [1.8, 0, -0.15],
   ];
   const bodies = [DUMMY, 0xe06a2a, 0xe0e4ea, DUMMY];
-  at.forEach((p, i) => dummy(k, p, 'wave', bodies[i], i === 2 ? 0.4 : 2.2 + i * 0.15));
+  at.forEach((p, i) => dummy(k, p, 'wave', bodies[i], i === 2 ? 0.4 : null));
   // the third keeps its arms down and holds up a flag
   k.add(cyl(0.04, 0.04, 3, 4), 0x2a2a30, { at: [0.95, 1.5, 0.3], ink: false }).add(box(1.1, 0.65, 0.04), 0xc0302a, {
     at: [1.5, 2.7, 0.3],

@@ -16,6 +16,12 @@ import type { Env, Skyline } from './env';
 
 /** Clouds at each quality tier (times Env.clouds). */
 const CLOUDS = [4, 6, 8, 10, 12, 14];
+/**
+ * Cloud drift (T09 3.3.128): each cloud swings round the vertical, back and forth over minutes, in the shader.
+ * Its periods divide DRIFT_WRAP, so the clock handed to the shader can wrap without a jump.
+ */
+const PERIODS = [400, 450, 600, 720, 900];
+const DRIFT_WRAP = 3600;
 /** Columns round the skyline: one a degree, so a mesa's cliff is a degree or two wide. */
 const COLS = 360;
 const DEG = Math.PI / 180;
@@ -162,9 +168,23 @@ export class Sky {
   /** Vertex starts of this zone's clouds (see Built), and their positions as built, to put back. */
   private cut: number[] = [];
   private full = new Float32Array(0);
+  /** Seconds for the clouds' drift (see PERIODS), wrapped. */
+  private readonly clock = { value: 0 };
 
   constructor() {
     const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, depthTest: false, depthWrite: false });
+    // a cloud's corners carry (rate, phase, reach); everything else carries zeros and stays put
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uDrift = this.clock;
+      sh.vertexShader = `attribute vec3 drift;\nuniform float uDrift;\n${sh.vertexShader}`.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float dA = drift.z * sin(drift.x * uDrift + drift.y);
+        float dc = cos(dA), ds = sin(dA);
+        transformed.xz = mat2(dc, ds, -ds, dc) * transformed.xz;`,
+      );
+    };
+    mat.customProgramCacheKey = () => 'sky-drift';
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
     this.mesh.renderOrder = -1000;
     this.mesh.frustumCulled = false;
@@ -176,7 +196,8 @@ export class Sky {
    * has, then stand round the camera just inside its far plane. A tier change, which comes when frames are
    * already slow, rewrites only the clouds' share of one buffer.
    */
-  follow(cam: THREE.PerspectiveCamera, env: Env, tier: number): void {
+  follow(cam: THREE.PerspectiveCamera, env: Env, tier: number, t = 0): void {
+    this.clock.value = t % DRIFT_WRAP;
     if (env !== this.env) {
       this.env = env;
       this.clouds = -1;
@@ -332,6 +353,15 @@ export function build(env: Env, clouds: number): Built {
     }
   }
   starts.push(s.pos.length / 3);
+  // their drift: a dice of its own, so the clouds keep the shapes and places they had
+  const swing = new Prng(day.sky ^ 0xd21f7);
+  const drift: number[] = new Array(starts[0] * 3).fill(0);
+  for (let i = 0; i < clouds; i++) {
+    const rate = (Math.PI * 2) / PERIODS[swing.int(PERIODS.length)];
+    const phase = swing.float() * Math.PI * 2;
+    const reach = (14 + swing.float() * 14) * DEG;
+    for (let v = starts[i]; v < starts[i + 1]; v++) drift.push(rate, phase, reach);
+  }
 
   // the skyline: the far ridge paler and higher, then the near one over it
   const far = new THREE.Color(env.far);
@@ -365,5 +395,9 @@ export function build(env: Env, clouds: number): Built {
       s.face(d, b, a, top, top, top);
     }
   }
-  return { geo: s.geometry(), clouds: starts };
+  const geo = s.geometry();
+  drift.length = s.pos.length;
+  drift.fill(0, starts[starts.length - 1] * 3);
+  geo.setAttribute('drift', new THREE.Float32BufferAttribute(drift, 3));
+  return { geo, clouds: starts };
 }

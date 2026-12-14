@@ -114,9 +114,11 @@ export class Podium {
       this.group.add(v.root);
     });
     const mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
-    this.conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.1, 0.16), mat, CONFETTI);
+    // T09 (3.3.128): more of it on the tiers that throw more sparks (quality.ts fx over 1)
+    const pieces = Math.round(CONFETTI * Math.max(1, stage.fxScale));
+    this.conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.1, 0.16), mat, pieces);
     const c = new THREE.Color();
-    for (let i = 0; i < CONFETTI; i++) {
+    for (let i = 0; i < pieces; i++) {
       this.bits.push({
         x: (Math.random() - 0.5) * 6,
         y: 3.2 + Math.random() * 3,
