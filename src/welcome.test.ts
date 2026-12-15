@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseSave, type Save } from './meta';
 import {
   AWAY_DAYS,
@@ -27,7 +27,14 @@ const at = (races: number): Save => {
   return s;
 };
 
-beforeEach(() => resetClock());
+// isOpen reads the real clock (colOf's default), so pin it to the tests' Monday; otherwise this
+// file starts failing the day after it was written (it did on 12-15).
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(MON);
+  resetClock();
+});
+afterEach(() => vi.useRealTimers());
 
 describe('the welcome back', () => {
   it('gives nothing on a first visit, nor before three days away', () => {
