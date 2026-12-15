@@ -17,6 +17,7 @@
 //   GET  /days          which days hold data (bearer EXPORT_TOKEN)
 //   GET  /health        200 while the disk takes writes -- for the container healthcheck
 //   POST /g, GET /g     other players' daily runs, replayed before they are kept (ghosts.ts, T12)
+//   GET  /ws?v=         real-time multiplayer: a WebSocket to the race relay (mpServer.ts, T15)
 //   GET  /              one line saying what this is
 import {
   appendFileSync,
@@ -33,8 +34,10 @@ import { join } from 'node:path';
 import { addressOf, Budget, countryOf, readBody } from './limits.ts';
 import { LIMITS, parseBatch, type Stored } from './wire.ts';
 import type { GhostBoard, GhostOptions } from './ghosts.ts';
+import type { Relay, RelayOptions } from './mpServer.ts';
 
 type GhostModule = typeof import('./ghosts.ts');
+type RelayModule = typeof import('./mpServer.ts');
 
 /** A day's file stops growing past this, so a flood cannot fill a disk three other games are on. */
 const MAX_FILE = 512 * 1024 * 1024;
@@ -70,6 +73,11 @@ export interface Options {
    * the image, and there /g answers 503 while the rest of the collector runs as it did.
    */
   ghosts?: Partial<Omit<GhostOptions, 'dir' | 'budget'>> & { load?: () => Promise<GhostModule> };
+  /**
+   * T15: the multiplayer relay, loaded the same way and for the same reason: an image from before T15
+   * has none of its files, and there /ws is refused with 503 while /c and /g run as they did.
+   */
+  relay?: RelayOptions & { load?: () => Promise<RelayModule> };
 }
 
 export function collector({
@@ -79,6 +87,7 @@ export function collector({
   keepDays = KEEP_DAYS,
   maxReqs,
   ghosts = {},
+  relay = {},
 }: Options): Server {
   mkdirSync(dir, { recursive: true });
   const budget = new Budget(maxReqs);
@@ -89,6 +98,14 @@ export function collector({
       board = new m.GhostBoard({ ...ghostOpts, dir, budget });
     },
     (e) => console.warn(`no ghost board (/g answers 503): ${String(e)}`),
+  );
+  const { load: loadRelay = () => import('./mpServer.ts'), ...relayOpts } = relay;
+  let mp: Relay | null = null;
+  const relayReady = loadRelay().then(
+    (m) => {
+      mp = new m.Relay(relayOpts);
+    },
+    (e) => console.warn(`no relay (/ws answers 503): ${String(e)}`),
   );
   const fileFor = (day: string): string => join(dir, `events-${day}.ndjson`);
 
@@ -279,6 +296,21 @@ export function collector({
     text(res, 404, 'not found\n');
   });
   server.on('close', () => clearInterval(sweeper));
+  server.on('upgrade', (req, socket, head) => {
+    socket.on('error', () => socket.destroy());
+    void relayReady.then(() => {
+      if (mp) return mp.upgrade(req, socket, head);
+      // Written out here, not taken from wsock.ts: on an image without the relay that file is not there.
+      socket.end('HTTP/1.1 503 Service Unavailable\r\nconnection: close\r\ncontent-length: 0\r\n\r\n');
+    });
+  });
+  // An upgraded socket is not the HTTP server's any more, so `close()` alone would wait on every race
+  // socket for as long as it stays open: closing the server closes the relay first.
+  const closeHttp = server.close.bind(server);
+  server.close = (done?: (err?: Error) => void) => {
+    mp?.close();
+    return closeHttp(done);
+  };
   // A client that opens a socket and says nothing is holding a file descriptor; the body timeout in
   // limits.ts only starts once there is a request to read.
   server.headersTimeout = 15_000;
