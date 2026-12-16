@@ -9,6 +9,7 @@
   flex: 1; min-width: 0; font: inherit; font-size: 18px; font-weight: 900; letter-spacing: 2px; text-align: center;
   border: 2px solid var(--ink); border-radius: 10px; padding: 4px 6px; background: var(--paper); color: var(--ink);
 }
+.mpcode::placeholder { font-size: 14px; font-weight: 700; letter-spacing: 0; opacity: 0.6; }
 .mperr { margin: 0; padding: 6px 8px; border-radius: 8px; background: var(--red); color: var(--paper); font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .mperr[hidden] { display: none; }
 .mperr .shift { margin: 0; flex: none; padding: 2px 10px; }
@@ -42,12 +43,15 @@
 .mprow.out { opacity: 0.55; }
 .mpplace { font-size: 24px; width: 28px; text-align: center; flex: none; }
 .mprow > span { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 800; }
+.mpname { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .mprow > span small { font-weight: 600; opacity: 0.75; font-size: 12px; }
 .mprow > i { font-style: normal; flex: none; }
 .mpcash { font-size: 18px; font-weight: 900; color: var(--green); }
 .mprow.me .mpcash { color: var(--ink); }
-.mptheirs { font-size: 11px; opacity: 0.7; max-width: 92px; text-align: right; }
+.mptheirs { font-size: 11px; opacity: 0.7; max-width: 80px; text-align: right; }
 .mpres .mpagain { width: 100%; }
+/* the page's plain buttons: icon and word on one line (the tile style stacks them) */
+.mppage .shift { flex-direction: row; gap: 4px; }
 /* the notices: under the progress bar's right end, out of the road */
 .mpnotes {
   position: absolute; z-index: 30; pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px;

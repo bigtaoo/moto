@@ -73,7 +73,7 @@ export class Edges {
       const text = `${e.seat}:${m}`;
       if (text !== e.shown) {
         e.shown = text;
-        const name = tl('mpRider', { n: this.start.tags[e.seat] ?? 0 });
+        const name = tl('mpRider', { n: String(this.start.tags[e.seat] ?? 0) });
         e.el.innerHTML = `${icon('up')}<span><b></b><small>${tl('mpMeters', { n: m })}</small></span>`;
         (e.el.querySelector('b') as HTMLElement).textContent = name;
       }

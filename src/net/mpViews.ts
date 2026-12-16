@@ -48,7 +48,7 @@ export const secsLeft = (at: number, now: number): number =>
   Math.max(0, Math.min(LOBBY_S, Math.ceil((at - now) / 1000)));
 
 /** A member's name on the lobby's list: this client's "You", the others their handle. */
-const who = (tag: number, you: number): string => (tag === you ? tl('mpYou') : tl('mpRider', { n: tag }));
+const who = (tag: number, you: number): string => (tag === you ? tl('mpYou') : tl('mpRider', { n: String(tag) }));
 
 /** The lobby: its code, the clock, who is in and how many seats the AI takes, and the host's start. */
 export function lobbyHtml(s: LobbyStatus, secs: number): string {

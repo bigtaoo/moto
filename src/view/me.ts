@@ -34,5 +34,5 @@ export const handleOf = (rider: number): number | undefined => handles.get(rider
 /** T17: a rider's name for the screen: another human's handle ("Rider 4821"), or the sim's name (src/names.ts). */
 export const nameOf = (r: Rider): string => {
   const h = handles.get(r.id);
-  return h === undefined ? riderLabel(r.name) : tl('mpRider', { n: h });
+  return h === undefined ? riderLabel(r.name) : tl('mpRider', { n: String(h) });
 };

@@ -50,13 +50,13 @@ export const ownPay = (rows: readonly MpRow[], save: Save): number => {
 export function resultsHtml(rows: readonly MpRow[], paid: number, cap: boolean): string {
   const lines = rows
     .map((r) => {
-      const name = r.me ? tl('mpYou') : tl('mpRider', { n: r.tag });
+      const name = r.me ? tl('mpYou') : tl('mpRider', { n: String(r.tag) });
       const place = r.place > 0 ? t('place', { o: ord(r.place) }) : tl('mpDnf');
       const beat = r.beat > 0 ? `<small>${tl('mpBeat', { n: r.beat })}</small>` : '';
       const prize = r.me ? `<i class="mpcash">+${money(paid)}</i>` : `<i class="mptheirs">${tl('mpTheirs')}</i>`;
       return `<div class="mprow${r.me ? ' me' : ''}${r.place > 0 ? '' : ' out'}">
         <b class="mpplace">${r.place > 0 ? r.place : '-'}</b>
-        <span>${icon('user')} ${name}<small>${place}</small>${beat}</span>${prize}</div>`;
+        <span><b class="mpname">${icon('user')} ${name}</b><small>${place}</small>${beat}</span>${prize}</div>`;
     })
     .join('');
   return `${cap ? `<p class="ptip">${tl('mpCap')}</p>` : ''}<div class="mprows">${lines}</div>

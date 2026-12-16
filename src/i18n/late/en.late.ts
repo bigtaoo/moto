@@ -450,7 +450,7 @@ export const LATE_EN = {
   mpLeave: 'Leave',
   mpResults: 'Online results',
   mpDnf: 'Out',
-  mpBeat: 'Beat {n} riders',
+  mpBeat: 'Riders beaten: {n}',
   mpTheirs: 'Paid into their own game',
   mpCap: 'Time ran out before everyone finished.',
   mpOff: '{name} lost connection',

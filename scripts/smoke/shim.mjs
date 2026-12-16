@@ -38,7 +38,8 @@ export const CURRENT = JSON.stringify({
   mon: { starter: true },
 });
 
-/** The script run in every new document: the fake clock, the save seeded once per run, the collector off. */
+/** The script run in every new document: the fake clock, the save seeded once per run, the collector and the
+ *  relay off. */
 export const shim = (save, run) => `(() => {
   let t = 0;
   let q = [];
@@ -62,6 +63,14 @@ export const shim = (save, run) => `(() => {
   const fetch0 = window.fetch.bind(window);
   window.fetch = (u, o) => (ours(typeof u === 'string' ? u : u && u.url) ? Promise.resolve(new Response(null, { status: 204 })) : fetch0(u, o));
   navigator.sendBeacon = () => true;
+  // T17: the relay too (Network.setBlockedURLs does not stop a WebSocket); the game reads a throw as "no relay"
+  const WS0 = window.WebSocket;
+  window.WebSocket = class extends WS0 {
+    constructor(u, p) {
+      if (ours(u)) throw new DOMException('offline in the smoke test', 'SecurityError');
+      super(u, p);
+    }
+  };
 })();`;
 
 /** In the page: draw one frame, shrink the canvas onto a small 2D one, and say how much of it is lit.

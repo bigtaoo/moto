@@ -187,7 +187,7 @@ export class MpRoom {
         this.notes.steady(true);
         break;
       case 'seat': {
-        const name = tl('mpRider', { n: this.start?.tags[s.seat] ?? 0 });
+        const name = tl('mpRider', { n: String(this.start?.tags[s.seat] ?? 0) });
         if (s.state === 'gone') this.out.add(s.seat);
         if (s.state === 'back') this.out.delete(s.seat);
         const key = s.state === 'off' ? 'mpOff' : s.state === 'back' ? 'mpBack' : 'mpGone';
