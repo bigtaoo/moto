@@ -8,17 +8,17 @@
 // when the race is over. Everything a client tells it is untrusted, so every message is read through
 // `parseClient`, which returns null for anything that is not exactly one of the shapes below.
 //
-// WAITING ON T14 (the sim's multi-seat card owns these; this file follows docs/多人帧同步方案.md §3 until
-// that lands, and the merge aligns to whatever T14 settled):
-//   - `NetInput`'s fields and ranges: `tx` target x in whole centimetres, `steer` -127..127, `bits`
-//     brake and attack. T14 defines the format in a file the sim and this server can both reference.
-//   - which bits are taps (`TAP_BITS`): a tap is kept when two inputs from one seat fold onto one tick.
+// Aligned with T14 (§3.3.138): the sim's side of the input format is src/sim/netInput.ts. This file keeps
+// its own copy of the numbers because the container holds only server/'s files (the Dockerfile), so it
+// cannot import from src/ at run time; server/mpProtocol.test.ts fails the moment the two differ.
+//   - `NetInput`: `tx` target x in whole centimetres (counts only with the drag bit), `steer` -127..127,
+//     `bits` brake 1, attack 2, charge 4, taunt 8, leave 16, drag 32. Attack and taunt are taps.
 //   - tick numbering: tick 0 is the start state, an input stamped tick t applies to the sim step that
 //     produces tick t, the first batch confirms ticks 1..3.
-//   - what the sim does with a seat that left (`left` markers) and with one that is offline in its
-//     60 s grace (the relay clears its steer and bits and holds its tx).
-//   - when a race is over (`done`): the sim's own end (every human finished or down, or TIME_CAP_S),
-//     reported by each client with the tick and hash it ended on. `MAX_TICKS` is the relay's backstop.
+//   - a seat offline in its 60 s grace has its steer and bits cleared, so its bike holds its line; a
+//     `left` marker becomes the leave bit on that tick in every client's sim.
+//   - `done`: the tick the sim says the race is over on (1.6 s after every human finished or left, or
+//     TIME_CAP_S) and its hash. `MAX_TICKS` is the relay's backstop.
 
 /** Seats in a race: the humans first, in the order they came in, then the AI fills the rest. */
 export const SEATS = 8;
@@ -39,13 +39,17 @@ export const MAX_TICKS = (240 + 60) * 30;
 /** The longest message a client may send, in bytes. The longest real one (`resume`) is under 100. */
 export const CLIENT_MAX = 256;
 
-/** Input bits (WAITING ON T14). */
+/** Input bits, as src/sim/netInput.ts's NET.bit. */
 export const BIT_BRAKE = 1;
 export const BIT_ATTACK = 2;
+export const BIT_CHARGE = 4;
+export const BIT_TAUNT = 8;
+export const BIT_LEAVE = 16;
+export const BIT_DRAG = 32;
 /** Bits that are a press, not a hold: folding two inputs onto one tick keeps them if either had them. */
-export const TAP_BITS = BIT_ATTACK;
-/** Bits a client may set at all. Room for T14 to add a few without a relay deploy. */
-export const BITS_MAX = 255;
+export const TAP_BITS = BIT_ATTACK | BIT_TAUNT;
+/** Bits a client may set at all; the sim refuses anything above. */
+export const BITS_MAX = 63;
 /** `tx` bounds in centimetres; the road is ±7 m (ROAD_HALF), the sim clamps, this only refuses junk. */
 export const TX_MAX = 1500;
 export const STEER_MAX = 127;
