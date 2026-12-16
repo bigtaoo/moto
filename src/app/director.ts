@@ -343,12 +343,7 @@ export class Director {
     // steerable so the answer shows. Read from `controls` rather than from the tick, since this is settled
     // before the world steps. It lets go on that steer or after START_LIMIT_S, whichever comes first.
     const steerNow = controls.steer !== 0 || controls.targetX !== null;
-    race.world.holdCount = startCoach.frame(
-      dt,
-      racing && !bot && !flow.paused && !askKeys,
-      race.world.countdown,
-      steerNow,
-    );
+    race.hold = startCoach.frame(dt, racing && !bot && !flow.paused && !askKeys, race.world.countdown, steerNow);
     hud.coach(startCoach.on && racing, 'steer');
     // the line yields to either big card, which asks for the same control in bigger letters (src/coach.ts)
     hud.showHint(
@@ -362,17 +357,28 @@ export class Director {
     this.engine.race(dt, live, race.world, race.view.riders, this.stage.camera);
     if (stopped) return;
     if (this.over.frame(dt)) return;
-    let simDt = race.loop.scale(dt, race.feel, MOTION.calm);
+    // the hitstop and the slow-motion beat are the picture's alone (§3.3.138): the race runs on at `liveDt`
+    let shownDt = race.loop.scale(dt, race.feel, MOTION.calm, race.loop.lag(race.pending));
+    let liveDt = dt;
     // the slap card holds the race nearly still until the key (src/coach.ts); it slows rather than freezes, so
-    // the rival it points at is still seen moving alongside
+    // the rival it points at is still seen moving alongside. Single player's first race only: the race itself
     const w = race.world;
     if (flow.screen === 'race' && !waiting && w.countdown <= 0 && !w.player.finished) {
-      simDt *= coach.frame(dt, w.player.state === 'ride' && w.targetFor(w.player, 0.3) !== null);
+      const k = coach.frame(dt, w.player.state === 'ride' && w.targetFor(w.player, 0.3) !== null);
+      shownDt *= k;
+      liveDt *= k;
     }
     if (!startCoach.on) hud.coach(coach.on && flow.screen === 'race');
-    if (flow.screen !== 'title' && !waiting) race.loop.run(simDt, () => race.tick());
-    race.ghost?.frame(simDt, race.loop.alpha);
-    race.view.update(simDt, race.loop.alpha);
+    if (flow.screen !== 'title' && !waiting) {
+      race.loop.run(liveDt, () => race.tick());
+      race.loop.show(
+        shownDt,
+        () => race.pending > 0,
+        () => race.show(),
+      );
+    }
+    race.ghost?.frame(shownDt, race.loop.seen);
+    race.view.update(shownDt, race.loop.seen);
     hud.update(race.world, race.view, save.cash, dt);
     if (flow.screen === 'race' && !bot) funnel.playing(dt);
     this.showStats?.(dt);

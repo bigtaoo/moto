@@ -52,6 +52,9 @@ const OPTS: { [K in keyof WorldOpts]-?: (v: unknown) => boolean } = {
   mutator: (v) => (MUTATORS as readonly unknown[]).includes(v),
   heatCap: (v) => num(v, 0, 1000),
   wingman: (v) => typeof v === 'boolean',
+  // a ghost is one rider's run: a multiplayer race (§3.3.138) is never one
+  seats: () => false,
+  even: () => false,
 };
 
 /** A race's options with only the keys the sim reads, each checked; null when one is out of range. */

@@ -42,14 +42,14 @@ describe('flair', () => {
 
   it('chains KOs inside the window and pays more per link, up to the cap', () => {
     const w = quiet();
-    for (let i = 0; i < 7; i++) chainKo(w);
+    for (let i = 0; i < 7; i++) chainKo(w, w, w.player);
     expect(w.flair.best).toBe(7);
     const links = [1, 2, 3, 3, 3, 3].reduce((a, n) => a + n * C.FLAIR.chainPay, 0);
     expect(w.flair.chainPay).toBe(links);
     // the window runs out: the next KO starts a new chain
     for (let i = 0; i < C.FLAIR.chainS * C.TICK_HZ + 1; i++) w.step();
     expect(w.flair.chain).toBe(0);
-    chainKo(w);
+    chainKo(w, w, w.player);
     expect(w.flair.chain).toBe(1);
     expect(w.flair.chainPay).toBe(links);
   });

@@ -37,8 +37,9 @@ import { leaderThreats } from './threats';
 import { newFlair, updateFlair } from './flair';
 import { resetMemory } from './rider';
 import { lineUp, openRoad } from './field';
-import { gridSteer, controlPlayer } from './control';
+import { gridSteer, controlSeat } from './control';
 import { moveRider } from './move';
+import { gone, humansDone, leadHuman, nearestHuman, seatsIn, type MoreSeat, type Seat } from './seats';
 
 export class World {
   tick = 0;
@@ -154,16 +155,22 @@ export class World {
   bossT = 0;
   bossCd = 0;
   readonly mutator: Mutator | null;
+  /**
+   * The human seats past seat 0 in a multiplayer race (src/sim/seats.ts); seat 0 is the World's own input,
+   * score and flair above. Never set in single player: an own field here would move the golden hash.
+   */
+  declare readonly more?: readonly MoreSeat[];
 
   constructor(opts: WorldOpts) {
+    const multi = seatsIn(opts) > 1;
     this.seed = opts.seed;
-    this.chase = opts.chase === true;
+    this.chase = opts.chase === true && !multi;
     this.mutator = opts.mutator ?? null;
     const mut = this.mutator;
     const bats = mut === 'bats';
     this.divIndex = clamp(Math.floor(opts.div ?? 0), 0, L.DIVISIONS.length - 1);
     this.div = L.stage(this.divIndex, Math.floor(opts.tier ?? 0), opts.endless ?? 0);
-    this.rookie = Math.floor(opts.rookie ?? -1);
+    this.rookie = multi ? -1 : Math.floor(opts.rookie ?? -1);
     const rk = this.chase ? -1 : this.rookie;
     this.length = opts.length ?? Math.round(C.RACE_LEN * this.div.len * C.rookieEase(rk, 'len'));
     this.vehicle = clamp(Math.floor(opts.vehicle ?? 0), 0, L.VEHICLES.length - 1);
@@ -187,20 +194,46 @@ export class World {
     this.patrolCount = count + this.div.patrol + (mut === 'police' ? MUTATOR.patrol : 0);
     const [s0, s1] = LAW.PATROL.startAt;
     this.patrolFrom = this.length * clamp(s1 - (s1 - s0) * busy + (this.patrolRng.float() - 0.5) * 0.1, s0, s1);
-    this.grudges = new Set(opts.grudges ?? []);
+    // a multiplayer race carries nobody's grudges and nobody's nemesis in (§1.3 of the multiplayer plan)
+    this.grudges = new Set(multi ? [] : (opts.grudges ?? []));
     this.nemesis =
-      opts.nemesis !== undefined && opts.nemesis >= 1 && opts.nemesis <= C.ROSTER.length ? opts.nemesis : -1;
+      !multi && opts.nemesis !== undefined && opts.nemesis >= 1 && opts.nemesis <= C.ROSTER.length ? opts.nemesis : -1;
     this.heatCap = opts.heatCap ?? LAW.HEAT.max;
-    lineUp(this, opts, rk, bats);
+    const more = lineUp(this, opts, rk, bats);
     this.gridX = this.player.x;
+    if (more) (this as { more?: readonly MoreSeat[] }).more = more;
     if (this.chase) chaseSetup(this);
     if (opts.boss && !this.chase) crownBoss(this);
     openRoad(this, rk, bats);
     placeHazards(this);
   }
 
+  /** Seat 0's rider: the player, in single player. */
   get player(): Rider {
     return this.riders[0];
+  }
+
+  /** Human seats in this race: 1 in single player. */
+  get seatCount(): number {
+    return 1 + (this.more?.length ?? 0);
+  }
+
+  /** Human seat `k`: its input, its score, its flair. Seat 0 is the World itself. */
+  seat(k: number): Seat {
+    if (k === 0) return this;
+    const s = this.more?.[k - 1];
+    if (!s) throw new Error(`no seat ${k}`);
+    return s;
+  }
+
+  /** The leading human (src/sim/seats.ts): the one the threats and the security buggy are for. */
+  get lead(): Rider {
+    return leadHuman(this);
+  }
+
+  /** The human nearest `r` along the road (src/sim/seats.ts): the one an AI rider's pace bands around. */
+  nearHuman(r: Rider): Rider {
+    return nearestHuman(this, r);
   }
 
   /** A rival out to get the player: one holding a grudge, or the nemesis. */
@@ -253,12 +286,16 @@ export class World {
     return n;
   }
 
-  /** Current standing of the player, 1-based. */
+  /** Current standing of the player (seat 0), 1-based. */
   get standing(): number {
-    const p = this.player;
-    if (p.finished || this.over) return p.place; // at the time cap the ones still riding are placed, not finished
+    return this.placeOf(this.player);
+  }
+
+  /** Where rider `r` stands in the race right now, 1-based (a racer: not a thug, not the teammate). */
+  placeOf(r: Rider): number {
+    if (r.finished || this.over) return r.place; // at the time cap the ones still riding are placed, not finished
     let ahead = this.finished;
-    for (const r of this.riders) if (!r.isPlayer && !r.thug && !r.ally && !r.finished && r.z > p.z) ahead++;
+    for (const o of this.riders) if (o !== r && !o.thug && !o.ally && !o.finished && !gone(o) && o.z > r.z) ahead++;
     return ahead + 1;
   }
 
@@ -275,11 +312,11 @@ export class World {
     this.patrol.pz = this.patrol.z;
     if (this.countdown > 0) {
       if (!this.holdCount && --this.countdown === 0) this.events.push({ type: 'go' });
-      gridSteer(this);
+      for (let k = 0; k < this.seatCount; k++) gridSteer(this, k);
       this.remember();
       return;
     }
-    controlPlayer(this);
+    for (let k = 0; k < this.seatCount; k++) controlSeat(this, k);
     for (const r of this.riders) if (!r.isPlayer) rivalThink(this, r);
     for (const r of this.riders) moveRider(this, r);
     contacts(this);
@@ -320,10 +357,13 @@ export class World {
       r.finished = true;
       r.place = ++this.finished;
       this.events.push({ type: 'finish', rider: r.id, place: r.place });
-      if (r.isPlayer) this.overT = this.tick + Math.round(1.6 * C.TICK_HZ);
+      // the last human home (single player: the player) ends the race a moment later
+      if (r.isPlayer && humansDone(this)) this.overT = this.tick + Math.round(1.6 * C.TICK_HZ);
     }
+    // ...and so does the last one leaving a multiplayer race (src/sim/control.ts)
+    if (this.more && this.overT < 0 && humansDone(this)) this.overT = this.tick + Math.round(1.6 * C.TICK_HZ);
     if (this.chase) chaseEnd(this);
-    // Every rival is home and the player is still out there: give them a short run at the flag
+    // Every rival is home and a human is still out there: give them a short run at the flag
     // instead of a lap of an empty road until the time cap.
     if (this.overT < 0 && this.finished > 0 && this.riders.every((r) => r.thug || r.ally || r.isPlayer || r.finished)) {
       this.overT = this.tick + Math.round(C.SWEEP_S * C.TICK_HZ);

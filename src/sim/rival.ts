@@ -18,9 +18,9 @@ function calm(w: World): boolean {
   return w.time < C.AI.calmStart;
 }
 
-/** Rivals rubber-band around the player so fights keep happening (C.AI.band). */
+/** Rivals rubber-band around the player (the nearest human) so fights keep happening (C.AI.band). */
 function rubber(w: World, r: Rider): number {
-  const gap = w.player.z - r.z;
+  const gap = w.nearHuman(r).z - r.z;
   const B = C.AI.band;
   const F = C.AI.firstCupBand; // a new player's first cup: harder on the way down (3.3.71, 3.3.92)
   const cup = !w.chase && w.rookie >= 0 && w.rookie < F.races;
@@ -53,8 +53,7 @@ function pickFoe(w: World, r: Rider): Rider | null {
  * already on it? Whoever is on them goes with them (3.3.51). Waiting until they are actually on the trail
  * is too late: the opening is only RC.CUT.gap long, and a chaser on their shoulder is past it by then.
  */
-function playerCutting(w: World): boolean {
-  const p = w.player;
+function playerCutting(w: World, p: Rider): boolean {
   if (w.road.trailAt(p.x, p.z) !== 0) return true;
   const i = w.road.nextCut(p.z);
   if (i < 0) return false;
@@ -66,7 +65,8 @@ export function rivalThink(w: World, r: Rider): void {
   if (r.state !== 'ride') return;
   if (r.thug) return thugThink(w, r);
   if (r.ally) return wingThink(w, r);
-  const p = w.player;
+  // the hunt is for the leading human (src/sim/seats.ts); single player: the player
+  const p = w.lead;
   const gap = p.z - r.z;
   if (r.intentT > 0) r.intentT--;
   let keen = 1;
@@ -131,22 +131,25 @@ export function rivalThink(w: World, r: Rider): void {
   }
   // 3.3.51: the player ducked out onto the trail -- whoever is on them goes after them there. The barrier
   // used to end the fight, so the trail was a free hiding place as well as a shortcut.
+  // The human it is on: the one it hunts, the one it is fighting, or else the nearest (single player: the player).
   const side = w.road.trailAt(r.x, r.z);
-  const onPlayer = r.huntT > 0 || ((r.intent === 'harass' || r.intent === 'back') && r.foe === 0);
+  const onFoe = (r.intent === 'harass' || r.intent === 'back') && w.riders[r.foe]?.isPlayer === true;
+  const onPlayer = r.huntT > 0 || onFoe;
+  const h = r.huntT > 0 ? p : onFoe ? w.riders[r.foe] : w.nearHuman(r);
   const cut = w.road.cutAt(r.z);
   if (
     side !== 0 &&
-    w.road.trailAt(p.x, p.z) === side &&
-    Math.abs(p.z - r.z) < 14 &&
+    w.road.trailAt(h.x, h.z) === side &&
+    Math.abs(h.z - r.z) < 14 &&
     cut &&
     r.z < cut.z1 - RC.CUT.merge
   ) {
     // Both out on the dirt. The trail used to be ridden single file down its middle, which put every rider
     // on the player's own line -- too close together for a blow to land, so nobody could be touched out here.
     const K = RC.CUT;
-    const x = w.seen(p, r.react).x + r.foeSide * (onPlayer ? r.foeOff : 1.4);
+    const x = w.seen(h, r.react).x + r.foeSide * (onPlayer ? r.foeOff : 1.4);
     want = side * Math.max(K.inner + 0.4, Math.min(K.outer - 0.4, x * side));
-  } else if (onPlayer && side === 0 && playerCutting(w)) {
+  } else if (onPlayer && side === 0 && playerCutting(w, h)) {
     // A chaser goes where the player goes. What used to stop it: whether to take this opening at all was
     // rolled once, back when the opening first came into view -- long before the player showed their hand,
     // and never looked at again. Re-roll it now that they have.

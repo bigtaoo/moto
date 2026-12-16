@@ -102,16 +102,17 @@ export function traitPace(w: World, r: Rider): void {
   } else if (r.z > w.length * LAUNCH_FADE && !cup) r.pace -= LAUNCH_TIRED;
 }
 
-/** The grudge: the player just hit it -- it goes straight after them (even mid-fight with someone else). */
+/** The grudge: a human just hit it -- it goes straight after them (even mid-fight with someone else). */
 export function traitReact(w: World, r: Rider): void {
-  const p = w.player;
   if (r.trait === 'scavenger') {
     // picking a weapon up is its big moment
     if (r.weapon && r.traitN === 0) moment(w, r);
     r.traitN = r.weapon ? 1 : 0;
     return;
   }
-  if (r.trait !== 'grudge' || r.traitT > 0 || r.hitBy !== p.id || r.hitT === 0) return;
+  if (r.trait !== 'grudge' || r.traitT > 0 || r.hitBy < 0 || r.hitT === 0) return;
+  const p = w.riders[r.hitBy];
+  if (!p.isPlayer) return;
   if (p.state !== 'ride' || p.finished || r.finished || Math.abs(p.z - r.z) > 25 || !moment(w, r)) return;
   r.traitT = secs(GRUDGE_SECS);
   // already after them: keep the side it picked (a harasser never swaps sides), just stay longer
@@ -142,7 +143,7 @@ function near(w: World, r: Rider, lo: number, hi: number, dx: number, racing: bo
  * of `want`. The usual traffic dodging still runs on whatever it returns.
  */
 export function traitWant(w: World, r: Rider, want: number): number {
-  const p = w.player;
+  const p = w.nearHuman(r);
   switch (r.trait) {
     case 'cutter': {
       if (r.traitT > 0) return C.LANE_X[r.lane];

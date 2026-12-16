@@ -8,6 +8,7 @@ import { parseSave, type Save } from '../meta';
 import { GameFlow } from '../gameFlow';
 import { SlapCoach, StartCoach } from '../coach';
 import { CHASE, TICK_HZ } from '../sim/config';
+import { hashState } from '../sim/hash';
 import type { Hud } from '../view/hud';
 import type { Controls } from '../view/input';
 import type { Stage } from '../view/stage';
@@ -109,9 +110,15 @@ function make(save: Save, bot = false) {
   return { run, flow, c, hud: hd, overs: () => overs };
 }
 
+/** One tick of the race and the picture with it, as the director runs them with no hitstop or slow motion. */
+const step = (run: RaceRun) => {
+  run.tick();
+  while (run.pending > 0) run.show();
+};
+
 /** Tick until the countdown is through. */
 const toGo = (run: RaceRun) => {
-  for (let i = 0; i < 20 * TICK_HZ && run.world.countdown > 0; i++) run.tick();
+  for (let i = 0; i < 20 * TICK_HZ && run.world.countdown > 0; i++) step(run);
 };
 
 beforeEach(() => {
@@ -150,7 +157,7 @@ describe('RaceRun', () => {
     c.steer = 1;
     c.targetX = 0.123456;
     c.attack = true;
-    run.tick();
+    step(run);
     expect(run.world.input.steer).toBe(1);
     expect(run.world.input.targetX).toBe(0.12); // whole centimetres, as a ghost's rows keep them
     expect(c.attack).toBe(false); // taken, and held in the buffer
@@ -164,7 +171,7 @@ describe('RaceRun', () => {
     c.targetX = 0.5;
     c.brake = true;
     flow.screen = 'results';
-    run.tick();
+    step(run);
     expect(run.world.input.steer).toBe(0);
     expect(run.world.input.targetX).toBeNull();
     expect(run.world.input.brake).toBe(false);
@@ -175,15 +182,32 @@ describe('RaceRun', () => {
     try {
       h.throwOn = 'crash';
       const { run, overs } = make(parseSave(null), true);
-      for (let i = 0; i < 400 * TICK_HZ && overs() === 0; i++) run.tick();
+      for (let i = 0; i < 400 * TICK_HZ && overs() === 0; i++) step(run);
       expect(overs()).toBe(1);
-      for (let i = 0; i < 30; i++) run.tick();
+      for (let i = 0; i < 30; i++) step(run);
       expect(overs()).toBe(1);
       expect(run.world.events.length).toBe(0); // all taken off and handled, the thrown one too
       expect(() => vi.runAllTimers()).not.toThrow(/react (?!crash)/);
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  // §3.3.138: a hitstop or a slow-motion beat holds the picture back, never the race
+  it('the picture runs the race the race ran: held back and caught up, it is the same race tick for tick', () => {
+    const { run, c } = make(parseSave(null));
+    toGo(run);
+    for (let i = 0; i < 300; i++) {
+      c.steer = i % 40 < 20 ? 1 : -1;
+      c.attack = i % 25 === 0;
+      run.tick();
+      // the picture stands still for a while now and then, as in a hitstop, and catches up after
+      if (i % 50 < 40) while (run.pending > 0) run.show();
+    }
+    expect(run.live.tick - run.world.tick).toBe(run.pending);
+    while (run.pending > 0) run.show();
+    expect(run.world.tick).toBe(run.live.tick);
+    expect(hashState(run.world)).toBe(hashState(run.live));
   });
 
   it('a free race (or the daily) asks the ghost hook for its ghost, and a veteran fetches the ghost chunk', () => {

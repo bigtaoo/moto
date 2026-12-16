@@ -7,11 +7,13 @@ import { BOWL, TAUNT, BOSS } from './fun';
 import { clamp, type Rider } from './types';
 import type { World } from './world';
 import { knockOff } from './combat';
+import { by, seatOf, type Seat } from './seats';
 
 /** Down and tumbling: the player leans the body sideways, and riders in its way are bowled over. */
 export function bowl(w: World, r: Rider): void {
   if (!r.isPlayer || r.speed < BOWL.minSpeed) return;
-  const inp = w.input;
+  const s = seatOf(w, r);
+  const inp = s.input;
   const dir = inp.targetX !== null ? clamp((inp.targetX - r.x) * 0.7, -1, 1) : clamp(inp.steer, -1, 1);
   if (dir !== 0) {
     const x = w.road.clampX(r.x + dir * BOWL.slide * C.DT, r.z);
@@ -25,9 +27,9 @@ export function bowl(w: World, r: Rider): void {
     r.bowled++;
     r.atkSide = o.x >= r.x ? 1 : -1;
     o.hitBy = r.id;
-    w.flair.bowls++;
-    w.flair.bowlPay += BOWL.pay;
-    w.events.push({ type: 'bowl', rider: o.id, pay: BOWL.pay });
+    s.flair.bowls++;
+    s.flair.bowlPay += BOWL.pay;
+    w.events.push({ type: 'bowl', rider: o.id, pay: BOWL.pay, ...by(w, r) });
     knockOff(w, o, r);
   }
 }
@@ -50,16 +52,16 @@ export function land(w: World, r: Rider): void {
 }
 
 /** The player's taunt key: within the window after a takedown it pays a little and costs some pace. */
-export function taunt(w: World, p: Rider): void {
-  if (w.tauntT > 0) w.tauntT--;
-  if (!w.input.taunt) return;
-  w.input.taunt = false;
-  if (w.tauntT === 0 || p.state !== 'ride') return;
-  w.tauntT = 0;
+export function taunt(w: World, s: Seat, p: Rider): void {
+  if (s.tauntT > 0) s.tauntT--;
+  if (!s.input.taunt) return;
+  s.input.taunt = false;
+  if (s.tauntT === 0 || p.state !== 'ride') return;
+  s.tauntT = 0;
   p.speed *= TAUNT.slow;
-  w.flair.taunts++;
-  w.flair.tauntPay += TAUNT.pay;
-  w.events.push({ type: 'taunt', pay: TAUNT.pay });
+  s.flair.taunts++;
+  s.flair.tauntPay += TAUNT.pay;
+  w.events.push({ type: 'taunt', pay: TAUNT.pay, ...by(w, p) });
 }
 
 /** The cup's last race: one rival (never the nemesis) is the boss. */
@@ -73,11 +75,20 @@ export function crownBoss(w: World): void {
   w.boss = b.id;
 }
 
-/** Called when the player puts someone down: the taunt window opens, and the boss' first fall pays its bounty. */
-export function playerDowned(w: World, v: Rider): void {
-  w.tauntT = TAUNT.ticks;
-  if (!v.boss || w.flair.bossPay > 0) return;
+/**
+ * Called when a human (seat `s`) puts someone down: their taunt window opens, and the boss' first fall pays
+ * its bounty, once a race, to whoever put it down first.
+ */
+export function playerDowned(w: World, s: Seat, v: Rider, p: Rider): void {
+  s.tauntT = TAUNT.ticks;
+  if (!v.boss || bossPaid(w)) return;
   const pay = Math.round(BOSS.pay * w.div.prize);
-  w.flair.bossPay = pay;
-  w.events.push({ type: 'boss', rider: v.id, pay });
+  s.flair.bossPay = pay;
+  w.events.push({ type: 'boss', rider: v.id, pay, ...by(w, p) });
+}
+
+/** The boss' bounty has been paid this race, to any seat. */
+function bossPaid(w: World): boolean {
+  for (let k = 0; k < w.seatCount; k++) if (w.seat(k).flair.bossPay > 0) return true;
+  return false;
 }

@@ -257,20 +257,52 @@ export interface Patrol {
   speed: number;
 }
 
+/**
+ * What the sim tells the view and the HUD. `by`, on a human's own events, is the human's rider: it is set in
+ * a multiplayer race only (src/sim/seats.ts `by`), where each screen shows its own seat's.
+ */
 export type SimEvent =
-  | { type: 'swing'; rider: number; side: Side; aim: number; windup: number; power: number }
-  | { type: 'hit'; from: number; to: number; side: Side; dmg: number; ko: boolean; counter: boolean; power: number }
+  | {
+      type: 'swing';
+      rider: number;
+      side: Side;
+      aim: number;
+      windup: number;
+      power: number;
+    }
+  | {
+      type: 'hit';
+      from: number;
+      to: number;
+      side: Side;
+      dmg: number;
+      ko: boolean;
+      counter: boolean;
+      power: number;
+    }
   | { type: 'whiff'; rider: number; dodged: boolean }
   | { type: 'shove'; from: number; to: number; into: ShoveInto }
-  | { type: 'steal'; from: number; to: number; kind: C.WeaponKind; took: boolean }
-  | { type: 'crash'; rider: number; cause: CrashCause; vx: number; speed: number }
+  | {
+      type: 'steal';
+      from: number;
+      to: number;
+      kind: C.WeaponKind;
+      took: boolean;
+    }
+  | {
+      type: 'crash';
+      rider: number;
+      cause: CrashCause;
+      vx: number;
+      speed: number;
+    }
   | { type: 'scrape'; rider: number; vx: number; speed: number }
   | { type: 'recover'; rider: number }
   | { type: 'pickup'; rider: number; kind: C.WeaponKind }
   | { type: 'drop'; pickup: number }
-  | { type: 'patrolWarn' }
-  | { type: 'patrolLetGo'; fine: number }
-  | { type: 'patrolTicket'; fine: number }
+  | { type: 'patrolWarn'; by?: number }
+  | { type: 'patrolLetGo'; fine: number; by?: number }
+  | { type: 'patrolTicket'; fine: number; by?: number }
   | { type: 'finish'; rider: number; place: number }
   | { type: 'grudge'; rider: number }
   | { type: 'rub'; x: number; z: number; side: Side; player: boolean }
@@ -278,15 +310,15 @@ export type SimEvent =
   | { type: 'ambush'; riders: number[] }
   | { type: 'jump'; rider: number }
   | { type: 'land'; rider: number; stomp: number }
-  | { type: 'nearMiss'; pay: number }
-  | { type: 'combo'; n: number; pay: number }
+  | { type: 'nearMiss'; pay: number; by?: number }
+  | { type: 'combo'; n: number; pay: number; by?: number }
   | { type: 'go' }
   | { type: 'caught'; rider: number }
-  | { type: 'bowl'; rider: number; pay: number }
+  | { type: 'bowl'; rider: number; pay: number; by?: number }
   | { type: 'oil'; rider: number; x: number; z: number }
   | { type: 'weed'; hazard: number; rider: number }
-  | { type: 'taunt'; pay: number }
-  | { type: 'boss'; rider: number; pay: number }
+  | { type: 'taunt'; pay: number; by?: number }
+  | { type: 'boss'; rider: number; pay: number; by?: number }
   | { type: 'bossWind'; rider: number; move: BossMove }
   | { type: 'bossMove'; rider: number; move: BossMove; x: number; z: number }
   | { type: 'cone'; rider: number; x: number; z: number }
@@ -311,6 +343,21 @@ export interface Input {
   charge: boolean;
   /** Right after a takedown: show off for a little cash (C.TAUNT). */
   taunt: boolean;
+  /**
+   * Multiplayer (§3.3.138): the human left the race for good, and their rider leaves the road. Only ever set,
+   * never cleared, and absent in single player (an own field of World.input would move the golden hash).
+   */
+  leave?: boolean;
+}
+
+/** One human seat past the first in a multiplayer race (WorldOpts.seats). */
+export interface SeatOpts {
+  /** The seat's ride (L.VEHICLES index). */
+  vehicle?: number;
+  /** A weapon the seat brings to the start. */
+  weapon?: C.WeaponKind;
+  /** The seat's upgrades (WorldOpts.even overrides them). */
+  upgrades?: { top: number; steer: number; hp: number };
 }
 
 export interface WorldOpts {
@@ -343,6 +390,14 @@ export interface WorldOpts {
   heatCap?: number;
   /** A teammate hired at the pit rides with the player and blocks for them (src/sim/wingman.ts). */
   wingman?: boolean;
+  /**
+   * Multiplayer (§3.3.138): the human seats past seat 0 (whose ride is `vehicle`, `weapon` and `upgrades`),
+   * 1-7 of them; the AI rivals fill the rest of the grid. Absent or empty: single player. A multiplayer race
+   * has no security shift, no teammate, no grudges, no nemesis and no rookie easing, whatever else says so.
+   */
+  seats?: SeatOpts[];
+  /** Every human rides with the upgrades at EVEN_LEVEL (src/sim/seats.ts) instead of their own. */
+  even?: boolean;
 }
 
 export function clamp(v: number, lo: number, hi: number): number {

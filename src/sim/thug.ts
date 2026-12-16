@@ -13,7 +13,7 @@ import { maybeSwing, shadow } from './pursuit';
  * other strikes from the side. One that's nearly knocked off drops back for a moment, then comes again.
  */
 export function thugThink(w: World, r: Rider): void {
-  const p = w.player;
+  const p = w.riders[r.foe]; // the human it was waiting for (src/sim/threats.ts startAmbush)
   const G = C.GANG;
   const ahead = r.z - p.z;
   if (r.intentT > 0) r.intentT--;
