@@ -38,6 +38,7 @@ is the whole of what `limits.ts` reads — nothing else can reach the port to se
 | `GET /` | one line saying what this is |
 | `POST /g` | a finished daily run, `{uid, g}` (T12). Replayed on the game's own sim before it is kept: 201 kept, 200 checked but not in the day's top ten, 400 not a ghost at all, 422 a ghost the replay refuses (wrong version or road, ends early or late, forged hash or score; the body says which), 413 (over 16.2 KB), 429 (over the minute's budget), 503 (this box's image predates `ghosts.ts`) |
 | `GET /g?v=&day=&near=` | one of that day's best runs, `{s, g}`: the lowest one above `near`, else the top. 204 when the day has none, 400 for a bad query |
+| `GET /ws?v=SIM_VERSION` | a WebSocket to the race relay (T15). 101, or 400 (no version, or not a WebSocket handshake), 429 (the address holds 8 sockets or opened 30 this minute), 503 (2000 sockets open, or this box's image predates the relay) |
 
 ### The ghost board (`/g`, T12)
 
@@ -58,6 +59,48 @@ only, never the `uid`.
 `ghosts.ts` in the container, and there `/g` answers 503 while `/c` carries on as before; the game then
 falls back to the player's own ghost.
 
+### The race relay (`/ws`, T15)
+
+Real-time multiplayer (docs/多人帧同步方案.md §1.0, §4.1). The server never runs a race: it seats people,
+stamps each seat's input onto a sim tick, sends the ticks to everyone in batches and compares the hashes
+the clients report. `mpProtocol.ts` is the wire both ends import, like `wire.ts`.
+
+- **Rooms.** `list` gives the rooms of your version not yet open; `quick` joins the fullest (a new one if
+  there is none); `create` makes one with a six-digit code, `join` takes a code. A room opens 30 s after it
+  was made, at once when the eighth person sits down, or when its host (the first one in) says `go`.
+  `start` then gives everyone the seed, their seat and which seats the AI drives.
+- **The metronome** sends `frames` every 100 ms, three ticks each (30 Hz sim, 10 Hz net), and waits for
+  nobody. An input lands on the tick its arrival fell in (`frameBroadcast.ts`, from daydayup).
+- **Hashes.** Every 150 ticks each client sends `hash`; the first that differs ends the race for all as
+  `over desync`. A race ends `over finish` when every connected seat reported `done` on the same tick
+  with the same hash, or `over cap` at 300 s of ticks, the relay's backstop.
+- **Versions.** A socket says its SIM_VERSION in the URL; a room plays its maker's, and people of another
+  version never see it or get in (`error version`). The relay itself runs no sim, so a collector deploy
+  never has to wait for a game upload or the other way round.
+- **Drops.** A socket that closes keeps its seat for 60 s: its bike holds its line with steer and buttons
+  let go, the others are told `seat off`, and `resume` with the seat's key (sent only to that client in
+  `start`) gives back the start and every tick it missed. After 60 s the seat has left (`seat gone`, and a
+  `left` marker on a tick in the stream, so every client drops it on the same tick).
+- **Limits** (`mpServer.ts`, on top of nothing being written down): 30 sockets opened per address a
+  minute, 8 open per address, 2000 in all, 40 messages a second per socket (80 at once), 256 bytes a
+  message, 200 rooms. The address is counted while its sockets are open and kept nowhere; nobody gives a
+  name, a seat shows a random four-digit tag.
+- **Memory only.** Rooms are in the process: a deploy or a restart ends every race in progress (the
+  sockets close with 1012 and the clients go back to the menu). A lobby lasts 30 s and a race four
+  minutes, so this is cheaper than anything that would survive a restart.
+
+`wsock.ts` is a small WebSocket server of its own (text frames, ping/pong, close; no compression, no
+fragments), so the image still has no `node_modules`. `index.ts` loads the relay lazily like the ghost
+board: on an image from before T15 `/ws` answers 503 and the rest runs as before.
+
+No Caddy change is needed. The way in is still the tunnel: cloudflared passes WebSocket upgrades on to
+`collector:8787` with no setting (Cloudflare's WebSockets switch, Network in the zone's dashboard, is on
+by default and must stay on), and Caddy never sees this hostname. Cloudflare closes a connection idle for
+100 s; a race sends ten batches a second and the relay pings every 15 s, so none is ever idle that long.
+
+To try it on this machine: `PORT=8799 COLLECT_DIR=<tmp> node server/main.ts`, then
+`node server/mpDemo.ts ws://127.0.0.1:8799` races two clients through one game, with a drop and a resume.
+
 Without `EXPORT_TOKEN` set, `/export` and `/days` answer 404 — no token, no door — and collecting
 carries on regardless, which is why a missing one is a warning in the log rather than a refusal to
 start.
@@ -65,8 +108,10 @@ start.
 ## No build step
 
 Node 22.18+ runs TypeScript directly, stripping the types as it loads. There is no bundler, no
-`node_modules` in the image and nothing to build before a deploy: the six files (`main.ts`, `index.ts`,
-`limits.ts`, `wire.ts`, `ghosts.ts`, and the generated `verify.gen.ts`) are copied in as they are. That is why their imports name each other with the `.ts` extension, and why
+`node_modules` in the image and nothing to build before a deploy: the fourteen files (`main.ts`, `index.ts`,
+`limits.ts`, `wire.ts`, `ghosts.ts`, the generated `verify.gen.ts`, and the relay's eight: `mpProtocol.ts`,
+`mpClock.ts`, `frameBroadcast.ts`, `lobby.ts`, `matchRoom.ts`, `roomManager.ts`, `wsock.ts`, `mpServer.ts`)
+are copied in as they are. That is why their imports name each other with the `.ts` extension, and why
 `server/tsconfig.json` sets `erasableSyntaxOnly` — an enum or a parameter property would typecheck
 and then crash in the container.
 
@@ -140,10 +185,10 @@ install the file on the box again).
 ## Deploying
 
 ```sh
-tar czf - -C server main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts | ssh -i <deploy key> deploy@<COLLECTOR_DEPLOY_HOST>
+tar czf - -C server main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts mpProtocol.ts mpClock.ts frameBroadcast.ts lobby.ts matchRoom.ts roomManager.ts wsock.ts mpServer.ts | ssh -i <deploy key> deploy@<COLLECTOR_DEPLOY_HOST>
 ```
 
-The forced command is the only thing that key can run: it unpacks those six files and nothing else,
+The forced command is the only thing that key can run: it unpacks those fourteen files and nothing else,
 checks the hashes and the `.env`, and restarts the containers — or exits 0 saying "unchanged" when the
 files are already there and all three containers are up. CI does the same thing in
 `.github/workflows/ci.yml`'s `deploy-collector` job, which stays switched off — and CI green —
@@ -167,6 +212,23 @@ They are root-owned, so this takes a hand, in this order:
 
 Doing step 2 before step 1 breaks a deploy: the new script asks the tarball for `ghosts.ts`, which main's
 CI does not send yet, and the unpack fails (the old containers keep running).
+
+### T15: moving the box from six files to fourteen (once)
+
+Not done yet: the main session asks the user first, then does it. The same dance as T12, because the
+Dockerfile and `ci-deploy.sh` on the box again name more files (the eight relay files). No Caddy file and
+no compose change: `docker-compose.yml` is unchanged and `/ws` comes in through the tunnel like `/c`.
+
+1. Merge to main. CI deploys with the box's **old** script, which unpacks the six files it knows; the new
+   `index.ts` finds no `mpServer.ts` and `/ws` answers 503. `/c` and `/g` are unaffected.
+2. Install the new `Dockerfile` and `ci-deploy.sh` exactly as in step 3 of the install above (the
+   Dockerfile's hash is in the new `ci-deploy.sh`; `server/deploy.test.ts` keeps them in step).
+3. Deploy again (rerun `deploy-collector`, or push anything to main). The image is rebuilt with the relay.
+   Check from outside: `node server/mpDemo.ts wss://dx.gamestao.com` races two clients through the
+   tunnel and ends with `OK` (before step 3 it fails to connect: the handshake gets 503).
+
+As with T12, step 2 before step 1 makes deploys fail (the new script asks for files main does not send
+yet) while the old containers keep running.
 
 ## Reading the data back
 

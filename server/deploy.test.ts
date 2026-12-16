@@ -32,6 +32,12 @@ describe('what the box is told to trust', () => {
     expect(packed?.some((f) => f.includes('.test.'))).toBe(false);
   });
 
+  it('has CI pack the same files the box takes out', () => {
+    const ci = readFileSync(join(here, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
+    const tarred = /tar czf - -C server ((?:\S+\.ts ?)+) \|/.exec(ci)?.[1].trim().split(' ');
+    expect(tarred).toEqual(/^FILES="([^"]+)"$/m.exec(script)?.[1].split(' '));
+  });
+
   it('keeps those files free of the CRLF that would break the shell on the box', () => {
     for (const name of ['ci-deploy.sh', 'Dockerfile', 'docker-compose.yml']) {
       expect(read(name).includes('\r'), `${name} has CRLF in it`).toBe(false);
