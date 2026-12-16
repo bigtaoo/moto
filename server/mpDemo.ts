@@ -5,7 +5,7 @@
 //   node server/mpDemo.ts ws://127.0.0.1:8799 [endTick]    (another)
 //
 // One client makes a room, the other joins it by its code, the host opens it early, and both race at
-// full speed (30 Hz, a batch every 100 ms) until the stand-in sim ends at `endTick` (default 450, 15 s).
+// full speed (30 Hz, a batch of FRAMES_PER_BATCH ticks every BATCH_MS) until the stand-in sim ends at `endTick` (default 450, 15 s).
 // Halfway, the second client drops its socket and resumes on a new one. It exits 0 only when both saw
 // the race finish on the same tick with the same hash.
 import { Bot, connect } from './mpBot.ts';

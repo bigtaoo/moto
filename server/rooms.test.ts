@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Peer } from './lobby.ts';
 import { Bot, FakeClock } from './mpBot.ts';
-import { type ClientMsg, GRACE_MS, LOBBY_MS, SEATS, type ServerMsg } from './mpProtocol.ts';
+import { BATCH_MS, type ClientMsg, FRAMES_PER_BATCH, GRACE_MS, LOBBY_MS, SEATS, type ServerMsg } from './mpProtocol.ts';
 import { RoomManager, type RoomOptions } from './roomManager.ts';
 
 // The whole room flow on a fake clock (T15, §3.3.139): 2-8 bots, each with a stand-in sim that folds
@@ -174,11 +174,13 @@ function race(n: number, options: Omit<RoomOptions, 'clock'> = {}, bot: (i: numb
 }
 
 describe('race', () => {
-  it('the metronome sends three ticks every 100 ms, input or none', () => {
+  it('the metronome sends FRAMES_PER_BATCH ticks every BATCH_MS, 30 a second, input or none', () => {
     const { net, bots } = race(2, {}, () => new Bot({ every: 0 }));
-    net.run(1_000);
+    net.run(1_001); // 30 pulses of 33.3 ms land a hair past 1000 in floating point
     const f = frames(bots[1].bot);
-    expect(f.map((m) => m.to)).toEqual([3, 6, 9, 12, 15, 18, 21, 24, 27, 30]);
+    const pulses = Math.round(1_000 / BATCH_MS);
+    expect(f.map((m) => m.to)).toEqual(Array.from({ length: pulses }, (_, i) => (i + 1) * FRAMES_PER_BATCH));
+    expect(pulses * FRAMES_PER_BATCH).toBe(30);
     expect(f.every((m) => m.ins.length === 0)).toBe(true);
   });
 
@@ -228,7 +230,7 @@ describe('drops', () => {
     expect(bots[0].bot.last('seat')).toEqual({ type: 'seat', seat: 1, state: 'off' });
     const before = frames(bots[0].bot).length;
     net.run(5_000);
-    expect(frames(bots[0].bot).length).toBe(before + 50);
+    expect(frames(bots[0].bot).length).toBe(before + Math.round(5_000 / BATCH_MS));
     const held = frames(bots[0].bot)
       .flatMap((m) => m.ins)
       .filter((x) => x.seat === 1 && x.tick > last);
