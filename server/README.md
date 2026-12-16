@@ -69,8 +69,8 @@ the clients report. `mpProtocol.ts` is the wire both ends import, like `wire.ts`
   there is none); `create` makes one with a six-digit code, `join` takes a code. A room opens 30 s after it
   was made, at once when the eighth person sits down, or when its host (the first one in) says `go`.
   `start` then gives everyone the seed, their seat and which seats the AI drives.
-- **The metronome** sends `frames` every 100 ms, three ticks each (30 Hz sim, 10 Hz net), and waits for
-  nobody. An input lands on the tick its arrival fell in (`frameBroadcast.ts`, from daydayup).
+- **The metronome** sends `frames` every 33 ms, one tick each (30 Hz sim, 30 Hz net; §3.3.143, it was three
+  ticks every 100 ms), and waits for nobody. Clients read both numbers from `start`. An input lands on the tick its arrival fell in (`frameBroadcast.ts`, from daydayup).
 - **Hashes.** Every 150 ticks each client sends `hash`; the first that differs ends the race for all as
   `over desync`. A race ends `over finish` when every connected seat reported `done` on the same tick
   with the same hash, or `over cap` at 300 s of ticks, the relay's backstop.
@@ -96,7 +96,7 @@ board: on an image from before T15 `/ws` answers 503 and the rest runs as before
 No Caddy change is needed. The way in is still the tunnel: cloudflared passes WebSocket upgrades on to
 `collector:8787` with no setting (Cloudflare's WebSockets switch, Network in the zone's dashboard, is on
 by default and must stay on), and Caddy never sees this hostname. Cloudflare closes a connection idle for
-100 s; a race sends ten batches a second and the relay pings every 15 s, so none is ever idle that long.
+100 s; a race sends thirty batches a second and the relay pings every 15 s, so none is ever idle that long.
 
 To try it on this machine: `PORT=8799 COLLECT_DIR=<tmp> node server/main.ts`, then
 `node server/mpDemo.ts ws://127.0.0.1:8799` races two clients through one game, with a drop and a resume.

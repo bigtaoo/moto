@@ -14,7 +14,7 @@
 //   - `NetInput`: `tx` target x in whole centimetres (counts only with the drag bit), `steer` -127..127,
 //     `bits` brake 1, attack 2, charge 4, taunt 8, leave 16, drag 32. Attack and taunt are taps.
 //   - tick numbering: tick 0 is the start state, an input stamped tick t applies to the sim step that
-//     produces tick t, the first batch confirms ticks 1..3.
+//     produces tick t, the first batch confirms tick 1 (§3.3.143: one tick a batch, it was 1..3).
 //   - a seat offline in its 60 s grace has its steer and bits cleared, so its bike holds its line; a
 //     `left` marker becomes the leave bit on that tick in every client's sim.
 //   - `done`: the tick the sim says the race is over on (1.6 s after every human finished or left, or
@@ -22,9 +22,14 @@
 
 /** Seats in a race: the humans first, in the order they came in, then the AI fills the rest. */
 export const SEATS = 8;
-/** Sim ticks a broadcast batch confirms, and how often one goes out: 30 Hz sim, 10 Hz net. */
-export const FRAMES_PER_BATCH = 3;
-export const BATCH_MS = 100;
+/**
+ * Sim ticks a broadcast batch confirms, and how often one goes out: 30 Hz sim, 30 Hz net. §3.3.143 cut it
+ * from 3 ticks every 100 ms: a hit showed ~250 ms after the local swing, and waiting for the batch to fill
+ * plus the picture's margin for a 3-tick pulse were ~100 ms of that. The cost is 30 small messages a second
+ * to each seat instead of 10. Clients take both numbers from `start`, so an old tab plays a new relay fine.
+ */
+export const FRAMES_PER_BATCH = 1;
+export const BATCH_MS = (1000 * FRAMES_PER_BATCH) / 30;
 /** Every this many ticks each client reports its `hashState`; one that differs ends the race. */
 export const HASH_EVERY = 150;
 /** A room opens this long after it was made, or at once when the eighth human sits down. */

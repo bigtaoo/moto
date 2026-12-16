@@ -1,6 +1,6 @@
-// T16 (§3.3.141): when the picture shows a multiplayer race. The relay confirms ticks three at a time, ten
-// times a second, and the pulses arrive with the network's jitter; a picture that stepped whenever ticks
-// were there would ride in 100 ms lurches. The pacer instead keeps a smooth position `pos`, in ticks, that
+// T16 (§3.3.141): when the picture shows a multiplayer race. The relay confirms ticks in pulses (one tick
+// every 33 ms since §3.3.143; three every 100 ms before), and the pulses arrive with the network's jitter;
+// a picture that stepped whenever ticks were there would ride in lurches. The pacer instead keeps a smooth position `pos`, in ticks, that
 // runs at 30 a second and is steered a little faster or slower toward a target: the newest tick the relay
 // has surely confirmed by now, less a delay big enough that a late pulse is still on its way before the
 // picture needs it. Behind or ahead by any amount it moves toward the target at a pace in proportion to
@@ -11,10 +11,16 @@ import { TICK_HZ } from '../sim/config';
 
 /** How long the arrivals are remembered for the server's clock and its jitter (ms). */
 const WINDOW_MS = 3000;
-/** Ticks of margin on top of the pulse and the jitter. */
-const MARGIN = 1;
-/** The jitter counted at most, in ticks: a worse network waits no longer than this for the picture. */
-const SPREAD_MAX = 15;
+/**
+ * Ticks of margin on top of the pulse and the jitter. §3.3.143: none -- the measured jitter is the margin;
+ * every tick here was 33 ms more between a hit and its sparks.
+ */
+const MARGIN = 0;
+/**
+ * The jitter counted at most, in ticks: a worse network waits no longer than this for the picture, and
+ * stutters instead. §3.3.143: 6 (200 ms), was 15 (500 ms).
+ */
+const SPREAD_MAX = 6;
 /** Pace change per tick off the target, and its limits: a 10-tick gap is 1.6x, a hitstop's 4 about 1.25x. */
 const GAIN = 0.06;
 const SLOWEST = 0.85;
@@ -28,8 +34,8 @@ export class Pacer {
   /** Arrivals: the relay's clock, as (ticks confirmed − local ms × ticks per ms), and when. */
   private readonly seen: { off: number; at: number }[] = [];
 
-  /** `fpb`: ticks a pulse confirms (the relay's FRAMES_PER_BATCH). */
-  constructor(private readonly fpb = 3) {}
+  /** `fpb`: ticks a pulse confirms (the relay's FRAMES_PER_BATCH, from its `start`). */
+  constructor(private readonly fpb = 1) {}
 
   /** A pulse arrived at `now` (ms) confirming up to `to`. */
   arrive(to: number, now: number): void {

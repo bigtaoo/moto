@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { collector, type Options } from './index.ts';
 import { Bot, connect } from './mpBot.ts';
+import { FRAMES_PER_BATCH } from './mpProtocol.ts';
 
 // The relay on a real port, through the collector, with Node's own WebSocket client (T15, §3.3.139).
 // Timings are shrunk -- a 300 ms lobby, a 20 ms metronome -- so a whole race takes a second or two;
@@ -68,7 +69,7 @@ describe('relay over real sockets', () => {
     expect(a.over).toEqual({ type: 'over', reason: 'finish', tick: 150 });
     expect(b.over).toEqual(a.over);
     expect(a.hashes.get(150)).toBe(b.hashes.get(150));
-    expect(b.start).toMatchObject({ seat: 1, humans: [0, 1], fpb: 3, batchMs: 20, hashEvery: 150 });
+    expect(b.start).toMatchObject({ seat: 1, humans: [0, 1], fpb: FRAMES_PER_BATCH, batchMs: 20, hashEvery: 150 });
     // The sockets stay open after a race, for the next one.
     a.send({ type: 'list' });
     await until(() => a.last('rooms') !== undefined);

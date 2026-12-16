@@ -23,7 +23,8 @@ export const realClock: Clock = {
 /**
  * Where in the open window something arrived, in sim ticks (daydayup's windowClock.ts). The room
  * restarts it on each pulse and reads it on each input; without it every input would land on the
- * window's last tick, and a stop would slide by up to 100 ms on every screen.
+ * window's last tick, and a stop would slide by up to a window on every screen (§3.3.143: a window is one
+ * tick now, so this has nothing left to place, but it stays for any FRAMES_PER_BATCH above 1).
  */
 export class WindowClock {
   private startedAt = 0;
