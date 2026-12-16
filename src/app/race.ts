@@ -181,9 +181,10 @@ export class RaceRun {
   /**
    * T16: a multiplayer race, made from what the relay's start says (src/net/opts.ts) and nothing of the
    * save's but the looks. The local rider is seat `seat`'s (src/sim/seats.ts), and everything drawn and
-   * heard as "mine" follows it (src/view/me.ts). No ghost, no coach, no cup pill.
+   * heard as "mine" follows it (src/view/me.ts). No ghost, no coach, no cup pill. `tags` (T17): each seat's
+   * handle from the relay (null for the AI's), so the other humans are named by it (src/view/me.ts nameOf).
    */
-  buildNet(save: Save, opts: WorldOpts, seat: number): void {
+  buildNet(save: Save, opts: WorldOpts, seat: number, tags: readonly (number | null)[] = []): void {
     const { hud, controls } = this.p;
     this.drop();
     this.world = new World(opts);
@@ -192,7 +193,9 @@ export class RaceRun {
     this.hold = false;
     this.recorder = new Recorder(opts);
     this.moments = new Moments();
-    setMe(seatRider(this.world, seat).id);
+    const handles = new Map<number, number>();
+    for (const [k, tag] of tags.entries()) if (tag != null) handles.set(seatRider(this.world, k).id, tag);
+    setMe(seatRider(this.world, seat).id, handles);
     const paint = PAINTS[save.paint.cur];
     this.view = new RaceView(
       this.p.stage(),

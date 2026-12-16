@@ -6,7 +6,7 @@
 // dropped, since a dead network does not always close it.
 
 import type { ClientMsg, ErrorCode, ServerMsg } from '../../server/mpProtocol';
-import { SIM_VERSION } from '../sim/config';
+import { relayUrl } from './relay';
 
 /** The relay's own closes (server/mpServer.ts). */
 export const CLOSE = { rate: 1008, shutdown: 1012, replaced: 4001 } as const;
@@ -28,6 +28,15 @@ export interface SessionHooks {
   end(why: EndWhy): void;
 }
 
+/**
+ * An error the socket lives on after: the relay refused one ask and nothing else. T17: before a race, a
+ * room that is full, gone, started or unknown, or a relay holding all the rooms it will, leaves the page
+ * on its list to pick another (the relay keeps such a socket open).
+ */
+const SOFT = new Set<string>(['rate', 'host', 'busy']);
+const SOFT_EARLY = new Set<string>(['nope', 'full', 'started', 'gone', 'rooms']);
+const soft = (code: string, racing: boolean): boolean => SOFT.has(code) || (!racing && SOFT_EARLY.has(code));
+
 export class Session {
   private ws: WebSocket | null = null;
   /** The race's room and seat key, once it starts: what a resume needs. */
@@ -43,6 +52,8 @@ export class Session {
   private retry: ReturnType<typeof setTimeout> | undefined;
   /** Dev (`__game.mpOutage`): no socket until this time. */
   private blockedTo = 0;
+  /** T17: what was asked while the socket was still opening, said once it is open. */
+  private queued: ClientMsg[] = [];
 
   constructor(
     private readonly url: string,
@@ -53,6 +64,17 @@ export class Session {
   /** Connect and say `first` (quick, create or join). */
   open(first: ClientMsg): void {
     this.connect(first);
+  }
+
+  /**
+   * T17: say `m` on the socket there is, or open one to say it: the multiplayer page lists the rooms and then
+   * picks one on the same connection (the relay takes `list` at any time, and a pick from a listing socket).
+   */
+  ask(m: ClientMsg): void {
+    const ws = this.ws;
+    if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m));
+    else if (ws?.readyState === WebSocket.CONNECTING) this.queued.push(m);
+    else this.connect(m);
   }
 
   get live(): boolean {
@@ -90,9 +112,10 @@ export class Session {
       this.retry = setTimeout(() => this.connect(first), wait);
       return;
     }
+    this.queued.length = 0;
     let ws: WebSocket;
     try {
-      ws = new WebSocket(`${this.url}/ws?v=${SIM_VERSION}`);
+      ws = new WebSocket(relayUrl(this.url));
     } catch {
       return this.lost();
     }
@@ -101,6 +124,7 @@ export class Session {
       if (this.ws !== ws) return;
       this.lastMsg = this.now();
       ws.send(JSON.stringify(first));
+      for (const q of this.queued.splice(0)) ws.send(JSON.stringify(q));
     };
     ws.onmessage = (ev) => {
       if (this.ws !== ws) return;
@@ -122,7 +146,7 @@ export class Session {
         this.hooks.back();
       }
       if (m.type === 'over') this.done = true;
-      if (m.type === 'error' && m.code !== 'rate' && m.code !== 'host' && m.code !== 'busy') this.finish(m.code);
+      if (m.type === 'error' && !soft(m.code, this.racing)) this.finish(m.code);
       this.hooks.msg(m);
     };
     ws.onclose = (ev) => {

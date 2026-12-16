@@ -51,6 +51,8 @@ export function contacts(w: World): void {
             z: (a.z + b.z) / 2,
             side: s,
             player: a.isPlayer || b.isPlayer,
+            a: a.id,
+            b: b.id,
           });
         }
       }

@@ -106,6 +106,8 @@ html, body {
   border: 2px solid var(--ink); will-change: transform;
 }
 .prog .dot.me { width: 16px; height: 16px; left: -8px; border-width: 3px; z-index: 2; }
+/* T17: another human, bigger than a rival and ringed in the human tag's sky */
+.prog .dot.human { width: 14px; height: 14px; left: -7px; border: 3px solid var(--sky); z-index: 1; }
 
 .labels { position: absolute; inset: 0; overflow: hidden; transition: opacity 0.18s; }
 .tag {
@@ -160,6 +162,11 @@ html, body {
 .tag.thug { background: var(--ink); color: var(--red-lt); }
 .tag.thug { --ic: var(--ic-skull); }
 .tag.ally { background: var(--green); color: var(--paper); }
+.tag.human { background: var(--sky); color: var(--ink); }
+/* T17: the multiplayer door's slot (src/view/mpSlot.ts) and, in a race of the net's, no restart */
+.mpslot { display: contents; }
+.tiles.mini:has(> .mpslot:only-child:empty) { display: none; }
+body.mpon .opt[data-a="restart"] { display: none; }
 .tag.tell { background: var(--red); color: var(--paper); animation: tell 0.3s steps(2) infinite; }
 .tag.tell { --ic: var(--ic-bang); }
 .tag.open { background: var(--yellow); color: var(--ink); }

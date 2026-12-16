@@ -5,7 +5,7 @@ import type { World } from '../sim/world';
 import type { RaceView } from './scene';
 import { t } from '../i18n';
 import { riderLabel } from '../names';
-import { me, mine } from './me';
+import { handleOf, me, mine, nameOf } from './me';
 
 /** A rival tag's height plus a hair of air: the step a tag is lifted to clear one already placed. */
 const TAG_H = 20;
@@ -90,8 +90,17 @@ export class Tags {
     this.labels.length = 0;
     for (const r of w.riders) {
       const l = document.createElement('div');
-      l.className = r.thug ? 'tag thug' : r.ally ? 'tag ally' : r.boss ? 'tag boss' : 'tag';
-      l.textContent = r.isPlayer ? '' : r.boss ? `${t('bossTag')} · ${riderLabel(r.name)}` : riderLabel(r.name);
+      // T17: another human's tag is sky blue and carries their handle (src/view/me.ts); the local rider has none
+      const human = handleOf(r.id) !== undefined;
+      l.className = human ? 'tag human' : r.thug ? 'tag thug' : r.ally ? 'tag ally' : r.boss ? 'tag boss' : 'tag';
+      l.textContent =
+        r.id === me()
+          ? ''
+          : r.boss
+            ? `${t('bossTag')} · ${riderLabel(r.name)}`
+            : human
+              ? nameOf(r)
+              : riderLabel(r.name);
       this.box.appendChild(l);
       this.labels.push(l);
     }
@@ -139,7 +148,9 @@ export class Tags {
         const hunt = r.huntT > 0;
         const tell = tellT[i] > 0;
         const open = r.openT > 0 && !tell;
-        const flag = nem || grudge || hunt || tell || open || r.boss || i === this.loud;
+        // T17: another human keeps their name up across the whole draw range, like a rival with a grudge
+        const human = handleOf(r.id) !== undefined;
+        const flag = nem || grudge || hunt || tell || open || human || r.boss || i === this.loud;
         if (flag !== (pass === 0)) continue;
         const l = this.labels[i];
         // Past arm's reach a name is worth no more than the road it covers, and the road up there is where

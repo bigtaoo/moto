@@ -35,8 +35,9 @@ describe('late tables', () => {
 describe('tl', () => {
   afterEach(() => setLang('en'));
 
-  it('fills placeholders and reads English by default', () => {
+  it('fills placeholders and reads English by default', async () => {
     setLang('en');
+    await loadLate('en'); // T17: English is a chunk of its own too
     expect(tl('rbBadge', { n: 2 })).toContain('2');
     expect(lateReady()).toBe(true);
   });

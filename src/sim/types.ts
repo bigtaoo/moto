@@ -305,7 +305,8 @@ export type SimEvent =
   | { type: 'patrolTicket'; fine: number; by?: number }
   | { type: 'finish'; rider: number; place: number }
   | { type: 'grudge'; rider: number }
-  | { type: 'rub'; x: number; z: number; side: Side; player: boolean }
+  /** `a`, `b`: the riders' ids (T17), `b` -1 against a patrol car; `side` is the side `a` is rubbed on. */
+  | { type: 'rub'; x: number; z: number; side: Side; player: boolean; a: number; b: number }
   | { type: 'hunt'; rider: number }
   | { type: 'ambush'; riders: number[] }
   | { type: 'jump'; rider: number }

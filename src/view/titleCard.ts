@@ -19,6 +19,7 @@ import type { Save } from '../meta';
 import type { Unlocked } from '../rewards';
 import type { Free } from '../free';
 import { fillLive, welcomeCheck } from './liveSlot';
+import { fillMp } from './mpSlot';
 
 export interface TitleCardActions {
   /** Achievements the boot found won (an older save, a long streak): marked new on the card. */
@@ -40,6 +41,8 @@ export interface TitleCardActions {
   opts: () => void;
   /** T06: back to the factory, from the card once the career qualifies (src/rebirthRule.ts). */
   rebuild: () => void;
+  /** T17: the multiplayer page (src/net/mpPage.ts), from its door on the More page. */
+  online: () => void;
 }
 
 /** The More page while it is open: drawn again with the card, closed when the player leaves the title. */
@@ -147,6 +150,10 @@ function fillMore(save: Save, on: TitleCardActions, redraw: () => void): void {
       on.free(f);
     },
     redraw,
+  });
+  fillMp(body, () => {
+    closeMore();
+    on.online();
   });
 }
 
