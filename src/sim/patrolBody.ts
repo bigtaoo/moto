@@ -49,7 +49,15 @@ export function patrolContacts(w: World): void {
           r.rubT = C.CONTACT.rubTicks;
           r.rubSide = -s as Side;
           if ((w.tick + r.id) % C.CONTACT.rubEvery === 0) {
-            w.events.push({ type: 'rub', x: r.x - s * P.riderHalfW, z: r.z, side: -s as Side, player: r.isPlayer });
+            w.events.push({
+              type: 'rub',
+              x: r.x - s * P.riderHalfW,
+              z: r.z,
+              side: -s as Side,
+              player: r.isPlayer,
+              a: r.id,
+              b: -1,
+            });
           }
         }
       } else if (odz >= 0) {

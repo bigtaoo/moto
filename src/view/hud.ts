@@ -13,10 +13,9 @@ import type { Garage } from './garageScreen';
 import { Tags } from './hudtags';
 import { HudHint, type Hint } from './hudHint';
 import { t, money } from '../i18n';
-import { riderLabel } from '../names';
 import { LazySlot } from '../lazySlot';
 import { withLate } from '../lazy';
-import { me, mine } from './me';
+import { handleOf, me, mine, nameOf } from './me';
 import '../style.coach.css';
 
 const $ = <T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
@@ -218,7 +217,7 @@ export class Hud {
     for (const r of w.riders) {
       const d = document.createElement('div');
       const mine = r.id === me();
-      d.className = mine ? 'dot me' : r.thug ? 'dot hidden' : 'dot';
+      d.className = mine ? 'dot me' : handleOf(r.id) !== undefined ? 'dot human' : r.thug ? 'dot hidden' : 'dot';
       d.style.background = '#' + (mine && paint !== undefined ? paint : r.body).toString(16).padStart(6, '0');
       this.bar.appendChild(d);
       this.dots.push(d);
@@ -444,7 +443,7 @@ export class Hud {
       this.last.chaser = chase;
       if (chase >= 0) {
         const r = w.riders[Math.floor(chase / 100000)];
-        this.chaser.innerHTML = `${riderLabel(r.name)} ${icon('up')} ${t('unitM', { n: back })}`;
+        this.chaser.innerHTML = `${nameOf(r)} ${icon('up')} ${t('unitM', { n: back })}`;
       }
       cls(this.chaser, 'on', chase >= 0);
     }

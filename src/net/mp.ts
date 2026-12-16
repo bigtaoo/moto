@@ -2,22 +2,23 @@
 // the title card when it is over or the connection is lost for good. The whole net chunk hangs off this
 // file; nothing on the first screen imports it (src/main.ts fetches it only when asked).
 //
-// T17 builds the screens on top. Until then the entry is for testing: `?mp=quick|create|<room code>` in the
-// address (with `&relay=ws://127.0.0.1:8799` for a local server, `&go=N` for a creator who starts the room
-// once N are in) or `__game.mp(...)` from the console. What happens is told through `on(status)`.
+// T17 (§3.3.142) draws the screens on top: the page (mpPage.ts) lists the rooms and picks one on the same
+// socket, the lobby counts down, the results (mpResults.ts) pay, and the notices (mpNotes.ts) tell what the
+// connection does. `__game.mp(...)` still starts one from the console (quick, create or a room code).
+// What happens is told through `on(status)`.
 
-import type { RaceStart, ServerMsg } from '../../server/mpProtocol';
+import type { RaceStart, RoomInfo, ServerMsg } from '../../server/mpProtocol';
 import { SIM_VERSION } from '../sim/config';
 import type { RaceRun, NetDrive } from '../app/race';
 import type { Save } from '../meta';
 import { netOpts } from './opts';
 import { NetRace } from './netRace';
 import { Session, type EndWhy } from './session';
+import { relayBase } from './relay';
+import * as funnel from '../funnel';
 
-/** The relay on the collector. */
-export const RELAY = 'wss://dx.gamestao.com';
-/** After the picture reaches the end, this long before the title card (T17's results go here). */
-const AFTER_MS = 4000;
+/** After the picture reaches the end, this long before the results (the finish line's own beat). */
+const AFTER_MS = 2500;
 /** Where a race that came apart from the others leaves its report. */
 export const REPORT_KEY = 'db.mpReport';
 
@@ -33,6 +34,8 @@ export interface MpHost {
   home(): void;
   /** ?len=: every client of a test room must give the same. */
   len?: number;
+  /** T17: the race is over and its picture has reached the end: the results (src/net/mpResults.ts). */
+  results?(mp: Mp, reason: 'finish' | 'cap'): void;
 }
 
 /** What a multiplayer race says as it goes, for the screens T17 draws. */
@@ -44,8 +47,12 @@ export type MpStatus =
       you: number;
       host: boolean;
       humans: number;
+      /** T17: everyone's handle, in the order they came in (the host first); `you` is this client's. */
+      tags: number[];
       startsIn: number;
     }
+  /** T17: the open rooms, the answer to list() (not kept as `status`: the page draws it and moves on). */
+  | { kind: 'rooms'; rooms: RoomInfo[] }
   | { kind: 'racing'; seat: number; humans: number; code: string }
   | { kind: 'reconnecting' }
   | { kind: 'back' }
@@ -54,7 +61,9 @@ export type MpStatus =
   | { kind: 'over'; reason: 'finish' | 'desync' | 'cap'; tick: number }
   /** The connection ended for good: back to the title card. */
   | { kind: 'ended'; why: EndWhy }
-  | { kind: 'error'; code: string };
+  | { kind: 'error'; code: string }
+  /** T17: the race is off the screen (the title card, another race): whatever drew over it goes too. */
+  | { kind: 'closed' };
 
 /** A race whose hashes came apart from the others': everything needed to play it again and find where. */
 export interface DesyncReport {
@@ -70,7 +79,9 @@ export interface DesyncReport {
 export class Mp implements NetDrive {
   private readonly session: Session;
   private net: NetRace | null = null;
-  private start: (RaceStart & { key: string }) | null = null;
+  start: (RaceStart & { key: string }) | null = null;
+  /** T17: how the race ended, once the relay said so. */
+  end: 'finish' | 'desync' | 'cap' | null = null;
   private listeners: ((s: MpStatus) => void)[] = [];
   private goAt = 0;
   private leaving: ReturnType<typeof setTimeout> | undefined;
@@ -79,10 +90,12 @@ export class Mp implements NetDrive {
   };
   status: MpStatus = { kind: 'connecting' };
   report: DesyncReport | null = null;
+  /** T17: run after each frame of the race (the edge arrows, src/net/mpEdges.ts). */
+  onFrame: (() => void) | null = null;
 
   constructor(
     private readonly host: MpHost,
-    relay = RELAY,
+    relay = relayBase(),
   ) {
     this.session = new Session(relay.replace(/\/+$/, ''), {
       msg: (m) => this.msg(m),
@@ -103,18 +116,28 @@ export class Mp implements NetDrive {
     return () => (this.listeners = this.listeners.filter((f) => f !== fn));
   }
 
+  /** T17: ask for the open rooms (on the socket there is, or a new one); the answer comes as `rooms`. */
+  list(): void {
+    this.session.ask({ type: 'list' });
+  }
+
   quick(): void {
-    this.session.open({ type: 'quick' });
+    this.session.ask({ type: 'quick' });
   }
 
   /** A room of one's own; with `goAt`, started as soon as that many are in it. */
   create(goAt = 0): void {
     this.goAt = goAt;
-    this.session.open({ type: 'create' });
+    this.session.ask({ type: 'create' });
   }
 
   join(code: string): void {
-    this.session.open({ type: 'join', code: code.toUpperCase() });
+    this.session.ask({ type: 'join', code: code.toUpperCase() });
+  }
+
+  /** T17: leave the room or the page before any race: the socket closes, nothing else happens. */
+  close(): void {
+    this.session.leave();
   }
 
   /** The room's creator starts it before its clock does. */
@@ -134,7 +157,7 @@ export class Mp implements NetDrive {
   }
 
   private tell(s: MpStatus): void {
-    this.status = s;
+    if (s.kind !== 'rooms') this.status = s;
     for (const f of this.listeners) f(s);
   }
 
@@ -147,6 +170,7 @@ export class Mp implements NetDrive {
           you: m.you,
           host: m.host,
           humans: m.tags.length,
+          tags: m.tags,
           startsIn: m.startsIn,
         });
         if (m.host && this.goAt > 0 && m.tags.length >= this.goAt) {
@@ -169,16 +193,20 @@ export class Mp implements NetDrive {
         this.tell({ kind: 'seat', seat: m.seat, state: m.state });
         break;
       case 'over':
+        this.end = m.reason;
         if (m.reason === 'desync') this.keepReport(m.tick);
         this.tell({ kind: 'over', reason: m.reason, tick: m.tick });
         this.session.close();
-        // a finished race plays on to its end on screen; one that came apart or ran out is left at once
-        if (m.reason !== 'finish') this.later(0);
+        // a finished race plays on to its end on screen; one that came apart is left at once, and one that
+        // ran out of time goes to its results (T17) as a finish would, whatever the picture is doing
+        if (m.reason === 'desync') this.later(0);
+        else if (m.reason === 'cap') this.over();
         break;
       case 'error':
         this.tell({ kind: 'error', code: m.code });
         break;
       case 'rooms':
+        this.tell({ kind: 'rooms', rooms: m.rooms });
         break;
     }
   }
@@ -186,7 +214,8 @@ export class Mp implements NetDrive {
   private begin(s: RaceStart & { key: string }): void {
     const { race } = this.host;
     this.start = s;
-    race.buildNet(this.host.save(), netOpts(s, this.host.len), s.seat);
+    race.buildNet(this.host.save(), netOpts(s, this.host.len), s.seat, s.tags);
+    funnel.event('mp_start', { humans: s.humans.length });
     this.net = new NetRace(race, s, {
       input: (tx, steer, bits) => this.session.send({ type: 'in', tx, steer, bits }),
       hash: (tick, h) => this.session.send({ type: 'hash', tick, h }),
@@ -234,6 +263,7 @@ export class Mp implements NetDrive {
     } catch {
       // a full or a closed storage: the report stays on `__game.mpReport()` for this page
     }
+    funnel.event('mp_desync', { tick });
     console.warn(
       `multiplayer: the race came apart from the others at tick ${tick}; report in localStorage ${REPORT_KEY}`,
     );
@@ -244,10 +274,17 @@ export class Mp implements NetDrive {
   frame(now: number, dt: number): void {
     this.session.watch();
     this.net?.frame(now, dt);
+    this.onFrame?.();
   }
 
   over(): void {
-    this.later(AFTER_MS);
+    clearTimeout(this.leaving);
+    const end = this.end === 'cap' ? 'cap' : 'finish';
+    this.leaving = setTimeout(() => {
+      if (this.host.race.net !== this) return;
+      if (this.host.results) this.host.results(this, end);
+      else this.host.home();
+    }, AFTER_MS);
   }
 
   dispose(): void {
@@ -256,5 +293,7 @@ export class Mp implements NetDrive {
     this.session.leave();
     this.net?.dispose();
     this.net = null;
+    this.tell({ kind: 'closed' });
+    this.listeners = [];
   }
 }

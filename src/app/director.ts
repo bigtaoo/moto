@@ -32,11 +32,13 @@ import * as platform from '../platform';
 import * as funnel from '../funnel';
 import * as tele from '../telemetry';
 import { OverScreens } from './overScreens';
-import { withLate } from '../lazy';
+import { load, withLate } from '../lazy';
+import type { MpPageHost } from '../net/mpPage';
 
 /** The free race's and the division stop's pickers, fetched the first time either is asked for. */
 const scenes = withLate(() => import('../view/scenes'));
 const rebirth = withLate(() => import('../view/rebirthScreen'));
+const mpPage = withLate(() => import('../net/mpPage'));
 
 /** What the screens are drawn with and on. */
 export interface Parts {
@@ -353,7 +355,29 @@ export class Director {
             this.showTitle();
           }),
         ),
+      online: () => this.over.lazy('net', mpPage, this.over.onTitle, (m) => m.openMp(this.mpHost())),
     });
+  };
+
+  /** T17: what the multiplayer chunk reaches back into (src/net/mpPage.ts). */
+  readonly mpHost = (): MpPageHost => ({
+    race: this.race,
+    save: () => this.save,
+    racing: () => this.flow.screen === 'race' && !this.flow.stopped,
+    startNet: this.startNet,
+    home: this.home,
+    len: this.parts.len,
+    app: this.parts.app,
+    pay: (cash) => {
+      this.save.cash += cash;
+      storeSave(this.save);
+    },
+  });
+
+  /** Dev and tests (`__game.mp`, `?mp=`): straight into a room, no page; resolves to the race's handle. */
+  readonly mp = async (mode?: string, relay?: string, goAt = 0) => {
+    const m = await load('net', mpPage);
+    return m ? m.startMp(this.mpHost(), mode, relay, goAt) : null;
   };
 
   /** One animation frame: the pauses and the waits first, then the race's time, ticks and drawing. */

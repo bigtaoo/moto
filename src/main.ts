@@ -21,7 +21,7 @@ import * as platform from './platform';
 import { setLang, t } from './i18n';
 import { SlapCoach, StartCoach } from './coach';
 import { KeyWait } from './keyWait';
-import { onLazyFail, load } from './lazy';
+import { onLazyFail } from './lazy';
 import { mine } from './view/me';
 import { loadNote } from './view/loadNote';
 import { need } from './view/dom';
@@ -133,32 +133,13 @@ const { frame } = guardFrames(d.step, {
   },
 });
 
-/**
- * T16 (§3.3.141): a multiplayer race, for testing until T17 draws its screens: `mode` is quick, create or a
- * room code. The net chunk is fetched only now. Resolves to the race's handle (src/net/mp.ts).
- */
+/** T16/T17: a multiplayer race from the console or the address (`?mp=quick|create|<code>`); the last one. */
 let mpNow: unknown = null;
-async function mp(mode = 'quick', relay?: string, goAt = 0) {
-  const m = await load('net', () => import('./net/mp'));
-  if (!m) return null;
-  const x = new m.Mp(
-    {
-      race: d.race,
-      save: () => d.save,
-      racing: () => d.flow.screen === 'race' && !d.flow.stopped,
-      startNet: d.startNet,
-      home: d.home,
-      len: LEN,
-    },
-    relay,
-  );
-  x.on((s) => console.info('multiplayer', JSON.stringify(s)));
-  mpNow = x;
-  if (mode === 'quick') x.quick();
-  else if (mode === 'create') x.create(goAt);
-  else x.join(mode);
-  return x;
-}
+const mp = (mode?: string, relay?: string, goAt = 0) =>
+  d.mp(mode, relay, goAt).then((x) => {
+    mpNow = x;
+    return x;
+  });
 
 // a boot that fails before its localize() still puts words on the title (the page holds only blanks)
 boot(d, { canvas, params, localize, frame, bot: BOT })

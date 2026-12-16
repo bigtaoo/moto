@@ -18,11 +18,10 @@ import * as tele from '../telemetry';
 import { REVENGE_PAY } from '../feud';
 import { FIRST_KO_PAY } from '../rewards';
 import { t, ord } from '../i18n';
-import { riderLabel } from '../names';
 import { buzz } from '../haptics';
 import { rivals } from './rivalsLoad';
 import { BOWL } from '../sim/fun';
-import { me, mine } from './me';
+import { me, mine, nameOf } from './me';
 import { bountyPay } from '../shift';
 import type { Feel } from '../loop';
 
@@ -82,7 +81,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         say(hud, 'pop', !e.took ? t('knockedLoose') : weaponLine(e.kind, 0));
         sfx.pickup();
       } else if (e.to === me())
-        say(hud, 'flash', !e.took ? t('weaponLoose') : weaponLine(e.kind, 1, riderLabel(w.riders[e.from].name)), 'bad');
+        say(hud, 'flash', !e.took ? t('weaponLoose') : weaponLine(e.kind, 1, nameOf(w.riders[e.from])), 'bad');
       break;
     case 'shove':
       if (e.from === me()) {
@@ -203,7 +202,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       buzz(30);
       break;
     case 'hunt':
-      hud.flash(t('hunting', { name: riderLabel(w.riders[e.rider].name) }), 'warn');
+      hud.flash(t('hunting', { name: nameOf(w.riders[e.rider]) }), 'warn');
       sfx.alarm();
       break;
     case 'ambush':
@@ -211,11 +210,11 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       sfx.alarm();
       break;
     case 'caught':
-      hud.flash(t('caught', { name: riderLabel(w.riders[e.rider].name), n: bountyPay(w.div.prize) }), 'ko');
+      hud.flash(t('caught', { name: nameOf(w.riders[e.rider]), n: bountyPay(w.div.prize) }), 'ko');
       buzz(25);
       break;
     case 'grudge':
-      hud.flash(t('holdsGrudge', { name: riderLabel(w.riders[e.rider].name) }), 'warn');
+      hud.flash(t('holdsGrudge', { name: nameOf(w.riders[e.rider]) }), 'warn');
       break;
     case 'finish':
       if (e.rider === me()) {
@@ -232,13 +231,16 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       hud.flash(t('sweep', { n: e.secs }), 'warn');
       buzz(20);
       break;
-    case 'rub':
+    case 'rub': {
       view.fx.scrape(e.x, e.z, Math.random);
-      // T08: the player's own rub from the side it is on, a little; anyone else's from where it is on the road
-      if (e.player || Math.abs(e.z - mine(w).z) < 20)
-        sfx.scrape(e.player, e.player ? 0.35 * e.side : panSide(e.x - mine(w).x));
-      if (e.player) sfx.tyre(0.5);
+      // T08: the player's own rub from the side it is on, a little; anyone else's from where it is on the road.
+      // T17: "own" is this machine's rider by id; in a race with other humans `player` is true for all of them.
+      const own = e.a === me() || e.b === me();
+      const side = e.a === me() ? e.side : -e.side;
+      if (own || Math.abs(e.z - mine(w).z) < 20) sfx.scrape(own, own ? 0.35 * side : panSide(e.x - mine(w).x));
+      if (own) sfx.tyre(0.5);
       break;
+    }
     case 'drop':
       break;
     case 'bowl': {
@@ -301,12 +303,12 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         hud.flash(
           e.stomp === w.nemesis
             ? t('revenge', { n: Math.round(REVENGE_PAY * w.div.prize) + C.KO_BONUS })
-            : t('stomped', { name: riderLabel(w.riders[e.stomp].name), n: C.KO_BONUS }),
+            : t('stomped', { name: nameOf(w.riders[e.stomp]), n: C.KO_BONUS }),
           'ko',
         );
       } else if (e.stomp === 0) {
         buzz(60);
-        hud.flash(t('landedOn', { name: riderLabel(w.riders[e.rider].name) }), 'bad');
+        hud.flash(t('landedOn', { name: nameOf(w.riders[e.rider]) }), 'bad');
       }
       break;
   }

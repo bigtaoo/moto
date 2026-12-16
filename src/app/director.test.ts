@@ -263,4 +263,18 @@ describe('director', () => {
     d.home(); // already home
     expect(h.log).toEqual([]);
   });
+
+  it('T17: hands the multiplayer chunk the live save, the racing gate and a pay that lands in the save', () => {
+    const { d, save, app } = make();
+    const host = d.mpHost();
+    expect(host.save()).toBe(save);
+    expect(host.app).toBe(app);
+    expect(host.racing()).toBe(false);
+    d.startRace();
+    expect(host.racing()).toBe(true);
+    save.cash = 100;
+    host.pay(420);
+    expect(save.cash).toBe(520);
+    expect(h.saved).toBe(1);
+  });
 });

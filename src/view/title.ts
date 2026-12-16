@@ -172,7 +172,9 @@ function moreParts(save: Save, fresh: Unlocked[] = [], ad = false): string {
   const rows = streak(save, ad) + week + nextStop(save) + nextRide(save) + nemesis(save);
   // T11: the progress track, the events and their calendar, drawn into this by src/view/liveSlot.ts
   const live = isOpen(save, 'track') || isOpen(save, 'events') ? '<div class="liveslot"></div>' : '';
-  return rows || side ? `${rows}${side ? `<div class="tiles mini">${side}</div>` : ''}${live}` : '';
+  // T17: the multiplayer door, put in by src/view/mpSlot.ts once the relay answers; it opens no More page
+  const mp = '<span class="mpslot"></span>';
+  return rows || side ? `${rows}<div class="tiles mini">${side}${mp}</div>${live}` : '';
 }
 
 /** The More page's body: `fresh` achievements the boot found won; `ad`: the streak's doubling ad is on offer. */

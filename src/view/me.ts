@@ -3,14 +3,23 @@
 // feedback follow the local seat's rider, `seatRider(w, seat).id`, set by src/app/race.ts before the race's
 // view is made. Never `w.player` in the view: that is seat 0's rider, someone else's on most screens.
 
+import { tl } from '../i18n/late';
+import { riderLabel } from '../names';
 import type { Rider } from '../sim/types';
 import type { World } from '../sim/world';
 
 let id = 0;
+/** T17: the other humans' anonymous handles by rider id ("Rider 4821"), empty in single player. */
+const handles = new Map<number, number>();
 
-/** The local rider's id for the race about to be drawn: 0 in single player. */
-export function setMe(rider: number): void {
+/**
+ * The local rider's id for the race about to be drawn: 0 in single player. `others`: T17, the other humans'
+ * handles by rider id, from the relay's start (src/app/race.ts buildNet).
+ */
+export function setMe(rider: number, others?: ReadonlyMap<number, number>): void {
   id = rider;
+  handles.clear();
+  if (others) for (const [k, v] of others) if (k !== rider) handles.set(k, v);
 }
 
 /** The local rider's id. */
@@ -18,3 +27,12 @@ export const me = (): number => id;
 
 /** The local rider in `w`. */
 export const mine = (w: World): Rider => w.riders[id];
+
+/** T17: rider `rider`'s handle when it is another human's, else undefined. */
+export const handleOf = (rider: number): number | undefined => handles.get(rider);
+
+/** T17: a rider's name for the screen: another human's handle ("Rider 4821"), or the sim's name (src/names.ts). */
+export const nameOf = (r: Rider): string => {
+  const h = handles.get(r.id);
+  return h === undefined ? riderLabel(r.name) : tl('mpRider', { n: h });
+};

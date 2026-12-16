@@ -36,6 +36,7 @@ import type { Save } from '../../src/meta';
 import * as SN from '../../src/season';
 import * as EV from '../../src/events';
 import * as WB from '../../src/welcome';
+import { MP_BEAT, MP_PRIZE, mpPay } from '../../src/mpPrize';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', '平衡表.md');
 const md: string[] = [];
@@ -487,6 +488,28 @@ p(
   `离开 ${WB.AWAY_DAYS} 天以上回来（周任务开放后），送 ${WB.WB_CASH} × 日倍数现金和 ${money(WB.WB_SHOW)} 表演奖金，并开一个目标：${WB.WB_DAYS} 天内跑 ${WB.WB_RACES} 局，付 ${WB.WB_GOAL_CASH} × 日倍数和 ${WB.WB_GOAL_PTS} 进度轨积分。两次回归礼至少隔 ${WB.WB_EVERY} 天。`,
   '',
 );
+
+// T17 (§3.3.142): what a multiplayer race pays, each client into its own save
+const mpFirst: Save = { div: 0, tier: 0, endless: 0, reborn: 0 } as Save;
+const mpLast: Save = { div: L.DIVISIONS.length - 1, tier: L.TIERS.length - 1, endless: 0, reborn: 0 } as Save;
+p(
+  '## 联机比赛（T17）',
+  '',
+  `按名次付和杯赛一样的奖金（× 所在站的倍数和重生倍数），每有一个别的真人排在后面（或没跑完）再加 ${MP_BEAT}。一个人对 7 个 AI 只拿杯赛的钱；没有击倒奖、花样奖。每个客户端只付自己那一份进自己的存档（\`src/mpPrize.ts\`）。`,
+  '',
+);
+p(...head('名次', '奖金（第一站）', '第一站，赢 1 个真人', '最后一站', '最后一站，赢 3 个真人'));
+for (let i = 0; i < MP_PRIZE.length; i++)
+  p(
+    row(
+      i + 1,
+      money(mpPay(mpFirst, i + 1, 0)),
+      money(mpPay(mpFirst, i + 1, 1)),
+      money(mpPay(mpLast, i + 1, 0)),
+      money(mpPay(mpLast, i + 1, 3)),
+    ),
+  );
+p('');
 
 const text = md.join('\n');
 if (process.argv.includes('--check')) {
