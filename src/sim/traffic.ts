@@ -4,7 +4,8 @@
 import * as C from './config';
 import * as RC from './roadConfig';
 import * as LAW from './law';
-import { clamp, type Car } from './types';
+import { clamp, type Car, type Rider } from './types';
+import { gone, seatRider } from './seats';
 import type { World } from './world';
 import { crash } from './combat';
 import { bendDrift } from './corner';
@@ -130,12 +131,15 @@ export function updateTraffic(w: World): void {
     }
     c.z += c.speed * C.DT;
   }
-  for (let i = w.cars.length - 1; i >= 0; i--) {
-    const c = w.cars[i];
-    if (c.z < p.z - C.TRAFFIC.behind || c.z > p.z + C.TRAFFIC.ahead + 120) w.cars.splice(i, 1);
-  }
-  if (w.cars.length < want && w.tick % 4 === 0 && p.z < w.length - 60) {
-    spawnCar(w, p.z + C.TRAFFIC.spawnFrom + w.traffic.float() * 90);
+  if (w.more) clusterTraffic(w);
+  else {
+    for (let i = w.cars.length - 1; i >= 0; i--) {
+      const c = w.cars[i];
+      if (c.z < p.z - C.TRAFFIC.behind || c.z > p.z + C.TRAFFIC.ahead + 120) w.cars.splice(i, 1);
+    }
+    if (w.cars.length < want && w.tick % 4 === 0 && p.z < w.length - 60) {
+      spawnCar(w, p.z + C.TRAFFIC.spawnFrom + w.traffic.float() * 90);
+    }
   }
   for (const r of w.riders) {
     if (r.state !== 'ride' || r.invT > 0 || r.airT > 0) continue;
@@ -159,4 +163,53 @@ export function updateTraffic(w: World): void {
       }
     }
   }
+}
+
+/** Humans further apart than this along the road get their traffic topped up apart (§3.3.138). */
+export const CLUSTER_GAP = 300;
+
+/**
+ * A multiplayer race's traffic (§3.3.138): the humans still racing, front to back, split wherever two
+ * are more than CLUSTER_GAP apart. A car stays while it is in some cluster's window (the single player
+ * window, stretched from the cluster's last human to its first), and each spawn tick tops up one cluster
+ * in turn, ahead of its first human, to what single player keeps around one human at that progress.
+ */
+function clusterTraffic(w: World): void {
+  const T = C.TRAFFIC;
+  // the humans on the road, front to back (insertion by z, ties to the lower id: the same on every machine)
+  const hs: Rider[] = [];
+  for (let k = 0; k < w.seatCount; k++) {
+    const h = seatRider(w, k);
+    if (gone(h) || h.finished) continue;
+    let i = hs.length;
+    while (i > 0 && (hs[i - 1].z < h.z || (hs[i - 1].z === h.z && hs[i - 1].id > h.id))) i--;
+    hs.splice(i, 0, h);
+  }
+  if (hs.length === 0) return;
+  const fronts: number[] = [];
+  const backs: number[] = [];
+  for (const h of hs) {
+    const n = backs.length;
+    if (n > 0 && backs[n - 1] - h.z <= CLUSTER_GAP) backs[n - 1] = h.z;
+    else {
+      fronts.push(h.z);
+      backs.push(h.z);
+    }
+  }
+  const lo = (i: number) => backs[i] - T.behind;
+  const hi = (i: number) => fronts[i] + T.ahead + 120;
+  for (let j = w.cars.length - 1; j >= 0; j--) {
+    const z = w.cars[j].z;
+    let keep = false;
+    for (let i = 0; i < fronts.length && !keep; i++) keep = z >= lo(i) && z <= hi(i);
+    if (!keep) w.cars.splice(j, 1);
+  }
+  if (w.tick % 4 !== 0) return;
+  const i = (w.tick / 4) % fronts.length;
+  const front = fronts[i];
+  if (front >= w.length - 60) return;
+  let n = 0;
+  for (const c of w.cars) if (c.z >= lo(i) && c.z <= hi(i)) n++;
+  const want = w.trafficBase + Math.round(clamp(front / w.length, 0, 1) * w.trafficExtra);
+  if (n < want) spawnCar(w, front + T.spawnFrom + w.traffic.float() * 90);
 }

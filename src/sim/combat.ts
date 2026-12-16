@@ -10,6 +10,7 @@ import { pour } from './hazards';
 import { playerDowned } from './stunts';
 import { BOSS } from './fun';
 import { PERK } from './ladder';
+import { perkOf, seatOf, type Seat } from './seats';
 
 /** The player and the teammate they hired never land a blow on each other (src/sim/wingman.ts). */
 const friends = (a: Rider, b: Rider): boolean => (a.isPlayer ? b.ally : a.ally && b.isPlayer);
@@ -35,14 +36,14 @@ export function targetFor(w: World, r: Rider, tol = 0): Rider | null {
 }
 
 /** The player's blows from this tick's input: a tap slaps; holding winds up, and letting go throws a haymaker. */
-export function playerAttack(w: World, p: Rider): void {
-  const inp = w.input;
+export function playerAttack(w: World, s: Seat, p: Rider): void {
+  const inp = s.input;
   if (inp.attack) tryAttack(w, p);
   inp.attack = false;
   const K = C.CHARGE;
   if (inp.charge && p.state === 'ride' && !p.finished) {
     // the toilet rocket's knack: winds up twice as fast (src/sim/ladder.ts PERK)
-    p.charge = Math.min(K.full, p.charge + (w.perk === 'rocket' ? PERK.rocket : 1));
+    p.charge = Math.min(K.full, p.charge + (s.perk === 'rocket' ? PERK.rocket : 1));
     if (p.charge >= K.min) p.speed *= K.drag;
     return;
   }
@@ -123,7 +124,7 @@ export function resolveAttack(w: World, r: Rider): void {
   let victim: Rider | null = null;
   let bestD = Infinity;
   // the office chair's knack: it swivels, and the swing finds a rider on either side
-  const swivel = r.isPlayer && w.perk === 'swivel';
+  const swivel = perkOf(w, r) === 'swivel';
   for (const o of w.riders) {
     if (o === r || o === dodged || o.state !== 'ride' || o.invT > 0 || o.airT > 0 || friends(r, o)) continue;
     if (w.road.apart(r.x, r.z, o.x, o.z)) continue;
@@ -136,8 +137,8 @@ export function resolveAttack(w: World, r: Rider): void {
     }
   }
   if (!victim) {
-    // swung at the player and missed: overbalanced and wide open for a moment
-    if (!r.isPlayer && r.aim === w.player.id) {
+    // swung at a human and missed: overbalanced and wide open for a moment
+    if (!r.isPlayer && r.aim >= 0 && w.riders[r.aim].isPlayer) {
       r.openT = A.open;
       r.speed *= 0.94;
       w.events.push({ type: 'whiff', rider: r.id, dodged: dodged !== null });
@@ -173,7 +174,7 @@ function strike(w: World, r: Rider, victim: Rider, counter: boolean): void {
     r.atkSide *
     (A.push + (r.weapon ? C.WEAPON[r.weapon].push : 0) + r.power * C.CHARGE.push) *
     (victim.boss ? BOSS.push : 1) *
-    (r.isPlayer && w.perk === 'heavy' ? PERK.heavy : 1);
+    (perkOf(w, r) === 'heavy' ? PERK.heavy : 1);
   victim.latV = 0;
   victim.stagT = victim.isPlayer ? A.stagger.player : A.stagger.ai;
   victim.shoveT = C.SHOVE.ticks;
@@ -182,8 +183,17 @@ function strike(w: World, r: Rider, victim: Rider, counter: boolean): void {
   victim.hitT = 6;
   victim.hitBy = r.id;
   const ko = victim.hp <= 0;
-  w.events.push({ type: 'hit', from: r.id, to: victim.id, side: r.atkSide, dmg, ko, counter, power: r.power });
-  if (r.isPlayer && patrolSees(w)) addHeat(w, ko ? LAW.HEAT.hit + LAW.HEAT.down : LAW.HEAT.hit);
+  w.events.push({
+    type: 'hit',
+    from: r.id,
+    to: victim.id,
+    side: r.atkSide,
+    dmg,
+    ko,
+    counter,
+    power: r.power,
+  });
+  if (r.isPlayer && patrolSees(w, r)) addHeat(w, ko ? LAW.HEAT.hit + LAW.HEAT.down : LAW.HEAT.hit);
   if (ko) return knockOff(w, victim, r);
   // the blow can knock their weapon loose: an empty hand takes it, an armed one knocks it to the road
   if (victim.weapon && w.combatRng.float() < (counter ? 1 : r.isPlayer ? C.STEAL.player : C.STEAL.ai)) {
@@ -205,31 +215,35 @@ function strike(w: World, r: Rider, victim: Rider, counter: boolean): void {
   }
 }
 
-/** A security buggy is close enough to see what the player is up to. */
-export function patrolSees(w: World): boolean {
-  return w.patrol.active && Math.abs(w.patrol.z - w.player.z) < LAW.HEAT.near;
+/** A security buggy is close enough to see what human `r` is up to. */
+export function patrolSees(w: World, r: Rider): boolean {
+  return w.patrol.active && Math.abs(w.patrol.z - r.z) < LAW.HEAT.near;
 }
 
 export function addHeat(w: World, v: number): void {
   w.heat = clamp(w.heat + v, 0, w.heatCap);
 }
 
-/** Whoever put `v` down gets the credit: the player's settle grudges, a rival's on the player starts one. */
+/**
+ * Whoever put `v` down gets the credit: the player's settle grudges, a rival's on the player starts one.
+ * A multiplayer race keeps no grudges (§1.3 of the multiplayer plan): the credit goes to the human's seat.
+ */
 export function credit(w: World, v: Rider, by: Rider): void {
   if (by.isPlayer && w.grudges.has(v.id)) {
     w.grudgeKos++;
     w.grudges.delete(v.id);
   }
   if (by.isPlayer) {
-    chainKo(w);
-    playerDowned(w, v);
+    const s = seatOf(w, by);
+    chainKo(w, s, by);
+    playerDowned(w, s, v, by);
     v.koByPlayer++;
     if (v.id === w.nemesis) w.revenge++;
     if (w.chase) onCredit(w, v);
   }
   if (v.isPlayer && !by.isPlayer && !by.thug) {
     by.koPlayer++;
-    if (by.koPlayer >= C.GRUDGE_AT && !w.grudges.has(by.id) && by.id !== w.nemesis) {
+    if (by.koPlayer >= C.GRUDGE_AT && !w.more && !w.grudges.has(by.id) && by.id !== w.nemesis) {
       w.grudges.add(by.id);
       w.events.push({ type: 'grudge', rider: by.id });
     }
@@ -237,7 +251,7 @@ export function credit(w: World, v: Rider, by: Rider): void {
 }
 
 export function knockOff(w: World, v: Rider, by: Rider): void {
-  if (by.isPlayer) w.kos++;
+  if (by.isPlayer) seatOf(w, by).kos++;
   credit(w, v, by);
   crash(w, v, 'ko', by.atkSide * 6);
 }
@@ -264,7 +278,7 @@ export function crash(w: World, r: Rider, c: CrashCause, vx: number): void {
     r.intentT = 0;
   }
   if (r.isPlayer) {
-    w.crashes++;
+    seatOf(w, r).crashes++;
     w.threatCd = Math.max(w.threatCd, Math.round(C.LEADER.mercy * C.TICK_HZ));
   }
   w.events.push({ type: 'crash', rider: r.id, cause: c, vx, speed: r.speed });
@@ -272,8 +286,8 @@ export function crash(w: World, r: Rider, c: CrashCause, vx: number): void {
   if (c !== 'ko' && r.shoveT > 0 && r.hitBy >= 0) {
     const by = w.riders[r.hitBy];
     if (by.isPlayer) {
-      w.shoves++;
-      if (patrolSees(w)) addHeat(w, LAW.HEAT.down);
+      seatOf(w, by).shoves++;
+      if (patrolSees(w, by)) addHeat(w, LAW.HEAT.down);
     }
     credit(w, r, by);
     w.events.push({ type: 'shove', from: by.id, to: r.id, into: c });
@@ -314,9 +328,9 @@ export function updatePickups(w: World): void {
     for (const r of w.riders) {
       if (r.state !== 'ride' || r.finished || r.thug || r.ally) continue;
       // the test scooter's knack: it picks things up from further off (src/sim/ladder.ts PERK)
-      const m = r.isPlayer && w.perk === 'magnet' ? PERK.magnet : 1;
+      const m = perkOf(w, r) === 'magnet' ? PERK.magnet : 1;
       if (Math.abs(r.x - k.x) < 1.2 * m && Math.abs(r.z - k.z) < 1.6 * m) {
-        if (r.isPlayer && w.perk === 'two' && r.weapon && !r.spare) r.spare = k.kind;
+        if (perkOf(w, r) === 'two' && r.weapon && !r.spare) r.spare = k.kind;
         else {
           r.weapon = k.kind;
           r.strap = false; // picked up off the road: held in a hand, not strapped on

@@ -1,6 +1,11 @@
 // One race's objects -- the world, its view, the recorder and the best moment for the highlight -- and the
 // tick that feeds the world the player's input and hands its events out. Lifted out of main.ts in S02.
 //
+// §3.3.138 (T14): two worlds from the same options. `live` is the race: it takes the input every tick at the
+// real pace and nothing stops it. `world` is the one on screen: it steps through the very same inputs when
+// the picture's clock (src/loop.ts) says so, a moment behind after a hitstop or a slow-motion beat, and level
+// with the race the rest of the time. Everything that draws, sounds or counts reads `world`.
+//
 // src/app/ is the layer that wires the flow (src/*.ts) to the view (src/view/): the only code, with
 // main.ts, that reaches into both. src/layers.test.ts keeps the flow layer out of the view.
 
@@ -29,7 +34,7 @@ import { stageLabel } from '../names';
 import * as funnel from '../funnel';
 import type { GameFlow } from '../gameFlow';
 import type { Save } from '../meta';
-import type { WorldOpts } from '../sim/types';
+import type { Input, WorldOpts } from '../sim/types';
 import { load } from '../lazy';
 import { isOpen } from '../opens';
 
@@ -62,8 +67,21 @@ export interface RaceParts {
   over: () => void;
 }
 
+/** One of the race's ticks, as the picture is to step through it. */
+interface Fed {
+  input: Input;
+  hold: boolean;
+}
+
 export class RaceRun {
+  /** The race on screen: `live`'s ticks, shown when the picture's clock gets to them. */
   world!: World;
+  /** The race itself, at the real pace (see the top of this file). */
+  live!: World;
+  /** The countdown waits on its last beat (src/coach.ts StartCoach); set before the ticks run. */
+  hold = false;
+  /** The live ticks the picture has yet to show, oldest first. */
+  private fed: Fed[] = [];
   view!: RaceView;
   recorder!: Recorder;
   moments = new Moments();
@@ -94,6 +112,9 @@ export class RaceRun {
     const side = !bot && (flow.free !== null || !!flow.daily);
     if (side && flow.free) ghostHook.road?.(opts);
     this.world = new World(opts);
+    this.live = new World(structuredClone(opts));
+    this.fed = [];
+    this.hold = false;
     this.recorder = new Recorder(opts);
     this.moments = new Moments();
     const paint = PAINTS[save.paint.cur];
@@ -163,12 +184,18 @@ export class RaceRun {
     this.p.hud.setNemesis(nem, nem ? riderName(nem.id) : '', Math.round(REVENGE_PAY * w.div.prize));
   }
 
-  /** One 30 Hz tick: the input in, the world stepped, its events out. */
+  /** The race's ticks the picture has yet to show. */
+  get pending(): number {
+    return this.fed.length;
+  }
+
+  /** One 30 Hz tick of the race: the input in and the live world stepped. The picture shows it later (show). */
   tick(): void {
-    const { hud, controls, flow, bot } = this.p;
-    const inp = this.world.input;
+    const { controls, flow, bot } = this.p;
+    const live = this.live;
+    const inp = live.input;
     if (flow.screen === 'race' && bot) {
-      botInput(this.world, 0.8);
+      botInput(live, 0.8);
     } else if (flow.screen === 'race') {
       inp.targetX = controls.targetX;
       inp.steer = controls.steer;
@@ -194,16 +221,32 @@ export class RaceRun {
     }
     // whole centimetres (S15): a ghost's rows pack to the very number the world was fed (src/ghostCode.ts)
     if (inp.targetX !== null) inp.targetX = Math.round(inp.targetX * 100) / 100 + 0; // + 0: never -0
-    this.recorder.capture(this.world);
+    live.holdCount = this.hold;
+    // the picture is fed the input as the race took it, before the step uses it up (a taunt, a slap)
+    this.fed.push({ input: { ...inp }, hold: this.hold });
+    this.recorder.capture(live);
+    live.step();
+    // the slap is held until the bike swings (atkBuffer): the race's swing, not the picture's, lets go of it
+    let swung = false;
+    for (const e of live.events.splice(0)) if (e.type === 'swing' && e.rider === 0) swung = true;
+    if (swung) this.atkBuffer = 0;
+    else if (this.atkBuffer > 0) this.atkBuffer--;
+  }
+
+  /** The picture steps through the race's oldest tick it has not shown yet, and hands its events out. */
+  show(): void {
+    const fed = this.fed.shift();
+    if (!fed) return;
+    const { hud, flow } = this.p;
+    Object.assign(this.world.input, fed.input);
+    this.world.holdCount = fed.hold;
     this.world.step();
     this.ghost?.tick(this.world);
-    let swung = false;
     let over = false;
     // taken off the world before any is handled: one that throws must not leave the rest, the race's end
     // above all, to be handled again on every tick after
     for (const e of this.world.events.splice(0)) {
       if (e.type === 'swing' && e.rider === 0) {
-        swung = true;
         usedControl('slap');
         funnel.tutorialStep('slap');
         this.p.coach.swung();
@@ -225,8 +268,6 @@ export class RaceRun {
     }
     this.talk?.tick();
     if (over) this.p.over();
-    if (swung) this.atkBuffer = 0;
-    else if (this.atkBuffer > 0) this.atkBuffer--;
     // countdown beeps
     if (this.world.countdown > 0) {
       const n = Math.ceil(this.world.countdown / C.TICK_HZ);

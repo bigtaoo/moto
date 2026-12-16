@@ -1,14 +1,18 @@
-// The frame's clock and the sim's fixed step: real milliseconds in, whole 30 Hz ticks out, with the
-// hitstop and the slow-motion beat stretching time in between, and the fraction of a tick left over for
-// the view to draw between two. Lifted out of main.ts's frame in S02; no view or DOM in here.
+// The frame's clock and the sim's fixed step: real milliseconds in, whole 30 Hz ticks out, and the fraction
+// of a tick left over for the view to draw between two. Lifted out of main.ts's frame in S02; no view or DOM.
+//
+// §3.3.138 (T14): two clocks. The race itself (src/app/race.ts `live`) runs at the real pace, always: in a
+// multiplayer race the ticks are everyone's, and nobody's hit can stop them. What the player sees is a second
+// world fed the same inputs a moment later (`world`), and the hitstop and the slow-motion beat stretch only
+// its clock. Once they are over it runs a little fast until it is back level with the race.
 
 import * as C from './sim/config';
 
 /** The game-feel state the event reactions set (src/view/react.ts) and the loop runs down. */
 export interface Feel {
-  /** Seconds the sim stands still after a hit. */
+  /** Seconds the picture stands still after a hit. */
   hitstop: number;
-  /** Seconds of slow motion. */
+  /** Seconds of slow motion (the picture's: the race runs on). */
   slow: number;
   /** Grudge KOs already called out this race. */
   lastGrudgeKos: number;
@@ -27,10 +31,21 @@ export const MAX_DT = 0.1;
 export const MAX_TICKS = 8;
 /** How fast the slow-motion beat runs, unless the player asked for calm. */
 export const SLOW = 0.35;
+/**
+ * The picture catches up with the race at 1 + lag / CATCH_S times the real pace, at least CATCH_MIN more and at
+ * most twice it: the longest hitstop (0.13 s) is level again about a quarter of a second after it ends, a
+ * slow-motion beat (0.6 s) about half a second after, easing off as it closes.
+ */
+export const CATCH_S = 0.15;
+export const CATCH_MIN = 0.3;
+/** Further behind than this, the picture stops waiting for the effects and only catches up. */
+export const MAX_LAG_S = 1;
 
 export class Loop {
-  /** Sim seconds owed, under one tick once the ticks have run. */
+  /** The race's sim seconds owed, under one tick once the ticks have run. */
   acc = 0;
+  /** The picture's: its world is that many seconds plus its ticks still to show behind the race. */
+  private shownAcc = 0;
   private last: number;
 
   constructor(now: number) {
@@ -44,17 +59,46 @@ export class Loop {
     return { ms, dt: Math.min(MAX_DT, ms / 1000) };
   }
 
-  /** A frame's `dt` as the sim sees it: nothing during a hitstop, slowed in slow motion (not when calm). */
-  scale(dt: number, feel: Feel, calm: boolean): number {
+  /**
+   * A frame's `dt` as the picture sees it: nothing during a hitstop, slowed in slow motion (not when calm),
+   * and faster than real while it is `lag` seconds behind the race and neither is on.
+   */
+  scale(dt: number, feel: Feel, calm: boolean, lag = 0): number {
+    const catchUp = lag > 0 ? dt * (1 + Math.min(1, Math.max(CATCH_MIN, lag / CATCH_S))) : dt;
     if (feel.hitstop > 0) {
       feel.hitstop -= dt;
-      return 0;
+      return lag > MAX_LAG_S ? catchUp : 0;
     }
     if (feel.slow > 0) {
       feel.slow -= dt;
-      if (!calm) return dt * SLOW;
+      if (!calm) return lag > MAX_LAG_S ? catchUp : dt * SLOW;
     }
-    return dt;
+    return catchUp;
+  }
+
+  /** How far behind the race the picture is, in seconds, with `pending` of the race's ticks not yet shown. */
+  lag(pending: number): number {
+    return Math.max(0, pending * C.DT + this.acc - this.shownAcc);
+  }
+
+  /**
+   * The picture owes `shownDt` more: show the race's ticks it comes to, while there are any (`ready`). Level
+   * with the race again, it draws where the race is.
+   */
+  show(shownDt: number, ready: () => boolean, tick: () => void): void {
+    this.shownAcc += shownDt;
+    let n = 0;
+    while (this.shownAcc >= C.DT && n < MAX_TICKS && ready()) {
+      n++;
+      this.shownAcc -= C.DT;
+      tick();
+    }
+    if (!ready()) this.shownAcc = this.acc;
+  }
+
+  /** How far the picture is between its last tick and its next, 0 to 1. */
+  get seen(): number {
+    return Math.min(1, Math.max(0, this.shownAcc / C.DT));
   }
 
   /** Owe `simDt` more and run the whole ticks it comes to. */
@@ -67,7 +111,7 @@ export class Loop {
     }
   }
 
-  /** How far the view is between the last tick and the next, 0 to 1. */
+  /** How far the race is between its last tick and its next, 0 to 1. */
   get alpha(): number {
     return Math.min(1, this.acc / C.DT);
   }
@@ -75,5 +119,6 @@ export class Loop {
   /** A new race owes nothing. */
   reset(): void {
     this.acc = 0;
+    this.shownAcc = 0;
   }
 }

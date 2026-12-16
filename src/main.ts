@@ -126,6 +126,10 @@ if (import.meta.env.DEV || BOT)
       get world() {
         return d.race.world;
       },
+      /** The race itself, ahead of `world` (the picture) after a hitstop or slow motion (§3.3.138). */
+      get live() {
+        return d.race.live;
+      },
       get view() {
         return d.race.view;
       },

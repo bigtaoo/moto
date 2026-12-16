@@ -6,6 +6,7 @@ import { HAZARD as H, OIL, CONE } from './fun';
 import type { Hazard, Rider, Side } from './types';
 import type { World } from './world';
 import { crash } from './combat';
+import { perkOf } from './seats';
 
 const KIND = { meadow: 'cow', desert: 'weed', autumn: 'leaves', snow: 'ice', dusk: 'hydrant' } as const;
 const OUT = C.ROAD_HALF + 2;
@@ -59,7 +60,7 @@ function moveHazards(w: World): void {
 }
 
 /** The player on the mobility scooter: oil and slippery patches don't upset it. */
-const sure = (w: World, r: Rider) => r.isPlayer && w.perk === 'grip';
+const sure = (w: World, r: Rider) => perkOf(w, r) === 'grip';
 
 /** The slippery patch under (x, z), if any. */
 export function patchAt(w: World, x: number, z: number): Hazard | null {

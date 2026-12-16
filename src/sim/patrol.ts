@@ -7,6 +7,7 @@ import { clamp, type Side, type Patrol } from './types';
 import type { World } from './world';
 import { nearestLane } from './lanes';
 import { addHeat } from './combat';
+import { by, seatOf } from './seats';
 import { patrolContacts, patrolTraffic } from './patrolBody';
 
 /**
@@ -20,7 +21,9 @@ function bill(w: World, base: number, star: number): number {
 
 export function updatePatrol(w: World): void {
   const pt = w.patrol;
-  const p = w.player;
+  // the buggy is for the leading human, and the next one once they are home (src/sim/seats.ts); the heat is
+  // the whole race's, and so it stays one number on the World
+  const p = w.lead;
   const P = LAW.PATROL;
   const riding = p.state === 'ride';
   w.heat = Math.max(0, w.heat - LAW.HEAT.decay * C.DT);
@@ -48,8 +51,8 @@ export function updatePatrol(w: World): void {
     if ((pt.mode === 'squeeze' || pt.mode === 'block') && pt.hold > C.TICK_HZ / 2 && riding && !p.finished) {
       // it had them and they never pulled over: the ticket comes anyway, and it is dearer than stopping was
       const fine = bill(w, P.ticket, P.ticketStar);
-      w.fines += fine;
-      w.events.push({ type: 'patrolTicket', fine });
+      seatOf(w, p).fines += fine;
+      w.events.push({ type: 'patrolTicket', fine, ...by(w, p) });
       addHeat(w, LAW.HEAT.flee);
     }
     pt.mode = 'leave';
@@ -87,7 +90,7 @@ export function updatePatrol(w: World): void {
       else if (riding && gap < P.warnAt) {
         pt.mode = 'squeeze';
         pt.t = pt.hold = 0;
-        w.events.push({ type: 'patrolWarn' });
+        w.events.push({ type: 'patrolWarn', ...by(w, p) });
       }
       break;
     case 'lurk': {
@@ -102,7 +105,7 @@ export function updatePatrol(w: World): void {
         if (pt.move === 'block') toBlock();
         else pt.mode = 'squeeze';
         pt.t = pt.hold = 0;
-        w.events.push({ type: 'patrolWarn' });
+        w.events.push({ type: 'patrolWarn', ...by(w, p) });
       } else if (gap > P.halfL + 2)
         leave(); // got past it while down
       else if (pt.t > P.giveUp * C.TICK_HZ) {
@@ -175,9 +178,9 @@ export function updatePatrol(w: World): void {
       if (!riding) leave();
       else if (pt.haltT > P.letHold * C.TICK_HZ) {
         const fine = bill(w, P.fine, P.fineStar);
-        w.fines += fine;
+        seatOf(w, p).fines += fine;
         addHeat(w, -LAW.HEAT.comply);
-        w.events.push({ type: 'patrolLetGo', fine });
+        w.events.push({ type: 'patrolLetGo', fine, ...by(w, p) });
         leave();
       } else if (s.speed > P.haltSpeed + 5) {
         // took off again before the warning: back at it
@@ -226,7 +229,7 @@ export function updatePatrol(w: World): void {
  * LAW.PATROL.carWarn seconds ahead, oncoming ones included)?
  */
 export function carOnShoulder(w: World, push: Side): boolean {
-  const p = w.player;
+  const p = w.lead;
   for (const c of w.cars) {
     const off = (c.x - p.x) * push;
     if (off < 0.3 || off > 3.5 + C.CAR.halfW) continue;
@@ -242,7 +245,7 @@ export function carOnShoulder(w: World, push: Side): boolean {
 export function patrolGone(w: World): void {
   const P = LAW.PATROL;
   w.patrol.active = false;
-  const prog = clamp(w.player.z / w.length, 0, 1);
+  const prog = clamp(w.lead.z / w.length, 0, 1);
   const sec =
     w.patrolRng.float() < P.pairChance
       ? roll(w, P.pairGap)
@@ -257,7 +260,7 @@ export function roll(w: World, r: readonly [number, number]): number {
 /** A fresh buggy with its own dice: from behind or waiting ahead, blocking or squeezing, never the same plan twice running. */
 export function sendPatrol(w: World): void {
   const pt = w.patrol;
-  const p = w.player;
+  const p = w.lead;
   const P = LAW.PATROL;
   const plans = (['behind squeeze', 'ahead block', 'ahead squeeze'] as const).filter(
     (k) => pt.units === 0 || k !== `${pt.from} ${pt.move}`,

@@ -1,4 +1,5 @@
-// Threats for the leader: a rival hunting them down, or thugs waiting on the shoulder.
+// Threats for the leader: a rival hunting them down, or thugs waiting on the shoulder. In a multiplayer race
+// they are for the leading human only, and only while that human leads the race (§1.3 of the plan).
 
 import * as C from './config';
 import { clamp, type Rider, type Side } from './types';
@@ -6,13 +7,15 @@ import type { World } from './world';
 import { nearestLane } from './lanes';
 
 export function leaderThreats(w: World): void {
-  const p = w.player;
+  const p = w.lead;
   const prog = clamp(p.z / w.length, 0, 1);
-  // thugs left far behind drop out
+  // thugs left far behind by the one they were waiting for drop out
   for (const r of w.riders) {
-    if (r.thug && r.state === 'ride' && (r.z < p.z - C.GANG.goneAt || p.finished)) r.state = 'away';
+    if (!r.thug || r.state !== 'ride') continue;
+    const f = w.riders[r.foe];
+    if (r.z < f.z - C.GANG.goneAt || f.finished || f.state === 'away') r.state = 'away';
   }
-  const leading = p.state === 'ride' && !p.finished && prog > C.LEADER.startAt && w.standing === 1;
+  const leading = p.state === 'ride' && !p.finished && prog > C.LEADER.startAt && w.placeOf(p) === 1;
   if (!leading) {
     w.threatCd = Math.max(w.threatCd, Math.round(C.LEADER.firstDelay * C.TICK_HZ));
     return;
@@ -35,7 +38,7 @@ export function leaderThreats(w: World): void {
 
 /** The keenest rival not too far behind (grudges first) comes for the leader at full tilt. */
 export function startHunt(w: World): boolean {
-  const p = w.player;
+  const p = w.lead;
   let best: Rider | null = null;
   let bestS = -Infinity;
   for (const r of w.riders) {
@@ -56,7 +59,7 @@ export function startHunt(w: World): boolean {
 
 /** Thugs wait on the shoulder ahead and pull out as the leader arrives. */
 export function startAmbush(w: World, prog: number): boolean {
-  const p = w.player;
+  const p = w.lead;
   const G = C.GANG;
   if (p.z + G.spawnAhead > w.length - 60) return false;
   const free = w.riders.filter((r) => r.thug && r.state === 'away');

@@ -6,27 +6,26 @@ import * as L from './ladder';
 import { spawnCar } from './traffic';
 import { newRider, type RiderSpec } from './rider';
 import { TRAIT_OF, traitAccel } from './traits';
+import { EVEN_LEVEL, newSeat, rivalSlot, seatId, seatSlot, seatsIn, type MoreSeat } from './seats';
 import type { World } from './world';
-import type { WorldOpts } from './types';
+import type { SeatOpts, WorldOpts } from './types';
 
 function addRider(w: World, o: RiderSpec): void {
   w.riders.push(newRider(w.riders.length, o));
 }
 
-/**
- * The player at the back of the grid, the roster in rows ahead of them, two thugs off the road until an
- * ambush calls them and the player's hired teammate, if any; then each AI rider's reflexes. `rk` is the rookie count the race eases by (-1: none).
- */
-export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): void {
-  const up = opts.upgrades ?? { top: 0, steer: 0, hp: 0 };
-  const v = L.VEHICLES[w.vehicle];
-  const grid = (i: number) => ({ x: C.LANE_X[1 + (i % 3)] + (i >= 3 ? -0.9 : 0.9), z: 14 - Math.floor(i / 3) * 6 });
-  // Player starts at the back of the grid so the first fight comes within seconds.
+/** A human seat's rider: its ride, its upgrades, its weapon, at its slot at the back of the grid. */
+function addHuman(w: World, k: number, s: SeatOpts, even: boolean, bats: boolean): void {
+  const up = even
+    ? { top: EVEN_LEVEL, steer: EVEN_LEVEL, hp: EVEN_LEVEL }
+    : (s.upgrades ?? { top: 0, steer: 0, hp: 0 });
+  const v = L.VEHICLES[Math.min(Math.max(Math.floor(s.vehicle ?? 0), 0), L.VEHICLES.length - 1)];
+  const at = seatSlot(k);
   addRider(w, {
     name: 'You',
     isPlayer: true,
-    x: C.LANE_X[2],
-    z: 2,
+    x: at.x,
+    z: at.z,
     top: C.PLAYER_BASE.top + v.top + up.top * L.UPGRADE_STEP.top,
     steer: C.PLAYER_BASE.steer + v.steer + up.steer * L.UPGRADE_STEP.steer,
     hp: C.PLAYER_BASE.hp + v.hp + up.hp * L.UPGRADE_STEP.hp,
@@ -35,11 +34,26 @@ export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): vo
     aware: 1,
     body: C.PLAYER_BODY,
     ride: C.PLAYER_RIDE,
-    weapon: opts.weapon ?? (bats ? 'bat' : undefined),
-    strap: opts.weapon !== undefined,
+    weapon: s.weapon ?? (bats ? 'bat' : undefined),
+    strap: s.weapon !== undefined,
   });
-  C.ROSTER.forEach((s, i) => {
-    const g = grid(i);
+}
+
+/**
+ * The player at the back of the grid, the roster in rows ahead of them, two thugs off the road until an
+ * ambush calls them and the player's hired teammate, if any; then each AI rider's reflexes. `rk` is the rookie count the race eases by (-1: none).
+ *
+ * A multiplayer race (WorldOpts.seats, §3.3.138) puts every human at the back, and the roster's last ones
+ * stay home to keep the grid at eight: rider 0 is seat 0, the rivals come next and the other seats after
+ * them (seatId), so the two thugs keep ids 8 and 9. Returns the seats past the first, if any.
+ */
+export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): MoreSeat[] | undefined {
+  const n = seatsIn(opts);
+  const even = opts.even === true && n > 1; // a multiplayer race only: single player rides what it bought
+  // Player starts at the back of the grid so the first fight comes within seconds.
+  addHuman(w, 0, { vehicle: w.vehicle, weapon: opts.weapon, upgrades: opts.upgrades }, even, bats);
+  C.ROSTER.slice(0, C.ROSTER.length + 1 - n).forEach((s, i) => {
+    const g = rivalSlot(i);
     const d = w.div;
     const nem = i + 1 === w.nemesis;
     addRider(w, {
@@ -60,6 +74,13 @@ export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): vo
       accel: C.PLAYER_BASE.accel * traitAccel(w, TRAIT_OF[i]),
     });
   });
+  const more: MoreSeat[] = [];
+  for (let k = 1; k < n; k++) {
+    const s = opts.seats?.[k - 1] ?? {};
+    addHuman(w, k, s, even, bats);
+    const id = seatId(k, n);
+    more.push(newSeat(id, w.riders[id].x, Math.min(Math.max(Math.floor(s.vehicle ?? 0), 0), L.VEHICLES.length - 1)));
+  }
   // Two thugs, off the road until an ambush calls them.
   for (let i = 0; i < 2; i++) {
     const G = C.GANG;
@@ -82,7 +103,7 @@ export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): vo
     t.accel = G.accel;
   }
   // the teammate hired at the pit (src/sim/wingman.ts), beside the player at the back of the grid
-  if (opts.wingman && !opts.chase) {
+  if (opts.wingman && !opts.chase && n === 1) {
     const p = w.riders[0];
     // WING's own fields (name, hp, steer, wits, colours) are a rider's; the rest newRider leaves alone
     addRider(w, {
@@ -103,6 +124,7 @@ export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): vo
     r.latAcc = A.latAcc[0] + (A.latAcc[1] - A.latAcc[0]) * r.aware;
     r.intentT = w.aiRng.int(C.TICK_HZ);
   }
+  return n > 1 ? more : undefined;
 }
 
 /** The traffic the race opens with, and the weapons lying on the road. */
