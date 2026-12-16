@@ -16,6 +16,7 @@ import { t, money } from '../i18n';
 import { riderLabel } from '../names';
 import { LazySlot } from '../lazySlot';
 import { withLate } from '../lazy';
+import { me, mine } from './me';
 import '../style.coach.css';
 
 const $ = <T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
@@ -210,14 +211,15 @@ export class Hud {
   }
 
   /** Build the per-race bits: progress dots and rival name tags. */
-  /** `me`: the player's dot colour (their paint job). */
-  setup(w: World, me?: number): void {
+  /** `paint`: the player's dot colour (their paint job). */
+  setup(w: World, paint?: number): void {
     for (const d of this.dots) d.remove();
     this.dots.length = 0;
     for (const r of w.riders) {
       const d = document.createElement('div');
-      d.className = r.isPlayer ? 'dot me' : r.thug ? 'dot hidden' : 'dot';
-      d.style.background = '#' + (r.isPlayer && me !== undefined ? me : r.body).toString(16).padStart(6, '0');
+      const mine = r.id === me();
+      d.className = mine ? 'dot me' : r.thug ? 'dot hidden' : 'dot';
+      d.style.background = '#' + (mine && paint !== undefined ? paint : r.body).toString(16).padStart(6, '0');
       this.bar.appendChild(d);
       this.dots.push(d);
     }
@@ -319,7 +321,7 @@ export class Hud {
   }
 
   update(w: World, view: RaceView, cash: number, dt: number): void {
-    const p = w.player;
+    const p = mine(w);
     // on a security shift: runners caught out of the field
     const place = w.chase
       ? `${icon('target')}<b>${w.caught}</b><span>/${w.racers - 1}</span>`
@@ -391,8 +393,8 @@ export class Hud {
     // a swing coming in: which side to get away from
     let incL = false;
     let incR = false;
-    for (let i = 1; i < this.tellT.length; i++) {
-      if (this.tellT[i] <= 0) continue;
+    for (let i = 0; i < this.tellT.length; i++) {
+      if (this.tellT[i] <= 0 || i === me()) continue;
       this.tellT[i] -= dt;
       const r = w.riders[i];
       if (r.state !== 'ride' || p.state !== 'ride') {

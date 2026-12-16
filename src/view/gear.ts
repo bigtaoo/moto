@@ -20,6 +20,7 @@ import { rbox, ball } from './rider';
 import { Kit, cached, kitMaterial } from './toon';
 import { sfx, bed } from './audio';
 import { gearText } from './talk';
+import { mine } from './me';
 
 const UP: [number, number, number] = [0, 0, 0];
 const ALONG: [number, number, number] = [Math.PI / 2, 0, 0];
@@ -146,7 +147,7 @@ export class GearFx {
 
   note(e: SimEvent): void {
     const w = this.w;
-    const near = (id: number) => Math.abs(w.riders[id].z - w.player.z) < 30;
+    const near = (id: number) => Math.abs(w.riders[id].z - mine(w).z) < 30;
     if (e.type === 'bossWind' && near(e.rider)) sfx.tell();
     else if (e.type === 'bossMove') {
       if (e.move === 'ice') this.addIce();
@@ -257,7 +258,7 @@ export class GearFx {
       return false;
     });
     // sprayed blind: foam at the edges of the view, clearing as it wears off
-    const blind = w.player.blindT / GEAR.blind;
+    const blind = mine(w).blindT / GEAR.blind;
     this.foam.style.opacity = blind > 0 ? String(Math.min(1, blind * 1.6)) : '0';
   }
 

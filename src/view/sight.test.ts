@@ -21,7 +21,7 @@ const world = (rivals: { x: number; z: number; away?: boolean }[]): World =>
 function packHide(rivals: { x: number; z: number; away?: boolean }[], n = 1, px = 0): number {
   const sight = new Sight({ cssH: 600 } as unknown as Stage, () => false);
   const w = world(rivals);
-  sight.begin(w, [], px, 0, 1, 3);
+  sight.begin(w, 0, [], px, 0, 1, 3);
   const r = rivals[n - 1];
   // A rival off to the side of the player's own line, so `blocking` reads 0 and the max is the pack's.
   return sight.hide(n, px + 99, r.z, 0, px);

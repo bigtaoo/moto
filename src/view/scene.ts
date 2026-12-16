@@ -28,6 +28,7 @@ import { rivals } from './rivalsLoad';
 import { BOSS_MOVE, HAZARD } from '../sim/fun';
 import type { RaceFx } from './screenFx';
 import type { Box } from './sight';
+import { me, mine } from './me';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** The longest boot waits on shader warm-up; anything still compiling finishes in the background. */
@@ -59,7 +60,9 @@ export class RaceView {
   /** Night's lamps (nightGlow.ts), null by day. */
   private readonly glow: NightGlow | null;
   /** The landmarks (scenery chunk), whose moving parts are posed each frame; null until that chunk is here. */
-  private readonly marks: { animate(dt: number, cam: THREE.Camera): void } | null;
+  private readonly marks: {
+    animate(dt: number, cam: THREE.Camera): void;
+  } | null;
   private readonly hazards: HazardView;
   /** Each rider's bowling slide already applied to its ragdoll. */
   private readonly slid: number[] = [];
@@ -72,6 +75,8 @@ export class RaceView {
   /** A new player's first race: the opener is the short one (T10). */
   rookie = false;
   private opened = false;
+  /** T16: a multiplayer race's guess at the local bike's x ahead of the picture (src/net/predict.ts). */
+  predict: ((x: number) => number) | null = null;
   /** Drawn lateral position and speed per rider: a short spring over the sim's x, so contact can't shake. */
   private drawX: number[] = [];
   private drawVx: number[] = [];
@@ -117,10 +122,11 @@ export class RaceView {
     this.marks = marks;
     this.glow = env.time === 'night' ? new NightGlow(w.length, w.road, marks?.keepOut) : null;
     if (this.glow) this.group.add(this.glow.group);
+    const my = me();
     this.riders = w.riders.map((r, i) =>
-      i === 0 && paint
+      i === my && paint
         ? new RiderView(paint.body, paint.ride, w.vehicle, paint.mark)
-        : new RiderView(r.body, r.ride, i === 0 || r.ally ? w.vehicle : rivalRide(w, i, r.thug)),
+        : new RiderView(r.body, r.ride, r.isPlayer || r.ally ? w.vehicle : rivalRide(w, i, r.thug)),
     );
     this.ragdolls = this.riders.map((rv) => {
       const rd = new Ragdoll(rv.body, rv.ride, rv.mat, rv.mark);
@@ -130,22 +136,28 @@ export class RaceView {
     // hats: the player's own, the boss' crown (and a bigger boss), every head huge in the big-heads week
     const head = w.mutator === 'bigheads' ? 1.8 : 1;
     w.riders.forEach((r, i) => {
-      const kind = r.boss ? 'crown' : i === 0 ? hat : 'none';
+      const kind = r.boss ? 'crown' : i === my ? hat : 'none';
       // S11: with colour-blind shapes on, every rider but the player carries a mark
-      const dress = () => (ACCESS.cb && i > 0 && !r.ally ? foeMark(makeHat(kind)) : makeHat(kind));
+      const dress = () => (ACCESS.cb && i !== my && !r.ally ? foeMark(makeHat(kind)) : makeHat(kind));
       this.riders[i].dress(dress(), head);
       this.ragdolls[i].dress(dress(), head);
       if (r.boss) this.riders[i].root.scale.setScalar(1.22);
     });
     // what each rival wears (§3.3.108), once its chunk is here; a thug wears its own
     const looks = rivals()?.looks;
-    rivals()?.ward.wearBack(this.riders[0], back);
+    rivals()?.ward.wearBack(this.riders[my], back);
     if (looks)
       for (let i = 1; i <= 7 && i < w.riders.length; i++)
-        if (!w.riders[i].thug) looks.dressRival(this.riders[i], this.ragdolls[i], i, w.riders[i].boss, head);
+        if (!w.riders[i].thug && i !== my)
+          looks.dressRival(this.riders[i], this.ragdolls[i], i, w.riders[i].boss, head);
     this.hazards = new HazardView(w);
     const gear = rivals()?.gear;
-    this.gear = gear ? new gear.GearFx(w, this.riders, { M: BOSS_MOVE, iceLen: HAZARD.ice.len }) : null;
+    this.gear = gear
+      ? new gear.GearFx(w, this.riders, {
+          M: BOSS_MOVE,
+          iceLen: HAZARD.ice.len,
+        })
+      : null;
     if (this.gear) this.group.add(this.gear.group);
     this.group.add(
       this.hazards.group,
@@ -289,13 +301,17 @@ export class RaceView {
 
   update(dt: number, alpha: number): void {
     const w = this.w;
-    const pz = lerp(w.player.pz, w.player.z, alpha);
+    const my = me();
+    const p = mine(w);
+    const pz = lerp(p.pz, p.z, alpha);
     // What covers what, measured once before anything is placed; the box it keeps clear is the player's,
     // which the loop below fills in as soon as they are drawn.
-    this.sight.begin(w, this.drawX, this.drawX[0] ?? lerp(w.player.px, w.player.x, alpha), pz, alpha, this.cam.back);
+    this.sight.begin(w, my, this.drawX, this.drawX[my] ?? lerp(p.px, p.x, alpha), pz, alpha, this.cam.back);
     this.shadows.begin();
     this.glow?.begin();
-    for (let i = 0; i < w.riders.length; i++) {
+    // the local rider first (T16: rider 0 in single player), then the rest in order
+    for (let k = 0; k < w.riders.length; k++) {
+      const i = k === 0 ? my : k <= my ? k - 1 : k;
       const r = w.riders[i];
       const rv = this.riders[i];
       if (r.state === 'away') {
@@ -307,7 +323,9 @@ export class RaceView {
       }
       // down, the model is just the scooter lying where it slid to; the body is the ragdoll
       const down = r.state === 'down';
-      const x = this.smoothX(i, down ? lerp(r.bikePX, r.bikeX, alpha) : lerp(r.px, r.x, alpha), dt);
+      let tx = down ? lerp(r.bikePX, r.bikeX, alpha) : lerp(r.px, r.x, alpha);
+      if (i === my && !down && this.predict) tx = this.predict(tx);
+      const x = this.smoothX(i, tx, dt);
       const z = down ? lerp(r.bikePZ, r.bikeZ, alpha) : lerp(r.pz, r.z, alpha);
       place(rv.root, x, down ? 0 : this.lift(i, x, z, alpha), z, rv.yaw);
       rv.setWeapon(r.weapon);
@@ -317,8 +335,8 @@ export class RaceView {
       // Blink while invulnerable after getting back up; while hidden its bones leave the matrix walk too.
       rv.root.matrixWorldAutoUpdate = rv.root.visible = r.invT <= 0 || Math.floor(r.invT / 3) % 2 === 0;
       // The player's box first, so every rival after it can be measured against the thing it must not hide.
-      if (i === 0) this.sight.player();
-      rv.ghost(i === 0 ? 0 : this.sight.hide(i, x, z, pz, this.drawX[0]));
+      if (i === my) this.sight.player(my);
+      rv.ghost(i === my ? 0 : this.sight.hide(i, x, z, pz, this.drawX[my]));
       if (r.state === 'ride') {
         this.shadows.add(x, z, 0.5, 0.75);
         if (rv.root.visible) this.glow?.rider(x, z, rv.yaw);
@@ -397,10 +415,10 @@ export class RaceView {
 
   /** The point the camera follows: the player, or their dummy for as long as it is sliding down the road. */
   private updateCamera(dt: number, alpha: number): void {
-    const p = this.w.player;
-    let fx = this.drawX[0] ?? lerp(p.px, p.x, alpha);
+    const p = mine(this.w);
+    let fx = this.drawX[me()] ?? lerp(p.px, p.x, alpha);
     let fz = lerp(p.pz, p.z, alpha);
-    const rd = this.ragdolls[0];
+    const rd = this.ragdolls[me()];
     if (p.state === 'down' && rd.active) {
       rd.centre(this.v2);
       fx = this.v2.x;
@@ -416,7 +434,7 @@ export class RaceView {
 
   /** T10: the player crossed the line; the camera waits at the roadside on the open side of them. */
   finishShot(): void {
-    const p = this.w.player;
+    const p = mine(this.w);
     if (this.cine === 0) this.cam.shots.finish(p.x > 0 ? -1 : 1, p.z, p.speed);
   }
 

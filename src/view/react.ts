@@ -22,6 +22,7 @@ import { riderLabel } from '../names';
 import { buzz } from '../haptics';
 import { rivals } from './rivalsLoad';
 import { BOWL } from '../sim/fun';
+import { me, mine } from './me';
 import { bountyPay } from '../shift';
 import type { Feel } from '../loop';
 
@@ -56,7 +57,7 @@ function knockPower(cause: keyof typeof FELL, speed: number): number {
 let bowlTips = 0;
 
 export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Feel): void {
-  const near = (id: number) => id === 0 || Math.abs(w.riders[id].z - w.player.z) < 28;
+  const near = (id: number) => id === me() || Math.abs(w.riders[id].z - mine(w).z) < 28;
   switch (e.type) {
     case 'go':
       hud.flash(t('go'), 'go start');
@@ -64,7 +65,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       break;
     case 'swing':
       view.riders[e.rider].swing(e.side, e.windup * C.DT);
-      if (e.rider !== 0 && e.aim === 0) {
+      if (e.rider !== me() && e.aim === 0) {
         hud.tell(e.rider, e.windup * C.DT);
         sfx.tell();
         setTimeout(() => sfx.whoosh(), Math.max(0, (e.windup - C.ATTACK.windup) * C.DT * 1000));
@@ -77,14 +78,14 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       }
       break;
     case 'steal':
-      if (e.from === 0) {
+      if (e.from === me()) {
         say(hud, 'pop', !e.took ? t('knockedLoose') : weaponLine(e.kind, 0));
         sfx.pickup();
-      } else if (e.to === 0)
+      } else if (e.to === me())
         say(hud, 'flash', !e.took ? t('weaponLoose') : weaponLine(e.kind, 1, riderLabel(w.riders[e.from].name)), 'bad');
       break;
     case 'shove':
-      if (e.from === 0) {
+      if (e.from === me()) {
         feel.slow = 0.6;
         view.shake(0.35);
         buzz(35);
@@ -101,32 +102,32 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       view.riders[e.to].hit(e.side, e.ko);
       view.fx.sparks(v.x - e.side * 0.3, 1.5, v.z, e.side, e.ko, Math.random);
       view.fx.pow(v.x - e.side * 0.35, 1.55, v.z, e.ko);
-      const mine = e.from === 0 || e.to === 0;
-      if (mine) {
+      const ours = e.from === me() || e.to === me();
+      if (ours) {
         feel.hitstop = e.ko ? 0.1 : 0.055;
-        view.shake(e.to === 0 ? 0.45 : 0.22);
-        if (e.to === 0) view.flash(e.ko ? 0.9 : 0.6);
-        buzz(e.to === 0 ? (e.ko ? 70 : 30) : e.ko ? 45 : 15);
+        view.shake(e.to === me() ? 0.45 : 0.22);
+        if (e.to === me()) view.flash(e.ko ? 0.9 : 0.6);
+        buzz(e.to === me() ? (e.ko ? 70 : 30) : e.ko ? 45 : 15);
       }
       // a full haymaker landing: a longer freeze and a bigger jolt
-      if (e.from === 0 && e.power >= 1) {
+      if (e.from === me() && e.power >= 1) {
         feel.hitstop = 0.13;
         view.shake(0.4);
         buzz(55);
         hud.pop(t('haymaker'), 'big');
       }
       // the nemesis going down is the race's moment: let it play slowly
-      if (e.from === 0 && e.ko && e.to === w.nemesis) feel.slow = 0.5;
+      if (e.from === me() && e.ko && e.to === w.nemesis) feel.slow = 0.5;
       // T08: heard from where the one taking it is on screen
       const at = panOf(view.riders[e.to]?.root);
       if (near(e.to)) sfx.thunk(e.ko, at);
       // S08: the one taking it squeaks -- when the player is in it, or it's a knockout nearby
-      if (mine || (e.ko && near(e.to))) sfx.ouch('hit', e.to === 0 ? 1 : 0.7, at);
-      if (e.from === 0 && e.counter && !e.ko) hud.flash(t('counter'), 'ko');
-      if (e.from === 0 && e.ko && feel.firstKo && !w.chase) {
+      if (ours || (e.ko && near(e.to))) sfx.ouch('hit', e.to === me() ? 1 : 0.7, at);
+      if (e.from === me() && e.counter && !e.ko) hud.flash(t('counter'), 'ko');
+      if (e.from === me() && e.ko && feel.firstKo && !w.chase) {
         feel.firstKo = false;
         hud.flash(t('firstKo', { n: FIRST_KO_PAY + C.KO_BONUS }), 'ko');
-      } else if (e.from === 0 && e.ko) {
+      } else if (e.from === me() && e.ko) {
         if (e.to === w.nemesis)
           hud.flash(t('revenge', { n: Math.round(REVENGE_PAY * w.div.prize) + C.KO_BONUS }), 'ko');
         else if (w.grudgeKos > feel.lastGrudgeKos) {
@@ -149,7 +150,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       );
       if (e.cause === 'cones') view.scatterCones(r.x, r.z);
       view.fx.dust(r.x, r.z, e.speed, Math.random);
-      if (e.rider === 0) {
+      if (e.rider === me()) {
         tele.crashed(e.cause);
         feel.slow = 0.55;
         view.knocked(knockPower(e.cause, e.speed));
@@ -162,7 +163,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
           bowlTips < 2 &&
           e.speed >= BOWL.minSpeed * 2 &&
           w.riders.some(
-            (o) => o.id !== 0 && o.state === 'ride' && Math.abs(o.z - r.z - 6) < 8 && Math.abs(o.x - r.x) < 4,
+            (o) => o.id !== me() && o.state === 'ride' && Math.abs(o.z - r.z - 6) < 8 && Math.abs(o.x - r.x) < 4,
           )
         ) {
           bowlTips++;
@@ -172,7 +173,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       if (near(e.rider)) {
         const at = panOf(view.riders[e.rider]?.root);
         sfx.crash(at);
-        sfx.ouch('crash', e.rider === 0 ? 1 : 0.6, at);
+        sfx.ouch('crash', e.rider === me() ? 1 : 0.6, at);
         if (e.cause === 'cow') sfx.moo(1);
         else if (e.cause === 'oil') sfx.slip();
       }
@@ -181,10 +182,10 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
     case 'recover':
       view.riders[e.rider].setDown(false);
       view.ragdolls[e.rider].hide();
-      if (near(e.rider)) sfx.ouch('up', e.rider === 0 ? 1 : 0.5, panOf(view.riders[e.rider]?.root));
+      if (near(e.rider)) sfx.ouch('up', e.rider === me() ? 1 : 0.5, panOf(view.riders[e.rider]?.root));
       break;
     case 'pickup':
-      if (e.rider === 0) {
+      if (e.rider === me()) {
         say(hud, 'pop', weaponLine(e.kind, 2));
         sfx.pickup();
       }
@@ -217,11 +218,11 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       hud.flash(t('holdsGrudge', { name: riderLabel(w.riders[e.rider].name) }), 'warn');
       break;
     case 'finish':
-      if (e.rider === 0) {
+      if (e.rider === me()) {
         hud.flash(t('finished', { o: ord(e.place) }), e.place === 1 ? 'go' : '');
         sfx.coin();
         // a photo finish: someone right on the player's wheel as they cross
-        if (w.riders.some((r) => r.id !== 0 && !r.finished && w.player.z - r.z < 5)) feel.slow = 0.6;
+        if (w.riders.some((r) => r.id !== me() && !r.finished && mine(w).z - r.z < 5)) feel.slow = 0.6;
         // T10: the roadside camera and a slowed beat as they ride past it (neither when calm)
         view.finishShot();
         feel.slow = Math.max(feel.slow, FINISH_SLOW);
@@ -234,8 +235,8 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
     case 'rub':
       view.fx.scrape(e.x, e.z, Math.random);
       // T08: the player's own rub from the side it is on, a little; anyone else's from where it is on the road
-      if (e.player || Math.abs(e.z - w.player.z) < 20)
-        sfx.scrape(e.player, e.player ? 0.35 * e.side : panSide(e.x - w.player.x));
+      if (e.player || Math.abs(e.z - mine(w).z) < 20)
+        sfx.scrape(e.player, e.player ? 0.35 * e.side : panSide(e.x - mine(w).x));
       if (e.player) sfx.tyre(0.5);
       break;
     case 'drop':
@@ -254,13 +255,13 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
     }
     case 'oil':
       if (near(e.rider)) sfx.glug();
-      if (e.rider === 0) hud.flash(t('oilPoured'), 'go');
+      if (e.rider === me()) hud.flash(t('oilPoured'), 'go');
       break;
     case 'weed': {
       const r = w.riders[e.rider];
       view.fx.dust(r.x, r.z, 10, Math.random);
       if (near(e.rider)) sfx.rustle();
-      if (e.rider === 0) {
+      if (e.rider === me()) {
         view.shake(0.25);
         buzz(20);
         hud.flash(t('tumbleweed'), 'bad');
@@ -288,12 +289,12 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       break;
     case 'jump':
       if (near(e.rider)) sfx.whoosh();
-      if (e.rider === 0) hud.pop(t('air'));
+      if (e.rider === me()) hud.pop(t('air'));
       break;
     case 'land':
       if (near(e.rider)) sfx.thunk(e.stomp >= 0);
-      if (e.rider === 0) view.shake(e.stomp >= 0 ? 0.5 : 0.2);
-      if (e.stomp >= 0 && e.rider === 0) {
+      if (e.rider === me()) view.shake(e.stomp >= 0 ? 0.5 : 0.2);
+      if (e.stomp >= 0 && e.rider === me()) {
         feel.hitstop = 0.1;
         buzz(45);
         if (e.stomp === w.nemesis) feel.slow = 0.5;

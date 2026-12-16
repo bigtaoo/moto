@@ -105,11 +105,12 @@ export class Sight {
    * band is measured where the pack is seen rather than where the sim has it. A rider with no entry there
    * yet (the first frame after it joins, or after it comes back from `away`) falls back to the sim's own.
    */
-  begin(w: World, drawX: readonly number[], px: number, pz: number, alpha: number, back: number): void {
+  begin(w: World, my: number, drawX: readonly number[], px: number, pz: number, alpha: number, back: number): void {
     this.back = back;
     this.pbox.ok = false;
     let cover = 0;
-    for (let i = 1; i < w.riders.length; i++) {
+    for (let i = 0; i < w.riders.length; i++) {
+      if (i === my) continue;
       const r = w.riders[i];
       const dz = lerp(r.pz, r.z, alpha) - pz;
       const x = drawX[i] ?? lerp(r.px, r.x, alpha);
@@ -130,8 +131,8 @@ export class Sight {
   }
 
   /** The player's own box, once they have been placed: every rival after it is measured against this. */
-  player(): void {
-    this.pbox.ok = this.measure(0, this.pbox);
+  player(my: number): void {
+    this.pbox.ok = this.measure(my, this.pbox);
   }
 
   /**
