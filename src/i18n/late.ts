@@ -2,15 +2,20 @@
 // tables (src/i18n/en.ts and the language chunks) are at their budget, so these words come with the
 // screens that use them: English in this chunk, each other language a small chunk of its own, fetched when
 // one of those screens opens. Until it is in, the English reads.
+// T17 (§3.3.142): English is a chunk of its own too. Bundled into this module it was downloaded by every
+// player, who then fetched their own language on top; now each player fetches exactly one table. English
+// starts loading the moment this module does, and every screen that reads these words waits for
+// `loadLate()` (src/lazy.ts withLate, or its own await) before it draws, so nobody sees a gap.
 
 import { fill, getLang, type Lang } from '.';
-import { LATE_EN, type LateKey, type LateTable } from './late/en.late';
+import type { LateKey, LateTable } from './late/en.late';
 import { load } from '../lazy';
 
 export type { LateKey };
 
 type Loader = () => Promise<LateTable>;
-const MORE: Record<Exclude<Lang, 'en'>, Loader> = {
+const MORE: Record<Lang, Loader> = {
+  en: () => import('./late/en.late').then((m) => m.LATE_EN),
   zh: () => import('./late/zh.late').then((m) => m.LATE),
   de: () => import('./late/de.late').then((m) => m.LATE),
   fr: () => import('./late/fr.late').then((m) => m.LATE),
@@ -27,12 +32,12 @@ const MORE: Record<Exclude<Lang, 'en'>, Loader> = {
   id: () => import('./late/id.late').then((m) => m.LATE),
 };
 
-const TABLES: Partial<Record<Lang, LateTable>> = { en: LATE_EN };
+const TABLES: Partial<Record<Lang, LateTable>> = {};
 const pending = new Map<Lang, Promise<void>>();
 
-/** Fetch the current language's late words (once); resolves when `tl` reads them. Offline: English stays. */
+/** Fetch a language's late words (once); resolves when `tl` reads them. Offline: English, if it is in. */
 export function loadLate(lang: Lang = getLang()): Promise<void> {
-  if (TABLES[lang] || lang === 'en') return Promise.resolve();
+  if (TABLES[lang]) return Promise.resolve();
   let p = pending.get(lang);
   if (!p) {
     // T02: through src/lazy.ts, quiet: tried once more, then counted and reported, and English stays
@@ -45,14 +50,16 @@ export function loadLate(lang: Lang = getLang()): Promise<void> {
   return p;
 }
 
-/** Whether the current language's late words are in (or English, which always is). */
+/** Whether the current language's late words are in. */
 export const lateReady = (): boolean => TABLES[getLang()] !== undefined;
 
-/** `t` for the late keys: the current language once loaded, English until then. */
+void loadLate();
+
+/** `t` for the late keys: the current language once loaded, English until then (empty before either). */
 export function tl(key: LateKey, vars?: Record<string, string | number>): string {
   const lang = getLang();
   const table = TABLES[lang];
   if (!table) void loadLate(lang);
-  const s = table?.[key] ?? LATE_EN[key];
+  const s = table?.[key] ?? TABLES.en?.[key] ?? '';
   return vars ? fill(s, vars) : s;
 }

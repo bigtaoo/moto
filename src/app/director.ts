@@ -35,7 +35,7 @@ import { OverScreens } from './overScreens';
 import { withLate } from '../lazy';
 
 /** The free race's and the division stop's pickers, fetched the first time either is asked for. */
-const scenes = () => import('../view/scenes');
+const scenes = withLate(() => import('../view/scenes'));
 const rebirth = withLate(() => import('../view/rebirthScreen'));
 
 /** What the screens are drawn with and on. */

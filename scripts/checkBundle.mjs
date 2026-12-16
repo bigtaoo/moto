@@ -44,10 +44,14 @@ if (!CODES.length) throw new Error('read no language codes out of src/i18n/more.
 const LANG = new RegExp(`^(?:${CODES.join('|')})-[A-Za-z0-9_-]+\\.js$`);
 // The rivals' lines (src/i18n/talk.<code>.ts, §3.3.108) are the same: one per language, a player loads
 // the one they read. They count once, at the heaviest, against the lazy total.
-const TALK = new RegExp(`^talk\\.(?:${CODES.join('|')})-[A-Za-z0-9_-]+\\.js$`);
+// T17 (§3.3.142): English is one of them. talk.en was counted as a chunk of its own on top of the heaviest
+// language, as if a player fetched both; an English reader fetches only talk.en, everyone else only theirs.
+const EVERY = [...CODES, 'en'];
+const TALK = new RegExp(`^talk\\.(?:${EVERY.join('|')})-[A-Za-z0-9_-]+\\.js$`);
 // S13: the late screens' words (src/i18n/late.ts) are one more chunk per language, `xx.late-hash.js`. A
-// player fetches one of those too, so together they count as one lazy chunk: the heaviest.
-const LATE = new RegExp(`^(?:${CODES.join('|')})\\.late-[A-Za-z0-9_-]+\\.js$`);
+// player fetches one of those too, so together they count as one lazy chunk: the heaviest. T17: English
+// moved out of src/i18n/late.ts into a chunk of its own (`en.late`), the same as the others.
+const LATE = new RegExp(`^(?:${EVERY.join('|')})\\.late-[A-Za-z0-9_-]+\\.js$`);
 // a static import or re-export of a sibling chunk: `from"./x.js"` or `import"./x.js"`. A dynamic
 // `import("./x.js")` has a parenthesis between the two and is not matched, which is the point.
 const STATIC = /(?:\bfrom|\bimport)\s*["']\.\/([^"']+\.js)["']/g;

@@ -171,7 +171,7 @@ export class OverScreens {
     if (this.c.flow.over === 'launch') return;
     this.lazy(
       'launch',
-      () => import('./launchMode'),
+      withLate(() => import('./launchMode')),
       this.onTitle,
       ({ LaunchMode }) => {
         const m = new LaunchMode(this.c.stage(), this.c.race().view.group, this.c.save(), this.c.app, () => {
