@@ -14,6 +14,7 @@ import { MOTION } from './motion';
 import { toWorld } from './road';
 import { LINES_MAX, ScreenOverlay } from './screenOverlay';
 import { Skids } from './skids';
+import { mine } from './me';
 
 /** Speed lines by tier. */
 const LINES = [0, 14, 22, 30, LINES_MAX, LINES_MAX];
@@ -61,7 +62,7 @@ export class RaceFx {
     this.overlay.mesh.visible = on;
     this.flashK = Math.max(0, this.flashK - (dt * FLASH.peak) / FLASH.fade);
     if (!on) return;
-    const p = w.player;
+    const p = mine(w);
     const riding = p.state === 'ride' && !p.finished && !cine;
     // the cut to the side camera is a cut: the lines go at once rather than fade
     if (cine) this.speed = 0;

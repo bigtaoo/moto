@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import type { World } from '../sim/world';
 import { TICK_HZ } from '../sim/config';
 import { centreX, place, rampLift } from './road';
+import { mine } from './me';
 
 /** How long a mark lasts, and the last part of that over which it fades (s). */
 const LIFE = 7;
@@ -128,7 +129,7 @@ export class Skids {
     if (this.cap === 0) return;
     this.now += dt;
     const ramps = w.road.ramps;
-    const pz = w.player.z;
+    const pz = mine(w).z;
     for (let i = 0; i < w.riders.length; i++) {
       const r = w.riders[i];
       let mark = 0; // 0 none, 1 skid, 2 scrape

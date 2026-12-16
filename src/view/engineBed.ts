@@ -17,6 +17,7 @@ import type { World } from '../sim/world';
 import { bed, duckMusic, sfx, type BedOut } from './audio';
 import { listen, panOf } from './ear';
 import { Loop } from './engineLoop';
+import { me, mine } from './me';
 import { Drive, LAYERS, RIDES, rideAt, signature, type Ride } from './engineRides';
 
 /** Sprites: grains at every SLOT seconds, each one under GRAIN long. */
@@ -104,13 +105,13 @@ export class EngineBed {
    */
   race(dt: number, on: boolean, w: World, views: readonly RiderLook[], cam: Camera | null = null): void {
     listen(on ? cam : null);
-    const p = w.player;
+    const p = mine(w);
     const heard = this.heard;
     let n = 0;
     if (on) {
-      for (let i = 1; i < w.riders.length; i++) {
+      for (let i = 0; i < w.riders.length; i++) {
         const r = w.riders[i];
-        if (r.state !== 'ride' || r.finished) continue;
+        if (i === me() || r.state !== 'ride' || r.finished) continue;
         const dz = Math.abs(r.z - p.z);
         if (dz >= RIVAL_RANGE) continue;
         const h = heard[n] ?? (heard[n] = { id: 0, dz: 0, s: 0, ride: 0, pan: 0, close: 0 });
@@ -126,7 +127,7 @@ export class EngineBed {
     }
     const up = p.state === 'ride';
     const turn = up && p.steer > 0 ? Math.abs(p.vx) / p.steer : 0;
-    this.frame(dt, on, up ? clamp01(p.speed / p.top) : 0, up ? p.speed : 0, turn, views[0].vehicle, heard, n);
+    this.frame(dt, on, up ? clamp01(p.speed / p.top) : 0, up ? p.speed : 0, turn, views[me()].vehicle, heard, n);
   }
 
   /**

@@ -56,6 +56,9 @@ vi.mock('../lazy', () => ({
 }));
 
 import { RaceRun, ghostHook } from './race';
+import { netOpts } from '../net/opts';
+import { seatRider } from '../sim/seats';
+import { me } from '../view/me';
 
 function hud() {
   const log: string[] = [];
@@ -208,6 +211,41 @@ describe('RaceRun', () => {
     while (run.pending > 0) run.show();
     expect(run.world.tick).toBe(run.live.tick);
     expect(hashState(run.world)).toBe(hashState(run.live));
+  });
+
+  // T16 (§3.3.141): a multiplayer race is built from the relay's start alone, and "mine" is the local seat's
+  it('builds a multiplayer race for a seat: me is that seat, the hands feed its input, and the picture plays', () => {
+    const { run, c, hud } = make(parseSave(null));
+    hud.log.length = 0;
+    run.buildNet(parseSave(null), netOpts({ seed: 4242, humans: [0, 1] }, 300), 1);
+    expect(h.disposed).toBe(1);
+    expect(run.world.seatCount).toBe(2);
+    expect(me()).toBe(seatRider(run.world, 1).id);
+    expect(me()).not.toBe(0);
+    expect(hud.log).toContain('setup');
+    expect(run.recorder).toBeTruthy();
+    const inp = run.world.seat(1).input;
+    c.steer = 1;
+    c.attack = true;
+    run.hands(inp, true);
+    expect(inp.steer).toBe(1);
+    expect(inp.attack).toBe(true);
+    expect(c.attack).toBe(false);
+    run.swung(false);
+    run.hands(inp, true);
+    expect(inp.attack).toBe(true); // still held
+    run.swung(true);
+    run.hands(inp, true);
+    expect(inp.attack).toBe(false);
+    c.taunt = true;
+    run.hands(inp, false); // off the race: nothing steers, nothing slaps
+    expect(inp.steer).toBe(0);
+    expect(inp.targetX).toBeNull();
+    for (let i = 0; i < 4 * TICK_HZ; i++) run.play();
+    expect(run.world.tick).toBe(4 * TICK_HZ);
+    expect(run.world.events.length).toBe(0);
+    run.build(parseSave(null));
+    expect(me()).toBe(0); // a single-player race is rider 0's again
   });
 
   it('a free race (or the daily) asks the ghost hook for its ghost, and a veteran fetches the ghost chunk', () => {

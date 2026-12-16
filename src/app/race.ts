@@ -37,6 +37,8 @@ import type { Save } from '../meta';
 import type { Input, WorldOpts } from '../sim/types';
 import { load } from '../lazy';
 import { isOpen } from '../opens';
+import { setMe, me } from '../view/me';
+import { seatRider } from '../sim/seats';
 
 /** S15: a ghost riding beside the race (src/app/ghostRun.ts, a chunk of its own, which fills `ghostHook` in). */
 export interface GhostRide {
@@ -67,6 +69,17 @@ export interface RaceParts {
   over: () => void;
 }
 
+/**
+ * T16: a multiplayer race's driver (src/net/netRace.ts, in the net chunk). It feeds both worlds from the
+ * relay's confirmed log and runs the frame instead of the single-player clock below.
+ */
+export interface NetDrive {
+  frame(now: number, dt: number): void;
+  /** The picture reached the race's end (the Director's finishRace). */
+  over(): void;
+  dispose(): void;
+}
+
 /** One of the race's ticks, as the picture is to step through it. */
 interface Fed {
   input: Input;
@@ -95,6 +108,13 @@ export class RaceRun {
   private lastCount = -1;
   /** What the rivals say this race (§3.3.108), once their chunk is here. */
   private talk: Talk | null = null;
+  /** T16: set while the race is a multiplayer one. */
+  net: NetDrive | null = null;
+  /**
+   * T16: when (performance.now()) the local rider's slap was drawn ahead of the picture (src/net/netRace.ts):
+   * the picture's own swing for it, a moment later, is not drawn again.
+   */
+  ownSwing = -1e9;
 
   constructor(
     private readonly p: RaceParts,
@@ -106,8 +126,7 @@ export class RaceRun {
   /** A new race, from the save and the kind of race the flow has lined up. */
   build(save: Save): void {
     const { hud, controls, flow, bot } = this.p;
-    this.ghost?.dispose();
-    this.view?.dispose();
+    this.drop();
     const opts = raceOpts(save, flow.lineUp(this.p.len));
     const side = !bot && (flow.free !== null || !!flow.daily);
     if (side && flow.free) ghostHook.road?.(opts);
@@ -134,6 +153,7 @@ export class RaceRun {
     this.view.rookie = save.races === 0; // T10: the short opener
     this.ghost = side ? (ghostHook.make?.(this, opts, !!flow.daily) ?? null) : null;
     if (isOpen(save, 'free')) void load('ghostRun', () => import('./ghostRun'), { loud: false }); // there for the first free or daily race
+    setMe(0);
     hud.setup(this.world, paint.body);
     const lazy = rivals();
     this.talk = lazy ? new lazy.talk.Talk(hud.tags, this.world) : null;
@@ -145,6 +165,56 @@ export class RaceRun {
     this.feel = newFeel(save.life.kos === 0);
     this.atkBuffer = 0;
     this.p.coach.arm(!bot && !flow.chase && save.races === 0); // 3.3.65: on every device, not only `pointer: fine` ones
+    this.lastCount = -1;
+    this.falls = 0;
+  }
+
+  /** The race on screen before goes: its ghost, its view, its multiplayer driver. */
+  private drop(): void {
+    this.net?.dispose();
+    this.net = null;
+    this.ghost?.dispose();
+    this.ghost = null;
+    this.view?.dispose();
+  }
+
+  /**
+   * T16: a multiplayer race, made from what the relay's start says (src/net/opts.ts) and nothing of the
+   * save's but the looks. The local rider is seat `seat`'s (src/sim/seats.ts), and everything drawn and
+   * heard as "mine" follows it (src/view/me.ts). No ghost, no coach, no cup pill.
+   */
+  buildNet(save: Save, opts: WorldOpts, seat: number): void {
+    const { hud, controls } = this.p;
+    this.drop();
+    this.world = new World(opts);
+    this.live = new World(structuredClone(opts));
+    this.fed = [];
+    this.hold = false;
+    this.recorder = new Recorder(opts);
+    this.moments = new Moments();
+    setMe(seatRider(this.world, seat).id);
+    const paint = PAINTS[save.paint.cur];
+    this.view = new RaceView(
+      this.p.stage(),
+      this.world,
+      opts.seed,
+      paint,
+      HATS[save.hat.cur],
+      BACKS[save.back.cur],
+      -1,
+    );
+    hud.setup(this.world, paint.body);
+    const lazy = rivals();
+    this.talk = lazy ? new lazy.talk.Talk(hud.tags, this.world) : null;
+    hud.results.hide();
+    hud.setLeague(stageLabel(this.world.div, this.world.divIndex));
+    hud.setNemesis(null, '', 0);
+    controls.reset();
+    this.p.startCoach.arm(false);
+    this.p.coach.arm(false);
+    this.loop.reset();
+    this.feel = newFeel(false);
+    this.atkBuffer = 0;
     this.lastCount = -1;
     this.falls = 0;
   }
@@ -179,7 +249,11 @@ export class RaceRun {
           ? `${stageLabel(w.div, w.divIndex)} · ${t('dRace')}`
           : free
             ? `${stageLabel(w.div, w.divIndex)} · ${t('freeStake')} ${money(free.stake)}`
-            : t('pill', { div: stageLabel(w.div, w.divIndex), n: save.cup.race + 1, m: cupRaces(save.cup) });
+            : t('pill', {
+                div: stageLabel(w.div, w.divIndex),
+                n: save.cup.race + 1,
+                m: cupRaces(save.cup),
+              });
     this.p.hud.setLeague(league, extra);
     this.p.hud.setNemesis(nem, nem ? riderName(nem.id) : '', Math.round(REVENGE_PAY * w.div.prize));
   }
@@ -191,34 +265,12 @@ export class RaceRun {
 
   /** One 30 Hz tick of the race: the input in and the live world stepped. The picture shows it later (show). */
   tick(): void {
-    const { controls, flow, bot } = this.p;
+    const { flow, bot } = this.p;
     const live = this.live;
     const inp = live.input;
     if (flow.screen === 'race' && bot) {
       botInput(live, 0.8);
-    } else if (flow.screen === 'race') {
-      inp.targetX = controls.targetX;
-      inp.steer = controls.steer;
-      if (controls.steer !== 0 || controls.targetX !== null) {
-        usedControl('steer');
-        funnel.tutorialStep('steer');
-      }
-      inp.brake = controls.brake;
-      if (controls.attack) {
-        this.atkBuffer = 8;
-        controls.attack = false;
-      }
-      inp.attack = this.atkBuffer > 0;
-      inp.charge = controls.charge;
-      inp.taunt = controls.taunt;
-      controls.taunt = false;
-    } else {
-      inp.targetX = null; // a finger left on the screen when the race ended must not steer the results away
-      inp.steer = 0;
-      inp.brake = false;
-      inp.attack = false;
-      inp.charge = false;
-    }
+    } else this.hands(inp, flow.screen === 'race');
     // whole centimetres (S15): a ghost's rows pack to the very number the world was fed (src/ghostCode.ts)
     if (inp.targetX !== null) inp.targetX = Math.round(inp.targetX * 100) / 100 + 0; // + 0: never -0
     live.holdCount = this.hold;
@@ -229,7 +281,42 @@ export class RaceRun {
     // the slap is held until the bike swings (atkBuffer): the race's swing, not the picture's, lets go of it
     let swung = false;
     for (const e of live.events.splice(0)) if (e.type === 'swing' && e.rider === 0) swung = true;
-    if (swung) this.atkBuffer = 0;
+    this.swung(swung);
+  }
+
+  /**
+   * The local hands into `inp`: the keys or the finger, and a slap held (atkBuffer) until the race swings it.
+   * Off a race (`racing` false) nothing is held: a finger left on the screen when the race ended must not
+   * steer the results away.
+   */
+  hands(inp: Input, racing: boolean): void {
+    const { controls } = this.p;
+    if (!racing) {
+      inp.targetX = null;
+      inp.steer = 0;
+      inp.brake = inp.attack = inp.charge = false; // a taunt is left as it was, as it always was
+      return;
+    }
+    inp.targetX = controls.targetX;
+    inp.steer = controls.steer;
+    if (controls.steer !== 0 || controls.targetX !== null) {
+      usedControl('steer');
+      funnel.tutorialStep('steer');
+    }
+    inp.brake = controls.brake;
+    if (controls.attack) {
+      this.atkBuffer = 8;
+      controls.attack = false;
+    }
+    inp.attack = this.atkBuffer > 0;
+    inp.charge = controls.charge;
+    inp.taunt = controls.taunt;
+    controls.taunt = false;
+  }
+
+  /** The race swung the local rider's slap (true), or one more tick of holding it went by. */
+  swung(yes: boolean): void {
+    if (yes) this.atkBuffer = 0;
     else if (this.atkBuffer > 0) this.atkBuffer--;
   }
 
@@ -237,22 +324,35 @@ export class RaceRun {
   show(): void {
     const fed = this.fed.shift();
     if (!fed) return;
-    const { hud, flow } = this.p;
     Object.assign(this.world.input, fed.input);
     this.world.holdCount = fed.hold;
+    this.play();
+  }
+
+  /** The picture's step onto the input already in it (T16: a multiplayer race feeds it from the relay's log). */
+  play(): void {
+    const { hud, flow } = this.p;
     this.world.step();
     this.ghost?.tick(this.world);
     let over = false;
     // taken off the world before any is handled: one that throws must not leave the rest, the race's end
     // above all, to be handled again on every tick after
+    const my = me();
     for (const e of this.world.events.splice(0)) {
-      if (e.type === 'swing' && e.rider === 0) {
+      // T16: another human's purse, combo or ticket is theirs to see, not ours
+      if ('by' in e && e.by !== undefined && e.by !== my) continue;
+      if (e.type === 'swing' && e.rider === my && performance.now() - this.ownSwing < 1000) {
+        this.ownSwing = -1e9;
+        if (flow.screen === 'race') this.moments.note(e, this.world);
+        continue;
+      }
+      if (e.type === 'swing' && e.rider === my) {
         usedControl('slap');
         funnel.tutorialStep('slap');
         this.p.coach.swung();
       }
-      if (e.type === 'hit' && e.from === 0) funnel.tutorialStep('hit');
-      if (e.type === 'crash' && e.rider === 0) this.falls++;
+      if (e.type === 'hit' && e.from === my) funnel.tutorialStep('hit');
+      if (e.type === 'crash' && e.rider === my) this.falls++;
       if (flow.screen === 'race') this.moments.note(e, this.world);
       this.talk?.note(e);
       this.view.gear?.note(e);

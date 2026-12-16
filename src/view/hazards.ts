@@ -11,6 +11,7 @@ import { place } from './road';
 import { rbox, ball } from './rider';
 import { Kit, cached, kitMaterial, toonMaterial } from './toon';
 import { sfx } from './audio';
+import { mine } from './me';
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const o = new THREE.Object3D();
@@ -280,7 +281,7 @@ export class HazardView {
     for (const h of w.hazards) {
       const v = this.views.get(h.id);
       if (!v) continue;
-      const dz = Math.abs(h.z - w.player.z);
+      const dz = Math.abs(h.z - mine(w).z);
       if (h.kind === 'cow') {
         if (!v.heard && dz < EAR) {
           v.heard = true;

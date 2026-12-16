@@ -10,6 +10,7 @@ import * as C from '../sim/config';
 import * as RC from '../sim/roadConfig';
 import { DESKTOP } from '../device';
 import type { World } from '../sim/world';
+import { mine } from './me';
 
 const TAP_MS = 230;
 const TAP_PX = 14;
@@ -285,7 +286,7 @@ export class Controls {
  * barrier lets the player through the moment it opens. Lifted out of main.ts in 3.3.69.
  */
 export function riderBounds(w: World): [number, number] {
-  const p = w.player;
+  const p = mine(w);
   const R = w.road;
   let [lo, hi] = R.bounds(p.x, p.z);
   hi = Math.max(hi, C.EDGE);

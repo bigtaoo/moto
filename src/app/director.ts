@@ -124,7 +124,10 @@ export class Director {
     this.flow.go('race');
     this.over.prefetch(); // fetched while racing, so the results, the garage and the pit never wait on them
     if (this.flow.side) return;
-    platform.lifecycle('level_started', { world: world.div.name, level: String(this.save.cup.race + 1) });
+    platform.lifecycle('level_started', {
+      world: world.div.name,
+      level: String(this.save.cup.race + 1),
+    });
     if (!this.parts.bot) tele.raceStart(world);
   };
 
@@ -144,7 +147,10 @@ export class Director {
     // again here, so a run of restarts and "next race" never settles a race without its garage chunk
     this.over.prefetch();
     if (this.flow.side) return;
-    platform.lifecycle('level_started', { world: this.race.world.div.name, level: String(this.save.cup.race + 1) });
+    platform.lifecycle('level_started', {
+      world: this.race.world.div.name,
+      level: String(this.save.cup.race + 1),
+    });
     tele.raceStart(this.race.world);
   };
 
@@ -166,7 +172,10 @@ export class Director {
     const w = this.race.world;
     if (!w.chase && !this.flow.free && !this.flow.daily) {
       tele.raceRestart();
-      platform.lifecycle('level_failed', { world: w.div.name, level: String(this.save.cup.race + 1) });
+      platform.lifecycle('level_failed', {
+        world: w.div.name,
+        level: String(this.save.cup.race + 1),
+      });
     }
     this.setPaused(false);
     this.nextRace('restart', w.chase);
@@ -183,10 +192,28 @@ export class Director {
     hold('pause', on);
   };
 
+  /**
+   * T16: into a multiplayer race the net chunk has just built (RaceRun.buildNet), from the title card or
+   * whatever stands over it. No platform level, no race telemetry: neither counts a race of the cup's.
+   */
+  readonly startNet = (): void => {
+    if (this.flow.screen !== 'title') {
+      this.setPaused(false);
+      this.flow.home();
+      this.flow.go('title');
+    }
+    this.parts.controls.grab();
+    this.stage.raceStart();
+    unlockAudio();
+    this.parts.titleEl.classList.add('hidden');
+    this.flow.go('race');
+  };
+
   /** The world says the race is over: settle it once, then the highlight and the results. */
   private finishRace(): void {
     const w = this.race.world;
     if (!this.flow.settle(w)) return;
+    if (this.race.net) return this.race.net.over(); // T16: nothing of the save's is settled by it
     const { free, daily } = this.flow;
     if ((free || daily) && !this.parts.bot) ghostHook.keep?.(this.race, !!daily);
     if (free) return finishFree(this.side(), w, free, this.race.falls);
@@ -355,6 +382,13 @@ export class Director {
     this.stage.frame(ms, racing && !stopped && !waiting && !document.hidden);
     const live = racing && !stopped && !waiting && !document.hidden && flow.over !== 'replay' && flow.over !== 'launch';
     this.engine.race(dt, live, race.world, race.view.riders, this.stage.camera);
+    // T16: a multiplayer race runs on through a pause (the others are still riding); its own frame
+    if (race.net) {
+      race.net.frame(now, dt);
+      hud.update(race.world, race.view, save.cash, dt);
+      this.showStats?.(dt);
+      return;
+    }
     if (stopped) return;
     if (this.over.frame(dt)) return;
     // the hitstop and the slow-motion beat are the picture's alone (§3.3.138): the race runs on at `liveDt`

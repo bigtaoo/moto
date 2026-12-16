@@ -10,6 +10,7 @@
 import type { SimEvent } from '../sim/types';
 import type { World } from '../sim/world';
 import type { Tags } from './hudtags';
+import { me, mine } from './me';
 import { getLang, type Lang } from '../i18n';
 import { load } from '../lazy';
 import type { Gear, Lines } from '../i18n/talk.en';
@@ -85,16 +86,16 @@ export function speaker(e: SimEvent, w: World): { who: number; say: Say } | null
   let who = -1;
   let say = Say.Moment;
   if (e.type === 'trait') who = e.rider;
-  else if (e.type === 'hit' && e.to === 0 && e.ko) {
+  else if (e.type === 'hit' && e.to === me() && e.ko) {
     who = e.from;
     say = Say.Ko;
-  } else if (e.type === 'hit' && e.from === 0) {
+  } else if (e.type === 'hit' && e.from === me()) {
     who = e.to;
     say = Say.Hit;
   } else return null;
   const r = w.riders[who];
-  if (who < 1 || who > 7 || !r || r.thug || r.state !== 'ride') return null;
-  const dz = r.z - w.player.z;
+  if (who < 1 || who > 7 || !r || r.thug || r.isPlayer || r.state !== 'ride') return null;
+  const dz = r.z - mine(w).z;
   return dz < NEAR_BACK || dz > NEAR_AHEAD ? null : { who, say };
 }
 

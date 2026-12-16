@@ -21,7 +21,8 @@ import * as platform from './platform';
 import { setLang, t } from './i18n';
 import { SlapCoach, StartCoach } from './coach';
 import { KeyWait } from './keyWait';
-import { onLazyFail } from './lazy';
+import { onLazyFail, load } from './lazy';
+import { mine } from './view/me';
 import { loadNote } from './view/loadNote';
 import { need } from './view/dom';
 
@@ -55,22 +56,43 @@ function localize(): void {
 const keys = new KeyWait((seconds, held) => funnel.event('keys_wait', { seconds, held: held ? 1 : 0 }));
 /** The first slap, taught by force in a rookie's first race (3.3.64, src/coach.ts). */
 const coach = new SlapCoach((r) =>
-  funnel.event('slap_coach', { slapped: r.slapped, ms: r.ms, n: r.n, early: r.early, kind: controlKind() }),
+  funnel.event('slap_coach', {
+    slapped: r.slapped,
+    ms: r.ms,
+    n: r.n,
+    early: r.early,
+    kind: controlKind(),
+  }),
 );
 /** The first steer, asked for on the last beat of a new player's first countdown (3.3.82, src/coach.ts). */
 const startCoach = new StartCoach((r) =>
-  funnel.event('start_coach', { steered: r.steered, ms: r.ms, shown: r.shown, kind: controlKind() }),
+  funnel.event('start_coach', {
+    steered: r.steered,
+    ms: r.ms,
+    shown: r.shown,
+    kind: controlKind(),
+  }),
 );
 
 // the race's world and view are read when the input asks, never while it is being made
 const controls = new Controls(
   canvas,
-  () => (d.race.world ? d.race.world.player.x : 0),
+  () => (d.race.world ? mine(d.race.world).x : 0),
   () => (d.race.world ? riderBounds(d.race.world) : [-C.EDGE, C.EDGE]),
   () => (d.race.view ? d.race.view.steerPxPerMetre() : 0),
 );
 
-const d = new Director({ app, titleEl, hud, controls, coach, startCoach, keys, bot: BOT, len: LEN });
+const d = new Director({
+  app,
+  titleEl,
+  hud,
+  controls,
+  coach,
+  startCoach,
+  keys,
+  bot: BOT,
+  len: LEN,
+});
 
 platform.host.onPause = (on) => {
   d.flow.hostPaused = on;
@@ -111,12 +133,44 @@ const { frame } = guardFrames(d.step, {
   },
 });
 
+/**
+ * T16 (§3.3.141): a multiplayer race, for testing until T17 draws its screens: `mode` is quick, create or a
+ * room code. The net chunk is fetched only now. Resolves to the race's handle (src/net/mp.ts).
+ */
+let mpNow: unknown = null;
+async function mp(mode = 'quick', relay?: string, goAt = 0) {
+  const m = await load('net', () => import('./net/mp'));
+  if (!m) return null;
+  const x = new m.Mp(
+    {
+      race: d.race,
+      save: () => d.save,
+      racing: () => d.flow.screen === 'race' && !d.flow.stopped,
+      startNet: d.startNet,
+      home: d.home,
+      len: LEN,
+    },
+    relay,
+  );
+  x.on((s) => console.info('multiplayer', JSON.stringify(s)));
+  mpNow = x;
+  if (mode === 'quick') x.quick();
+  else if (mode === 'create') x.create(goAt);
+  else x.join(mode);
+  return x;
+}
+
 // a boot that fails before its localize() still puts words on the title (the page holds only blanks)
-boot(d, { canvas, params, localize, frame, bot: BOT }).catch((e) => {
-  console.error(e);
-  localize();
-  errs.bootFailed();
-});
+boot(d, { canvas, params, localize, frame, bot: BOT })
+  .then(() => {
+    const mode = params.get('mp');
+    if (mode) void mp(mode, params.get('relay') ?? undefined, Number(params.get('go')) || 0);
+  })
+  .catch((e) => {
+    console.error(e);
+    localize();
+    errs.bootFailed();
+  });
 
 // For poking at the game from the console while testing, and for the capture scripts (?bot); not in a
 // player's build (S01)
@@ -153,5 +207,12 @@ if (import.meta.env.DEV || BOT)
       replay: () => JSON.stringify(d.race.recorder.finish(d.race.world)),
       /** Sim (x, y, z) in the bent, hilly world the view draws, so a tool can put a camera somewhere by hand. */
       worldAt,
+      /** T16: a multiplayer race (quick, create or a room code); the last desync report, if any. */
+      mp,
+      mpReport: () => localStorage.getItem('db.mpReport'),
+      /** The multiplayer race last asked for (its status, hashes, outage(ms), go(), quit()). */
+      get mpNow() {
+        return mpNow;
+      },
     },
   });

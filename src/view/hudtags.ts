@@ -5,6 +5,7 @@ import type { World } from '../sim/world';
 import type { RaceView } from './scene';
 import { t } from '../i18n';
 import { riderLabel } from '../names';
+import { me, mine } from './me';
 
 /** A rival tag's height plus a hair of air: the step a tag is lifted to clear one already placed. */
 const TAG_H = 20;
@@ -119,7 +120,7 @@ export class Tags {
 
   /** `tellT`: per rider, the clock hud.ts keeps on a swing of theirs that has been telegraphed. */
   update(w: World, view: RaceView, tellT: number[]): void {
-    const p = w.player;
+    const p = mine(w);
     // Two riders side by side used to print their names over each other, one name
     // unreadable under the other; a tag that would land on one already placed is lifted a row instead.
     // The order is the rider list, not the distance, so a pair trading places never makes them flicker.
@@ -129,7 +130,8 @@ export class Tags {
     // TAG_LIFT only one name of a bunch is kept, and it had better be the nemesis rather than whoever the
     // rider list reaches first. A flag turns on at an event, not per frame, so this does not flicker.
     for (let pass = 0; pass < 2; pass++)
-      for (let i = 1; i < w.riders.length; i++) {
+      for (let i = 0; i < w.riders.length; i++) {
+        if (i === me()) continue;
         const r = w.riders[i];
         const dz = r.z - p.z;
         const nem = r.id === w.nemesis;
