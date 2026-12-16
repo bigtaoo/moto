@@ -7,6 +7,7 @@
 
 import type { ClientMsg, ErrorCode, ServerMsg } from '../../server/mpProtocol';
 import { relayUrl } from './relay';
+import { openLagged } from './simLag';
 
 /** The relay's own closes (server/mpServer.ts). */
 export const CLOSE = { rate: 1008, shutdown: 1012, replaced: 4001 } as const;
@@ -115,7 +116,9 @@ export class Session {
     this.queued.length = 0;
     let ws: WebSocket;
     try {
-      ws = new WebSocket(relayUrl(this.url));
+      // §3.3.143: `?lag=&jitter=` plays a mobile network in a dev build; the player build has only the plain socket
+      const url = relayUrl(this.url);
+      ws = (import.meta.env.DEV && openLagged(url, location.search)) || new WebSocket(url);
     } catch {
       return this.lost();
     }
