@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Richtung 1 · Straßenschild</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* Direction 1: everything is a road sign bolted to a post. Coloured field, a rim, one inset line, a hard shadow. */
+:root { --blue: #1d5fa8; --steel: #7b828a; }
+.plate {
+  --c: var(--paper); --l: var(--ink);
+  position: relative; display: flex; align-items: center; gap: .6rem; border-radius: .9rem; padding: .9rem 1.5rem;
+  background: var(--c); color: var(--l); font-weight: 800; font-size: 1.7rem; line-height: 1.15; white-space: nowrap;
+  box-shadow: inset 0 0 0 .22rem var(--c), inset 0 0 0 .46rem var(--l), 0 .45rem 0 rgba(0, 0, 0, .4);
+}
+.plate.green { --c: var(--green); --l: #fff; }
+.plate.blue { --c: var(--blue); --l: #fff; }
+.plate.yellow { --c: var(--yellow); }
+.plate.xs { font-size: 1.35rem; padding: .55rem 1rem; border-radius: .7rem; box-shadow: inset 0 0 0 .16rem var(--c), inset 0 0 0 .34rem var(--l), 0 .3rem 0 rgba(0, 0, 0, .4); }
+.plate.sm { font-size: 1.45rem; padding: .8rem 1.2rem; }
+.bolt::before, .bolt::after { content: ''; position: absolute; top: .78rem; width: .5rem; height: .5rem; border-radius: 50%; background: #d5d9dd; box-shadow: 0 0 0 .12rem #4a4f55; }
+.bolt::before { left: 50%; margin-left: -.25rem; }
+.bolt::after { display: none; }
+.pole { position: absolute; z-index: -1; left: 50%; width: 1.1rem; margin-left: -.55rem; top: 6rem; bottom: -200vh; background: linear-gradient(90deg, #a9afb6 0 35%, var(--steel) 35%); }
+.hazard { position: absolute; left: 0; right: 0; height: .9rem; background: repeating-linear-gradient(-45deg, var(--ink) 0 1.1rem, var(--yellow) 1.1rem 2.2rem); }
+.hazard.top { top: 0; } .hazard.bottom { bottom: 0; }
+.wallet { position: absolute; top: 2rem; right: 2rem; }
+.diamond {
+  width: 15rem; height: 15rem; margin: 3.4rem; border-radius: 1.5rem; transform: rotate(45deg); display: grid; place-items: center;
+  background:
+    radial-gradient(circle at 1.9rem 1.9rem, #d5d9dd 0 .34rem, #4a4f55 .36rem .5rem, transparent .52rem),
+    radial-gradient(circle at calc(100% - 1.9rem) calc(100% - 1.9rem), #d5d9dd 0 .34rem, #4a4f55 .36rem .5rem, transparent .52rem),
+    var(--yellow);
+  box-shadow: inset 0 0 0 .35rem var(--yellow), inset 0 0 0 .8rem var(--ink), .4rem .4rem 0 rgba(0, 0, 0, .4);
+}
+.diamond > span { transform: rotate(-45deg); text-align: center; line-height: .85; }
+.diamond b { display: block; font-size: 8.4rem; font-weight: 900; }
+.diamond small { font-size: 1.7rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+
+/* ---- results ---- */
+.results::before { content: ''; position: absolute; inset: 0; background: rgba(22, 22, 26, .38); }
+.res { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5rem; padding: 3rem; }
+.post { position: relative; display: flex; flex-direction: column; align-items: center; gap: .7rem; transform-origin: 50% 100%; animation: drop .7s cubic-bezier(.3, 1.5, .5, 1) both; }
+.post .pole { top: 10rem; }
+.zusatz { flex-direction: column; gap: 0; align-items: center; margin-top: -1.6rem; padding: .6rem 2.2rem .7rem; animation: swing 1.1s .5s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 0; }
+.zusatz .lbl { font-size: 1.25rem; letter-spacing: .1em; text-transform: uppercase; }
+.zusatz strong { font-size: 4.2rem; font-weight: 900; line-height: 1; display: flex; align-items: center; gap: .6rem; }
+.zusatz strong svg { color: var(--green); width: 3.2rem; height: 3.2rem; }
+.zusatz.fine { margin-top: 0; padding: .6rem 1.3rem; font-size: 1.25rem; font-weight: 700; animation-delay: .65s; align-items: stretch; align-self: stretch; }
+.zusatz.fine span { display: flex; justify-content: space-between; gap: 1.2rem; } .zusatz.fine b { font-weight: 900; }
+.ad { --l: var(--green); flex: 1 1 100%; } .ad span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; } .ad small { font-size: 1.1rem; font-weight: 700; color: var(--ink); opacity: .75; } .ad svg { width: 2.2rem; height: 2.2rem; }
+.side { display: flex; flex-direction: column; gap: 1.4rem; width: 34rem; }
+.cup { flex-direction: column; align-items: stretch; gap: .7rem; padding: 1.2rem 1.6rem 1.3rem; }
+.cup .head { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.5rem; }
+.cup .head small { font-size: 1.25rem; font-weight: 700; opacity: .9; }
+.route { display: flex; align-items: center; }
+.route i { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: .3rem solid #fff; display: grid; place-items: center; font-style: normal; font-size: 1.2rem; flex: none; }
+.route i.done { background: #fff; color: var(--blue); }
+.route i.next { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+.route b { flex: 1; height: .3rem; background: #fff; }
+.route b.todo { background: repeating-linear-gradient(90deg, #fff 0 .6rem, transparent .6rem 1.2rem); }
+.route svg { width: 1.3rem; height: 1.3rem; }
+.cta { justify-content: space-between; font-size: 2.7rem; font-weight: 900; padding: 1.5rem 2rem; min-height: 6.4rem; animation: pulse 1.6s 1.4s ease-in-out infinite; }
+.cta .t { display: flex; flex-direction: column; align-items: flex-start; }
+.cta small { font-size: 1.3rem; font-weight: 700; opacity: .92; }
+.count { display: block; width: 100%; height: .5rem; margin-top: .5rem; border-radius: .25rem; background: linear-gradient(90deg, #fff 0 70%, rgba(255, 255, 255, .3) 70%); }
+.cta svg { width: 3.4rem; height: 3.4rem; }
+.row { display: flex; gap: .9rem; flex-wrap: wrap; }
+.row .plate { flex: 1 1 auto; justify-content: center; min-height: 4.4rem; }
+.pips { display: inline-flex; gap: .3rem; margin-left: .3rem; }
+.pips i { width: 1.1rem; height: 1.1rem; border-radius: .25rem; border: .2rem solid var(--ink); }
+.pips i.on { background: var(--green); }
+@keyframes drop { from { transform: translateY(-60vh) rotate(-8deg); } }
+@keyframes swing { from { transform: rotate(24deg); opacity: 0; } 35% { opacity: 1; } }
+@keyframes pulse { 50% { transform: scale(1.035); } }
+
+/* ---- HUD: small signs at the edges, the road stays empty ---- */
+.hud .tl { position: absolute; top: 1.2rem; left: 1.4rem; display: flex; align-items: center; gap: .8rem; }
+.hud .diamond { width: 4.6rem; height: 4.6rem; margin: .9rem; border-radius: .6rem; background: var(--yellow); box-shadow: inset 0 0 0 .16rem var(--yellow), inset 0 0 0 .36rem var(--ink), .22rem .22rem 0 rgba(0, 0, 0, .4); }
+.hud .diamond b { font-size: 3.2rem; }
+.hits { display: flex; gap: .3rem; }
+.hits svg { width: 1.9rem; height: 1.9rem; }
+.hits svg.off { opacity: .3; filter: grayscale(1); }
+.rail { position: absolute; top: 7.7rem; left: 1.6rem; right: 1.6rem; height: .7rem; border-radius: .35rem; background: rgba(22, 22, 26, .55); }
+.rail .fill { position: absolute; inset: 0 auto 0 0; width: 17%; border-radius: .35rem; background: repeating-linear-gradient(-45deg, var(--ink) 0 .5rem, var(--yellow) .5rem 1rem); }
+.rail .me { position: absolute; left: 17%; top: 50%; width: 1.5rem; height: 1.5rem; margin: -.75rem; background: var(--yellow); border: .22rem solid var(--ink); transform: rotate(45deg); border-radius: .2rem; }
+.rail .rv { position: absolute; top: 50%; width: .8rem; height: .8rem; margin: -.4rem; border-radius: 50%; background: #fff; border: .16rem solid var(--ink); }
+.hud .ribbon { position: absolute; top: 1.9rem; left: 50%; transform: translateX(-50%); }
+.hud .tr { position: absolute; top: 1.5rem; right: 1.4rem; display: flex; align-items: center; gap: .8rem; }
+.round { width: 4.4rem; height: 4.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; box-shadow: inset 0 0 0 .18rem var(--blue), inset 0 0 0 .4rem #fff, 0 .3rem 0 rgba(0, 0, 0, .4); }
+.round svg { width: 2.2rem; height: 2.2rem; }
+.slap { position: absolute; top: 50%; margin-top: -3.6rem; width: 7.2rem; height: 7.2rem; display: grid; place-items: center; }
+.slap.l { left: 1.6rem; } .slap.r { right: 1.6rem; }
+.slap svg { width: 3.8rem; height: 3.8rem; }
+.slap.l svg { transform: scaleX(-1); }
+.slap span { position: absolute; bottom: -2.2rem; left: 50%; transform: translateX(-50%); font-size: 1.3rem; font-weight: 900; color: #fff; text-shadow: 0 .15rem 0 var(--ink), 0 0 .3rem var(--ink); letter-spacing: .08em; }
+.speed { position: absolute; left: 1.6rem; bottom: 1.6rem; width: 7.4rem; height: 7.4rem; border-radius: 50%; background: #fff; border: .8rem solid var(--red); display: grid; place-content: center; text-align: center; line-height: .9; box-shadow: 0 .3rem 0 rgba(0, 0, 0, .4); }
+.speed b { font-size: 3rem; font-weight: 900; } .speed small { font-size: 1rem; }
+.toast { position: absolute; top: 10rem; left: 1.6rem; transform: rotate(-3deg); }
+.toast b { color: var(--green); }
+
+/* ---- title: one sign gantry, the scene stays visible beside it ---- */
+.title::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(22, 22, 26, .45), rgba(22, 22, 26, 0) 62%); }
+.title .streak { position: absolute; top: 2.3rem; right: 16rem; }
+.gantry { position: absolute; left: 7rem; top: 50%; transform: translateY(-50%); width: 40rem; display: flex; flex-direction: column; gap: 1.3rem; }
+.gantry .pole { top: 3rem; } .gantry .pole.a { left: 18%; } .gantry .pole.b { left: 82%; }
+.logo { justify-content: center; gap: 1.4rem; padding: 1.6rem; font-size: 5.2rem; font-weight: 900; line-height: .92; letter-spacing: .02em; font-style: italic; box-shadow: inset 0 0 0 .35rem var(--c), inset 0 0 0 .8rem var(--l), 0 .5rem 0 rgba(0, 0, 0, .4); border-radius: 1.3rem; }
+.logo svg { width: 7.5rem; height: 7.5rem; }
+.badge { position: absolute; top: -.7rem; right: -.6rem; min-width: 2.2rem; height: 2.2rem; border-radius: 1.1rem; background: var(--red); color: #fff; font-style: normal; font-size: 1.3rem; display: grid; place-items: center; border: .2rem solid #fff; }
+
+/* ---- A16 portrait ---- */
+@media (orientation: portrait) {
+  .wallet { top: 1.6rem; right: 1.2rem; }
+  .res { flex-direction: column; gap: 1.2rem; padding: 5rem 1.6rem 1.6rem; justify-content: flex-start; }
+  .post { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .7rem 1rem; align-self: stretch; }
+  .post .pole { display: none; }
+  .post .diamond { grid-row: 1 / 3; }
+  .zusatz { margin-top: 0; align-self: end; } .zusatz.fine { align-self: start; }
+  .zusatz strong { font-size: 3.6rem; }
+  .diamond { width: 11rem; height: 11rem; margin: 2.4rem; }
+  .diamond b { font-size: 6.2rem; } .diamond small { font-size: 1.4rem; }
+  .side { width: 100%; margin-top: auto; gap: 1.1rem; }
+  .cta { font-size: 2.5rem; }
+  .row .plate { font-size: 1.3rem; padding: .7rem .8rem; }
+  .hud .ribbon { top: 9.4rem; left: 1.4rem; transform: none; }
+  .hud .toast { top: 13rem; }
+  .hud .tr .plate { position: absolute; right: 0; top: 7.9rem; }
+  .slap { top: auto; bottom: 3.6rem; margin: 0; }
+  .speed { left: 50%; margin-left: -3.2rem; width: 6.4rem; height: 6.4rem; border-width: .65rem; bottom: 1.2rem; }
+  .speed b { font-size: 2.5rem; }
+  .title::before { background: linear-gradient(0deg, rgba(22, 22, 26, .5), rgba(22, 22, 26, 0) 60%); }
+  .title .streak { top: 1.8rem; left: 1.2rem; right: auto; }
+  .gantry { left: 1.6rem; right: 1.6rem; width: auto; top: auto; bottom: 2.6rem; transform: none; gap: 1.1rem; }
+  .logo { font-size: 4rem; } .logo svg { width: 5.6rem; height: 5.6rem; }
+  .gantry .row .plate { flex: 1 1 40%; }
+}
+/* ---- A16 short landscape: one row, nothing scrolls ---- */
+@media (orientation: landscape) and (max-height: 340px) {
+  .wallet { top: 1.5rem; right: 1.2rem; }
+  .res { gap: 2rem; padding: 1.4rem 1.6rem .8rem; justify-content: flex-start; }
+  .post { flex-direction: row; gap: 1rem; }
+  .post .pole { display: none; }
+  .diamond { width: 10.5rem; height: 10.5rem; margin: 2.3rem; }
+  .diamond b { font-size: 5.8rem; } .diamond small { font-size: 1.3rem; }
+  .zusatz { margin-top: 0; padding: .6rem 1.4rem; }
+  .zusatz strong { font-size: 3.4rem; }
+  .zusatz.fine { display: none; }
+  .side { width: auto; flex: 1; gap: .9rem; padding-top: 3.2rem; }
+  .cup { padding: .8rem 1.2rem; gap: .4rem; } .cup .head small { display: none; }
+  .cta { font-size: 2.2rem; padding: .9rem 1.4rem; min-height: 5rem; }
+  .row .chip { display: none; } .row { flex-wrap: nowrap; } .ad { flex: 1 1 auto; }
+  .hud .ribbon { top: 1.7rem; }
+  .rail { top: 7.2rem; }
+  .slap { margin-top: -1.6rem; width: 6.4rem; height: 6.4rem; }
+  .speed { width: 5.6rem; height: 5.6rem; border-width: .55rem; bottom: 1rem; left: 10rem; }
+  .speed b { font-size: 2.2rem; } .speed small { font-size: .9rem; }
+  .hud .toast { top: 9.2rem; left: 9rem; }
+  .title .streak { right: 14rem; top: 1.7rem; }
+  .gantry { left: 2rem; width: 46rem; flex-direction: row; flex-wrap: wrap; gap: .9rem; }
+  .gantry .pole { display: none; }
+  .logo { flex: 1 1 100%; font-size: 3rem; padding: .9rem; } .logo br { display: none; } .logo svg { width: 3.6rem; height: 3.6rem; }
+  .gantry .cta { flex: 1 1 100%; }
+  .gantry .row { flex: 1 1 100%; flex-wrap: nowrap; }
+}
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+
+<section class="screen results">
+  <div class="hazard top"></div>
+  <div class="wallet plate xs"><svg class="i"><use href="#i-cash"/></svg>$11.693</div>
+  <div class="res">
+    <div class="post">
+      <i class="pole"></i>
+      <div class="diamond"><span><b>1.</b><small>Platz</small></span></div>
+      <div class="plate zusatz"><span class="lbl">Verdient</span><strong><svg class="i"><use href="#i-cash"/></svg>+$2.280</strong></div>
+      <div class="plate zusatz fine"><span>Preisgeld (1. Platz)<b>$2.100</b></span><span>K.o.s × 3<b>$180</b></span></div>
+    </div>
+    <div class="side">
+      <div class="plate blue cup">
+        <div class="head"><span>Staubkessel (Profi)-Pokal</span><small>Platz 1 · halt durch</small></div>
+        <div class="route"><i class="done"><svg class="i"><use href="#i-tick"/></svg></i><b></b><i class="done"><svg class="i"><use href="#i-tick"/></svg></i><b></b><i class="next">3</i><b class="todo"></b><i><svg class="i"><use href="#i-flag"/></svg></i></div>
+      </div>
+      <button class="plate green cta"><span class="t">Nächstes Rennen<i class="count"></i></span><svg class="i"><use href="#i-arrow"/></svg></button>
+      <div class="row">
+        <button class="plate sm ad"><svg class="i"><use href="#i-play"/></svg><span>Verdoppeln: +$2.280<small>Werbung ansehen</small></span></button>
+        <button class="plate sm"><svg class="i"><use href="#i-wrench"/></svg>Garage</button>
+        <div class="plate sm chip"><svg class="i"><use href="#i-gift"/></svg>Geschenk für morgen</div>
+        <div class="plate sm chip">Rennen heute<span class="pips"><i class="on"></i><i></i><i></i></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen hud">
+  <div class="tl">
+    <div class="diamond"><span><b>6</b></span></div>
+    <span class="plate xs">/8</span>
+    <span class="hits"><svg><use href="#i-dummy"/></svg><svg><use href="#i-dummy"/></svg><svg><use href="#i-dummy"/></svg><svg><use href="#i-dummy"/></svg><svg class="off"><use href="#i-dummy"/></svg></span>
+  </div>
+  <div class="rail"><i class="fill"></i><i class="rv" style="left:19%"></i><i class="rv" style="left:22%"></i><i class="me"></i></div>
+  <div class="ribbon plate green xs">Staubkessel (Profi) · Rennen 2/4</div>
+  <div class="tr">
+    <div class="plate xs"><svg class="i"><use href="#i-cash"/></svg>$11.693</div>
+    <button class="round"><svg><use href="#i-sound"/></svg></button>
+    <button class="round"><svg><use href="#i-pause"/></svg></button>
+  </div>
+  <button class="slap l round"><svg><use href="#i-hand"/></svg><span>SCHLAG</span></button>
+  <button class="slap r round"><svg><use href="#i-hand"/></svg><span>SCHLAG</span></button>
+  <div class="speed"><b>87</b><small>km/h</small></div>
+  <div class="toast plate yellow xs">UMGEHAUEN! <b>+$60</b></div>
+</section>
+
+<section class="screen title">
+  <div class="hazard bottom"></div>
+  <div class="wallet plate xs"><svg class="i"><use href="#i-cash"/></svg>$11.693</div>
+  <div class="streak plate yellow xs">Tag 3 in Folge</div>
+  <div class="gantry">
+    <i class="pole a"></i><i class="pole b"></i>
+    <div class="plate yellow logo"><svg><use href="#i-dummy"/></svg><span>DUMMY<br> BRAWL</span></div>
+    <button class="plate green cta"><span class="t">Rennen<small>Staubkessel (Profi)-Pokal · Rennen 3/4</small></span><svg class="i"><use href="#i-arrow"/></svg></button>
+    <div class="row">
+      <button class="plate sm"><svg class="i"><use href="#i-wrench"/></svg>Garage</button>
+      <button class="plate sm"><svg class="i"><use href="#i-daily"/></svg>Tägliche Aufgaben<i class="badge">2</i></button>
+      <button class="plate sm"><svg class="i"><use href="#i-more"/></svg>Mehr</button>
+    </div>
+  </div>
+</section>
+<script src="nav.js"></script>
+</body>
+</html>

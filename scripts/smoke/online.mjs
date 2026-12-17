@@ -20,7 +20,7 @@ import { VETERAN } from './shim.mjs';
 import { QUERY, toTitle } from './veteran.mjs';
 
 /** A port nobody listens on, or a free one to listen on: the OS's pick, closed again. */
-const freePort = () =>
+export const freePort = () =>
   new Promise((done) => {
     const s = createServer();
     s.listen(0, '127.0.0.1', () => {
@@ -30,7 +30,7 @@ const freePort = () =>
   });
 
 /** The collector with its relay, until `stop`. */
-async function relay(port) {
+export async function relay(port) {
   const dir = mkdtempSync(join(tmpdir(), 'smoke-relay-'));
   const p = spawn(process.execPath, ['--import', 'tsx', 'server/main.ts'], {
     env: { ...process.env, PORT: String(port), COLLECT_DIR: dir, EXPORT_TOKEN: 'smoke' },
