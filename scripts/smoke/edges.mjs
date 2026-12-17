@@ -2,7 +2,7 @@
 // and a chunk the network will not give.
 
 import { CURRENT, VETERAN } from './shim.mjs';
-import { MORE, PAGE, SHOWN, SUBPAGE, TITLE } from './checks.mjs';
+import { MORE, PAGE, RESULTS, SHOWN, SUBPAGE, TITLE } from './checks.mjs';
 import { QUERY, toTitle } from './veteran.mjs';
 
 /** The doors a system opens (T06, src/opens.ts), by class, on the card or on its More page. The rides are a
@@ -31,6 +31,22 @@ export async function fresh(b, c) {
   await coachUp(b, c);
   if (!(await c.raceToResults('new player 1'))) return;
   await c.fact('new player 1: no Home on the first results', `!document.querySelector('#results .home')`);
+  // S19 (§3.3.146): tomorrow's gift and the day's races on race 1's card, and with no input the next race
+  // starts by itself once the total, the beats and the countdown are done (or the garage stop, first)
+  await c.fact(
+    'new player 1: the day on the card',
+    `['.tmrgift', '.day3'].every((s) => [...document.querySelectorAll('#results ' + s)].some((e) => e.offsetParent))`,
+  );
+  await c.reach('new player 1: the countdown', `!!document.querySelector('#results .again.auto .autonext')`, {
+    // the beats run on real timers (src/view/resultBeat.ts), so this waits in real time too
+    n: 4,
+    tries: 600,
+    real: 50,
+  });
+  await c.reach('new player 1: on by itself', `!(${RESULTS})`, { n: 30, tries: 40 });
+  console.log(
+    `      the card went on to: ${await b.evaluate(`__game.state + (document.querySelector('#garage:not(.hidden)') ? ' (the garage stop)' : '')`)}`,
+  );
   // the same save, a returning player's load: no bot, so the boot shows the card
   await b.open('lang=en', undefined);
   let had = [];

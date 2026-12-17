@@ -26,6 +26,8 @@ import { sfx } from './audio';
 import { addDare } from './dareCard';
 import { load } from '../lazy';
 import { eventHtml, type EventResult, type EventActions } from './eventResults';
+import { addDay } from './dayBits';
+import { AutoNext } from './autoNext';
 
 import type { RaceResult, ResultActions } from './results';
 
@@ -45,11 +47,20 @@ export class ResultsScreen {
   private roll = 0;
   /** The result whose fireworks already went up (S13). */
   private boomed: RaceResult | null = null;
+  /** S19: the cup card's countdown to the next race; it waits while the total counts up and the beats run. */
+  private readonly auto: AutoNext;
+  private rollEnd = 0;
+  private races = 0;
 
   constructor(private readonly el: HTMLElement) {
     this.hint = el.appendChild(document.createElement('div'));
     this.hint.className = 'scrollhint';
     this.beats = new Beats(el);
+    this.auto = new AutoNext(
+      () => !this.open || performance.now() < this.rollEnd || this.beats.busy,
+      () => this.again?.(),
+      () => this.races,
+    );
     const fit = () => this.fit();
     el.addEventListener('scroll', fit, { passive: true });
     el.addEventListener('toggle', fit, true); // the details fold opening or closing
@@ -84,6 +95,7 @@ export class ResultsScreen {
   hide(): void {
     this.el.classList.add('hidden');
     this.again = null;
+    this.auto.drop();
     this.beats.clear();
     cancelAnimationFrame(this.roll);
   }
@@ -100,6 +112,7 @@ export class ResultsScreen {
     this.shownAt = performance.now();
     const card = this.el.querySelector('.card') as HTMLElement;
     card.innerHTML = shiftHtml(r, save);
+    addDay(card, r.day);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
     };
@@ -116,6 +129,7 @@ export class ResultsScreen {
     const card = this.el.querySelector('.card') as HTMLElement;
     const can = save.cash >= r.stake;
     card.innerHTML = freeHtml(r, save, can);
+    addDay(card, r.day);
     addDare(card, r.name);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
@@ -132,6 +146,7 @@ export class ResultsScreen {
     this.shownAt = performance.now();
     const card = this.el.querySelector('.card') as HTMLElement;
     card.innerHTML = dailyRaceHtml(r, save);
+    addDay(card, r.day);
     addDare(card, r.name);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
@@ -147,6 +162,7 @@ export class ResultsScreen {
     this.shownAt = performance.now();
     const card = this.el.querySelector('.card') as HTMLElement;
     card.innerHTML = eventHtml(r, save);
+    addDay(card, r.day);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
     };
@@ -175,12 +191,14 @@ export class ResultsScreen {
       <div class="acts"><button class="primary again">${againLabel(res.league)}</button>
       <div class="tiles">${garageButton(save)}${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${tl('toMenu')}</button>` : ''}</div>
       ${goalHtml(res.league)}</div>`;
+    addDay(card, res.day);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
     };
     (card.querySelector('.garagego') as HTMLButtonElement).onclick = guard(on.garage);
     this.again = on.again;
-    (card.querySelector('.again') as HTMLButtonElement).onclick = guard(on.again);
+    const btn = card.querySelector('.again') as HTMLButtonElement;
+    btn.onclick = guard(on.again);
     const sh = card.querySelector<HTMLButtonElement>('.shiftgo');
     if (sh) sh.onclick = guard(on.shift);
     const hm = card.querySelector<HTMLButtonElement>('.home');
@@ -202,6 +220,10 @@ export class ResultsScreen {
     }
     const wait = this.count(res, card);
     this.beats.tell(res, wait);
+    // S19: after the total and the beats, the next race starts by itself unless the player touches anything
+    this.rollEnd = performance.now() + wait;
+    this.races = save.races;
+    this.auto.arm(res, btn);
   }
 
   /**

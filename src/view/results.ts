@@ -24,6 +24,7 @@ import type { PitOut } from '../pit';
 import type { ShiftActions, FreeActions, DailyRaceActions } from './sideResults';
 import type { ResultsScreen } from './resultsScreen';
 import type { EventResult, EventActions } from './eventResults';
+import type { DayOut } from '../tomorrow';
 
 export interface League {
   /** The division this race was in. */
@@ -80,6 +81,8 @@ export interface RaceResult {
   double: number;
   /** The ad was watched and the cash added. */
   doubled: boolean;
+  /** S19: the day's races and tomorrow's gift after this race (src/tomorrow.ts). */
+  day?: DayOut;
 }
 
 export interface ResultActions {

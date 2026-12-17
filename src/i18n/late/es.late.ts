@@ -473,4 +473,13 @@ export const LATE: LateTable = {
   mpRetry: 'Reintentar',
   mpRefresh: 'Recargar',
   mpMeters: '{n} m',
+  // S19 (§3.3.146): tomorrow's gift, the day's three races, the next race's countdown
+  tmrGift: 'Regalo de mañana',
+  tmrWhen: 'Vuelve mañana · listo en {n} h',
+  giftTitle: 'Tu regalo',
+  giftStreak: 'Día {n} seguido',
+  giftNext: 'Corre hoy para el regalo de mañana',
+  day3: 'Carreras de hoy',
+  day3Paid: 'Pagado',
+  autoNext: 'Siguiente carrera en {n}',
 };

@@ -19,6 +19,7 @@ import { migrate, SAVE_V, type RawSave } from './saveVersions';
 import { newProf, readProf, type Prof } from './profile';
 import type { Pit } from './pit';
 import { SYSTEMS, type Sys } from './opens';
+import { newTmr, readTmr, type Tmr } from './tomorrow';
 
 export interface Save {
   /** The save's format version (src/saveVersions.ts); a save without one is v0. */
@@ -122,6 +123,8 @@ export interface Save {
   open: Sys[];
   /** T11: the progress track, the week's event and the welcome back (src/live.ts checks it where it is read). */
   live: Record<string, unknown>;
+  /** S19: tomorrow's gift and the day's races (src/tomorrow.ts). */
+  tmr: Tmr;
 }
 
 /** An object field kept as it is (a lazy chunk checks what is inside); anything else is a fresh `{}`. */
@@ -228,6 +231,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     mon: {},
     open: [],
     live: {},
+    tmr: newTmr(),
   };
   if (!raw) return { save: fresh, ok: true };
   let parsed: unknown;
@@ -340,6 +344,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       mon: readMon(rec(s.mon)),
       open: Array.isArray(s.open) ? SYSTEMS.filter((k) => (s.open as unknown[]).includes(k)) : [],
       live: rec(s.live),
+      tmr: readTmr(s.tmr),
     };
     if (save.v > SAVE_V) {
       const more: Record<string, unknown> = {};

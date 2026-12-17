@@ -40,6 +40,9 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   // T11 (still v6, an added field): no track, event or welcome back yet (src/live.ts)
   expect(s.live).toEqual({});
   delete s.live;
+  // S19 (still v6, an added field): no gift waiting, no races counted today (src/tomorrow.ts)
+  expect(s.tmr).toEqual({ g: 0, gc: 0, d: 0, n: 0 });
+  delete s.tmr;
   return s;
 }
 

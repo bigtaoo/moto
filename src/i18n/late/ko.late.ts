@@ -469,4 +469,13 @@ export const LATE: LateTable = {
   mpRetry: '다시 시도',
   mpRefresh: '새로고침',
   mpMeters: '{n} m',
+  // S19 (§3.3.146): tomorrow's gift, the day's three races, the next race's countdown
+  tmrGift: '내일의 선물',
+  tmrWhen: '내일 다시 오세요 · {n}시간 후',
+  giftTitle: '선물 도착',
+  giftStreak: '{n}일 연속',
+  giftNext: '오늘 달리면 내일도 선물',
+  day3: '오늘의 레이스',
+  day3Paid: '지급 완료',
+  autoNext: '{n}초 후 다음 레이스',
 };

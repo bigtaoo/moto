@@ -14,6 +14,7 @@ import { stageLabel } from './names';
 import type { World } from './sim/world';
 import type { Save } from './meta';
 import { isOpen } from './opens';
+import type { DayOut } from './tomorrow';
 
 /** What the daily challenge keeps on the save: the day it is for, the best score set on it, and the runs. */
 export interface DailyRace {
@@ -56,6 +57,8 @@ export interface DailyRaceResult {
   mutator: Mutator | null;
   /** Daily points after this run: the sum of every day's best, which is what the board ranks. */
   pts: number;
+  /** S19: the day's races and tomorrow's gift (src/tomorrow.ts). */
+  day?: DayOut;
 }
 
 /**

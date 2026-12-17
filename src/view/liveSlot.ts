@@ -1,7 +1,8 @@
 // T11 (§3.3.134): the first screen's only part of the progress track, the events and the welcome back --
 // two hooks that fetch the rest. `fillLive` draws the More page's T11 block (src/view/liveMore.ts) into the
 // slot src/view/title.ts leaves for it; `welcomeCheck` looks once a day whether a player back from three
-// days away has a gift waiting (src/view/welcomePage.ts). Neither fetches anything for a new player.
+// days away has a gift waiting (src/view/welcomePage.ts). Neither fetches anything for a new player. S19
+// (§3.3.146) adds `giftCheck`: yesterday's race left tomorrow's gift for today (src/view/giftPage.ts).
 
 import { load, withLate } from '../lazy';
 import { isOpen } from '../opens';
@@ -9,6 +10,7 @@ import { dayOf } from '../metrics';
 import { gameNow } from '../clock';
 import type { Save } from '../meta';
 import type { Free } from '../free';
+import { giftDue } from '../tomorrow';
 
 export interface LiveActs {
   app: HTMLElement;
@@ -38,4 +40,14 @@ export function welcomeCheck(save: Save, app: HTMLElement, redraw: () => void): 
     withLate(() => import('./welcomePage')),
     { loud: false },
   ).then((m) => m?.welcome(save, app, redraw));
+}
+
+/** S19 (§3.3.146): the title is up on a day tomorrow's gift is good (or went stale): fetch its page. */
+export function giftCheck(save: Save, app: HTMLElement, redraw: () => void): void {
+  if (!giftDue(save.tmr, dayOf(gameNow()))) return;
+  void load(
+    'gift',
+    withLate(() => import('./giftPage')),
+    { loud: false },
+  ).then((m) => m?.gift(save, app, redraw));
 }

@@ -9,6 +9,7 @@ import { t, ord, num, money, type Key } from '../i18n';
 import { tl, type LateKey } from '../i18n/late';
 import { row } from './resultBits';
 import '../style.live.css';
+import type { DayOut } from '../tomorrow';
 
 export interface EventResult {
   score: DailyScore;
@@ -18,6 +19,8 @@ export interface EventResult {
   mut: string;
   /** The event is still on: another run counts. */
   on: boolean;
+  /** S19: the day's races and tomorrow's gift (src/tomorrow.ts). */
+  day?: DayOut;
 }
 
 export interface EventActions {

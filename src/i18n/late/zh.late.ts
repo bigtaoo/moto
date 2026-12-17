@@ -468,4 +468,13 @@ export const LATE: LateTable = {
   mpRetry: '再试一次',
   mpRefresh: '刷新',
   mpMeters: '{n} 米',
+  // S19 (§3.3.146): tomorrow's gift, the day's three races, the next race's countdown
+  tmrGift: '明天的礼物',
+  tmrWhen: '明天再来 · {n} 小时后可领',
+  giftTitle: '你的礼物',
+  giftStreak: '连续第 {n} 天',
+  giftNext: '今天跑一场，明天还有礼物',
+  day3: '今天的比赛',
+  day3Paid: '已到账',
+  autoNext: '{n} 秒后下一场',
 };

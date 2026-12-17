@@ -18,7 +18,7 @@ import { stageName } from '../names';
 import type { Save } from '../meta';
 import type { Unlocked } from '../rewards';
 import type { Free } from '../free';
-import { fillLive, welcomeCheck } from './liveSlot';
+import { fillLive, welcomeCheck, giftCheck } from './liveSlot';
 import { fillMp } from './mpSlot';
 
 export interface TitleCardActions {
@@ -196,4 +196,5 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   if (more?.el.isConnected) fillMore(save, on, redraw);
   else more = null;
   welcomeCheck(save, on.app, redraw);
+  giftCheck(save, on.app, redraw); // S19: tomorrow's gift, on the day it is good
 }
