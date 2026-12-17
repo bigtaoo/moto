@@ -9,10 +9,11 @@
 // Halfway, the second client drops its socket and resumes on a new one. It exits 0 only when both saw
 // the race finish on the same tick with the same hash.
 import { Bot, connect } from './mpBot.ts';
+import { SIM_VERSION } from './verify.gen.ts';
 
 const base = process.argv[2] ?? 'ws://127.0.0.1:8787';
 const endAt = Number(process.argv[3] ?? 450);
-const url = `${base}/ws?v=53`;
+const url = `${base}/ws?v=${SIM_VERSION}`;
 const t0 = Date.now();
 const log = (s: string): void => console.log(`${((Date.now() - t0) / 1000).toFixed(2)}s  ${s}`);
 const until = async (what: () => boolean, ms = 60_000): Promise<void> => {
