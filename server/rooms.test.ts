@@ -91,6 +91,17 @@ describe('lobby', () => {
     expect(net.rooms.counts).toMatchObject({ lobbies: 0, races: 1 });
   });
 
+  it('each seat starts with every person’s look; the AI and a game that sent none get null (§3.3.144)', () => {
+    const net = new Net();
+    const [a, b, c] = [net.join(), net.join(), net.join()];
+    a.say({ type: 'create', look: [3, 12, 2] });
+    b.say({ type: 'join', code: a.bot.code, look: [1, 0, 5] });
+    c.say({ type: 'quick' });
+    net.run(LOBBY_MS);
+    const looks = [[3, 12, 2], [1, 0, 5], null, null, null, null, null, null];
+    for (const x of [a, b, c]) expect(x.bot.start?.looks).toEqual(looks);
+  });
+
   it('the eighth human opens the room at once; the ninth gets a new one', () => {
     const net = new Net();
     const bots = Array.from({ length: 9 }, () => net.join());

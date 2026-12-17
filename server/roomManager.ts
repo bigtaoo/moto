@@ -19,6 +19,7 @@ import {
   GRACE_MS,
   HASH_EVERY,
   LOBBY_MS,
+  type Look,
   MAX_TICKS,
 } from './mpProtocol.ts';
 
@@ -76,13 +77,13 @@ export class RoomManager {
         if (place) return this.refuse(peer, 'busy');
         // The fullest open room of your version; of equals, the one that opens soonest.
         const best = this.open(peer.v).sort((a, b) => b.members.length - a.members.length)[0];
-        if (best) this.sit(peer, best);
-        else this.create(peer);
+        if (best) this.sit(peer, best, msg.look);
+        else this.create(peer, msg.look);
         return;
       }
       case 'create':
         if (place) return this.refuse(peer, 'busy');
-        this.create(peer);
+        this.create(peer, msg.look);
         return;
       case 'join': {
         if (place) return this.refuse(peer, 'busy');
@@ -90,7 +91,7 @@ export class RoomManager {
         if (!lobby) return this.refuse(peer, this.matches.has(msg.code) ? 'started' : 'nope');
         if (lobby.v !== peer.v) return this.refuse(peer, 'version');
         if (lobby.full) return this.refuse(peer, 'full');
-        this.sit(peer, lobby);
+        this.sit(peer, lobby, msg.look);
         return;
       }
       case 'go':
@@ -137,22 +138,22 @@ export class RoomManager {
     peer.send(say({ type: 'error', code }));
   }
 
-  private create(peer: Peer): void {
+  private create(peer: Peer, look?: Look): void {
     if (this.lobbies.size + this.matches.size >= this.o.maxRooms) return this.refuse(peer, 'rooms');
     let code = this.newCode();
     while (this.lobbies.has(code) || this.matches.has(code)) code = this.newCode();
     const lobby = new Lobby(code, peer.v, this.o.clock, this.o.lobbyMs, (l) => this.launch(l));
     this.lobbies.set(code, lobby);
-    this.sit(peer, lobby);
+    this.sit(peer, lobby, look);
   }
 
   private newCode(): string {
     return String(randomInt(0, 1_000_000)).padStart(6, '0');
   }
 
-  private sit(peer: Peer, lobby: Lobby): void {
+  private sit(peer: Peer, lobby: Lobby, look?: Look): void {
     this.where.set(peer, { lobby });
-    if (lobby.add(peer)) this.launch(lobby);
+    if (lobby.add(peer, look ?? null)) this.launch(lobby);
   }
 
   /** Open a lobby: the people in it get seats 0.., the AI the rest, and the race starts. */

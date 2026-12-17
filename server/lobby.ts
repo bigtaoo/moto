@@ -4,7 +4,7 @@
 // tags, never a name: the relay keeps no names and no addresses.
 import { randomInt } from 'node:crypto';
 import type { Cancel, Clock } from './mpClock.ts';
-import { type RoomInfo, SEATS, type ServerMsg } from './mpProtocol.ts';
+import { type Look, type RoomInfo, SEATS, type ServerMsg } from './mpProtocol.ts';
 
 /** One open socket, as the rooms see it. */
 export interface Peer {
@@ -19,6 +19,8 @@ export const say = (msg: ServerMsg): string => JSON.stringify(msg);
 export interface Member {
   peer: Peer;
   tag: number;
+  /** §3.3.144: what this person rides in, if their game sent it. */
+  look: Look | null;
 }
 
 export class Lobby {
@@ -47,10 +49,10 @@ export class Lobby {
   }
 
   /** Sit one more person down and tell everybody. Returns true when the room is now full. */
-  add(peer: Peer): boolean {
+  add(peer: Peer, look: Look | null = null): boolean {
     let tag = randomInt(1000, 10000);
     while (this.members.some((m) => m.tag === tag)) tag = randomInt(1000, 10000);
-    this.members.push({ peer, tag });
+    this.members.push({ peer, tag, look });
     this.tell();
     return this.full;
   }

@@ -13,7 +13,7 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { FrameBroadcast } from './frameBroadcast.ts';
 import { type Peer, say } from './lobby.ts';
 import { type Cancel, type Clock, WindowClock } from './mpClock.ts';
-import { type RaceStart, SEATS, type ServerMsg } from './mpProtocol.ts';
+import { type Look, type RaceStart, SEATS, type ServerMsg } from './mpProtocol.ts';
 
 export interface MatchTiming {
   batchMs: number;
@@ -26,6 +26,8 @@ export interface MatchTiming {
 interface Seat {
   peer: Peer | null;
   tag: number;
+  /** §3.3.144: what this person rides in, sent to every seat at the start. */
+  look: Look | null;
   /** The resume secret, given to this seat's client only. */
   key: string;
   gone: boolean;
@@ -58,7 +60,7 @@ export class MatchRoom {
   constructor(
     code: string,
     v: number,
-    members: { peer: Peer; tag: number }[],
+    members: { peer: Peer; tag: number; look?: Look | null }[],
     clock: Clock,
     timing: MatchTiming,
     ended: (room: MatchRoom) => void,
@@ -74,6 +76,7 @@ export class MatchRoom {
     this.seats = members.slice(0, SEATS).map((m) => ({
       peer: m.peer,
       tag: m.tag,
+      look: m.look ?? null,
       key: randomBytes(16).toString('hex'),
       gone: false,
       grace: null,
@@ -197,6 +200,7 @@ export class MatchRoom {
       seat,
       humans: this.seats.map((_, i) => i),
       tags: Array.from({ length: SEATS }, (_, i) => this.seats[i]?.tag ?? null),
+      looks: Array.from({ length: SEATS }, (_, i) => this.seats[i]?.look ?? null),
       fpb: this.t.fpb,
       batchMs: this.t.batchMs,
       hashEvery: this.t.hashEvery,

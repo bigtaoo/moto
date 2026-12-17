@@ -79,6 +79,15 @@ describe('protocol', () => {
   it('reads the messages a client may send, and nothing else', () => {
     expect(parseClient('{"type":"quick"}')).toEqual({ type: 'quick' });
     expect(parseClient('{"type":"join","code":"012345"}')).toEqual({ type: 'join', code: '012345' });
+    // §3.3.144: a look is three small indices, on quick, create and join only
+    expect(parseClient('{"type":"quick","look":[3,12,2]}')).toEqual({ type: 'quick', look: [3, 12, 2] });
+    expect(parseClient('{"type":"create","look":[0,0,0]}')).toEqual({ type: 'create', look: [0, 0, 0] });
+    expect(parseClient('{"type":"join","code":"012345","look":[1,2,3]}')).toEqual({
+      type: 'join',
+      code: '012345',
+      look: [1, 2, 3],
+    });
+    expect(parseClient('{"type":"list","look":[1,2,3]}')).toEqual({ type: 'list' });
     expect(parseClient('{"type":"in","tx":-700,"steer":127,"bits":3,"seat":5}')).toEqual({
       type: 'in',
       tx: -700,
@@ -98,6 +107,13 @@ describe('protocol', () => {
       '[]',
       '{"type":"nuke"}',
       '{"type":"join","code":"12345"}',
+      '{"type":"quick","look":[1,2]}',
+      '{"type":"quick","look":[1,2,3,4]}',
+      '{"type":"create","look":[1,-1,0]}',
+      '{"type":"create","look":[1,2,256]}',
+      '{"type":"join","code":"012345","look":[1,2.5,0]}',
+      '{"type":"quick","look":"red"}',
+      '{"type":"quick","look":null}',
       '{"type":"in","tx":0.5,"steer":0,"bits":0}',
       '{"type":"in","tx":0,"steer":128,"bits":0}',
       '{"type":"in","tx":0,"steer":0,"bits":-1}',

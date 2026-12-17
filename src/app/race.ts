@@ -39,6 +39,8 @@ import { load } from '../lazy';
 import { isOpen } from '../opens';
 import { setMe, me } from '../view/me';
 import { seatRider } from '../sim/seats';
+import type { Look } from '../../server/mpProtocol';
+import type { Worn } from '../view/scene';
 
 /** S15: a ghost riding beside the race (src/app/ghostRun.ts, a chunk of its own, which fills `ghostHook` in). */
 export interface GhostRide {
@@ -184,7 +186,13 @@ export class RaceRun {
    * heard as "mine" follows it (src/view/me.ts). No ghost, no coach, no cup pill. `tags` (T17): each seat's
    * handle from the relay (null for the AI's), so the other humans are named by it (src/view/me.ts nameOf).
    */
-  buildNet(save: Save, opts: WorldOpts, seat: number, tags: readonly (number | null)[] = []): void {
+  buildNet(
+    save: Save,
+    opts: WorldOpts,
+    seat: number,
+    tags: readonly (number | null)[] = [],
+    looks: readonly (Look | null)[] = [],
+  ): void {
     const { hud, controls } = this.p;
     this.drop();
     this.world = new World(opts);
@@ -205,6 +213,7 @@ export class RaceRun {
       HATS[save.hat.cur],
       BACKS[save.back.cur],
       -1,
+      worn(this.world, seat, looks),
     );
     hud.setup(this.world, paint.body);
     const lazy = rivals();
@@ -381,4 +390,18 @@ export class RaceRun {
       }
     }
   }
+}
+
+/**
+ * §3.3.144: the other people's looks in an online race, by rider id. A look with an index past this game's
+ * lists (a newer game's paint, or a hat whose chunk failed to load) is left out: that seat keeps its AI look.
+ */
+function worn(w: World, seat: number, looks: readonly (Look | null)[]): Map<number, Worn> {
+  const out = new Map<number, Worn>();
+  for (const [k, l] of looks.entries()) {
+    if (!l || k === seat || k > (w.more?.length ?? 0)) continue;
+    const [paint, hat, back] = [PAINTS[l[0]], HATS[l[1]], BACKS[l[2]]];
+    if (paint && hat !== undefined && back !== undefined) out.set(seatRider(w, k).id, { paint, hat, back });
+  }
+  return out;
 }

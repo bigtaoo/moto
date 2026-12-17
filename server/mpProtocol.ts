@@ -59,6 +59,15 @@ export const BITS_MAX = 63;
 export const TX_MAX = 1500;
 export const STEER_MAX = 127;
 
+/**
+ * §3.3.144: what a person rides in -- the paint, hat and back item, as indices into the game's own lists
+ * (src/shop.ts). Only numbers: a look carries no name and nothing a player types. A client whose lists are
+ * shorter (an older game) draws that seat in its AI look.
+ */
+export type Look = [paint: number, hat: number, back: number];
+/** The highest index a look may hold; the lists are far shorter, this only refuses junk. */
+export const LOOK_MAX = 255;
+
 /** One seat's input as confirmed on one tick -- the line format of the whole frame log. */
 export interface NetInput {
   seat: number;
@@ -94,6 +103,8 @@ export interface RaceStart {
   humans: number[];
   /** Each seat's anonymous handle ("Rider 4821"), null for an AI seat. Not a name: none are sent. */
   tags: (number | null)[];
+  /** §3.3.144: each seat's look, null for an AI seat or a client that sent none. Missing from older relays. */
+  looks?: (Look | null)[];
   fpb: number;
   batchMs: number;
   hashEvery: number;
@@ -130,9 +141,9 @@ export type ServerMsg =
 
 export type ClientMsg =
   | { type: 'list' }
-  | { type: 'quick' }
-  | { type: 'create' }
-  | { type: 'join'; code: string }
+  | { type: 'quick'; look?: Look }
+  | { type: 'create'; look?: Look }
+  | { type: 'join'; code: string; look?: Look }
   | { type: 'go' }
   | { type: 'leave' }
   | { type: 'in'; tx: number; steer: number; bits: number }
@@ -149,6 +160,14 @@ const KEY = /^[0-9a-f]{32}$/;
 const int = (v: unknown, lo: number, hi: number): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
 
+/** A message's `look`: absent is fine (`{}`), a good one is kept, anything else makes the message junk. */
+function look(v: unknown): { look?: Look } | null {
+  if (v === undefined) return {};
+  return Array.isArray(v) && v.length === 3 && v.every((x) => int(x, 0, LOOK_MAX))
+    ? { look: [v[0], v[1], v[2]] }
+    : null;
+}
+
 /** A client's message, or null. Unknown fields are ignored; a wrong type in a known one is junk. */
 export function parseClient(text: string): ClientMsg | null {
   if (text.length > CLIENT_MAX) return null;
@@ -161,14 +180,19 @@ export function parseClient(text: string): ClientMsg | null {
   if (typeof m !== 'object' || m === null || Array.isArray(m)) return null;
   const o = m as Record<string, unknown>;
   switch (o.type) {
-    case 'list':
     case 'quick':
-    case 'create':
+    case 'create': {
+      const l = look(o.look);
+      return l && { type: o.type, ...l };
+    }
+    case 'list':
     case 'go':
     case 'leave':
       return { type: o.type };
-    case 'join':
-      return typeof o.code === 'string' && CODE.test(o.code) ? { type: 'join', code: o.code } : null;
+    case 'join': {
+      const l = look(o.look);
+      return l && typeof o.code === 'string' && CODE.test(o.code) ? { type: 'join', code: o.code, ...l } : null;
+    }
     case 'in':
       return int(o.tx, -TX_MAX, TX_MAX) && int(o.steer, -STEER_MAX, STEER_MAX) && int(o.bits, 0, BITS_MAX)
         ? { type: 'in', tx: o.tx, steer: o.steer, bits: o.bits }

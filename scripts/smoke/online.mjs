@@ -60,6 +60,11 @@ const PEOPLE = `${MP}.querySelectorAll('.mppeople li').length`;
 const RESULTS = `!!document.querySelector('.overlay.mpres .mprow')`;
 const CASH = `JSON.parse(localStorage.getItem('dummy-brawl-v1')).cash`;
 const NO_SIDEWAYS = 'document.documentElement.scrollWidth <= innerWidth + 1';
+// §3.3.144: each side wears its own paint (src/shop.ts' PAINTS 1 and 2), and must see the other's in the race
+const HOST_SAVE = JSON.stringify({ ...JSON.parse(VETERAN), paint: { cur: 1, owned: [0, 1] } });
+const PHONE_SAVE = JSON.stringify({ ...JSON.parse(VETERAN), paint: { cur: 2, owned: [0, 2] } });
+/** Whether this page draws some rider in `body` (no AI rival wears either paint). */
+const WEARS = (body) => `__game.view.riders.some((r) => r.body === ${body})`;
 
 /** Both pages' clocks, `ms` of them, at the pace of real time; until `done` holds on both (or `ms` runs out). */
 async function together(pages, ms, done = '') {
@@ -103,8 +108,8 @@ export async function online(b, c) {
   const pc = new Checks(phone, c.shots);
   try {
     await phone.start();
-    if (!(await toTitle(b, c, 'online host', VETERAN, q))) return;
-    if (!(await toTitle(phone, pc, 'online phone', VETERAN, q, { w: 390, h: 844, mobile: true }))) return;
+    if (!(await toTitle(b, c, 'online host', HOST_SAVE, q))) return;
+    if (!(await toTitle(phone, pc, 'online phone', PHONE_SAVE, q, { w: 390, h: 844, mobile: true }))) return;
     const cash0 = await b.evaluate(CASH);
     const phoneCash0 = await phone.evaluate(CASH);
 
@@ -162,6 +167,8 @@ export async function online(b, c) {
     c.mark('online: both racing', true);
     await together([b, phone], 4000);
     await c.reach('online: mid-race', 'true', { n: 1, tries: 1 });
+    await c.fact(`online: the phone's rider in the phone's paint`, WEARS(0x7fd6b4));
+    await pc.fact(`online phone: the host's rider in the host's paint`, WEARS(0xd83a2e));
     await c.fact(
       'online: one human dot on the bar (the other one)',
       `document.querySelectorAll('.prog .dot.human').length === 1`,

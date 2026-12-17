@@ -30,6 +30,13 @@ import type { RaceFx } from './screenFx';
 import type { Box } from './sight';
 import { me, mine } from './me';
 
+/** §3.3.144: another person's look in an online race, by rider id. */
+export interface Worn {
+  paint: Paint;
+  hat: Hat;
+  back: string;
+}
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** The longest boot waits on shader warm-up; anything still compiling finishes in the background. */
 const PREWARM_MAX = 4000;
@@ -96,6 +103,7 @@ export class RaceView {
   /**
    * `paint`, `hat`, `back`: the player's paint job, hat and back item (looks only: the sim keeps the stock
    * colours). `slot`: the race's place in its cup, which picks the time of day (daytime.ts); -1 outside a cup.
+   * `others`: in an online race, what the other people ride in, by rider id (§3.3.144).
    */
   constructor(
     private readonly stage: Stage,
@@ -105,6 +113,7 @@ export class RaceView {
     hat: Hat = 'none',
     back = 'none',
     slot = -1,
+    others: ReadonlyMap<number, Worn> = new Map(),
   ) {
     this.cam = new RaceCamera(stage);
     const env = raceEnv(w.div.env, slot, seed);
@@ -123,11 +132,12 @@ export class RaceView {
     this.glow = env.time === 'night' ? new NightGlow(w.length, w.road, marks?.keepOut) : null;
     if (this.glow) this.group.add(this.glow.group);
     const my = me();
-    this.riders = w.riders.map((r, i) =>
-      i === my && paint
-        ? new RiderView(paint.body, paint.ride, w.vehicle, paint.mark)
-        : new RiderView(r.body, r.ride, r.isPlayer || r.ally ? w.vehicle : rivalRide(w, i, r.thug)),
-    );
+    this.riders = w.riders.map((r, i) => {
+      const own = i === my ? paint : others.get(i)?.paint;
+      return own
+        ? new RiderView(own.body, own.ride, w.vehicle, own.mark)
+        : new RiderView(r.body, r.ride, r.isPlayer || r.ally ? w.vehicle : rivalRide(w, i, r.thug));
+    });
     this.ragdolls = this.riders.map((rv) => {
       const rd = new Ragdoll(rv.body, rv.ride, rv.mat, rv.mark);
       rd.onImpact = (x, z, v) => this.fx.puff(x, z, v, Math.random);
@@ -136,7 +146,7 @@ export class RaceView {
     // hats: the player's own, the boss' crown (and a bigger boss), every head huge in the big-heads week
     const head = w.mutator === 'bigheads' ? 1.8 : 1;
     w.riders.forEach((r, i) => {
-      const kind = r.boss ? 'crown' : i === my ? hat : 'none';
+      const kind = r.boss ? 'crown' : i === my ? hat : (others.get(i)?.hat ?? 'none');
       // S11: with colour-blind shapes on, every rider but the player carries a mark
       const dress = () => (ACCESS.cb && i !== my && !r.ally ? foeMark(makeHat(kind)) : makeHat(kind));
       this.riders[i].dress(dress(), head);
@@ -146,9 +156,10 @@ export class RaceView {
     // what each rival wears (§3.3.108), once its chunk is here; a thug wears its own
     const looks = rivals()?.looks;
     rivals()?.ward.wearBack(this.riders[my], back);
+    for (const [i, o] of others) if (this.riders[i]) rivals()?.ward.wearBack(this.riders[i], o.back);
     if (looks)
       for (let i = 1; i <= 7 && i < w.riders.length; i++)
-        if (!w.riders[i].thug && i !== my)
+        if (!w.riders[i].thug && i !== my && !others.has(i))
           looks.dressRival(this.riders[i], this.ragdolls[i], i, w.riders[i].boss, head);
     this.hazards = new HazardView(w);
     const gear = rivals()?.gear;

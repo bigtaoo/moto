@@ -7,7 +7,7 @@
 // connection does. `__game.mp(...)` still starts one from the console (quick, create or a room code).
 // What happens is told through `on(status)`.
 
-import type { RaceStart, RoomInfo, ServerMsg } from '../../server/mpProtocol';
+import type { Look, RaceStart, RoomInfo, ServerMsg } from '../../server/mpProtocol';
 import { SIM_VERSION } from '../sim/config';
 import type { RaceRun, NetDrive } from '../app/race';
 import type { Save } from '../meta';
@@ -122,17 +122,23 @@ export class Mp implements NetDrive {
   }
 
   quick(): void {
-    this.session.ask({ type: 'quick' });
+    this.session.ask({ type: 'quick', look: this.look() });
   }
 
   /** A room of one's own; with `goAt`, started as soon as that many are in it. */
   create(goAt = 0): void {
     this.goAt = goAt;
-    this.session.ask({ type: 'create' });
+    this.session.ask({ type: 'create', look: this.look() });
   }
 
   join(code: string): void {
-    this.session.ask({ type: 'join', code: code.toUpperCase() });
+    this.session.ask({ type: 'join', code: code.toUpperCase(), look: this.look() });
+  }
+
+  /** §3.3.144: what this player rides in, for the others' screens: three indices, nothing else. */
+  private look(): Look {
+    const s = this.host.save();
+    return [s.paint.cur, s.hat.cur, s.back.cur];
   }
 
   /** T17: leave the room or the page before any race: the socket closes, nothing else happens. */
@@ -214,7 +220,7 @@ export class Mp implements NetDrive {
   private begin(s: RaceStart & { key: string }): void {
     const { race } = this.host;
     this.start = s;
-    race.buildNet(this.host.save(), netOpts(s, this.host.len), s.seat, s.tags);
+    race.buildNet(this.host.save(), netOpts(s, this.host.len), s.seat, s.tags, s.looks);
     funnel.event('mp_start', { humans: s.humans.length });
     this.net = new NetRace(race, s, {
       input: (tx, steer, bits) => this.session.send({ type: 'in', tx, steer, bits }),
