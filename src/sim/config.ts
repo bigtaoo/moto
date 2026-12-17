@@ -6,7 +6,7 @@
  * Bump on any change to the race rules that alters what a seed plus inputs produce, and record the new
  * golden hash in world.test.ts. Replays and (later) online rooms only mix the same version.
  */
-export const SIM_VERSION = 53;
+export const SIM_VERSION = 54;
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
@@ -174,7 +174,10 @@ export const DOWN = {
  * each. Indexed by races finished (`save.races`); past the lists, nothing is eased.
  */
 export const ROOKIE = {
-  len: [0.5, 0.65, 0.8, 0.9], // times the stage's race length
+  // §3.3.145: race 1 took a beginner 92 s and the platform counts a session under 30 s as lost; a quarter
+  // of the length (about 47 s) gets a new player to a result inside a minute, and races 2-3 step up from
+  // there in fifths instead of arriving at their old length at once.
+  len: [0.25, 0.45, 0.65, 0.9], // times the stage's race length
   traffic: [0.5, 0.65, 0.8, 0.9], // times the division's density
   /**
    * m/s off every rival's top speed, so the first races can actually be won. Longer than the other two
@@ -183,9 +186,10 @@ export const ROOKIE = {
    * never reads traffic and never swings, the old ramp let them place top-3 in 23% of first races and 2%
    * of third races - they spent a quarter of the race on the ground and nothing could be done about it
    * from the saddle. This ramp puts the first race at 63%, which is the floor; anyone who fights back
-   * does better.
+   * does better. §3.3.145: with the shorter races the same beginner places top-3 in about 90% of first
+   * races, 76% of second and 55% of third (scripts/rookie-cup.ts).
    */
-  rivalTop: [-5.0, -4.4, -3.8, -3.2, -2.0, -1.0],
+  rivalTop: [-8.0, -5.6, -4.4, -3.2, -2.0, -1.0],
 };
 /** `ROOKIE[key]` for a player with `races` races behind them: 1 (or 0 m/s) once they are past the opening. */
 export const rookieEase = (races: number, key: 'len' | 'traffic'): number =>

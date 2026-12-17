@@ -85,7 +85,6 @@ export interface NetDrive {
 /** One of the race's ticks, as the picture is to step through it. */
 interface Fed {
   input: Input;
-  hold: boolean;
 }
 
 export class RaceRun {
@@ -93,8 +92,6 @@ export class RaceRun {
   world!: World;
   /** The race itself, at the real pace (see the top of this file). */
   live!: World;
-  /** The countdown waits on its last beat (src/coach.ts StartCoach); set before the ticks run. */
-  hold = false;
   /** The live ticks the picture has yet to show, oldest first. */
   private fed: Fed[] = [];
   view!: RaceView;
@@ -135,7 +132,6 @@ export class RaceRun {
     this.world = new World(opts);
     this.live = new World(structuredClone(opts));
     this.fed = [];
-    this.hold = false;
     this.recorder = new Recorder(opts);
     this.moments = new Moments();
     const paint = PAINTS[save.paint.cur];
@@ -198,7 +194,6 @@ export class RaceRun {
     this.world = new World(opts);
     this.live = new World(structuredClone(opts));
     this.fed = [];
-    this.hold = false;
     this.recorder = new Recorder(opts);
     this.moments = new Moments();
     const handles = new Map<number, number>();
@@ -285,9 +280,8 @@ export class RaceRun {
     } else this.hands(inp, flow.screen === 'race');
     // whole centimetres (S15): a ghost's rows pack to the very number the world was fed (src/ghostCode.ts)
     if (inp.targetX !== null) inp.targetX = Math.round(inp.targetX * 100) / 100 + 0; // + 0: never -0
-    live.holdCount = this.hold;
     // the picture is fed the input as the race took it, before the step uses it up (a taunt, a slap)
-    this.fed.push({ input: { ...inp }, hold: this.hold });
+    this.fed.push({ input: { ...inp } });
     this.recorder.capture(live);
     live.step();
     // the slap is held until the bike swings (atkBuffer): the race's swing, not the picture's, lets go of it
@@ -337,7 +331,6 @@ export class RaceRun {
     const fed = this.fed.shift();
     if (!fed) return;
     Object.assign(this.world.input, fed.input);
-    this.world.holdCount = fed.hold;
     this.play();
   }
 

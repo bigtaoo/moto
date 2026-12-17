@@ -89,8 +89,25 @@ export const language = (): string =>
     .slice(0, 2)
     .toLowerCase();
 
+let loaded = 0;
+/**
+ * §3.3.145: how far the first load has got, 0-100, for the platform's loading screen (Bridge docs: report it
+ * between initialize and game_ready). Only ever rises; game_ready brings it to 100 first if boot didn't.
+ */
+export function loadProgress(percent: number): void {
+  const p = Math.round(Math.min(100, Math.max(0, percent)));
+  if (p <= loaded) return;
+  loaded = p;
+  try {
+    bridge?.setGameLoadingProgress?.(p);
+  } catch {
+    /* an old Bridge, or a host that doesn't show it */
+  }
+}
+
 /** The game is loaded and playable. */
 export function gameReady(): void {
+  loadProgress(100);
   try {
     bridge?.platform.sendMessage('game_ready');
   } catch {

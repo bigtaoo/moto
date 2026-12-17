@@ -77,7 +77,7 @@ export const SLAP_BIG_WORD = {
   touch: 'slapNowTap',
   pad: 'slapNowPad',
 } as const;
-/** The big ask for the first steer, held on the last beat of the countdown (3.3.82, src/coach.ts). */
+/** The big ask for the first steer, from the last beat of the countdown (3.3.82, src/coach.ts). */
 export const STEER_BIG_WORD = {
   key: 'steerNowKeys',
   mouse: 'steerNowDrag',

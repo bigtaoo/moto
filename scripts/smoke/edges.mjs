@@ -27,7 +27,9 @@ const TITLE_DOM = `${SHOWN('#title')} && !!document.querySelector('#title button
  */
 export async function fresh(b, c) {
   await b.open(QUERY, null);
-  if (!((await c.booted('new player')) && (await c.raceToResults('new player 1')))) return;
+  if (!(await c.booted('new player'))) return;
+  await coachUp(b, c);
+  if (!(await c.raceToResults('new player 1'))) return;
   await c.fact('new player 1: no Home on the first results', `!document.querySelector('#results .home')`);
   // the same save, a returning player's load: no bot, so the boot shows the card
   await b.open('lang=en', undefined);
@@ -74,6 +76,43 @@ export async function fresh(b, c) {
     )
       return;
   }
+}
+
+/** §3.3.145: the start card, up with its widest line (Russian, src/i18n/ru.ts steerNowKeys), in the page as it is sized now: its box, the
+ *  share of the height down to its bottom, and whether it covers the place or the pause button. */
+const COACH = `(() => { const h = document.querySelector('#hud'), e = h && h.querySelector('.coach'); if (!e) return null;
+  e.textContent = 'Нажми ← →, чтобы ехать!'; e.classList.add('on'); h.classList.add('coaching');
+  const r = e.getBoundingClientRect(), hit = (s) => { const o = h.querySelector(s)?.getBoundingClientRect();
+    return !!o && o.width > 0 && r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top; };
+  return { low: r.bottom / innerHeight, wide: r.width / innerWidth, top: Math.round(r.top), place: hit('.place'), pause: hit('.pausebtn') }; })()`;
+const COACH_OFF = `(() => { const h = document.querySelector('#hud'); h.classList.remove('coaching'); h.querySelector('.coach').classList.remove('on'); })()`;
+
+/**
+ * §3.3.145: the start card (a new player's "steer" card) hangs in the sky, not over the road: its bottom in
+ * the top 30% of the screen on a desktop, a phone held sideways and a phone held upright, inside the width,
+ * clear of the place and the pause button. The bot never brings it up itself, so it is put up by hand.
+ */
+async function coachUp(b, c) {
+  const sizes = [
+    ['desktop', 1280, 720, false],
+    ['phone sideways', 844, 390, true],
+    ['phone upright', 390, 844, true],
+  ];
+  for (const [name, w, h, mobile] of sizes) {
+    await b.cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+    await c.beats(40); // past the card's grow-in
+    const r = await b.evaluate(COACH);
+    const ok = !!r && r.low <= 0.3 && r.wide <= 0.95 && !r.place && !r.pause;
+    c.mark(
+      `start card in the sky (${name})`,
+      ok,
+      r
+        ? `bottom at ${(r.low * 100).toFixed(0)}%, ${(r.wide * 100).toFixed(0)}% wide, top ${r.top}px${r.place ? ', over the place' : ''}${r.pause ? ', over pause' : ''}`
+        : 'no card',
+    );
+  }
+  await b.evaluate(COACH_OFF);
+  await b.cdp('Emulation.setDeviceMetricsOverride', { width: b.w, height: b.h, deviceScaleFactor: 1, mobile: false });
 }
 
 /** In the page: `sel` is drawn whole inside the viewport. */

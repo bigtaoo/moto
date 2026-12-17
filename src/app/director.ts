@@ -390,11 +390,12 @@ export class Director {
     // not, and the countdown waits for it so the race doesn't start without them (src/keyWait.ts)
     const reach = keysReach();
     const askKeys = racing && !bot && !flow.paused && controlKind() === 'key' && !reach;
-    // 3.3.82: the countdown stops on its last beat and asks a new player for one steer, and the grid is
-    // steerable so the answer shows. Read from `controls` rather than from the tick, since this is settled
-    // before the world steps. It lets go on that steer or after START_LIMIT_S, whichever comes first.
+    // 3.3.82: on the countdown's last beat a new player is asked for one steer, and the grid is steerable so
+    // the answer shows. Read from `controls` rather than from the tick, since this is settled before the
+    // world steps. §3.3.145: the countdown no longer waits for it; the card comes down on that steer or after
+    // START_LIMIT_S.
     const steerNow = controls.steer !== 0 || controls.targetX !== null;
-    race.hold = startCoach.frame(dt, racing && !bot && !flow.paused && !askKeys, race.world.countdown, steerNow);
+    startCoach.frame(dt, racing && !bot && !flow.paused && !askKeys, race.world.countdown, steerNow);
     hud.coach(startCoach.on && racing, 'steer');
     // the line yields to either big card, which asks for the same control in bigger letters (src/coach.ts)
     hud.showHint(

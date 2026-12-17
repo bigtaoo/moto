@@ -25,6 +25,8 @@ export interface Bridge {
     sendMessage(msg: string, data?: Record<string, string>): void;
   };
   device?: { type?: string };
+  /** §3.3.145: the platform's loading screen, 0-100, before game_ready. Missing on old Bridges. */
+  setGameLoadingProgress?(percent: number): void;
   /** Not on every Bridge: the dare card falls back to the browser's clipboard (src/view/dareCard.ts). */
   clipboard?: { write?(text: string): Promise<unknown> };
   analytics?: { send(name: string, data: Record<string, string | number | boolean>): void };
