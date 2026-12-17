@@ -87,60 +87,68 @@ const start = () => {
 };
 
 describe('the start coach', () => {
-  it('lets the countdown run until its last beat, then holds it', () => {
+  it('comes up on the last beat of the countdown', () => {
     const { c, out } = start();
-    expect(c.frame(0.016, true, START_AT, false)).toBe(false); // not armed
-    c.arm(true);
-    expect(c.frame(0.016, true, START_AT + 1, false)).toBe(false); // still beats to play
+    c.frame(0.016, true, START_AT, false); // not armed
     expect(c.on).toBe(false);
-    expect(c.frame(0.016, true, START_AT, false)).toBe(true);
+    c.arm(true);
+    c.frame(0.016, true, START_AT + 1, false); // still beats to play
+    expect(c.on).toBe(false);
+    c.frame(0.016, true, START_AT, false);
     expect(c.on).toBe(true);
     expect(out).toEqual([]);
   });
 
-  it('lets go on the first steer, and only asks once a race', () => {
+  it('comes down on the first steer, and only asks once a race', () => {
     const { c, out } = start();
     c.arm(true);
     c.frame(0.5, true, START_AT, false);
-    expect(c.frame(0.016, true, START_AT, true)).toBe(false);
+    c.frame(0.016, true, START_AT, true);
     expect(c.on).toBe(false);
     expect(out).toEqual([{ steered: true, ms: 500, shown: true }]);
-    expect(c.frame(0.016, true, START_AT, false)).toBe(false); // does not come back
+    c.frame(0.016, true, START_AT, false); // does not come back
+    expect(c.on).toBe(false);
     expect(out).toHaveLength(1);
   });
 
   it('reports the players who steer before the card, without ever showing it', () => {
     const { c, out } = start();
     c.arm(true);
-    expect(c.frame(0.016, true, START_AT + 20, true)).toBe(false);
+    c.frame(0.016, true, START_AT + 20, true);
     expect(c.on).toBe(false);
     expect(out).toEqual([{ steered: true, ms: 0, shown: false }]);
   });
 
-  it('never holds the start for long: no steer in time and the race goes anyway', () => {
+  // §3.3.145: the countdown runs on under it, and the card stays past GO until a steer or its time is up
+  it('stays up past GO, and comes down after START_LIMIT_S without a steer', () => {
     const { c, out } = start();
     c.arm(true);
     let t = 0;
-    while (c.frame(0.1, true, START_AT, false)) t += 0.1;
-    expect(t).toBeGreaterThan(0);
-    expect(t).toBeLessThanOrEqual(START_LIMIT_S);
+    let n = START_AT;
+    for (; c.on || t === 0; t += 0.1) c.frame(0.1, true, (n = Math.max(0, n - 3)), false);
+    expect(n).toBe(0);
+    expect(t).toBeGreaterThan(START_LIMIT_S - 0.2);
+    expect(t).toBeLessThanOrEqual(START_LIMIT_S + 0.2);
     expect(out).toEqual([{ steered: false, ms: Math.round(START_LIMIT_S * 1000), shown: true }]);
   });
 
-  it('keeps the count still while the game is paused, and does not age the card', () => {
+  it('does not age the card while the game is paused', () => {
     const { c } = start();
     c.arm(true);
     c.frame(0.5, true, START_AT, false);
-    for (let i = 0; i < 100; i++) expect(c.frame(0.1, false, START_AT, false)).toBe(true);
-    expect(c.on).toBe(true); // ten seconds of pause did not spend the four it waits
-    expect(c.frame(0.016, true, START_AT, true)).toBe(false);
+    for (let i = 0; i < 100; i++) c.frame(0.1, false, 0, false);
+    expect(c.on).toBe(true); // ten seconds of pause did not spend the four it asks for
+    c.frame(0.016, true, 0, true);
+    expect(c.on).toBe(false);
   });
 
   it('stands down when GO came without it (a bot, or a race it was never armed for)', () => {
     const { c, out } = start();
     c.arm(true);
-    expect(c.frame(0.016, true, 0, false)).toBe(false);
+    c.frame(0.016, true, 0, false);
+    expect(c.on).toBe(false);
     expect(out).toEqual([]);
-    expect(c.frame(0.016, true, START_AT, false)).toBe(false); // and stays down
+    c.frame(0.016, true, START_AT, false); // and stays down
+    expect(c.on).toBe(false);
   });
 });

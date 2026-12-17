@@ -46,9 +46,12 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   const { app, titleEl, hud } = d.parts;
   await platform.initPlatform();
   errs.bootMark('bridge');
+  // §3.3.145: the platform's loading bar, at each step below; game_ready takes it to 100
+  platform.loadProgress(10);
   // the language's words are their own chunk (3.3.39): fetch it before the first screen is drawn
   await loadLang(params.get('lang') ?? platform.language());
   localize();
+  platform.loadProgress(20);
   try {
     d.stage = new Stage(canvas);
   } catch (e) {
@@ -59,6 +62,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
     return;
   }
   const stage = d.stage;
+  platform.loadProgress(35);
   // the sky and the landmarks are a chunk of their own (S07), fetched alongside the save and the rest
   const sceneryReady = loadScenery(stage);
   // and so are the speed lines and the wheel marks (S10); the first race waits for both together
@@ -97,6 +101,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
     localize();
   }
   errs.bootMark('save');
+  platform.loadProgress(50);
   tele.begin(save, canvas, () => stage.tier);
   stage.setQualityMode(save.quality);
   stage.onQuality = (tier, prev) => tele.qualityChanged(tier, prev, stage.qualityMode);
@@ -141,9 +146,12 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
     Promise.all([sceneryReady, fxReady, rivalsReady]),
     new Promise((ok) => setTimeout(ok, SCENERY_WAIT)),
   ]);
+  platform.loadProgress(65);
   d.race.build(save);
+  platform.loadProgress(75);
   // every shader built before the first frame, so the race doesn't hitch on its first hits
   await d.race.view.prewarm();
+  platform.loadProgress(90);
   d.flow.announce();
   need<HTMLButtonElement>(titleEl, 'button').removeAttribute('disabled'); // a race is ready: the card's button works now
   d.showTitle();

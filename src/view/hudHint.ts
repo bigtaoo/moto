@@ -68,8 +68,9 @@ export class HudHint {
   }
 
   /**
-   * The big ask over a held or slowed race: `steer` on the last beat of the countdown (3.3.82) and `slap`
-   * the first time a rival comes into reach (3.3.64).
+   * The big ask: `steer` on the last beat of the countdown (3.3.82) and `slap` the first time a rival comes
+   * into reach, the race slowed (3.3.64). §3.3.145: at the top of the screen, the HUD marked `coaching`
+   * so the race ribbon in that band steps aside.
    */
   coach(on: boolean, kind: 'slap' | 'steer' = 'slap'): void {
     if (on === this.coachOn && kind === this.coachKind) return;
@@ -77,5 +78,6 @@ export class HudHint {
     this.coachKind = kind;
     if (on) this.card.textContent = t((kind === 'steer' ? STEER_BIG : SLAP_BIG)[controlKind()]);
     this.card.classList.toggle('on', on);
+    this.root.classList.toggle('coaching', on);
   }
 }

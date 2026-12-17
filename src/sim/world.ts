@@ -34,6 +34,7 @@ import { MUTATOR, type Mutator } from './fun';
 import { updateTraffic } from './traffic';
 import { updatePatrol } from './patrol';
 import { leaderThreats } from './threats';
+import { openerScuffle, type Scuffle } from './opener';
 import { newFlair, updateFlair } from './flair';
 import { resetMemory } from './rider';
 import { lineUp, openRoad } from './field';
@@ -97,7 +98,8 @@ export class World {
   /**
    * 3.3.82: the countdown stands still while this is set. The start coach (src/coach.ts) holds it on the
    * last beat of a new player's first race until they steer once, because 35% of the people dropped into
-   * race 1 never touched a control at all.
+   * race 1 never touched a control at all. §3.3.145: nothing sets it any more (the card no longer holds the
+   * start); the field stays, unused, so every race hashes as before.
    */
   holdCount = false;
   /** Where the player's slot on the grid is: gridSteer() (src/sim/control.ts) keeps the pre-GO slide within reach of it. */
@@ -111,6 +113,11 @@ export class World {
   grudgeKos = 0;
   /** Near misses with traffic and KO chains (src/sim/flair.ts). */
   readonly flair = newFlair();
+  /**
+   * The first race's opening scuffle between two rivals (src/sim/opener.ts); set only in that race, so every
+   * other race hashes as before.
+   */
+  declare scuffle?: Scuffle;
   crashes = 0;
   /** Fines paid for pulling over, and the heat (see LAW.HEAT). */
   fines = 0;
@@ -318,6 +325,7 @@ export class World {
     }
     for (let k = 0; k < this.seatCount; k++) controlSeat(this, k);
     for (const r of this.riders) if (!r.isPlayer) rivalThink(this, r);
+    openerScuffle(this);
     for (const r of this.riders) moveRider(this, r);
     contacts(this);
     updateTraffic(this);

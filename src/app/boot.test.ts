@@ -67,6 +67,7 @@ vi.mock('../platform', () => ({
   audioEnabled: () => true,
   payOn: () => false,
   gameReady: () => h.log.push('gameReady'),
+  loadProgress: (p: number) => h.log.push(`load:${p}`),
 }));
 vi.mock('../funnel', () => ({
   event: () => undefined,
@@ -129,7 +130,7 @@ describe('boot', () => {
     const { d, b, hidden, frame } = parts();
     await boot(d as never, b as never);
     err.mockRestore();
-    expect(h.log).toEqual(['mark:bridge', 'localize', 'blocker:noGl', 'noWebgl']);
+    expect(h.log).toEqual(['mark:bridge', 'load:10', 'localize', 'load:20', 'blocker:noGl', 'noWebgl']);
     expect(hidden.has('hidden')).toBe(true);
     expect(d.save).toBeNull();
     expect(frame).not.toHaveBeenCalled();
@@ -140,9 +141,18 @@ describe('boot', () => {
     await boot(d as never, b as never);
     expect(h.log).toEqual([
       'mark:bridge',
+      // §3.3.145: the platform's loading bar at each step, rising, every one before game_ready (which takes it
+      // to 100 itself, src/platform.progress.test.ts)
+      'load:10',
       'localize',
+      'load:20',
+      'load:35',
       'mark:save',
+      'load:50',
+      'load:65',
       'build',
+      'load:75',
+      'load:90',
       'announce',
       'title',
       // §3.3.131: game_ready before the race start's prefetch and the effects' download

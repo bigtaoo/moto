@@ -102,8 +102,14 @@ export class SlapCoach {
 // So the countdown now stops on its last beat and asks, and the grid is steerable (gridSteer, src/sim/control.ts) so the
 // ask has an answer the bike gives back immediately. It lets go on the first steer, or after START_LIMIT_S
 // either way -- nobody is held on a screen they did not ask for.
+// §3.3.145: it holds nothing any more. On r55-r57 63% of the new players steered while the card was up; on
+// r59-r61 16% did, and the rest sat out the whole four-second hold with a yellow card over the road. Of the
+// 23 who left race 1 inside 30 s of platform time, the median left 15 s in. The card now comes up on the
+// last beat as before and stays until the first steer or START_LIMIT_S, running on past GO, while the
+// countdown and the race go on under it; and it sits at the top of the screen, off the road
+// (src/style.coach.css).
 
-/** Real seconds the countdown waits for the first steer before it runs on without one. */
+/** Real seconds the card asks for the first steer before it comes down without one. */
 export const START_LIMIT_S = 4;
 /** Countdown ticks left when the card comes up: one second, so a beat is left to play after they steer. */
 export const START_AT = 30;
@@ -135,32 +141,27 @@ export class StartCoach {
 
   /**
    * Once a frame. `live`: a real player is on the race screen and not paused; `countdown`: ticks left;
-   * `steered`: a steering control is being used right now. Returns whether the countdown must stand still.
+   * `steered`: a steering control is being used right now. The countdown never waits on it (§3.3.145).
    */
-  frame(dt: number, live: boolean, countdown: number, steered: boolean): boolean {
-    if (this.phase === 'off' || this.phase === 'done') return false;
-    if (countdown <= 0) {
-      // GO came without us: nothing left to teach here
-      if (this.phase === 'on') this.end(false);
-      else this.phase = 'off';
-      return false;
-    }
-    if (!live) return this.phase === 'on'; // paused with the card up: keep the count still, don't age it
+  frame(dt: number, live: boolean, countdown: number, steered: boolean): void {
+    if (this.phase === 'off' || this.phase === 'done') return;
+    if (!live) return; // paused with the card up: don't age it
     if (steered) {
       this.end(true);
-      return false;
+      return;
     }
     if (this.phase === 'wait') {
-      if (countdown > START_AT) return false;
+      if (countdown > START_AT) return;
+      if (countdown <= 0) {
+        // GO came without us (the keys click was up through the last beat): nothing left to teach here
+        this.phase = 'off';
+        return;
+      }
       this.phase = 'on';
       this.t = 0;
     }
     this.t += dt;
-    if (this.t >= START_LIMIT_S) {
-      this.end(false);
-      return false;
-    }
-    return true;
+    if (this.t >= START_LIMIT_S) this.end(false);
   }
 
   /** The race was left or restarted: a card still up comes down without a report. */
