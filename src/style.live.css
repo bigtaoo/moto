@@ -53,5 +53,13 @@
 .wbgift small { font-weight: 700; opacity: 0.8; }
 .wbgift .ic { font-size: 28px; }
 .wbtake { width: 100%; margin-top: 8px; }
+/* S19 (§3.3.146): a short landscape phone (241 px of page on the A16) lays the gift out in one row, so the
+   page's one button is on the first screen */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wbgift { flex-direction: row; justify-content: center; gap: 12px; padding: 4px 10px; margin-bottom: 4px; }
+  .wbgift .ic { font-size: 22px; }
+  .wbgift b { font-size: 22px; }
+  .wbtake { margin-top: 4px; }
+}
 .evboard { margin: 6px 0; }
 .evboard .tl.me { background: var(--yellow); border-radius: 6px; font-weight: 900; }

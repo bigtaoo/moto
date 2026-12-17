@@ -24,6 +24,12 @@
 @media (orientation: landscape) and (max-height: 500px) {
   #results .card > .tmrgift, #results .card > .day3 { display: none; }
   #results .card .dayside { display: block; }
+  /* the gift between the main button and the garage: one line, title and cash */
+  #results .dayside .tmrgift { margin: 6px 0 0; padding: 2px 10px; gap: 8px; }
+  #results .dayside .tmrgift small { display: none; }
+  #results .dayside .tmrgift .ic { font-size: 18px; }
+  #results .dayside .tmrgift b { font-size: 15px; }
+  #results .dayside .tmrgift em { font-size: 17px; }
 }
 
 /* the countdown: the button's face fills from the left, the seconds left under its label */
