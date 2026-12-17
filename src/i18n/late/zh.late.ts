@@ -477,4 +477,7 @@ export const LATE: LateTable = {
   day3: '今天的比赛',
   day3Paid: '已到账',
   autoNext: '{n} 秒后下一场',
+  // S20 (§3.3.147): the events' Playgama board, off the event page
+  evPoints: '活动总分',
+  evPointsTip: '每期活动最好成绩累加',
 };

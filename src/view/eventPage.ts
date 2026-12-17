@@ -16,6 +16,7 @@ import type { Free } from '../free';
 import { gameNow } from '../clock';
 import { boardHtml } from './eventResults';
 import { calHtml, evName, weekday } from './liveMore';
+import { eventBoardButton, openBoard } from './board';
 import '../style.collect.css';
 import '../style.live.css';
 
@@ -29,7 +30,7 @@ export function eventHtml(save: Save, now = gameNow()): string {
   if (!e) {
     const n = nextEvent(now);
     const head = `<div class="wkban evban"><span>${icon('flame')} ${tl('evNone')}</span><b>${evName(n)}</b><small>${tl('evNext', { day: weekday(n.from) })}</small><small>${tl(`evr_${n.recipe.id}` as LateKey)}</small></div>`;
-    return `${head}${calHtml(now)}<p class="ptip">${tl('evTip')}</p>`;
+    return `${head}${eventBoardButton(tl('evPoints'), tl('evPointsTip'))}${calHtml(now)}<p class="ptip">${tl('evTip')}</p>`;
   }
   const l = liveOf(save, now);
   const ev = l.ev.w === e.w ? l.ev : null;
@@ -49,7 +50,7 @@ export function eventHtml(save: Save, now = gameNow()): string {
   }).join('');
   const ride = `<button class="shift evride"><span>${icon('play')} ${tl('evRide')}</span><small>${ev?.runs ? tl('evRuns', { n: ev.runs }) : tl('evFirstTip', { n: money(Math.round((EV_FIRST * mult) / 10) * 10) })}</small></button>`;
   const head = `<div class="cuphead">${tl('evGoals')}<small>${tl('trkEnds', { d: Math.floor(hours / 24), h: hours % 24 })}</small></div>`;
-  return `${rules(e)}${ride}${head}<div class="daily">${goals}</div>${boardHtml(ev?.top ?? [], 0)}${calHtml(now)}<p class="ptip">${tl('evTip')}</p>`;
+  return `${rules(e)}${ride}${head}<div class="daily">${goals}</div>${boardHtml(ev?.top ?? [], 0)}${eventBoardButton(tl('evPoints'), tl('evPointsTip'))}${calHtml(now)}<p class="ptip">${tl('evTip')}</p>`;
 }
 
 /** Open the event's page over `app`; `ride` starts a run (it leaves the title). */
@@ -63,4 +64,6 @@ export function openEvent(app: HTMLElement, save: Save, ride: (f: Free) => void)
       page.close();
       if (e) ride(eventFree(save, e, tl(`ev_${e.recipe.id}` as LateKey)));
     };
+  const eb = page.el.querySelector<HTMLButtonElement>('.evboardgo');
+  if (eb) eb.onclick = () => openBoard(app, 'event_points');
 }

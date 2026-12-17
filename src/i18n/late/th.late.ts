@@ -478,4 +478,7 @@ export const LATE: LateTable = {
   day3: 'การแข่งวันนี้',
   day3Paid: 'จ่ายแล้ว',
   autoNext: 'แข่งต่อใน {n}',
+  // S20 (§3.3.147): the events' Playgama board, off the event page
+  evPoints: 'คะแนนอีเวนต์',
+  evPointsTip: 'คะแนนดีที่สุดของทุกอีเวนต์รวมกัน',
 };

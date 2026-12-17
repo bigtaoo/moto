@@ -481,4 +481,7 @@ export const LATE: LateTable = {
   day3: 'Гонки сегодня',
   day3Paid: 'Выплачено',
   autoNext: 'Следующая гонка через {n}',
+  // S20 (§3.3.147): the events' Playgama board, off the event page
+  evPoints: 'Очки событий',
+  evPointsTip: 'Лучший результат каждого события, в сумме',
 };

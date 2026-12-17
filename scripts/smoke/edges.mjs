@@ -138,6 +138,23 @@ async function coachUp(b, c) {
     );
   }
   await b.evaluate(COACH_OFF);
+  // S20 (§3.3.147): on the A16's short landscape page (748x241) the race ribbon, back once the card is gone,
+  // sat over the top half of GO. It is in the bar's row there now: its bottom above GO's top, GO at its peak
+  await b.cdp('Emulation.setDeviceMetricsOverride', { width: 748, height: 241, deviceScaleFactor: 1, mobile: true });
+  const go =
+    await b.evaluate(`(() => { const l = document.querySelector('#hud .league'), bn = document.querySelector('#hud .banner');
+    if (!l || !bn || !l.textContent) return null;
+    const keep = [bn.textContent, bn.className, bn.style.cssText];
+    bn.textContent = 'GO!'; bn.className = 'banner go start'; bn.style.opacity = '1';
+    bn.style.transform = 'translate(-50%, -50%) scale(1.15)';
+    const a = l.getBoundingClientRect(), g = bn.getBoundingClientRect();
+    [bn.textContent, bn.className, bn.style.cssText] = keep;
+    return { lb: Math.round(a.bottom), gt: Math.round(g.top) }; })()`);
+  c.mark(
+    'race ribbon clear of GO (748x241)',
+    !!go && go.lb <= go.gt,
+    go ? `ribbon bottom ${go.lb}px, GO top ${go.gt}px` : 'no ribbon',
+  );
   await b.cdp('Emulation.setDeviceMetricsOverride', { width: b.w, height: b.h, deviceScaleFactor: 1, mobile: false });
 }
 

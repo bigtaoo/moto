@@ -480,6 +480,9 @@ export const LATE_EN = {
   day3: 'Races today',
   day3Paid: 'Paid',
   autoNext: 'Next race in {n}',
+  // S20 (§3.3.147): the events' Playgama board, off the event page
+  evPoints: 'Event points',
+  evPointsTip: "Every event's best, added up",
 };
 
 export type LateKey = keyof typeof LATE_EN;

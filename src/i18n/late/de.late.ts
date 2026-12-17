@@ -482,4 +482,7 @@ export const LATE: LateTable = {
   day3: 'Rennen heute',
   day3Paid: 'Bezahlt',
   autoNext: 'Nächstes Rennen in {n}',
+  // S20 (§3.3.147): the events' Playgama board, off the event page
+  evPoints: 'Eventpunkte',
+  evPointsTip: 'Die Bestleistung jedes Events, addiert',
 };

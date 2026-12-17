@@ -480,4 +480,7 @@ export const LATE: LateTable = {
   day3: 'Cuộc đua hôm nay',
   day3Paid: 'Đã trả',
   autoNext: 'Cuộc đua tiếp theo sau {n}',
+  // S20 (§3.3.147): the events' Playgama board, off the event page
+  evPoints: 'Điểm sự kiện',
+  evPointsTip: 'Điểm cao nhất mỗi sự kiện, cộng dồn',
 };

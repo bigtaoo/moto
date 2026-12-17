@@ -480,4 +480,7 @@ export const LATE: LateTable = {
   day3: 'Bugünkü yarışlar',
   day3Paid: 'Ödendi',
   autoNext: 'Sonraki yarış {n} sn sonra',
+  // S20 (§3.3.147): the events' Playgama board, off the event page
+  evPoints: 'Etkinlik puanı',
+  evPointsTip: 'Her etkinliğin en iyisi, toplanmış',
 };

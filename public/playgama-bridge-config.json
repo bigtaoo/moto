@@ -45,6 +45,9 @@
     },
     {
       "id": "daily_points"
+    },
+    {
+      "id": "event_points"
     }
   ],
   "saas": {

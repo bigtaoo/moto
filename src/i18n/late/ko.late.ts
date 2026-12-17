@@ -478,4 +478,7 @@ export const LATE: LateTable = {
   day3: '오늘의 레이스',
   day3Paid: '지급 완료',
   autoNext: '{n}초 후 다음 레이스',
+  // S20 (§3.3.147): the events' Playgama board, off the event page
+  evPoints: '이벤트 포인트',
+  evPointsTip: '이벤트마다 최고 기록의 합계',
 };

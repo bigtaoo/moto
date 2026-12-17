@@ -481,4 +481,7 @@ export const LATE: LateTable = {
   day3: 'Balapan hari ini',
   day3Paid: 'Dibayar',
   autoNext: 'Balapan berikutnya dalam {n}',
+  // S20 (§3.3.147): the events' Playgama board, off the event page
+  evPoints: 'Poin event',
+  evPointsTip: 'Skor terbaik tiap event, dijumlahkan',
 };

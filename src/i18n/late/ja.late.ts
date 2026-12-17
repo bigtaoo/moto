@@ -479,4 +479,7 @@ export const LATE: LateTable = {
   day3: '今日のレース',
   day3Paid: '受け取り済み',
   autoNext: '{n}秒後に次のレース',
+  // S20 (§3.3.147): the events' Playgama board, off the event page
+  evPoints: 'イベントポイント',
+  evPointsTip: '各イベントのベストの合計',
 };

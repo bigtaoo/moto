@@ -64,7 +64,8 @@ export function openBoard(app: HTMLElement, which: platform.BoardId): void {
   if (ty === 'native_popup') return platform.showBoardPopup(which);
   const el = document.createElement('div');
   el.className = 'overlay boardview';
-  const head = which === 'daily_points' ? t('boardDaily') : tl('boardTitle');
+  const head =
+    which === 'daily_points' ? t('boardDaily') : which === 'event_points' ? tl('evPoints') : tl('boardTitle');
   el.innerHTML = `<div class="card small"><h2>${icon('star')} ${head}</h2><div class="rows"></div><button class="primary">${t('back')}</button></div>`;
   need<HTMLButtonElement>(el, 'button').onclick = () => el.remove();
   app.appendChild(el);

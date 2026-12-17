@@ -26,6 +26,13 @@ export const dailyBoardButton = (): string =>
     ? `<button class="shift dboardgo"><span>${icon('star')} ${t('boardDaily')}</span><small>${t('boardDailyTip')}</small></button>`
     : '';
 
+/** S20 (§3.3.147): the events' board, under the event's own week board on its page. Late strings: the
+ *  event page is in a chunk that has them already. */
+export const eventBoardButton = (label: string, tip: string): string =>
+  have()
+    ? `<button class="shift dboardgo evboardgo"><span>${icon('star')} ${label}</span><small>${tip}</small></button>`
+    : '';
+
 /** One board, as a card over whatever is behind it (src/view/boardView.ts, fetched on the first press). */
 export function openBoard(app: HTMLElement, which: platform.BoardId): void {
   void load('board', () => Promise.all([import('./boardView'), import('../i18n/late').then((l) => l.loadLate())])).then(

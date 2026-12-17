@@ -262,10 +262,10 @@ export function showRewarded(placement: string): Promise<boolean> {
  * takedowns, and the daily challenge's points. Both only ever climb, which is what lets `sent` below
  * hold the last number each one got and skip a write that would say the same thing again.
  */
-/** T11: `event_points` (every event's best, added up) is written only once the board exists in the console
- *  (src/eventBoard.ts); it is not in BOARDS, so nothing shows it until then. */
+/** T11: `event_points` (every event's best, added up); S20 (§3.3.147) made it in the console and added it
+ *  here, so a new name resends it too (src/eventBoard.ts). */
 export type BoardId = 'takedowns' | 'daily_points' | 'event_points';
-export const BOARDS: BoardId[] = ['takedowns', 'daily_points'];
+export const BOARDS: BoardId[] = ['takedowns', 'daily_points', 'event_points'];
 export type BoardType = 'not_available' | 'in_game' | 'native' | 'native_popup';
 export interface BoardEntry {
   name: string;
