@@ -100,6 +100,11 @@ export class Beats {
     );
   }
 
+  /** S19: a beat is up or waiting to come (the next race's countdown holds meanwhile). */
+  get busy(): boolean {
+    return this.running;
+  }
+
   /** The card closed (for the garage, say): stop, and tell the rest when it is back. The beat that was up
    *  when it closed counts as told. */
   clear(): void {

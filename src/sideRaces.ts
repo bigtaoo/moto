@@ -14,6 +14,7 @@ import * as funnel from './funnel';
 import type { Results } from './view/results';
 import type { World } from './sim/world';
 import { load } from './lazy';
+import { raceDay } from './tomorrow';
 
 /** What a side race needs of the app (src/app/director.ts): the save, the card, and the ways out of it. */
 export interface SideCtx {
@@ -40,6 +41,7 @@ export function finishFree(c: SideCtx, w: World, f: Free, falls: number): void {
     return;
   }
   const r = settleFree(c.save, w, f);
+  r.day = raceDay(c.save, today(), 'free'); // S19
   storeSave(c.save);
   tallyLater(c.save, w, falls);
   funnel.event('free_end', { place: r.place, stake: r.stake, paid: r.paid, div: f.div, tier: f.tier });
@@ -63,6 +65,7 @@ export function finishFree(c: SideCtx, w: World, f: Free, falls: number): void {
 /** A security shift is over: its bounty, then back to the cup or another shift. */
 export function finishShift(c: SideCtx, w: World, falls: number): void {
   const r = settleShift(c.save, w);
+  r.day = raceDay(c.save, today(), 'shift');
   storeSave(c.save);
   tallyLater(c.save, w, falls);
   funnel.event('shift_end', { caught: r.caught, of: r.of, cash: r.earned, n: c.shifts });
@@ -77,6 +80,7 @@ export function finishShift(c: SideCtx, w: World, falls: number): void {
 /** Today's challenge is over: one score, today's best kept, and the first run of the day paid. */
 export function finishDaily(c: SideCtx, w: World, falls: number): void {
   const r = settleDailyRace(c.save, w, falls, today());
+  r.day = raceDay(c.save, today(), 'daily');
   storeSave(c.save);
   tallyLater(c.save, w, falls);
   funnel.event('drace_end', { score: r.score.total, place: r.score.place, best: r.best, runs: r.runs, paid: r.paid });

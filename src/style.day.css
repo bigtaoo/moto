@@ -1,0 +1,37 @@
+/* S19 (§3.3.146): the results cards' day blocks (src/view/dayBits.ts) and the next race's countdown on the
+   main button (src/view/autoNext.ts). In the results chunk, not the first screen's style.css. */
+.tmrgift {
+  display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; padding: 6px 10px; text-align: left;
+  background: var(--yellow); border: 3px solid var(--ink); border-radius: 12px;
+}
+.tmrgift .ic { font-size: 24px; flex: none; }
+.tmrgift span { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+.tmrgift b { font-size: 16px; font-weight: 900; }
+.tmrgift small { font-size: 12px; font-weight: 700; opacity: 0.8; }
+.tmrgift em { font-style: normal; font-weight: 900; font-size: 20px; white-space: nowrap; }
+
+.day3 { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; padding: 3px 2px; font-size: 14px; font-weight: 700; text-align: left; }
+.day3 span { flex: none; }
+.day3 i { flex: 1; display: flex; gap: 4px; min-width: 36px; }
+.day3 u { flex: 1; height: 8px; border-radius: 4px; background: var(--ink); opacity: 0.14; }
+.day3 u.on { background: var(--yellow-dk); opacity: 1; }
+.day3 b { font-variant-numeric: tabular-nums; }
+.day3 em { font-style: normal; white-space: nowrap; opacity: 0.75; }
+.day3.done em { opacity: 1; color: var(--green); font-weight: 900; }
+
+/* a short landscape phone (the two-column card of style.landscape.css) shows the copy in the right column */
+#results .dayside { display: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #results .card > .tmrgift, #results .card > .day3 { display: none; }
+  #results .card .dayside { display: block; }
+  /* the gift between the main button and the garage: one line, title and cash */
+  #results .dayside .tmrgift { margin: 6px 0 0; padding: 2px 10px; gap: 8px; }
+  #results .dayside .tmrgift small { display: none; }
+  #results .dayside .tmrgift .ic { font-size: 18px; }
+  #results .dayside .tmrgift b { font-size: 15px; }
+  #results .dayside .tmrgift em { font-size: 17px; }
+}
+
+/* the countdown: the button's face fills from the left, the seconds left under its label */
+.card .again.auto { background-image: linear-gradient(90deg, rgba(22, 22, 26, 0.16) var(--auto, 0%), transparent var(--auto, 0%)); }
+.again .autonext { display: block; margin-top: 2px; font-size: 13px; font-weight: 800; opacity: 0.75; }

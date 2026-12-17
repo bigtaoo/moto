@@ -21,6 +21,7 @@ import * as tele from './telemetry';
 import { load } from './lazy';
 import { frameOf } from './rebirthGifts';
 import { doubleLeft } from './adCap';
+import { raceDay } from './tomorrow';
 
 /**
  * What a race counts beyond its pay -- the profile (S11, cup races: `prof`), the week, the book and S14's
@@ -66,6 +67,7 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
   save.cash += daily.cash + daily.firstWin;
   const ach = afterRace(save, { place, falls, kos: w.kos, near: w.flair.near, chain: w.flair.best });
   submitSane('takedowns', save.life.kos, takedownsWrong(save, w.kos));
+  const day = raceDay(save, today(), 'cup'); // S19: the day's races and tomorrow's gift
   storeSave(save);
   // the profile's count (S11) and the week, the book and S14's achievements, from their own chunk
   tallyLater(save, w, falls, {
@@ -118,6 +120,7 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
     // T13: and only while today's cap on it is not spent (src/adCap.ts)
     double: s.earned > 0 && platform.rewardedReady() && doubleLeft(save, 'double_cash') ? s.earned : 0,
     doubled: false,
+    day,
   };
   if (res.double) tele.adOffer('double_cash');
   return res;

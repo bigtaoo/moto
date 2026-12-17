@@ -471,6 +471,15 @@ export const LATE_EN = {
   mpRetry: 'Try again',
   mpRefresh: 'Refresh',
   mpMeters: '{n} m',
+  // S19 (§3.3.146): tomorrow's gift, the day's three races, the next race's countdown
+  tmrGift: "Tomorrow's gift",
+  tmrWhen: 'Come back tomorrow · ready in {n} h',
+  giftTitle: 'Your gift',
+  giftStreak: 'Day {n} in a row',
+  giftNext: "Race today for tomorrow's gift",
+  day3: 'Races today',
+  day3Paid: 'Paid',
+  autoNext: 'Next race in {n}',
 };
 
 export type LateKey = keyof typeof LATE_EN;

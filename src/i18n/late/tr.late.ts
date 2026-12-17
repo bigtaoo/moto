@@ -471,4 +471,13 @@ export const LATE: LateTable = {
   mpRetry: 'Tekrar dene',
   mpRefresh: 'Yenile',
   mpMeters: '{n} m',
+  // S19 (§3.3.146): tomorrow's gift, the day's three races, the next race's countdown
+  tmrGift: 'Yarının hediyesi',
+  tmrWhen: 'Yarın gel · {n} sa sonra hazır',
+  giftTitle: 'Hediyen',
+  giftStreak: 'Üst üste {n}. gün',
+  giftNext: 'Yarınki hediye için bugün yarış',
+  day3: 'Bugünkü yarışlar',
+  day3Paid: 'Ödendi',
+  autoNext: 'Sonraki yarış {n} sn sonra',
 };

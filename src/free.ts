@@ -12,6 +12,7 @@ import type { Save } from './meta';
 import { isOpen } from './opens';
 import { reached } from './garageRules';
 import { stageLabel, stageName } from './names';
+import type { DayOut } from './tomorrow';
 
 /** A track the player can ride: a division of a season they have been in. */
 export interface Scene {
@@ -112,6 +113,8 @@ export interface FreeResult {
   name: string;
   kos: number;
   time: number;
+  /** S19: the day's races and tomorrow's gift (src/tomorrow.ts). */
+  day?: DayOut;
 }
 
 /** Pay a free race's stake back into the save. The stake itself went when the race started. */

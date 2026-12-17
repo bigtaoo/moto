@@ -9,6 +9,8 @@ import { dayMult } from './rewards';
 import * as L from './sim/ladder';
 import { storeSave, type Save } from './meta';
 import * as funnel from './funnel';
+import { dayOf } from './metrics';
+import { takeGift, type Taken } from './tomorrow';
 
 /** The day multiplier of the stage the career is on: what the track's and the welcome's cash scale by. */
 export const liveMult = (save: Save): number => dayMult(L.stage(save.div, save.tier, save.endless).prize);
@@ -34,5 +36,12 @@ export function welcomeBack(save: Save): Gift | null {
   const g = visit(save, gameNow(), liveMult(save));
   storeSave(save);
   if (g) funnel.event('welcome_back', { away: g.away, cash: g.cash, show: g.show });
+  return g;
+}
+
+/** S19: the title is up on the day tomorrow's gift is good: taken (paid, kept, reported); a stale one dropped. */
+export function giftTake(save: Save): Taken | null {
+  const g = takeGift(save, dayOf(gameNow()));
+  storeSave(save);
   return g;
 }

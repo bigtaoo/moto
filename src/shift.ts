@@ -6,6 +6,7 @@ import * as C from './sim/config';
 import type { World } from './sim/world';
 import type { Save } from './meta';
 import { isOpen } from './opens';
+import type { DayOut } from './tomorrow';
 
 export interface ShiftResult {
   caught: number;
@@ -14,6 +15,8 @@ export interface ShiftResult {
   sweep: number;
   earned: number;
   time: number;
+  /** S19: the day's races and tomorrow's gift (src/tomorrow.ts). */
+  day?: DayOut;
 }
 
 /** Pay the shift into the save. */
