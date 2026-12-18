@@ -18,7 +18,7 @@
 .pips i.lock { background: none; outline: 1px dashed rgba(22, 22, 26, 0.3); outline-offset: -1px; }
 .up button {
   min-width: 82px; padding: 8px 10px; font-weight: 900; font-size: 16px; cursor: pointer;
-  background: var(--yellow); border: 3px solid var(--ink); border-radius: 10px;
+  background: var(--paper); color: var(--green); border: 3px solid var(--ink); border-radius: 10px; /* U02: a price plate */
 }
 .up button:disabled { background: var(--mute); color: var(--mute-ink); border-color: var(--mute-ink); cursor: default; }
 .garage { margin-top: 6px; text-align: left; }
@@ -31,7 +31,7 @@
 .ride span { font-size: 12px; font-weight: 700; color: var(--green); }
 .ride small { font-size: 12px; opacity: 0.75; line-height: 1.2; }
 .ride i { font-style: normal; font-weight: 900; font-size: 14px; margin-top: auto; padding-top: 2px; }
-.ride.riding { background: var(--yellow); cursor: default; }
+.ride.riding { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, var(--paper)); box-shadow: inset 0 0 0 2px var(--blue); cursor: default; }
 .ride.buy:not(:disabled) i { color: var(--green); }
 .ride:disabled { cursor: default; }
 .ride.buy:disabled, .ride.locked { opacity: 0.55; }
@@ -46,7 +46,7 @@
 .paint > i, .carry > i { font-style: normal; font-weight: 900; font-size: 13px; }
 .paint .sw { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); position: relative; }
 .paint .sw i { position: absolute; left: 11px; top: 11px; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--ink); }
-.paint.on, .carry.on { background: var(--yellow); }
+.paint.on, .carry.on { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, var(--paper)); box-shadow: inset 0 0 0 2px var(--blue); }
 .paint:disabled, .carry:disabled { cursor: default; }
 .paint.buy:disabled, .paint.locked, .carry:disabled:not(.on) { opacity: 0.55; }
 .paint.locked > i { font-size: 11px; }

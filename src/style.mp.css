@@ -65,7 +65,7 @@
 .mpnote.bad { background: var(--red); color: var(--paper); }
 .mpnote.good { background: var(--green); color: var(--ink); }
 .mpnote.wait span::after { content: ''; display: inline-block; width: 0.6em; animation: mpdots 1s steps(3) infinite; }
-.mprefresh { pointer-events: auto; font: inherit; font-weight: 900; border: 2px solid var(--ink); border-radius: 8px; background: var(--yellow); color: var(--ink); padding: 1px 8px; cursor: pointer; }
+.mprefresh { pointer-events: auto; font: inherit; font-weight: 900; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--green); padding: 1px 8px; cursor: pointer; }
 @keyframes mpin { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes mpdots { from { opacity: 0.3; } to { opacity: 1; } }
 /* the other humans out of sight: a chip on their edge of the screen, high for ahead, low for behind */

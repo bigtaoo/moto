@@ -6,7 +6,7 @@
 .shift.has { position: relative; }
 .shift.has::after {
   content: ''; position: absolute; top: -6px; right: -6px; width: 9px; height: 9px;
-  border-radius: 50%; background: var(--yellow); border: 2px solid var(--ink);
+  border-radius: 50%; background: var(--red); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--ink);
 }
 .wbrow b { color: var(--green); }
 /* the next two weeks: fourteen days in two rows of seven, each event its own colour */
@@ -28,7 +28,7 @@
 .trkhead > span { font-size: 18px; font-weight: 900; color: var(--yellow); display: flex; align-items: center; gap: 6px; }
 .trkhead small { font-size: 12px; opacity: 0.85; }
 .trkhead .bar { height: 8px; }
-.trkclaim { width: 100%; margin: 0 0 8px; background: var(--yellow); box-shadow: 0 3px 0 var(--ink); }
+.trkclaim { width: 100%; margin: 0 0 8px; color: var(--green); }
 .trows { display: flex; flex-direction: column; align-self: stretch; width: 100%; box-sizing: border-box; gap: 3px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
 .trow { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border: 2px solid var(--mute); border-radius: 8px; font-size: 13px; }
 .trow > em { flex: none; font-style: normal; font-weight: 900; width: 22px; text-align: center; opacity: 0.6; }
@@ -44,7 +44,7 @@
 .trow.got > small { color: var(--green); opacity: 1; }
 /* the event's page */
 .evban .evmut { font-weight: 900; color: var(--pink); }
-.evride { width: 100%; margin: 0 0 8px; background: var(--yellow); box-shadow: 0 3px 0 var(--ink); }
+.evride { --rim: inset 0 0 0 3px var(--green), inset 0 0 0 5px var(--paper); width: 100%; margin: 0 0 8px; color: var(--paper); background: var(--green); border-color: var(--ink); box-shadow: var(--rim), 0 3px 0 var(--ink); } /* the page's way on: a guide sign */
 .evpage .evboard .tl { padding: 2px 4px; }
 /* the welcome back */
 .wbgift { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px; margin-bottom: 8px; border: 3px solid var(--ink); border-radius: 12px; background: var(--yellow); }
@@ -62,4 +62,4 @@
   .wbtake { margin-top: 4px; }
 }
 .evboard { margin: 6px 0; }
-.evboard .tl.me { background: var(--yellow); border-radius: 6px; font-weight: 900; }
+.evboard .tl.me { border-radius: 2px; padding-left: 10px; font-weight: 900; box-shadow: inset 5px 0 0 var(--yellow), inset 7px 0 0 var(--ink); }

@@ -16,7 +16,9 @@
  *    freie / Rennen / zum / Thema" is one);
  *  - `overlap`: blocks of text that a button, another block of text or a small painted box lies over -- in
  *    the part of them that shows, and not counting what scrolls under a bar that stays put by design;
- *  - `scroll`: whether the page or anything on the screen scrolls up and down.
+ *  - `scroll`: whether the page or anything on the screen scrolls up and down;
+ *  - `green` (U02, §3.3.150): buttons painted solid in the guide sign's green -- a screen has one way on;
+ *  - `yellow`: buttons with the yellow anywhere in their background -- yellow is state, never a button.
  */
 export function probe() {
   const W = innerWidth;
@@ -86,6 +88,14 @@ export function probe() {
   const small = buttons.filter((b) => {
     const r = b.getBoundingClientRect();
     return Math.min(r.width, r.height) < 44;
+  });
+  // the road signs' two rules (docs/界面审計/落地方案.md §2.2); the token values, as computed styles give them
+  const GREEN = 'rgb(31, 122, 58)';
+  const YELLOW = 'rgb(242, 194, 48)';
+  const green = buttons.filter((b) => getComputedStyle(b).backgroundColor === GREEN);
+  const yellow = buttons.filter((b) => {
+    const cs = getComputedStyle(b);
+    return cs.backgroundColor === YELLOW || cs.backgroundImage.includes(YELLOW);
   });
   // every scroll position, to put back after the buttons have been scrolled to one by one
   const up = [];
@@ -222,5 +232,9 @@ export function probe() {
     overlap,
     overlapEx,
     scroll,
+    green: green.length,
+    greenEx: green.map((b) => words(b.textContent)),
+    yellow: yellow.length,
+    yellowEx: yellow.map((b) => words(b.textContent)),
   };
 }

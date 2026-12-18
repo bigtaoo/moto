@@ -8,7 +8,7 @@
    would only tell the player that the panels are different, which they are not. */
 :root {
   /* brand */
-  --yellow: #f2c230; /* the accent: prizes, the primary button, the player's row */
+  --yellow: #f2c230; /* warning and state: a hint, a prize being shown, the player's row edge (never a button since 3.3.150) */
   --yellow-dk: #c99a00; /* the same note as text on a pale ground, where the accent itself would glare */
   --ink: #16161a;
   --paper: #f4f4f0; /* every white surface and every white word on a dark one */
@@ -28,5 +28,25 @@
   --panel-warm: #f3efe2;
   --mute: #ddd; /* a button that cannot be pressed */
   --mute-ink: #888;
+  /* road signs (U02, 3.3.150; docs/界面审计/落地方案.md §2): green guides the way on (the one main
+     button), blue is a service or a way back (round buttons, the picked item, the board's title strip),
+     steel is the post and the frame. Bolts are the four dots on every board. */
+  --blue: #1d5fa8;
+  --steel: #7b828a;
+  --bolt: #d5d9dd;
+  --bolt-rim: #4a4f55;
+  /* four type sizes and nothing smaller than 11 px anywhere */
+  --fs-hero: clamp(34px, 7vw, 56px); /* the hero number: place, money won */
+  --fs-sign: 20px; /* what a sign says */
+  --fs-body: 15px;
+  --fs-label: 12px; /* small print under a button or a figure */
+  /* four movements: a board drops in and wobbles twice, a hanging one swings, a page slides, the next
+     thing to press breathes. With "calm motion" on, the first three are a short fade and the last stops. */
+  --t-drop: 320ms;
+  --t-swing: 240ms;
+  --t-swing-delay: 80ms;
+  --t-slide: 180ms;
+  --t-pulse: 2s;
+  --t-calm: 120ms;
   --font: 'DB Digits', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }

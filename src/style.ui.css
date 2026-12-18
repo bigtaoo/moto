@@ -8,8 +8,7 @@
    on, never for going back -- before this, the garage's way out was the biggest thing on the screen. */
 .back {
   display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto;
-  padding: 5px 11px; min-height: 34px; font: inherit; font-weight: 800; font-size: 13px;
-  background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; cursor: pointer;
+  font: inherit; font-weight: 800; border: 2px solid var(--ink); cursor: pointer; /* the blue round sign: style.signs.css */
 }
 .back .ic { width: 0.9em; height: 0.9em; }
 /* the way out sits at the top right of the head; the purse takes the row under it, instead of standing
@@ -69,14 +68,14 @@
   font-style: normal; display: block; margin-top: 2px; font-size: 12px; font-weight: 900; white-space: nowrap;
   padding: 2px 8px; border-radius: 999px; border: 2px solid transparent; line-height: 1.25;
 }
-.tagline.buy { background: var(--yellow); border-color: var(--ink); }
+.tagline.buy { background: var(--paper); color: var(--green); border-color: var(--ink); } /* U02: a price is a plate with green words */
 .tagline.owned { border-color: var(--ink); }
 .tagline.on { opacity: 0.75; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 .tagline.locked { opacity: 0.7; font-size: 11px; }
 /* a ride's price is the same offer in the same pill; it is written into the card's own last line, so the
    rule has to out-rank the plain green text style style.css gives it */
 .rides .ride.buy:not(:disabled) i {
-  align-self: flex-start; color: var(--ink); background: var(--yellow);
+  align-self: flex-start; color: var(--green); background: var(--paper);
   border: 2px solid var(--ink); border-radius: 999px; padding: 1px 9px; font-size: 13px;
 }
 /* the weapons' prices run to five digits at Legend, so their cards may be wider than the hats' */
@@ -87,11 +86,11 @@
    out into every pile-up and every fall. Mirrors the taunt, on the left, where the steering thumb is. */
 .brakebtn {
   position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: 20%; display: none; pointer-events: auto; cursor: pointer;
-  border: 3px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink);
+  border: 3px solid var(--ink);
   font: 900 19px var(--font); padding: 12px 22px; min-height: 48px; touch-action: none;
 }
 .brakebtn.on { display: block; }
-.brakebtn:active { background: var(--yellow); transform: translateY(2px); }
+.brakebtn:active { background: var(--ink); transform: translateY(2px); }
 
 /* ---------- the pickers (3.3.69) ----------
    A page's own one-line explanation, above whatever it asks for. */
@@ -104,7 +103,7 @@
   white-space: nowrap; padding: 7px 4px; min-height: 36px; font: inherit; font-weight: 800; font-size: 14px;
   background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; cursor: pointer;
 }
-.subpage .bet.on { background: var(--yellow); box-shadow: 0 2px 0 var(--ink); }
+.subpage .bet.on { background: var(--blue); color: var(--paper); box-shadow: 0 2px 0 var(--ink); } /* U02: picked is blue */
 /* One column of stages: the names run long in every language, so two would wrap to three lines. */
 .subpage .tiles.scenes { grid-template-columns: 1fr; gap: 5px; margin: 0; }
 .subpage .tiles.scenes .shift { min-height: 44px; }
@@ -131,7 +130,7 @@
 /* S11: the profile in the title card's other corner; the frame on what the arrow keys or a pad have
    focused (menuNav.ts puts .kbnav on the page; a pointer press takes it off); the second settings page. */
 .iconbtn.profgo { right: auto; left: 10px; }
-.kbnav :focus { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 6px var(--ink); }
+.kbnav :focus { outline: 3px solid var(--blue); outline-offset: 2px; }
 .opt.vol { cursor: default; } .opt.vol input { width: 46%; accent-color: var(--ink); }
 .opt.danger { background: var(--red); color: #fff; }
 .wipeask { margin: 10px 0; font-weight: 800; }
@@ -148,7 +147,7 @@
 .tl.calgo:active { background: var(--panel); }
 /* T07: a missed day's run can be mended on the calendar: a pink dot on the flame's row */
 .tl.streak.mend > span:first-child::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--pink); vertical-align: middle; }
-.iconbtn.storego { right: auto; left: 56px; }
+.iconbtn.storego { right: auto; left: 62px; }
 
 /* T02 (3.3.118): a chunk that failed twice (src/lazy.ts) says so here, low in the middle, above every card
    and below nothing that must stay tappable: the button that asked stays live behind it. */
@@ -158,4 +157,4 @@
   background: var(--ink); color: var(--paper); border: 2px solid var(--paper); border-radius: 12px; font-size: 14px; font-weight: 800;
 }
 .loadnote.on { display: flex; }
-.loadnote button { pointer-events: auto; min-height: 36px; padding: 4px 12px; font: inherit; background: var(--yellow); border: 2px solid var(--paper); border-radius: 8px; cursor: pointer; }
+.loadnote button { pointer-events: auto; min-height: 36px; padding: 4px 12px; font: inherit; background: var(--paper); color: var(--green); font-weight: 900; border: 2px solid var(--paper); border-radius: 8px; cursor: pointer; }
