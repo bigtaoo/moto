@@ -10,6 +10,13 @@
 .dc.wk .adstep { margin-left: 6px; }
 .store { display: flex; flex-direction: column; gap: 8px; text-align: left; }
 .subpage .card.small:has(.store), .subpage .card.small:has(.dc.swap) { max-width: min(360px, calc(100vw - 32px)); }
+/* U01 (§3.3.149): on a landscape screen the daily page lays its tasks in two columns (style.pages.css), and
+   the 360 px above -- meant for the upright card with a swap button on every row -- left each column 165 px:
+   the button covered the words, a task ran one word a line and the second column's buttons were cut off.
+   It takes the width every other page gets there. */
+@media (orientation: landscape) and (min-width: 560px) {
+  .overlay.subpage .card.small:has(.dc.swap) { max-width: min(680px, calc(100vw - 32px)); }
+}
 .store .item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--panel-warm); }
 .store .item .art { display: flex; gap: 4px; flex: none; }
 .store .item .art > * { width: 44px; height: 44px; margin: 0; flex: none; }

@@ -1,0 +1,84 @@
+// The UI audit's ruler (U01, §3.3.149): the same walk as scripts/ui_audit_shots.mjs, but at each screen it
+// reads numbers off the page instead of taking a PNG -- the main button's box and whether it is on the first
+// screen, buttons out of reach, buttons under 44 px, the smallest text, text squeezed to one word a line,
+// text lying under something else, and whether the screen scrolls. What each number counts is in probe.mjs.
+//
+//   npm run build
+//   node scripts/ui_audit/measure.mjs dist <outdir> [--lang de,zh] [--view 1280x720,384x636]
+//
+// Prints one row per screen per size and writes the same rows to <outdir>/measure.json and measure.md, so a
+// card's before and after can be put side by side (U02-U08 measure the screens they redo the same way).
+
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { auditArgs, runAudit } from './flow.mjs';
+import { probe } from './probe.mjs';
+import { SCREENS, Session } from './session.mjs';
+
+/** A session that measures where the audit's session photographs. */
+class MeasureSession extends Session {
+  rows = [];
+
+  async shot(screen) {
+    await this.settle();
+    const m = await this.b.evaluate(`(${probe})()`);
+    this.rows.push({ tag: this.tag, screen, ...m });
+    this.done.add(screen);
+    this.skipped.delete(screen);
+    console.log(` ${line(this.tag, screen, m)}`);
+  }
+
+  /** The clean backdrops are pictures of the scene with nothing on it: nothing to measure. */
+  async clean(screen) {
+    this.done.add(screen);
+  }
+}
+
+const cell = (s) => String(s).replace(/\|/g, '/');
+const primaryCell = (p) => (p ? `${p.x},${p.y} ${p.w}x${p.h}${p.in ? '' : ' OUT'}` : '-');
+const fontCell = (f) => (f ? `${f.px} "${f.text.slice(0, 18)}"` : '-');
+
+function line(tag, screen, m) {
+  return [
+    tag.padEnd(14),
+    screen.padEnd(16),
+    `main ${primaryCell(m.primary)}`.padEnd(26),
+    `out ${m.out}`,
+    `<44 ${m.small}`,
+    `font ${fontCell(m.font)}`.padEnd(30),
+    `1word ${m.squeezed}`,
+    `over ${m.overlap}`,
+    m.scroll ? 'scrolls' : '',
+  ].join('  ');
+}
+
+function table(rows) {
+  const head =
+    '| size | screen | main button | in first screen | out of view | under 44 px | smallest text | one word a line | text under something | scrolls |';
+  const out = [head, '|---|---|---|---|---|---|---|---|---|---|'];
+  for (const r of rows) {
+    const p = r.primary;
+    out.push(
+      `| ${r.tag} | ${r.screen} | ${p ? `${p.x},${p.y} ${p.w}×${p.h}` : '-'} | ${p ? (p.in ? 'yes' : '**no**') : '-'} | ${r.out ? `**${r.out}**` : 0} | ${r.small} | ${cell(fontCell(r.font))} | ${r.squeezed ? `**${r.squeezed}**` : 0} | ${r.overlap} | ${r.scroll ? 'yes' : ''} |`,
+    );
+  }
+  return `${out.join('\n')}\n`;
+}
+
+const { dist, out, langs, sizes } = auditArgs(
+  process.argv.slice(2),
+  'usage: node scripts/ui_audit/measure.mjs <dist> <outdir> [--lang de,zh] [--view 1280x720,...]',
+);
+const OUT = resolve(out);
+mkdirSync(OUT, { recursive: true });
+const sessions = await runAudit(
+  resolve(dist),
+  langs,
+  sizes,
+  (b, c, lang, view) => new MeasureSession(b, c, OUT, lang, view),
+);
+const order = (r) => SCREENS.indexOf(r.screen);
+const rows = sessions.flatMap((s) => [...s.rows].sort((a, b) => order(a) - order(b)));
+writeFileSync(join(OUT, 'measure.json'), `${JSON.stringify(rows, null, 1)}\n`);
+writeFileSync(join(OUT, 'measure.md'), table(rows));
+console.log(`\n${rows.length} screens measured; ${join(OUT, 'measure.md')}`);
