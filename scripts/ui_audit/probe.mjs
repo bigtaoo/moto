@@ -18,7 +18,10 @@
  *    the part of them that shows, and not counting what scrolls under a bar that stays put by design;
  *  - `scroll`: whether the page or anything on the screen scrolls up and down;
  *  - `green` (U02, §3.3.150): buttons painted solid in the guide sign's green -- a screen has one way on;
- *  - `yellow`: buttons with the yellow anywhere in their background -- yellow is state, never a button.
+ *  - `yellow`: buttons with the yellow anywhere in their background -- yellow is state, never a button;
+ *  - `things` (U03, §3.3.151): the separate things the first screen shows, unscrolled -- a button, a small
+ *    painted box (a plate, a sign, a chip) or a block of text, counted once with all it holds. A box that
+ *    holds two buttons or more is a board, not a thing: what is on it is counted instead.
  */
 export function probe() {
   const W = innerWidth;
@@ -44,10 +47,11 @@ export function probe() {
   const cut = (a, b) =>
     Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 &&
     Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.4 * Math.min(a.bottom - a.top, b.bottom - b.top);
-  // the part of the page an element can show in: the viewport, cut by every box above it that clips
-  const view = (el) => {
+  // the part of the page an element can show in: the viewport, cut by every box above it that clips (and, for
+  // a block's own lines, by the block itself: an ellipsis row hides what runs past its end, U03)
+  const view = (el, self = false) => {
     let v = { left: 0, top: 0, right: W, bottom: H };
-    for (let e = el.parentElement; e && e !== document.documentElement; e = e.parentElement) {
+    for (let e = self ? el : el.parentElement; e && e !== document.documentElement; e = e.parentElement) {
       const cs = getComputedStyle(e);
       if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
       const c = e.getBoundingClientRect();
@@ -186,7 +190,7 @@ export function probe() {
     );
   };
   const shown = new Map();
-  for (const [blk, ls] of lines) shown.set(blk, ls.map((l) => clip(l, view(blk))).filter(Boolean));
+  for (const [blk, ls] of lines) shown.set(blk, ls.map((l) => clip(l, view(blk, true))).filter(Boolean));
   for (const [blk, ls] of shown) {
     const mine = pinned(blk);
     const apart = (e) => !e.contains(blk) && !blk.contains(e) && (!pinned(e) || pinned(e) === mine);
@@ -213,6 +217,15 @@ export function probe() {
   }
   tapAll.remove();
 
+  // ---- separate things on the first screen
+  const inView = (e) =>
+    !!clip(e.getBoundingClientRect(), view(e)) &&
+    !!clip(e.getBoundingClientRect(), { left: 0, top: 0, right: W, bottom: H });
+  const cands = [...new Set([...buttons, ...painted, ...blocks.keys()])].filter((e) => e !== root && inView(e));
+  const isBtn = (e) => buttons.includes(e);
+  const board = (e) => !isBtn(e) && buttons.filter((b) => b !== e && e.contains(b)).length >= 2;
+  const things = cands.filter((e) => !board(e) && !cands.some((o) => o !== e && !board(o) && o.contains(e)));
+
   const scrolls = (e) => {
     const cs = getComputedStyle(e);
     return /auto|scroll/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 1;
@@ -236,5 +249,7 @@ export function probe() {
     greenEx: green.map((b) => words(b.textContent)),
     yellow: yellow.length,
     yellowEx: yellow.map((b) => words(b.textContent)),
+    things: things.length,
+    thingsEx: things.map((e) => words(e.textContent) || e.className),
   };
 }

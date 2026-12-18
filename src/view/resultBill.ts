@@ -1,7 +1,8 @@
-// The cup race's bill and the fold under it (S09, out of results.ts). With the details closed the card
-// shows the prize, the two lines that paid the most besides it and the totals (src/bill.ts picks them);
-// the details hold the whole bill (achievements too: a beat the player leaves before is not lost), the show
-// purse's lines, the feud, the cup table and the day.
+// The cup race's bill and the fold under it (S09, out of results.ts). U03 (§3.3.151): the fold's handle is the
+// race's money plate -- what it paid, counting up, the prize and the line that paid the most besides it --
+// and the fold holds the rest: the race time, the whole bill (achievements too: a beat the player leaves
+// before is not lost), the pit's lines, the show purse, the feud, the cup table, the day, the wallet, the
+// security shift and the way to the menu. The cup's progress is a route sign of its own beside it.
 
 import { icon } from './icons';
 import { GRUDGE_BONUS } from '../sim/config';
@@ -70,12 +71,6 @@ const pitRows = (res: RaceResult) =>
     .map((l) => row(l.label, l.cash ? `+${money(l.cash)}` : '', l.cash ? 'good pit' : 'pit'))
     .join('');
 
-/** The closed bill: the prize, the biggest lines, the totals. */
-export function billHtml(res: RaceResult): string {
-  const purse = res.show > 0 ? row(tl('showCash'), money(res.show), 'total purse') : '';
-  return `<div class="rows">${billRows(res, highlights(billLines(res)))}${purse}</div>`;
-}
-
 /** The whole bill, line by line, for the details; the achievements, paid on top, under the total. */
 function fullBill(res: RaceResult): string {
   const ach = res.ach.map((a) => row(`${icon('star')} ${t(`a_${a.id}` as Key)}`, `+${money(a.pay)}`, 'good')).join('');
@@ -107,9 +102,18 @@ function newsLine(res: RaceResult): string {
   return '';
 }
 
-/** The race's background -- the whole bill, cup, challenges, feud, grudges -- one tap away under the pay. */
-export function more(res: RaceResult, d: DailyOutcome, n: number): string {
+/** The race's background -- the whole bill, cup, challenges, feud, grudges, and `extra` on top -- one tap on
+ *  the money plate away. The plate's figure counts up (resultsScreen.ts); its two lines are the prize and the
+ *  biggest earner after it; its foot is the news the fold holds, or the word for the fold. */
+export function more(res: RaceResult, d: DailyOutcome, n: number, extra: string): string {
+  const two = highlights(
+    billLines(res).filter((l) => l.key !== 'firstWin'),
+    1,
+  )
+    .map((l) => lineRow(res, l))
+    .join('');
   const body =
+    extra +
     fullBill(res) +
     feudCard(res) +
     leagueHtml(res.league) +
@@ -117,8 +121,7 @@ export function more(res: RaceResult, d: DailyOutcome, n: number): string {
     (res.grudges.length
       ? `<div class="grudges">${tl('holding')} <b>${res.grudges.join(', ')}</b><br><small>${tl('grudgeTip', { n: GRUDGE_BONUS })}</small></div>`
       : '');
-  const news = newsLine(res);
-  return `<details class="more"><summary><span>${tl('details')}</span>${news ? `<em>${news}</em>` : ''}</summary>${body}</details>`;
+  return `<details class="more"><summary class="earn"><span>${t('earned')}</span><b>${money(res.earned)}</b>${two}<em>${newsLine(res) || tl('details')}</em></summary><div class="body">${body}</div></details>`;
 }
 
 /**
@@ -166,21 +169,42 @@ function feudCard(res: RaceResult): string {
   return '';
 }
 
-/** The cup table after this race (the top 3 and the player), and how the cup ended if it did. */
-/**
- * T10 (§3.3.126): the cup in the right half of a wide results card, under where to go next -- the races
- * of the run as pips, then the same table and goal line the details hold (which hide theirs there, so it
- * is never told twice). Narrower screens have no room beside the buttons and keep it in the details.
- */
-export function goalHtml(l: League): string {
-  const pips = Array.from(
-    { length: l.races },
-    (_, i) => `<i class="${i < l.race ? 'done' : ''}${i === l.race - 1 ? ' now' : ''}"></i>`,
-  ).join('');
-  return `<div class="goalcol">${leagueHtml(l, `<div class="goalpips">${pips}</div>`)}</div>`;
+/** How the cup ended, or what the next race is for (the finale scores double: career.ts FINALE_PTS; and,
+ *  while it runs, the points to the places that go up, 3.3.59). */
+function cupLine(l: League): [string, boolean] {
+  const e = l.end;
+  const bonus = e?.bonus ? ` +${money(e.bonus)}` : '';
+  // the last division promotes nobody, so "top 3 go up" would be a lie there: say what it really takes
+  if (e?.onGate) return [tl('through', { o: ord(e.rank), n: e.bonus }), true];
+  if (e?.champion) return [tl('champion', { n: e.bonus }), true];
+  if (e?.promoted) return [tl('promoted', { o: ord(e.rank) }) + bonus, true];
+  if (e)
+    return [
+      `${tl('cupRank', { o: ord(e.rank) })}${bonus} · ${tl(e.last ? (e.gateNext ? 'topAgain' : 'topWin') : 'top3')}`,
+      false,
+    ];
+  const fin = l.race === l.races - 1 ? `${tl('final')} · ${t('x2pts')}` : '';
+  return [[fin, l.goal].filter(Boolean).join(' · '), false];
 }
 
-function leagueHtml(l: League, pips = ''): string {
+const cupName = (l: League) =>
+  `${tl('cupHead', { div: l.div })} · ${l.end ? tl('final') : tl('raceN', { n: l.race, m: l.races })}`;
+
+/**
+ * U03: the cup as a blue route sign -- a stop for every race (run: ticked; this one: lit; to come: empty) to a
+ * flag at the end, and the cup's one line under it. The table is in the fold.
+ */
+export function routeHtml(l: League): string {
+  const stops = Array.from(
+    { length: l.races },
+    (_, i) => `<i class="${i < l.race - 1 ? 'done' : i < l.race ? 'now' : ''}"></i>`,
+  ).join('');
+  const [line, win] = cupLine(l);
+  return `<div class="route${win ? ' win' : ''}"><b>${cupName(l)}</b><p>${stops}${icon('flag')}</p>${line ? `<small>${line}</small>` : ''}</div>`;
+}
+
+/** The cup table after this race (the top 3 and the player), and how the cup ended if it did. */
+function leagueHtml(l: League): string {
   const rows = l.table
     .filter((r) => r.rank <= 3 || r.me)
     .map(
@@ -188,22 +212,7 @@ function leagueHtml(l: League, pips = ''): string {
         `<div class="st ${r.me ? `me${l.plate ? ' plate' : ''}${l.frame ? ` fr fr-${l.frame}` : ''}` : ''} ${r.rank <= 3 ? 'up' : ''}"><span>${r.rank}. ${r.name}</span><b>${r.pts}</b></div>`,
     )
     .join('');
-  const e = l.end;
-  const bonus = e?.bonus ? ` +${money(e.bonus)}` : '';
-  // the last division promotes nobody, so "top 3 go up" would be a lie there: say what it really takes
-  const head = e
-    ? e.onGate
-      ? `<div class="cupend win">${tl('through', { o: ord(e.rank), n: e.bonus })}</div>`
-      : e.champion
-        ? `<div class="cupend win">${tl('champion', { n: e.bonus })}</div>`
-        : e.promoted
-          ? `<div class="cupend win">${tl('promoted', { o: ord(e.rank) })}${bonus}</div>`
-          : `<div class="cupend">${tl('cupRank', { o: ord(e.rank) })}${bonus} · ${tl(e.last ? (e.gateNext ? 'topAgain' : 'topWin') : 'top3')}</div>`
-    : '';
-  // after the second-to-last race, say what is coming: the finale scores double (career.ts FINALE_PTS)
-  // and, while it runs, the one thing the next race is for: the points to the places that go up (3.3.59)
-  const fin = !e && l.race === l.races - 1 ? `${tl('final')} · ${t('x2pts')}` : '';
-  const goal = [fin, l.goal].filter(Boolean).join(' · ');
-  const next = goal ? `<div class="cupend">${goal}</div>` : '';
-  return `<div class="cup"><div class="cuphead">${tl('cupHead', { div: l.div })} · ${e ? tl('final') : tl('raceN', { n: l.race, m: l.races })}</div>${pips}${head}${rows}${next}</div>`;
+  const [line, win] = cupLine(l);
+  const cl = (s: string) => `<div class="cupend${win ? ' win' : ''}">${s}</div>`;
+  return `<div class="cup"><div class="cuphead">${cupName(l)}</div>${l.end ? cl(line) : ''}${rows}${!l.end && line ? cl(line) : ''}</div>`;
 }

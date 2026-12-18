@@ -1,5 +1,5 @@
 // The headless smoke test (S03; T03 split it into scripts/smoke/ and gave it the screens S11–S17 added):
-// the built game in headless Chrome, on a fake clock the script steps itself, in eight runs that each load
+// the built game in headless Chrome, on a fake clock the script steps itself, in nine runs that each load
 // the game afresh with a save of their own --
 //
 //   veteran    a veteran's race, its results, the garage, every door on the title card, the three side
@@ -10,6 +10,7 @@
 //   store      the same save where the host sells something (?fakeads): the store, and one thing bought
 //   fresh      a new player's title card and its More page after races 1 to 6 (T06: one new door a race)
 //   portrait   a phone held upright, 390 × 844
+//   event      an event run to its results, on the week's event day (U03)
 //   blocked    two chunks the network will not give, then gives
 //   offline    no relay answers: the More page has no online door (T17)
 //   online     a relay of our own, and one race on it between this desktop and a phone (T17)
@@ -30,6 +31,7 @@ import { veteran } from './smoke/veteran.mjs';
 import { screens, store } from './smoke/screens.mjs';
 import { blocked, fresh, portrait } from './smoke/edges.mjs';
 import { offline, online } from './smoke/online.mjs';
+import { event } from './smoke/event.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (name) => {
@@ -39,7 +41,7 @@ const flag = (name) => {
 const DIR = resolve(argv[0] && !argv[0].startsWith('--') ? argv[0] : 'dist');
 const SHOTS = flag('shots') ? resolve(flag('shots')) : '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const RUNS = { veteran, screens, store, fresh, portrait, blocked, offline, online };
+const RUNS = { veteran, screens, store, fresh, portrait, event, blocked, offline, online };
 const only = flag('only');
 if (only && !RUNS[only]) {
   console.error(`no run called ${only} (${Object.keys(RUNS).join(', ')})`);

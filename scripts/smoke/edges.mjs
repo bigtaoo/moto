@@ -2,7 +2,7 @@
 // and a chunk the network will not give.
 
 import { CURRENT, VETERAN } from './shim.mjs';
-import { MORE, PAGE, RESULTS, SHOWN, SUBPAGE, TITLE } from './checks.mjs';
+import { MORE, ON_FIRST, PAGE, RESULTS, SHOWN, SUBPAGE, TITLE } from './checks.mjs';
 import { QUERY, toTitle } from './veteran.mjs';
 
 /** The doors a system opens (T06, src/opens.ts), by class, on the card or on its More page. The rides are a
@@ -37,22 +37,30 @@ export async function fresh(b, c) {
     'new player 1: the day on the card',
     `['.tmrgift', '.day3'].every((s) => [...document.querySelectorAll('#results ' + s)].some((e) => e.offsetParent))`,
   );
-  // a short landscape phone (the A16's Chrome leaves 748x241): the gift in one line between the main button and
-  // the garage, all of it on the first screen
+  // a short landscape phone (the A16's Chrome leaves 748x241): U03, the place and its money on the left, the
+  // route, the main button and one row of plates under it on the right -- the double, the garage, the gift
+  // and the day's races -- all of it on the first screen, nothing to scroll
   await b.cdp('Emulation.setDeviceMetricsOverride', { width: 748, height: 241, deviceScaleFactor: 1, mobile: true });
   await c.fact(
-    'new player 1: the gift on a short landscape screen',
-    `(() => { const r = (s) => document.querySelector('#results ' + s)?.getBoundingClientRect();
-      const g = r('.dayside .tmrgift'), a = r('.again'), t = r('.acts > .tiles');
-      return !!g && !!a && !!t && g.height > 0 && g.height <= 40 && g.top >= a.bottom && g.bottom <= t.top && g.bottom <= innerHeight; })()`,
+    'new player 1: the card on a short landscape screen',
+    `${ON_FIRST('.post', 'summary.earn', '.route', '.again', '.dayrow .garagego', '.dayrow .tmrgift', '.dayrow .day3')}
+      && (() => { const r = (s) => document.querySelector('#results ' + s).getBoundingClientRect();
+        const o = document.querySelector('#results'); return r('.dayrow .tmrgift').top >= r('.again').bottom && r('.post').right <= r('.again').left
+          && o.scrollHeight <= o.clientHeight + 1; })()`,
   );
   await b.cdp('Emulation.setDeviceMetricsOverride', { width: b.w, height: b.h, deviceScaleFactor: 1, mobile: false });
-  await c.reach('new player 1: the countdown', `!!document.querySelector('#results .again.auto .autonext')`, {
-    // the beats run on real timers (src/view/resultBeat.ts), so this waits in real time too
-    n: 4,
-    tries: 600,
-    real: 50,
-  });
+  // U03: the countdown is a bar along the main button's foot
+  await c.reach(
+    'new player 1: the countdown',
+    `(() => { const a = document.querySelector('#results .again.auto'); const n = a?.querySelector('.autonext');
+    return !!n && n.getBoundingClientRect().bottom <= a.getBoundingClientRect().bottom && n.getBoundingClientRect().height <= 8; })()`,
+    {
+      // the beats run on real timers (src/view/resultBeat.ts), so this waits in real time too
+      n: 4,
+      tries: 600,
+      real: 50,
+    },
+  );
   await c.reach('new player 1: on by itself', `!(${RESULTS})`, { n: 30, tries: 40 });
   console.log(
     `      the card went on to: ${await b.evaluate(`__game.state + (document.querySelector('#garage:not(.hidden)') ? ' (the garage stop)' : '')`)}`,

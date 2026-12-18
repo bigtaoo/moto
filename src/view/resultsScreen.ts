@@ -6,7 +6,7 @@ import type { Save } from '../meta';
 import { t, ord, money } from '../i18n';
 import { tl } from '../i18n/late';
 import { garageButton } from './garage';
-import { rollAt, ROLL_MS } from '../bill';
+import { rollAt } from '../bill';
 import { shiftOpen, type ShiftResult } from '../shift';
 import type { FreeResult } from '../free';
 import type { DailyRaceResult } from '../dailyRace';
@@ -19,7 +19,7 @@ import {
   type FreeActions,
   type ShiftActions,
 } from './sideResults';
-import { NEW, againLabel, billHtml, goalHtml, more } from './resultBill';
+import { NEW, againLabel, routeHtml, more } from './resultBill';
 import { Beats } from './resultBeat';
 import { MOTION } from './motion';
 import { sfx } from './audio';
@@ -28,11 +28,14 @@ import { load } from '../lazy';
 import { eventHtml, type EventResult, type EventActions } from './eventResults';
 import { addDay } from './dayBits';
 import { AutoNext } from './autoNext';
+import '../style.road.css';
 
 import type { RaceResult, ResultActions } from './results';
 
 /** How long the screen is up before a tap or key on it counts. */
 const ARM_MS = 600;
+/** U03: the money plate's figure counts up this long (calm motion: it is just there). */
+const ROLL_MS = 600;
 
 export class ResultsScreen {
   private shownAt = 0;
@@ -111,6 +114,7 @@ export class ResultsScreen {
   showShift(r: ShiftResult, save: Save, on: ShiftActions): void {
     this.shownAt = performance.now();
     const card = this.el.querySelector('.card') as HTMLElement;
+    this.el.classList.remove('road');
     card.innerHTML = shiftHtml(r, save);
     addDay(card, r.day);
     const guard = (f: () => void) => () => {
@@ -128,6 +132,7 @@ export class ResultsScreen {
     this.shownAt = performance.now();
     const card = this.el.querySelector('.card') as HTMLElement;
     const can = save.cash >= r.stake;
+    this.el.classList.remove('road');
     card.innerHTML = freeHtml(r, save, can);
     addDay(card, r.day);
     addDare(card, r.name);
@@ -145,6 +150,7 @@ export class ResultsScreen {
   showDailyRace(r: DailyRaceResult, save: Save, on: DailyRaceActions): void {
     this.shownAt = performance.now();
     const card = this.el.querySelector('.card') as HTMLElement;
+    this.el.classList.remove('road');
     card.innerHTML = dailyRaceHtml(r, save);
     addDay(card, r.day);
     addDare(card, r.name);
@@ -161,6 +167,7 @@ export class ResultsScreen {
   showEvent(r: EventResult, save: Save, on: EventActions): void {
     this.shownAt = performance.now();
     const card = this.el.querySelector('.card') as HTMLElement;
+    this.el.classList.remove('road');
     card.innerHTML = eventHtml(r, save);
     addDay(card, r.day);
     const guard = (f: () => void) => () => {
@@ -181,16 +188,13 @@ export class ResultsScreen {
     // a new player's first results are just the race: the day's challenges and the way back to the title
     // come in from the 2nd (save.races counts this race already)
     const n = save.races;
-    card.innerHTML = `
-      <h2 class="${res.place === 1 ? 'win' : ''}">${t('place', { o: ord(res.place) })}</h2>
-      <div class="sub">${tl('unitS', { n: res.time.toFixed(1) })}</div>
-      ${billHtml(res)}
-      ${n >= NEW.double && res.double > 0 && !res.doubled ? `<button class="double"><span>${icon('play')} ${tl('double', { n: res.double })}</span><small>${tl('watchAd')}</small></button>` : ''}
-      ${more(res, d, n)}
-      <div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.show ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>
-      <div class="acts"><button class="primary again">${againLabel(res.league)}</button>
-      <div class="tiles">${garageButton(save)}${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${tl('toMenu')}</button>` : ''}</div>
-      ${goalHtml(res.league)}</div>`;
+    // U03 (§3.3.151): no board -- the place on a diamond sign on its pole, the money plate beside it (the
+    // fold's handle), the cup's route sign, the main button and one row of plates: the ad's double, the
+    // garage, tomorrow's gift and the day's races (addDay). Everything else is in the fold.
+    const p = res.place;
+    const extra = `<div class="sub">${tl('unitS', { n: res.time.toFixed(1) })}</div><div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.show ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div><div class="tiles">${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${tl('toMenu')}</button>` : ''}</div>`;
+    card.innerHTML = `<div class="head"><div class="post ${p < 4 ? `p${p}` : 'low'}"><div class="dia"><span>${t('place', { o: ord(p) }).replace(/\d+(st|nd|rd|th|re|e|\.º|º|\.|-е)?/, '<b>$&</b>')}</span></div></div>${more(res, d, n, extra)}</div><div class="side">${routeHtml(res.league)}<button class="primary again">${againLabel(res.league)}</button><div class="dayrow">${n >= NEW.double && res.double > 0 && !res.doubled ? `<button class="double"><span>${icon('play')} ${tl('double', { n: res.double })}</span><small>${tl('watchAd')}</small></button>` : ''}${garageButton(save)}</div></div>`;
+    this.el.classList.add('road');
     addDay(card, res.day);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
@@ -235,7 +239,7 @@ export class ResultsScreen {
     const to = res.earned;
     this.rolled = { res, to };
     cancelAnimationFrame(this.roll);
-    const b = card.querySelector<HTMLElement>('.rows .earned b');
+    const b = card.querySelector<HTMLElement>('.earn > b');
     if (!b || from === to) return 0;
     if (MOTION.calm) {
       sfx.coin();
@@ -244,7 +248,7 @@ export class ResultsScreen {
     const t0 = performance.now();
     const step = () => {
       const ms = performance.now() - t0;
-      b.textContent = money(rollAt(from, to, ms));
+      b.textContent = money(rollAt(from, to, ms, ROLL_MS));
       if (ms < ROLL_MS) this.roll = requestAnimationFrame(step);
       else sfx.coin();
     };
