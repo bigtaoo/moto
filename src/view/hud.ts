@@ -105,12 +105,13 @@ export class Hud {
         <div class="top">
           <div class="place"><b>8</b><span>/8</span></div>
           <div class="hp"></div>
+          <div class="league"></div>
           <div class="grow"></div>
+          <div class="cash">$0</div>
           <button class="pausebtn" aria-label="${t('pause')}">${icon('pause')}</button>
         </div>
         <div class="prog"><div class="fill"></div></div>
         <div class="heat"></div>
-        <div class="cash">$0</div>
         <div class="labels"></div>
         <div class="slap l"></div>
         <div class="slap r"></div>
@@ -123,7 +124,6 @@ export class Hud {
              for the one second they are up, a call-out paints over them rather than behind (3.3.81) -->
         <div class="pops"></div>
         <div class="coach"></div>
-        <div class="league"></div>
         <div class="nemcard"></div>
         <div class="speedo"><b>0</b><span></span></div>
         <button class="taunt"></button>
@@ -210,15 +210,13 @@ export class Hud {
   }
 
   /** Build the per-race bits: progress dots and rival name tags. */
-  /** `paint`: the player's dot colour (their paint job). */
-  setup(w: World, paint?: number): void {
+  setup(w: World): void {
     for (const d of this.dots) d.remove();
     this.dots.length = 0;
     for (const r of w.riders) {
       const d = document.createElement('div');
       const mine = r.id === me();
       d.className = mine ? 'dot me' : handleOf(r.id) !== undefined ? 'dot human' : r.thug ? 'dot hidden' : 'dot';
-      d.style.background = '#' + (mine && paint !== undefined ? paint : r.body).toString(16).padStart(6, '0');
       this.bar.appendChild(d);
       this.dots.push(d);
     }
@@ -357,7 +355,7 @@ export class Hud {
     const prog = Math.round(Math.min(1, Math.max(0, p.z / len)) * 1000);
     if (prog !== this.last.fill) {
       this.last.fill = prog;
-      this.fill.style.transform = `scaleX(${prog / 1000})`;
+      this.fill.style.clipPath = `inset(0 ${100 - prog / 10}% 0 0)`;
     }
     for (let i = 0; i < w.riders.length; i++) {
       if (w.chase) cls(this.dots[i], 'gone', w.riders[i].state === 'away'); // a runner caught

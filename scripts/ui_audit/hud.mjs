@@ -7,7 +7,7 @@
 // With --png it also saves a picture of each moment, and --races 2 rides on into the next race, taking a
 // picture every --every beats (the headless playtest: the page's clock is the smoke test's fake one).
 //
-//   node scripts/ui_audit/hud.mjs dist <outdir> [--lang de,zh] [--view 384x636] [--dump] [--png] [--races 2]
+//   node scripts/ui_audit/hud.mjs dist <outdir> [--lang de,zh] [--view 384x636] [--dump] [--png] [--races 2] [--worst]
 //   node scripts/ui_audit/hud.mjs --diff <outdir-a>/hud.json <outdir-b>/hud.json
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -73,14 +73,27 @@ export function hudProbe(dump) {
     if (el.matches('button, [role=button], .slap, .brakebtn'))
       buttons.push({ at: name(el), ...box(r), short: Math.round(Math.min(r.width, r.height)) });
   }
+  // text cut off by its own box (a word wider than a round sign, a figure clipped by its plate)
+  const clipped = [];
+  for (const el of els) {
+    if (el instanceof SVGElement || !shows(el) || !own(el)) continue;
+    if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible')
+      clipped.push(`${name(el)} ${el.scrollWidth}>${el.clientWidth}`);
+  }
+  // the top row: the pause button must stay whole and round, on the screen
+  const pause = hud.querySelector('.top .pausebtn')?.getBoundingClientRect();
+  const row = pause
+    ? { pause: [Math.round(pause.width), Math.round(pause.height)], right: Math.round(W - pause.right) }
+    : null;
   const plates = {};
-  for (const sel of ['.place', '.place b', '.place span', '.hp i', '.cash', '.mutebtn', '.top .pausebtn']) {
+  for (const sel of ['.place b', '.place span', '.hp i', '.cash', '.mutebtn', '.top .pausebtn']) {
     const el = (sel === '.mutebtn' ? document : hud).querySelector(sel);
     if (!el || !shows(el)) continue;
-    const cs = getComputedStyle(el);
+    // the place is a diamond: the plate is the number's turned ::before (U04)
+    const cs = getComputedStyle(el, sel === '.place b' ? '::before' : null);
     plates[sel] = { border: cs.borderTopWidth, radius: cs.borderTopLeftRadius, ...box(el.getBoundingClientRect()) };
   }
-  const out = { W, H, centre: [...centre].sort(), font, buttons, plates };
+  const out = { W, H, centre: [...centre].sort(), font, buttons, plates, clipped, row };
   if (dump) {
     const seenAt = new Map();
     out.dump = {};
@@ -162,6 +175,7 @@ const DUMP = argv.includes('--dump');
 const PNG = argv.includes('--png');
 const RACES = Number(flag('races') || 1);
 const EVERY = Number(flag('every') || 600);
+const WORST_ROW = argv.includes('--worst');
 // mid-cup, the smoke test's save in today's format (as scripts/ui_audit/flow.mjs's MAIN)
 const MAIN = JSON.stringify({ ...JSON.parse(CURRENT), cup: { race: 1, pts: [8, 10, 6, 5, 4, 3, 2, 1] } });
 mkdirSync(OUT, { recursive: true });
@@ -190,12 +204,28 @@ async function moment(tag, at) {
   );
   console.log(`   centre: ${m.centre.join(', ') || '-'}`);
   console.log(`   plates: ${pl}`);
+  console.log(
+    `   clipped: ${m.clipped.join(', ') || '-'}; pause ${m.row ? `${m.row.pause.join('x')}, ${m.row.right}px from the right` : '-'}`,
+  );
 }
+
+// --worst: the widest top row the game can draw -- nine health pips, a seven-figure balance, a chase target
+const WORST = `(() => {
+  const h = document.querySelector('#hud .hp'); h.innerHTML = '<i class="on"></i>'.repeat(9);
+  document.querySelector('#hud .cash').textContent = '$9,876,543';
+  const p = document.querySelector('#hud .place'); p.insertAdjacentHTML('afterbegin', document.querySelector('#hud .inc .ic').outerHTML);
+  return true;
+})()`;
 
 try {
   await b.start();
   for (const lang of LANGS) {
-    for (const view of VIEWS.filter((v) => SIZES.includes(`${v.w}x${v.h}`))) {
+    // a size not in VIEWS is a phone (dsf 2, touch): --view 360x640,320x568
+    const views = SIZES.map(
+      (z) =>
+        VIEWS.find((v) => `${v.w}x${v.h}` === z) ?? { w: +z.split('x')[0], h: +z.split('x')[1], dsf: 2, mobile: true },
+    );
+    for (const view of views) {
       const tag = `${lang}_${view.w}x${view.h}`;
       b.dsf = view.dsf;
       await b.open(`bot&lang=${lang}&len=500&fakeads`, MAIN, view);
@@ -204,8 +234,17 @@ try {
         await sleep(1200);
         await c.beats(45);
         if (await b.evaluate('__game.world.countdown > 0')) await moment(tag, `r${race}_start`);
-        if (!(await c.until(RACING, { n: 10, tries: 200 }))) break;
+        if (!(await c.until(RACING, { n: 10, tries: 200 }))) {
+          console.log(`   ${tag}: race ${race} never got going (${await b.evaluate('__game.state')})`);
+          break;
+        }
         await c.beats(240);
+        if (WORST_ROW) await b.evaluate(WORST);
+        // the page's clock is the fake one, CSS animations run on the real one: four seconds into the race
+        // is seven after the division plate went up, so its second line has folded away
+        await b.evaluate(
+          `document.querySelectorAll('#hud .league small').forEach((e) => e.getAnimations().forEach((a) => a.finish()))`,
+        );
         await moment(tag, `r${race}_race`);
         if (RACES === 1) break;
         for (let i = 1; i < 30 && !(await b.evaluate(RESULTS)); i++) {
@@ -213,9 +252,18 @@ try {
           if (!(await b.evaluate(`__game.state === 'race'`))) break;
           if (PNG) await moment(tag, `r${race}_t${i}`);
         }
-        if (!(await c.until(RESULTS, { n: 60, tries: 300, real: 2 }))) break;
+        if (!(await c.until(RESULTS, { n: 60, tries: 300, real: 2 }))) {
+          console.log(`   ${tag}: no results screen after race ${race}`);
+          break;
+        }
         await c.armResults();
-        if (!(await c.click('#results .again'))) break;
+        if (!(await c.click('#results .again'))) {
+          console.log(`   ${tag}: no next-race button after race ${race}`);
+          break;
+        }
+        // an under-geared save with cash stops in the garage first; its foot button goes racing
+        const STOP = '#garage .gfirst, #garage .primary.gback';
+        if (await c.until(`!!document.querySelector('${STOP}')?.offsetParent`, { tries: 40 })) await c.click(STOP);
         await c.until(`__game.state === 'race'`, { tries: 300 });
       }
     }

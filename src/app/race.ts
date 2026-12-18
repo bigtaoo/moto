@@ -152,7 +152,7 @@ export class RaceRun {
     this.ghost = side ? (ghostHook.make?.(this, opts, !!flow.daily) ?? null) : null;
     if (isOpen(save, 'free')) void load('ghostRun', () => import('./ghostRun'), { loud: false }); // there for the first free or daily race
     setMe(0);
-    hud.setup(this.world, paint.body);
+    hud.setup(this.world);
     const lazy = rivals();
     this.talk = lazy ? new lazy.talk.Talk(hud.tags, this.world) : null;
     hud.results.hide();
@@ -210,7 +210,7 @@ export class RaceRun {
       -1,
       worn(this.world, seat, looks),
     );
-    hud.setup(this.world, paint.body);
+    hud.setup(this.world);
     const lazy = rivals();
     this.talk = lazy ? new lazy.talk.Talk(hud.tags, this.world) : null;
     hud.results.hide();
