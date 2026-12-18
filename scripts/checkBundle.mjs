@@ -13,6 +13,10 @@
 //   lazy total    all of those together, so twenty small screens can't add up to a second engine.
 //
 // And the whole build, every file, against the upload limit.
+//
+// U02 (§3.3.150): and the first screen's stylesheets, the ones index.html links. The road signs drew every
+// screen in CSS (docs/界面审计/落地方案.md §3); a sheet that grew past its budget would hold up the first
+// paint the same way a script does.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -31,6 +35,7 @@ const LAZY_EACH_GZ_KB = 12;
 // screens the size of the ones there are. Raise it again only with a card's reason written here.
 const LAZY_TOTAL_GZ_KB = 100;
 const TOTAL_MB = 6;
+const FIRST_CSS_GZ_KB = 20;
 
 // A chunk named after one of the language codes src/i18n/more.ts loads is one language's words. A player
 // downloads exactly one of them, so only the heaviest counts against the budget, not all fifteen. The codes
@@ -116,6 +121,9 @@ if (late) {
 }
 let total = 0;
 for (const buf of files.values()) total += buf.length;
+const sheets = [...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\.?\/?([^"]+\.css)"/g)].map((m) => m[1]);
+let cssGz = 0;
+for (const r of sheets) if (files.has(r)) cssGz += gzipSync(files.get(r)).length;
 
 const kb = (n) => (n / 1024).toFixed(1);
 const firstKb = (firstGz + lang) / 1024;
@@ -127,11 +135,14 @@ console.log(
   `  lazy: ${lazy.length} chunks, ${kb(lazyTotal)} kB (budget ${LAZY_TOTAL_GZ_KB}); heaviest ${heaviest ? `${heaviest[0]} ${kb(heaviest[1])}` : 'none'} kB (budget ${LAZY_EACH_GZ_KB} each)`,
 );
 console.log(`  ${lazy.map(([n, s]) => `${n.replace(/-[A-Za-z0-9_-]{8}\.js$/, '')} ${kb(s)}`).join(', ')}`);
+console.log(`  first-screen CSS ${kb(cssGz)} kB in ${sheets.length} sheet(s) (budget ${FIRST_CSS_GZ_KB})`);
 console.log(`  whole build ${(total / 2 ** 20).toFixed(2)} MB (budget ${TOTAL_MB})`);
 const over = [];
 if (firstKb > FIRST_GZ_KB) over.push(`first screen ${firstKb.toFixed(1)} kB > ${FIRST_GZ_KB}`);
 for (const [n, s] of lazy) if (s / 1024 > LAZY_EACH_GZ_KB) over.push(`${n} ${kb(s)} kB > ${LAZY_EACH_GZ_KB}`);
 if (lazyTotal / 1024 > LAZY_TOTAL_GZ_KB) over.push(`lazy total ${kb(lazyTotal)} kB > ${LAZY_TOTAL_GZ_KB}`);
+if (!sheets.length) over.push(`no stylesheet linked from ${DIST}/index.html`);
+if (cssGz / 1024 > FIRST_CSS_GZ_KB) over.push(`first-screen CSS ${kb(cssGz)} kB > ${FIRST_CSS_GZ_KB}`);
 if (total / 2 ** 20 > TOTAL_MB) over.push(`whole build ${(total / 2 ** 20).toFixed(2)} MB > ${TOTAL_MB}`);
 if (over.length) {
   console.error(`bundle over budget: ${over.join('; ')}`);

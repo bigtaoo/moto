@@ -18,17 +18,17 @@
 /* rank 2: where a race sends you. A row each, the full width of the card -- side by side they would
    read as two more tiles, which is the thing that went wrong. */
 .dests { grid-template-columns: 1fr; margin: 10px 0 0; }
-.dests .shift { min-height: 50px; border-width: 3px; box-shadow: 0 3px 0 var(--ink); }
+.dests .shift { min-height: 50px; border-width: 3px; box-shadow: var(--rim), 0 3px 0 var(--ink); }
 /* rank 3: the side screens, small enough that nobody takes them for the way on */
 .mini { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); margin: 6px 0 8px; }
 .mini .shift { min-height: 42px; padding: 4px 6px; }
 .mini .shift span { font-size: 13px; }
-.mini .shift small { font-size: 10px; }
+.mini .shift small { font-size: 11px; }
 /* Settings: a corner icon on the card, not a tile among the places to go. */
 #title .card { position: relative; }
 .iconbtn {
-  position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; display: grid; place-items: center;
-  font: inherit; font-size: 22px; background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; cursor: pointer;
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center; /* a blue round sign: style.signs.css */
+  font: inherit; font-size: 22px; border: 2px solid var(--ink); cursor: pointer;
 }
 /* Something worth a tap in there (an upgrade in reach, a challenge done): a dot. A yellow tile put it
    level with the Race button, which is the one thing on the card that should be shouting. S05: the dot
@@ -36,11 +36,11 @@
 .shift.has { position: relative; }
 .shift.has::after {
   content: ''; position: absolute; top: -6px; right: -6px; width: 9px; height: 9px;
-  border-radius: 50%; background: var(--yellow); border: 2px solid var(--ink);
+  border-radius: 50%; background: var(--red); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--ink); /* U02: unread is a red dot */
 }
 /* The first upgrade in reach (3.3.59): the tile bobs, and keeps its yellow -- 3.3.64 measured that this
    one is worth shouting about (48/48 bought with it, against 1/10 without). */
-.shift.nudge { background: var(--yellow); box-shadow: 0 3px 0 var(--ink); animation: nudge 1.4s ease-in-out infinite; }
+.shift.nudge { box-shadow: var(--rim), 0 0 0 4px var(--yellow), 0 3px 0 4px var(--ink); /* U02: a yellow ring, a plate still */ animation: nudge 1.4s ease-in-out infinite; }
 @keyframes nudge { 0%, 70%, 100% { transform: none; } 78% { transform: scale(1.06) rotate(-2deg); } 86% { transform: scale(1.06) rotate(2deg); } }
 /* The garage stop before a race (3.3.62): what it is for, and the upgrades that can be bought bob too. */
 .ghint { margin-top: 6px; font-weight: 800; color: var(--ink); background: var(--yellow); border-radius: 8px; padding: 4px 8px; }
@@ -66,7 +66,7 @@
   flex: 1; padding: 8px 4px; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer;
   background: var(--paper); border: 3px solid var(--ink); border-radius: 10px;
 }
-.tab.on { background: var(--ink); color: var(--paper); }
+.tab.on { background: var(--blue); color: var(--paper); } /* U02: picked is blue */
 /* One tab at a time, but the three differ by hundreds of pixels; a floor keeps the Back button
    from jumping up the screen when the player switches to a shorter one. */
 .gbody { min-height: 240px; }
@@ -91,7 +91,7 @@
    what its min-width: 0 and the pips' 5 px floor are already there for. */
 .up button.tune, .up button.fix { white-space: nowrap; flex: none; }
 .up button.fix { font-size: 13px; }
-.up button.tune.on, .up button.tune.on:disabled { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.up button.tune.on, .up button.tune.on:disabled { background: var(--blue); color: var(--paper); border-color: var(--ink); }
 .pips i.fit { background: none; outline: 2px solid var(--ink); outline-offset: -2px; }
 .cond .bar { width: 110px; max-width: 100%; height: 7px; margin-top: 3px; border-radius: 2px; background: rgba(22, 22, 26, 0.2); overflow: hidden; }
 .cond .bar i { display: block; height: 100%; background: var(--ink); }
@@ -119,6 +119,8 @@
 @media (orientation: landscape) {
   #garage.showcase .card { margin: auto 0 auto auto; max-width: min(440px, 52vw); }
 }
+/* U02: 58% -> 66%. The road-sign head (the blue name, 44 px buttons) is about 40 px taller, and at 384x636
+   the looks page had no room left under it for one whole row of tiles; the stand frames into what is left. */
 @media (orientation: portrait) {
-  #garage.showcase .card { margin: auto auto 0; max-width: 480px; max-height: 58%; padding: 12px 14px 12px; }
+  #garage.showcase .card { margin: auto auto 0; max-width: 480px; max-height: 66%; padding: 12px 14px 12px; }
 }

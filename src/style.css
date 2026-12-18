@@ -6,6 +6,7 @@
 @import './style.launch.css';
 @import './style.results.css';
 @import './style.shop.css';
+@import './style.signs.css';
 /* The game's digits: a 4 kB subset of Baloo 2 ExtraBold (SIL OFL 1.1 — src/assets/digits-baloo2.LICENSE.txt),
    inlined so it is there before the first frame: no request, no swap, dev and build alike.
    The `unicode-range` line is the whole trick — the browser takes the digits and the few signs that travel with them
@@ -81,17 +82,8 @@ html, body {
    row, where a seven-figure balance squeezed the row until the pause button deformed and the sound switch
    landed on top of it — on a 360 px phone that happened with $987,654 in the bank. Out of the row, the row's
    width no longer depends on how rich the player is. */
-.cash {
-  position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 66px);
-  font-weight: 900; font-size: 20px; background: var(--yellow);
-  border: 3px solid var(--ink); border-radius: 10px; padding: 2px 10px;
-}
-.pausebtn, .mutebtn {
-  /* flex: none — a 44 px touch target is the point of them; they must never be squeezed by the row */
-  pointer-events: auto; flex: none; width: 44px; height: 44px; border-radius: 10px; padding: 0;
-  display: flex; align-items: center; justify-content: center; color: var(--ink);
-  border: 3px solid var(--ink); background: var(--paper); font-size: 20px; cursor: pointer;
-}
+/* (.cash itself is a money plate in style.signs.css) */
+/* .pausebtn, .mutebtn: blue round signs in style.signs.css; flex: none, a 44 px target never squeezed by the row */
 /* the sound switch is there on every screen: top right, left of the pause button in a race */
 .mutebtn { position: absolute; z-index: 20; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
 .racing .mutebtn { right: calc(max(12px, env(safe-area-inset-right)) + 54px); }
@@ -131,13 +123,6 @@ html, body {
 }
 .nemcard b { color: var(--red-lt); font-size: 17px; }
 .nemcard.show { animation: league 5s ease-out forwards; }
-.double { /* S05: an outline, so the next-race button is the card's one solid shout (3.3.66's open item) */
-  display: flex; flex-direction: column; align-items: center; border: 3px solid var(--green); border-radius: 999px; cursor: pointer;
-  background: var(--paper); color: var(--ink); font: 900 17px var(--font); padding: 8px 22px; box-shadow: 0 3px 0 var(--green);
-}
-.double small { font-size: 12px; font-weight: 600; opacity: 0.8; }
-@keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.07); } }
-.double { margin: 6px auto; }
 /* the taunt: up for a moment after a KO, on the right above the slap zone */
 .taunt { /* 3.3.34: was bottom 34%, up where no thumb rests; now down by the steering hand, and bigger */
   position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: 20%; display: none; pointer-events: auto; cursor: pointer;
@@ -145,10 +130,8 @@ html, body {
 }
 .taunt.on { display: block; animation: wiggle 0.25s ease-in-out infinite alternate; }
 @keyframes wiggle { from { transform: rotate(-4deg); } to { transform: rotate(4deg) scale(1.06); } }
-/* a security shift: a side job next to the main button */
-.shift { display: flex; flex-direction: column; align-items: center; margin: 8px auto 0; padding: 6px 14px; font: inherit; font-weight: 800; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer; }
+/* a security shift: a side job next to the main button (the plate itself: style.signs.css) */
 .shift span { display: inline-flex; align-items: center; gap: 4px; }
-.shift small { font-size: 11px; font-weight: 600; opacity: 0.75; }
 .tl + .shift, .shiftgo { margin-bottom: 8px; }
 .card .home { min-height: 44px; justify-content: center; } /* one line, so the tap target is spelled out */
 .double:disabled { opacity: 0.5; }
@@ -218,11 +201,6 @@ body.mpon .opt[data-a="restart"] { display: none; }
 .chaser.on { opacity: 1; transform: translate(-50%, 0); animation: chase 0.8s ease-in-out infinite alternate; }
 @keyframes chase { to { background: var(--red); } }
 
-.slap {
-  position: absolute; top: 50%; padding: 8px 12px; font-weight: 900; font-size: 16px;
-  background: var(--yellow); border: 3px solid var(--ink); border-radius: 10px;
-  opacity: 0; transition: opacity 0.08s, transform 0.08s;
-}
 .slap.l { left: 10px; transform: translate(-8px, -50%); }
 .slap.r { right: 10px; transform: translate(8px, -50%); }
 .slap.on { opacity: 1; transform: translate(0, -50%); }
@@ -292,16 +270,8 @@ body.mpon .opt[data-a="restart"] { display: none; }
 @keyframes ask { to { transform: translate(-50%, 0) scale(1.08); } }
 
 /* ---------- overlays ---------- */
-.overlay {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  padding: 16px; background: rgba(22, 22, 26, 0.35); overflow-y: auto; overscroll-behavior: contain; z-index: 10;
-}
 .overlay.hidden { display: none; }
-.card {
-  width: 100%; max-width: 400px; margin: auto;
-  background: var(--paper); border: 4px solid var(--ink); border-radius: 18px;
-  padding: 18px 18px 16px; box-shadow: 0 8px 0 var(--ink); text-align: center;
-}
+/* .overlay and .card: the information board, style.signs.css */
 .card.small { max-width: 260px; }
 .card h2 { margin: 0; font-size: 34px; font-weight: 900; }
 .card h2.win { color: var(--yellow-dk); }
@@ -313,23 +283,14 @@ body.mpon .opt[data-a="restart"] { display: none; }
 }
 .card p { margin: 0 0 16px; opacity: 0.75; }
 button { font-family: inherit; color: var(--ink); touch-action: manipulation; }
-button.primary {
-  display: block; width: 100%; margin-top: 12px; padding: 14px; cursor: pointer;
-  font-size: 22px; font-weight: 900; background: var(--yellow);
-  border: 4px solid var(--ink); border-radius: 14px; box-shadow: 0 5px 0 var(--ink);
-}
-button.primary:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
-/* the Race button before the boot has a race ready: dimmed and dead, so a tap that cannot work
-   does not look like a broken button */
-button.primary:disabled { opacity: 0.45; cursor: default; }
-button.primary:disabled:active { transform: none; box-shadow: 0 5px 0 var(--ink); }
+/* button.primary: the green guide sign, style.signs.css */
 /* The results card runs long (upgrades, garage, shop): its next-race button stays in reach at the bottom. */
 .card .again { position: sticky; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 2; }
 /* The sticky button sat straight on whatever line it landed on -- a row of hats showed around and
    under it, half of it unreachable. It carries a band of the card's paper with it now: outer shadows
    paint under the button's own face but over the rows it floats above, so the band needs no element. */
-.card .again, .card .again:disabled:active { box-shadow: 0 5px 0 var(--ink), 0 0 0 16px var(--paper); }
-.card .again:active { box-shadow: 0 1px 0 var(--ink), 0 0 0 16px var(--paper); }
+.card .again, .card .again:disabled:active { box-shadow: var(--rim), 0 5px 0 var(--ink), 0 0 0 16px var(--paper); }
+.card .again:active { box-shadow: var(--rim), 0 1px 0 var(--ink), 0 0 0 16px var(--paper); }
 
 .rows { margin: 12px 0 8px; text-align: left; }
 .row { display: flex; justify-content: space-between; padding: 4px 2px; font-size: 16px; }
@@ -347,7 +308,6 @@ button.primary:disabled:active { transform: none; box-shadow: 0 5px 0 var(--ink)
   content: ''; display: inline-block; width: 9px; height: 9px; margin-left: 4px; background: var(--green);
   -webkit-mask: var(--ic-up) center / contain no-repeat; mask: var(--ic-up) center / contain no-repeat;
 }
-.st.me { background: var(--yellow); border-radius: 6px; font-weight: 900; }
 .st.me.plate { background: linear-gradient(90deg, #d4af37, var(--yellow) 60%, #d4af37); box-shadow: inset 0 0 0 2px var(--ink); }
 /* T07: the rebuilds' nameplate frame (src/rebirthGifts.ts), from the fifth; over the gold plate if both */
 .fr-bronze { --fr: #b5713a; } .fr-silver { --fr: #c3cad3; } .fr-gold { --fr: #e3b53b; } .fr-diamond { --fr: #8fe3f2; }
@@ -382,7 +342,6 @@ button.primary:disabled:active { transform: none; box-shadow: 0 5px 0 var(--ink)
 .league small { display: block; font-size: 13px; color: var(--paper); opacity: 0.82; }
 .league.show { animation: league 4.5s ease-out forwards; }
 @keyframes league { 0% { opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-.cashline b { background: var(--yellow); padding: 0 6px; border-radius: 6px; }
 /* 3.3.79: the show purse stands beside the cash and must not read as more of it -- same chip, the taunt's
    pink, because that is the family it comes from, so one glance says which $400 a $400 paint means. */
 .cashline em { font-style: normal; margin-left: 8px; }
@@ -393,7 +352,6 @@ button.primary:disabled:active { transform: none; box-shadow: 0 5px 0 var(--ink)
 .dc { display: flex; justify-content: space-between; gap: 8px; padding: 1px 2px; }
 .dc.done span { text-decoration: line-through; opacity: 0.6; }
 .dc.done b { color: var(--green); }
-.dc.new { background: var(--yellow); border-radius: 6px; font-weight: 900; }
 .dc.new span { text-decoration: none; opacity: 1; }
 #titleinfo { margin-top: 10px; }
 .tl { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; text-align: left; padding: 3px 2px; }
@@ -401,8 +359,6 @@ button.primary:disabled:active { transform: none; box-shadow: 0 5px 0 var(--ink)
 .tl.nem b { color: var(--red); }
 .tl.streak { align-items: center; }
 .tl.streak > span:last-child { display: flex; align-items: center; gap: 6px; }
-.x2 { font: inherit; font-size: 12px; font-weight: 800; padding: 4px 8px; min-height: 32px; border: 2px solid var(--ink); border-radius: 8px; background: var(--yellow); cursor: pointer; }
-.x2:disabled { opacity: 0.5; }
 .achs { background: var(--panel-warm); border-radius: 10px; padding: 6px 8px; font-size: 13px; margin: 6px 0; text-align: left; }
 .achs summary { font-weight: 900; cursor: pointer; min-height: 28px; line-height: 28px; }
 .achs[open] { max-height: 40vh; overflow-y: auto; }
@@ -410,7 +366,6 @@ button.primary:disabled:active { transform: none; box-shadow: 0 5px 0 var(--ink)
 .boardview .rows { max-height: 50vh; overflow-y: auto; margin: 8px 0; text-align: left; }
 .boardview .br { display: grid; grid-template-columns: 2.4em 1fr auto; gap: 6px; padding: 4px 6px; border-radius: 6px; font-size: 14px; }
 .boardview .br:nth-child(odd) { background: var(--panel-warm); }
-.boardview .br.me { background: var(--yellow); font-weight: 900; }
 .boardview .br i { font-style: normal; opacity: .6; }
 .boardview .br span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 3px 2px; opacity: 0.6; }
@@ -419,12 +374,7 @@ button.primary:disabled:active { transform: none; box-shadow: 0 5px 0 var(--ink)
 .ac i { font-style: normal; font-weight: 800; white-space: nowrap; }
 .ac.got { opacity: 1; }
 .ac.got i { color: var(--green); }
-.ac.new { background: var(--yellow); border-radius: 6px; }
 .opts { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-.opt {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; cursor: pointer;
-  background: var(--paper); border: 3px solid var(--ink); border-radius: 10px; font-size: 16px; font-weight: 800;
-}
 .opt.off b { opacity: 0.45; }
 /* Eight languages down one column ran off a phone card: two to a row, and room for more. */
 .opts.langs { display: grid; grid-template-columns: 1fr 1fr; }

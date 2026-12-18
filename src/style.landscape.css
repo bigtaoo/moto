@@ -37,7 +37,6 @@
   /* S05: the results' buttons are one block (.acts) at the top of the right-hand column, held in view; it
      spans every row the left column can have (row gaps are 0, so empty rows take no room) */
   .overlay .card .acts { display: block; grid-column: 2; grid-row: 1 / span 99; position: sticky; top: 0; }
-  #title .card .tiles .shift small { font-size: 10px; }
   #garage .card { display: block; max-width: 560px; }
   #garage .gbody { min-height: 0; }
   .logo { font-size: 34px; }
@@ -75,7 +74,6 @@
   #title .card .mini { grid-template-columns: 1fr 1fr; }
   #title .card .mini .shift { min-height: 38px; }
   #title .card .mini .shift span { font-size: 12px; }
-  #title .card .mini .shift small { font-size: 10px; }
   /* S05: the results take the same halves -- what the race paid on the left, where to go next on the right,
      so at 1280x720 and 900x520 the garage and the menu are on the first screen with the next race */
   #results .card { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; max-width: 700px; align-items: start; }
@@ -86,6 +84,6 @@
 /* S05: in the right-hand column the next-race button no longer floats over the rows, so it drops the sticky
    paper band that went with floating -- the band lay over the top edge of the garage tile under it. */
 @media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (min-width: 560px) {
-  #results .card .acts .again, #results .card .acts .again:disabled:active { position: static; box-shadow: 0 5px 0 var(--ink); }
-  #results .card .acts .again:active { box-shadow: 0 1px 0 var(--ink); }
+  #results .card .acts .again, #results .card .acts .again:disabled:active { position: static; box-shadow: var(--rim), 0 5px 0 var(--ink); }
+  #results .card .acts .again:active { box-shadow: var(--rim), 0 1px 0 var(--ink); }
 }

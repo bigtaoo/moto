@@ -1,0 +1,166 @@
+/* U02 (3.3.150): the road signs. Every surface in the game is one of seven signs, each with one job
+   (docs/界面审计/落地方案.md §2.2): green guide sign = the screen's one main button; blue route sign = where
+   you are and what is picked; blue round sign = a round action and the way back; white supplementary
+   plate = money, figures and every secondary button; yellow = state only, never a button. The signs hang on
+   the class names the markup already had -- no markup and no script changed for them.
+
+   Imported last of style.css's sheets: it overrides theirs, and style.css's own rules (which it moved out
+   of there) still come after it. */
+
+/* ---------- the information board: every card ----------
+   A paper board with a rim and one inner line, four bolts in its corners. The page under it is darkened
+   from the bottom up only, instead of the whole screen going grey. */
+.overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 16px; overflow-y: auto; overscroll-behavior: contain; z-index: 10;
+  background: linear-gradient(0deg, rgba(22, 22, 26, 0.55), rgba(22, 22, 26, 0) 70%);
+}
+.card {
+  position: relative; width: 100%; max-width: 400px; margin: auto; padding: 18px 18px 16px; text-align: center;
+  background: var(--paper); border: 4px solid var(--ink); border-radius: 18px;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 5px var(--ink), 0 8px 0 var(--ink);
+}
+.card::before {
+  --b: radial-gradient(circle, var(--bolt) 0 2px, var(--bolt-rim) 2.5px 3.5px, transparent 4px);
+  content: ''; position: absolute; inset: 9px; pointer-events: none;
+  background: var(--b) left top / 9px 9px no-repeat, var(--b) right top / 9px 9px no-repeat,
+    var(--b) left bottom / 9px 9px no-repeat, var(--b) right bottom / 9px 9px no-repeat;
+}
+/* the board's name is a blue route sign across its top */
+.overlay .card .ghead { background: var(--blue); color: var(--paper); border-radius: 10px; padding: 5px 6px 5px 12px; }
+.overlay .card .ghead h2 { color: var(--paper); line-height: 1.15; }
+/* the garage's head also carries its buttons and both purses: only its name is the blue sign, the rest stays
+   on the board, so the head is no taller than before and the scrolling rows under it keep their room */
+#garage .card .ghead { background: none; color: var(--ink); padding: 0; }
+#garage .card .ghead h2 { background: var(--blue); border-radius: 10px; padding: 1px 10px; }
+/* a page over a screen puts the screen away: one board at a time, not one stacked on the other (the
+   settings from the title are the pause card, which lives in the HUD, not a page) */
+#app > .overlay:has(~ .subpage), #app:has(#paused:not(.hidden)) > #title { visibility: hidden; }
+
+/* ---------- green guide sign: the main button ---------- */
+button.primary {
+  --rim: inset 0 0 0 3px var(--green), inset 0 0 0 5px var(--paper);
+  position: relative; display: block; width: 100%; margin-top: 12px; padding: 14px 40px 14px 16px; cursor: pointer;
+  font-size: 22px; font-weight: 900; color: var(--paper); background: var(--green);
+  border: 4px solid var(--ink); border-radius: 14px; box-shadow: var(--rim), 0 5px 0 var(--ink);
+}
+/* the arrow, unless the button carries an icon of its own */
+button.primary::after {
+  content: ''; position: absolute; right: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px;
+  background: currentColor; -webkit-mask: var(--ic-right) center / contain no-repeat; mask: var(--ic-right) center / contain no-repeat;
+}
+button.primary:has(.ic)::after { display: none; }
+button.primary:has(.ic) { padding-inline: 16px; }
+button.primary:active { transform: translateY(4px); box-shadow: var(--rim), 0 1px 0 var(--ink); }
+/* the Race button before the boot has a race ready: dimmed and dead, so a tap that cannot work
+   does not look like a broken button */
+button.primary:disabled { opacity: 0.45; cursor: default; }
+button.primary:disabled:active { transform: none; box-shadow: var(--rim), 0 5px 0 var(--ink); }
+
+/* a big button that only goes back (the pages whose one button that is: menuNav.ts's BACK) wears the
+   way back's blue, not the way on's green; so does the pause card's Resume when the title opened it as the
+   settings (view/menu.ts: there it reads Back) */
+button.primary:is([data-a="back"], [data-m="no"]), .boardview button.primary,
+#app:has(#title:not(.hidden)) #paused button.primary[data-a="resume"] {
+  --rim: inset 0 0 0 3px var(--blue), inset 0 0 0 5px var(--paper); background: var(--blue); padding-inline: 16px;
+}
+button.primary:is([data-a="back"], [data-m="no"])::after, .boardview button.primary::after { display: none; }
+
+/* ---------- blue round sign: round actions and the way back ---------- */
+.back, .pausebtn, .mutebtn, .iconbtn, .brakebtn, .slap {
+  background: var(--blue); color: var(--paper); border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--blue), inset 0 0 0 3.5px var(--paper), 0 3px 0 rgba(22, 22, 26, 0.4);
+}
+.back { min-height: 44px; padding: 5px 14px 5px 10px; font-size: 14px; }
+.iconbtn { width: 44px; height: 44px; border-radius: 50%; }
+.pausebtn, .mutebtn {
+  pointer-events: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; padding: 0; display: flex;
+  align-items: center; justify-content: center; border: 3px solid var(--ink); font-size: 20px; cursor: pointer;
+}
+/* the slap's reach, either side of the rider */
+.slap {
+  position: absolute; top: 50%; padding: 8px 14px; font-weight: 900; font-size: 16px;
+  border: 3px solid var(--ink); opacity: 0; transition: opacity .08s, transform .08s;
+}
+
+/* ---------- white supplementary plate: money, figures, every secondary button ---------- */
+.shift, .opt { --rim: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink); box-shadow: var(--rim), 0 3px 0 rgba(22, 22, 26, 0.35); }
+.shift {
+  display: flex; flex-direction: column; align-items: center; margin: 8px auto 0; padding: 6px 14px;
+  font: inherit; font-weight: 800; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer;
+}
+.opt {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; cursor: pointer;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 10px; font-size: 16px; font-weight: 800;
+}
+/* a button's one line of small print: solid, never a see-through grey */
+.shift small { font-size: 11px; font-weight: 700; }
+/* money: a plate with a green banknote, the figure in black */
+.cash {
+  position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 66px);
+  display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 20px; padding: 2px 10px;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 10px;
+}
+.cashline > b { background: var(--paper); color: var(--ink); padding: 0 6px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ink); }
+.cash::before, .cashline > b::before {
+  content: ''; display: inline-block; flex: none; width: 18px; height: 12px; margin-right: 4px; vertical-align: -1px; border-radius: 2px;
+  background: radial-gradient(circle, var(--paper) 0 2px, var(--green) 2.5px);
+  box-shadow: inset 0 0 0 1.5px var(--green), inset 0 0 0 2.5px var(--paper);
+}
+.cash::before { margin-right: 0; }
+/* a thing that can be done for money or an ad: a plate with green words; what cannot be afforded is grey */
+.x2 {
+  font: inherit; font-size: 12px; font-weight: 800; padding: 4px 8px; min-height: 32px; cursor: pointer;
+  border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--green);
+}
+.x2:disabled { opacity: 1; color: var(--mute-ink); border-color: var(--mute-ink); background: var(--mute); }
+.double { /* S05: an outline, so the next-race button is the card's one solid shout (3.3.66's open item) */
+  display: flex; flex-direction: column; align-items: center; margin: 6px auto; border: 3px solid var(--green); border-radius: 999px;
+  cursor: pointer; background: var(--paper); color: var(--green); font: 900 17px var(--font); padding: 8px 22px; box-shadow: 0 3px 0 var(--green);
+}
+.double small { font-size: 12px; font-weight: 700; color: var(--ink); }
+
+/* ---------- yellow is state: the player's own row is a yellow edge, not a yellow row ---------- */
+.st.me, .dc.new, .boardview .br.me, .ac.new {
+  background: none; border-radius: 2px; padding-left: 10px; font-weight: 900;
+  box-shadow: inset 5px 0 0 var(--yellow), inset 7px 0 0 var(--ink);
+}
+/* the picked one is blue: .tab.on, .bet.on, .ride.riding, .paint.on, .carry.on, edited where they live */
+
+/* ---------- moving signs ----------
+   A page slides in from the side. The title's and the results' board drops in and bounces twice; on the
+   title the rows of signs under it swing on their top edge, a beat later. The title's and the results'
+   main button breathes: a green ring that swells and fades around it, so the button's own box never moves.
+   The board bounces rather than rocks: a turned box is a bigger box, and the smoke test and the layout
+   ruler measure the results card the moment it shows. Pages are taken off with .remove() (view/subpage.ts),
+   so they have no way out to animate -- only the way in. Calm motion: nothing moves, the boards fade in.
+   Transform and opacity only. */
+@keyframes signslide { from { transform: translateX(32px); opacity: 0; } }
+@keyframes signdrop {
+  0% { transform: translateY(-48px); opacity: 0; }
+  45% { transform: translateY(4px); opacity: 1; }
+  65% { transform: translateY(-5px); }
+  82% { transform: translateY(1px); }
+  92% { transform: translateY(-1.5px); }
+}
+@keyframes signswing { 0% { transform: rotate(-4deg); opacity: 0; } 55% { transform: rotate(2deg); opacity: 1; } 80% { transform: rotate(-0.8deg); } }
+@keyframes signpulse { 0%, 100% { transform: none; opacity: 0; } 50% { transform: scale(1.03); opacity: 0.6; } }
+@keyframes signfade { from { opacity: 0; } }
+.subpage > .card { animation: signslide var(--t-slide) ease-out backwards; }
+#title:not(.hidden) > .card, #results:not(.hidden) > .card { animation: signdrop var(--t-drop) ease-out backwards; }
+#title:not(.hidden) #titleinfo > .tiles {
+  transform-origin: 50% 0; animation: signswing var(--t-swing) ease-out var(--t-swing-delay) backwards;
+}
+#title button.primary:not(:disabled)::before, #results .again:not(:disabled)::before {
+  content: ''; position: absolute; inset: -6px; border: 3px solid var(--green); border-radius: 19px; pointer-events: none;
+  opacity: 0; animation: signpulse var(--t-pulse) ease-in-out infinite;
+}
+.calm .subpage > .card, .calm #title > .card, .calm #results > .card { animation: signfade var(--t-calm) ease-out backwards; }
+.calm #titleinfo > .tiles { animation: none; }
+.calm #title button.primary::before, .calm #results .again::before { display: none; }
+
+/* ---------- short landscape: a secondary button is its name only ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tiles:not(.scenes) .shift small { display: none; }
+  .overlay .card .ghead { padding-block: 2px; }
+}
