@@ -1,0 +1,35 @@
+/* Shared by the three mock-ups. 1rem is the design unit: 12.8 px at 1280x720, 10 px on the A16 (384x636 and 748x241). */
+@font-face {
+  font-family: 'DB Digits';
+  src: url(../../../src/assets/digits-baloo2.woff2) format('woff2');
+  font-weight: 1 1000;
+  unicode-range: U+24-25, U+2b-2c, U+2e-3a, U+d7, U+2212;
+}
+:root {
+  --yellow: #f2c230; --yellow-dk: #c99a00; --ink: #16161a; --paper: #f4f4f0; --red: #e0453a;
+  --green: #1f7a3a; --orange: #d9480f; --sky: #4dabf7; --warm: #f3efe2;
+  font-size: min(1vw, 1.778vh);
+}
+@media (orientation: portrait) { :root { font-size: min(2.604vw, 1.572vh); } }
+@media (orientation: landscape) and (max-height: 340px) { :root { font-size: min(1.337vw, 4.149vh); } }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #223; }
+body { font-family: 'DB Digits', system-ui, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; font-weight: 700; color: var(--ink); -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+svg.i { width: 1.6em; height: 1.6em; fill: currentColor; flex: none; vertical-align: middle; }
+.screen { position: fixed; inset: 0; display: none; overflow: hidden; background: #8fc3e8 center / cover no-repeat; }
+body[data-s='results'] .screen.results, body[data-s='hud'] .screen.hud, body[data-s='title'] .screen.title { display: block; }
+.screen.results { background-image: url(bg_results_l.jpg); }
+.screen.hud { background-image: url(bg_race_l.jpg); }
+.screen.title { background-image: url(bg_title_l.jpg); }
+@media (orientation: portrait) {
+  .screen.results { background-image: url(bg_results_p.jpg); }
+  .screen.hud { background-image: url(bg_race_p.jpg); }
+  .screen.title { background-image: url(bg_title_p.jpg); }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+  .screen.results { background-image: url(bg_results_s.jpg); }
+  .screen.hud { background-image: url(bg_race_s.jpg); }
+  .screen.title { background-image: url(bg_title_s.jpg); }
+}
+body.still * , body.still *::before, body.still *::after { animation: none !important; }

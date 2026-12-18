@@ -7,6 +7,10 @@
 .wkban .shift { margin: 6px 0 0; width: 100%; }
 .wkban .tip { opacity: 0.75; margin-top: 4px; }
 .cuphead small { float: right; font-weight: 700; opacity: 0.7; font-size: 11px; }
+/* U01 (§3.3.149): the head holds its own float. On a narrow page "new week in 3 d 8 h" wraps to two lines,
+   ran out under the head, and every task row beside it (a flex box, which keeps clear of floats) shrank to
+   the 72 px left over -- "Fahre 3 / freie / Rennen / zum / Thema". */
+.cuphead:has(> small) { display: flow-root; }
 .dc.wk { flex-wrap: wrap; align-items: center; padding: 4px 2px; }
 .dc.wk > span { flex: 1 1 60%; display: flex; flex-direction: column; gap: 3px; }
 .dc.wk > small { width: 100%; font-size: 11px; opacity: 0.7; margin-top: -2px; }

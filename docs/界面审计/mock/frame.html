@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rahmen</title>
+<!-- Shows one mock-up screen in a frame of a fixed size: frame.html?n=2&s=results&w=384&h=636. Used for the narrow A16 portrait renders (a desktop browser window cannot be made 384 px wide). -->
+<style>html, body { margin: 0; background: #111; } iframe { display: block; border: 0; }</style>
+<script>
+const q = new URLSearchParams(location.search);
+const f = document.createElement('iframe');
+f.width = q.get('w') || 384; f.height = q.get('h') || 636;
+f.src = `${q.get('n') || 1}.html#${q.get('s') || 'results'}${q.has('still') ? '-still' : ''}`;
+document.documentElement.appendChild(f);
+</script>

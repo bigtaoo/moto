@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Richtung 3 · Kantig</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* Direction 3: the UI is cut from the same flat-shaded polygons as the world. No card: one slanted slab, huge italic numerals, cut corners, triangles for every count. */
+:root { --navy: #172038; --navy2: #24315a; --navy3: #31427a; --or: #f2681d; --or-dk: #a83c08; }
+body { color: #fff; }
+.slab { position: absolute; left: 0; top: 0; bottom: 0; width: 52rem; padding: 4.2rem 15rem 4rem 5rem; display: flex; flex-direction: column; background:
+    linear-gradient(118deg, transparent 0 62%, rgba(255, 255, 255, .07) 62% 100%),
+    linear-gradient(200deg, rgba(255, 255, 255, .06) 0 22%, transparent 22%),
+    linear-gradient(24deg, rgba(0, 0, 0, .28) 0 26%, transparent 26%),
+    linear-gradient(160deg, var(--navy2), var(--navy));
+  clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%); animation: wipe .45s cubic-bezier(.2, .9, .3, 1) both; }
+.edge { position: absolute; left: 0; top: 0; bottom: 0; width: 53.2rem; background: var(--or); clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%); animation: wipe .45s .05s cubic-bezier(.2, .9, .3, 1) both; }
+.eyebrow { display: flex; align-items: center; gap: .8rem; font-size: 1.5rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); white-space: nowrap; }
+.eyebrow svg { width: 2.2rem; height: 2.2rem; flex: none; }
+.chip { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 4.6rem; padding: .6rem 1.6rem; background: var(--navy); color: #fff; font-size: 1.5rem; font-weight: 800; white-space: nowrap; clip-path: polygon(1rem 0, 100% 0, calc(100% - 1rem) 100%, 0 100%); }
+.chip.flat { background: rgba(23, 32, 56, .82); font-weight: 700; }
+.chip.ad { flex: 1 1 100%; background: var(--yellow); color: var(--navy); font-weight: 900; font-size: 1.7rem; } .chip.ad small { font-size: 1.15rem; font-weight: 700; margin-left: .6rem; }
+.chip .tri { width: 1.5rem; height: 1.35rem; } .chip.flat .tri:first-of-type { margin-left: .2rem; }
+.go { position: relative; display: block; width: 100%; min-height: 7.4rem; padding: 0 3.4rem; background: var(--or); color: #fff; text-align: left; clip-path: polygon(2.2rem 0, 100% 0, calc(100% - 2.2rem) 100%, 0 100%); font-size: 2.9rem; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .01em; white-space: nowrap; text-shadow: 0 .2rem 0 var(--or-dk); overflow: hidden; }
+.go span { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.go svg { width: 3.4rem; height: 3.4rem; fill: currentColor; flex: none; animation: nudge 1.2s 1.4s ease-in-out infinite; }
+.go::before { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0, 0, 0, .22) 0 18%, transparent 18%); }
+.go::after { content: ''; position: absolute; top: 0; bottom: 0; left: -30%; width: 22%; background: rgba(255, 255, 255, .35); transform: skewX(-24deg); animation: shine 3s 1.2s ease-in-out infinite; }
+.go small { display: block; font-size: 1.35rem; font-style: normal; text-transform: none; letter-spacing: 0; text-shadow: none; opacity: .95; }
+.count { position: absolute; left: 0; bottom: 0; height: .7rem; width: 70%; background: #fff; }
+.tri { display: inline-block; width: 2rem; height: 1.8rem; background: rgba(255, 255, 255, .28); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.tri.on { background: var(--yellow); } .tri.now { background: var(--or); }
+.wallet { position: absolute; top: 1.6rem; right: 0; display: flex; align-items: center; gap: .6rem; padding: .5rem 1.8rem .5rem 2.6rem; background: var(--navy); color: var(--yellow); font-size: 2rem; font-weight: 900; font-style: italic; clip-path: polygon(1.4rem 0, 100% 0, 100% 100%, 0 100%); }
+.badge { position: absolute; top: 0; right: .7rem; min-width: 2.2rem; height: 2.2rem; background: var(--red); color: #fff; font-style: normal; font-size: 1.3rem; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
+/* ---- results ---- */
+.place { display: flex; align-items: flex-end; gap: 1.2rem; margin-top: 1.4rem; font-style: italic; font-weight: 900; animation: slam .4s .35s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 20% 60%; }
+.place b { font-size: 23rem; line-height: .82; letter-spacing: -.04em; text-shadow: .5rem .5rem 0 var(--or); }
+.place span { font-size: 3.6rem; text-transform: uppercase; padding-bottom: 1.6rem; }
+.money { margin-top: auto; font-style: italic; }
+.money small { display: block; font-size: 1.6rem; font-style: normal; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.money strong { display: block; font-size: 8.6rem; font-weight: 900; line-height: 1; color: var(--yellow); text-shadow: .3rem .3rem 0 rgba(0, 0, 0, .35); animation: slam .35s .7s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 0 50%; }
+.split { display: flex; gap: 2rem; margin-top: .8rem; font-size: 1.45rem; color: rgba(255, 255, 255, .82); white-space: nowrap; }
+.split b { color: #fff; font-weight: 800; }
+.dock { position: absolute; right: 3rem; bottom: 3.6rem; width: 41rem; display: flex; flex-direction: column; gap: 1.1rem; animation: rise .35s .9s ease-out both; }
+.cup { display: flex; align-items: center; gap: .2rem; align-self: flex-end; }
+.cup .chip { min-height: 3.6rem; font-size: 1.35rem; }
+.chips { display: flex; gap: .2rem; flex-wrap: wrap; justify-content: flex-end; }
+@keyframes wipe { from { clip-path: polygon(0 0, 0 0, -24% 100%, 0 100%); } }
+@keyframes slam { from { transform: scale(2.6); opacity: 0; } }
+@keyframes rise { from { transform: translateY(3rem); opacity: 0; } }
+@keyframes shine { 0%, 60% { left: -30%; } 100% { left: 120%; } }
+@keyframes nudge { 50% { transform: translateX(.6rem); } }
+
+/* ---- HUD ---- */
+.pos { position: absolute; top: 1.4rem; left: 0; display: flex; align-items: center; gap: 1.1rem; padding: .2rem 3.4rem .3rem 1.6rem; background: var(--navy); clip-path: polygon(0 0, 100% 0, calc(100% - 1.6rem) 100%, 0 100%); }
+.pos b { font-size: 3.8rem; font-weight: 900; font-style: italic; line-height: 1; } .pos b small { font-size: 1.7rem; color: var(--yellow); }
+.hits { display: flex; gap: .25rem; } .hits .tri { width: 1.7rem; height: 1.5rem; }
+.bar { position: absolute; top: 7.6rem; left: 2rem; right: 2rem; height: .9rem; background: rgba(23, 32, 56, .75); transform: skewX(-30deg); }
+.bar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 17%; background: var(--or); }
+.bar i { position: absolute; top: -.35rem; width: .7rem; height: 1.6rem; margin-left: -.35rem; background: #fff; }
+.bar i.me { left: 17%; background: var(--yellow); width: 1rem; height: 2.2rem; top: -.65rem; }
+.hud .ribbon { position: absolute; top: 1.7rem; left: 50%; transform: translateX(-50%); min-height: 3.4rem; font-size: 1.3rem; letter-spacing: .08em; text-transform: uppercase; }
+.hud .tr { position: absolute; top: 1.4rem; right: 0; display: flex; align-items: center; gap: .7rem; padding-right: 1.4rem; }
+.hud .tr .wallet { position: static; clip-path: polygon(1.4rem 0, 100% 0, calc(100% - 1.4rem) 100%, 0 100%); padding-right: 2.6rem; }
+.hex { width: 4.8rem; height: 4.6rem; display: grid; place-items: center; background: var(--navy); color: #fff; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.hex svg { width: 2.2rem; height: 2.2rem; fill: currentColor; }
+.slap { position: absolute; top: 50%; margin-top: -4.4rem; width: 9.4rem; height: 8.6rem; display: grid; place-items: center; background: var(--or); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.slap::before { content: ''; position: absolute; inset: .5rem .6rem; background: linear-gradient(160deg, var(--navy3), var(--navy) 60%); clip-path: inherit; }
+.slap.l { left: 1.2rem; } .slap.r { right: 1.2rem; }
+.slap svg { position: relative; width: 3.6rem; height: 3.6rem; fill: #fff; margin-top: -.8rem; } .slap.l svg { transform: scaleX(-1); }
+.slap em { position: absolute; bottom: 1.1rem; left: 0; right: 0; text-align: center; font-size: 1.05rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--yellow); }
+.hud .speed { position: absolute; left: 1.8rem; bottom: 1.2rem; font-style: italic; font-weight: 900; text-shadow: .25rem .25rem 0 var(--navy); }
+.hud .speed b { font-size: 6rem; line-height: 1; } .hud .speed small { font-size: 1.7rem; font-style: normal; margin-left: .5rem; padding: .1rem .8rem; background: var(--navy); color: var(--yellow); text-shadow: none; vertical-align: .5rem; }
+.hud .toast { position: absolute; top: 10.4rem; left: 0; padding: .5rem 3.2rem .5rem 1.6rem; background: var(--or); font-size: 1.9rem; font-weight: 900; font-style: italic; text-transform: uppercase; clip-path: polygon(0 0, 100% 0, calc(100% - 1.6rem) 100%, 0 100%); animation: wipe2 .25s ease-out both; }
+.hud .toast b { color: var(--navy); margin-left: .6rem; }
+@keyframes wipe2 { from { transform: translateX(-100%); } }
+
+/* ---- title ---- */
+.logo { margin-top: 2.4rem; font-size: 9.6rem; font-weight: 900; font-style: italic; line-height: .86; letter-spacing: -.01em; text-shadow: .4rem .4rem 0 rgba(0, 0, 0, .35); }
+.logo em { display: block; color: var(--yellow); padding-left: 2.6rem; }
+.title .eyebrow { margin-top: 2.2rem; color: #fff; } .title .eyebrow .tri { width: 1.5rem; height: 1.4rem; }
+.title .dock { left: 5rem; right: auto; bottom: 4.6rem; width: 44rem; }
+.title .go { min-height: 9.4rem; font-size: 4.4rem; }
+.title .chips { justify-content: flex-start; }
+.title .chip { position: relative; background: #fff; color: var(--navy); padding: .6rem 1.4rem; }
+.title .go { width: 40rem; }
+
+/* ---- A16 portrait ---- */
+@media (orientation: portrait) {
+  .slab, .edge { right: 0; bottom: auto; width: auto; height: 36rem; padding: 6.2rem 2.2rem 0; clip-path: polygon(0 0, 100% 0, 100% 80%, 0 100%); }
+  .edge { height: 36.9rem; }
+  .eyebrow { font-size: 1.35rem; letter-spacing: .04em; }
+  .place { margin-top: .8rem; } .place b { font-size: 13rem; } .place span { font-size: 2.8rem; padding-bottom: .8rem; }
+  .money { margin: .8rem 0 0; display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .money strong { font-size: 6.4rem; }
+  .split { flex-direction: column; gap: .2rem; margin-top: .4rem; font-size: 1.3rem; }
+  .wallet { top: 1.3rem; background: var(--navy3); }
+  .dock, .title .dock { left: 1.4rem; right: 1.4rem; bottom: 1.6rem; width: auto; gap: .9rem; }
+  .go { font-size: 2.7rem; min-height: 7rem; padding: 0 2.6rem; }
+  .chips { justify-content: flex-start; } .chips .chip { flex: 1 1 auto; font-size: 1.3rem; padding: .6rem 1.2rem; }
+  .cup { align-self: flex-start; } .cup .chip { font-size: 1.15rem; padding: 0 1rem; white-space: nowrap; } .cup .tri { width: 1.2rem; height: 1.1rem; }
+  .hud .ribbon { top: 9.8rem; left: 0; transform: none; clip-path: polygon(0 0, 100% 0, calc(100% - 1rem) 100%, 0 100%); }
+  .hud .toast { top: 14rem; font-size: 1.6rem; }
+  .hud .tr .wallet { position: absolute; right: 0; top: 12.5rem; font-size: 1.7rem; clip-path: polygon(1.4rem 0, 100% 0, 100% 100%, 0 100%); padding-right: 1.4rem; }
+  .slap { top: auto; bottom: 4.4rem; margin: 0; }
+  .hud .speed { left: 50%; transform: translateX(-50%); bottom: 1.2rem; white-space: nowrap; }
+  .title .slab, .title .edge { height: 28rem; } .title .edge { height: 28.9rem; }
+  .logo { font-size: 7rem; margin-top: 1.2rem; } .title .eyebrow { margin-top: 1.2rem; }
+  .title .go { min-height: 8.4rem; font-size: 3.8rem; width: auto; }
+}
+/* ---- A16 short landscape ---- */
+@media (orientation: landscape) and (max-height: 340px) {
+  .slab { width: 37rem; padding: 1.3rem 9rem 1.1rem 2rem; } .edge { width: 37.9rem; }
+  .eyebrow { font-size: 1.2rem; letter-spacing: .03em; } .eyebrow svg { width: 1.7rem; height: 1.7rem; }
+  .place { margin-top: .3rem; } .place b { font-size: 9.4rem; text-shadow: .3rem .3rem 0 var(--or); } .place span { font-size: 2.4rem; padding-bottom: .5rem; }
+  .money { display: flex; align-items: baseline; gap: .8rem; } .money small { font-size: 1.2rem; } .money strong { font-size: 4.4rem; }
+  .split { display: none; }
+  .wallet { top: 1rem; font-size: 1.7rem; }
+  .dock { right: 1.4rem; bottom: 1.2rem; width: 35rem; gap: .7rem; }
+  .go { min-height: 5.6rem; font-size: 2.4rem; padding: 0 2.4rem; }
+  .cup .chip { min-height: 3rem; font-size: 1.2rem; }
+  .chips .chip { font-size: 1.3rem; padding: .5rem 1.2rem; } .chips .chip.ad { flex: 1 1 auto; } .chip.ad small { display: none; } .results .chips .chip:nth-child(3) { display: none; }
+  .bar { top: 7rem; }
+  .slap { margin-top: -2rem; width: 8rem; height: 7.4rem; } .slap svg { width: 3rem; height: 3rem; } .slap em { bottom: .9rem; font-size: .95rem; }
+  .hud .toast { top: 9.4rem; left: 10.5rem; font-size: 1.5rem; clip-path: polygon(1.2rem 0, 100% 0, calc(100% - 1.2rem) 100%, 0 100%); padding: .4rem 2.4rem; }
+  .hud .speed { left: 10.5rem; }
+  .hud .speed b { font-size: 4.4rem; }
+  .logo { font-size: 5.6rem; margin-top: .6rem; } .logo em { padding-left: 1.6rem; }
+  .title .eyebrow { margin-top: .9rem; }
+  .title .dock { left: auto; right: 1.4rem; bottom: 1.6rem; width: 36rem; }
+  .title .go { min-height: 7.4rem; font-size: 3.4rem; width: auto; }
+  .title .chips { justify-content: flex-end; }
+}
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+
+<section class="screen results">
+  <i class="edge"></i>
+  <div class="slab">
+    <div class="eyebrow"><svg><use href="#i-dummy"/></svg>Staubkessel (Profi)-Pokal · Rennen 2/4</div>
+    <div class="place"><b>1.</b><span>Platz</span></div>
+    <div class="money"><small>Verdient</small><strong>+$2.280</strong></div>
+    <div class="split"><span>Preisgeld (1. Platz) <b>$2.100</b></span><span>K.o.s × 3 <b>$180</b></span></div>
+  </div>
+  <div class="wallet"><svg class="i"><use href="#i-cash"/></svg>$11.693</div>
+  <div class="dock">
+    <div class="cup"><span class="chip flat"><i class="tri on"></i><i class="tri on"></i><i class="tri now"></i><i class="tri"></i>Platz 1 · halt durch</span><span class="chip flat">Rennen heute<i class="tri on"></i><i class="tri"></i><i class="tri"></i></span></div>
+    <button class="go"><span>Nächstes Rennen<svg><use href="#i-arrow"/></svg></span><i class="count"></i></button>
+    <div class="chips">
+      <button class="chip ad"><svg class="i"><use href="#i-play"/></svg>Verdoppeln: +$2.280<small>Werbung ansehen</small></button>
+      <button class="chip"><svg class="i"><use href="#i-wrench"/></svg>Garage</button>
+      <button class="chip"><svg class="i"><use href="#i-gift"/></svg>Geschenk für morgen</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen hud">
+  <div class="pos"><b>6<small>/8</small></b><span class="hits"><i class="tri on"></i><i class="tri on"></i><i class="tri on"></i><i class="tri on"></i><i class="tri"></i></span></div>
+  <div class="bar"><i style="left:19%"></i><i style="left:22%"></i><i class="me"></i></div>
+  <div class="chip ribbon">Staubkessel (Profi) · Rennen 2/4</div>
+  <div class="tr">
+    <div class="wallet">$11.693</div>
+    <button class="hex"><svg><use href="#i-sound"/></svg></button>
+    <button class="hex"><svg><use href="#i-pause"/></svg></button>
+  </div>
+  <button class="slap l"><svg><use href="#i-hand"/></svg><em>Schlag</em></button>
+  <button class="slap r"><svg><use href="#i-hand"/></svg><em>Schlag</em></button>
+  <div class="speed"><b>87</b><small>km/h</small></div>
+  <div class="toast">Umgehauen!<b>+$60</b></div>
+</section>
+
+<section class="screen title">
+  <i class="edge"></i>
+  <div class="slab">
+    <div class="logo">DUMMY<em>BRAWL</em></div>
+    <div class="eyebrow"><i class="tri on"></i><i class="tri on"></i><i class="tri on"></i>Tag 3 in Folge</div>
+  </div>
+  <div class="wallet"><svg class="i"><use href="#i-cash"/></svg>$11.693</div>
+  <div class="dock">
+    <button class="go"><span>Rennen<svg><use href="#i-arrow"/></svg></span><small>Staubkessel (Profi)-Pokal · Rennen 3/4</small></button>
+    <div class="chips">
+      <button class="chip"><svg class="i"><use href="#i-wrench"/></svg>Garage</button>
+      <button class="chip"><svg class="i"><use href="#i-daily"/></svg>Tägliche Aufgaben<i class="badge">2</i></button>
+      <button class="chip"><svg class="i"><use href="#i-more"/></svg>Mehr</button>
+    </div>
+  </div>
+</section>
+<script src="nav.js"></script>
+</body>
+</html>

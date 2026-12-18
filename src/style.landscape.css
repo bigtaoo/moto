@@ -42,6 +42,12 @@
   #garage .gbody { min-height: 0; }
   .logo { font-size: 34px; }
   .logo .sym { width: 44px; height: 44px; }
+  /* U01 (§3.3.149): at 748 x 241 (a Galaxy A16 on its side) the logo stood 120 px tall over the left column
+     and Race began at y 261, under the screen's edge. The badge and the name go on one line; U05 redraws this
+     card. `#title.overlay` outranks the wide-landscape block below, which comes later and sets the margin. */
+  #title.overlay .card .logo { display: flex; align-items: center; gap: 0 8px; font-size: 26px; margin: 40px 0 4px; }
+  #title.overlay .card .logo .sym { width: 32px; height: 32px; margin: 0; border-width: 3px; }
+  #title.overlay .card > p { margin-bottom: 4px; }
 }
 
 /* 3.3.67: the lobby's own landscape layout, and the reason this file is no longer only about short

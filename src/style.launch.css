@@ -11,14 +11,16 @@
   content: ''; display: inline-block; width: 0.85em; height: 0.85em; margin-right: 4px; vertical-align: -0.08em;
   background: currentColor; -webkit-mask: var(--ic-burst) center / contain no-repeat; mask: var(--ic-burst) center / contain no-repeat;
 }
-.lmeter { position: absolute; left: 12%; right: 12%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 40px); height: 22px; border: 3px solid var(--ink); border-radius: 11px; background: rgba(255, 255, 255, 0.8); overflow: hidden; pointer-events: none; transition: opacity 0.3s; }
+.lmeter { position: absolute; left: 12%; right: 12%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px); height: 22px; border: 3px solid var(--ink); border-radius: 11px; background: rgba(255, 255, 255, 0.8); overflow: hidden; pointer-events: none; transition: opacity 0.3s; }
 .lmeter i, .lmeter b { position: absolute; top: 0; bottom: 0; }
 .lzone { right: 0; background: var(--green-lt); }
 .lsweet { width: 6px; margin-left: -3px; background: var(--green); }
 .lmark { width: 6px; margin-left: -3px; background: var(--ink); left: 0; }
 .lmeter.near { box-shadow: 0 0 0 3px var(--yellow); }
 .lmeter.off, .lhint.off { opacity: 0; }
-.lhint { position: absolute; left: 0; right: 0; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 8px); text-align: center; color: var(--paper); -webkit-text-stroke: 1px var(--ink); paint-order: stroke; font-weight: 800; font-size: 18px; pointer-events: none; transition: opacity 0.3s; }
+/* U01 (§3.3.149): the hint hangs from just under the meter and runs down, so a second line (German at 384 px:
+   "An der Kante loslassen! (Tippen / Leertaste)") goes toward the edge instead of up over the meter */
+.lhint { position: absolute; left: 8px; right: 8px; top: calc(100% - max(16px, env(safe-area-inset-bottom)) - 58px); line-height: 1.2; text-align: center; color: var(--paper); -webkit-text-stroke: 1px var(--ink); paint-order: stroke; font-weight: 800; font-size: 18px; pointer-events: none; transition: opacity 0.3s; }
 .ljudge { position: absolute; top: 32%; left: 50%; transform: translate(-50%, -50%); font-size: 52px; font-weight: 900; color: var(--paper); -webkit-text-stroke: 2px var(--ink); paint-order: stroke; opacity: 0; pointer-events: none; white-space: nowrap; }
 .ljudge.perfect { color: var(--yellow); }
 .ljudge.good { color: var(--green-lt); }
