@@ -36,12 +36,16 @@ export function dayHtml(d: DayOut | undefined, now = gameNow()): string {
 /** Put the blocks into a drawn card, over its cash line, and a second copy in the right-hand column: a short
  *  landscape phone shows that one instead (style.day.css), where the left column runs off the first screen.
  *  There the gift goes between the main button and the garage, cut to one line (title and cash) so it is on
- *  the first screen of a 241 px high page (A16 Chrome, §3.3.146); the goal goes under the buttons. */
+ *  the first screen of a 241 px high page (A16 Chrome, §3.3.146); the goal goes under the buttons. The cup
+ *  card (U03) has a row of plates for them instead, once. */
 export function addDay(card: HTMLElement, d: DayOut | undefined): void {
   if (!d) return;
   const gift = giftHtml(d, gameNow());
   const goal = goalHtml(d);
   if (!gift && !goal) return;
+  // U03: the cup card has one row of plates on its first screen, and they go at its end
+  const row = card.querySelector('.dayrow');
+  if (row) return row.insertAdjacentHTML('beforeend', gift + goal);
   card.querySelector('.cashline')?.insertAdjacentHTML('beforebegin', gift + goal);
   const tiles = card.querySelector('.acts > .tiles');
   if (gift) tiles?.insertAdjacentHTML('beforebegin', `<div class="dayside">${gift}</div>`);

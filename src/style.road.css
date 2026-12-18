@@ -1,0 +1,195 @@
+/* U03 (§3.3.151): the cup race's results without a board (docs/界面审计/落地方案.md §6, mock 1). Eight things
+   on the first screen, all of them signs from style.signs.css: the place on a yellow diamond on its pole,
+   the money plate hanging beside it (the fold's handle: a tap opens the whole bill, the cup table, the
+   wallet, the shift and the menu), the cup's blue route sign, the green main button with the countdown as a
+   bar along its foot, and one row of plates -- the ad's double, the garage, tomorrow's gift, the day's
+   races. In the results chunk (resultsScreen.ts imports it), so the first screen's CSS does not carry it.
+   #results.road is the cup card only: the free race, the shift, the daily and the event keep their board.
+
+   The sign moves by place, CSS only: 1st smashes down and a chequered flag swings up on it, 2nd and 3rd drop
+   like every board, from 4th the sign hangs on its one bolt and swings to a crooked stop -- losing gets a
+   laugh too. Calm motion: everything fades in where it stands (the crooked sign stays crooked). */
+
+#results.road > .card {
+  max-width: 420px; padding: 0; background: none; border: 0; box-shadow: none; text-align: left;
+  display: flex; flex-direction: column; gap: 10px; animation: none;
+}
+#results.road > .card::before { display: none; }
+#results.road .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#results.road .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+/* ---------- the place: a yellow diamond on a steel pole ---------- */
+#results.road .post { --w: 150px; position: relative; flex: none; padding-bottom: 14px; isolation: isolate; }
+#results.road .post::before {
+  content: ''; position: absolute; left: 50%; top: 50%; bottom: 0; width: 10px; margin-left: -5px; z-index: -1;
+  background: var(--steel); box-shadow: inset 0 0 0 2px var(--ink);
+}
+#results.road .dia {
+  position: relative; width: var(--w); height: var(--w); display: grid; place-items: center; transform-origin: 50% 9%;
+  filter: drop-shadow(3px 4px 0 rgba(22, 22, 26, 0.4));
+}
+/* the face is a rounded square turned on its point; its bolts sit in the corners, which turned are the points */
+#results.road .dia::before {
+  --b: radial-gradient(circle, var(--bolt) 0 3px, var(--bolt-rim) 3.5px 5px, transparent 5.5px);
+  content: ''; position: absolute; inset: 14.6%; border-radius: 12%; transform: rotate(45deg);
+  background: var(--b) left 7px top 7px / 12px 12px no-repeat, var(--b) right 7px top 7px / 12px 12px no-repeat,
+    var(--b) right 7px bottom 7px / 12px 12px no-repeat, var(--b) left 7px bottom 7px / 12px 12px no-repeat, var(--yellow);
+  box-shadow: inset 0 0 0 4px var(--yellow), inset 0 0 0 8px var(--ink), 0 0 0 3px var(--ink);
+}
+#results.road .low .dia::before { background: var(--b) left 7px top 7px / 12px 12px no-repeat, var(--yellow); }
+#results.road .dia span {
+  position: relative; max-width: 62%; text-align: center; line-height: 0.95; color: var(--ink);
+  font-size: var(--fs-label); font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; overflow-wrap: anywhere;
+}
+#results.road .dia b { display: block; font-size: calc(var(--w) * 0.34); letter-spacing: -0.03em; white-space: nowrap; text-transform: none; }
+/* 1st: a chequered flag stuck on the sign's right point */
+#results.road .p1::after {
+  content: ''; position: absolute; top: 8%; right: -4px; width: 34px; height: 24px; z-index: 1;
+  border: 2px solid var(--ink); border-left: 4px solid var(--steel); border-radius: 2px; transform-origin: 0 100%;
+  background: repeating-conic-gradient(var(--ink) 0 25%, var(--paper) 0 50%) 0 0 / 12px 12px;
+  animation: signswing var(--t-swing) ease-out 560ms backwards;
+}
+#results.road .p1 { transform-origin: 50% 100%; animation: postsmash 560ms cubic-bezier(0.3, 1, 0.5, 1) backwards; }
+#results.road :is(.p2, .p3) { animation: signdrop var(--t-drop) ease-out backwards; }
+#results.road .low .dia { rotate: 14deg; animation: posthang 1.1s ease-out 120ms backwards; }
+@keyframes postsmash {
+  0% { transform: translateY(-120%) rotate(-8deg); opacity: 0; }
+  30% { opacity: 1; }
+  55% { transform: translateY(0) scale(1.08, 0.9); }
+  72% { transform: translateY(-5%) rotate(2deg); }
+  88% { transform: translateY(0) rotate(-1deg); }
+}
+@keyframes posthang { 0% { rotate: 0deg; } 30% { rotate: 26deg; } 55% { rotate: 7deg; } 78% { rotate: 17deg; } 100% { rotate: 14deg; } }
+
+/* ---------- the money plate: the fold's handle ---------- */
+#results.road .more { flex: 1 1 170px; min-width: 0; margin: 0; background: none; }
+#results.road .more[open] { flex-basis: 100%; }
+#results.road .more > summary.earn {
+  flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 8px 12px; min-height: 44px; color: var(--ink);
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink), 0 4px 0 rgba(22, 22, 26, 0.4);
+  transform-origin: 50% 0; animation: signswing var(--t-swing) ease-out 300ms backwards;
+}
+.earn > span { flex: 1 0 100%; font-size: var(--fs-label); text-transform: uppercase; letter-spacing: 0.06em; }
+.earn > b { flex: 1 0 100%; font-size: var(--fs-hero); line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.earn > b::before { width: 28px; height: 18px; margin-right: 8px; vertical-align: 2px; }
+.earn > .row { flex: 1 0 100%; min-width: 0; padding: 1px 0; font-size: 13px; font-weight: 700; gap: 8px; }
+.earn > .row span { flex: 1 1 auto; min-width: 0; }
+.earn > .row b { flex: none; }
+.earn > em { flex: 1; font-size: 11px; font-weight: 800; }
+#results.road .more > .body {
+  margin: 8px 0 0; padding: 8px 12px 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px;
+}
+#results.road .body .sub { margin: 0; }
+#results.road .body .rows { margin: 6px 0; }
+#results.road .body .tiles { margin: 8px 0 4px; }
+
+/* ---------- the cup: a blue route sign, a stop for every race ---------- */
+#results.road .route {
+  padding: 7px 14px 8px; color: var(--paper); background: var(--blue); border: 3px solid var(--ink); border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--blue), inset 0 0 0 4px var(--paper), 0 4px 0 rgba(22, 22, 26, 0.4);
+}
+.route > b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+.route > p {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 5px 0 3px; opacity: 1;
+  background: linear-gradient(var(--paper), var(--paper)) center / 100% 3px no-repeat;
+}
+.route i { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--paper); background: var(--blue); }
+.route i.done { background: var(--paper); }
+.route i.done::after {
+  content: ''; display: block; width: 3px; height: 6px; margin: 1px auto 0; border: solid var(--blue); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.route i.now { width: 22px; height: 22px; background: var(--yellow); border-color: var(--ink); box-shadow: 0 0 0 2px var(--paper); }
+.route .ic { width: 22px; height: 22px; padding: 2px; background: var(--blue); }
+.route small { display: block; font-size: var(--fs-label); font-weight: 800; }
+.route.win small { color: var(--yellow); }
+
+/* ---------- the main button: the countdown is a bar along its foot ---------- */
+#results.road .card .again { position: relative; margin: 0; min-height: 58px; box-shadow: var(--rim), 0 5px 0 var(--ink); }
+#results.road .card .again:active { box-shadow: var(--rim), 0 1px 0 var(--ink); }
+#results.road .card .again.auto { background: var(--green); }
+/* the seconds stay in the button for a screen reader, clipped out of sight; the bar fills from the left */
+#results.road .again .autonext {
+  position: absolute; left: 10px; right: 10px; bottom: 8px; height: 5px; margin: 0; overflow: hidden; text-indent: 110%; white-space: nowrap;
+  border-radius: 3px; background: linear-gradient(90deg, var(--paper) var(--auto, 0%), rgba(244, 244, 240, 0.3) var(--auto, 0%));
+}
+
+/* ---------- one row of plates ---------- */
+#results.road .dayrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#results.road .dayrow > * { width: 100%; min-height: 48px; margin: 0; }
+#results.road .dayrow .double { margin: 0; border-radius: 12px; padding: 4px 8px; font-size: 15px; justify-content: center; }
+#results.road .dayrow .shift { justify-content: center; padding: 4px 8px; }
+/* the gift and the day's races say a line each, so they take the row's width: no word stacked on a word */
+#results.road .dayrow :is(.tmrgift, .day3) { grid-column: 1 / -1; }
+#results.road .dayrow .tmrgift { gap: 8px; padding: 4px 10px; }
+#results.road .dayrow .tmrgift .ic { font-size: 20px; }
+#results.road .dayrow .tmrgift b { font-size: 13px; }
+#results.road .dayrow .tmrgift small { font-size: 11px; }
+#results.road .dayrow .tmrgift em { font-size: 16px; }
+#results.road .dayrow .day3 {
+  flex-wrap: wrap; gap: 2px 6px; padding: 4px 8px; font-size: 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 10px;
+}
+
+
+/* ---------- the event's score: a white plate with a flag and its unit ---------- */
+#results .score {
+  display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 14px 6px; background: var(--paper); color: var(--ink);
+  border: 3px solid var(--ink); border-radius: 12px; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink), 0 4px 0 rgba(22, 22, 26, 0.4);
+}
+#results .score .ic { width: 28px; height: 28px; align-self: center; color: var(--green); }
+#results .score b { font-size: var(--fs-hero); line-height: 1.05; font-weight: 900; font-variant-numeric: tabular-nums; }
+#results .score small { font-size: var(--fs-label); font-weight: 800; text-transform: uppercase; }
+#results .score.win .ic { color: var(--yellow-dk); }
+#results .score ~ .more > summary { min-height: 44px; align-items: center; }
+
+/* ---------- calm motion: fade in where it stands ---------- */
+.calm #results.road :is(.post, .dia, .more > summary.earn), .calm #results.road .p1::after { animation: signfade var(--t-calm) ease-out backwards; }
+
+/* ---------- landscape: the sign and its plate on the left, where to go on the right ---------- */
+@media (orientation: landscape) and (min-width: 560px), (orientation: landscape) and (max-height: 500px) {
+  #results.road > .card {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 24px; max-width: 760px; align-items: center;
+  }
+  /* style.landscape.css deals every child of the results card into the left half: these two take a half each */
+  #results.road .card > .head { grid-column: 1; grid-row: 1; }
+  #results.road .card > .side { grid-column: 2; grid-row: 1; }
+  #results.road .head { flex-direction: column; flex-wrap: nowrap; }
+  #results.road .post { --w: 190px; }
+  #results.road .more { flex: none; width: 100%; max-width: 300px; }
+}
+/* a phone on its side (A16: 748 x 241): sign and plate side by side, the pole cut, the small print gone */
+@media (orientation: landscape) and (max-height: 400px) {
+  /* the place and the money on the left, the route and the way on to their right, the small buttons in one
+     row under all of it: the head and the side give up their boxes so the card can put their parts on a grid */
+  #results.road { padding-block: 10px; }
+  #results.road > .card {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr); gap: 6px 14px; align-items: start; max-width: 760px;
+  }
+  #results.road .card > :is(.head, .side) { display: contents; }
+  #results.road .card .post { grid-column: 1; grid-row: 1 / 3; align-self: center; }
+  #results.road .card .head > .more { grid-column: 2; grid-row: 1 / 3; min-width: 0; }
+  #results.road .card .head > .more[open] { grid-row: 1 / 4; }
+  #results.road .card .route { grid-column: 3; grid-row: 1; }
+  #results.road .card .again { grid-column: 3; grid-row: 2; }
+  #results.road .card .dayrow { grid-column: 1 / -1; grid-row: 3; }
+  #results.road .post { --w: 120px; padding-bottom: 0; }
+  #results.road .post.low { margin-left: 8px; }
+  #results.road .post::before { display: none; }
+  .earn > b { font-size: 30px; }
+  /* one line a sum: the week's bonus and the rest of the long names are in the fold */
+  .earn > .row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #results.road .route { padding: 5px 12px 6px; }
+  #results.road .route > b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .route > p { margin: 3px 0 2px; }
+  #results.road .card .again { min-height: 54px; padding: 8px 34px 12px 12px; font-size: 16px; line-height: 1.05; text-wrap: balance; }
+  #results.road .card .again::after { right: 10px; }
+  /* one row: the gift says the most, so it gets the most of it */
+  #results.road .dayrow { display: flex; gap: 8px; }
+  #results.road .dayrow > * { flex: 1 1 0; min-width: 0; min-height: 44px; }
+  #results.road .dayrow > .tmrgift { flex-grow: 1.6; padding-inline: 8px; }
+  #results.road .dayrow .tmrgift .ic { display: none; }
+  #results.road .dayrow .tmrgift b { font-size: 13px; line-height: 1.1; }
+  #results.road .dayrow .day3 { padding-inline: 8px; font-size: 12px; flex-wrap: nowrap; }
+  #results.road .dayrow .day3 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #results.road .dayrow :is(.double small, .shift small, .tmrgift small, .day3 em) { display: none; }
+}

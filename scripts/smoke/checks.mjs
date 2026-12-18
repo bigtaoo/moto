@@ -20,9 +20,22 @@ export const SUBPAGE = `!!document.querySelector('.overlay.subpage:not(.morepage
 export const PAGE = 'document.querySelector(".overlay.subpage:not(.morepage)")';
 /** T06: the More page, where the card's doors past Race, the garage and today's one thing are. */
 export const MORE = 'document.querySelector(".overlay.morepage")';
-/** S09: the results' main button is on the first screen, not under the fold of the card. */
-const FIRST_SCREEN = `(() => { const b = document.querySelector('#results .again, #results .home'); if (!b) return false;
+/** S09: the results' main button is on the first screen, not under the fold of the card (U03: the race's
+ *  next race where there is one, else the way home; the cup card's menu button is in its fold). */
+const FIRST_SCREEN = `(() => { const b = document.querySelector('#results .again') || document.querySelector('#results .home'); if (!b) return false;
   const r = b.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; })()`;
+/** In the page: every one of `sels` in the results is shown and wholly on the first screen, where it comes to
+ *  rest (CSS motion runs on the real clock, not the fake one: the place sign may still be falling in). */
+export const ON_FIRST = (
+  ...sels
+) => `(document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }), ${JSON.stringify(sels)}).every((s) => { const e = document.querySelector('#results ' + s);
+  const r = e && e.getBoundingClientRect(); return !!r && r.height > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; })`;
+/** U03 (§3.3.151): the cup race's card is road signs -- the place, the money plate (the fold, closed), the
+ *  route sign and the main button on the first screen, the way to the menu inside the fold. The place is its
+ *  post's box: a sign hung crooked (4th on) pokes its box's corners out, not the diamond drawn in it. */
+const ROAD = `!!document.querySelector('#results.road') && !document.querySelector('#results details.more[open]')
+  && ${ON_FIRST('.post', 'summary.earn', '.route', '.again')}
+  && [...document.querySelectorAll('#results .home')].every((h) => !!h.closest('details.more'))`;
 
 export class Checks {
   passed = [];
@@ -135,12 +148,18 @@ export class Checks {
     if (!(await this.reach(`${kind}: results`, RESULTS, { n: 120, tries: 200, real: 2 }))) return false;
     await this.armResults();
     await this.fact(`${kind} results: main button on the first screen`, FIRST_SCREEN);
+    if (await this.b.evaluate(`!!document.querySelector('#results.road')`))
+      await this.fact(`${kind} results: the road signs`, ROAD);
     return true;
   }
 
   /** From the results back to the title card. */
   async resultsHome(kind) {
     await this.armResults();
+    // U03: on the cup card the menu is in the fold, which a player opens first
+    await this.b.evaluate(
+      `(() => { const d = document.querySelector('#results .home')?.closest('details'); if (d) d.open = true; })()`,
+    );
     if (!(await this.press(`${kind}: home`, '#results .home'))) return false;
     return this.reach(`${kind}: back on the title`, TITLE);
   }
