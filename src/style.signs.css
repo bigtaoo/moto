@@ -147,7 +147,7 @@ button.primary:is([data-a="back"], [data-m="no"])::after, .boardview button.prim
 @keyframes signpulse { 0%, 100% { transform: none; opacity: 0; } 50% { transform: scale(1.03); opacity: 0.6; } }
 @keyframes signfade { from { opacity: 0; } }
 .subpage > .card { animation: signslide var(--t-slide) ease-out backwards; }
-#title:not(.hidden) > .card, #results:not(.hidden) > .card { animation: signdrop var(--t-drop) ease-out backwards; }
+#results:not(.hidden) > .card { animation: signdrop var(--t-drop) ease-out backwards; }
 #title:not(.hidden) #titleinfo > .tiles {
   transform-origin: 50% 0; animation: signswing var(--t-swing) ease-out var(--t-swing-delay) backwards;
 }
@@ -155,7 +155,7 @@ button.primary:is([data-a="back"], [data-m="no"])::after, .boardview button.prim
   content: ''; position: absolute; inset: -6px; border: 3px solid var(--green); border-radius: 19px; pointer-events: none;
   opacity: 0; animation: signpulse var(--t-pulse) ease-in-out infinite;
 }
-.calm .subpage > .card, .calm #title > .card, .calm #results > .card { animation: signfade var(--t-calm) ease-out backwards; }
+.calm .subpage > .card, .calm #results > .card { animation: signfade var(--t-calm) ease-out backwards; }
 .calm #titleinfo > .tiles { animation: none; }
 .calm #title button.primary::before, .calm #results .again::before { display: none; }
 

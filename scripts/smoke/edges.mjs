@@ -74,7 +74,8 @@ export async function fresh(b, c) {
     let more = [];
     if (on.includes('morego') && (await c.click('#titleinfo .morego')) && (await c.until(`!!(${MORE})`))) {
       more = await b.evaluate(IN_MORE);
-      await c.closePage(`new player ${n}: More`);
+      // U05: More is always on a veteran's card, so race 1's card (booted without the bot) opens it too
+      await c.closePage(`new player ${n}: More`, title);
     }
     console.log(
       `      after race ${n} the card shows: ${on.join(' ')}${more.length ? `; More: ${more.join(' ')}` : ''}`,
@@ -178,7 +179,10 @@ export async function portrait(b, c) {
   await c.fact('portrait: title fits across', NO_SIDEWAYS);
   await c.fact('portrait: race button on screen', inView('#title button'));
   await c.lit('portrait title');
-  if ((await c.press('portrait: profile', '.profgo')) && (await c.reach('portrait: profile page', SUBPAGE))) {
+  if (
+    (await c.press('portrait: profile', '#titleinfo .profgo')) &&
+    (await c.reach('portrait: profile page', SUBPAGE))
+  ) {
     await c.fact('portrait: page back on screen', inView('.overlay.subpage .back'));
     await c.fact('portrait: page fits across', NO_SIDEWAYS);
     await c.closePage('portrait: profile');

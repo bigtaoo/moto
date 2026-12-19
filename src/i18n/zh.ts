@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const ZH: Table = {
   tagline: '碰撞假人。滑板车。没有规则。',
   race: '开始比赛',
-  best: '{div} · 第 {n}/{m} 场 · ${cash}',
-  champs: ' · {n} 次冠军',
+  best: '{div} · 第 {n}/{m} 场',
   hintSteerDrag: '拖动转向',
   hintSteerKeys: '← → 转向',
   hintSlapTap: '点击挥拳',

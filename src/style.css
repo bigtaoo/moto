@@ -8,6 +8,7 @@
 @import './style.shop.css';
 @import './style.signs.css';
 @import './style.hud.css';
+@import './style.title.css';
 /* The game's digits: a 4 kB subset of Baloo 2 ExtraBold (SIL OFL 1.1 — src/assets/digits-baloo2.LICENSE.txt),
    inlined so it is there before the first frame: no request, no swap, dev and build alike.
    The `unicode-range` line is the whole trick — the browser takes the digits and the few signs that travel with them
@@ -65,11 +66,6 @@ body.mpon .opt[data-a="restart"] { display: none; }
 .card h2 { margin: 0; font-size: 34px; font-weight: 900; }
 .card h2.win { color: var(--yellow-dk); }
 .card .sub { font-size: 13px; opacity: 0.6; margin-top: 2px; }
-.logo { font-size: 46px; font-weight: 900; line-height: 0.95; letter-spacing: 0.02em; margin: 6px 0 10px; }
-.logo .sym {
-  display: block; width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; border: 4px solid var(--ink);
-  background: conic-gradient(var(--ink) 0 25%, var(--yellow) 0 50%, var(--ink) 0 75%, var(--yellow) 0);
-}
 .card p { margin: 0 0 16px; opacity: 0.75; }
 button { font-family: inherit; color: var(--ink); touch-action: manipulation; }
 /* button.primary: the green guide sign, style.signs.css */
@@ -112,7 +108,6 @@ button { font-family: inherit; color: var(--ink); touch-action: manipulation; }
 .dc.done span { text-decoration: line-through; opacity: 0.6; }
 .dc.done b { color: var(--green); }
 .dc.new span { text-decoration: none; opacity: 1; }
-#titleinfo { margin-top: 10px; }
 .tl { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; text-align: left; padding: 3px 2px; }
 .tl em { font-style: normal; font-weight: 900; color: var(--green); }
 .tl.nem b { color: var(--red); }

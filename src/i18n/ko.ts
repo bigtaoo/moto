@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const KO: Table = {
   tagline: '충돌 시험용 더미. 킥보드. 규칙 없음.',
   race: '레이스',
-  best: '{div} · {n}/{m}번째 경기 · ${cash}',
-  champs: ' · {n}회 우승',
+  best: '{div} · {n}/{m}번째 경기',
   hintSteerDrag: '드래그로 조종',
   hintSteerKeys: '← → 조종',
   hintSlapTap: '탭으로 후려치기',

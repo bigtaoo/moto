@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const DE: Table = {
   tagline: 'Crashtest-Dummys. Tretroller. Keine Regeln.',
   race: 'Rennen',
-  best: '{div} · Rennen {n}/{m} · ${cash}',
-  champs: ' · {n}× Meister',
+  best: '{div} · Rennen {n}/{m}',
   hintSteerDrag: 'Ziehen zum Lenken',
   hintSteerKeys: '← → lenken',
   hintSlapTap: 'Tippen zum Schlagen',

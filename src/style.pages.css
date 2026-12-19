@@ -2,19 +2,19 @@
    @import-ed at the top of style.css, so every rule here carries a tie-breaker of its own. */
 
 /* ---------- the card ---------- */
-/* today's one thing: the accent on its edge, not its fill -- the Race button and the garage's first upgrade
-   are the two yellow things on the card */
-#titleinfo .tiles .shift.today { border-color: var(--yellow-dk); box-shadow: var(--rim), 0 3px 0 var(--yellow-dk); }
 /* what the last race opened: a ring round More, and round its tile inside, until the player has been in.
    Not a dot: a dot means something to collect, and nothing here is (the card's rule, docs/设计.md). */
 .tiles .shift.fresh { box-shadow: var(--rim), 0 0 0 3px var(--yellow), 0 3px 0 var(--ink); }
 /* the rebuild, once the career qualifies: the show money's pink, which is what it pays out in */
-#titleinfo .dests .shift.rebuildgo { background: var(--pink); color: var(--paper); }
-#titleinfo .dests .shift.rebuildgo small { color: inherit; opacity: 0.9; }
+#titleinfo .plates .shift.rebuildgo { background: var(--pink); color: var(--paper); }
+#titleinfo .plates .shift.rebuildgo small { color: inherit; opacity: 0.9; }
 
 /* ---------- More ---------- */
 .morepage .morebody > .tl, .morepage .morebody > .wkgo { margin: 0 0 6px; }
 .morepage .morebody .tiles { margin: 6px 0 2px; }
+/* U05 (§3.3.153): the profile is a tile here now, so with the online door a third row of tiles; 62vh left it
+   12 px short at 1568 x 698 while the card kept 64 px of air above and below. Short landscape keeps 62vh. */
+.overlay.morepage .pbody { max-height: max(62vh, 100vh - 160px); }
 
 /* ---------- a tab row that is wider than its card ----------
    The row scrolls sideways (src/view/tabHint.ts maps a mouse wheel onto it); the edge that has more behind

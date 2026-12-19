@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const JA: Table = {
   tagline: 'クラッシュテスト・ダミー。キックボード。ルールなし。',
   race: 'レース',
-  best: '{div} · 第{n}/{m}戦 · ${cash}',
-  champs: ' · {n}回優勝',
+  best: '{div} · 第{n}/{m}戦',
   hintSteerDrag: 'ドラッグで操作',
   hintSteerKeys: '← → で操作',
   hintSlapTap: 'タップでビンタ',

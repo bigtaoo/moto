@@ -41,16 +41,13 @@ const launchButton = (save: Save): string =>
 const optsButton = (): string =>
   `<button class="iconbtn optsgo" title="${t('settings')}" aria-label="${t('settings')}">${icon('soundOn')}</button>`;
 
-/** S11: the player's profile, in the other corner. */
-const profButton = (): string =>
-  `<button class="iconbtn profgo" title="${t('profile')}" aria-label="${t('profile')}">${icon('user')}</button>`;
+/** S11: the player's profile; U05 (§3.3.153): a plate on the More page, not a nameless corner icon. */
+const profButton = (): string => `<button class="shift profgo"><span>${icon('user')} ${t('profile')}</span></button>`;
 
-/** S16: the store, beside the profile; only on a host that sells anything (src/platformPay.ts).
- *  T13: and only once the catalog has priced something (src/storeShelf.ts). */
+/** S16: the store, on a host that sells anything (src/platformPay.ts); T13: and only once the catalog has priced
+ *  something (src/storeShelf.ts). U05: a plate with its name in the row under Race, not a bag in the corner. */
 const storeButton = (): string =>
-  payOn() && selling()
-    ? `<button class="iconbtn storego" title="${t('store')}" aria-label="${t('store')}">${icon('bag')}</button>`
-    : '';
+  payOn() && selling() ? `<button class="shift storego"><span>${icon('bag')} ${t('store')}</span></button>` : '';
 
 /** The next ride the player doesn't own, and how far off it is. */
 function nextRide(save: Save): string {
@@ -145,19 +142,18 @@ function moreButton(save: Save): string {
   return `<button class="shift morego${bookHas(save) ? ' has' : ''}${s ? ' fresh' : ''}"><span>${icon('dots')} ${t('more')}</span><small>${tip}</small></button>`;
 }
 
-/** The returning player's card, as HTML for #titleinfo. */
+/** The returning player's card, as HTML for #titleinfo. U05 (§3.3.153): one row of plates under Race, and in
+ *  the top-right corner the money, the streak (a yellow plate: state, not a button) and the settings. */
 export function titleInfo(save: Save): string {
   if (save.races === 0) return '';
+  const n = save.streak.n;
   return (
-    optsButton() +
-    profButton() +
-    storeButton() +
-    `<div class="tiles dests">${garageButton(save)}${rebuildButton(save)}</div>` +
-    `<div class="tiles mini">${today(save)}${moreParts(save) ? moreButton(save) : ''}</div>`
+    `<div class="corner">${optsButton()}${n > 1 ? `<div class="streakday">${t('streakDay', { n })}</div>` : ''}<div class="cash">${money(save.cash)}</div></div>` +
+    `<div class="tiles plates">${garageButton(save)}${rebuildButton(save)}${today(save)}${storeButton()}${moreButton(save)}</div>`
   );
 }
 
-/** The More page's rows and tiles; empty when there is nothing in it yet (then the card has no More). */
+/** The More page's rows and tiles; never empty since the profile moved in (U05). */
 function moreParts(save: Save, fresh: Unlocked[] = [], ad = false): string {
   const s = freshSys(save);
   const mark = (html: string, sys: string) => (s === sys ? html.replace('class="shift ', 'class="shift fresh ') : html);
@@ -167,14 +163,15 @@ function moreParts(save: Save, fresh: Unlocked[] = [], ad = false): string {
     mark(isOpen(save, 'book') ? bookButton(save, fresh) : '', 'book') +
     mark(launchButton(save), 'launch') +
     mark(freeTile(save), 'free') +
-    boardButton();
+    boardButton() +
+    profButton();
   const week = s === 'week' ? weekBanner(save).replace('class="wkgo"', 'class="wkgo fresh"') : weekBanner(save);
   const rows = streak(save, ad) + week + nextStop(save) + nextRide(save) + nemesis(save);
   // T11: the progress track, the events and their calendar, drawn into this by src/view/liveSlot.ts
   const live = isOpen(save, 'track') || isOpen(save, 'events') ? '<div class="liveslot"></div>' : '';
   // T17: the multiplayer door, put in by src/view/mpSlot.ts once the relay answers; it opens no More page
   const mp = '<span class="mpslot"></span>';
-  return rows || side ? `${rows}<div class="tiles mini">${side}${mp}</div>${live}` : '';
+  return `${rows}<div class="tiles mini">${side}${mp}</div>${live}`;
 }
 
 /** The More page's body: `fresh` achievements the boot found won; `ad`: the streak's doubling ad is on offer. */

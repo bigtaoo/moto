@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const FR: Table = {
   tagline: 'Mannequins de crash-test. Trottinettes. Aucune règle.',
   race: 'Course',
-  best: '{div} · course {n}/{m} · ${cash}',
-  champs: ' · {n}× champion',
+  best: '{div} · course {n}/{m}',
   hintSteerDrag: 'Glisse pour tourner',
   hintSteerKeys: '← → tourner',
   hintSlapTap: 'Touche pour frapper',

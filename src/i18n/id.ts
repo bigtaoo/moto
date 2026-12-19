@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const ID: Table = {
   tagline: 'Boneka uji tabrak. Skuter. Tanpa aturan.',
   race: 'Balapan',
-  best: '{div} · balapan {n}/{m} · ${cash}',
-  champs: ' · {n}× juara',
+  best: '{div} · balapan {n}/{m}',
   hintSteerDrag: 'Geser untuk membelok',
   hintSteerKeys: '← → belok',
   hintSlapTap: 'Ketuk untuk menampar',

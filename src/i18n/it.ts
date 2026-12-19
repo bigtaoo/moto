@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const IT: Table = {
   tagline: 'Manichini da crash test. Monopattini. Nessuna regola.',
   race: 'Gara',
-  best: '{div} · gara {n}/{m} · ${cash}',
-  champs: ' · {n}× campione',
+  best: '{div} · gara {n}/{m}',
   hintSteerDrag: 'Trascina per sterzare',
   hintSteerKeys: '← → sterzi',
   hintSlapTap: 'Tocca per colpire',

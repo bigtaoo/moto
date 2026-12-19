@@ -33,7 +33,7 @@ const ON_TITLE = SCREENS.filter((n) => !BOOT_RACE.includes(n) && !ELSEWHERE.incl
 const PAGES = [
   ['shop', '.storego', inPage('.store .buy')],
   ['daily', '#titleinfo .dailygo', inPage('.dracego')],
-  ['profile', '.profgo', inPage('.prof .tl')],
+  ['profile', '#titleinfo .profgo', inPage('.prof .tl')],
   ['calendar', '#titleinfo .calgo', inPage('.cals .cal.now')],
   ['week', '#titleinfo .wkgo', inPage('.wkban b')],
   ['book', '#titleinfo .achsgo', inPage('.book .pg *')],

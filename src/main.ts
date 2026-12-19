@@ -48,7 +48,7 @@ const hud = new Hud(app);
 /** The title screen and the HUD's fixed text, in the current language. */
 function localize(): void {
   need<HTMLParagraphElement>(titleEl, 'p').textContent = t('tagline');
-  need<HTMLButtonElement>(titleEl, 'button').textContent = t('race');
+  need(titleEl, '.primary b').textContent = t('race');
   hud.localize();
 }
 
