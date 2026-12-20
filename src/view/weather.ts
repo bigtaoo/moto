@@ -20,8 +20,12 @@ export const TIER_SHARE = [0.4, 0.55, 0.7, 0.85, 1.5, 2];
 /** The pool's size: the most any zone throws, on the top tier. */
 export const MAX = FULL * TIER_SHARE[5];
 
-/** How close to the camera a particle may come and still be drawn, in metres. */
+/**
+ * How close to the camera a particle may come and still be drawn, and from how far in it starts to shrink
+ * toward that, in metres. §3.3.154: it used to vanish at NEAR in one frame, a flicker right in the view.
+ */
 const NEAR = 2.5;
+const NEAR_FADE = 6;
 /** Share of the box, at each face, over which a particle shrinks to nothing as it nears the face. */
 export const FADE = 0.15;
 const FADES: [number, number, number] = [FADE, FADE, FADE];
@@ -41,6 +45,11 @@ interface Kind {
   /** Side-to-side sway, m. */
   sway: number;
   size: [number, number];
+  /**
+   * The most a particle may look, as its size over its distance from the lens (about 11 px on a 720 px screen
+   * at 0.014). §3.3.154: at speed the near flakes were up to 40 px, streaming out of the middle of the view.
+   */
+  cap?: number;
   /** Spin, rad/s; gulls instead turn to where they fly and beat their wings. */
   spin: number;
   /** Blinks, rad/s: lit on the upper part of a sine of this rate, out below it (fireflies). */
@@ -103,6 +112,7 @@ export const KINDS: Record<Exclude<Weather, null>, Kind> = {
     jitter: 0.3,
     sway: 0.7,
     size: [0.09, 0.16],
+    cap: 0.014,
     spin: 2,
     geo: cube,
     colors: () => [0xffffff, 0xf2f7ff, 0xe6eef8],
@@ -238,8 +248,10 @@ export class WeatherPool {
       o.scale.multiplyScalar(Math.min(edge(u, bw, fw), edge(v, bh, fh), edge(w, bd, fd)));
       // a firefly is lit for a little over a third of its beat, swelling in and out
       if (k.blink) o.scale.multiplyScalar(Math.max(0, Math.sin(t * k.blink + m.phase * 3) - 0.45) / 0.55);
-      // one right by the lens would fill the screen with a flat square: it is not drawn till it has passed
-      if (o.position.distanceToSquared(cam.position) < NEAR * NEAR) o.scale.setScalar(0);
+      // one right by the lens would fill the screen with a flat square: it shrinks to nothing as it comes in
+      const d = o.position.distanceTo(cam.position);
+      if (d < NEAR_FADE) o.scale.multiplyScalar(Math.max(0, (d - NEAR) / (NEAR_FADE - NEAR)));
+      if (k.cap && o.scale.x > d * k.cap) o.scale.multiplyScalar((d * k.cap) / o.scale.x);
       o.updateMatrix();
       this.mesh.setMatrixAt(i, o.matrix);
     }

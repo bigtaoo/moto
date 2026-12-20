@@ -18,8 +18,12 @@ import { mine } from './me';
 
 /** Speed lines by tier. */
 const LINES = [0, 14, 22, 30, LINES_MAX, LINES_MAX];
-/** The lines start at the first speed and are full at the second (m/s; a stock scooter tops out at 28.6). */
-const FAST = [20, 30];
+/**
+ * The lines start at the first share of the rider's own top speed and are full at the second (§3.3.154: was 20
+ * and 30 m/s flat, so a stock scooter at its top already had 86% and an upgraded one was full all race). Now
+ * any scooter cruising at its top shows about 80%, and a slipstream or a downhill past it shows more.
+ */
+const FAST = [0.6, 1.1];
 /** A flash's strength at its height, and how long it takes to go (s). */
 const FLASH = { peak: 0.5, fade: 0.28 };
 /** How far ahead the lines stream from (m), and how far the vanishing point may wander from the middle. */
@@ -66,7 +70,7 @@ export class RaceFx {
     const riding = p.state === 'ride' && !p.finished && !cine;
     // the cut to the side camera is a cut: the lines go at once rather than fade
     if (cine) this.speed = 0;
-    const goal = riding ? Math.min(1, Math.max(0, (p.speed - FAST[0]) / (FAST[1] - FAST[0]))) : 0;
+    const goal = riding ? Math.min(1, Math.max(0, (p.speed / Math.max(1, p.top) - FAST[0]) / (FAST[1] - FAST[0]))) : 0;
     this.speed += (goal - this.speed) * Math.min(1, dt * 3);
     // the lines all run on a period of 1, so the clock can wrap there and keep its precision
     this.time = (this.time + dt * (0.5 + 1.8 * this.speed)) % 1;

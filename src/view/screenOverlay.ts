@@ -5,7 +5,10 @@
 //
 // Only the outer ring of the screen is covered (the middle, where the player and the road ahead are, is a
 // hole in the mesh and costs no fill), and the lines fade out before they reach it: the feedback stays at the
-// edges and is not pinned to the player (CLAUDE.md).
+// edges and is not pinned to the player (CLAUDE.md). §3.3.154: at speed on snow the overlay changed 21% of the
+// picture hard (most of it the vignette on the bright snow, the lines streaking the sky over the road), so the
+// lines start further out, are fainter and thinner, and their clear middle leans toward where the road
+// vanishes; the vignette closes in less.
 
 import * as THREE from 'three';
 
@@ -13,6 +16,11 @@ import * as THREE from 'three';
 const RING = 32;
 /** The ring's inner edge, as a fraction of the half-screen (an ellipse with the screen's own proportions). */
 const HOLE = 0.6;
+/** The lines' clear middle and where they are full, as fractions of the half-screen (§3.3.154: was 0.6, 1). */
+const CLEAR = [0.75, 1.15];
+/** How strong the lines are at their full, and the vignette at rest and at speed (§3.3.154: was 0.75, 0.26 + 0.26). */
+const LINE_ALPHA = 0.6;
+const VIG = [0.18, 0.1];
 /** The most speed lines (the top tiers); lower tiers draw the first few of them. */
 export const LINES_MAX = 36;
 
@@ -37,7 +45,7 @@ void main() {
     float head = mix(0.3, 1.15, s) * diag;
     float len = (0.08 + 0.2 * uSpeed) * diag;
     float r = head - len * (1.0 - position.y);
-    vec2 px = dir * r + vec2(-dir.y, dir.x) * position.z * (0.5 + 1.7 * position.y) * uRes.y / 720.0;
+    vec2 px = dir * r + vec2(-dir.y, dir.x) * position.z * (0.4 + 1.1 * position.y) * uRes.y / 720.0;
     p = uVp + px / (uRes * 0.5);
     vFade = position.y * smoothstep(0.0, 0.2, s) * (1.0 - smoothstep(0.75, 1.0, s));
   }
@@ -46,6 +54,7 @@ void main() {
 }`;
 
 const FRAG = /* glsl */ `
+uniform vec2 uVp;
 uniform float uVig;
 uniform float uLines;
 uniform float uFlash;
@@ -56,7 +65,9 @@ varying float vFade;
 void main() {
   float d = length(vNdc);
   if (vLine > 0.5) {
-    gl_FragColor = vec4(1.0, 1.0, 0.96, 0.75 * uLines * vFade * smoothstep(0.6, 1.0, d));
+    // measured from halfway to the vanishing point, so in a bend the clear middle leans with the road
+    float dl = length(vNdc - uVp * 0.5);
+    gl_FragColor = vec4(1.0, 1.0, 0.96, ${LINE_ALPHA.toFixed(2)} * uLines * vFade * smoothstep(${CLEAR[0].toFixed(2)}, ${CLEAR[1].toFixed(2)}, dl));
     return;
   }
   float v = uVig * smoothstep(0.62, 1.42, d);
@@ -167,7 +178,7 @@ export class ScreenOverlay {
     u.uRes.value.set(w, h);
     u.uTime.value = time;
     u.uSpeed.value = speed;
-    u.uVig.value = 0.26 + 0.26 * speed;
+    u.uVig.value = VIG[0] + VIG[1] * speed;
     u.uLines.value = lines;
     u.uFlash.value = flash;
     this.mesh.geometry.setDrawRange(0, this.ringIdx + (lines > 0.001 ? n * 6 : 0));
