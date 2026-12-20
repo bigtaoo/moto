@@ -138,8 +138,6 @@ export const ZH: Table = {
   streakDay: '连续第 {n} 天',
   streakX2: '×2（广告）',
   achievements: '成就 {n}/{m}',
-  achNew: '新增 {n} 个！',
-  achTip: '查看全部',
   a_debut: '初次上路',
   ad_debut: '跑完第一场比赛',
   a_firstKo: '第一击',
@@ -203,7 +201,6 @@ export const ZH: Table = {
   brake: '刹车',
   replay: '回放',
   launchGo: '假人弹射',
-  launchTip: '飞得远，撞个遍',
   launchBest: '最好成绩：{n}',
   settings: '设置',
   settingsTip: '声音、画质、玩法说明',
@@ -222,7 +219,6 @@ export const ZH: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: '自由赛',
-  freeTip: '跑过的赛道随便选',
   freeStake: '赌注',
   stopPick: '下一站',
   nextStop: '下一站',
@@ -256,7 +252,6 @@ export const ZH: Table = {
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: '队友',
   // S14
-  weekGo: '本周：{name}',
   // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
   store: '商店',
   // T02: a chunk that failed to load (src/view/loadNote.ts)

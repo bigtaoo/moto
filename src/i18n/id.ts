@@ -138,8 +138,6 @@ export const ID: Table = {
   streakDay: 'Hari ke-{n} berturut-turut',
   streakX2: '×2 (iklan)',
   achievements: 'Pencapaian {n}/{m}',
-  achNew: '{n} baru!',
-  achTip: 'Lihat semua',
   a_debut: 'Hari pertama',
   ad_debut: 'Selesaikan balapan pertamamu',
   a_firstKo: 'Pukulan pertama',
@@ -203,7 +201,6 @@ export const ID: Table = {
   brake: 'REM',
   replay: 'TAYANG ULANG',
   launchGo: 'Lontarkan boneka',
-  launchTip: 'Terbang jauh, hancurkan semuanya',
   launchBest: 'Rekor: {n}',
   settings: 'Pengaturan',
   settingsTip: 'Suara, grafik, cara bermain',
@@ -222,7 +219,6 @@ export const ID: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Balapan bebas',
-  freeTip: 'Trek mana pun yang pernah dilalui',
   freeStake: 'Taruhan',
   stopPick: 'Perhentian berikutnya',
   nextStop: 'Perhentian berikutnya',
@@ -256,7 +252,6 @@ export const ID: Table = {
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: 'Rekan tim',
   // S14
-  weekGo: 'Minggu ini: {name}',
   // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
   store: 'Toko',
   // T02: a chunk that failed to load (src/view/loadNote.ts)

@@ -52,7 +52,7 @@ export function fillMp(body: HTMLElement, open: () => void): void {
     if (!ok || !slot.isConnected) return;
     const b = document.createElement('button');
     b.className = 'shift mpgo';
-    b.innerHTML = `<span>${icon('user')} ${tl('mpTitle')}</span><small>${tl('mpTip')}</small>`;
+    b.innerHTML = `<span>${icon('user')} ${tl('mpTitle')}</span>`;
     b.onclick = open;
     slot.replaceChildren(b);
   });

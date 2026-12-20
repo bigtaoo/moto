@@ -138,8 +138,6 @@ export const RU: Table = {
   streakDay: 'День {n} подряд',
   streakX2: '×2 (реклама)',
   achievements: 'Достижения {n}/{m}',
-  achNew: 'Новых: {n}!',
-  achTip: 'Показать все',
   a_debut: 'Первый день',
   ad_debut: 'Закончи первую гонку',
   a_firstKo: 'Первый удар',
@@ -203,7 +201,6 @@ export const RU: Table = {
   brake: 'ТОРМОЗ',
   replay: 'ПОВТОР',
   launchGo: 'Запуск манекена',
-  launchTip: 'Лети дальше, круши всё',
   launchBest: 'Рекорд: {n}',
   settings: 'Настройки',
   settingsTip: 'Звук, графика, как играть',
@@ -222,7 +219,6 @@ export const RU: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Свободный заезд',
-  freeTip: 'Любая трасса, где ты бывал',
   freeStake: 'Ставка',
   stopPick: 'Следующая остановка',
   nextStop: 'Следующая остановка',
@@ -256,7 +252,6 @@ export const RU: Table = {
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: 'Напарник',
   // S14
-  weekGo: 'На этой неделе: {name}',
   // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
   store: 'Магазин',
   // T02: a chunk that failed to load (src/view/loadNote.ts)

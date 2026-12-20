@@ -410,7 +410,6 @@ export const LATE: LateTable = {
   evBoard: 'Twoje najlepsze przejazdy w wydarzeniu',
   cal2w: 'Najbliższe dwa tygodnie',
   trkTier: 'Poziom {n}/{m}',
-  trkLeft: 'Zostało dni: {n}',
   trkPts: '{n}/{m} do następnego poziomu',
   trkDone: 'Wszystkie poziomy zdobyte',
   trkClaim: 'Odbierz nagrody: {n}',
@@ -429,7 +428,6 @@ export const LATE: LateTable = {
   wbTake: 'Jedziemy',
   // T17
   mpTitle: 'Wyścig online',
-  mpTip: 'Ścigaj się z prawdziwymi ludźmi na żywo',
   mpHow: 'Do 8 kierowców na tym samym motorze. SI zajmuje każde wolne miejsce.',
   mpRooms: 'Otwarte pokoje',
   mpNoRooms: 'Teraz nie ma otwartych pokoi. Szybki start otwiera taki, do którego inni mogą dołączyć.',
@@ -484,4 +482,8 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'Punkty wydarzeń',
   evPointsTip: 'Najlepszy wynik z każdego wydarzenia, zsumowany',
+  // U07a: the More page's three groups
+  grpToday: 'Dziś',
+  grpRace: 'Wyścigi',
+  grpMine: 'Ty',
 };

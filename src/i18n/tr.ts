@@ -138,8 +138,6 @@ export const TR: Table = {
   streakDay: 'Üst üste {n}. gün',
   streakX2: '×2 (reklam)',
   achievements: 'Başarımlar {n}/{m}',
-  achNew: '{n} yeni!',
-  achTip: 'Tümünü gör',
   a_debut: 'İlk gün',
   ad_debut: 'İlk yarışını bitir',
   a_firstKo: 'İlk vuruş',
@@ -203,7 +201,6 @@ export const TR: Table = {
   brake: 'FREN',
   replay: 'TEKRAR',
   launchGo: 'Manken fırlatma',
-  launchTip: 'Uzağa uç, her şeyi parçala',
   launchBest: 'Rekor: {n}',
   settings: 'Ayarlar',
   settingsTip: 'Ses, grafik, nasıl oynanır',
@@ -222,7 +219,6 @@ export const TR: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Serbest yarış',
-  freeTip: 'Daha önce sürdügün her pist',
   freeStake: 'Bahis',
   stopPick: 'Sonraki durak',
   nextStop: 'Sonraki durak',
@@ -256,7 +252,6 @@ export const TR: Table = {
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: 'Takım arkadaşı',
   // S14
-  weekGo: 'Bu hafta: {name}',
   // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
   store: 'Mağaza',
   // T02: a chunk that failed to load (src/view/loadNote.ts)

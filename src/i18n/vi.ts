@@ -138,8 +138,6 @@ export const VI: Table = {
   streakDay: 'Ngày thứ {n} liên tiếp',
   streakX2: '×2 (quảng cáo)',
   achievements: 'Thành tích {n}/{m}',
-  achNew: '{n} mới!',
-  achTip: 'Xem tất cả',
   a_debut: 'Ngày đầu tiên',
   ad_debut: 'Hoàn thành chặng đua đầu tiên',
   a_firstKo: 'Cú đánh đầu tiên',
@@ -203,7 +201,6 @@ export const VI: Table = {
   brake: 'PHANH',
   replay: 'XEM LẠI',
   launchGo: 'Bắn hình nộm',
-  launchTip: 'Bay thật xa, đập tan tất cả',
   launchBest: 'Kỷ lục: {n}',
   settings: 'Cài đặt',
   settingsTip: 'Âm thanh, đồ họa, cách chơi',
@@ -222,7 +219,6 @@ export const VI: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Đua tự do',
-  freeTip: 'Bất kỳ đường đua đã chạy',
   freeStake: 'Tiền cược',
   stopPick: 'Chặng tiếp theo',
   nextStop: 'Chặng tiếp theo',
@@ -256,7 +252,6 @@ export const VI: Table = {
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: 'Đồng đội',
   // S14
-  weekGo: 'Tuần này: {name}',
   // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
   store: 'Cửa hàng',
   // T02: a chunk that failed to load (src/view/loadNote.ts)

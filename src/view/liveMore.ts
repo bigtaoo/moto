@@ -8,8 +8,8 @@ import { tl, type LateKey } from '../i18n/late';
 import { isOpen } from '../opens';
 import { freshSys } from './titleRules';
 import { liveOf } from '../live';
-import { TIERS, claimable, reached, seasonEnd } from '../season';
-import { calendar, liveEvent, nextEvent, type EventWeek } from '../events';
+import { claimable } from '../season';
+import { calendar, liveEvent, type EventWeek } from '../events';
 import { goalOn, WB_RACES } from '../welcome';
 import { dayOf } from '../metrics';
 import { gameNow } from '../clock';
@@ -17,9 +17,6 @@ import { load } from '../lazy';
 import type { Save } from '../meta';
 import type { LiveActs } from './liveSlot';
 import '../style.live.css';
-
-/** Whole days from `now` until `end`, at least 1 while it has not passed. */
-export const daysTo = (now: number, end: number): number => Math.max(0, Math.ceil((end - now) / 86_400_000));
 
 /** A day's short weekday name in the game's language, by UTC (the events run on UTC days). */
 export function weekday(day: number): string {
@@ -32,22 +29,15 @@ export function weekday(day: number): string {
 
 export const evName = (e: EventWeek): string => tl(`ev_${e.recipe.id}` as LateKey);
 
+// U07a (§3.3.158): the two plates are their icon and name, like every More plate; the track's level and the
+// event's name are on their pages. A dot when the track has a prize to take.
 function trackTile(save: Save, now: number, fresh: string | null): string {
-  const l = liveOf(save, now);
-  const has = claimable(l.trk) > 0 ? ' has' : '';
-  const mark = fresh === 'track' ? ' fresh' : '';
-  const left = daysTo(now, seasonEnd(l.trk.s));
-  return `<button class="shift trkgo${has}${mark}"><span>${icon('up')} ${t('nmTrack')}</span><small>${tl('trkTier', { n: reached(l.trk.pts), m: TIERS })} · ${tl('trkLeft', { n: left })}</small></button>`;
+  const has = claimable(liveOf(save, now).trk) > 0 ? ' has' : '';
+  return `<button class="shift trkgo${has}${fresh === 'track' ? ' fresh' : ''}"><span>${icon('up')} ${t('nmTrack')}</span></button>`;
 }
 
-function eventTile(now: number, fresh: string | null): string {
-  const e = liveEvent(now);
-  const mark = fresh === 'events' ? ' fresh' : '';
-  const sub = e
-    ? `${evName(e)} · ${tl('trkLeft', { n: daysTo(now, e.to * 86_400_000) })}`
-    : `${tl('evNext', { day: weekday(nextEvent(now).from) })}`;
-  return `<button class="shift evgo${e ? ' on' : ''}${mark}"><span>${icon('flame')} ${t('nmEvents')}</span><small>${sub}</small></button>`;
-}
+const eventTile = (now: number, fresh: string | null): string =>
+  `<button class="shift evgo${liveEvent(now) ? ' on' : ''}${fresh === 'events' ? ' fresh' : ''}"><span>${icon('flame')} ${t('nmEvents')}</span></button>`;
 
 /** The next fourteen days, event days coloured by event, today ringed, and each event's name under them. */
 export function calHtml(now: number): string {
@@ -78,18 +68,21 @@ function backRow(save: Save, now: number): string {
   return `<div class="tl wbrow"><span>${icon('star')} ${tl('wbGoalRow')}</span><span><b>${num(b.n)}/${WB_RACES}</b></span></div>`;
 }
 
+/** The today group's part: the event plate, the welcome back's goal and the calendar (src/view/title.ts). */
 export function liveHtml(save: Save, now = gameNow()): string {
-  const fresh = freshSys(save);
-  const tiles =
-    (isOpen(save, 'track') ? trackTile(save, now, fresh) : '') + (isOpen(save, 'events') ? eventTile(now, fresh) : '');
-  return `${backRow(save, now)}<div class="tiles mini">${tiles}</div>${isOpen(save, 'events') ? calHtml(now) : ''}`;
+  const ev = isOpen(save, 'events');
+  return `${ev ? eventTile(now, freshSys(save)) : ''}${backRow(save, now)}${ev ? calHtml(now) : ''}`;
 }
 
-/** Draw the block into `slot` and wire its tiles. */
+/** Draw the block into `slot`, the track's plate into the More page's last group, and wire both. */
 export function drawLive(slot: HTMLElement, save: Save, on: LiveActs): void {
-  slot.innerHTML = liveHtml(save);
+  const root = slot.closest<HTMLElement>('.morebody') ?? slot;
+  const now = gameNow();
+  slot.innerHTML = liveHtml(save, now);
+  const trk = root.querySelector<HTMLElement>('.trkslot');
+  if (trk) trk.innerHTML = trackTile(save, now, freshSys(save));
   const go = (sel: string, f: () => void): void => {
-    const b = slot.querySelector<HTMLElement>(sel);
+    const b = root.querySelector<HTMLElement>(sel);
     if (b) b.onclick = () => on.onTitle() && f();
   };
   go('.trkgo', () => {

@@ -407,7 +407,6 @@ export const LATE: LateTable = {
   evBoard: '本次活动你的最好成绩',
   cal2w: '未来两周',
   trkTier: '第 {n}/{m} 级',
-  trkLeft: '还剩 {n} 天',
   trkPts: '离下一级 {n}/{m}',
   trkDone: '已达满级',
   trkClaim: '领取 {n} 个奖励',
@@ -425,7 +424,6 @@ export const LATE: LateTable = {
   wbTake: '出发',
   // T17
   mpTitle: '联机比赛',
-  mpTip: '和真人实时比赛',
   mpHow: '最多 8 人，骑同一辆车。空位由 AI 补上。',
   mpRooms: '开放的房间',
   mpNoRooms: '现在没有开放的房间。点“快速开始”开一个，别人就能加入。',
@@ -480,4 +478,8 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: '活动总分',
   evPointsTip: '每期活动最好成绩累加',
+  // U07a: the More page's three groups
+  grpToday: '今天',
+  grpRace: '比赛',
+  grpMine: '我的',
 };

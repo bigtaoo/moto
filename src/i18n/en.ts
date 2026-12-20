@@ -143,8 +143,6 @@ export const EN = {
   streakDay: 'Day {n} in a row',
   streakX2: '×2 (ad)',
   achievements: 'Achievements {n}/{m}',
-  achNew: '{n} new!',
-  achTip: 'See all',
   a_debut: 'First Race',
   ad_debut: 'Finish your first race',
   a_firstKo: 'First Swing',
@@ -208,7 +206,6 @@ export const EN = {
   brake: 'BRAKE',
   replay: 'REPLAY',
   launchGo: 'Dummy launch',
-  launchTip: 'Fly far, smash everything',
   launchBest: 'Best: {n}',
   // the title's settings card (the pause menu off the road)
   settings: 'Settings',
@@ -228,7 +225,6 @@ export const EN = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Free race',
-  freeTip: 'Any track you have ridden',
   freeStake: 'Stake',
   stopPick: 'Next stop',
   nextStop: 'Next stop',
@@ -262,7 +258,6 @@ export const EN = {
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: 'Mate',
   // S14
-  weekGo: 'This week: {name}',
   // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
   store: 'Store',
   // T02: a chunk that failed to load (src/view/loadNote.ts)

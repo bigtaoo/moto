@@ -13,27 +13,26 @@ import type { Save } from '../meta';
 import { BREAK_AT } from '../feud';
 import { reached, rideState } from '../garageRules';
 import { riderName } from '../cup';
-import { t, money, type Key } from '../i18n';
-import { ACH_ALL, type Unlocked } from '../rewards';
-import { weeklyMutator } from '../sim/fun';
+import { t, money } from '../i18n';
+import { tl, type LateKey } from '../i18n/late';
+import { ACH_ALL } from '../rewards';
 import { shiftOpen } from '../shift';
 import { freeOpen } from '../free';
 import { boardButton } from './board';
 import { stageName } from '../names';
 import { payOn } from '../platform';
 import { selling } from '../storeShelf';
-import { gameNow } from '../clock';
 import { isOpen } from '../opens';
 import { canRebuild } from '../rebirthRule';
 import { sysName } from './sysNames';
 import { mendable } from '../streakMend';
 import { bookHas, dailyTile, freshSys, todayPick, weekLeft } from './titleRules';
 
-/** The button into the dummy launch, once it's open: its best score under it. */
+/** The button into the dummy launch, once it's open. U07a (§3.3.158): its name only, like every More plate. */
 const launchButton = (save: Save): string =>
   !isOpen(save, 'launch')
     ? ''
-    : `<button class="shift launchgo"><span>${icon('burst')} ${t('launchGo')}</span><small>${save.launchBest ? t('launchBest', { n: save.launchBest }) : t('launchTip')}</small></button>`;
+    : `<button class="shift launchgo"><span>${icon('burst')} ${t('launchGo')}</span></button>`;
 
 /** Sound, graphics and how to play, off the road: the pause menu used to be the only way in.
  *  3.3.67: a corner icon rather than a tile -- settings is not a place the player is meant to go next,
@@ -71,9 +70,7 @@ function nextRide(save: Save): string {
 
 /** The free race, once it is open: a stage of the player's choosing, for a stake (3.3.69). */
 const freeTile = (save: Save): string =>
-  !freeOpen(save)
-    ? ''
-    : `<button class="shift freego"><span>${icon('flag')} ${t('freeRace')}</span><small>${t('freeTip')}</small></button>`;
+  !freeOpen(save) ? '' : `<button class="shift freego"><span>${icon('flag')} ${t('freeRace')}</span></button>`;
 
 /** Where the next cup starts, and the way to move it (3.3.69). Mid-cup the stage is settled, so it hides. */
 function nextStop(save: Save): string {
@@ -100,11 +97,10 @@ function streak(save: Save, ad: boolean): string {
   return `<div class="tl streak calgo${mendable(s) ? ' mend' : ''}" role="button" tabindex="0"><span>${icon('flame')} ${t('streakDay', { n: s.n })}</span><span><em>+${money(paid)}</em>${x2}</span></div>`;
 }
 
-/** S14: the week's theme, a banner that opens the week page (its tasks, and a free race on the theme). */
-const weekBanner = (save: Save): string =>
-  isOpen(save, 'week')
-    ? `<button class="wkgo">${icon('flag')} ${t('weekGo', { name: `<b>${t(`mut_${weeklyMutator(gameNow())}` as Key)}</b>` })}</button>`
-    : '';
+/** S14: the week's page (its tasks, and a free race on the theme). U07a: a plate like the rest, not a banner;
+ *  the theme's name is on the week page. */
+const weekTile = (save: Save): string =>
+  isOpen(save, 'week') ? `<button class="shift wkgo"><span>${icon('flag')} ${t('nmWeek')}</span></button>` : '';
 
 /** The day's challenges as a tile: how many are done, and whether today's race is still to ride. */
 function dailyButton(save: Save, cls = ''): string {
@@ -113,9 +109,9 @@ function dailyButton(save: Save, cls = ''): string {
 }
 
 /** The book (its first page is the achievements); a dot only when a finished page's prize is there to take. */
-function bookButton(save: Save, fresh: Unlocked[]): string {
+function bookButton(save: Save): string {
   const got = save.ach.length + ((save.col.ach as unknown[] | undefined)?.length ?? 0);
-  return `<button class="shift achsgo${bookHas(save) ? ' has' : ''}"><span>${icon('star')} ${t('achievements', { n: got, m: ACH_ALL })}</span><small>${fresh.length ? t('achNew', { n: fresh.length }) : t('achTip')}</small></button>`;
+  return `<button class="shift achsgo${bookHas(save) ? ' has' : ''}"><span>${icon('star')} ${t('achievements', { n: got, m: ACH_ALL })}</span></button>`;
 }
 
 /** T06: the one thing worth doing today, one tile: today's race, else the day's challenges, else the week. */
@@ -153,27 +149,44 @@ export function titleInfo(save: Save): string {
   );
 }
 
-/** The More page's rows and tiles; never empty since the profile moved in (U05). */
-function moreParts(save: Save, fresh: Unlocked[] = [], ad = false): string {
+/** U07a (§3.3.158): one group of the More page -- its name, its rows, its plates. A group with nothing in it
+ *  is hidden by its stylesheet (style.pages.css), the T11 slot fills in late. */
+const group = (k: LateKey, rows: string, tiles: string): string =>
+  `<section class="grp"><div class="cuphead">${tl(k)}</div>${rows}<div class="tiles mini">${tiles}</div></section>`;
+
+/** The More page: what turns over today, the races beside the cup, and the player's own things. A plate is its
+ *  icon and its name; the one mark on it is the unread dot (and the ring round what the last race opened). */
+function moreParts(save: Save, ad = false): string {
   const s = freshSys(save);
   const mark = (html: string, sys: string) => (s === sys ? html.replace('class="shift ', 'class="shift fresh ') : html);
-  const side =
-    mark(shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : '', 'shift') +
-    (isOpen(save, 'daily') ? dailyButton(save) : '') +
-    mark(isOpen(save, 'book') ? bookButton(save, fresh) : '', 'book') +
-    mark(launchButton(save), 'launch') +
-    mark(freeTile(save), 'free') +
-    boardButton() +
-    profButton();
-  const week = s === 'week' ? weekBanner(save).replace('class="wkgo"', 'class="wkgo fresh"') : weekBanner(save);
-  const rows = streak(save, ad) + week + nextStop(save) + nextRide(save) + nemesis(save);
-  // T11: the progress track, the events and their calendar, drawn into this by src/view/liveSlot.ts
-  const live = isOpen(save, 'track') || isOpen(save, 'events') ? '<div class="liveslot"></div>' : '';
-  // T17: the multiplayer door, put in by src/view/mpSlot.ts once the relay answers; it opens no More page
-  const mp = '<span class="mpslot"></span>';
-  return `${rows}<div class="tiles mini">${side}${mp}</div>${live}`;
+  // T11: the events, their calendar and the welcome back's goal, and the track's plate in the last group,
+  // drawn into these by src/view/liveSlot.ts; T17: the online door, put in by src/view/mpSlot.ts
+  const trk = isOpen(save, 'track');
+  const live = trk || isOpen(save, 'events') ? '<div class="liveslot"></div>' : '';
+  return (
+    group(
+      'grpToday',
+      streak(save, ad),
+      (isOpen(save, 'daily') ? dailyButton(save) : '') + mark(weekTile(save), 'week') + live,
+    ) +
+    group(
+      'grpRace',
+      nextStop(save),
+      mark(shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : '', 'shift') +
+        mark(freeTile(save), 'free') +
+        mark(launchButton(save), 'launch') +
+        '<span class="mpslot"></span>' +
+        boardButton(),
+    ) +
+    group(
+      'grpMine',
+      nextRide(save) + nemesis(save),
+      mark(isOpen(save, 'book') ? bookButton(save) : '', 'book') +
+        profButton() +
+        (trk ? '<i class="trkslot"></i>' : ''),
+    )
+  );
 }
 
-/** The More page's body: `fresh` achievements the boot found won; `ad`: the streak's doubling ad is on offer. */
-export const moreInfo = (save: Save, fresh: Unlocked[] = [], ad = false): string =>
-  `<div class="morebody">${moreParts(save, fresh, ad)}</div>`;
+/** The More page's body; `ad`: the streak's doubling ad is on offer. */
+export const moreInfo = (save: Save, ad = false): string => `<div class="morebody">${moreParts(save, ad)}</div>`;

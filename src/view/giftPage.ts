@@ -4,14 +4,13 @@
 // closes it. A gift gone stale is only dropped (and reported); no page.
 
 import { openPage } from './subpage';
-import { icon } from './icons';
 import { money } from '../i18n';
 import { tl } from '../i18n/late';
 import { giftTake } from '../liveTake';
 import type { Save } from '../meta';
 import { cue } from '../cues';
 import '../style.collect.css';
-import '../style.live.css';
+import '../style.gift.css';
 
 export function gift(save: Save, app: HTMLElement, redraw: () => void): void {
   const g = giftTake(save);
@@ -19,9 +18,9 @@ export function gift(save: Save, app: HTMLElement, redraw: () => void): void {
   redraw();
   cue('coin');
   const streak = `${tl('giftStreak', { n: g.n })}${g.pay > 0 ? ` · +${money(g.pay)}` : ''}`;
-  const body = `<div class="wbgift">${icon('star')}<p>${streak}</p><b>+${money(g.cash)}</b></div>
+  const body = `<div class="wbgift"><i class="gbox"><i></i></i><p>${streak}</p><b>+${money(g.cash)}</b></div>
     <div class="dc wk"><span>${tl('giftNext')}</span><b>+${money(g.next)}</b></div>
-    <button class="shift wbtake"><span>${icon('play')} ${tl('wbTake')}</span></button>`;
+    <button class="primary wbtake">${tl('wbTake')}</button>`;
   const page = openPage(app, tl('giftTitle'), body);
   page.el.classList.add('wbpage');
   const b = page.el.querySelector<HTMLButtonElement>('.wbtake');

@@ -138,8 +138,6 @@ export const KO: Table = {
   streakDay: '{n}일 연속',
   streakX2: '×2 (광고)',
   achievements: '업적 {n}/{m}',
-  achNew: '신규 {n}개!',
-  achTip: '전체 보기',
   a_debut: '첫 주행',
   ad_debut: '첫 레이스를 완주하기',
   a_firstKo: '첫 타격',
@@ -203,7 +201,6 @@ export const KO: Table = {
   brake: '브레이크',
   replay: '리플레이',
   launchGo: '더미 발사',
-  launchTip: '멀리 날아가 다 부수기',
   launchBest: '최고: {n}',
   settings: '설정',
   settingsTip: '소리, 그래픽, 플레이 방법',
@@ -223,7 +220,6 @@ export const KO: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: '자유 레이스',
-  freeTip: '달려본 코스 아무거나',
   freeStake: '판돈',
   stopPick: '다음 무대',
   nextStop: '다음 무대',
@@ -257,7 +253,6 @@ export const KO: Table = {
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: '동료',
   // S14
-  weekGo: '이번 주: {name}',
   // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
   store: '상점',
   // T02: a chunk that failed to load (src/view/loadNote.ts)

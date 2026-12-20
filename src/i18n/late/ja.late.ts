@@ -408,7 +408,6 @@ export const LATE: LateTable = {
   evBoard: 'このイベントのベスト',
   cal2w: 'この先2週間',
   trkTier: '{n}/{m}段',
-  trkLeft: '残り{n}日',
   trkPts: '次の段まで{n}/{m}',
   trkDone: '全段クリア',
   trkClaim: '報酬を{n}個受け取る',
@@ -427,7 +426,6 @@ export const LATE: LateTable = {
   wbTake: '走ろう',
   // T17
   mpTitle: 'オンラインレース',
-  mpTip: '本物のプレイヤーとリアルタイムで勝負',
   mpHow: '最大8人、全員同じバイク。空いた席はAIが走ります。',
   mpRooms: '参加できるルーム',
   mpNoRooms: 'いま参加できるルームはありません。「クイックスタート」でルームを開けば、ほかの人が参加できます。',
@@ -482,4 +480,8 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'イベントポイント',
   evPointsTip: '各イベントのベストの合計',
+  // U07a: the More page's three groups
+  grpToday: '今日',
+  grpRace: 'レース',
+  grpMine: 'あなた',
 };

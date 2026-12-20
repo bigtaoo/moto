@@ -138,8 +138,6 @@ export const TH: Table = {
   streakDay: 'วันที่ {n} ติดกัน',
   streakX2: '×2 (โฆษณา)',
   achievements: 'ความสำเร็จ {n}/{m}',
-  achNew: 'ใหม่ {n} รายการ!',
-  achTip: 'ดูทั้งหมด',
   a_debut: 'วันแรก',
   ad_debut: 'จบการแข่งขันแรกให้ได้',
   a_firstKo: 'หมัดแรก',
@@ -203,7 +201,6 @@ export const TH: Table = {
   brake: 'เบรก',
   replay: 'รีเพลย์',
   launchGo: 'ดีดหุ่น',
-  launchTip: 'บินให้ไกล ชนให้เละ',
   launchBest: 'สถิติ: {n}',
   settings: 'ตั้งค่า',
   settingsTip: 'เสียง กราฟิก วิธีเล่น',
@@ -222,7 +219,6 @@ export const TH: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'แข่งอิสระ',
-  freeTip: 'สนามไหนที่เคยลงก็ได้',
   freeStake: 'เดิมพัน',
   stopPick: 'จุดต่อไป',
   nextStop: 'จุดต่อไป',
@@ -256,7 +252,6 @@ export const TH: Table = {
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: 'เพื่อนร่วมทีม',
   // S14
-  weekGo: 'สัปดาห์นี้: {name}',
   // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
   store: 'ร้านค้า',
   // T02: a chunk that failed to load (src/view/loadNote.ts)

@@ -409,7 +409,6 @@ export const LATE: LateTable = {
   evBoard: 'Etkinlikteki en iyi koşuların',
   cal2w: 'Önümüzdeki iki hafta',
   trkTier: 'Kademe {n}/{m}',
-  trkLeft: '{n} gün kaldı',
   trkPts: 'Sonraki kademeye {n}/{m}',
   trkDone: 'Tüm kademeler tamam',
   trkClaim: '{n} ödülü al',
@@ -428,7 +427,6 @@ export const LATE: LateTable = {
   wbTake: 'Hadi sür',
   // T17
   mpTitle: 'Çevrim içi yarış',
-  mpTip: 'Gerçek insanlarla canlı yarış',
   mpHow: 'En fazla 8 sürücü, hepsi aynı motorda. Boş yerleri yapay zekâ doldurur.',
   mpRooms: 'Açık odalar',
   mpNoRooms: 'Şu an açık oda yok. Hızlı başlat, başkalarının katılabileceği bir oda açar.',
@@ -483,4 +481,8 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'Etkinlik puanı',
   evPointsTip: 'Her etkinliğin en iyisi, toplanmış',
+  // U07a: the More page's three groups
+  grpToday: 'Bugün',
+  grpRace: 'Yarışlar',
+  grpMine: 'Sen',
 };

@@ -1,7 +1,6 @@
 /* T11 (§3.3.134): the progress track, the events and the welcome back -- the More page's block (the event
    calendar) and their three pages. Loaded with them, not on the first screen. */
 .liveslot:empty { display: none; }
-.liveslot .tiles.mini:empty { display: none; }
 .shift.evgo.on { border-color: var(--pink); }
 .shift.has { position: relative; }
 .shift.has::after {
@@ -14,14 +13,14 @@
 .evcal .cuphead { margin-bottom: 4px; }
 .cds { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .cd { display: flex; flex-direction: column; align-items: center; font-style: normal; padding: 2px 0; border: 2px solid var(--mute); border-radius: 6px; line-height: 1.1; }
-.cd small { font-size: 9px; opacity: 0.7; text-transform: uppercase; }
+.cd small { font-size: 11px; text-transform: uppercase; }
 .cd b { font-size: 13px; }
 .cd.on.e0, .sw.e0 { background: var(--pink); border-color: var(--ink); color: var(--paper); }
 .cd.on.e1, .sw.e1 { background: var(--sky); border-color: var(--ink); color: var(--ink); }
 .cd.now { outline: 3px solid var(--yellow); outline-offset: -1px; font-weight: 900; }
 .cn { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-top: 4px; }
 .cn span { flex: 1; font-weight: 900; text-align: left; }
-.cn small { opacity: 0.7; }
+.cn small { font-size: 12px; }
 .sw.e0, .sw.e1 { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 3px; }
 /* the track's page */
 .trkhead { display: flex; flex-direction: column; gap: 4px; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
@@ -46,20 +45,5 @@
 .evban .evmut { font-weight: 900; color: var(--pink); }
 .evride { --rim: inset 0 0 0 3px var(--green), inset 0 0 0 5px var(--paper); width: 100%; margin: 0 0 8px; color: var(--paper); background: var(--green); border-color: var(--ink); box-shadow: var(--rim), 0 3px 0 var(--ink); } /* the page's way on: a guide sign */
 .evpage .evboard .tl { padding: 2px 4px; }
-/* the welcome back */
-.wbgift { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px; margin-bottom: 8px; border: 3px solid var(--ink); border-radius: 12px; background: var(--yellow); }
-.wbgift p { margin: 0; font-weight: 700; }
-.wbgift b { font-size: 26px; }
-.wbgift small { font-weight: 700; opacity: 0.8; }
-.wbgift .ic { font-size: 28px; }
-.wbtake { width: 100%; margin-top: 8px; }
-/* S19 (§3.3.146): a short landscape phone (241 px of page on the A16) lays the gift out in one row, so the
-   page's one button is on the first screen */
-@media (orientation: landscape) and (max-height: 500px) {
-  .wbgift { flex-direction: row; justify-content: center; gap: 12px; padding: 4px 10px; margin-bottom: 4px; }
-  .wbgift .ic { font-size: 22px; }
-  .wbgift b { font-size: 22px; }
-  .wbtake { margin-top: 4px; }
-}
 .evboard { margin: 6px 0; }
 .evboard .tl.me { border-radius: 2px; padding-left: 10px; font-weight: 900; box-shadow: inset 5px 0 0 var(--yellow), inset 7px 0 0 var(--ink); }

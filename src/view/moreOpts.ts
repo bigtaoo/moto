@@ -23,19 +23,20 @@ const canFull = (): boolean => !!document.fullscreenEnabled && !!document.docume
 export function drawMore(card: HTMLElement, save: Save, offRoad: boolean): void {
   const sw = (m: string, label: string, val: string, on = true) =>
     `<button class="opt ${on ? '' : 'off'}" data-m="${m}"><span>${label}</span><b>${val}</b></button>`;
+  const tg = (m: string, label: string, on: boolean) =>
+    `<button class="opt tg ${on ? '' : 'off'}" data-m="${m}" aria-pressed="${on}"><span>${label}</span><b></b></button>`;
   const slider = (m: 'music' | 'sfx', label: string, v: number) =>
     `<label class="opt vol"><span>${label}</span><input type="range" min="0" max="10" step="1" value="${Math.round(
       v * 10,
     )}" data-m="${m}" aria-label="${label}"></label>`;
   const page = () => {
     const full = !!document.fullscreenElement;
-    card.innerHTML = `<h2>${t('moreOpts')}</h2>
-      <button class="primary" data-a="back">${icon('left')} ${t('back')}</button>
+    card.innerHTML = `<div class="mhead"><button class="back mback" data-a="back" aria-label="${t('back')}">${icon('left')}</button><h2>${t('moreOpts')}</h2></div>
       <div class="opts">
         ${slider('music', t('music'), save.musicVol)}
         ${slider('sfx', tl('effects'), save.sfxVol)}
-        ${sw('cb', tl('cbMode'), t(save.cb ? 'on' : 'off'), save.cb)}
-        ${canFull() ? sw('full', tl('fullscreen'), t(full ? 'on' : 'off'), full) : ''}
+        ${tg('cb', tl('cbMode'), save.cb)}
+        ${canFull() ? tg('full', tl('fullscreen'), full) : ''}
         ${sw('keys', tl('keyset'), KEYSETS[save.keys])}
         ${offRoad ? sw('wipe', tl('wipe'), icon('warn')) : ''}
       </div>`;

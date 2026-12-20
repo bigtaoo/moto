@@ -12,6 +12,7 @@ import { today } from '../daily';
 import * as platform from '../platform';
 import * as tele from '../telemetry';
 import { t } from '../i18n';
+import { loadLate } from '../i18n/late';
 import { load, withLate } from '../lazy';
 import { onSelling, recheck } from '../storeShelf';
 import { stageName } from '../names';
@@ -85,9 +86,9 @@ function wire(root: HTMLElement, save: Save, on: TitleCardActions, redraw: () =>
   btn('.morego', () => openMore(save, on, redraw));
   // S11: the profile, in its own chunk
   btn('.profgo', () => {
-    void load('profile', () =>
-      Promise.all([import('./profilePage'), import('../i18n/late').then((l) => l.loadLate())]),
-    ).then((r) => r && on.onTitle() && r[0].openProfile(on.app, save));
+    void load('profile', () => Promise.all([import('./profilePage'), loadLate()])).then(
+      (r) => r && on.onTitle() && r[0].openProfile(on.app, save),
+    );
   });
   // S16: the store, in its own chunk; the button is only there where the host sells anything
   btn('.storego', () => {
@@ -139,7 +140,7 @@ function fillMore(save: Save, on: TitleCardActions, redraw: () => void): void {
   const body = more?.el.querySelector<HTMLElement>('.pbody');
   if (!body) return;
   const ad = adUp(save);
-  body.innerHTML = moreInfo(save, on.ach, ad);
+  body.innerHTML = moreInfo(save, ad);
   if (ad) tele.adOffer('streak_double');
   wire(body, save, on, redraw);
   fillLive(body, save, {
@@ -159,11 +160,14 @@ function fillMore(save: Save, on: TitleCardActions, redraw: () => void): void {
 
 /** T06: the More page, a screen of its own over the title (its Back, or the backdrop, closes it). */
 function openMore(save: Save, on: TitleCardActions, redraw: () => void): void {
-  closeMore();
-  more = openPage(on.app, t('more'), '');
-  more.el.classList.add('morepage');
-  fillMore(save, on, redraw);
-  more.el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
+  // U07a (§3.3.158): its groups' names are late words, almost always in by now (src/i18n/late.ts)
+  void loadLate().then(() => {
+    closeMore();
+    more = openPage(on.app, t('more'), '');
+    more.el.classList.add('morepage');
+    fillMore(save, on, redraw);
+    more.el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
+  });
 }
 
 /** The title card for a returning player: where they stand, and what to go for. */

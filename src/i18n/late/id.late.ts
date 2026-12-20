@@ -410,7 +410,6 @@ export const LATE: LateTable = {
   evBoard: 'Putaran terbaikmu di event',
   cal2w: 'Dua minggu ke depan',
   trkTier: 'Tingkat {n}/{m}',
-  trkLeft: '{n} hari lagi',
   trkPts: '{n}/{m} ke tingkat berikut',
   trkDone: 'Semua tingkat tercapai',
   trkClaim: 'Ambil {n} hadiah',
@@ -429,7 +428,6 @@ export const LATE: LateTable = {
   wbTake: 'Ayo balap',
   // T17
   mpTitle: 'Balapan online',
-  mpTip: 'Balapan melawan orang sungguhan, langsung',
   mpHow: 'Sampai 8 pembalap dengan motor yang sama. AI mengisi setiap kursi kosong.',
   mpRooms: 'Ruang terbuka',
   mpNoRooms: 'Belum ada ruang terbuka. Mulai cepat membuka satu agar orang lain bisa ikut.',
@@ -484,4 +482,8 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'Poin event',
   evPointsTip: 'Skor terbaik tiap event, dijumlahkan',
+  // U07a: the More page's three groups
+  grpToday: 'Hari ini',
+  grpRace: 'Balapan',
+  grpMine: 'Kamu',
 };
