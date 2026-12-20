@@ -75,3 +75,141 @@
   .book .pg:has(> .ac) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
   .book .pg > :not(.ac) { grid-column: 1 / -1; }
 }
+
+/* U07b (§3.3.159): the event, week, track, calendar and book pages as road signs -- the banner a blue
+   route sign, the steps to a prize one blue route with a dot per milestone (taken ones ticked), the
+   streak's seven days as cells on their own board, the book's tabs as small route signs, and no
+   see-through grey small print on them. Here and not in a sheet of their own, because a new sheet's name
+   would go into the first screen's preload map (+40 bytes over a 250 kB budget at 249.3); after the rules
+   above, so these win their ties (the track's rules carry .pbody to beat style.live.css, loaded after).
+   Nothing here reaches the day's, gift's or welcome pages (U07a), which share some of these class names.
+   The profile's two lines are in style.ui.css. */
+
+/* ---------- small print: solid, at least 12 px ---------- */
+.pbody:is(:has(> .wkban), :has(> .cals), :has(> .trows), :has(> .book)) .ptip { opacity: 1; color: var(--ink); }
+.pbody:is(:has(> .wkban), :has(> .cals), :has(> .trows)) .cuphead { opacity: 1; color: var(--blue); }
+.pbody:is(:has(> .wkban), :has(> .cals), :has(> .trows)) .cuphead small {
+  opacity: 1; font-size: 12px; color: var(--ink);
+}
+
+/* ---------- the banners: blue route signs, the name on them in white ---------- */
+.pbody > .wkban, .pbody > .trkhead {
+  background: var(--blue); color: var(--paper); box-shadow: inset 0 0 0 2px var(--blue), inset 0 0 0 3.5px var(--paper);
+}
+.pbody > .wkban > span, .pbody > .wkban > small, .pbody > .wkban .tip, .pbody .trkhead small { opacity: 1; }
+.pbody > .wkban > b, .pbody > .trkhead > span { color: var(--paper); }
+.pbody > .evban .evmut { color: var(--yellow); }
+/* the track's bar on blue: a white track, the travelled part hazard-striped */
+.pbody .trkhead .bar { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); }
+.pbody .trkhead .bar > i { background: repeating-linear-gradient(-45deg, var(--yellow) 0 4px, var(--ink) 4px 8px); }
+
+/* ---------- the route: the event's goals and the week's tasks ----------
+   One blue line down the left, a dot on it per row: white ringed in blue ahead, blue with a white tick once
+   taken. On the event (goals in order) the next one to reach is a yellow dot: where you are. Always one
+   column, so the line is one road and not two. */
+.pbody:has(> .wkban) > .daily { display: flex; flex-direction: column; gap: 0; padding: 0; }
+/* each row carries its stretch of road: the first from its dot down, the last down to its dot */
+.pbody:has(> .wkban) > .daily > .dc.wk {
+  position: relative; min-height: 36px; padding: 4px 0 8px 30px;
+  background: linear-gradient(var(--blue), var(--blue)) 11px 0 / 4px 100% no-repeat;
+}
+.pbody:has(> .wkban) > .daily > .dc.wk:first-child { background-position: 11px 15px; }
+.pbody:has(> .wkban) > .daily > .dc.wk:last-child { background-size: 4px 15px; }
+.pbody:has(> .wkban) > .daily > .dc.wk:only-child { background: none; }
+.pbody:has(> .wkban) > .daily > .dc.wk::before {
+  content: ""; position: absolute; left: 4px; top: 6px; width: 18px; height: 18px; box-sizing: border-box;
+  border-radius: 50%; background: var(--paper); border: 3px solid var(--blue);
+}
+.pbody:has(> .wkban) > .daily > .dc.done::before {
+  width: 22px; height: 22px; top: 4px; left: 2px; background: var(--blue); border-color: var(--paper);
+  box-shadow: 0 0 0 2px var(--blue);
+}
+.pbody:has(> .wkban) > .daily > .dc.done::after {
+  content: ""; position: absolute; left: 10px; top: 8px; width: 5px; height: 10px; border: solid var(--paper);
+  border-width: 0 3px 3px 0; transform: rotate(45deg);
+}
+.evpage .daily > .dc.wk:not(.done):is(:first-child, .done + *)::before {
+  background: var(--yellow); border-color: var(--ink);
+}
+.pbody:has(> .wkban) > .daily > .dc.done span { opacity: 1; text-decoration: none; }
+.pbody:has(> .wkban) > .daily > .dc.wk > small { font-size: 12px; opacity: 1; font-weight: 700; color: var(--green); }
+.pbody:has(> .wkban) > .daily .bar { background: var(--panel); box-shadow: inset 0 0 0 1px var(--ink); }
+.pbody:has(> .wkban) > .daily .bar > i { background: var(--blue); }
+.pbody:has(> .wkban) > .daily .x2 { min-height: 44px; }
+.wkprize small, .wkprize em { font-size: 12px; opacity: 1; }
+
+/* ---------- the route: the track's thirty tiers ----------
+   The tier's number is its dot on the line; the line scrolls with the list (background-attachment local). */
+.pbody .trows { gap: 2px; background: linear-gradient(var(--blue), var(--blue)) 18px 0 / 4px 100% no-repeat local; }
+.pbody .trow { border: 0; border-radius: 8px; padding: 3px 6px; font-size: 14px; }
+.pbody .trow > em {
+  width: 28px; height: 28px; line-height: 24px; box-sizing: border-box; border-radius: 50%; font-size: 12px; opacity: 1;
+  position: relative; color: var(--blue); background: var(--paper); border: 2px solid var(--blue);
+}
+.pbody .trow.got { opacity: 1; }
+.pbody .trow.got > em { background: var(--blue); }
+.pbody .trow.got > em::after {
+  content: ""; position: absolute; left: 9px; top: 4px; width: 5px; height: 10px; border: solid var(--paper);
+  border-width: 0 3px 3px 0; transform: rotate(45deg);
+}
+.pbody .trow.ready { background: none; box-shadow: inset 5px 0 0 var(--yellow); }
+.pbody .trow.ready > em { background: var(--yellow); color: var(--ink); border-color: var(--ink); }
+.pbody .trow.tshow { box-shadow: inset 0 0 0 2px var(--sky); }
+.pbody .trow.tlook { box-shadow: inset 0 0 0 3px var(--pink); }
+.pbody .trow > span small, .pbody .trow > small { opacity: 1; font-size: 12px; }
+.pbody .trow > small { color: var(--ink); }
+.pbody .trow.ready > small { color: var(--pink); }
+.pbody .trkclaim { min-height: 44px; }
+
+/* ---------- the event's two weeks: the weekday at 12 px, solid ---------- */
+.evpage .cd small { font-size: 12px; opacity: 1; }
+.evpage .cd { border-color: var(--steel); }
+.evpage .cn small { opacity: 1; font-size: 12px; }
+
+/* ---------- the streak's seven days: cells on their own board ----------
+   Plates rimmed in black; the days behind are the travelled part (hazard stripes under a white label),
+   today is the yellow state, the rest plain. Seven in a row once there is room. */
+.cals { gap: 6px; }
+.cal {
+  border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink), 0 3px 0 rgba(22, 22, 26, 0.35);
+}
+.cal small { font-size: 12px; font-weight: 800; }
+.cal.got {
+  color: var(--ink); border-color: var(--ink);
+  background: repeating-linear-gradient(-45deg, var(--yellow) 0 4px, var(--ink) 4px 8px);
+}
+.cal.got > * { background: var(--paper); border-radius: 4px; padding: 0 4px; }
+.cal.now { background: var(--yellow); }
+.mend small { opacity: 1; }
+.mendcash, .mendgo .x2 { min-height: 44px; }
+@media (min-width: 560px) {
+  .cals { grid-template-columns: repeat(7, 1fr); }
+  .cal:last-child { grid-column: auto; }
+}
+
+/* ---------- the book ---------- */
+.book .tabs { gap: 6px; padding-bottom: 6px; }
+.book .tabs button {
+  min-height: 44px; padding: 6px 10px; font-size: 14px; font-weight: 900; border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink), 0 3px 0 rgba(22, 22, 26, 0.35);
+}
+.book .tabs button.on {
+  box-shadow: inset 0 0 0 2px var(--blue), inset 0 0 0 3.5px var(--paper), 0 3px 0 rgba(22, 22, 26, 0.35);
+}
+.book .tabs button.full:not(.on) {
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink), inset 0 -5px 0 var(--green),
+    0 3px 0 rgba(22, 22, 26, 0.35);
+}
+.book .claim { font-size: 14px; }
+.book .claim button {
+  min-height: 44px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink);
+}
+.book .claim button:disabled { box-shadow: none; }
+.book .bk { font-size: 12px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
+.book .bk small, .book .rare { font-size: 12px; }
+.book .bk.no { background: var(--panel); box-shadow: inset 0 0 0 2px var(--steel); }
+.book .bk.no b { opacity: 1; color: var(--steel); }
+.book .ac { opacity: 1; color: var(--steel); }
+.book .ac.got { color: var(--ink); }
+.book .ac small { font-size: 12px; opacity: 1; }

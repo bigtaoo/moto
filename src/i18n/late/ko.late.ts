@@ -441,7 +441,6 @@ export const LATE: LateTable = {
   mpYou: '나',
   mpRider: '라이더 {n}',
   mpHost: '방장',
-  mpAi: '나머지 {n}자리는 AI가 달려요.',
   mpStartsIn: '{n}초 후 출발',
   mpGoNow: '지금 출발',
   mpWaitHost: '방장은 더 일찍 출발할 수 있어요.',
@@ -481,4 +480,6 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: '이벤트 포인트',
   evPointsTip: '이벤트마다 최고 기록의 합계',
+  // U07b (§3.3.159): an online lobby seat nobody sits in
+  mpAiSeat: 'AI',
 };

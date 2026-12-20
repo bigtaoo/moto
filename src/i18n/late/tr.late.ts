@@ -443,7 +443,6 @@ export const LATE: LateTable = {
   mpYou: 'Sen',
   mpRider: 'Sürücü {n}',
   mpHost: 'oda sahibi',
-  mpAi: 'Kalan {n} yerde yapay zekâ sürer.',
   mpStartsIn: '{n} sn sonra başlıyor',
   mpGoNow: 'Şimdi başlat',
   mpWaitHost: 'Oda sahibi daha erken başlatabilir.',
@@ -483,4 +482,6 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'Etkinlik puanı',
   evPointsTip: 'Her etkinliğin en iyisi, toplanmış',
+  // U07b (§3.3.159): an online lobby seat nobody sits in
+  mpAiSeat: 'YZ',
 };

@@ -443,7 +443,6 @@ export const LATE_EN = {
   mpYou: 'You',
   mpRider: 'Rider {n}',
   mpHost: 'host',
-  mpAi: 'The AI rides the other {n} seats.',
   mpStartsIn: 'Starts in {n} s',
   mpGoNow: 'Start now',
   mpWaitHost: 'The host can start sooner.',
@@ -483,6 +482,8 @@ export const LATE_EN = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'Event points',
   evPointsTip: "Every event's best, added up",
+  // U07b (§3.3.159): an online lobby seat nobody sits in
+  mpAiSeat: 'AI',
 };
 
 export type LateKey = keyof typeof LATE_EN;

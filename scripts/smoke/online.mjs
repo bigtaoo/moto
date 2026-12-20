@@ -56,7 +56,7 @@ const MP = `document.querySelector('.overlay.mppage')`;
 const ROOMS = `!!(${MP}) && !!${MP}.querySelector('.mprooms .mpnone, .mprooms .mproom')`;
 const LOBBY = `!!(${MP}) && !!${MP}.querySelector('.mplobby')`;
 const SECS = `Number((${MP}.querySelector('.mpsecs') || {}).textContent)`;
-const PEOPLE = `${MP}.querySelectorAll('.mppeople li').length`;
+const PEOPLE = `${MP}.querySelectorAll('.mppeople li:not(.ai)').length`;
 const RESULTS = `!!document.querySelector('.overlay.mpres .mprow')`;
 const CASH = `JSON.parse(localStorage.getItem('dummy-brawl-v1')).cash`;
 const NO_SIDEWAYS = 'document.documentElement.scrollWidth <= innerWidth + 1';
@@ -132,7 +132,7 @@ export async function online(b, c) {
     c.mark('online: and counts down', s1 < s0 && s1 >= s0 - 3, `${s0} -> ${s1}`);
     await c.fact(
       'online: one human, seven seats for the AI',
-      `${PEOPLE} === 1 && /7/.test(${MP}.querySelector('.mpai').textContent)`,
+      `${PEOPLE} === 1 && ${MP}.querySelectorAll('.mppeople li.ai').length === 7`,
     );
     await c.fact('online: the host can start now', `!!${MP}.querySelector('.mpgonow')`);
 

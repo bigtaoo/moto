@@ -444,7 +444,6 @@ export const LATE: LateTable = {
   mpYou: 'Ty',
   mpRider: 'Kierowca {n}',
   mpHost: 'gospodarz',
-  mpAi: 'SI jedzie na pozostałych {n} miejscach.',
   mpStartsIn: 'Start za {n} s',
   mpGoNow: 'Startuj teraz',
   mpWaitHost: 'Gospodarz może wystartować wcześniej.',
@@ -484,4 +483,6 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'Punkty wydarzeń',
   evPointsTip: 'Najlepszy wynik z każdego wydarzenia, zsumowany',
+  // U07b (§3.3.159): an online lobby seat nobody sits in
+  mpAiSeat: 'SI',
 };

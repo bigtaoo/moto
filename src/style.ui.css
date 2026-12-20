@@ -133,7 +133,8 @@
 .opt.vol { cursor: default; } .opt.vol input { width: 46%; accent-color: var(--ink); }
 .opt.danger { background: var(--red); color: #fff; }
 .wipeask { margin: 10px 0; font-weight: 800; }
-.prof h3 { margin: 10px 0 2px; font-size: 15px; }
+.prof h3 { margin: 10px 0 2px; font-size: 15px; color: var(--blue); }
+.prof .tl { border-bottom: 1px dashed var(--steel); } /* U07b (§3.3.159) */
 /* S14: the week's theme, one slim banner on the title card: it opens the week page. The streak row opens
    its calendar. */
 .wkgo {

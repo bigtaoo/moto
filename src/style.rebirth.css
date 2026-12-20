@@ -1,10 +1,11 @@
 /* ---------- the rebuild and its ceremony (S13) ---------- */
 .rebirth .card { position: relative; overflow: hidden; max-width: 360px; }
 .rebirth .rbbody { font-weight: 700; margin: 10px 0 4px; }
-.rebirth .rbkeep { font-size: 13px; opacity: 0.7; margin: 0 0 8px; }
+.rebirth .rbkeep { font-size: var(--fs-body); margin: 0 0 8px; color: var(--ink); }
+.rebirth .cuphead { opacity: 1; color: var(--blue); }
 .rbgets { text-align: left; display: flex; flex-direction: column; gap: 6px; }
 .rbrow { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-.rbneed { margin-top: 12px; font-weight: 900; opacity: 0.7; }
+.rbneed { margin-top: 12px; font-weight: 900; color: var(--steel); }
 .rbseal {
   flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
   --m: var(--yellow); --m-dk: var(--yellow-dk); position: relative;
@@ -36,7 +37,7 @@
 .rbstamp .rbseal { width: 112px; height: 112px; border-width: 5px; animation: rbstamp 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 .rbstamp .rbseal b { font-size: 56px; }
 .rbline { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 900; margin-top: 6px; opacity: 0; animation: rbin 0.4s ease-out forwards; }
-.rbline s { opacity: 0.5; }
+.rbline s { color: var(--steel); }
 .rb2 .rbx { font-size: 30px; }
 .rb1 { animation-delay: 0.5s; }
 .rb2 { animation-delay: 0.9s; }
@@ -51,3 +52,15 @@
 .calm .rebirth.show .card > .rbrays, .calm .rbstamp .rbseal, .calm .rbline, .calm .rebirth.show .rbride { animation: none; opacity: 1; }
 /* over the garage, which stays put underneath: dimmed far enough that the rebuild is the only thing to read */
 .overlay.rebirth { background: rgba(22, 22, 26, 0.78); z-index: 12; }
+/* U07b (§3.3.159): on a short landscape screen the rebuild takes the screen's width in two halves -- what it
+   costs on the left (what you keep, the button), what you get on the right -- so no line breaks a word apart */
+@media (orientation: landscape) and (max-height: 500px) {
+  .overlay.rebirth .card:has(> .ghead) {
+    max-width: min(760px, calc(100vw - 24px)); width: 100%; max-height: calc(100vh - 16px); overflow-y: auto;
+    grid-template-columns: 1fr 1fr; grid-auto-rows: min-content;
+  }
+  .overlay.rebirth .card > .ghead { grid-column: 1 / -1; }
+  .overlay.rebirth .card > :is(.rbbody, .rbkeep, .rbgo, .rbneed) { grid-column: 1; }
+  .overlay.rebirth .card > .rbbody { margin-top: 4px; }
+  .overlay.rebirth .card > .rbgets { grid-column: 2; grid-row: 2 / span 3; }
+}
