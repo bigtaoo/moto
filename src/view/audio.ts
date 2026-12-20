@@ -18,8 +18,10 @@ export const TITLE_TRACK: Track = 'gen777';
  *  dynamics kept: the music peaks near 0.37 here, well under the master limiter's -1 dBFS. The number is
  *  arithmetic, not taste -- 0.0858 / the tune's own RMS, which is 0.185-0.197 across the three tunes
  *  measured -- so it moves whenever the band changes. 3.3.75 levelled the kick against the snare, which
- *  lets the peak normalisation push the whole tune up again, so this fell a second time (0.53 -> 0.45). */
-const MUSIC_VOL = 0.45;
+ *  lets the peak normalisation push the whole tune up again, so this fell a second time (0.53 -> 0.45).
+ *  §3.3.156: the user asked for the music at half its default, so 0.45 -> 0.225 (-6 dB). This one is taste:
+ *  the slider's 100% is now half as loud as before, for every save, and the effects stay where they were. */
+const MUSIC_VOL = 0.225;
 const SFX_VOL = 0.75;
 
 let ctx: AudioContext | null = null;
