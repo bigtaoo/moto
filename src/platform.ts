@@ -201,9 +201,25 @@ export const payHost = (): { bridge: Bridge | null; fake: boolean } => ({ bridge
 /** Show a rewarded ad; resolves true only if the player watched it to the reward. */
 export function showRewarded(placement: string): Promise<boolean> {
   const t0 = performance.now();
-  /** The ad funnel's other half (the offer is the game's): how the ad the player asked for went. */
-  const result = (r: 'rewarded' | 'closed' | 'failed' | 'timeout' | 'unavailable') =>
-    track('ad_result', { placement, result: r, sec: Math.round((performance.now() - t0) / 1000) });
+  /**
+   * The ad funnel's other half (the offer is the game's): how the ad the player asked for went. §3.3.155:
+   * `open` is seconds from the ask to the Bridge's `opened`, `tail` from its `rewarded` to the close -- how
+   * long the ad's end screen held the player (the game cannot close the ad; it goes on as soon as it closes).
+   */
+  const result = (
+    r: 'rewarded' | 'closed' | 'failed' | 'timeout' | 'unavailable',
+    at: { open?: number; paid?: number } = {},
+  ) => {
+    const now = performance.now();
+    const tenths = (ms: number) => Math.round(ms / 100) / 10;
+    track('ad_result', {
+      placement,
+      result: r,
+      sec: Math.round((now - t0) / 1000),
+      ...(at.open !== undefined && { open: tenths(at.open - t0) }),
+      ...(at.paid !== undefined && { tail: tenths(now - at.paid) }),
+    });
+  };
   if (!rewardedReady()) return (result('unavailable'), Promise.resolve(false));
   rewardedBusy = true;
   const done = (ok: boolean) => {
@@ -224,10 +240,11 @@ export function showRewarded(placement: string): Promise<boolean> {
     let granted = false;
     let over = false;
     let failed = false;
+    const at: { open?: number; paid?: number } = {};
     const finish = (timeout?: boolean) => {
       if (over) return;
       over = true;
-      result(granted ? 'rewarded' : timeout ? 'timeout' : failed ? 'failed' : 'closed');
+      result(granted ? 'rewarded' : timeout ? 'timeout' : failed ? 'failed' : 'closed', at);
       try {
         b.advertisement.off?.(E, onState);
       } catch {
@@ -237,8 +254,11 @@ export function showRewarded(placement: string): Promise<boolean> {
       resolve(done(granted));
     };
     const onState = (s: string) => {
-      if (s === 'rewarded') granted = true;
-      else if (s === 'closed' || s === 'failed') {
+      if (s === 'opened') at.open ??= performance.now();
+      else if (s === 'rewarded') {
+        granted = true;
+        at.paid ??= performance.now();
+      } else if (s === 'closed' || s === 'failed') {
         failed = s === 'failed';
         finish();
       }

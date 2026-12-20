@@ -8,7 +8,18 @@ import { RaceFx } from './screenFx';
 /** Indices in the overlay's ring alone (32 segments, two triangles each): no speed line drawn. */
 const RING_ONLY = 32 * 6;
 
-const player = { x: 0, z: 100, px: 0, pz: 99, speed: 30, top: 28.6, braking: false, state: 'ride', finished: false, airT: 0 };
+const player = {
+  x: 0,
+  z: 100,
+  px: 0,
+  pz: 99,
+  speed: 30,
+  top: 28.6,
+  braking: false,
+  state: 'ride',
+  finished: false,
+  airT: 0,
+};
 const world = { road: { ramps: [] }, riders: [player], player } as unknown as World;
 
 function stage(tier: number): Stage {

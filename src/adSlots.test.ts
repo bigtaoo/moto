@@ -175,3 +175,35 @@ describe('rewarded slots', () => {
     expect(raceOpts(save, { chase: true, free: null, n: 0 }).vehicle).toBe(save.garage.cur);
   });
 });
+
+// §3.3.155: how long the ad took to open, and how long its end screen held the player after the reward
+describe('ad_result timings', () => {
+  beforeEach(() => vi.unstubAllGlobals());
+  afterEach(() => vi.restoreAllMocks());
+
+  it('carries open and tail in tenths of a second, and no tail without a reward', async () => {
+    let t = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => t);
+    const e = await boot({
+      show: (say) => {
+        t += 1240;
+        say('opened');
+        t += 30_000;
+        say('rewarded');
+        t += 6_460;
+        say('closed');
+      },
+    });
+    expect(await e.p.showRewarded('double_cash')).toBe(true);
+    expect(e.results()[0]).toMatchObject({ result: 'rewarded', sec: 38, open: 1.2, tail: 6.5 });
+  });
+
+  it('leaves tail out when the ad closed before its reward', async () => {
+    let t = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => t);
+    const e = await boot({ show: (say) => (say('opened'), (t += 4000), say('closed')) });
+    expect(await e.p.showRewarded('double_cash')).toBe(false);
+    expect(e.results()[0]).toMatchObject({ result: 'closed', open: 0 });
+    expect(e.results()[0]).not.toHaveProperty('tail');
+  });
+});
