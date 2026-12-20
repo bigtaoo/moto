@@ -410,7 +410,6 @@ export const LATE: LateTable = {
   evBoard: 'Твои лучшие заезды события',
   cal2w: 'Ближайшие две недели',
   trkTier: 'Уровень {n}/{m}',
-  trkLeft: 'Осталось дней: {n}',
   trkPts: '{n}/{m} до следующего уровня',
   trkDone: 'Все уровни пройдены',
   trkClaim: 'Забрать награды: {n}',
@@ -429,7 +428,6 @@ export const LATE: LateTable = {
   wbTake: 'Поехали',
   // T17
   mpTitle: 'Онлайн-гонка',
-  mpTip: 'Гоняй с живыми людьми',
   mpHow: 'До 8 гонщиков на одинаковых байках. Пустые места занимает ИИ.',
   mpRooms: 'Открытые комнаты',
   mpNoRooms: 'Сейчас открытых комнат нет. «Быстрый старт» откроет комнату для других.',
@@ -484,4 +482,8 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'Очки событий',
   evPointsTip: 'Лучший результат каждого события, в сумме',
+  // U07a: the More page's three groups
+  grpToday: 'Сегодня',
+  grpRace: 'Гонки',
+  grpMine: 'Ты',
 };

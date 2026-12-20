@@ -1,0 +1,25 @@
+/* U07a (§3.3.158): the pause menu and the settings (src/view/menu.ts, moreOpts.ts). In the menu's chunk.
+   The way back off a page is the blue round sign in its top-left corner, beside the page's name; in a race
+   the way on is Resume, the green guide sign. An on/off row is a switch: the knob right and the track yellow
+   (state, so not a second green beside Resume) when on, left and grey when off (.opt.off, the class the rows always had). */
+.mhead { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; column-span: all; }
+.mhead h2 { flex: 1; min-width: 0; margin: 0; text-align: left; font-size: clamp(24px, 7.5vw, 34px); overflow-wrap: break-word; }
+.mhead .mback { justify-content: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; }
+.mhead .mback .ic { width: 20px; height: 20px; }
+.opt.tg > b {
+  position: relative; flex: none; width: 52px; height: 30px; border: 3px solid var(--ink); border-radius: 999px;
+  background: var(--yellow);
+}
+.opt.tg > b::before {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 50%;
+  background: var(--paper); transform: translateX(22px); transition: transform var(--t-slide) ease-out;
+}
+.opt.tg.off > b { opacity: 1; background: var(--mute); }
+.opt.tg.off > b::before { transform: none; }
+.calm .opt.tg > b::before { transition: none; }
+/* the volume rows: the slider is as tall as a finger */
+.opt.vol input { height: 44px; margin: -8px 0; }
+/* a page's name beside the round sign needs the subpages' width (340 px) in portrait, not the old 260 */
+@media (orientation: portrait) {
+  #paused .card.small { max-width: 340px; }
+}

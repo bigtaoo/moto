@@ -409,7 +409,6 @@ export const LATE: LateTable = {
   evBoard: 'Lượt tốt nhất của bạn trong sự kiện',
   cal2w: 'Hai tuần tới',
   trkTier: 'Bậc {n}/{m}',
-  trkLeft: 'Còn {n} ngày',
   trkPts: '{n}/{m} đến bậc sau',
   trkDone: 'Đã đạt mọi bậc',
   trkClaim: 'Nhận {n} phần thưởng',
@@ -428,7 +427,6 @@ export const LATE: LateTable = {
   wbTake: 'Lên đường',
   // T17
   mpTitle: 'Đua trực tuyến',
-  mpTip: 'Đua với người thật, trực tiếp',
   mpHow: 'Tối đa 8 tay đua cùng một xe. AI lấp mọi chỗ trống.',
   mpRooms: 'Phòng đang mở',
   mpNoRooms: 'Hiện không có phòng nào. Bắt đầu nhanh sẽ mở một phòng cho người khác vào.',
@@ -483,4 +481,8 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'Điểm sự kiện',
   evPointsTip: 'Điểm cao nhất mỗi sự kiện, cộng dồn',
+  // U07a: the More page's three groups
+  grpToday: 'Hôm nay',
+  grpRace: 'Đua xe',
+  grpMine: 'Bạn',
 };

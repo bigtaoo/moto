@@ -6,6 +6,7 @@
 // data-a, so only its Back comes through here.
 
 import { icon } from './icons';
+import '../style.menu.css';
 import { controlKind, STEER_WORD, SLAP_WORD } from './input';
 import { DESKTOP } from '../device';
 import { CAN_BUZZ } from '../haptics';
@@ -167,14 +168,19 @@ export class Menu {
     const s = this.settings;
     const sw = (a: string, label: string, val: string, on = true) =>
       `<button class="opt ${on ? '' : 'off'}" data-a="${a}"><span>${label}</span><b>${val}</b></button>`;
+    // U07a (§3.3.158): an on/off row is a switch (style.menu.css); the way back off a page is the round sign
+    // in its top-left corner, beside the page's name
+    const tg = (a: string, label: string, on: boolean) =>
+      `<button class="opt tg ${on ? '' : 'off'}" data-a="${a}" aria-pressed="${on}"><span>${label}</span><b></b></button>`;
+    const head = (name: string, a = 'back') =>
+      `<div class="mhead"><button class="back mback" data-a="${a}" aria-label="${t('back')}">${icon('left')}</button><h2>${name}</h2></div>`;
     if (this.page === 'langs') {
       const cur = s.lang;
-      card.innerHTML = `<h2>${tl('language')}</h2>
+      card.innerHTML = `${head(tl('language'))}
         <div class="opts langs">
           ${sw('l:', tl('langAuto'), s.auto.toUpperCase(), cur === null)}
           ${CODES.map((c) => sw(`l:${c}`, NATIVE[c], '', cur === c)).join('')}
-        </div>
-        <button class="primary" data-a="back">${icon('left')} ${t('back')}</button>`;
+        </div>`;
       return;
     }
     if (this.page === 'more') {
@@ -194,18 +200,21 @@ export class Menu {
         tl('howCup', { n: s.cupOf }),
         `${t('nem')}: ${tl('nemTip')}`,
       ];
-      card.innerHTML = `<h2>${tl('howTo')}</h2><ul class="howto">${tips.map((x) => `<li>${x}</li>`).join('')}</ul>
-        <button class="primary" data-a="back">${t('back')}</button>`;
+      card.innerHTML = `${head(tl('howTo'))}<ul class="howto">${tips.map((x) => `<li>${x}</li>`).join('')}</ul>`;
       return;
     }
     const race = this.mode === 'pause';
-    card.innerHTML = `<h2>${t(race ? 'paused' : 'settings')}</h2>
-      <button class="primary" data-a="resume">${icon(race ? 'play' : 'left')} ${race ? tl('resume') : t('back')}</button>
+    card.innerHTML = `${
+      race
+        ? `<h2>${t('paused')}</h2>
+      <button class="primary" data-a="resume">${icon('play')} ${tl('resume')}</button>`
+        : head(t('settings'), 'resume')
+    }
       <div class="opts">
-        ${sw('music', t('music'), t(s.music ? 'on' : 'off'), s.music)}
-        ${sw('sfx', tl('effects'), t(s.sfx ? 'on' : 'off'), s.sfx)}
-        ${CAN_BUZZ ? sw('haptics', tl('vibration'), t(s.haptics ? 'on' : 'off'), s.haptics) : ''}
-        ${sw('shake', t('shake'), t(s.shake ? 'on' : 'off'), s.shake)}
+        ${tg('music', t('music'), s.music)}
+        ${tg('sfx', tl('effects'), s.sfx)}
+        ${CAN_BUZZ ? tg('haptics', tl('vibration'), s.haptics) : ''}
+        ${tg('shake', t('shake'), s.shake)}
         ${sw('quality', tl('graphics'), tl(Q_NAMES[s.quality]))}
         ${sw('langs', tl('language'), (s.lang ?? s.auto).toUpperCase())}
         <button class="opt" data-a="more"><span>${t('moreOpts')}</span><b>${icon('right')}</b></button>

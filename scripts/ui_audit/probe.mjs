@@ -261,6 +261,7 @@ export function probe() {
     out: out.length,
     outEx: out.map((b) => words(b.textContent)),
     small: small.length,
+    smallEx: small.map((b) => `${words(b.textContent) || b.className} ${b.offsetWidth}x${b.offsetHeight}`),
     font,
     squeezed,
     squeezedEx,

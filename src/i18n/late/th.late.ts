@@ -407,7 +407,6 @@ export const LATE: LateTable = {
   evBoard: 'รอบที่ดีที่สุดของคุณในอีเวนต์',
   cal2w: 'สองสัปดาห์ข้างหน้า',
   trkTier: 'ขั้น {n}/{m}',
-  trkLeft: 'เหลือ {n} วัน',
   trkPts: '{n}/{m} ถึงขั้นถัดไป',
   trkDone: 'ครบทุกขั้นแล้ว',
   trkClaim: 'รับ {n} รางวัล',
@@ -426,7 +425,6 @@ export const LATE: LateTable = {
   wbTake: 'ไปกันเลย',
   // T17
   mpTitle: 'แข่งออนไลน์',
-  mpTip: 'แข่งกับคนจริงแบบสด',
   mpHow: 'สูงสุด 8 คน ขี่รถคันเดียวกัน ที่ว่างให้ AI ขี่แทน',
   mpRooms: 'ห้องที่เปิดอยู่',
   mpNoRooms: 'ตอนนี้ยังไม่มีห้องเปิด กด "เริ่มด่วน" เพื่อเปิดห้องให้คนอื่นเข้ามา',
@@ -481,4 +479,8 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'คะแนนอีเวนต์',
   evPointsTip: 'คะแนนดีที่สุดของทุกอีเวนต์รวมกัน',
+  // U07a: the More page's three groups
+  grpToday: 'วันนี้',
+  grpRace: 'แข่ง',
+  grpMine: 'ของคุณ',
 };

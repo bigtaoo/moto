@@ -138,8 +138,6 @@ export const JA: Table = {
   streakDay: '{n}日連続',
   streakX2: '×2（広告）',
   achievements: '実績 {n}/{m}',
-  achNew: '新着 {n} 件！',
-  achTip: 'すべて見る',
   a_debut: '初出走',
   ad_debut: '最初のレースを完走する',
   a_firstKo: '初撃墜',
@@ -203,7 +201,6 @@ export const JA: Table = {
   brake: 'ブレーキ',
   replay: 'リプレイ',
   launchGo: 'ダミー発射',
-  launchTip: '遠くへ飛んで、全部壊せ',
   launchBest: 'ベスト：{n}',
   settings: '設定',
   settingsTip: '音、グラフィック、遊び方',
@@ -222,7 +219,6 @@ export const JA: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'フリーレース',
-  freeTip: '走ったコースから好きなだけ',
   freeStake: '賭け金',
   stopPick: '次の開催地',
   nextStop: '次の開催地',
@@ -256,7 +252,6 @@ export const JA: Table = {
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
   mateName: '相棒',
   // S14
-  weekGo: '今週：{name}',
   // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
   store: 'ショップ',
   // T02: a chunk that failed to load (src/view/loadNote.ts)

@@ -410,7 +410,6 @@ export const LATE: LateTable = {
   evBoard: 'Le tue corse migliori nell’evento',
   cal2w: 'Prossime due settimane',
   trkTier: 'Livello {n}/{m}',
-  trkLeft: '{n} {n|giorno|giorni} rimasti',
   trkPts: '{n}/{m} al prossimo livello',
   trkDone: 'Tutti i livelli raggiunti',
   trkClaim: 'Prendi {n} {n|premio|premi}',
@@ -429,7 +428,6 @@ export const LATE: LateTable = {
   wbTake: 'Si parte',
   // T17
   mpTitle: 'Gara online',
-  mpTip: 'Corri contro persone vere, dal vivo',
   mpHow: 'Fino a 8 piloti sulla stessa moto. L’IA prende ogni posto libero.',
   mpRooms: 'Stanze aperte',
   mpNoRooms: 'Nessuna stanza aperta ora. Partita rapida ne apre una a cui gli altri possono unirsi.',
@@ -484,4 +482,8 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'Punti eventi',
   evPointsTip: 'Il meglio di ogni evento, sommato',
+  // U07a: the More page's three groups
+  grpToday: 'Oggi',
+  grpRace: 'Gare',
+  grpMine: 'Tu',
 };

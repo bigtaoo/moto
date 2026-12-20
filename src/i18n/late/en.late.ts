@@ -409,7 +409,6 @@ export const LATE_EN = {
   evBoard: 'Your best runs this event',
   cal2w: 'Next two weeks',
   trkTier: 'Tier {n}/{m}',
-  trkLeft: '{n} {n|day|days} left',
   trkPts: '{n}/{m} to the next tier',
   trkDone: 'Every tier reached',
   trkClaim: 'Take {n} {n|reward|rewards}',
@@ -428,7 +427,6 @@ export const LATE_EN = {
   wbTake: "Let's ride",
   // T17
   mpTitle: 'Online race',
-  mpTip: 'Race real people, live',
   mpHow: 'Up to 8 riders on the same bike. The AI takes every empty seat.',
   mpRooms: 'Open rooms',
   mpNoRooms: 'No open rooms right now. Quick start opens one for others to join.',
@@ -483,6 +481,10 @@ export const LATE_EN = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: 'Event points',
   evPointsTip: "Every event's best, added up",
+  // U07a: the More page's three groups
+  grpToday: 'Today',
+  grpRace: 'Racing',
+  grpMine: 'You',
 };
 
 export type LateKey = keyof typeof LATE_EN;

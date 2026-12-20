@@ -10,8 +10,24 @@
 #titleinfo .plates .shift.rebuildgo small { color: inherit; opacity: 0.9; }
 
 /* ---------- More ---------- */
-.morepage .morebody > .tl, .morepage .morebody > .wkgo { margin: 0 0 6px; }
-.morepage .morebody .tiles { margin: 6px 0 2px; }
+/* U07a (§3.3.158): three groups -- today, the races beside the cup, the player's own -- each its name over its
+   rows and plates. A plate is its icon and its name, no line of small print; the one mark is the unread dot.
+   The T11 slot and the track's plate are drawn in late (src/view/liveMore.ts): boxes of their own would take
+   a grid cell each, so they are their children only. */
+.liveslot, .trkslot { display: contents; }
+.morebody .liveslot > :not(.shift) { grid-column: 1 / -1; }
+.morebody .grp:not(:has(.shift, .tl)) { display: none; }
+/* a plate's name and the streak row need the subpages' width (340 px) in portrait, not the small card's 260 */
+@media (orientation: portrait) {
+  .overlay.morepage .card.small { max-width: 340px; }
+}
+.morebody .grp > .cuphead { margin: 10px 2px 4px; font-size: 15px; opacity: 1; color: var(--blue); }
+.morebody .grp:first-child > .cuphead { margin-top: 0; }
+.morepage .morebody .tiles { margin: 0 0 4px; }
+.morebody .tiles .shift { min-height: 48px; }
+.morebody .tiles .shift small { display: none; }
+.morebody .tl { align-items: center; min-height: 44px; padding-block: 0; margin-bottom: 8px; }
+.morebody .tl .x2 { min-height: 44px; }
 /* U05 (§3.3.153): the profile is a tile here now, so with the online door a third row of tiles; 62vh left it
    12 px short at 1568 x 698 while the card kept 64 px of air above and below. Short landscape keeps 62vh. */
 .overlay.morepage .pbody { max-height: max(62vh, 100vh - 160px); }
@@ -34,9 +50,11 @@
 @media (orientation: landscape) and (min-width: 560px) {
   .overlay.subpage .card.small { max-width: min(680px, calc(100vw - 32px)); }
   .overlay.subpage .card.small .ghead { column-span: all; }
-  /* More: its rows two by two, its tiles three across under them */
-  .morepage .morebody { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; }
-  .overlay.morepage .card .morebody > .tiles { grid-column: 1 / -1; grid-template-columns: repeat(3, 1fr); }
+  /* More: today down the left, the races and the player's own down the right; plates two across */
+  .morepage .morebody { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
+  .morebody .grp:first-child { grid-row: span 2; }
+  .morebody .grp:first-child + .grp > .cuphead { margin-top: 0; }
+  .overlay.morepage .card .morebody .tiles { grid-column: auto; grid-template-columns: 1fr 1fr; }
   .overlay.subpage .morebody .tiles .shift { grid-column: auto; }
   /* the profile's rows, the day's challenges, the free picker's and the division picker's tracks */
   .overlay.subpage .prof { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }

@@ -407,7 +407,6 @@ export const LATE: LateTable = {
   evBoard: '이번 이벤트 내 최고 기록',
   cal2w: '앞으로 2주',
   trkTier: '{n}/{m}단계',
-  trkLeft: '{n}일 남음',
   trkPts: '다음 단계까지 {n}/{m}',
   trkDone: '모든 단계 달성',
   trkClaim: '보상 {n}개 받기',
@@ -426,7 +425,6 @@ export const LATE: LateTable = {
   wbTake: '달리자',
   // T17
   mpTitle: '온라인 레이스',
-  mpTip: '실제 사람들과 실시간 대결',
   mpHow: '최대 8명, 모두 같은 바이크. 빈자리는 AI가 채웁니다.',
   mpRooms: '열린 방',
   mpNoRooms: '지금은 열린 방이 없어요. 빠른 시작으로 방을 열면 다른 사람이 들어올 수 있어요.',
@@ -481,4 +479,8 @@ export const LATE: LateTable = {
   // S20 (§3.3.147): the events' Playgama board, off the event page
   evPoints: '이벤트 포인트',
   evPointsTip: '이벤트마다 최고 기록의 합계',
+  // U07a: the More page's three groups
+  grpToday: '오늘',
+  grpRace: '레이스',
+  grpMine: '나',
 };
