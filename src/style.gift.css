@@ -6,14 +6,14 @@
 .wbgift p { margin: 0; font-weight: 700; }
 .wbgift b { font-size: 34px; font-weight: 900; color: var(--green); line-height: 1.1; }
 .wbgift small { font-size: 12px; font-weight: 700; }
-.gbox {
+i.gbox {
   --tape: repeating-linear-gradient(45deg, var(--yellow) 0 5px, var(--ink) 5px 10px);
   position: relative; display: block; width: 68px; height: 50px; margin: 34px auto 6px; border: 3px solid var(--ink); border-radius: 4px;
   background: var(--tape) center / 14px 100% no-repeat, var(--tape) center / 100% 12px no-repeat, var(--pink);
   animation: signdrop var(--t-drop) ease-out backwards;
 }
 /* the lid, hinged on its left corner, knocked up and over when the box lands */
-.gbox > i {
+i.gbox > i {
   position: absolute; left: -7px; right: -7px; top: -19px; height: 14px; border: 3px solid var(--ink); border-radius: 4px;
   background: var(--tape) center / 14px 100% no-repeat, var(--pink);
   transform-origin: 0 100%; transform: translate(-4px, -3px) rotate(-12deg);
@@ -27,11 +27,11 @@
 .wbtake { width: 100%; margin-top: 8px; }
 /* the goal's pay line: solid, not a see-through grey */
 .wbpage .dc.wk > small { font-size: 12px; opacity: 1; }
-.calm .gbox { animation: signfade var(--t-calm) ease-out backwards; }
-.calm .gbox > i { animation: none; }
+.calm i.gbox { animation: signfade var(--t-calm) ease-out backwards; }
+.calm i.gbox > i { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .gbox { animation: signfade var(--t-calm) ease-out backwards; }
-  .gbox > i { animation: none; }
+  i.gbox { animation: signfade var(--t-calm) ease-out backwards; }
+  i.gbox > i { animation: none; }
 }
 /* S19 (§3.3.146): a short landscape phone (241 px of page on the A16) puts the gift in a column of its own on
    the left and the rest beside it, so the page's one button is on the first screen */
@@ -41,8 +41,8 @@
   .wbpage .pbody > .wbgift { grid-column: 1; grid-row: 1 / -1; margin: 0; }
   .wbpage .pbody > .cuphead { margin: 0; }
   .wbpage .pbody > .dc { margin-bottom: 0; padding-block: 0; row-gap: 2px; }
-  .gbox { width: 48px; height: 34px; margin: 22px auto 2px; }
-  .gbox > i { top: -15px; height: 10px; }
+  i.gbox { width: 48px; height: 34px; margin: 22px auto 2px; }
+  i.gbox > i { top: -15px; height: 10px; }
   .wbgift p { font-size: 15px; text-align: center; }
   .wbgift b { font-size: 26px; }
   .wbtake { margin-top: 4px; }

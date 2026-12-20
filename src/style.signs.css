@@ -1,5 +1,5 @@
 /* U02 (3.3.150): the road signs. Every surface in the game is one of seven signs, each with one job
-   (docs/界面审计/落地方案.md §2.2): green guide sign = the screen's one main button; blue route sign = where
+   (docs/设计.md §3.2): green guide sign = the screen's one main button; blue route sign = where
    you are and what is picked; blue round sign = a round action and the way back; white supplementary
    plate = money, figures and every secondary button; yellow = state only, never a button. The signs hang on
    the class names the markup already had -- no markup and no script changed for them.

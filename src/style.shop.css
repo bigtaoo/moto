@@ -22,9 +22,9 @@
 }
 .up button:disabled { background: var(--mute); color: var(--mute-ink); border-color: var(--mute-ink); cursor: default; }
 .garage { margin-top: 6px; text-align: left; }
-.rides { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+.rides { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
 .ride {
-  flex: 0 0 128px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; text-align: left; cursor: pointer;
+  flex: 0 0 184px; display: flex; flex-direction: column; gap: 2px; text-align: left; cursor: pointer;
   background: var(--paper); border: 3px solid var(--ink); border-radius: 10px; padding: 6px 8px; font: inherit; color: var(--ink);
 }
 .ride b { font-size: 14px; }

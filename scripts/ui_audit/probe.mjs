@@ -115,7 +115,7 @@ export function probe() {
     const r = b.getBoundingClientRect();
     return Math.min(r.width, r.height) < 44;
   });
-  // the road signs' two rules (docs/界面审計/落地方案.md §2.2); the token values, as computed styles give them
+  // the road signs' two rules (docs/设计.md §3.2); the token values, as computed styles give them
   const GREEN = 'rgb(31, 122, 58)';
   const YELLOW = 'rgb(242, 194, 48)';
   const green = buttons.filter((b) => getComputedStyle(b).backgroundColor === GREEN);

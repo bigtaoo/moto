@@ -8,7 +8,7 @@
 //  - `green`: buttons painted solid in the guide sign's green -- one at most;
 //  - `small`: buttons whose short side is under 44 px -- none;
 //  - `grey` (reported, not judged): text under 15 px that is see-through (an opacity or a colour's alpha under
-//    0.95 on it or a box above it) -- the "small grey text" §2.3 clears.
+//    0.95 on it or a box above it) -- the "small grey text" docs/设计.md §3.3 clears.
 // With --png it saves a picture of each screen.
 //
 //   npm run build

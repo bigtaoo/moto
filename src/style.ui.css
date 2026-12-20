@@ -100,7 +100,7 @@
    leaving one stretched across it. Nowrap because 不押注 broke a character to a line at flex-basis 0. */
 .subpage .bets { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 6px; margin-bottom: 10px; }
 .subpage .bet {
-  white-space: nowrap; padding: 7px 4px; min-height: 36px; font: inherit; font-weight: 800; font-size: 14px;
+  white-space: nowrap; padding: 7px 4px; min-height: 44px; font: inherit; font-weight: 800; font-size: 14px;
   background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; cursor: pointer;
 }
 .subpage .bet.on { background: var(--blue); color: var(--paper); box-shadow: 0 2px 0 var(--ink); } /* U02: picked is blue */

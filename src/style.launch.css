@@ -2,7 +2,7 @@
    out of style.css on 2026-11-23, which the 500-line cap had caught up with. (3.3.80) */
 /* ---------- dummy launch ---------- */
 .launch { position: absolute; inset: 0; z-index: 8; user-select: none; touch-action: none; }
-.lx { position: absolute; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); width: 40px; height: 40px; font-size: 20px; font-weight: 900; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); cursor: pointer; }
+.lx { position: absolute; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); width: 44px; height: 44px; font-size: 20px; font-weight: 900; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); cursor: pointer; }
 .lhud { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); text-align: center; color: var(--paper); -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke; font-weight: 900; pointer-events: none; }
 .lhud .ld { display: block; font-size: 44px; line-height: 1; }
 /* under the big "39 m": a bare "39" read as a second distance -- the burst marks it as the score */

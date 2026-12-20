@@ -47,3 +47,19 @@
 .evpage .evboard .tl { padding: 2px 4px; }
 .evboard { margin: 6px 0; }
 .evboard .tl.me { border-radius: 2px; padding-left: 10px; font-weight: 900; box-shadow: inset 5px 0 0 var(--yellow), inset 7px 0 0 var(--ink); }
+
+/* U08 (§3.3.160): the event's results on a phone on its side (748 x 241) stood 388 px tall in two halves --
+   now three: the score, the cash and the fold; what it paid over the board; the way on */
+@media (orientation: landscape) and (max-height: 400px) {
+  #results:has(> .card > .score) { padding-block: 4px; }
+  #results .card:has(> .score) { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; padding-block: 8px; }
+  #results .card:has(> .score) > .score { padding: 2px 10px 4px; }
+  #results .card:has(> .score) > .score b { font-size: 34px; }
+  #results .card:has(> .score) > .sub { grid-area: 2 / 1; }
+  #results .card:has(> .score) > .cashline { grid-area: 3 / 1; margin: 2px 0 0; font-size: 14px; }
+  #results .card:has(> .score) > :is(.rows, .evboard) { margin: 0 0 4px; }
+  #results .card:has(> .score) > .rows { grid-area: 1 / 2 / span 3; }
+  #results .card:has(> .score) > .evboard { grid-area: 4 / 2 / span 9; }
+  #results .card:has(> .score) > .acts { grid-area: 1 / 3 / span 12; align-self: start; }
+  #results .card:has(> .score) > .more { grid-area: 4 / 1 / span 9; align-self: start; }
+}

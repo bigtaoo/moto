@@ -3,10 +3,10 @@
 .mppage .card.small { max-width: min(400px, calc(100vw - 24px)); }
 .mppage .pbody { display: flex; flex-direction: column; align-items: stretch; gap: 6px; max-height: 72vh; overflow-y: auto; }
 .mppage .pbody > button.primary { width: 100%; margin: 4px 0 2px; }
-.mpjoin { display: flex; gap: 6px; align-items: stretch; }
+.mpjoin { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
 .mpjoin .shift { margin: 0; flex: none; }
 .mpcode {
-  flex: 1; min-width: 0; font: inherit; font-size: 18px; font-weight: 900; letter-spacing: 2px; text-align: center;
+  flex: 1 1 96px; min-width: 96px; font: inherit; font-size: 18px; font-weight: 900; letter-spacing: 2px; text-align: center;
   border: 2px solid var(--ink); border-radius: 10px; padding: 4px 6px; background: var(--paper); color: var(--ink);
   min-height: 44px;
 }
@@ -104,6 +104,13 @@
   .mppeople { grid-template-columns: repeat(8, 1fr); }
   .mppeople li { min-height: 44px; }
   .mproomcode b { font-size: 24px; }
+  /* U08: the room code, the clock and the way on share the first row, so "go" is on the first screen */
+  .mplobby { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 6px 10px; }
+  .mplobby > * { grid-column: 1 / -1; }
+  .mplobby > .mproomcode { grid-area: 1 / 1; }
+  .mplobby > .mpclock { grid-area: 1 / 2; }
+  .mplobby > :nth-child(5) { grid-area: 1 / 3; margin: 0; }
+  .mplobby > .mppeople { grid-row: 2; }
   .mpnotes { top: calc(max(8px, env(safe-area-inset-top)) + 58px); }
   .mpedge.lu, .mpedge.ru { top: 24%; }
   .mpedge.ld, .mpedge.rd { top: 56%; }

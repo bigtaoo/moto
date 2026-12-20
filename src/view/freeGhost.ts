@@ -33,7 +33,7 @@ export function ghostBlock(): string {
     ${st.stale ? `<p class="ptip">${tl('ghostStale')}</p>` : ''}
     <button class="opt gon${st.on ? '' : ' off'}"><span>${tl('ghostRace')}</span><b>${t(st.on ? 'on' : 'off')}</b></button>
     <form class="dare"><input name="c" maxlength="40" autocomplete="off" spellcheck="false"
-      placeholder="${tl('dareCode')}"><button class="bet">${tl('dareGo')}</button></form>
+      placeholder="${tl('dareCode')}" aria-label="${tl('dareCode')}"><button class="bet">${tl('dareGo')}</button></form>
     <p class="ptip dmsg"></p>
   </div>`;
 }

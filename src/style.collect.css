@@ -191,7 +191,7 @@
 /* ---------- the book ---------- */
 .book .tabs { gap: 6px; padding-bottom: 6px; }
 .book .tabs button {
-  min-height: 44px; padding: 6px 10px; font-size: 14px; font-weight: 900; border-radius: 8px;
+  min-height: 44px; min-width: 44px; padding: 6px 10px; font-size: 14px; font-weight: 900; border-radius: 8px;
   box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink), 0 3px 0 rgba(22, 22, 26, 0.35);
 }
 .book .tabs button.on {
@@ -203,13 +203,14 @@
 }
 .book .claim { font-size: 14px; }
 .book .claim button {
-  min-height: 44px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink);
+  min-height: 44px; min-width: 44px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink);
 }
 .book .claim button:disabled { box-shadow: none; }
 .book .bk { font-size: 12px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
 .book .bk small, .book .rare { font-size: 12px; }
 .book .bk.no { background: var(--panel); box-shadow: inset 0 0 0 2px var(--steel); }
 .book .bk.no b { opacity: 1; color: var(--steel); }
-.book .ac { opacity: 1; color: var(--steel); }
+.book .ac { opacity: 1; color: var(--steel); flex-wrap: wrap; }
+.book .ac > span { flex: 1 1 150px; } .book .ac > i { margin-left: auto; } /* U08: a long show-cash pay drops under its name, not into it */
 .book .ac.got { color: var(--ink); }
 .book .ac small { font-size: 12px; opacity: 1; }
