@@ -52,15 +52,15 @@ const who = (tag: number, you: number): string => (tag === you ? tl('mpYou') : t
 
 /** The lobby: its code, the clock, who is in and how many seats the AI takes, and the host's start. */
 export function lobbyHtml(s: LobbyStatus, secs: number): string {
-  const people = s.tags
-    .map(
-      (tag, i) =>
-        `<li class="${tag === s.you ? 'me' : ''}">${icon('user')} ${who(tag, s.you)}${
-          i === 0 ? ` <small>${tl('mpHost')}</small>` : ''
-        }</li>`,
-    )
-    .join('');
-  const ai = SEATS - s.tags.length;
+  // U07b (§3.3.159): every seat a cell -- a human's name, or the AI where nobody sits
+  let people = '';
+  for (let i = 0; i < SEATS; i++) {
+    const tag = s.tags[i];
+    people +=
+      tag === undefined
+        ? `<li class="ai">${tl('mpAiSeat')}</li>`
+        : `<li${tag === s.you ? ' class="me"' : ''}>${icon('user')}<b>${who(tag, s.you)}</b>${i ? '' : `<small>${tl('mpHost')}</small>`}</li>`;
+  }
   const start = s.host
     ? `<button class="primary mpgonow">${icon('play')} ${tl('mpGoNow')}</button>`
     : `<p class="ptip">${tl('mpWaitHost')}</p>`;
@@ -69,7 +69,6 @@ export function lobbyHtml(s: LobbyStatus, secs: number): string {
     <p class="ptip">${tl('mpShare')}</p>
     <p class="mpclock">${tl('mpStartsIn', { n: `<b class="mpsecs">${secs}</b>` })}</p>
     <ul class="mppeople">${people}</ul>
-    ${ai > 0 ? `<p class="ptip mpai">${tl('mpAi', { n: ai })}</p>` : ''}
     ${start}
     <button class="shift mpleave">${icon('left')} ${tl('mpLeave')}</button>
   </div>`;

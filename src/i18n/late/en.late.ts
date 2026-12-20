@@ -441,7 +441,6 @@ export const LATE_EN = {
   mpYou: 'You',
   mpRider: 'Rider {n}',
   mpHost: 'host',
-  mpAi: 'The AI rides the other {n} seats.',
   mpStartsIn: 'Starts in {n} s',
   mpGoNow: 'Start now',
   mpWaitHost: 'The host can start sooner.',
@@ -485,6 +484,8 @@ export const LATE_EN = {
   grpToday: 'Today',
   grpRace: 'Racing',
   grpMine: 'You',
+  // U07b (§3.3.159): an online lobby seat nobody sits in
+  mpAiSeat: 'AI',
 };
 
 export type LateKey = keyof typeof LATE_EN;

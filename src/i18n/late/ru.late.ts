@@ -442,7 +442,6 @@ export const LATE: LateTable = {
   mpYou: 'Ты',
   mpRider: 'Гонщик {n}',
   mpHost: 'хост',
-  mpAi: 'Остальные {n} мест займёт ИИ.',
   mpStartsIn: 'Старт через {n} с',
   mpGoNow: 'Начать',
   mpWaitHost: 'Хост может начать раньше.',
@@ -486,4 +485,6 @@ export const LATE: LateTable = {
   grpToday: 'Сегодня',
   grpRace: 'Гонки',
   grpMine: 'Ты',
+  // U07b (§3.3.159): an online lobby seat nobody sits in
+  mpAiSeat: 'ИИ',
 };

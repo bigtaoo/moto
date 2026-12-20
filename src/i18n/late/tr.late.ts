@@ -441,7 +441,6 @@ export const LATE: LateTable = {
   mpYou: 'Sen',
   mpRider: 'Sürücü {n}',
   mpHost: 'oda sahibi',
-  mpAi: 'Kalan {n} yerde yapay zekâ sürer.',
   mpStartsIn: '{n} sn sonra başlıyor',
   mpGoNow: 'Şimdi başlat',
   mpWaitHost: 'Oda sahibi daha erken başlatabilir.',
@@ -485,4 +484,6 @@ export const LATE: LateTable = {
   grpToday: 'Bugün',
   grpRace: 'Yarışlar',
   grpMine: 'Sen',
+  // U07b (§3.3.159): an online lobby seat nobody sits in
+  mpAiSeat: 'YZ',
 };

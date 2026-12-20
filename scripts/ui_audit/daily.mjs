@@ -10,7 +10,7 @@
 // With --png it saves a picture of each screen.
 //
 //   npm run build
-//   node scripts/ui_audit/pages.mjs dist <outdir> [--lang de,zh] [--view 748x241] [--png]
+//   node scripts/ui_audit/daily.mjs dist <outdir> [--lang de,zh] [--view 748x241] [--png]
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -38,7 +38,7 @@ const REST = `document.getAnimations().forEach((a) => { try { a.finish(); } catc
 
 const { dist, out, langs, sizes } = auditArgs(
   process.argv.slice(2),
-  'usage: node scripts/ui_audit/pages.mjs <dist> <outdir> [--lang de,zh] [--view 748x241] [--png]',
+  'usage: node scripts/ui_audit/daily.mjs <dist> <outdir> [--lang de,zh] [--view 748x241] [--png]',
 );
 const OUT = resolve(out);
 mkdirSync(OUT, { recursive: true });
@@ -141,7 +141,7 @@ try {
   await r.stop();
 }
 for (const e of new Set(b.errors)) console.log(`PAGE ERROR ${e}`);
-writeFileSync(join(OUT, 'pages.json'), `${JSON.stringify(rows, null, 1)}\n`);
+writeFileSync(join(OUT, 'daily.json'), `${JSON.stringify(rows, null, 1)}\n`);
 const bad = rows.filter((x) => x.fail || x.out || x.squeezed || (x.font?.px ?? 99) < 11 || x.green > 1 || x.small);
 const sum = (k) => rows.reduce((n, x) => n + (x[k] ?? 0), 0);
 const minFont = Math.min(...rows.map((x) => x.font?.px ?? 99));
