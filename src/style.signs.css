@@ -102,7 +102,7 @@ button.primary:is([data-a="back"], [data-m="no"])::after, .boardview button.prim
   background: var(--paper); border: 3px solid var(--ink); border-radius: 10px;
 }
 .cashline > b { background: var(--paper); color: var(--ink); padding: 0 6px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ink); }
-.cash::before, .cashline > b::before, .earn > b::before {
+.cash::before, .cashline > b::before, .earn > b::before, .gpurse > b:not(.sh)::before {
   content: ''; display: inline-block; flex: none; width: 18px; height: 12px; margin-right: 4px; vertical-align: -1px; border-radius: 2px;
   background: radial-gradient(circle, var(--paper) 0 2px, var(--green) 2.5px);
   box-shadow: inset 0 0 0 1.5px var(--green), inset 0 0 0 2.5px var(--paper);

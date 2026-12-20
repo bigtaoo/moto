@@ -112,7 +112,7 @@ describe('the garage stop before a race (3.3.64)', () => {
     });
     expect(card.innerHTML).toContain('class="primary gfirst"');
     expect(card.innerHTML).toContain('Takes a hit and stays on'); // every row says what it does
-    expect(card.innerHTML).toContain('class="up rec"');
+    expect(card.innerHTML).toMatch(/class="up rec( can)?"/); // U06: `can` when the row's price is in reach
     expect(card.innerHTML).not.toContain('class="tabs"'); // one tab is not a choice
     first.onclick!();
     expect(bought).toEqual(['hp']);
