@@ -21,9 +21,14 @@ import { openRebirth } from './rebirthScreen';
 import { adTuneHtml, adRideHtml, bindAds } from './adButtons';
 import { tabHint } from './tabHint';
 import { metalOf } from '../rebirthGifts';
+import '../style.gscreen.css';
 
 /** What each level does, in the player's words. Only the race-1 stop shows these (3.3.72). */
-const UP_WHAT: Record<UpKey, LateKey> = { top: 'upTopWhat', steer: 'upSteerWhat', hp: 'upHpWhat' };
+const UP_WHAT: Record<UpKey, LateKey> = {
+  top: 'upTopWhat',
+  steer: 'upSteerWhat',
+  hp: 'upHpWhat',
+};
 const locked = (what: string) => `${icon('lock')} ${tl('unlocks', { s: what })}`;
 
 /** The ride's knack (§3.3.110, src/sim/ladder.ts PERK), once the lazy text naming it is here. */
@@ -58,10 +63,13 @@ function upsHtml(save: Save, pick: UpKey | null): string {
       const cost = upgradePrice(save, k);
       const lock = upgradeLock(save, k);
       const cap = UPGRADE_CAP[save.tier][k];
+      // U06: the level is a row of cells -- the bought ones hazard-striped, the next one marked, and
+      // blinking while it is affordable (style.gscreen.css), the ones past this season's cap dashed
+      const can = cost !== null && save.cash >= cost;
       const pips =
         Array.from(
           { length: UPGRADE_MAX[k] },
-          (_, i) => `<i class="${i < lvl ? 'on' : i >= cap ? 'lock' : ''}"></i>`,
+          (_, i) => `<i class="${i < lvl ? 'on' : i >= cap ? 'lock' : i === lvl && cost !== null ? 'nx' : ''}"></i>`,
         ).join('') + '<i class="fit"></i>'.repeat(save.tune[k]);
       const label = cost !== null ? money(cost) : lock ? locked(lock) : t('max');
       // 3.3.78: the tune-up stacks to TUNE_MAX, so the button sells the next level rather than the only
@@ -74,8 +82,8 @@ function upsHtml(save: Save, pick: UpKey | null): string {
         : `<button class="tune${fit ? ' on' : ''}" data-t="${k}"${full || save.cash < tp ? ' disabled' : ''}>${full ? tl('tuneOn') : `+${fit + 1} · ${money(tp)}`}</button>`;
       const first = pick !== null && k === pick;
       const rec = first ? ` <em class="rec">${tl('recUp')}</em>` : '';
-      return `<div class="up${first ? ' rec' : ''}"><div class="upname">${t(UP_NAMES[k])}${rec}<div class="pips">${pips}</div>${pick ? `<small class="what">${tl(UP_WHAT[k])}</small>` : ''}</div>
-      ${tune}<button data-k="${k}" ${cost === null || save.cash < cost ? 'disabled' : ''}>${label}</button></div>`;
+      return `<div class="up${first ? ' rec' : ''}${can ? ' can' : ''}"><div class="upname">${t(UP_NAMES[k])}${rec}<div class="pips">${pips}</div>${pick ? `<small class="what">${tl(UP_WHAT[k])}</small>` : ''}</div>
+      ${tune}<button data-k="${k}"${cost === null && lock ? ' class="lk"' : ''} ${can ? '' : 'disabled'}>${label}</button></div>`;
     })
     .join('');
 }
@@ -198,7 +206,12 @@ export class Garage {
     const on = this.on;
     if (!save || !on) return;
     const card = this.el.querySelector('.card') as HTMLElement;
-    const names: Record<Tab, string> = { up: tl('upgrades'), rides: t('rides'), looks: t('looks'), pit: tl('pitTab') };
+    const names: Record<Tab, string> = {
+      up: tl('upgrades'),
+      rides: t('rides'),
+      looks: t('looks'),
+      pit: tl('pitTab'),
+    };
     // one tab is not a choice: on the race-1 stop the lone "Upgrades" tab was a 60 px black slab above
     // the three rows it labelled, on the one screen that should read as a single step (3.3.72)
     const open = this.tabs(save);
@@ -227,7 +240,8 @@ export class Garage {
     // 3.3.66: leaving is not what this screen is for, so Back is a small white button at the top, where
     // every second-level page keeps it. The big yellow button at the foot is left for the one case where
     // going on IS the point: the stop that stands between the results and the next race.
-    const back = on.next ? '' : `<button class="back gback">${icon('left')} ${t('back')}</button>`;
+    // U06: a round blue sign at the head's left, the word kept for the screen reader
+    const back = on.next ? '' : `<button class="back gback" aria-label="${t('back')}">${icon('left')}</button>`;
     // 3.3.72: while the stop is waiting, the foot button is the purchase itself -- one tap fits what it
     // recommends and goes racing. A disabled button at the foot of a screen with no way back is what
     // 3.3.64 watched ten of eleven players tap once and leave, so there is never one: with nothing left
@@ -245,7 +259,9 @@ export class Garage {
         : `<button class="primary gback">${tl('nextRace')} ${icon('play')}</button>`;
     // both purses once the looks are open, because from there on half of what is on sale is priced in the
     // other one and a player looking at a $400 paint needs to see which $400 the game means (3.3.79)
-    const purses = `<div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${isOpen(save, 'looks') ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div>`;
+    // U06: two white plates on the head's right, the banknote and the show purse's pink star (the mark its
+    // prices carry in the pit) instead of the words, which stay on as the plates' names
+    const purses = `<div class="gpurse"><b title="${t('cash')}">${money(save.cash)}</b>${isOpen(save, 'looks') ? `<b class="sh" title="${tl('showCash')}">${money(save.show)}</b>` : ''}</div>`;
     // S13: the rebuild is offered from the last season on, and its badge stays up for good after the first
     const legend = save.tier === TIERS.length - 1 || save.reborn > 0;
     // T07: in the rebuilds' metal from the fifth on (src/rebirthGifts.ts)
@@ -253,13 +269,20 @@ export class Garage {
       save.reborn > 0
         ? `<span class="rbadge m-${metalOf(save.reborn)}">${tl('rbBadge', { n: save.reborn })}</span>`
         : '';
-    const rb = legend && !on.next ? `<button class="back rbopen">${tl('rbOpen')}</button>` : '';
-    card.innerHTML = `<div class="ghead"><h2>${t('garage')}${badge}</h2>${rb}${back}${purses}</div>
-      ${hint}${tabs ? `<div class="tabs">${tabs}</div>` : ''}
+    // U06: the rebuild is a plate at the end of the tab row, no longer a second round sign in the head
+    const rb = legend && !on.next ? `<button class="rbopen">${tl('rbOpen')}</button>` : '';
+    card.innerHTML = `<div class="ghead">${back}<h2>${t('garage')}${badge}</h2>${purses}</div>
+      ${hint}${tabs || rb ? `<div class="tabs">${tabs}${rb}</div>` : ''}
       <div class="gbody${hint ? ' first' : ''}">${body}</div>
       ${go}`;
     const row = card.querySelector<HTMLElement>('.tabs');
-    if (row) tabHint(row);
+    if (row) {
+      tabHint(row); // makes the row a scroll box (.over) when it is wider than the card
+      // U06: it may be, now that the rebuild sits at its end; keep the picked tab in view
+      const pick = row.querySelector('.tab.on')?.getBoundingClientRect();
+      const edge = row.getBoundingClientRect().right - 40;
+      if (pick && pick.right > edge) row.scrollLeft += pick.right - edge;
+    }
     const pass = (f: () => void) => () => f();
     card.querySelectorAll<HTMLButtonElement>('.ups:not(.pits) .up button').forEach((b) => {
       b.onclick = b.dataset.t

@@ -1,0 +1,122 @@
+/* U06 (§3.3.157): the garage as road signs -- the round way back and the blue name at the head, the two
+   purses as plates, the tabs as small route signs, the levels as cells, every price a plate. Loaded with
+   the garage's chunk (src/view/garageScreen.ts), so none of it is on the first screen; it comes after
+   every first-screen sheet, and its #garage rules win their ties. */
+
+/* ---------- the head: the round way back, the blue name, the two purses ---------- */
+#garage .card .ghead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+#garage .card .ghead .gback {
+  order: 0; flex: none; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; border-radius: 50%;
+}
+#garage .ghead .gback .ic { width: 20px; height: 20px; }
+/* the name takes the row's rest; the purses go under it when the row is too narrow for both */
+#garage .card .ghead h2 {
+  flex: 1 1 150px; min-width: min-content; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0;
+  padding: 4px 12px; font-size: 24px; line-height: 1.15; color: var(--paper); background: var(--blue); border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--blue), inset 0 0 0 3.5px var(--paper);
+}
+#garage .ghead .rbadge { margin-left: 0; }
+.gpurse { display: flex; gap: 6px; margin-left: auto; flex: none; }
+.gpurse > b {
+  display: inline-flex; align-items: center; padding: 2px 8px; font-size: 16px; font-weight: 900; color: var(--ink);
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; box-shadow: 0 2px 0 rgba(22, 22, 26, 0.35);
+}
+/* the show purse: the pink dot its prices carry (style.pit.css .sh), on a plate rimmed in its pink */
+.gpurse > b.sh { border-color: var(--pink); }
+.gpurse > b.sh::before {
+  content: ''; flex: none; width: 12px; height: 12px; margin-right: 5px; border-radius: 50%; background: var(--pink);
+}
+
+/* ---------- the tabs: small route signs, the picked one blue; the rebuild a plate at the row's end ---------- */
+/* a scroll box (.tabs.over): no flex shrink, or a long pit list squeezes it to nothing */
+#garage .tabs { flex: none; gap: 6px; margin: 8px 0 4px; padding: 0 0 4px; }
+#garage .tabs .tab, #garage .tabs .rbopen {
+  min-height: 44px; padding: 6px 9px; font: inherit; font-size: 15px; font-weight: 900; color: var(--ink); cursor: pointer;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink), 0 3px 0 rgba(22, 22, 26, 0.35);
+}
+#garage .tabs .tab.on {
+  color: var(--paper); background: var(--blue);
+  box-shadow: inset 0 0 0 2px var(--blue), inset 0 0 0 3.5px var(--paper), 0 3px 0 rgba(22, 22, 26, 0.35);
+}
+#garage .tabs .rbopen { flex: none; margin-left: auto; white-space: nowrap; font-size: 13px; }
+
+/* ---------- the upgrade rows: the level in cells, the price a plate ---------- */
+#garage .ups { gap: 6px; }
+#garage .up { min-height: 48px; }
+#garage .pips { gap: 3px; margin-top: 4px; }
+#garage .pips i {
+  width: 16px; min-width: 5px; height: 10px; border-radius: 2px; background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px rgba(22, 22, 26, 0.3);
+}
+/* the bought levels are the travelled part of the track: hazard stripes */
+#garage .pips i.on {
+  background: repeating-linear-gradient(-45deg, var(--yellow) 0 3px, var(--ink) 3px 6px); box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+/* the next level: rimmed in black; yellow and blinking while the money for it is there */
+#garage .pips i.nx { box-shadow: inset 0 0 0 2px var(--ink); }
+#garage .up.can .pips i.nx { background: var(--yellow); animation: cellblink 1.2s ease-in-out infinite; }
+@keyframes cellblink { 50% { opacity: 0.3; } }
+#garage .pips i.lock { background: none; box-shadow: none; outline: 1.5px dashed rgba(22, 22, 26, 0.35); outline-offset: -1.5px; }
+#garage .pips i.fit { background: var(--blue); box-shadow: inset 0 0 0 1.5px var(--ink); outline: none; }
+@media (prefers-reduced-motion: reduce) { #garage .up.can .pips i.nx { animation: none; } }
+.calm #garage .up.can .pips i.nx { animation: none; }
+
+/* every button on a row is a white plate with green words, 44 px at least; what cannot be bought is grey */
+#garage .up > button {
+  flex: none; min-width: 84px; min-height: 44px; padding: 6px 10px; font: inherit; font-size: 16px; font-weight: 900;
+  white-space: nowrap; color: var(--green); background: var(--paper); border: 2px solid var(--ink); border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink), 0 3px 0 rgba(22, 22, 26, 0.35);
+}
+#garage .up > button.tune, #garage .up > button.fix { min-width: 0; font-size: 13px; }
+#garage .up > button:disabled {
+  color: var(--mute-ink); background: var(--mute); border-color: var(--mute-ink); box-shadow: none; cursor: default;
+}
+/* "unlocks: <division>" is a sentence, not a price: it may take two lines in a narrower plate */
+#garage .up > button.lk { max-width: 48%; white-space: normal; font-size: 12px; line-height: 1.2; }
+#garage .up > button.tune.on, #garage .up.pit.on > button:disabled {
+  color: var(--paper); background: var(--blue); border-color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--blue), inset 0 0 0 3.5px var(--paper);
+}
+
+/* ---------- the pit: a plate a row, a picture at its left, what it does on one line ---------- */
+#garage .up.pit {
+  gap: 8px; padding: 3px 4px 3px 6px; background: var(--paper); border: 2px solid var(--ink); border-radius: 10px;
+  box-shadow: 0 2px 0 rgba(22, 22, 26, 0.25);
+}
+#garage .up.pit .pic {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--paper); background: var(--ink);
+}
+#garage .up.pit .pic .ic { width: 20px; height: 20px; }
+#garage .up.pit .upname { flex: 1 1 auto; display: block; min-width: 0; }
+#garage .up.pit summary { display: flex; flex-direction: column; justify-content: center; min-height: 44px; list-style: none; cursor: pointer; }
+#garage .up.pit summary::-webkit-details-marker { display: none; }
+#garage .up.pit .what { margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#garage .up.pit details[open] .what { white-space: normal; }
+#garage .up.pit > div.upname { align-self: center; }
+
+/* ---------- the ad buttons on the garage's tabs: 44 px like every other button here ---------- */
+#garage .adline .x2 { min-height: 44px; padding-inline: 10px; }
+
+/* ---------- short landscape: the name and the tabs on one row, the purses under them, then the rows ----------
+   The head's three parts become the card's own grid cells (display: contents), so the tabs can sit beside
+   the name; the body takes what is left and scrolls. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #garage.showcase { padding: 6px; }
+  #garage.showcase .card {
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    align-items: center; column-gap: 8px; max-width: min(520px, 66vw); padding: 8px 12px;
+  }
+  #garage.showcase .card .ghead { display: contents; }
+  #garage.showcase .ghead .gback { grid-area: 1 / 1; }
+  #garage.showcase .card .ghead h2 { grid-area: 1 / 2; font-size: 20px; padding: 3px 10px; }
+  #garage.showcase .ghead .rbadge { display: none; }
+  #garage.showcase .tabs { grid-area: 1 / 3; margin: 0; padding: 4px 0 6px; }
+  #garage.showcase .tabs .tab { font-size: 14px; padding-inline: 10px; }
+  #garage.showcase .gpurse { grid-area: 2 / 1 / 3 / -1; justify-self: end; margin: 2px 0 0; }
+  #garage.showcase .gpurse > b { font-size: 14px; padding-block: 0; }
+  #garage.showcase .card:not(:has(.tabs)) .gpurse { grid-area: 1 / 3; margin: 0; }
+  #garage.showcase .ghint { grid-area: 3 / 1 / 4 / -1; }
+  #garage.showcase .gbody { grid-area: 4 / 1 / 5 / -1; align-self: stretch; margin-top: 4px; }
+  #garage.showcase .card > .primary { grid-area: 5 / 1 / 6 / -1; margin-top: 6px; }
+}

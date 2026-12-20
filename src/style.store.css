@@ -17,19 +17,38 @@
 @media (orientation: landscape) and (min-width: 560px) {
   .overlay.subpage .card.small:has(.dc.swap) { max-width: min(680px, calc(100vw - 32px)); }
 }
-.store .item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--panel-warm); }
+/* U06 (§3.3.157): each thing on sale is a white plate, its price a plate with green words, 44 px high */
+.store .item {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 10px;
+  background: var(--paper); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink), 0 3px 0 rgba(22, 22, 26, 0.3);
+}
 .store .item .art { display: flex; gap: 4px; flex: none; }
 .store .item .art > * { width: 44px; height: 44px; margin: 0; flex: none; }
 .store .item .art .ic { display: grid; place-items: center; font-size: 30px; }
 .store .item .art .ic.coin { font-weight: 800; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); font-size: 26px; } /* T13: the cash pack */
 .store .item .txt { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .store .item small { font-size: 12px; opacity: 0.8; }
-.store .item button { flex: none; min-width: 84px; margin-left: auto; }
-.store .item.got button { background: var(--mute); color: var(--mute-ink); }
+.store .item button {
+  flex: none; min-width: 96px; min-height: 48px; margin-left: auto; padding: 6px 12px; font-size: 16px; font-weight: 900;
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink), 0 3px 0 rgba(22, 22, 26, 0.35);
+}
+.store .item.got button, .store .item button:disabled { background: var(--mute); color: var(--mute-ink); box-shadow: none; }
 .store .note { font-size: 12px; opacity: 0.8; text-align: center; }
-.store .restore { align-self: center; font: inherit; font-size: 13px; font-weight: 800; padding: 6px 12px; min-height: 36px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); cursor: pointer; }
+.store .restore { align-self: center; font: inherit; font-size: 13px; font-weight: 800; padding: 6px 14px; min-height: 44px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); cursor: pointer; }
 /* §3.3.135: the cash at the top of the store, and what a buy just added, fading out; the no-ads screen */
 .store > .cashline { margin: 0 0 2px; font-size: 16px; text-align: center; }
 .store > .cashline .gain { margin-left: 6px; font-weight: 800; color: var(--green); animation: gain 3.5s ease-in forwards; }
 @keyframes gain { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 .store .item .art .ic svg.noads { width: 34px; height: 34px; }
+/* U06: on a landscape screen the plates go two to a row in a wider card, so the bigger plates still fit
+   without scrolling at 1280 x 720; in short landscape the card takes the screen's width, so every price is
+   on the first screen instead of one plate at a time in a half-width card */
+@media (orientation: landscape) {
+  .overlay.subpage .card.small:has(.store) { max-width: min(720px, calc(100vw - 24px)); }
+  .store:has(.item) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .overlay .card .store > :is(.cashline, .restore, .note) { grid-column: 1 / -1; } /* beats landscape.css .cashline { grid-column: 1 } */
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .overlay.subpage .card.small:has(.store) { max-width: calc(100vw - 24px); }
+  .store .item { padding: 6px 10px; }
+}

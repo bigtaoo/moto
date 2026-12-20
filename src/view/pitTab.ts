@@ -22,11 +22,39 @@ import {
 import { tl, type LateKey } from '../i18n/late';
 import { money } from '../i18n';
 import { today } from '../daily';
+import { icon, type IconName } from './icons';
 import type { GarageActions } from './garage';
 
 const DEALS: DealKind[] = ['podium', 'kos', 'clean'];
-const DEAL_KEY: Record<DealKind, LateKey> = { podium: 'dealPodium', kos: 'dealKos', clean: 'dealClean' };
+const DEAL_KEY: Record<DealKind, LateKey> = {
+  podium: 'dealPodium',
+  kos: 'dealKos',
+  clean: 'dealClean',
+};
 const dealName = (k: DealKind, n: number) => tl(DEAL_KEY[k], { n });
+
+/** U06: every row is a white plate with a picture of what it buys at its left. */
+const PIC: Record<Service | DealKind, IconName> = {
+  insure: 'warn',
+  bribe: 'bag',
+  mate: 'user',
+  fx: 'flame',
+  intro: 'star',
+  plate: 'flag',
+  podium: 'target',
+  kos: 'bang',
+  clean: 'burst',
+};
+
+/** The plate's words: the name, and under it what the row does, cut to one line. A tap on the words opens
+ *  the rest (a `<details>` with nothing but its summary: open, the line is no longer cut). */
+function words(name: string, what: string): string {
+  return what
+    ? `<details class="upname"><summary>${name}<small class="what">${what}</small></summary></details>`
+    : `<div class="upname">${name}</div>`;
+}
+
+const pic = (k: Service | DealKind) => `<span class="pic">${icon(PIC[k])}</span>`;
 
 /** One service: its name and what it does, and the button that buys it (or says it is booked). */
 function row(save: Save, k: Service, name: LateKey, tip?: LateKey): string {
@@ -35,7 +63,7 @@ function row(save: Save, k: Service, name: LateKey, tip?: LateKey): string {
   const label =
     on && k !== 'plate' ? tl('booked') : `${money(price(save, k))}${fromShow(k) ? '<em class="sh"></em>' : ''}`;
   const left = k === 'plate' && on ? ` <em class="rec">${tl('plateLeft', { n: (p.plate ?? 0) - today() })}</em>` : '';
-  return `<div class="up pit${on ? ' on' : ''}"><div class="upname">${tl(name)}${left}${tip ? `<small class="what">${tl(tip)}</small>` : ''}</div>
+  return `<div class="up pit${on ? ' on' : ''}">${pic(k)}${words(tl(name) + left, tip ? tl(tip) : '')}
     <button data-pit="${k}"${can(save, k) ? '' : ' disabled'}>${label}</button></div>`;
 }
 
@@ -44,11 +72,22 @@ export function pitHtml(save: Save): string {
   const stake = stakeOf(save);
   const d = p.deal;
   const deals = d
-    ? `<div class="up pit on"><div class="upname">${tl('dealOn', { what: dealName(d.kind, d.need), n: d.of - d.left, m: d.of })}
-        <small class="what">${tl('dealTerms', { s: d.stake, p: d.pay })}</small></div></div>`
+    ? `<div class="up pit on">${pic(d.kind)}${words(
+        tl('dealOn', {
+          what: dealName(d.kind, d.need),
+          n: d.of - d.left,
+          m: d.of,
+        }),
+        tl('dealTerms', { s: d.stake, p: d.pay }),
+      )}</div>`
     : DEALS.map(
-        (k) => `<div class="up pit"><div class="upname">${dealName(k, kosNeed(save))}
-        <small class="what">${tl('dealTerms', { s: stake, p: Math.round((stake * PIT.deals[k]) / 10) * 10 })}</small></div>
+        (k) => `<div class="up pit">${pic(k)}${words(
+          dealName(k, kosNeed(save)),
+          tl('dealTerms', {
+            s: stake,
+            p: Math.round((stake * PIT.deals[k]) / 10) * 10,
+          }),
+        )}
         <button data-deal="${k}"${save.cash < stake ? ' disabled' : ''}>${tl('dealSign')}</button></div>`,
       ).join('');
   const race = [
