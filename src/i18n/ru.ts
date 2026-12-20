@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const RU: Table = {
   tagline: 'Краш-тест манекены. Самокаты. Без правил.',
   race: 'Гонка',
-  best: '{div} · гонка {n}/{m} · ${cash}',
-  champs: ' · чемпион ×{n}',
+  best: '{div} · гонка {n}/{m}',
   hintSteerDrag: 'Веди пальцем — руль',
   hintSteerKeys: '← → руль',
   hintSlapTap: 'Тап — удар',

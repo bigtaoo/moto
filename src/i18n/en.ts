@@ -5,8 +5,7 @@ export const EN = {
   // title, HUD, pause
   tagline: 'Crash-test dummies. Kick scooters. No rules.',
   race: 'Race',
-  best: '{div} · race {n}/{m} · cash ${cash}',
-  champs: ' · {n}× champion',
+  best: '{div} · race {n}/{m}',
   hintSteerDrag: 'Drag to steer',
   hintSteerKeys: '← → steer',
   hintSlapTap: 'Tap to slap',

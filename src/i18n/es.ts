@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const ES: Table = {
   tagline: 'Muñecos de pruebas. Patinetes. Sin reglas.',
   race: 'Correr',
-  best: '{div} · carrera {n}/{m} · ${cash}',
-  champs: ' · campeón ×{n}',
+  best: '{div} · carrera {n}/{m}',
   hintSteerDrag: 'Arrastra para girar',
   hintSteerKeys: '← → girar',
   hintSlapTap: 'Toca para golpear',

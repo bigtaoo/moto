@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const TR: Table = {
   tagline: 'Çarpışma mankenleri. Scooterlar. Kural yok.',
   race: 'Yarış',
-  best: '{div} · yarış {n}/{m} · ${cash}',
-  champs: ' · {n}× şampiyon',
+  best: '{div} · yarış {n}/{m}',
   hintSteerDrag: 'Sürükle: dön',
   hintSteerKeys: '← → dön',
   hintSlapTap: 'Dokun: vur',

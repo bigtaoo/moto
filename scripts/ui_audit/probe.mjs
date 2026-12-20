@@ -22,6 +22,9 @@
  *  - `things` (U03, §3.3.151): the separate things the first screen shows, unscrolled -- a button, a small
  *    painted box (a plate, a sign, a chip) or a block of text, counted once with all it holds. A box that
  *    holds two buttons or more is a board, not a thing: what is on it is counted instead.
+ *  - `sub` (U05, §3.3.153): the lines the main button's sub-line runs to -- its `<small>`, or (the title before
+ *    U05) the `.sub` line under it; 0 where it has none or it is empty;
+ *  - `unnamed`: buttons with no words in them and no aria-label or title -- a sign nobody can read out.
  */
 export function probe() {
   const W = innerWidth;
@@ -51,8 +54,12 @@ export function probe() {
   // a block's own lines, by the block itself: an ellipsis row hides what runs past its end, U03)
   const view = (el, self = false) => {
     let v = { left: 0, top: 0, right: W, bottom: H };
+    // a fixed box (the title's corner, U05) is not clipped by the boxes it sits in, up to one that holds it
+    let fixed = !self && getComputedStyle(el).position === 'fixed';
     for (let e = self ? el : el.parentElement; e && e !== document.documentElement; e = e.parentElement) {
       const cs = getComputedStyle(e);
+      if (fixed && cs.transform === 'none' && cs.filter === 'none' && cs.contain === 'none') continue;
+      fixed = cs.position === 'fixed';
       if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
       const c = e.getBoundingClientRect();
       v = {
@@ -89,6 +96,21 @@ export function probe() {
     const r = pb.getBoundingClientRect();
     primary = { ...box(r), in: r.top >= -1 && r.left >= -1 && r.bottom <= H + 1 && r.right <= W + 1 };
   }
+  // the main button's one sub-line, and how many lines it takes (words whose boxes start on a new row)
+  const subEl =
+    pb && (pb.querySelector('small') ?? (pb.nextElementSibling?.matches('.sub') ? pb.nextElementSibling : null));
+  let sub = 0;
+  if (subEl?.textContent.trim() && shows(subEl)) {
+    const rg = document.createRange();
+    rg.selectNodeContents(subEl);
+    const tops = [];
+    for (const r of rg.getClientRects())
+      if (r.width > 0 && !tops.some((t) => Math.abs(t - r.top) < r.height / 2)) tops.push(r.top);
+    sub = tops.length;
+  }
+  const unnamed = buttons.filter(
+    (b) => !b.textContent.trim() && !b.getAttribute('aria-label') && !b.getAttribute('title'),
+  );
   const small = buttons.filter((b) => {
     const r = b.getBoundingClientRect();
     return Math.min(r.width, r.height) < 44;
@@ -251,5 +273,10 @@ export function probe() {
     yellowEx: yellow.map((b) => words(b.textContent)),
     things: things.length,
     thingsEx: things.map((e) => words(e.textContent) || e.className),
+    sub,
+    subEx: sub ? words(subEl.textContent) : '',
+    subCut: !!sub && subEl.scrollWidth > subEl.clientWidth + 1,
+    unnamed: unnamed.length,
+    unnamedEx: unnamed.map((b) => b.className),
   };
 }

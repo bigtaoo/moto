@@ -173,10 +173,10 @@ export class Checks {
 
   /** The page over the card, closed by its Back (T06: and the More page under it, if it was opened from
    *  there). */
-  async closePage(name) {
+  async closePage(name, title = TITLE) {
     if (await this.b.evaluate(`!!(${PAGE})`)) await this.press(`${name}: back`, '.back', PAGE);
     if (await this.until(`!(${PAGE}) && !!(${MORE})`, { tries: 10 }))
       await this.press(`${name}: more back`, '.back', MORE);
-    await this.reach(`${name}: closed`, TITLE);
+    await this.reach(`${name}: closed`, title);
   }
 }

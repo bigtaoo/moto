@@ -1,0 +1,121 @@
+/* U05 (§3.3.153): the title as road signs (docs/界面审计/落地方案.md §6). No board: the signs stand in the
+   scene. A big yellow sign with the crash-test badge hangs on a steel gantry whose two legs run off the
+   bottom of the screen; under it the green guide sign Race with one line of where the cup is; under that a
+   row of white plates (garage, today's one thing, the store where there is one, more). Top right: the
+   money, the streak (yellow: a state, not a button) and the settings as a blue round sign.
+
+   Every rule for the title lives here, short landscape included (§5 rule 5); style.landscape.css,
+   style.garage.css and style.ui.css keep none. Imported last of style.css's sheets. */
+
+#title.overlay { padding: max(10px, env(safe-area-inset-top)) 12px 0; }
+/* the board is gone; what is left is a column as tall as the screen, so the gantry's legs can run to its
+   foot and be cut off there (overflow-y: clip makes no scroller, and the probe counts none) */
+#title .card {
+  display: flex; flex-direction: column; justify-content: center; align-items: stretch;
+  width: 100%; max-width: 420px; min-height: 100%; margin: 0 auto; padding: 0 0 max(16px, env(safe-area-inset-bottom));
+  background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible clip;
+}
+#title .card::before { display: none; }
+
+/* ---------- the yellow sign on the gantry ---------- */
+#title .logo {
+  position: relative; align-self: center; display: flex; flex-direction: column; align-items: center;
+  margin: 0 0 14px; padding: 12px 28px 14px; font-size: 46px; font-weight: 900; font-style: italic;
+  line-height: 0.92; letter-spacing: 0.01em; color: var(--ink); background: var(--yellow);
+  border: 4px solid var(--ink); border-radius: 14px;
+  box-shadow: inset 0 0 0 3px var(--yellow), inset 0 0 0 5px var(--ink), 0 6px 0 rgba(22, 22, 26, 0.45);
+  animation: signdrop var(--t-drop) ease-out backwards;
+}
+#title .logo .sym {
+  display: block; flex: none; width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%;
+  border: 4px solid var(--ink); background: conic-gradient(var(--ink) 0 25%, var(--yellow) 0 50%, var(--ink) 0 75%, var(--yellow) 0);
+}
+/* the gantry's two legs: behind everything, from the sign's middle to the foot of the screen */
+#title .logo::after {
+  --leg: linear-gradient(90deg, var(--ink) 0 2px, var(--bolt) 2px 5px, var(--steel) 5px 10px, var(--ink) 10px);
+  content: ''; position: absolute; z-index: -1; top: 50%; left: 16%; right: 16%; height: 200vh; pointer-events: none;
+  background: var(--leg) left top / 12px 100% no-repeat, var(--leg) right top / 12px 100% no-repeat;
+}
+#title .card > p { margin: 0 0 4px; text-align: center; font-weight: 800; color: var(--paper); opacity: 1; text-shadow: 0 2px 0 var(--ink); }
+#title .card > p.gone { display: none; }
+
+/* ---------- the green guide sign: Race, and one line of where the cup is ---------- */
+#title .primary {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 64px; margin-top: 4px;
+  padding: 9px 38px 10px 10px; font-size: 26px; line-height: 1.1;
+}
+#title .primary b { font-weight: 900; }
+#title .primary small {
+  max-width: 100%; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#title .primary small:empty { display: none; }
+
+/* ---------- the row of white plates ---------- */
+/* two to a row: four abreast left "Ежедневные задания" a word a line; an odd last plate takes the row */
+#titleinfo .plates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
+#titleinfo .plates .shift { min-width: 0; min-height: 48px; margin: 0; padding: 4px 8px; }
+#titleinfo .plates .shift:last-child:nth-child(odd) { grid-column: span 2; }
+#titleinfo .plates .shift span { font-size: 15px; line-height: 1.1; text-align: center; overflow-wrap: anywhere; hyphens: auto; }
+/* a plate is its name; the garage keeps its line only when it is telling a first upgrade (3.3.59) */
+#titleinfo .plates .shift:not(.nudge) small { display: none; }
+#titleinfo .plates .shift.has, #titleinfo .plates .shift.today { position: relative; }
+/* today's one thing is there to be done: the unread dot (style.garage.css draws .has's) */
+#titleinfo .plates .shift.today::after {
+  content: ''; position: absolute; top: -6px; right: -6px; width: 9px; height: 9px;
+  border-radius: 50%; background: var(--red); border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--ink);
+}
+
+/* ---------- top right: money, streak, settings ---------- */
+#titleinfo .corner {
+  position: fixed; z-index: 1; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+  display: flex; flex-direction: row-reverse; align-items: center; gap: 8px;
+}
+#titleinfo .corner .cash { position: static; font-size: 18px; }
+#titleinfo .corner .iconbtn {
+  display: grid; place-items: center; flex: none; font: inherit; font-size: 22px; border: 2px solid var(--ink); cursor: pointer;
+}
+#titleinfo .streakday {
+  padding: 3px 10px; font-size: 15px; font-weight: 900; white-space: nowrap; color: var(--ink);
+  background: var(--yellow); border: 3px solid var(--ink); border-radius: 10px;
+}
+
+/* ---------- calm motion: the sign fades in, nothing drops ---------- */
+.calm #title .logo { animation: signfade var(--t-calm) ease-out backwards; }
+
+/* ---------- portrait: the gantry stands at the foot, the scene above it ---------- */
+@media (orientation: portrait) {
+  #title .card { justify-content: flex-end; padding-bottom: max(28px, 5vh, env(safe-area-inset-bottom)); }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  #title .logo { font-size: 40px; padding: 10px 24px 12px; }
+  #title .logo .sym { width: 48px; height: 48px; margin-bottom: 6px; }
+}
+
+/* ---------- desktop and wide landscape: the gantry on the left, the scene beside it ---------- */
+@media (orientation: landscape) and (min-width: 560px) and (min-height: 501px) {
+  #title .card { margin-left: max(16px, 7vw); }
+}
+
+/* ---------- short landscape: the sign is one line on the left, Race and the plates on the right ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  #title.overlay { padding-top: 8px; }
+  #title .card {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto auto auto;
+    gap: 0 18px; align-content: center; align-items: center; max-width: 760px; padding-bottom: 8px;
+  }
+  #title .logo {
+    grid-column: 1; grid-row: 1 / span 2; flex-direction: row; gap: 0 10px; margin: 0; padding: 8px 16px;
+    font-size: 26px; white-space: nowrap;
+  }
+  #title .logo br { display: none; }
+  #title .logo .sym { width: 34px; height: 34px; margin: 0; border-width: 3px; }
+  #title .logo::after { left: 22%; right: 22%; }
+  #title .card > p { grid-column: 1; grid-row: 3; align-self: start; margin-top: 8px; }
+  #title .primary { grid-column: 2; grid-row: 1; margin: 0; min-height: 56px; padding-block: 6px 7px; font-size: 22px; }
+  #title #titleinfo { grid-column: 2; grid-row: 2; }
+  #titleinfo .plates { margin-top: 8px; gap: 6px 8px; }
+  #titleinfo .plates .shift { min-height: 44px; padding: 2px 6px; }
+  #titleinfo .plates .shift span { font-size: 14px; }
+  /* the corner moves left, over the sign's column: on the right it stood on the plates */
+  #titleinfo .corner { right: auto; left: max(12px, env(safe-area-inset-left)); top: 8px; flex-direction: row; }
+}

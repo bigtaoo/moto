@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const TH: Table = {
   tagline: 'หุ่นทดสอบการชน สกูตเตอร์ ไม่มีกติกา',
   race: 'แข่ง',
-  best: '{div} · สนามที่ {n}/{m} · ${cash}',
-  champs: ' · แชมป์ {n} ครั้ง',
+  best: '{div} · สนามที่ {n}/{m}',
   hintSteerDrag: 'ลากเพื่อเลี้ยว',
   hintSteerKeys: '← → เลี้ยว',
   hintSlapTap: 'แตะเพื่อตบ',

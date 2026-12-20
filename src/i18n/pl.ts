@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const PL: Table = {
   tagline: 'Manekiny zderzeniowe. Hulajnogi. Zero zasad.',
   race: 'Wyścig',
-  best: '{div} · wyścig {n}/{m} · ${cash}',
-  champs: ' · {n}× mistrz',
+  best: '{div} · wyścig {n}/{m}',
   hintSteerDrag: 'Przeciągnij, by skręcić',
   hintSteerKeys: '← → skręt',
   hintSlapTap: 'Dotknij, by uderzyć',

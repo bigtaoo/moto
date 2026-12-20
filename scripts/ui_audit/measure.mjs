@@ -52,17 +52,19 @@ function line(tag, screen, m) {
     `green ${m.green ?? '-'}`,
     `yellow ${m.yellow ?? '-'}`,
     `things ${m.things ?? '-'}`,
+    `sub ${m.sub ?? '-'}`,
+    `unnamed ${m.unnamed ?? '-'}`,
   ].join('  ');
 }
 
 function table(rows) {
   const head =
-    '| size | screen | main button | in first screen | out of view | under 44 px | smallest text | one word a line | text under something | scrolls | solid green buttons | yellow buttons | things on the first screen |';
-  const out = [head, '|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+    '| size | screen | main button | in first screen | out of view | under 44 px | smallest text | one word a line | text under something | scrolls | solid green buttons | yellow buttons | things on the first screen | sub-line lines | buttons with no name |';
+  const out = [head, '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
   for (const r of rows) {
     const p = r.primary;
     out.push(
-      `| ${r.tag} | ${r.screen} | ${p ? `${p.x},${p.y} ${p.w}×${p.h}` : '-'} | ${p ? (p.in ? 'yes' : '**no**') : '-'} | ${r.out ? `**${r.out}**` : 0} | ${r.small} | ${cell(fontCell(r.font))} | ${r.squeezed ? `**${r.squeezed}**` : 0} | ${r.overlap} | ${r.scroll ? 'yes' : ''} | ${r.green > 1 ? `**${r.green}**` : (r.green ?? '-')} | ${r.yellow ? `**${r.yellow}**` : (r.yellow ?? '-')} | ${r.things ?? '-'} |`,
+      `| ${r.tag} | ${r.screen} | ${p ? `${p.x},${p.y} ${p.w}×${p.h}` : '-'} | ${p ? (p.in ? 'yes' : '**no**') : '-'} | ${r.out ? `**${r.out}**` : 0} | ${r.small} | ${cell(fontCell(r.font))} | ${r.squeezed ? `**${r.squeezed}**` : 0} | ${r.overlap} | ${r.scroll ? 'yes' : ''} | ${r.green > 1 ? `**${r.green}**` : (r.green ?? '-')} | ${r.yellow ? `**${r.yellow}**` : (r.yellow ?? '-')} | ${r.things ?? '-'} | ${r.sub > 1 ? `**${r.sub}**` : (r.sub ?? '-')} | ${r.unnamed ? `**${r.unnamed}**` : (r.unnamed ?? '-')} |`,
     );
   }
   return `${out.join('\n')}\n`;

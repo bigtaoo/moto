@@ -7,7 +7,7 @@ import { moreInfo, titleInfo } from './title';
 import { wireBoard } from './board';
 import { openPage } from './subpage';
 import { streakDouble } from '../shopping';
-import { cupGoal, cupRaces, goalText } from '../cup';
+import { cupRaces } from '../cup';
 import { today } from '../daily';
 import * as platform from '../platform';
 import * as tele from '../telemetry';
@@ -168,18 +168,15 @@ function openMore(save: Save, on: TitleCardActions, redraw: () => void): void {
 
 /** The title card for a returning player: where they stand, and what to go for. */
 export function drawTitle(save: Save, on: TitleCardActions): void {
+  // U05 (§3.3.153): the Race sign's one line under its name -- where the cup runs and which race is next. The
+  // money is the plate in the corner, the titles and the cup's goal are the results' and the profile's.
   const best = document.getElementById('best');
-  if (best && save.races > 0) {
-    best.textContent =
-      t('best', {
-        div: stageName(save.div, save.tier, save.endless),
-        n: save.cup.race + 1,
-        m: cupRaces(save.cup),
-        cash: save.cash,
-      }) + (save.titles ? t('champs', { n: save.titles }) : '');
-    const g = cupGoal(save.cup, save.div, save.gate);
-    if (g) best.textContent += ` · ${goalText(g)}`;
-  }
+  if (best && save.races > 0)
+    best.textContent = t('best', {
+      div: stageName(save.div, save.tier, save.endless),
+      n: save.cup.race + 1,
+      m: cupRaces(save.cup),
+    });
   // A returning player has read the tagline: its 52 px go to the grid of places to go instead.
   // (It is translated -- main.ts writes t('tagline') into it on boot -- so this is about room, not words.)
   const tag = document.querySelector<HTMLElement>('#title .card p');

@@ -19,7 +19,7 @@ export async function screens(b, c) {
   await c.fact('screens: no store where nothing is sold', `!document.querySelector('.storego')`);
 
   // the profile and the streak's calendar
-  if (await opened('profile', '.profgo')) {
+  if (await opened('profile', '#titleinfo .profgo')) {
     await c.reach('profile: its rows', inPage('.prof .tl'));
     await c.closePage('profile');
   }

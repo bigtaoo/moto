@@ -3,8 +3,7 @@ import type { Table } from './en';
 export const VI: Table = {
   tagline: 'Hình nộm thử va chạm. Xe trượt scooter. Không luật lệ.',
   race: 'Đua',
-  best: '{div} · chặng {n}/{m} · ${cash}',
-  champs: ' · {n}× vô địch',
+  best: '{div} · chặng {n}/{m}',
   hintSteerDrag: 'Kéo để lái',
   hintSteerKeys: '← → lái',
   hintSlapTap: 'Chạm để tát',
