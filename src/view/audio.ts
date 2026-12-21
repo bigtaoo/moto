@@ -9,6 +9,7 @@
 import { hear } from '../cues';
 import { buffers, decode, forget, late, prepare, type BedName, type Track } from './audioFiles';
 import { effects } from './voices';
+import { load } from '../lazy';
 
 /** The lobby's tune: one seed, so it is the same each time the player comes back to it. */
 export const TITLE_TRACK: Track = 'gen777';
@@ -78,6 +79,8 @@ export function unlockAudio(): void {
     musicHit = ctx.createGain();
     musicBus.connect(musicDuck).connect(musicHit).connect(master);
     prepare(ctx);
+    // §3.3.163: the interface's sounds (a sign landing, a button by its kind) start listening now
+    void load('uiSounds', () => import('./uiSounds'), { loud: false }).then((m) => m?.wireUi(sfx));
     apply();
     if (wanted) music(wanted);
   } catch {

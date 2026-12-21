@@ -2,7 +2,7 @@
 // are not steering, and the page going away. Lifted out of main.ts in 3.3.34, which had grown to four
 // lines under the 500-line cap with no room for the next change.
 
-import { sfx, unlockAudio, hold, setChannel, setMuted } from './audio';
+import { unlockAudio, hold, setChannel, setMuted } from './audio';
 import { setCalm, MOTION } from './motion';
 import { setHaptics } from '../haptics';
 import * as funnel from '../funnel';
@@ -157,9 +157,6 @@ export function wireChrome(w: Wiring): void {
       },
       true,
     );
-  document.addEventListener('click', (e) => {
-    if ((e.target as Element).closest?.('button')) sfx.click();
-  });
   // Enter or Space: start from the title, go on from the results (a focused button takes its own key)
   document.addEventListener('keydown', (e) => {
     if (e.repeat || (e.key !== 'Enter' && e.key !== ' ')) return;

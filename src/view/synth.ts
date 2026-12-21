@@ -1,7 +1,7 @@
 // The round-4 effects (a cow's moo, a hydrant's hiss, oil glugging out and a rider slipping on it, a
 // tumbleweed's rustle, the taunt's boing, the boss's fanfare, bowling pins, a crate cracking, a barrel's
-// clang) made from code into sample buffers once audio unlocks: no files to fetch, nothing on the bundle
-// but this. Each is a function of the sample rate returning mono samples in -1..1.
+// clang), and §3.3.163's interface sounds (./uiSounds), made from code into sample buffers once audio
+// unlocks: no files to fetch, nothing on the bundle but this. Each is a function of the sample rate returning mono samples in -1..1.
 
 const TAU = Math.PI * 2;
 type Gen = (sr: number) => Float32Array;
@@ -39,6 +39,16 @@ function strike(t: number, at: number, parts: readonly (readonly [number, number
   let v = 0;
   for (const [f, g, d] of parts) v += Math.sin(TAU * f * u) * g * Math.exp(-u / d);
   return v * Math.min(1, u * 2000);
+}
+
+/** §3.3.163: a small hard tick at `at` s -- two partials and a grain of noise (back, the switches). */
+function tick(t: number, at: number, f: number): number {
+  return (
+    strike(t, at, [
+      [f, 0.4, 0.008],
+      [f * 1.55, 0.25, 0.005],
+    ]) + (t >= at && t - at < 0.002 ? noise() * 0.5 : 0)
+  );
 }
 
 export const SYNTHS = {
@@ -182,6 +192,131 @@ export const SYNTHS = {
           ]) + (t < 0.006 ? noise() * 0.6 : 0),
       ),
     ),
+  // §3.3.163: the interface's own sounds, played by ./uiSounds when a sign lands or a button is pressed.
+  /**
+   * A hollow sheet-metal sign landing flat -- a thud and a short clank -- and its one small bounce 0.12 s on,
+   * which is where style.signs.css's drop bounces (45% and 82% of 320 ms). The results board.
+   */
+  slam: (sr) => {
+    const lp = lowpass();
+    return norm(
+      make(sr, 0.55, (t) => {
+        let v = lp(noise(), 0.3) * env(t, 0.001, 0.012) * 0.8;
+        for (const [at, g, s] of [
+          [0, 1, 1],
+          [0.118, 0.3, 1.3],
+        ])
+          v +=
+            g *
+            strike(t, at, [
+              [95 * s, 1, 0.09],
+              [210 * s, 0.5, 0.06],
+              [523 * s, 0.35, 0.12],
+              [1187 * s, 0.25, 0.08],
+            ]);
+        return v;
+      }),
+    );
+  },
+  /** First place's post driven into the ground: a falling boom, a ringing post and a crunch of dirt. */
+  smash: (sr) => {
+    const lp = lowpass();
+    let ph = 0;
+    return norm(
+      make(sr, 0.8, (t) => {
+        ph += (60 + 80 * Math.exp(-t * 25)) / sr;
+        return (
+          Math.sin(TAU * ph) * env(t, 0.002, 0.18) +
+          lp(noise(), 0.15) * env(t, 0.002, 0.06) * 0.9 +
+          strike(t, 0.004, [
+            [347, 0.45, 0.25],
+            [911, 0.35, 0.18],
+            [1460, 0.25, 0.12],
+          ])
+        );
+      }),
+    );
+  },
+  /** The chequered flag snapping out: two quick cracks of cloth. */
+  flap: (sr) => {
+    const lp = lowpass();
+    return norm(
+      make(sr, 0.22, (t) => {
+        const n = noise();
+        return (n - lp(n, 0.2)) * (env(t, 0.004, 0.02) + 0.6 * env(Math.max(0, t - 0.07), 0.004, 0.03));
+      }),
+      0.6,
+    );
+  },
+  /** A rusty hinge: stick-slip squeaks that speed up as the hanging sign swings through the middle. */
+  creak: (sr) => {
+    const w = (TAU * 820) / sr;
+    const c = 2 * 0.996 * Math.cos(w);
+    let y1 = 0;
+    let y2 = 0;
+    let ph = 0;
+    return norm(
+      make(sr, 1.05, (t) => {
+        const rate = 35 + 70 * Math.abs(Math.sin((Math.PI * t) / 0.33));
+        ph += rate / sr;
+        const x = ph >= 1 ? 1 : 0;
+        ph %= 1;
+        const y = c * y1 - 0.992 * y2 + x;
+        y2 = y1;
+        y1 = y;
+        return y * Math.min(1, t * 20) * Math.exp(-t * 1.6);
+      }),
+      0.6,
+    );
+  },
+  /** A page sliding in: a short swish of air. */
+  slide: (sr) => {
+    const lp = lowpass();
+    const hp = lowpass();
+    return norm(
+      make(sr, 0.2, (t) => {
+        const n = lp(noise(), 0.05 + 1.5 * t);
+        return (n - hp(n, 0.02)) * env(t, 0.07, 0.04);
+      }),
+      0.5,
+    );
+  },
+  /** The rebirth's seal: a rubber stamp thumped down on paper. */
+  stamp: (sr) => {
+    const lp = lowpass();
+    return norm(
+      make(sr, 0.3, (t) => lp(noise(), 0.06) * env(t, 0.002, 0.04) * 2 + Math.sin(TAU * 120 * t) * env(t, 0.002, 0.05)),
+    );
+  },
+  /** The green main button: a chunky knock on a sign. */
+  press: (sr) =>
+    norm(
+      make(
+        sr,
+        0.2,
+        (t) =>
+          strike(t, 0, [
+            [180, 0.8, 0.05],
+            [440, 0.4, 0.03],
+            [960, 0.2, 0.015],
+          ]) + (t < 0.003 ? noise() * 0.4 : 0),
+      ),
+    ),
+  /** Back: two ticks going down. */
+  back: (sr) => norm(make(sr, 0.15, (t) => tick(t, 0, 1300) + tick(t, 0.055, 900))),
+  /** A switch flipped: click and clack (played higher for on, lower for off). */
+  toggle: (sr) => norm(make(sr, 0.1, (t) => tick(t, 0, 2200) + 0.7 * tick(t, 0.035, 1500))),
+  /** A tab picked: a light flick. */
+  tab: (sr) => {
+    const lp = lowpass();
+    return norm(
+      make(sr, 0.08, (t) => {
+        const n = noise();
+        return (n - lp(n, 0.3)) * env(t, 0.001, 0.008) + tick(t, 0, 1600);
+      }),
+      0.7,
+    );
+  },
 } satisfies Record<string, Gen>;
 
 export type SynthName = keyof typeof SYNTHS;

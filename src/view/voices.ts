@@ -3,6 +3,7 @@
 // open right now (`Out`), so the mixing rules (holds, mutes, switches) stay in one place.
 
 import { buffers, type Name } from './audioFiles';
+import type { SynthName } from './synth';
 
 /** Effects sounding at once. A race fires 300-450 of them and they were piling up 8 deep (doc 3.3.29). */
 const MAX_VOICES = 6;
@@ -174,6 +175,10 @@ export function effects(out: Out) {
     },
     click(): void {
       play('click', 0.5);
+    },
+    /** §3.3.163: an interface sound made in ./synth, `delay` s from now (./uiSounds times it to the animation). */
+    ui(n: SynthName, vol: number, rate = 1, delay = 0): void {
+      play(n, vol, rate, delay);
     },
     /** A cow by the road, `near` 0..1 by how close. */
     moo(near: number): void {
