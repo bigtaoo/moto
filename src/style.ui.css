@@ -24,6 +24,8 @@
 .subpage .ghead h2 { font-size: 24px; }
 /* the list is the page: it may scroll, the card around it may not */
 .pbody { max-height: 62vh; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+/* 3.3.167: a green button at the foot of a page had its 5 px of shadow, its bottom edge, cut off by the scroll box */
+.pbody:has(> button.primary:last-child) { padding-bottom: 6px; }
 /* the panel kept its own heading and its own ground from the days when it sat on the results card
    among five others; on a page of its own the card's heading says it once and the card is the ground */
 .pbody > .daily > .cuphead:first-child { display: none; }

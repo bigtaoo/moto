@@ -69,6 +69,10 @@
   box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink), 0 3px 0 rgba(22, 22, 26, 0.35);
 }
 #garage .up > button.tune, #garage .up > button.fix { min-width: 0; font-size: 13px; }
+/* 3.3.167: with a tune-up the row is name, tune, buy, and space-between left the tune halfway between the two,
+   so it sat somewhere else on every row. Now the tune keeps to the buy button and the buy button has one width. */
+#garage .up > button.tune { margin-left: auto; }
+#garage .ups:has(.tune) .up > button:last-child:not(.tune, .fix) { width: clamp(84px, 32vw - 18px, 104px); } /* 84 on a 320 phone, as before */
 #garage .up > button:disabled {
   color: var(--mute-ink); background: var(--mute); border-color: var(--mute-ink); box-shadow: none; cursor: default;
 }

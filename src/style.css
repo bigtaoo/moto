@@ -67,6 +67,10 @@ body.mpon .opt[data-a="restart"] { display: none; }
 .overlay.hidden { display: none; }
 /* .overlay and .card: the information board, style.signs.css */
 .card.small { max-width: 260px; }
+/* 3.3.167: a page opened by openPage is 340 wide (style.ui.css), but .card.small came later at the same
+   weight and held every one of them to 260 in portrait. :where keeps the weight down so that the pages with a
+   width of their own (the book, the store, multiplayer, landscape) still win. */
+:where(.subpage) .card.small { max-width: 340px; }
 .card h2 { margin: 0; font-size: 34px; font-weight: 900; }
 .card h2.win { color: var(--yellow-dk); }
 .card .sub { font-size: 13px; opacity: 0.6; margin-top: 2px; }
