@@ -93,12 +93,10 @@ export function againLabel(l: League): string {
  */
 function newsLine(res: RaceResult): string {
   const { out, name } = res.feud;
-  const e = res.league.end;
   if (out.broken && out.vs !== null) return tl('brokenCard', { name: name(out.vs) });
   if (out.fresh !== null) return `${tl('newNem')} ${name(out.fresh)}`;
-  if (e?.champion) return tl('champion', { n: e.bonus });
-  if (e?.promoted) return tl('promoted', { o: ord(e.rank) });
-  if (e) return tl('cupRank', { o: ord(e.rank) });
+  // 3.3.170: how the cup ended is on the blue route sign right under this (routeHtml); said here too it was
+  // the same words twice, and this copy cut short in portrait
   return '';
 }
 
