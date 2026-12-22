@@ -59,19 +59,21 @@ glance what the game is, which is dummies knocking each other off silly vehicles
 
 R1 ([§3.3.106](../docs/轮次/3.3.101-110.md), 2026-12-09) re-shot all nine, and the four covers from the same staged moment, so they show the wave-1 look: curves and hills, each road's sky and landmarks, weather, speed lines and skid marks. Same file names and sizes.
 
-R5 ([§3.3.130](../docs/轮次/3.3.121-130.md), 2026-12-14) re-shot all nine for round two's time of day and camera moves. Each one is a different time of day:
+R5 ([§3.3.130](../docs/轮次/3.3.121-130.md), 2026-12-14) re-shot all nine for round two's time of day and camera moves.
+
+The 2026-12-22 re-shoot ([§3.3.173](../docs/轮次/3.3.171-180.md)) took all nine again with the same script and settings, for the road-sign HUD (U01–U08) and the polish of §3.3.161–172. Each road and time of day is the one R5 used:
 
 | File | Road, cup race | Time of day | Moment |
 |---|---|---|---|
-| `landscape_1_meadow_ko` | Rookie Meadow, race 1 | noon | Bat KO by the windmill |
-| `landscape_2_desert_pan` | Dust Bowl, race 3 | dusk | Double KO, sun on the mesas |
-| `landscape_3_autumn_brawl` | Maple Run, race 2 | morning | 3x KO chain behind a police car, leaves falling |
-| `landscape_4_snow_knockoff` | Frost Pass, race 4 | night | KO in the snow under the moon, lit cabin |
-| `landscape_5_dusk_traffic` | Neon Coast, race 1 | dusk | Double KO between a police car and an SUV |
+| `landscape_1_meadow_ko` | Rookie Meadow, race 1 | noon | Bat KO by the windmill, comic star on the hit |
+| `landscape_2_desert_pan` | Dust Bowl, race 3 | dusk | Two KOs at once under the low sun, two stars |
+| `landscape_3_autumn_brawl` | Maple Run, race 2 | morning | INTO TRAFFIC +$100, four riders thrown about among the cars, leaves falling |
+| `landscape_4_snow_knockoff` | Frost Pass, race 4 | night | Frying-pan KO into a 2x chain in the headlights, snow falling |
+| `landscape_5_dusk_traffic` | Neon Coast, race 1 | dusk | DODGED and KO between two cars, sun on the sea |
 | `portrait_1_meadow_ko` | Rookie Meadow, race 1 | noon | The same bat KO, portrait |
-| `portrait_2_desert_ko` | Dust Bowl, race 4 | night | KO between headlights and street lamps |
-| `portrait_3_snow` | Frost Pass, race 1 | noon | INTO TRAFFIC, a rival thrown onto a pickup |
-| `portrait_4_dusk_traffic` | Neon Coast, race 2 | night | Double KO at the police car |
+| `portrait_2_desert_ko` | Dust Bowl, race 4 | night | KO by the street lamps, the rival flying off in a star |
+| `portrait_3_snow` | Frost Pass, race 1 | noon | INTO TRAFFIC +$100, a rival thrown onto a pickup |
+| `portrait_4_dusk_traffic` | Neon Coast, race 2 | night | KO beside the police car among headlights |
 
 They come from `scripts/store_shots.mjs`, which seeds the save's `cup.race` and `div`, lets the bot drive, and keeps a frame every
 2.5 s of race time. The first 5 s are left out because of the Playgama logo. The covers were left as they are,
