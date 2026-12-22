@@ -192,7 +192,7 @@ export class ResultsScreen {
     // fold's handle), the cup's route sign, the main button and one row of plates: the ad's double, the
     // garage, tomorrow's gift and the day's races (addDay). Everything else is in the fold.
     const p = res.place;
-    const extra = `<div class="sub">${tl('unitS', { n: res.time.toFixed(1) })}</div><div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.show ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div><div class="tiles">${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${tl('toMenu')}</button>` : ''}</div>`;
+    const extra = `<div class="sub">${tl('dRaceTime', { n: res.time.toFixed(1) })}</div><div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.show ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div><div class="tiles">${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${tl('toMenu')}</button>` : ''}</div>`;
     card.innerHTML = `<div class="head"><div class="post ${p < 4 ? `p${p}` : 'low'}"><div class="dia"><span>${t('place', { o: ord(p) }).replace(/\d+(st|nd|rd|th|re|e|\.º|º|\.|-е)?/, '<b>$&</b>')}</span></div></div>${more(res, d, n, extra)}</div><div class="side">${routeHtml(res.league)}<button class="primary again">${againLabel(res.league)}</button><div class="dayrow">${n >= NEW.double && res.double > 0 && !res.doubled ? `<button class="double"><span>${icon('play')} ${tl('double', { n: res.double })}</span><small>${tl('watchAd')}</small></button>` : ''}${garageButton(save)}</div></div>`;
     this.el.classList.add('road');
     addDay(card, res.day);
