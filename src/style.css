@@ -107,8 +107,13 @@ button { font-family: inherit; color: var(--ink); touch-action: manipulation; }
 .st.me.fr { box-shadow: inset 0 0 0 3px var(--fr), inset 0 0 0 5px var(--ink); }
 /* 3.3.79: the show purse stands beside the cash and must not read as more of it -- same chip, the taunt's
    pink, because that is the family it comes from, so one glance says which $400 a $400 paint means. */
-.cashline em { font-style: normal; margin-left: 8px; }
-.cashline em b { background: var(--pink); color: var(--paper); }
+.cashline em { font-style: normal; margin-left: 8px; white-space: nowrap; }
+/* 3.3.168: the cash went to a paper chip with the road signs, this stayed a flat pink block; now the garage's
+   show purse (style.gscreen.css .gpurse > b.sh): paper, a pink rim, a pink dot */
+.cashline em b { padding: 0 6px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--pink); }
+.cashline em b::before {
+  content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 50%; background: var(--pink);
+}
 
 /* the day's challenges, the returning player's goals, the pause menu, the screen in place of a broken game */
 .daily { background: var(--panel); border-radius: 10px; padding: 6px 8px; font-size: 14px; margin: 6px 0; text-align: left; }
