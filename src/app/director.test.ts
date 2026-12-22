@@ -124,6 +124,14 @@ class Classes {
   add = (c: string) => this.set.add(c);
   remove = (c: string) => this.set.delete(c);
   toggle = (c: string, on: boolean) => (on ? this.set.add(c) : this.set.delete(c));
+  contains = (c: string) => this.set.has(c);
+}
+
+/** §3.3.166: a tap that builds a race runs the build after the next painted frame. */
+function painted(app: { classList: Classes }) {
+  expect(app.classList.set.has('cut')).toBe(true);
+  vi.runAllTimers();
+  expect(app.classList.set.has('cut')).toBe(false);
 }
 
 function make(save: Save = parseSave(null)) {
@@ -169,6 +177,8 @@ beforeEach(() => {
   h.rewarded = true;
   h.stop = false;
   h.result = { place: 1, league: { race: 1 }, earned: 50, doubled: false, ach: [] };
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  vi.stubGlobal('requestAnimationFrame', (f: () => void) => setTimeout(f, 16));
 });
 
 describe('director', () => {
@@ -193,6 +203,9 @@ describe('director', () => {
     expect(h.log).toEqual(['coach stop', 'level_completed', 'celebrate:1', 'results']);
     h.log.length = 0;
     h.shown?.again();
+    h.shown?.again(); // a second tap behind the cover does nothing
+    expect(h.log).toEqual([]);
+    painted(app);
     expect(d.flow.screen).toBe('race');
     expect(h.log).toEqual(['build', 'prefetch', 'level_started']); // no ad inside the first cup
   });
@@ -208,22 +221,25 @@ describe('director', () => {
   it('shows the interstitial only after the first cup, and never once ads are bought off', () => {
     const save = parseSave(null);
     save.races = FIRST_CUP + 1;
-    racing(save);
+    const { app } = racing(save);
     h.race?.parts.over();
     h.shown?.again();
+    painted(app);
     expect(h.log).toContain('ad:race_end');
     save.mon.noAds = true;
     h.log.length = 0;
     h.shown?.shift();
+    painted(app);
     expect(h.log).not.toContain('ad:race_end');
   });
 
   it('"again" goes by the garage when a stop is due', () => {
     h.stop = true;
-    racing();
+    const { app } = racing();
     h.race?.parts.over();
     h.log.length = 0;
     h.shown?.again();
+    painted(app);
     expect(h.log).toEqual(['garage:stop', 'build', 'prefetch', 'level_started']);
   });
 
@@ -253,8 +269,9 @@ describe('director', () => {
   });
 
   it('goes home from a race and puts the title card back', () => {
-    const { d, titleEl } = racing();
+    const { d, titleEl, app } = racing();
     d.home();
+    painted(app);
     expect(d.flow.screen).toBe('title');
     expect(titleEl.classList.set.has('hidden')).toBe(false);
     expect(h.log).toEqual(['build', 'title']);

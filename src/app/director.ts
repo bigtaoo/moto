@@ -95,7 +95,7 @@ export class Director {
       save: () => this.save,
       race: () => this.race,
       showTitle: this.showTitle,
-      home: this.home,
+      home: this.goHome,
     });
   }
 
@@ -140,25 +140,49 @@ export class Director {
     // cup ceremony and the first race of the new division -- the one race r53 lost 10 of 16 players in the
     // middle of -- and the garage stop now stands there too. The first ad waits until that race is behind them.
     // S16: and never once the player has bought them off (src/platformPay.ts `no_ads`)
-    if (this.save.races > FIRST_CUP && this.save.mon.noAds !== true) platform.interstitial(placement);
-    this.flow.again(shift);
-    this.race.build(this.save);
-    this.stage.raceStart();
-    this.flow.go('race');
-    // T02: every race start, not only the one off the title card -- a prefetch that failed there is tried
-    // again here, so a run of restarts and "next race" never settles a race without its garage chunk
-    this.over.prefetch();
-    if (this.flow.side) return;
-    platform.lifecycle('level_started', {
-      world: this.race.world.div.name,
-      level: String(this.save.cup.race + 1),
+    this.cut(() => {
+      if (this.save.races > FIRST_CUP && this.save.mon.noAds !== true) platform.interstitial(placement);
+      this.setPaused(false); // the pause menu's restart: the race behind the cover stays still until it goes
+      this.flow.again(shift);
+      this.race.build(this.save);
+      this.stage.raceStart();
+      this.flow.go('race');
+      // T02: every race start, not only the one off the title card -- a prefetch that failed there is tried
+      // again here, so a run of restarts and "next race" never settles a race without its garage chunk
+      this.over.prefetch();
+      if (this.flow.side) return;
+      platform.lifecycle('level_started', {
+        world: this.race.world.div.name,
+        level: String(this.save.cup.race + 1),
+      });
+      tele.raceStart(this.race.world);
     });
-    tele.raceStart(this.race.world);
   };
+
+  /**
+   * §3.3.166: a race is built in about 100-250 ms on a phone (the road, the scenery, the riders' meshes). It
+   * ran inside the tap, so the button stood still, its sound waited and the card hung on until the race was
+   * there. Now the tap draws a dark cover over the screen at once, the build runs after that frame is
+   * painted, and the cover fades off the new race (style.css `#app.cut`). A hidden page runs no frames: the
+   * timer builds it anyway. A second tap in between does nothing.
+   */
+  private cut(f: () => void): void {
+    const c = this.parts.app.classList;
+    if (c.contains('cut')) return;
+    c.add('cut');
+    const go = () => {
+      clearTimeout(t);
+      if (!c.contains('cut')) return;
+      f();
+      c.remove('cut');
+    };
+    const t = setTimeout(go, 250);
+    requestAnimationFrame(() => setTimeout(go));
+  }
 
   /** Out of a race or the results and back to the title card (3.3.33: nothing ever went back, so the launch
    * game, the achievements, the board and the streak's ad all sat where a reload was the only way to them). */
-  readonly home = (): void => {
+  private readonly goHome = (): void => {
     if (this.flow.screen === 'title' || this.flow.over === 'launch') return;
     this.setPaused(false);
     this.flow.home();
@@ -166,6 +190,12 @@ export class Director {
     this.flow.go('title');
     this.parts.titleEl.classList.remove('hidden');
     this.showTitle();
+  };
+
+  /** §3.3.166: the player's way home (the results, the pause menu): the build waits behind the cover. The
+   *  garage's rebuild and multiplayer go home at once (`goHome`): what they open next stands over the title. */
+  readonly home = (): void => {
+    if (this.flow.screen !== 'title') this.cut(this.goHome);
   };
 
   /** The pause menu's restart: the same kind of race again, from its countdown. */
@@ -179,8 +209,7 @@ export class Director {
         level: String(this.save.cup.race + 1),
       });
     }
-    this.setPaused(false);
-    this.nextRace('restart', w.chase);
+    this.nextRace('restart', w.chase); // it lifts the pause once the next race is built
   };
 
   /** The player's own pause and its menu. */
@@ -365,7 +394,7 @@ export class Director {
     save: () => this.save,
     racing: () => this.flow.screen === 'race' && !this.flow.stopped,
     startNet: this.startNet,
-    home: this.home,
+    home: this.goHome,
     len: this.parts.len,
     app: this.parts.app,
     pay: (cash) => {
