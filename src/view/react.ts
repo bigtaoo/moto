@@ -103,7 +103,9 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       view.fx.pow(v.x - e.side * 0.35, 1.55, v.z, e.ko);
       const ours = e.from === me() || e.to === me();
       if (ours) {
-        feel.hitstop = e.ko ? 0.1 : 0.055;
+        // §3.3.165: a rival's glancing hit on the player shakes and flashes but no longer stops the picture --
+        // it was half the freezes of a race, each one a stall and a catch-up the player did nothing to earn
+        if (e.ko || e.from === me()) feel.hitstop = e.ko ? 0.1 : 0.055;
         view.shake(e.to === me() ? 0.45 : 0.22);
         if (e.to === me()) view.flash(e.ko ? 0.9 : 0.6);
         buzz(e.to === me() ? (e.ko ? 70 : 30) : e.ko ? 45 : 15);
