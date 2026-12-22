@@ -124,6 +124,7 @@
   #garage.showcase .card:not(:has(.tabs)) .gpurse { grid-area: 1 / 3; margin: 0; }
   #garage.showcase .ghint { grid-area: 3 / 1 / 4 / -1; }
   #garage.showcase .gbody { grid-area: 4 / 1 / 5 / -1; align-self: stretch; margin-top: 4px; }
+  #garage.showcase .gbody.first .ups > .rec { order: -1; } /* 3.3.171: one row shows here, so the green button's row is it */
   #garage.showcase .card > .primary { grid-area: 5 / 1 / 6 / -1; margin-top: 6px; }
   #garage.showcase .ride > small:not(.knack) { display: none; }
   #garage.showcase .ride.locked > i { grid-area: auto / 2; max-width: none; text-align: left; }
