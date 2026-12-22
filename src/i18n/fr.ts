@@ -125,7 +125,6 @@ export const FR: Table = {
   dRaces: 'Terminez {n} {n|course|courses}',
   dChain: 'Réussissez {n} fois une série de 3 chutes',
   dGrudge: 'Vengez-vous ou réglez vos comptes {n} fois',
-  firstWinTip: "Gagnez une course aujourd'hui : +${n}",
   dRace: 'Course du jour',
   dRaceMut: "Aujourd'hui : {name}",
   shiftGo: 'Service de sécurité',
@@ -203,7 +202,6 @@ export const FR: Table = {
   launchGo: 'Lancer de mannequin',
   launchBest: 'Record : {n}',
   settings: 'Réglages',
-  settingsTip: 'Son, graphismes, comment jouer',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'Véhicules',
   looks: 'Allure',
@@ -215,7 +213,6 @@ export const FR: Table = {
   goalLead: '1er · tiens bon',
   firstUp: '1re amélioration à ta portée !',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: "Rien à ta portée pour l'instant",
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Course libre',

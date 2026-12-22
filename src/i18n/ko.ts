@@ -125,7 +125,6 @@ export const KO: Table = {
   dRaces: '{n}경기 완주하기',
   dChain: '3연속 넉다운 {n}회',
   dGrudge: '{n}번 복수하거나 빚 갚기',
-  firstWinTip: '오늘 한 번 이기면 +${n}',
   dRace: '오늘의 레이스',
   dRaceMut: '오늘: {name}',
   shiftGo: '경비 근무',
@@ -203,7 +202,6 @@ export const KO: Table = {
   launchGo: '더미 발사',
   launchBest: '최고: {n}',
   settings: '설정',
-  settingsTip: '소리, 그래픽, 플레이 방법',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: '탈것',
   looks: '겉모습',
@@ -216,7 +214,6 @@ export const KO: Table = {
   firstUp: '첫 업그레이드를 살 수 있어!',
 
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: '아직 살 수 있는 게 없다',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: '자유 레이스',

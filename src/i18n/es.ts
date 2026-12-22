@@ -125,7 +125,6 @@ export const ES: Table = {
   dRaces: 'Termina {n} {n|carrera|carreras}',
   dChain: 'Encadena 3 derribos {n} {n|vez|veces}',
   dGrudge: 'Véngate o salda una cuenta pendiente {n} {n|vez|veces}',
-  firstWinTip: 'Gana una carrera hoy: +${n}',
   dRace: 'Carrera del día',
   dRaceMut: 'Hoy: {name}',
   shiftGo: 'Turno de seguridad',
@@ -203,7 +202,6 @@ export const ES: Table = {
   launchGo: 'Lanzamiento de muñeco',
   launchBest: 'Récord: {n}',
   settings: 'Ajustes',
-  settingsTip: 'Sonido, gráficos, cómo jugar',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'Vehículos',
   looks: 'Aspecto',
@@ -215,7 +213,6 @@ export const ES: Table = {
   goalLead: '1.º · aguanta',
   firstUp: '¡Primera mejora a tu alcance!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'Nada a tu alcance todavía',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Carrera libre',

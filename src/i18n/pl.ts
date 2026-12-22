@@ -125,7 +125,6 @@ export const PL: Table = {
   dRaces: 'Ukończ {n} {n|wyścig|wyścigi|wyścigów}',
   dChain: 'Zrób serię 3 zrzuceń {n} {n|raz|razy|razy}',
   dGrudge: 'Zemścij się albo spłać dług {n}×',
-  firstWinTip: 'Wygraj dziś wyścig: +${n}',
   dRace: 'Wyścig dnia',
   dRaceMut: 'Dziś: {name}',
   shiftGo: 'Zmiana w ochronie',
@@ -203,7 +202,6 @@ export const PL: Table = {
   launchGo: 'Wystrzel manekina',
   launchBest: 'Rekord: {n}',
   settings: 'Ustawienia',
-  settingsTip: 'Dźwięk, grafika, jak grać',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'Pojazdy',
   looks: 'Wygląd',
@@ -215,7 +213,6 @@ export const PL: Table = {
   goalLead: '1. miejsce · trzymaj się',
   firstUp: 'Pierwsze ulepszenie w zasięgu!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'Na razie nic cię nie stać',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Wyścig dowolny',

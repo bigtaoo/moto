@@ -119,3 +119,25 @@
   /* the corner moves left, over the sign's column: on the right it stood on the plates */
   #titleinfo .corner { right: auto; left: max(12px, env(safe-area-inset-left)); top: 8px; flex-direction: row; }
 }
+
+/* ---------- Christmas (§3.3.174): body.xmas from 20 December to 6 January (src/view/xmas.ts) ----------
+   Snow falls behind the signs, six layers of flakes, each tile a different width (so no grid shows) moved down by their common height so the loop has no seam (a
+   transform: no repaint), and the yellow sign wears a cap of snow. Calm and reduced motion keep it still. */
+.xmas #title::before {
+  content: ''; position: fixed; inset: -240px 0 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 30px 40px, #fff 0 3px, transparent 4px) 0 0 / 230px 240px,
+    radial-gradient(circle at 150px 170px, #fff 0 2px, transparent 3px) 0 0 / 290px 240px,
+    radial-gradient(circle at 260px 60px, #fff 0 2px, transparent 3px) 0 0 / 370px 120px,
+    radial-gradient(circle at 90px 130px, rgba(255, 255, 255, 0.8) 0 4px, transparent 5px) 0 0 / 430px 240px,
+    radial-gradient(circle at 330px 200px, #fff 0 3px, transparent 4px) 0 0 / 530px 240px,
+    radial-gradient(circle at 470px 20px, rgba(255, 255, 255, 0.8) 0 2px, transparent 3px) 0 0 / 610px 120px;
+  animation: snowfall 7s linear infinite;
+}
+@keyframes snowfall { to { transform: translateY(240px); } }
+.calm.xmas #title::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .xmas #title::before { animation: none; } }
+.xmas #title .logo::before {
+  content: ''; position: absolute; top: -12px; left: 6px; right: 10px; height: 18px; pointer-events: none;
+  background: #fff; border: 3px solid var(--ink); border-radius: 14px 18px 9px 9px;
+}

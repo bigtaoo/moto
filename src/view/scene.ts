@@ -70,6 +70,8 @@ export class RaceView {
   private readonly marks: {
     animate(dt: number, cam: THREE.Camera): void;
   } | null;
+  /** Christmas (§3.3.174, scenery chunk): the hats that fly off and the barrier lights; null out of season. */
+  private readonly xmas: import('./xmas').Xmas | null;
   private readonly hazards: HazardView;
   /** Each rider's bowling slide already applied to its ragdoll. */
   private readonly slid: number[] = [];
@@ -146,7 +148,8 @@ export class RaceView {
     // hats: the player's own, the boss' crown (and a bigger boss), every head huge in the big-heads week
     const head = w.mutator === 'bigheads' ? 1.8 : 1;
     w.riders.forEach((r, i) => {
-      const kind = r.boss ? 'crown' : i === my ? hat : (others.get(i)?.hat ?? 'none');
+      let kind = r.boss ? 'crown' : i === my ? hat : (others.get(i)?.hat ?? 'none');
+      if (kind === 'none' && scenery()?.santa(i, !r.thug && i !== my && !others.has(i))) kind = 'santa';
       // S11: with colour-blind shapes on, every rider but the player carries a mark
       const dress = () => (ACCESS.cb && i !== my && !r.ally ? foeMark(makeHat(kind)) : makeHat(kind));
       this.riders[i].dress(dress(), head);
@@ -170,6 +173,8 @@ export class RaceView {
         })
       : null;
     if (this.gear) this.group.add(this.gear.group);
+    this.xmas = scenery()?.xmasRace(w.road, w.length, this.ragdolls) ?? null;
+    if (this.xmas) this.group.add(this.xmas.group);
     this.group.add(
       this.hazards.group,
       this.track.group,
@@ -391,6 +396,7 @@ export class RaceView {
     this.pickups.update(w, dt);
     this.hazards.update(w, dt, alpha);
     this.gear?.update(dt, alpha);
+    this.xmas?.update(dt);
     this.fx.scale = this.stage.fxScale;
     this.fx.update(dt, this.stage.camera);
     this.updateCamera(dt, alpha);

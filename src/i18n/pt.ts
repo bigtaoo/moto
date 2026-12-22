@@ -125,7 +125,6 @@ export const PT: Table = {
   dRaces: 'Termine {n} {n|corrida|corridas}',
   dChain: 'Faça uma sequência de 3 derrubadas {n} {n|vez|vezes}',
   dGrudge: 'Vingue-se ou acerte as contas {n} {n|vez|vezes}',
-  firstWinTip: 'Vença uma corrida hoje: +${n}',
   dRace: 'Corrida do dia',
   dRaceMut: 'Hoje: {name}',
   shiftGo: 'Turno de segurança',
@@ -203,7 +202,6 @@ export const PT: Table = {
   launchGo: 'Lançamento de boneco',
   launchBest: 'Recorde: {n}',
   settings: 'Configurações',
-  settingsTip: 'Som, gráficos, como jogar',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'Veículos',
   looks: 'Visual',
@@ -215,7 +213,6 @@ export const PT: Table = {
   goalLead: '1.º · aguenta',
   firstUp: 'Primeira melhoria ao teu alcance!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'Nada ao teu alcance ainda',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Corrida livre',

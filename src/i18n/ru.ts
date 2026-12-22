@@ -125,7 +125,6 @@ export const RU: Table = {
   dRaces: 'Завершите {n} {n|гонку|гонки|гонок}',
   dChain: 'Соберите серию из 3 сбитых {n} {n|раз|раза|раз}',
   dGrudge: 'Отомстите или сведите счёты {n} {n|раз|раза|раз}',
-  firstWinTip: 'Выиграйте гонку сегодня: +${n}',
   dRace: 'Гонка дня',
   dRaceMut: 'Сегодня: {name}',
   shiftGo: 'Смена охраны',
@@ -203,7 +202,6 @@ export const RU: Table = {
   launchGo: 'Запуск манекена',
   launchBest: 'Рекорд: {n}',
   settings: 'Настройки',
-  settingsTip: 'Звук, графика, как играть',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'Транспорт',
   looks: 'Внешний вид',
@@ -215,7 +213,6 @@ export const RU: Table = {
   goalLead: '1-е место · держись',
   firstUp: 'Первое улучшение по карману!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'Пока ничего по карману',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Свободный заезд',

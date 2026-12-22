@@ -18,7 +18,11 @@ import { toWorld, place, useBend, wedge, RAMP_LOOK, BANK_W, BANK_FADE, heightAt,
 import type { Bend } from '../sim/bend';
 
 const SHOULDER = 1.2;
-const BARRIER_X = ROAD_HALF + SHOULDER + 0.3;
+export const BARRIER_X = ROAD_HALF + SHOULDER + 0.3;
+
+/** Is the 5 m of barrier from z on side s left out, where a trail leaves the road or comes back? */
+export const barrierOpen = (R: Road, s: number, z: number): boolean =>
+  R.cuts.some((c) => c.side === s && ((z + 5 > c.z0 && z < c.z0 + CUT.gap) || (z + 5 > c.z1 - CUT.merge && z < c.z1)));
 /** The ground's columns across the course, with one where the bank's lift bends (road.ts), so the grass meets what stands on it in a banked bend. */
 const GROUND_XS = ((e, f) => [-160, -70, -30, -f, -14, -BANK_W, -e, e, BANK_W, 14, f, 30, 70, 160])(
   ROAD_HALF + SHOULDER - 0.05,
@@ -159,14 +163,9 @@ export class Track {
     const yellow = new THREE.Color(0xf2c230);
     const black = new THREE.Color(0x26262b);
     const items: { z: number; m: THREE.Matrix4; c: THREE.Color }[] = [];
-    // open where a trail leaves the road and where it comes back
-    const open = (s: number, z0: number, z1: number) =>
-      this.R.cuts.some(
-        (c) => c.side === s && ((z1 > c.z0 && z0 < c.z0 + CUT.gap) || (z1 > c.z1 - CUT.merge && z0 < c.z1)),
-      );
     for (let z = from, j = 0; z < to; z += step, j++) {
       for (const s of [-1, 1]) {
-        if (open(s, z, z + step)) continue;
+        if (barrierOpen(this.R, s, z)) continue;
         place(o, s * BARRIER_X, 0.37, z + step / 2);
         o.updateMatrix();
         items.push({ z, m: o.matrix.clone(), c: j % 2 ? yellow : black });

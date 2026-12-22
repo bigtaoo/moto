@@ -125,7 +125,6 @@ export const VI: Table = {
   dRaces: 'Hoàn thành {n} chặng',
   dChain: 'Tạo chuỗi 3 lần hạ gục {n} lần',
   dGrudge: 'Trả thù hoặc xong nợ {n} lần',
-  firstWinTip: 'Thắng một chặng hôm nay: +${n}',
   dRace: 'Chặng hôm nay',
   dRaceMut: 'Hôm nay: {name}',
   shiftGo: 'Ca trực bảo vệ',
@@ -203,7 +202,6 @@ export const VI: Table = {
   launchGo: 'Bắn hình nộm',
   launchBest: 'Kỷ lục: {n}',
   settings: 'Cài đặt',
-  settingsTip: 'Âm thanh, đồ họa, cách chơi',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'Phương tiện',
   looks: 'Ngoại hình',
@@ -215,7 +213,6 @@ export const VI: Table = {
   goalLead: 'hạng 1 · giữ vững',
   firstUp: 'Mua được nâng cấp đầu tiên!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'Chưa mua nổi thứ gì',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Đua tự do',

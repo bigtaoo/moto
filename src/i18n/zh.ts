@@ -125,7 +125,6 @@ export const ZH: Table = {
   dRaces: '跑完 {n} 场比赛',
   dChain: '打出 {n} 次 3 连击倒',
   dGrudge: '复仇或清算旧账 {n} 次',
-  firstWinTip: '今天赢一场 +${n}',
   dRace: '今日赛事',
   dRaceMut: '今日：{name}',
   shiftGo: '保安值班',
@@ -203,7 +202,6 @@ export const ZH: Table = {
   launchGo: '假人弹射',
   launchBest: '最好成绩：{n}',
   settings: '设置',
-  settingsTip: '声音、画质、玩法说明',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: '载具',
   looks: '外观',
@@ -215,7 +213,6 @@ export const ZH: Table = {
   goalLead: '第一 · 守住',
   firstUp: '第一个升级买得起了！',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: '暂时还买不起新东西',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: '自由赛',

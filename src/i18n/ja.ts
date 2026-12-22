@@ -125,7 +125,6 @@ export const JA: Table = {
   dRaces: '{n}レース完走する',
   dChain: '3連続ノックダウンを{n}回',
   dGrudge: '{n}回リベンジか借りを返す',
-  firstWinTip: '今日1勝で+${n}',
   dRace: '今日のレース',
   dRaceMut: '本日：{name}',
   shiftGo: '警備シフト',
@@ -203,7 +202,6 @@ export const JA: Table = {
   launchGo: 'ダミー発射',
   launchBest: 'ベスト：{n}',
   settings: '設定',
-  settingsTip: '音、グラフィック、遊び方',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: '乗り物',
   looks: '見た目',
@@ -215,7 +213,6 @@ export const JA: Table = {
   goalLead: '1位 · 死守',
   firstUp: '初めての強化が買える！',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'まだ買えるものはない',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'フリーレース',

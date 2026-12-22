@@ -125,7 +125,6 @@ export const DE: Table = {
   dRaces: 'Beende {n} Rennen',
   dChain: 'Lande {n} Mal eine Kette aus 3 Niederschlägen',
   dGrudge: 'Räche dich oder begleiche {n}-mal eine Rechnung',
-  firstWinTip: 'Gewinne heute ein Rennen: +${n}',
   dRace: 'Rennen des Tages',
   dRaceMut: 'Heute: {name}',
   shiftGo: 'Security-Schicht',
@@ -203,7 +202,6 @@ export const DE: Table = {
   launchGo: 'Dummy-Schleuder',
   launchBest: 'Rekord: {n}',
   settings: 'Einstellungen',
-  settingsTip: 'Ton, Grafik, Anleitung',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'Fahrzeuge',
   looks: 'Aussehen',
@@ -215,7 +213,6 @@ export const DE: Table = {
   goalLead: 'Platz 1 · halt durch',
   firstUp: 'Erstes Upgrade drin!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'Noch kannst du dir nichts leisten',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Freies Rennen',

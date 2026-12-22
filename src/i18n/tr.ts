@@ -125,7 +125,6 @@ export const TR: Table = {
   dRaces: '{n} yarış bitir',
   dChain: '3 devirmelik zinciri {n} kez yap',
   dGrudge: '{n} kez intikam al ya da hesap kapat',
-  firstWinTip: 'Bugün bir yarış kazan: +${n}',
   dRace: 'Günün yarışı',
   dRaceMut: 'Bugün: {name}',
   shiftGo: 'Güvenlik vardiyası',
@@ -203,7 +202,6 @@ export const TR: Table = {
   launchGo: 'Manken fırlatma',
   launchBest: 'Rekor: {n}',
   settings: 'Ayarlar',
-  settingsTip: 'Ses, grafik, nasıl oynanır',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'Araçlar',
   looks: 'Görünüm',
@@ -215,7 +213,6 @@ export const TR: Table = {
   goalLead: '1. · dayan',
   firstUp: 'İlk yükseltmeye paran yetiyor!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'Henüz paran hiçbirine yetmiyor',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Serbest yarış',

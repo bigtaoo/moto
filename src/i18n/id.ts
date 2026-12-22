@@ -125,7 +125,6 @@ export const ID: Table = {
   dRaces: 'Selesaikan {n} balapan',
   dChain: 'Buat rantai 3 kali menjatuhkan {n} kali',
   dGrudge: 'Balas dendam atau lunasi utang {n} kali',
-  firstWinTip: 'Menangi satu balapan hari ini: +${n}',
   dRace: 'Balapan hari ini',
   dRaceMut: 'Hari ini: {name}',
   shiftGo: 'Giliran jaga',
@@ -203,7 +202,6 @@ export const ID: Table = {
   launchGo: 'Lontarkan boneka',
   launchBest: 'Rekor: {n}',
   settings: 'Pengaturan',
-  settingsTip: 'Suara, grafik, cara bermain',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'Kendaraan',
   looks: 'Tampilan',
@@ -215,7 +213,6 @@ export const ID: Table = {
   goalLead: 'peringkat 1 · bertahan',
   firstUp: 'Peningkatan pertama terjangkau!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'Belum ada yang terjangkau',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Balapan bebas',

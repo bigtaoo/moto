@@ -69,6 +69,31 @@ export default defineConfig({
             // §3.3.163: the made sounds and the interface's sound cues load together on the first tap; one chunk
             // compresses their shared names once (0.3 kB less than two)
             { name: 'synth', test: /[\\/]src[\\/]view[\\/](synth|uiSounds)\.ts$/ },
+            // §3.3.174: the rivals' looks, lines and gear load together (rivalsLoad.ts) and the live event's More
+            // page with its event page; one chunk each compresses their shared names once (0.7 kB less in all).
+            // Only the named modules go in: with the default, the group pulls the app modules they import out of
+            // the first screen and becomes an initial chunk itself
+            {
+              name: 'rivals',
+              test: /[\\/]src[\\/]view[\\/](looks|talk|gear)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
+            {
+              name: 'eventPages',
+              test: /[\\/]src[\\/]view[\\/](liveMore|eventPage)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
+            // §3.3.174: the welcome back with its page, and the store's three modules, load together
+            {
+              name: 'welcome',
+              test: /[\\/]src[\\/](view[\\/])?(welcomePage|welcome)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
+            {
+              name: 'pay',
+              test: /[\\/]src[\\/](view[\\/])?(paidGoods|platformPay|storePage)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
             { name: 'app', tags: ['$initial'], test: /[\\/]src[\\/]/ },
           ],
         },

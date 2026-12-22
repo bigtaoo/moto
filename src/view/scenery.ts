@@ -8,6 +8,9 @@ import { Landmarks, plan } from './landmarks';
 import { Sky } from './sky';
 import type { Stage } from './stage';
 import { WeatherPool } from './weather';
+import { festive } from './xmas';
+
+export { santa, xmasRace } from './xmas';
 
 /** Puts the sky and the weather up on the stage, for every race and the launch from now on. */
 export function install(stage: Stage): void {
@@ -16,6 +19,7 @@ export function install(stage: Stage): void {
   stage.scene.add(sky.mesh, weather.mesh);
   stage.sky = sky;
   stage.weather = weather;
+  festive();
 }
 
 /** One race's landmarks and crash-test props, laid out (not yet built: see Landmarks.build). */

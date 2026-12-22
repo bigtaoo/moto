@@ -130,7 +130,6 @@ export const EN = {
   dRaces: 'Finish {n} {n|race|races}',
   dChain: 'Land a 3-knockdown chain {n} {n|time|times}',
   dGrudge: 'Get revenge or settle a grudge {n} {n|time|times}',
-  firstWinTip: 'Win a race today for +${n}',
   dRace: "Today's race",
   dRaceMut: 'Today: {name}',
   shiftGo: 'Security shift',
@@ -209,7 +208,6 @@ export const EN = {
   launchBest: 'Best: {n}',
   // the title's settings card (the pause menu off the road)
   settings: 'Settings',
-  settingsTip: 'Sound, graphics, how to play',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'Rides',
   looks: 'Looks',
@@ -221,7 +219,6 @@ export const EN = {
   goalLead: '1st · hold on',
   firstUp: 'First upgrade in reach!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'Nothing you can afford yet',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Free race',

@@ -125,7 +125,6 @@ export const TH: Table = {
   dRaces: 'จบ {n} สนาม',
   dChain: 'เขวี้ยงลงต่อเนื่อง 3 ครั้ง ให้ได้ {n} รอบ',
   dGrudge: 'แก้แค้นหรือเคลียร์หนี้ {n} ครั้ง',
-  firstWinTip: 'ชนะสักสนามวันนี้ +${n}',
   dRace: 'สนามประจำวัน',
   dRaceMut: 'วันนี้: {name}',
   shiftGo: 'เข้าเวร รปภ.',
@@ -203,7 +202,6 @@ export const TH: Table = {
   launchGo: 'ดีดหุ่น',
   launchBest: 'สถิติ: {n}',
   settings: 'ตั้งค่า',
-  settingsTip: 'เสียง กราฟิก วิธีเล่น',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'พาหนะ',
   looks: 'รูปลักษณ์',
@@ -215,7 +213,6 @@ export const TH: Table = {
   goalLead: 'อันดับ 1 · รักษาไว้',
   firstUp: 'ซื้ออัปเกรดแรกได้แล้ว!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'ยังซื้ออะไรไม่ไหว',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'แข่งอิสระ',

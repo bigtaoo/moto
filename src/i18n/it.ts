@@ -125,7 +125,6 @@ export const IT: Table = {
   dRaces: 'Completa {n} {n|gara|gare}',
   dChain: 'Incatena 3 cadute {n} {n|volta|volte}',
   dGrudge: 'Vendicati o salda un conto {n} {n|volta|volte}',
-  firstWinTip: 'Vinci una gara oggi per +${n}',
   dRace: 'Gara del giorno',
   dRaceMut: 'Oggi: {name}',
   shiftGo: 'Turno di sicurezza',
@@ -203,7 +202,6 @@ export const IT: Table = {
   launchGo: 'Lancio del manichino',
   launchBest: 'Record: {n}',
   settings: 'Impostazioni',
-  settingsTip: 'Audio, grafica, come si gioca',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: 'Mezzi',
   looks: 'Aspetto',
@@ -215,7 +213,6 @@ export const IT: Table = {
   goalLead: '1º · tieni duro',
   firstUp: 'Primo potenziamento alla portata!',
   // 3.3.72: the stop after race 1 says what each level does and names the one to start with
-  nothingToBuy: 'Niente che tu possa permetterti',
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Gara libera',
