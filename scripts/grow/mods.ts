@@ -1,0 +1,170 @@
+// The mod shop: stars on rides, weapons and crew, and plating past them (docs/养成系统方案.md §5.3). First numbers.
+
+import { garage, NEW_RIDES, NEW_WEAPONS } from './garage';
+import { type Buy, type Dept, earn, news, own, PRICE, type State } from './model';
+
+/** Cards and cash of the second to the sixth star. The cash is one of the three knobs of M4. */
+export const STAR_CARDS = [4, 20, 50, 110, 240];
+export const STAR_CASH = [400, 1500, 5000, 15000, 40000];
+/** A weapon's star is worth this much attack, a ride's as much defence. */
+export const PER_STAR = 0.05;
+export const TOP_PER_STAR = 0.2;
+/** Plating (G22): cards a layer, its price in class D, and what each layer adds to the price. */
+export const PLATE = { cards: 40, cash: 4000, grow: 1.15, gain: 0.01 };
+/** Cards with nowhere left to go, each. */
+const SPARE = 150;
+/** Share of the cards that are for the ride or the weapon in use. */
+export const FOR_CURRENT = 0.12;
+
+interface Mine {
+  stars: Record<string, number>;
+  cards: Record<string, number>;
+  plates: Record<string, number>;
+  /** All cards ever landed. */
+  total: number;
+}
+export const mods = (s: State): Mine => own<Mine>(s, 'mods');
+export const starsOf = (s: State, id: string): number => (s.has.has('mods') ? (mods(s).stars[id] ?? 1) : 1);
+
+/** What can take cards now, with the class it unlocked in. The first of each kind is the one in use. */
+function items(s: State): [string, number][] {
+  const g = garage(s);
+  const signed = s.has.has('crew') ? (s.at.crew as { signed: string[] }).signed : [];
+  const m = mods(s);
+  const key = g.rides + 10 * g.newRides + 1e5 * g.weapons + 100 * signed.length + 1000 * s.cls;
+  const kept = lists.get(m);
+  if (kept?.key === key) return kept.list;
+  const out: [string, number][] = [];
+  for (let i = 0; i < 6; i++) if (i <= g.rides) out.push([`r${i}`, 0]);
+  for (let i = 0; i < 7; i++) out.push([`w${i}`, 0]);
+  if (s.has.has('rides')) {
+    NEW_RIDES.forEach((c, i) => {
+      if (i < g.newRides) out.push([`r${6 + i}`, c]);
+    });
+    NEW_WEAPONS.forEach((c, i) => {
+      if (7 + i < g.weapons) out.push([`w${7 + i}`, c]);
+    });
+  }
+  for (const id of signed) out.push([id, 0]);
+  lists.set(m, { key, list: out });
+  return out;
+}
+/** The list above as it was last built: it changes a few dozen times in a life and is read at every step. */
+const lists = new WeakMap<Mine, { key: number; list: [string, number][] }>();
+
+const top = (of: Record<string, number>, kind: string, least: number): number => {
+  let n = least;
+  for (const id in of) if (id[0] === kind && of[id] > n) n = of[id];
+  return n;
+};
+
+/** The ride and the weapon the player favours: the furthest along that still takes cards. */
+function current(s: State, open: [string, number][], kind: string): string | undefined {
+  const m = mods(s);
+  let best: string | undefined;
+  let far = -1;
+  for (const [id] of open) {
+    if (id[0] !== kind) continue;
+    const at = (m.stars[id] ?? 1) * 1e6 + (m.cards[id] ?? 0);
+    if (at > far) {
+      far = at;
+      best = id;
+    }
+  }
+  return best;
+}
+
+/** Cards from star n (index n - 1) to the sixth. */
+const TO_SIX = [...STAR_CARDS.map((_, i) => STAR_CARDS.slice(i).reduce((a, b) => a + b, 0)), 0];
+const full = (m: Mine, id: string): boolean => (m.cards[id] ?? 0) >= TO_SIX[(m.stars[id] ?? 1) - 1];
+
+export const modsDept: Dept = {
+  dir: 'mods',
+  start(s) {
+    s.at.mods = { stars: {}, cards: {}, plates: {}, total: 0 } satisfies Mine;
+  },
+  open: (s) => s.runs >= 6,
+  take(s, g) {
+    if (!g.cards) return;
+    const m = mods(s);
+    m.total += g.cards;
+    // a box holds one item's cards, a big one's come in threes
+    const lots = Math.max(1, Math.round(g.cards / 13));
+    for (let i = 0; i < lots; i++) {
+      const n = Math.floor(g.cards / lots) + (i < g.cards % lots ? 1 : 0);
+      const open = items(s).filter(([id]) => !full(m, id));
+      if (!open.length) {
+        if (s.has.has('plating')) {
+          const id = current(s, items(s), s.rng() < 0.5 ? 'r' : 'w');
+          if (id) m.cards[id] = (m.cards[id] ?? 0) + n;
+        } else earn(s, '多的卡', n * SPARE * PRICE[s.cls]);
+        continue;
+      }
+      const mine = g.mine || s.rng() < FOR_CURRENT ? current(s, open, g.mine || s.rng() < 0.5 ? 'r' : 'w') : undefined;
+      const id = mine ?? open[Math.floor(s.rng() * open.length)][0];
+      m.cards[id] = (m.cards[id] ?? 0) + n;
+    }
+  },
+  power(s) {
+    const m = mods(s);
+    const r = top(m.stars, 'r', 1) - 1;
+    const w = top(m.stars, 'w', 1) - 1;
+    return {
+      atk: PER_STAR * w + PLATE.gain * top(m.plates, 'w', 0),
+      def: PER_STAR * r + PLATE.gain * top(m.plates, 'r', 0),
+      top: TOP_PER_STAR * r,
+    };
+  },
+  buys(s) {
+    const m = mods(s);
+    const out: Buy[] = [];
+    for (const [id, cls] of items(s)) {
+      const at = (m.stars[id] ?? 1) - 1;
+      if (at < STAR_CARDS.length) {
+        if ((m.cards[id] ?? 0) < STAR_CARDS[at]) continue;
+        out.push({
+          sink: '升星',
+          cash: STAR_CASH[at] * PRICE[cls],
+          power: true,
+          rank: 0,
+          take: () => {
+            m.cards[id] -= STAR_CARDS[at];
+            m.stars[id] = at + 2;
+            // the third star wakes a ride's or a weapon's trait, the fifth adds one (§5.3)
+            if (at === 1 || at === 3) news(s, `${id} ${at + 2} 星的特性`);
+            else news(s, `第一次 ${at + 2} 星`);
+          },
+        });
+      } else if (s.has.has('plating') && (m.cards[id] ?? 0) >= PLATE.cards) {
+        const n = m.plates[id] ?? 0;
+        out.push({
+          sink: '镀层',
+          cash: PLATE.cash * PRICE[s.cls] * PLATE.grow ** n,
+          power: true,
+          rank: 2,
+          take: () => {
+            m.cards[id] -= PLATE.cards;
+            m.plates[id] = n + 1;
+          },
+        });
+      }
+    }
+    return out;
+  },
+  left(s) {
+    const m = mods(s);
+    return items(s).reduce(
+      (n, [id, cls]) => n + STAR_CASH.slice((m.stars[id] ?? 1) - 1).reduce((a, b) => a + b, 0) * PRICE[cls],
+      0,
+    );
+  },
+  lines(s) {
+    const m = mods(s);
+    const of = 13 + (s.has.has('rides') ? 11 : 0) + (s.has.has('crew') ? 8 : 0);
+    const spent = Object.values(m.stars).reduce(
+      (n, st) => n + STAR_CARDS.slice(0, st - 1).reduce((a, b) => a + b, 0),
+      0,
+    );
+    return [{ name: '星级（卡）', done: spent, of: of * TO_SIX[0] }];
+  },
+};

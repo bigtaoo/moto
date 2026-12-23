@@ -19,6 +19,7 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "check:filelength": "node scripts/checkFileLength.mjs",
+    "check:grow": "tsx scripts/grow-sim.ts",
     "check:bundle": "node scripts/checkBundle.mjs dist",
     "check:balance": "tsx docs/tools/gen-balance.ts --check",
     "gen:verify": "node scripts/genVerify.mjs",
@@ -26,7 +27,7 @@
     "smoke": "node scripts/smoke.mjs dist",
     "build:playgama": "npm run build && (python3 scripts/pack_playgama.py || python scripts/pack_playgama.py)",
     "build:crazygames": "npm run build && (python3 scripts/pack_crazygames.py || python scripts/pack_crazygames.py)",
-    "check": "npm run typecheck && npm run typecheck:server && npm run lint && npm run format:check && npm run check:balance && npm run check:verify && npm run check:filelength && npm run coverage && vite build && npm run check:bundle"
+    "check": "npm run typecheck && npm run typecheck:server && npm run lint && npm run format:check && npm run check:balance && npm run check:verify && npm run check:filelength && npm run check:grow && npm run coverage && vite build && npm run check:bundle"
   },
   "dependencies": {
     "three": "^0.186.1"

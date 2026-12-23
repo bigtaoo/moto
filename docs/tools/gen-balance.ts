@@ -37,6 +37,7 @@ import * as SN from '../../src/season';
 import * as EV from '../../src/events';
 import * as WB from '../../src/welcome';
 import { MP_BEAT, MP_PRIZE, mpPay } from '../../src/mpPrize';
+import { growTables } from './growTables';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', '平衡表.md');
 const md: string[] = [];
@@ -510,6 +511,7 @@ for (let i = 0; i < MP_PRIZE.length; i++)
     ),
   );
 p('');
+p(...growTables());
 
 const text = md.join('\n');
 if (process.argv.includes('--check')) {

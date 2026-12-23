@@ -1,0 +1,174 @@
+// The ladder: seasons, cups, and with the licence office built, the seven classes (docs/养成系统方案.md §6.1).
+// Which cell comes next, what winning it takes and pays. First numbers.
+
+import { CUP_BONUS, CUP_RACES, FIRST_CUP, GATE_AT, POINTS } from '../../src/cup';
+import { CLASSES } from '../../src/sim/classes';
+import { DIVISIONS, PROMOTE, TIERS } from '../../src/sim/ladder';
+import { classUp } from './garage';
+import { type Dept, earn, give, leave, news, own, PRIZE, power, type Race, type State, strength } from './model';
+
+const EXAMINER = 7;
+/** Past this much more strength than a cup asks for, one race against its boss settles it, for this share of the pay. */
+export const SKIP = { at: 1.3, pay: 0.6 };
+/** Endless: each level's rivals times the last (§6.1). */
+const ENDLESS = 1.08;
+
+/** Share of titles won with two falls or fewer in the whole cup. */
+const CLEAN = 0.3;
+
+interface Mine {
+  race: number;
+  pts: number[];
+  /** Podium cups in a row at a season's last division (src/cup.ts). */
+  gate: number;
+  /** The season is won and the examiner of the next class is waiting. */
+  exam: boolean;
+  /** Medals of each class and road: podium, title, a title with two falls at most (§5.8). */
+  medals: Record<string, number>;
+  /** Every cup won: when, how long the player waited to be strong enough, and the ratio then. */
+  cups: { at: number; cls: number; tier: number; div: number; ready: number }[];
+  /** When the cup now running could first be fought (the ratio passed `FAIR`), or -1. */
+  ready: number;
+  tries: number;
+}
+/** From here a cup is a fight and not a wall. */
+export const FAIR = 0.9;
+export const ladder = (s: State): Mine => own<Mine>(s, 'ladder');
+
+/** The rivals' multiplier in a cell. */
+export const foeOf = (cls: number, tier: number, plus = 0): number => (CLASSES[cls].foe[tier] / 1000) * ENDLESS ** plus;
+/** The player's strength over the rivals' in the cell the career is at. */
+export const ratioNow = (s: State): number => strength(power(s)) / foeOf(s.cls, s.tier, s.plus);
+
+export const cellPrize = (div: number, tier: number): number => DIVISIONS[div].prize * TIERS[tier].prize;
+
+const cupOf = (s: State): number => (s.cls + s.tier + s.div === 0 ? FIRST_CUP : CUP_RACES);
+
+/** The rivals' places fall at random round a pecking order: the first of them is nearly always up there. */
+function score(s: State, m: Mine, place: number, last: boolean): void {
+  const order = Array.from({ length: EXAMINER }, (_, i) => ({ i, at: i + s.rng() * 9 })).sort((a, b) => a.at - b.at);
+  let next = 1;
+  const by = last ? 2 : 1;
+  m.pts[0] += POINTS[place - 1] * by;
+  for (const { i } of order) {
+    if (next === place) next++;
+    m.pts[i + 1] += POINTS[next - 1] * by;
+    next++;
+  }
+}
+
+function medal(s: State, m: Mine, n: number): void {
+  const at = `${s.cls},${s.div}`;
+  m.medals[at] = Math.max(m.medals[at] ?? 0, n);
+}
+
+function won(s: State, m: Mine): void {
+  m.cups.push({ at: s.races, cls: s.cls, tier: s.tier, div: s.div, ready: m.ready });
+  m.ready = -1;
+  m.tries = 0;
+}
+
+function forward(s: State, m: Mine, champion: boolean): void {
+  won(s, m);
+  if (s.div < DIVISIONS.length - 1) {
+    s.div++;
+    if (s.cls === 0 && s.tier === 0) news(s, `路 ${s.div + 1}`);
+    return;
+  }
+  if (!champion) return;
+  give(s, '赛季冠军', { box: 'safe', gear: 1 });
+  s.div = 0;
+  if (s.tier < TIERS.length - 1) {
+    s.tier++;
+    news(s, `${s.cls + 1} 档赛季 ${s.tier + 1}`);
+  } else if (s.has.has('licence') && s.cls < CLASSES.length - 1) {
+    s.div = DIVISIONS.length - 1;
+    m.exam = true;
+  } else {
+    if (!s.plus) leave(s, foeOf(s.cls, s.tier));
+    s.plus++;
+    news(s, '无尽');
+  }
+}
+
+/** What the career has next: the examiner at the class above, or the cell it stands at. */
+export function next(s: State): { foe: number; cls: number; tier: number; div: number; one: 'exam' | 'skip' | '' } {
+  const m = ladder(s);
+  if (m.exam) return { foe: foeOf(s.cls + 1, 0), cls: s.cls, tier: s.tier, div: s.div, one: 'exam' };
+  const skip = s.cls > 0 && m.race === 0 && ratioNow(s) >= SKIP.at;
+  return { foe: foeOf(s.cls, s.tier, s.plus), cls: s.cls, tier: s.tier, div: s.div, one: skip ? 'skip' : '' };
+}
+
+/** Note the moment the next cup stops being a wall. */
+export function watch(s: State): void {
+  const m = ladder(s);
+  if (m.ready < 0 && strength(power(s)) / next(s).foe >= FAIR) m.ready = s.races;
+}
+
+export function mainRace(s: State, r: Race, one: string): void {
+  const m = ladder(s);
+  m.tries++;
+  if (one === 'exam') {
+    if (r.place > 2) return;
+    m.exam = false;
+    leave(s, foeOf(s.cls, 2));
+    s.cls++;
+    s.tier = 0;
+    s.div = 0;
+    s.book.reached[s.cls] = s.races;
+    classUp(s);
+    news(s, `执照 ${s.cls}`);
+    give(s, '晋级', { box: 'safe' });
+    return;
+  }
+  const prize = (CUP_BONUS[0] ?? 0) * cellPrize(s.div, s.tier) * PRIZE[s.cls];
+  if (one === 'skip') {
+    if (r.place !== 1) return;
+    earn(s, '杯赛', prize * SKIP.pay);
+    medal(s, m, 2);
+    give(s, '杯赛', { box: 'iron' });
+    return forward(s, m, true);
+  }
+  m.race++;
+  const last = m.race === cupOf(s);
+  score(s, m, r.place, last);
+  if (!last) return;
+  const rank = 1 + m.pts.filter((p, i) => i && p > m.pts[0]).length;
+  m.race = 0;
+  m.pts = new Array(EXAMINER + 1).fill(0);
+  if (rank > PROMOTE) return;
+  earn(s, '杯赛', (CUP_BONUS[rank - 1] ?? 0) * cellPrize(s.div, s.tier) * PRIZE[s.cls]);
+  give(s, '杯赛', { box: 'iron' });
+  medal(s, m, rank === 1 ? (s.rng() < CLEAN ? 3 : 2) : 1);
+  if (s.div < DIVISIONS.length - 1) return forward(s, m, rank === 1);
+  if (rank === 1 || ++m.gate >= GATE_AT) {
+    m.gate = 0;
+    forward(s, m, true);
+  }
+}
+
+export const LADDER: Dept = {
+  dir: 'ladder',
+  start(s) {
+    s.at.ladder = {
+      race: 0,
+      pts: new Array(EXAMINER + 1).fill(0),
+      gate: 0,
+      exam: false,
+      medals: {},
+      cups: [],
+      ready: 0,
+      tries: 0,
+    } satisfies Mine;
+  },
+  open: () => true,
+};
+
+/** The office itself only says that the classes above D exist; the ladder above asks for it by name. */
+export const licence: Dept = {
+  dir: 'licence',
+  start(s) {
+    s.at.licence = {};
+  },
+  open: (s) => s.races >= 24,
+};
