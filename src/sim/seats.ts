@@ -143,8 +143,16 @@ export function nearestHuman(w: World, r: Rider): Rider {
   return best;
 }
 
-/** The knack `r` rides with: a human's ride's, none for an AI rider. */
-export const perkOf = (w: World, r: Rider): L.Perk | null => (r.isPlayer ? seatOf(w, r).perk : null);
+/**
+ * How strong `r`'s knack `k` is: 1 on a ride that has it, 0 on one that hasn't, and for every AI rider. The
+ * player's block (src/sim/build.ts) can make it stronger and add a second one.
+ */
+export function knack(w: World, r: Rider, k: L.Perk): number {
+  if (!r.isPlayer) return 0;
+  const b = w.build;
+  if (seatOf(w, r).perk !== k && b?.perk2 !== k) return 0;
+  return b ? b.knack[k] * 1e-3 : 1;
+}
 
 /** Every human has finished or left: the race ends a moment later. Single player: the player has finished. */
 export function humansDone(w: World): boolean {

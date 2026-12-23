@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import { slimThree } from './scripts/slimThree.ts';
 
 // the build on every analytics event (src/telemetry.ts), so metrics compare release to release. The package
 // version alone stayed 0.2.0 across a dozen sandbox uploads, so builds could only be told apart by time:
@@ -49,7 +50,7 @@ const phoneStats = (): Plugin => ({
 // Relative base: portals serve the zip from a sub-path (same as Swarm Orbit).
 export default defineConfig({
   base: './',
-  plugins: [phoneStats()],
+  plugins: [phoneStats(), slimThree()],
   define: { __BUILD__: JSON.stringify(version) },
   server: { port: 5180, watch: { ignored: ['**/docs/**', '**/dist/**', '**/store/**'] } },
   // three.js is one ~700 kB chunk; scripts/checkBundle.mjs holds the real budget. It goes in a chunk of
@@ -115,7 +116,12 @@ export default defineConfig({
     // here. A test that really hangs still dies, thirty seconds later. The 90_000s that remain are
     // three that only add up what tests before them played out (S03 cut the two AI ones into 20-seed
     // pieces of their own, which fit inside 30 s even under coverage) and career.test.ts's long one.
-    testTimeout: 30_000,
+    // Those thirty seconds are CI's, which has its machine to itself. On a desk where several sessions run the whole
+    // suite at once (docs/养成开发计划.md §1.4) a test of three seconds has taken thirty-three, and four runs in a row
+    // each failed on a different one (G02): the clock was measuring the neighbours. So a desk gets 120, and half
+    // the cores a run; CI still says when a test has really grown slow.
+    testTimeout: process.env.CI ? 30_000 : 120_000,
+    maxWorkers: process.env.CI ? undefined : '50%',
     // A parallel session works in its own checkout under .claude/worktrees/, with its own copy of every
     // test. Picked up from here, the whole suite ran twice on one CPU and seven sim loops blew their
     // budgets (3.3.94). Each checkout runs its own tests.

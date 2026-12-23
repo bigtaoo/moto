@@ -1,6 +1,7 @@
 // The sim's data shapes and events, shared by World and the modules that work on it.
 
 import type * as C from './config';
+import type { Build, RivalBuild } from './build';
 import type { Mutator } from './fun';
 
 export type Side = -1 | 1;
@@ -27,6 +28,9 @@ export interface Rider {
   maxHp: number;
   /** Extra damage every blow of theirs does, on top of the weapon's: the season's `dmg` (3.3.56). */
   hit: number;
+  /** What their blows, and the blows they take, are multiplied by (src/sim/build.ts); absent in a race without. */
+  dealt?: number;
+  taken?: number;
   wantX: number;
   braking: boolean;
   /** 'away': a thug not on the road right now. */
@@ -399,6 +403,15 @@ export interface WorldOpts {
   seats?: SeatOpts[];
   /** Every human rides with the upgrades at EVEN_LEVEL (src/sim/seats.ts) instead of their own. */
   even?: boolean;
+  /**
+   * What the player's progression is worth (G02, src/sim/build.ts). This and the two below are single
+   * player's alone: `even` or a second seat ignores all three.
+   */
+  build?: Build;
+  /** Licence class (src/sim/classes.ts): how hard the rivals hit and how fast they ride. The season is `tier`. */
+  cls?: number;
+  /** League rivals with numbers of their own instead of the class's, in roster order. */
+  rivalBuild?: RivalBuild[];
 }
 
 export function clamp(v: number, lo: number, hi: number): number {

@@ -6,9 +6,12 @@ import * as L from './ladder';
 import { spawnCar } from './traffic';
 import { newRider, type RiderSpec } from './rider';
 import { TRAIT_OF, traitAccel } from './traits';
-import { EVEN_LEVEL, newSeat, rivalSlot, seatId, seatSlot, seatsIn, type MoreSeat } from './seats';
+import { EVEN_LEVEL, knack, newSeat, rivalSlot, seatId, seatSlot, seatsIn, type MoreSeat } from './seats';
+import { through, type Fighter } from './build';
+import { Prng } from './rng';
+import { CLASSES } from './classes';
 import type { World } from './world';
-import type { SeatOpts, WorldOpts } from './types';
+import type { Rider, SeatOpts, WorldOpts } from './types';
 
 function addRider(w: World, o: RiderSpec): void {
   w.riders.push(newRider(w.riders.length, o));
@@ -21,15 +24,16 @@ function addHuman(w: World, k: number, s: SeatOpts, even: boolean, bats: boolean
     : (s.upgrades ?? { top: 0, steer: 0, hp: 0 });
   const v = L.VEHICLES[Math.min(Math.max(Math.floor(s.vehicle ?? 0), 0), L.VEHICLES.length - 1)];
   const at = seatSlot(k);
+  const b = w.build;
   addRider(w, {
     name: 'You',
     isPlayer: true,
     x: at.x,
     z: at.z,
-    top: C.PLAYER_BASE.top + v.top + up.top * L.UPGRADE_STEP.top,
-    steer: C.PLAYER_BASE.steer + v.steer + up.steer * L.UPGRADE_STEP.steer,
+    top: C.PLAYER_BASE.top + v.top + up.top * L.UPGRADE_STEP.top + (b ? b.top * 1e-3 : 0),
+    steer: (C.PLAYER_BASE.steer + v.steer + up.steer * L.UPGRADE_STEP.steer) * (b ? b.steer * 1e-3 : 1),
     hp: C.PLAYER_BASE.hp + v.hp + up.hp * L.UPGRADE_STEP.hp,
-    accel: C.PLAYER_BASE.accel + v.accel,
+    accel: (C.PLAYER_BASE.accel + v.accel) * (b ? b.accel * 1e-3 : 1),
     aggr: 0,
     aware: 1,
     body: C.PLAYER_BODY,
@@ -125,6 +129,36 @@ export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): Mo
     r.intentT = w.aiRng.int(C.TICK_HZ);
   }
   return n > 1 ? more : undefined;
+}
+
+/**
+ * Everyone's attack and defence, in a race that has a licence class, a league's rivals or the player's block
+ * (G02, WorldOpts). The class arms the whole field, the thugs too; the teammate has the block's `wing`.
+ */
+export function arm(w: World, opts: WorldOpts): void {
+  const set = (r: Rider, f: Fighter) => {
+    r.dealt = f.dealt;
+    r.taken = f.taken;
+  };
+  const foe = opts.cls === undefined ? 0 : CLASSES[opts.cls].foe[w.div.tier];
+  for (const r of w.riders) {
+    const own = opts.rivalBuild?.[r.id - 1];
+    if (r.isPlayer || r.ally) {
+      if (w.build) set(r, r.ally ? w.build.wing : w.build);
+    } else if (own && !r.thug) {
+      set(r, own);
+      r.top += own.top * 1e-3;
+    } else if (foe) set(r, { dealt: foe, taken: through(foe) });
+  }
+  if (!foe && !w.build && !opts.rivalBuild) return;
+  // where each side's leftovers start, anywhere in a blow: from nought, every race's first blow would do
+  // nothing at all on a rider 1% above the field
+  const at = new Prng(w.seed * 31 + 17);
+  w.due = [at.int(1024) / 1024, at.int(1024) / 1024];
+  if (!w.build) return;
+  const p = w.player;
+  p.steer *= knack(w, p, 'grip') || 1;
+  if (knack(w, p, 'two') > 1) p.spare = 'pan';
 }
 
 /** The traffic the race opens with, and the weapons lying on the road. */

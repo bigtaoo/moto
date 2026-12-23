@@ -10,7 +10,8 @@ import { pour } from './hazards';
 import { playerDowned } from './stunts';
 import { BOSS } from './fun';
 import { PERK } from './ladder';
-import { perkOf, seatOf, type Seat } from './seats';
+import { land } from './build';
+import { knack, seatOf, type Seat } from './seats';
 
 /** The player and the teammate they hired never land a blow on each other (src/sim/wingman.ts). */
 const friends = (a: Rider, b: Rider): boolean => (a.isPlayer ? b.ally : a.ally && b.isPlayer);
@@ -43,7 +44,7 @@ export function playerAttack(w: World, s: Seat, p: Rider): void {
   const K = C.CHARGE;
   if (inp.charge && p.state === 'ride' && !p.finished) {
     // the toilet rocket's knack: winds up twice as fast (src/sim/ladder.ts PERK)
-    p.charge = Math.min(K.full, p.charge + (s.perk === 'rocket' ? PERK.rocket : 1));
+    p.charge = Math.min(K.full, p.charge + (knack(w, p, 'rocket') * PERK.rocket || 1));
     if (p.charge >= K.min) p.speed *= K.drag;
     return;
   }
@@ -112,7 +113,9 @@ export function resolveAttack(w: World, r: Rider): void {
   if (--r.atkT > 0 || r.state !== 'ride' || r.airT > 0) return;
   const A = C.ATTACK;
   if (!r.isPlayer) r.speed *= A.selfSlow;
-  const reach = A.reachX + (r.weapon ? C.WEAPON[r.weapon].reach : 0) + 0.4 + r.power * C.CHARGE.reach;
+  // the office chair's knack: it swivels, and the swing finds a rider on either side
+  const swivel = knack(w, r, 'swivel');
+  const reach = (A.reachX + (r.weapon ? C.WEAPON[r.weapon].reach : 0) + 0.4 + r.power * C.CHARGE.reach) * (swivel || 1);
   // an AI rider swings at where its target was heading when it wound up: off that line by now, it misses them
   let dodged: Rider | null = null;
   if (!r.isPlayer && r.aim >= 0) {
@@ -123,8 +126,6 @@ export function resolveAttack(w: World, r: Rider): void {
   }
   let victim: Rider | null = null;
   let bestD = Infinity;
-  // the office chair's knack: it swivels, and the swing finds a rider on either side
-  const swivel = perkOf(w, r) === 'swivel';
   for (const o of w.riders) {
     if (o === r || o === dodged || o.state !== 'ride' || o.invT > 0 || o.airT > 0 || friends(r, o)) continue;
     if (w.road.apart(r.x, r.z, o.x, o.z)) continue;
@@ -161,7 +162,7 @@ export function resolveAttack(w: World, r: Rider): void {
 function strike(w: World, r: Rider, victim: Rider, counter: boolean): void {
   const A = C.ATTACK;
   // the boss is armoured: a blow does one damage (a full haymaker two) and barely moves it
-  const dmg = victim.boss
+  const base = victim.boss
     ? r.power >= 1
       ? 2
       : 1
@@ -169,12 +170,14 @@ function strike(w: World, r: Rider, victim: Rider, counter: boolean): void {
       r.hit +
       (counter ? A.counterDmg : 0) +
       (r.power >= 1 ? C.CHARGE.dmg : 0);
+  const dmg = land(w, r, victim, base);
   victim.hp -= dmg;
   victim.vx +=
     r.atkSide *
     (A.push + (r.weapon ? C.WEAPON[r.weapon].push : 0) + r.power * C.CHARGE.push) *
     (victim.boss ? BOSS.push : 1) *
-    (perkOf(w, r) === 'heavy' ? PERK.heavy : 1);
+    (knack(w, r, 'heavy') * PERK.heavy || 1) *
+    (r.isPlayer && w.build ? w.build.push * 1e-3 : 1);
   victim.latV = 0;
   victim.stagT = victim.isPlayer ? A.stagger.player : A.stagger.ai;
   victim.shoveT = C.SHOVE.ticks;
@@ -328,9 +331,9 @@ export function updatePickups(w: World): void {
     for (const r of w.riders) {
       if (r.state !== 'ride' || r.finished || r.thug || r.ally) continue;
       // the test scooter's knack: it picks things up from further off (src/sim/ladder.ts PERK)
-      const m = perkOf(w, r) === 'magnet' ? PERK.magnet : 1;
+      const m = knack(w, r, 'magnet') * PERK.magnet || 1;
       if (Math.abs(r.x - k.x) < 1.2 * m && Math.abs(r.z - k.z) < 1.6 * m) {
-        if (perkOf(w, r) === 'two' && r.weapon && !r.spare) r.spare = k.kind;
+        if (knack(w, r, 'two') && r.weapon && !r.spare) r.spare = k.kind;
         else {
           r.weapon = k.kind;
           r.strap = false; // picked up off the road: held in a hand, not strapped on

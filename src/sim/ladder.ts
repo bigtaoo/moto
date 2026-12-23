@@ -2,6 +2,8 @@
 // Read it on its own: everything that asks where in the career a player stands takes
 // `import * as L from './ladder'`, not the whole of config.ts.
 
+import { CLASSES, CLASS_TOP } from './classes';
+
 export const UPGRADE_STEP = { top: 1.4, steer: 0.9, hp: 1 };
 /**
  * Levels per upgrade. Toughness stops early and stops hard: six levels put the dummy on eleven hit points
@@ -160,7 +162,8 @@ export interface Stage extends Division {
  */
 export const ENDLESS = { top: 0.45, mind: 0.02, mindMax: 0.16, hpEvery: 3, traffic: 0.03, trafficMax: 6, prize: 0.15 };
 
-export function stage(div: number, tier: number, plus = 0): Stage {
+/** A division as raced in a season. `cls` past 0: a licence class above D, with speeds of its own (classes.ts). */
+export function stage(div: number, tier: number, plus = 0, cls = 0): Stage {
   const d = DIVISIONS[Math.max(0, Math.min(DIVISIONS.length - 1, div))];
   const ti = Math.max(0, Math.min(TIERS.length - 1, tier));
   const t = TIERS[ti];
@@ -170,7 +173,7 @@ export function stage(div: number, tier: number, plus = 0): Stage {
     ...d,
     name: (ti ? `${t.name} ${d.name}` : d.name) + (n ? ` +${n}` : ''),
     tier: ti,
-    top: t.top[DIVISIONS.indexOf(d)] + n * E.top,
+    top: (cls ? CLASS_TOP[ti][DIVISIONS.indexOf(d)] + CLASSES[cls].top : t.top[DIVISIONS.indexOf(d)]) + n * E.top,
     mind: d.mind + t.mind + Math.min(E.mindMax, n * E.mind),
     hp: t.hp + Math.floor(n / E.hpEvery),
     dmg: t.dmg,

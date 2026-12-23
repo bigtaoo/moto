@@ -20,10 +20,11 @@ export function bowl(w: World, r: Rider): void {
     r.slide += x - r.x;
     r.x = x;
   }
+  const near = w.build ? w.build.bowl * 1e-3 : 1;
   for (const o of w.riders) {
     if (r.bowled >= BOWL.max) return;
     if (o === r || o.state !== 'ride' || o.airT > 0 || o.invT > 0) continue;
-    if (Math.abs(o.x - r.x) > BOWL.x || Math.abs(o.z - r.z) > BOWL.z) continue;
+    if (Math.abs(o.x - r.x) > BOWL.x * near || Math.abs(o.z - r.z) > BOWL.z * near) continue;
     r.bowled++;
     r.atkSide = o.x >= r.x ? 1 : -1;
     o.hitBy = r.id;

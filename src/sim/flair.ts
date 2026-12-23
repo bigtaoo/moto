@@ -44,7 +44,7 @@ export const stuntPay = (f: Flair): number => f.bowlPay + f.tauntPay + f.bossPay
 export function chainKo(w: World, s: Seat, p: Rider): void {
   const f = s.flair;
   f.chain = f.chainT > 0 ? f.chain + 1 : 1;
-  f.chainT = Math.round(C.FLAIR.chainS * C.TICK_HZ);
+  f.chainT = Math.round(C.FLAIR.chainS * C.TICK_HZ * (w.build ? w.build.chain * 1e-3 : 1));
   f.best = Math.max(f.best, f.chain);
   if (f.chain < 2) return;
   const pay = C.FLAIR.chainPay * Math.min(f.chain - 1, C.FLAIR.chainMax);

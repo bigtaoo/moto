@@ -37,7 +37,8 @@ import { leaderThreats } from './threats';
 import { openerScuffle, type Scuffle } from './opener';
 import { newFlair, updateFlair } from './flair';
 import { resetMemory } from './rider';
-import { lineUp, openRoad } from './field';
+import { arm, lineUp, openRoad } from './field';
+import type { Build } from './build';
 import { gridSteer, controlSeat } from './control';
 import { moveRider } from './move';
 import { gone, humansDone, leadHuman, nearestHuman, seatsIn, type MoreSeat, type Seat } from './seats';
@@ -167,16 +168,22 @@ export class World {
    * score and flair above. Never set in single player: an own field here would move the golden hash.
    */
   declare readonly more?: readonly MoreSeat[];
+  /** The player's progression (WorldOpts.build). Never set without one, for the same reason. */
+  declare readonly build?: Build;
+  /** What each side's last blow left over (build.ts `land`): the player's, the field's. */
+  declare due?: [number, number];
 
   constructor(opts: WorldOpts) {
     const multi = seatsIn(opts) > 1;
+    const lab = !multi && !opts.even; // the three progression options are single player's (G02)
     this.seed = opts.seed;
     this.chase = opts.chase === true && !multi;
     this.mutator = opts.mutator ?? null;
     const mut = this.mutator;
     const bats = mut === 'bats';
     this.divIndex = clamp(Math.floor(opts.div ?? 0), 0, L.DIVISIONS.length - 1);
-    this.div = L.stage(this.divIndex, Math.floor(opts.tier ?? 0), opts.endless ?? 0);
+    this.div = L.stage(this.divIndex, Math.floor(opts.tier ?? 0), opts.endless ?? 0, lab ? opts.cls : 0);
+    if (lab && opts.build) (this as { build?: Build }).build = opts.build;
     this.rookie = multi ? -1 : Math.floor(opts.rookie ?? -1);
     const rk = this.chase ? -1 : this.rookie;
     this.length = opts.length ?? Math.round(C.RACE_LEN * this.div.len * C.rookieEase(rk, 'len'));
@@ -208,6 +215,7 @@ export class World {
     this.heatCap = opts.heatCap ?? LAW.HEAT.max;
     const more = lineUp(this, opts, rk, bats);
     this.gridX = this.player.x;
+    if (lab) arm(this, opts);
     if (more) (this as { more?: readonly MoreSeat[] }).more = more;
     if (this.chase) chaseSetup(this);
     if (opts.boss && !this.chase) crownBoss(this);
