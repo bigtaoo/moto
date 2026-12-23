@@ -15,6 +15,7 @@ import type { World } from './sim/world';
 import type { Save } from './meta';
 import { isOpen } from './opens';
 import type { DayOut } from './tomorrow';
+import type { LabEnd } from './lab/core/run';
 
 /** What the daily challenge keeps on the save: the day it is for, the best score set on it, and the runs. */
 export interface DailyRace {
@@ -59,6 +60,8 @@ export interface DailyRaceResult {
   pts: number;
   /** S19: the day's races and tomorrow's gift (src/tomorrow.ts). */
   day?: DayOut;
+  /** G01: what the crash lab made of the race, once it has settled it (src/lab/core/run.ts). */
+  lab?: Promise<LabEnd | null>;
 }
 
 /**

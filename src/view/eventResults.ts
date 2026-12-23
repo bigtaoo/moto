@@ -12,6 +12,7 @@ import { row } from './resultBits';
 import { icon } from './icons';
 import '../style.live.css';
 import type { DayOut } from '../tomorrow';
+import type { LabEnd } from '../lab/core/run';
 
 export interface EventResult {
   score: DailyScore;
@@ -23,6 +24,8 @@ export interface EventResult {
   on: boolean;
   /** S19: the day's races and tomorrow's gift (src/tomorrow.ts). */
   day?: DayOut;
+  /** G01: what the crash lab made of the race, once it has settled it (src/lab/core/run.ts). */
+  lab?: Promise<LabEnd | null>;
 }
 
 export interface EventActions {

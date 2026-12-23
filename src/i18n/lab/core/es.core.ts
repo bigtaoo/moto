@@ -1,0 +1,11 @@
+import type { CoreKey } from './en.core';
+
+export const WORDS: Record<CoreKey, string> = {
+  // G01
+  cards: 'Cartas',
+  data: 'Datos de choque',
+  gear: 'Equipo',
+  power: 'Poder',
+  class: 'Clase {c}',
+  legend: 'Leyenda',
+};

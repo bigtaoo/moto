@@ -22,7 +22,10 @@ vi.mock('./saveStore', async (orig) => {
   return { ...m, store };
 });
 vi.mock('./funnel', () => ({ event: (name: string, data?: unknown) => host.events.push({ name, data }) }));
-vi.mock('./raceEnd', () => ({ tallyLater: () => host.tallied++ }));
+vi.mock('./raceEnd', () => ({
+  tallyLater: () => host.tallied++,
+  labEnd: (_s: unknown, kind: string) => Promise.resolve(kind),
+}));
 vi.mock('./boardGuard', () => ({
   dailyWrong: () => null,
   submitSane: (...a: unknown[]) => host.submitted.push(a),

@@ -6,7 +6,7 @@
 import { dailyScore } from './dailyDay';
 import { settleEvent, liveEvent, eventFree } from './events';
 import { storeSave } from './meta';
-import { tallyLater } from './raceEnd';
+import { labEnd, tallyLater } from './raceEnd';
 import { dayMult } from './rewards';
 import * as L from './sim/ladder';
 import * as funnel from './funnel';
@@ -30,6 +30,7 @@ export function finishEvent(c: SideCtx, w: World, f: Free, falls: number): void 
   const day = raceDay(save, dayOf(now), 'event'); // S19
   storeSave(save);
   tallyLater(save, w, falls);
+  const lab = labEnd(save, 'event', { w, falls, paid: out.cash });
   funnel.event('ev_end', {
     w: ev.w,
     score: score.total,
@@ -44,7 +45,7 @@ export function finishEvent(c: SideCtx, w: World, f: Free, falls: number): void 
   const live = liveEvent(now);
   const on = live !== null && live.w === ev.w;
   c.shown();
-  c.results.showEvent({ score, out, id: ev.id, mut: f.mut ?? 'lowgrav', on, day }, save, {
+  c.results.showEvent({ score, out, id: ev.id, mut: f.mut ?? 'lowgrav', on, day, lab }, save, {
     again: () => {
       const e = liveEvent(gameNow());
       if (!e) return c.home();

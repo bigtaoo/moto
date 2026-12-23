@@ -78,6 +78,13 @@ const STEPS: ((s: RawSave) => void)[] = [
   (s) => {
     s.open = keptAt(Math.max(0, Math.floor(num(s.races))));
   },
+  // v6 -> v7 (G01): the crash lab's record. Only the shared part is made here, with the races run up to this
+  // moment: a department that finds no record of its own yet pays for those races (src/lab/core/run.ts).
+  // Later departments add their own part under `lab`, so the progression plan needs no further step.
+  (s) => {
+    const played = Math.max(0, Math.floor(num(s.played)), Math.floor(num(s.races)));
+    s.lab = { ...obj(s.lab), core: { ...obj(obj(s.lab)?.core), played } };
+  },
 ];
 
 /** The version a save written by this build carries. */

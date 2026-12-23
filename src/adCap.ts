@@ -42,3 +42,22 @@ export function countAd(save: Save, slot: string): void {
 
 /** Whether today's cap on a double offer is not spent yet. */
 export const doubleLeft = (save: Save, slot: Double): boolean => adsToday(save, slot) < DOUBLE_CAP[slot];
+
+/** G01: the crash lab's five offers (docs/养成系统方案.md §8.3), each one the player's own tap: a box's three
+ *  things instead of one, the idle income doubled, the flea market drawn again, a contract swapped, a rally's
+ *  warranty card back. The departments ask `labAdLeft` before showing the button and `countAd` once it paid. */
+export type LabAd = 'box_all' | 'idle_double' | 'market_draw' | 'deal_swap' | 'rally_card';
+export const LAB_AD_CAP: Record<LabAd, number> = {
+  /** A long day opens eight or so boxes; the free pick stays the rule. */
+  box_all: 5,
+  /** The purse fills in 8 hours: three a day is every full one. */
+  idle_double: 3,
+  /** One a day (design §5.9); after it a redraw costs money. */
+  market_draw: 1,
+  deal_swap: 3,
+  /** One a rally at most, which the rally itself counts. */
+  rally_card: 3,
+};
+
+/** Whether today's cap on one of the lab's offers is not spent yet. */
+export const labAdLeft = (save: Save, slot: LabAd): boolean => adsToday(save, slot) < LAB_AD_CAP[slot];

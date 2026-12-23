@@ -33,7 +33,10 @@ const LAZY_EACH_GZ_KB = 12;
 // voices, the menu and 79 words only lazy screens read out of it, which took the total from 73.8 to 80.9,
 // and the round's other cards add screens of their own. Twenty more is about eight more
 // screens the size of the ones there are. Raise it again only with a card's reason written here.
-const LAZY_TOTAL_GZ_KB = 100;
+// 400 from G01 (12-23): the crash lab (docs/养成系统方案.md §8.2, decided in its §10) is ten departments and five
+// ways to race, each with its rules, its page and about sixty words in fifteen languages. The first screen and
+// the cap on each chunk stay as they were: nobody downloads more before their first race, or at any one tap.
+const LAZY_TOTAL_GZ_KB = 400;
 const TOTAL_MB = 6;
 const FIRST_CSS_GZ_KB = 20;
 
@@ -57,6 +60,10 @@ const TALK = new RegExp(`^talk\\.(?:${EVERY.join('|')})-[A-Za-z0-9_-]+\\.js$`);
 // player fetches one of those too, so together they count as one lazy chunk: the heaviest. T17: English
 // moved out of src/i18n/late.ts into a chunk of its own (`en.late`), the same as the others.
 const LATE = new RegExp(`^(?:${EVERY.join('|')})\\.late-[A-Za-z0-9_-]+\\.js$`);
+// G01: and the crash lab's (src/i18n/lab.ts): a group a department, `xx.<directory>-hash.js`, for each
+// directory under src/i18n/lab/. A player fetches one of each group, so each counts once, at its heaviest.
+const GROUPS = readdirSync(new URL('../src/i18n/lab/', import.meta.url));
+const LAB = new RegExp(`^(?:${EVERY.join('|')})\\.(${GROUPS.join('|')})-[A-Za-z0-9_-]+\\.js$`);
 // a static import or re-export of a sibling chunk: `from"./x.js"` or `import"./x.js"`. A dynamic
 // `import("./x.js")` has a parenthesis between the two and is not matched, which is the point.
 const STATIC = /(?:\bfrom|\bimport)\s*["']\.\/([^"']+\.js)["']/g;
@@ -99,6 +106,7 @@ let lang = 0;
 let lazyTotal = 0;
 let talk = 0;
 let late = 0;
+const groups = new Map(); // department -> its heaviest language
 const lazy = [];
 for (const [r, n] of gz) {
   const name = r.slice(r.lastIndexOf('/') + 1);
@@ -106,7 +114,10 @@ for (const [r, n] of gz) {
   else if (LANG.test(name)) lang = Math.max(lang, n);
   else if (TALK.test(name)) talk = Math.max(talk, n);
   else if (LATE.test(name)) late = Math.max(late, n);
-  else {
+  else if (LAB.test(name)) {
+    const g = LAB.exec(name)[1];
+    groups.set(g, Math.max(groups.get(g) ?? 0, n));
+  } else {
     lazy.push([name, n]);
     lazyTotal += n;
   }
@@ -118,6 +129,10 @@ if (talk) {
 if (late) {
   lazy.push(['late words (heaviest language)-xxxxxxxx.js', late]);
   lazyTotal += late;
+}
+for (const [g, n] of groups) {
+  lazy.push([`${g} words (heaviest language)-xxxxxxxx.js`, n]);
+  lazyTotal += n;
 }
 let total = 0;
 for (const buf of files.values()) total += buf.length;

@@ -1,0 +1,6 @@
+/* G01: the crash lab's rows on the results cards (src/view/lab/rows.ts), one under the other. */
+.labrows {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+}

@@ -27,6 +27,7 @@ import { addDare } from './dareCard';
 import { load } from '../lazy';
 import { eventHtml, type EventResult, type EventActions } from './eventResults';
 import { addDay } from './dayBits';
+import { addLab } from './labBits';
 import { AutoNext } from './autoNext';
 import '../style.road.css';
 
@@ -117,6 +118,7 @@ export class ResultsScreen {
     this.el.classList.remove('road');
     card.innerHTML = shiftHtml(r, save);
     addDay(card, r.day);
+    void addLab(card, r.lab);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
     };
@@ -135,6 +137,7 @@ export class ResultsScreen {
     this.el.classList.remove('road');
     card.innerHTML = freeHtml(r, save, can);
     addDay(card, r.day);
+    void addLab(card, r.lab);
     addDare(card, r.name);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
@@ -153,6 +156,7 @@ export class ResultsScreen {
     this.el.classList.remove('road');
     card.innerHTML = dailyRaceHtml(r, save);
     addDay(card, r.day);
+    void addLab(card, r.lab);
     addDare(card, r.name);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
@@ -170,6 +174,7 @@ export class ResultsScreen {
     this.el.classList.remove('road');
     card.innerHTML = eventHtml(r, save);
     addDay(card, r.day);
+    void addLab(card, r.lab);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
     };
@@ -196,6 +201,7 @@ export class ResultsScreen {
     card.innerHTML = `<div class="head"><div class="post ${p < 4 ? `p${p}` : 'low'}"><div class="dia"><span>${t('place', { o: ord(p) }).replace(/\d+(st|nd|rd|th|re|e|\.º|º|\.|-е)?/, '<b>$&</b>')}</span></div></div>${more(res, d, n, extra)}</div><div class="side">${routeHtml(res.league)}<button class="primary again">${againLabel(res.league)}</button><div class="dayrow">${n >= NEW.double && res.double > 0 && !res.doubled ? `<button class="double"><span>${icon('play')} ${tl('double', { n: res.double })}</span><small>${tl('watchAd')}</small></button>` : ''}${garageButton(save)}</div></div>`;
     this.el.classList.add('road');
     addDay(card, res.day);
+    void addLab(card, res.lab);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
     };

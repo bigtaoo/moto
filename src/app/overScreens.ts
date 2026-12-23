@@ -35,6 +35,9 @@ const highlight = () =>
     { loud: false },
   );
 
+/** G01: the crash lab's rules, there by the flag (src/raceEnd.ts `labEnd`). */
+const lab = () => load('lab', () => import('../lab/core/run'), { loud: false }).then((m) => m?.lab.preload());
+
 /** What the over-screens need from the Director. */
 export interface OverCtx {
   flow: GameFlow;
@@ -77,6 +80,7 @@ export class OverScreens {
     void showcase();
     void podium();
     void highlight();
+    void lab();
   }
 
   private put(o: Over, up: { frame(dt: number): void } | null): boolean {

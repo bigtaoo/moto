@@ -1,0 +1,161 @@
+// G01: what the lab does as a whole -- settle a race, open a page's rules, collect the numbers -- by asking
+// each department in registry order. Chunk `lab`, fetched at every race start (src/app/overScreens.ts
+// `prefetch`) so it is there at the flag; the departments' own rules come with it, one chunk each.
+//
+// Departments do not stand or fall together: a chunk that does not come, or one that throws, leaves its own
+// department out of this race and the others are settled as ever.
+
+import type { Save } from '../../meta';
+import { storeSave } from '../../meta';
+import { load } from '../../lazy';
+import type { World } from '../../sim/world';
+import type { Add, DeptId, Finish, RaceKind, Rules, Shell, Step } from './dept';
+import { SHELLS } from './registry';
+import { coreOf, hasPart, part } from './state';
+
+/** A race as the lab settled it: what each department had to say, in registry order. */
+export interface LabEnd {
+  save: Save;
+  finish: Finish;
+  notes: { shell: Shell; note: unknown }[];
+  /** A row changed the save: store it (the view never does so itself, src/layers.test.ts). */
+  changed: () => void;
+}
+
+/** A race as its own settlement hands it over (src/raceEnd.ts `labEnd`). */
+export interface Ended {
+  /** Null: the launch, or an online race. */
+  w: World | null;
+  /** Times the player came off. */
+  falls: number;
+  /** What the race paid. */
+  paid: number;
+  /** Left out: the world's player's, 0 without a world. */
+  place?: number;
+  /** Left out: `shareOf` the kind. */
+  share?: number;
+}
+
+/** What a race counts for in xp, data and boxes: a cup race whole, everything else half (design §2, §5). */
+export const shareOf = (kind: RaceKind): number => (kind === 'cup' ? 1 : 0.5);
+
+/** An error in one department must be reported and must not stop the others: out of the way it goes to the
+ *  window's own handler, which sends `error_report {js_error}` (src/errorReport.ts). */
+const report = (e: unknown): void =>
+  queueMicrotask(() => {
+    throw e;
+  });
+
+export class Lab {
+  private readonly rules = new Map<DeptId, Rules>();
+  private readonly built: readonly Shell[];
+
+  constructor(
+    shells: readonly Shell[],
+    private readonly fail: (e: unknown) => void = report,
+  ) {
+    this.built = shells.filter((s) => s.ready);
+  }
+
+  /** Whether any department is built. */
+  get any(): boolean {
+    return this.built.length > 0;
+  }
+
+  /** A department that is built, or null. */
+  shell(id: DeptId): Shell | null {
+    return this.built.find((s) => s.id === id) ?? null;
+  }
+
+  /** Fetch the rules of every department that is built, quietly; one that failed is asked for again the next
+   *  time. Never rejects. */
+  async preload(): Promise<void> {
+    await Promise.all(
+      this.built.map(async (s) => {
+        if (!s.rules || this.rules.has(s.id)) return;
+        const m = await load(`lab.${s.id}`, s.rules, { loud: false });
+        if (m) this.rules.set(s.id, m.rules);
+      }),
+    );
+  }
+
+  /** Whether what `id` needs to be used is here; one without rules needs nothing. */
+  has(id: DeptId): boolean {
+    return !this.shell(id)?.rules || this.rules.has(id);
+  }
+
+  /** The departments whose rules are in, in registry order. */
+  private *in(): Generator<[DeptId, Rules]> {
+    for (const s of this.built) {
+      const r = this.rules.get(s.id);
+      if (r) yield [s.id, r];
+    }
+  }
+
+  private guard<T>(f: () => T): T | undefined {
+    try {
+      return f();
+    } catch (e) {
+      this.fail(e);
+      return undefined;
+    }
+  }
+
+  /** Give each department that finds no part of its own its first one, with the pay for the races run before
+   *  the lab (`Rules.first`). True: the save has changed. */
+  enter(save: Save): boolean {
+    let changed = false;
+    for (const [id, r] of this.in()) {
+      if (id === 'core' || !r.first || hasPart(save, id)) continue;
+      changed = true;
+      part(save, id); // before the pay, so that one that throws half way is not paid again at the next race
+      this.guard(() => r.first?.(save, coreOf(save).played));
+    }
+    return changed;
+  }
+
+  /** Settle a race: null when no department is built. Stores the save if there was anything to settle. */
+  async settle(save: Save, kind: RaceKind, e: Ended, now: number): Promise<LabEnd | null> {
+    if (!this.any) return null;
+    const finish: Finish = {
+      kind,
+      now,
+      ...e,
+      place: e.place ?? e.w?.player.place ?? 0,
+      share: e.share ?? shareOf(kind),
+    };
+    await this.preload();
+    this.enter(save);
+    const notes: LabEnd['notes'] = [];
+    for (const [id, r] of this.in()) {
+      const shell = this.shell(id);
+      if (!shell) continue;
+      notes.push({ shell, note: this.guard(() => r.settle?.(save, finish)) });
+    }
+    storeSave(save);
+    return { save, finish, notes, changed: () => storeSave(save) };
+  }
+
+  /** What each department adds to the player's numbers now, in registry order (G03 sums them). */
+  adds(save: Save, now: number): { id: DeptId; add: Add }[] {
+    return [...this.in()].flatMap(([id, r]) => {
+      const add = this.guard(() => r.add?.(save, now));
+      return add ? [{ id, add }] : [];
+    });
+  }
+
+  /** What each department has for sale next (G03's three cheapest). */
+  steps(save: Save, now: number): { id: DeptId; step: Step }[] {
+    return [...this.in()].flatMap(([id, r]) =>
+      (this.guard(() => r.next?.(save, now)) ?? []).map((step) => ({ id, step })),
+    );
+  }
+
+  /** The red dot of department `id`: how many things wait there. */
+  dot(save: Save, id: DeptId, now: number): number {
+    return this.guard(() => this.rules.get(id)?.dot?.(save, now)) ?? 0;
+  }
+}
+
+/** The game's lab. */
+export const lab = new Lab(SHELLS);

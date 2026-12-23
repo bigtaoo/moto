@@ -1,0 +1,208 @@
+// G01: the shells, a race settled by the departments in order, and a page opened by a tap -- each also with
+// a chunk that does not come and a department that throws.
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { parseSave, type Save } from '../../meta';
+import type { World } from '../../sim/world';
+import type { Host, Rules, Shell } from './dept';
+
+const h = vi.hoisted(() => ({ saved: 0, events: [] as string[] }));
+vi.mock('../../meta', async (orig) => ({
+  ...(await orig<typeof import('../../meta')>()),
+  storeSave: () => h.saved++,
+}));
+vi.mock('../../funnel', () => ({ event: (name: string) => h.events.push(name) }));
+
+const { Lab, shareOf } = await import('./run');
+const { openDept } = await import('./open');
+const { SHELLS } = await import('./registry');
+const { part } = await import('./state');
+const { give } = await import('./wallet');
+const { onLazyFail } = await import('../../lazy');
+
+const app = {} as HTMLElement;
+const old = (played: number): Save => parseSave(JSON.stringify({ v: 7, played, lab: { core: { played } } }));
+const make = (id: Shell['id'], rules: Rules, more: Partial<Shell> = {}): Shell => ({
+  id,
+  ready: true,
+  rules: () => Promise.resolve({ rules }),
+  ...more,
+});
+const race = { w: null, falls: 2, paid: 300, place: 3 };
+const gone = () => Promise.reject(new Error('offline'));
+
+let failed: [string, boolean][] = [];
+beforeEach(() => {
+  h.saved = 0;
+  h.events.length = 0;
+  failed = [];
+  onLazyFail((what, loud) => failed.push([what, loud]));
+});
+
+describe('the registry', () => {
+  it('holds every directory of src/lab once, in the order the plan fixed', () => {
+    const ids = SHELLS.map((s) => s.id);
+    expect(ids.join(' ')).toBe(
+      'core lobby archive box mods research sponsor licence gear rally crew trophy market train tower league hunt',
+    );
+    const dirs = readdirSync(join(__dirname, '..'), { withFileTypes: true }).filter((d) => d.isDirectory());
+    expect([...ids].sort()).toEqual(dirs.map((d) => d.name).sort());
+  });
+
+  it('has something behind each shell that says it is ready', () => {
+    for (const s of SHELLS) if (s.ready) expect(s.rules ?? s.page ?? s.row, s.id).toBeTypeOf('function');
+  });
+});
+
+describe('settling', () => {
+  it('does nothing at all while no department is built', async () => {
+    const s = old(9);
+    const before = JSON.stringify(s);
+    expect(await new Lab([{ id: 'box', ready: false }]).settle(s, 'cup', race, 1)).toBeNull();
+    expect([JSON.stringify(s), h.saved, h.events, failed]).toEqual([before, 0, [], []]);
+  });
+
+  it('asks the departments in registry order and stores the save once', async () => {
+    const order: string[] = [];
+    const say = (id: Shell['id']) =>
+      make(id, {
+        settle: (s, f) => {
+          order.push(id);
+          give(s, { cash: f.paid * f.share }, id);
+          return `${id} ${f.kind} ${f.place} ${f.falls} ${f.now}`;
+        },
+      });
+    const s = old(0);
+    s.cash = 0;
+    const end = await new Lab([say('archive'), say('box'), make('mods', {})]).settle(s, 'free', race, 77);
+    expect(order).toEqual(['archive', 'box']);
+    expect(end?.notes.map((n) => n.note)).toEqual(['archive free 3 2 77', 'box free 3 2 77', undefined]);
+    expect([s.cash, h.saved, h.events]).toEqual([300, 1, ['wallet', 'wallet']]);
+    end?.changed();
+    expect(h.saved).toBe(2);
+  });
+
+  it('counts a cup race whole and the others half, unless the mode says', async () => {
+    expect([shareOf('cup'), shareOf('online'), shareOf('launch')]).toEqual([1, 0.5, 0.5]);
+    const lab = new Lab([make('archive', { settle: (_s, f) => [f.share, f.place] })]);
+    const w = { player: { place: 5 } } as unknown as World;
+    const note = async (kind: 'cup' | 'tower', e: object) =>
+      (await lab.settle(old(0), kind, { ...race, ...e }, 1))?.notes[0].note;
+    expect(await note('cup', {})).toEqual([1, 3]);
+    expect(await note('tower', { share: 1.5 })).toEqual([1.5, 3]);
+    expect((await lab.settle(old(0), 'cup', { w, falls: 0, paid: 0 }, 1))?.notes[0].note).toEqual([1, 5]);
+    expect((await lab.settle(old(0), 'launch', { w: null, falls: 0, paid: 0 }, 1))?.notes[0].note).toEqual([0.5, 0]);
+  });
+
+  it('pays for the races run before the lab once, whenever a department is first there', async () => {
+    const paid: number[] = [];
+    const first = (s: Parameters<NonNullable<Rules['first']>>[0], races: number) => {
+      paid.push(races);
+      part(s as Save, 'box').got = races;
+    };
+    const s = old(120);
+    await new Lab([make('box', { first })]).settle(s, 'cup', race, 1);
+    await new Lab([make('box', { first })]).settle(s, 'cup', race, 2);
+    const back = parseSave(JSON.stringify(s));
+    expect(new Lab([make('box', { first })]).enter(back)).toBe(false);
+    expect([paid, back.lab.box]).toEqual([[120], { got: 120 }]);
+  });
+
+  it('goes on without a department that throws, reports it, and does not pay it twice', async () => {
+    const errs: unknown[] = [];
+    let n = 0;
+    const lab = new Lab(
+      [
+        make('archive', {
+          first: () => {
+            n++;
+            throw new Error('first');
+          },
+          settle: () => {
+            throw new Error('settle');
+          },
+          add: () => {
+            throw new Error('add');
+          },
+        }),
+        make('box', { settle: () => 'ok', add: () => ({ attack: 5 }), dot: () => 2 }),
+      ],
+      (e) => errs.push((e as Error).message),
+    );
+    const s = old(3);
+    for (const now of [1, 2]) expect((await lab.settle(s, 'cup', race, now))?.notes[1].note).toBe('ok');
+    expect([n, errs]).toEqual([1, ['first', 'settle', 'settle']]);
+    expect(lab.adds(s, 1)).toEqual([{ id: 'box', add: { attack: 5 } }]);
+    expect([lab.dot(s, 'box', 1), lab.dot(s, 'archive', 1), lab.dot(s, 'rally', 1)]).toEqual([2, 0, 0]);
+  });
+
+  it('goes on without a chunk that does not come, and asks for it again at the next race', async () => {
+    let up = false;
+    const rules: Rules = { settle: () => 'here' };
+    const lab = new Lab([
+      make('archive', {}, { rules: () => (up ? Promise.resolve({ rules }) : gone()) }),
+      make('box', { settle: () => 'ok' }),
+    ]);
+    const heard = async () => (await lab.settle(old(0), 'cup', race, 1))?.notes.map((n) => n.note);
+    expect(await heard()).toEqual(['ok']);
+    expect(failed).toEqual([['lab.archive', false]]); // reported, nothing said to the player
+    up = true;
+    expect(await heard()).toEqual(['here', 'ok']);
+  });
+
+  it('collects what can be bought next with whose it is', async () => {
+    const step = { key: 'k', name: () => 'K', cost: { cash: 5 }, add: {}, open: true };
+    const lab = new Lab([make('box', {}), make('mods', { next: () => [step] })]);
+    await lab.preload();
+    expect(lab.steps(old(0), 1)).toEqual([{ id: 'mods', step }]);
+  });
+});
+
+describe('a page', () => {
+  it('opens with its rules in and the first pay made, and stores what it changes', async () => {
+    let host: Host | null = null;
+    const redraw = vi.fn();
+    const first = vi.fn();
+    const lab = new Lab([make('box', { first }, { page: () => Promise.resolve({ open: (x) => (host = x) }) })]);
+    const s = old(8);
+    expect(await openDept('box', s, app, redraw, lab)).toBe(true);
+    expect([first.mock.calls[0][1], h.saved]).toEqual([8, 1]);
+    (host as unknown as Host).changed();
+    expect([h.saved, redraw.mock.calls.length]).toEqual([2, 1]);
+  });
+
+  it('that is not built does not open, and says nothing', async () => {
+    expect(await openDept('box', old(0), app)).toBe(false);
+    expect(failed).toEqual([]);
+  });
+
+  it('whose chunk does not come tells the player, and the same tap works once it does', async () => {
+    let up = { page: false, rules: true };
+    const open = vi.fn();
+    const lab = new Lab([
+      make(
+        'box',
+        {},
+        {
+          page: () => (up.page ? Promise.resolve({ open }) : gone()),
+          rules: () => (up.rules ? Promise.resolve({ rules: {} }) : gone()),
+        },
+      ),
+    ]);
+    const s = old(5);
+    expect(await openDept('box', s, app, undefined, lab)).toBe(false);
+    expect(failed).toEqual([['lab.box.page', true]]);
+    up = { page: true, rules: true };
+    expect(await openDept('box', s, app, undefined, lab)).toBe(true);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not open without its rules', async () => {
+    const open = vi.fn();
+    const lab = new Lab([make('box', {}, { page: () => Promise.resolve({ open }), rules: gone })]);
+    expect(await openDept('box', old(5), app, undefined, lab)).toBe(false);
+    expect(failed[failed.length - 1]).toEqual(['lab.box.page', true]);
+    expect([open.mock.calls.length, h.saved]).toEqual([0, 0]);
+  });
+});

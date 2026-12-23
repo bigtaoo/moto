@@ -25,6 +25,7 @@ import type { ShiftActions, FreeActions, DailyRaceActions } from './sideResults'
 import type { ResultsScreen } from './resultsScreen';
 import type { EventResult, EventActions } from './eventResults';
 import type { DayOut } from '../tomorrow';
+import type { LabEnd } from '../lab/core/run';
 
 export interface League {
   /** The division this race was in. */
@@ -83,6 +84,8 @@ export interface RaceResult {
   doubled: boolean;
   /** S19: the day's races and tomorrow's gift after this race (src/tomorrow.ts). */
   day?: DayOut;
+  /** G01: what the crash lab made of the race, once it has settled it (src/lab/core/run.ts). */
+  lab?: Promise<LabEnd | null>;
 }
 
 export interface ResultActions {

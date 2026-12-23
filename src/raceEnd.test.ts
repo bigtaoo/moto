@@ -26,7 +26,8 @@ vi.mock('./platform', async (orig) => ({
   rewardedReady: () => host.ad,
 }));
 
-const { settleWorld } = await import('./raceEnd');
+const { labEnd, settleWorld } = await import('./raceEnd');
+const { lab } = await import('./lab/core/run');
 
 /** A bot race run to the finish, with the save it should be paid into. */
 function raced(opts: ConstructorParameters<typeof World>[0] = { seed: 7 }): { w: World; save: Save } {
@@ -152,5 +153,20 @@ describe('a cup race settles into the save', () => {
       cashAfterOne + res.earned + res.daily.cash + res.daily.firstWin + res.ach.reduce((n, a) => n + a.pay, 0),
     );
     expect(save.life.kos).toBe(one.kos + res.kos);
+  });
+});
+
+describe('the crash lab at the flag (G01)', () => {
+  it('has its say after the race is paid and stored', async () => {
+    host.saved.length = 0;
+    const { w, save } = raced();
+    const res = settleWorld(save, w, 2);
+    expect(host.saved.length).toBe(1);
+    const before = JSON.stringify(save);
+    const end = await res.lab;
+    if (lab.any) return expect(end?.finish).toMatchObject({ kind: 'cup', share: 1, falls: 2, place: res.place });
+    // no department is built: nothing settled, nothing stored, the save as it was
+    expect([end, host.saved.length, JSON.stringify(save)]).toEqual([null, 1, before]);
+    expect(await labEnd(save, 'launch', { w: null, falls: 0, paid: 5 })).toBeNull();
   });
 });

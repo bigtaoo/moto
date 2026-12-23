@@ -20,7 +20,7 @@ import { storeSave, type Save } from '../meta';
 import { countAd } from '../adCap';
 import { FIRST_CUP, isFinale } from '../cup';
 import { pickDiv } from '../garageRules';
-import { settleWorld } from '../raceEnd';
+import { labEnd, settleWorld } from '../raceEnd';
 import { shopActions } from '../shopping';
 import { finishFree, finishShift, finishDaily, type SideCtx } from '../sideRaces';
 import { hintNeed, type SlapCoach, type StartCoach } from '../coach';
@@ -397,9 +397,10 @@ export class Director {
     home: this.goHome,
     len: this.parts.len,
     app: this.parts.app,
-    pay: (cash) => {
-      this.save.cash += cash;
+    pay: (paid, place) => {
+      this.save.cash += paid;
       storeSave(this.save);
+      void labEnd(this.save, 'online', { w: null, falls: 0, paid, place }); // G01
     },
   });
 

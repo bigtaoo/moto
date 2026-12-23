@@ -13,6 +13,7 @@ import { isOpen } from './opens';
 import { reached } from './garageRules';
 import { stageLabel, stageName } from './names';
 import type { DayOut } from './tomorrow';
+import type { LabEnd } from './lab/core/run';
 
 /** A track the player can ride: a division of a season they have been in. */
 export interface Scene {
@@ -115,6 +116,8 @@ export interface FreeResult {
   time: number;
   /** S19: the day's races and tomorrow's gift (src/tomorrow.ts). */
   day?: DayOut;
+  /** G01: what the crash lab made of the race, once it has settled it (src/lab/core/run.ts). */
+  lab?: Promise<LabEnd | null>;
 }
 
 /** Pay a free race's stake back into the save. The stake itself went when the race started. */

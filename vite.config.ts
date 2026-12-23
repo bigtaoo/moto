@@ -95,6 +95,24 @@ export default defineConfig({
               test: /[\\/]src[\\/](view[\\/])?(paidGoods|platformPay|storePage)\.ts$/,
               includeDependenciesRecursively: false,
             },
+            // G01: the crash lab. What every department shares and all sixteen shells are one chunk, its words'
+            // loader another, and each department's rules a chunk by their directory's name, so a new department
+            // needs no line here. Pages and rows (src/view/lab/) and words split by their dynamic imports
+            {
+              name: 'labWords',
+              test: /[\\/]src[\\/]i18n[\\/]lab\.ts$/,
+              includeDependenciesRecursively: false,
+            },
+            {
+              name: 'lab',
+              test: /[\\/]src[\\/]lab[\\/](core[\\/][^\\/]+|\w+[\\/]index)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
+            {
+              name: (id: string) => `lab.${/[\\/]src[\\/]lab[\\/](\w+)[\\/]/.exec(id)?.[1]}`,
+              test: /[\\/]src[\\/]lab[\\/]\w+[\\/][^\\/]+\.ts$/,
+              includeDependenciesRecursively: false,
+            },
             { name: 'app', tags: ['$initial'], test: /[\\/]src[\\/]/ },
           ],
         },
@@ -131,6 +149,7 @@ export default defineConfig({
       include: [
         'src/*.ts',
         'src/app/**/*.ts',
+        'src/lab/**/*.ts',
         'src/sim/**/*.ts',
         'src/i18n/index.ts',
         'src/view/audio.ts',
@@ -147,6 +166,7 @@ export default defineConfig({
       thresholds: {
         'src/sim/**/*.ts': { lines: 98, statements: 97, functions: 98, branches: 96 },
         'src/*.ts': { lines: 92, statements: 90, functions: 88, branches: 84 },
+        'src/lab/**/*.ts': { lines: 95, statements: 92, functions: 92, branches: 85 }, // G01
         'src/app/**/*.ts': { lines: 70, statements: 67, functions: 45, branches: 55 },
       },
     },

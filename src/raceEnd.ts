@@ -22,6 +22,9 @@ import { load } from './lazy';
 import { frameOf } from './rebirthGifts';
 import { doubleLeft } from './adCap';
 import { raceDay } from './tomorrow';
+import { gameNow } from './clock';
+import type { RaceKind } from './lab/core/dept';
+import type { Ended, LabEnd } from './lab/core/run';
 
 /**
  * What a race counts beyond its pay -- the profile (S11, cup races: `prof`), the week, the book and S14's
@@ -34,6 +37,17 @@ export function tallyLater(save: Save, w: World, falls: number, prof?: ProfCount
     m.tallyRace(save, w, falls, prof);
     storeSave(save);
   });
+}
+
+/**
+ * G01: the crash lab's settlement, its departments in registry order (src/lab/core/run.ts), after the race
+ * has been paid and stored. Every kind of race calls it once. Null: nothing built, or the chunk did not
+ * come; the race itself is settled either way.
+ */
+export async function labEnd(save: Save, kind: RaceKind, e: Ended): Promise<LabEnd | null> {
+  const now = gameNow();
+  const m = await load('lab', () => import('./lab/core/run'), { loud: false });
+  return m ? m.lab.settle(save, kind, e, now) : null;
 }
 
 /** `falls`: times the player came off this race. */
@@ -121,6 +135,7 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
     double: s.earned > 0 && platform.rewardedReady() && doubleLeft(save, 'double_cash') ? s.earned : 0,
     doubled: false,
     day,
+    lab: labEnd(save, 'cup', { w, falls, paid: s.earned + daily.cash + daily.firstWin }),
   };
   if (res.double) tele.adOffer('double_cash');
   return res;

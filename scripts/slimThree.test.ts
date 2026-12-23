@@ -1,9 +1,12 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { slim, squeeze, UNUSED } from './slimThree.ts';
 
-const three = readFileSync(join(__dirname, '../node_modules/three/build/three.module.js'), 'utf8');
+// asked for the way node finds it: a git worktree has no node_modules of its own
+const build = dirname(createRequire(__filename).resolve('three'));
+const three = readFileSync(join(build, 'three.module.js'), 'utf8');
 const strings = (code: string) =>
   new Map([...code.matchAll(/^(?:var|const) ([\w$]+) = ("(?:[^"\\]|\\.)*");$/gm)].map((m) => [m[1], JSON.parse(m[2])]));
 

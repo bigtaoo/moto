@@ -20,7 +20,7 @@ import '../style.mp.css';
 export interface MpPageHost extends MpHost {
   app: HTMLElement;
   /** Add `cash` to the save and keep it. */
-  pay(cash: number): void;
+  pay(cash: number, place: number): void;
 }
 
 /** The rooms are asked for again this often while the page lists them. */
@@ -277,8 +277,9 @@ export class MpRoom {
     if (!start) return this.host.home();
     const rows = standings(this.host.race.live, start, this.out);
     const paid = ownPay(rows, this.host.save());
-    this.end(rows.find((r) => r.me)?.place ?? 0, end);
-    if (paid > 0) this.host.pay(paid);
+    const place = rows.find((r) => r.me)?.place ?? 0;
+    this.end(place, end);
+    if (paid > 0) this.host.pay(paid, place);
     this.host.home();
     openResults(this.host.app, rows, paid, end === 'cap', () => openMp(this.host).enter('quick'));
   }

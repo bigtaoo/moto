@@ -33,8 +33,9 @@ export function importsOf(text: string): Imp[] {
 /** The calls that write the save: only the flow and the app layer make them. */
 export const SAVE_WRITE = /\b(?:storeSave|store\.(?:write|slot|hold))\s*\(/;
 
-const read = (dir: string) =>
-  readdirSync(join(__dirname, dir))
+const read = (dir: string, deep = false) =>
+  readdirSync(join(__dirname, dir), { recursive: deep, encoding: 'utf8' })
+    .map((f) => f.replace(/\\/g, '/'))
     .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
     .map((f) => {
       const text = readFileSync(join(__dirname, dir, f), 'utf8');
@@ -44,6 +45,12 @@ const read = (dir: string) =>
 const flow = read('.');
 const view = read('view');
 const app = read('app');
+// G01: the crash lab is flow (src/lab/) with screens of its own (src/view/lab/)
+const lab = read('lab', true);
+const labView = read('view/lab', true);
+/** A department's shell may name its page's and its row's chunks: `() => import('../../view/lab/box')`. */
+const SHELL = /^lab\/\w+\/index\.ts$/;
+const runs = (f: (typeof lab)[number]) => f.imps.filter((i) => !i.typeOnly).map((i) => i.path);
 
 describe('layers', () => {
   it('scans the flow and the view', () => {
@@ -91,6 +98,36 @@ describe('layers', () => {
       f.imps.filter((i) => !i.typeOnly && /^\.\.\/app\//.test(i.path)).map((i) => `${f.rel}: ${i.path}`),
     );
     expect(leaks).toEqual([]);
+  });
+
+  it('holds the crash lab to the same: out of the view and the app, but for the chunks its shells name', () => {
+    expect(lab.map((f) => f.rel)).toEqual(expect.arrayContaining(['lab/core/run.ts', 'lab/box/index.ts']));
+    const leaks = lab.flatMap((f) =>
+      runs(f)
+        .filter((p) => /(^|\/)(view|app|main)(\/|$)/.test(p))
+        .filter((p) => !(SHELL.test(f.rel) && p.startsWith('../../view/lab/')))
+        .map((p) => `${f.rel}: ${p}`),
+    );
+    expect(leaks).toEqual([]);
+    const up = labView.flatMap((f) =>
+      runs(f)
+        .filter((p) => /(^|\/)app\//.test(p))
+        .map((p) => `${f.rel}: ${p}`),
+    );
+    expect(up).toEqual([]);
+    expect(labView.filter((f) => SAVE_WRITE.test(f.text)).map((f) => f.rel)).toEqual([]);
+  });
+
+  it('keeps a shell light: it fetches, and imports nothing itself (all of them are one chunk)', () => {
+    const shells = lab.filter((f) => SHELL.test(f.rel));
+    expect(shells.length).toBe(17);
+    // `importsOf` lists a dynamic import too; what is left when those are taken out is static
+    const heavy = shells.flatMap((f) =>
+      importsOf(f.text.replace(/\bimport\([^)]*\)/g, ''))
+        .filter((i) => !i.typeOnly)
+        .map((i) => `${f.rel}: ${i.path}`),
+    );
+    expect(heavy).toEqual([]);
   });
 
   it('keeps every wiring exception in use', () => {

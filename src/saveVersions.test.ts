@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { keptAt } from './opens';
 import { parseSave, readSave } from './meta';
 import { migrate, SAVE_V } from './saveVersions';
+import { rebuild } from './rebirth';
+import { changeMore } from './settingsMore';
 // Five v0 saves and what the reader made of them before S01, when it still guessed a save's age from its
 // shape (captured from the old parseSave on 2026-12-08). The version table must give the same saves.
 import v0 from './saveVersions.v0.json';
@@ -43,6 +45,9 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   // S19 (still v6, an added field): no gift waiting, no races counted today (src/tomorrow.ts)
   expect(s.tmr).toEqual({ g: 0, gc: 0, d: 0, n: 0 });
   delete s.tmr;
+  // G01 (v6 -> v7): the crash lab's record, with the races run before it
+  expect(s.lab).toEqual({ core: { played: s.races } });
+  delete s.lab;
   return s;
 }
 
@@ -153,6 +158,83 @@ describe('save versions', () => {
     expect([old.v, old.played]).toEqual([SAVE_V, 5]);
     // run once: a v5 save keeps its own count (a wipe kept it past `races`)
     expect(parseSave(JSON.stringify({ v: 5, races: 2, played: 30, at: 99 }))).toMatchObject({ played: 30, at: 99 });
+  });
+
+  describe('v6 -> v7 (G01): the crash lab', () => {
+    /** Everything a v6 save holds comes out as it went in; only the version and `lab` are new. */
+    const kept = (v6: Record<string, unknown>, played: number) => {
+      const raw = migrate(JSON.parse(JSON.stringify(v6)));
+      expect(raw).toEqual({ ...v6, v: SAVE_V, lab: { core: { played } } });
+      const s = parseSave(JSON.stringify(v6)) as unknown as Record<string, unknown>;
+      // and the reader gives the same save it gives for those fields already at v7
+      const at7 = parseSave(JSON.stringify({ ...v6, v: SAVE_V, lab: { core: { played } } }));
+      expect({ ...s, uid: '' }).toEqual({ ...at7, uid: '' });
+      for (const [k, v] of Object.entries(v6)) if (k !== 'v') expect(s[k], k).toEqual(v);
+      return parseSave(JSON.stringify(s));
+    };
+
+    it('a career rebuilt twice keeps `reborn` and everything it owns; the races of every life count', () => {
+      const s = kept(
+        {
+          v: 6,
+          cash: 81234,
+          races: 14, // since the last rebuild
+          played: 320,
+          reborn: 2,
+          best: 1,
+          div: 1,
+          reach: 2,
+          tier: 1,
+          titles: 3,
+          garage: { cur: 2, owned: [0, 1, 2] },
+          paint: { cur: 6, owned: [0, 1, 6] },
+          hat: { cur: 5, owned: [0, 2, 5] },
+          back: { cur: 4, owned: [0, 4] },
+          ach: ['debut', 'win'],
+          col: { wk: { week: 2900, prog: [1, 2, 3, 4, 5, 6], prize: false } },
+        },
+        320,
+      );
+      expect([s.reborn, s.lab]).toEqual([2, { core: { played: 320 } }]);
+    });
+
+    it('a career with a wingman hired keeps them, with the rest of what the pit sold', () => {
+      const pit = { mate: true, insure: true, plate: 20900, pace: 14 };
+      const s = kept({ v: 6, cash: 500, races: 40, played: 40, pit, mon: { noAds: true, starter: true } }, 40);
+      expect(s.pit).toEqual(pit);
+    });
+
+    it('missing or broken counts: the larger believable one, and never less than nothing', () => {
+      const played = (o: object) => (parseSave(JSON.stringify({ v: 6, ...o })).lab.core as { played: number }).played;
+      expect(played({})).toBe(0);
+      expect(played({ races: 25 })).toBe(25);
+      expect(played({ races: 25, played: 'junk' })).toBe(25);
+      expect(played({ races: null, played: 31.8 })).toBe(31);
+      expect(played({ races: -4, played: -9 })).toBe(0);
+      expect(parseSave(JSON.stringify({ v: 6, races: 25, cash: 70, lab: [1], pit: 'x', garage: null }))).toMatchObject({
+        cash: 70,
+        races: 25,
+        lab: { core: { played: 25 } },
+      });
+    });
+
+    it('runs once: races run since do not count as run before, and a department’s record is left alone', () => {
+      const s = parseSave(JSON.stringify({ v: 6, races: 10, played: 10 }));
+      s.played = s.races = 60;
+      s.lab.box = { n: 3 };
+      expect(parseSave(JSON.stringify(s)).lab).toEqual({ core: { played: 10 }, box: { n: 3 } });
+      expect(parseSave(null).lab).toEqual({ core: { played: 0 } });
+    });
+
+    it('a rebuild keeps the lab; a wipe starts it over', () => {
+      const s = parseSave(
+        JSON.stringify({ v: 6, races: 90, played: 90, tier: 3, div: 2, reach: 2, titles: 9, endless: 1 }),
+      );
+      s.lab.box = { n: 3 };
+      expect(rebuild(s)).not.toBeNull();
+      expect(s.lab).toEqual({ core: { played: 90 }, box: { n: 3 } });
+      expect(changeMore.wipe(s).lab).toEqual({ core: { played: 0 } });
+    });
   });
 
   it('tells a broken save from a missing one', () => {

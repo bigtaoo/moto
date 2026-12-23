@@ -21,7 +21,8 @@ import * as platform from './platform';
 import { setLang, t } from './i18n';
 import { SlapCoach, StartCoach } from './coach';
 import { KeyWait } from './keyWait';
-import { onLazyFail } from './lazy';
+import { load, onLazyFail } from './lazy';
+import type { DeptId } from './lab/core/dept';
 import { mine } from './view/me';
 import { loadNote } from './view/loadNote';
 import { need } from './view/dom';
@@ -188,6 +189,8 @@ if (import.meta.env.DEV || BOT)
       replay: () => JSON.stringify(d.race.recorder.finish(d.race.world)),
       /** Sim (x, y, z) in the bent, hilly world the view draws, so a tool can put a camera somewhere by hand. */
       worldAt,
+      /** G01: a crash-lab department's page, by its directory's name; the way in until the lobby has one (G09). */
+      lab: (id: DeptId) => load('lab', () => import('./lab/core/open')).then((m) => m?.openDept(id, d.save, app)),
       /** T16: a multiplayer race (quick, create or a room code); the last desync report, if any. */
       mp,
       mpReport: () => localStorage.getItem('db.mpReport'),

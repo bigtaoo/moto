@@ -125,6 +125,8 @@ export interface Save {
   live: Record<string, unknown>;
   /** S19: tomorrow's gift and the day's races (src/tomorrow.ts). */
   tmr: Tmr;
+  /** G01 (v7): the crash lab, one part per department; each checks its own where it is read (src/lab/). */
+  lab: Record<string, unknown>;
 }
 
 /** An object field kept as it is (a lazy chunk checks what is inside); anything else is a fresh `{}`. */
@@ -232,6 +234,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     open: [],
     live: {},
     tmr: newTmr(),
+    lab: { core: { played: 0 } },
   };
   if (!raw) return { save: fresh, ok: true };
   let parsed: unknown;
@@ -345,6 +348,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       open: Array.isArray(s.open) ? SYSTEMS.filter((k) => (s.open as unknown[]).includes(k)) : [],
       live: rec(s.live),
       tmr: readTmr(s.tmr),
+      lab: rec(s.lab),
     };
     if (save.v > SAVE_V) {
       const more: Record<string, unknown> = {};

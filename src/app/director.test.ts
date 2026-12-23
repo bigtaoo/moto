@@ -75,7 +75,11 @@ vi.mock('./overScreens', () => ({
     }
   },
 }));
-vi.mock('../raceEnd', () => ({ settleWorld: () => h.result }));
+vi.mock('../raceEnd', () => ({
+  settleWorld: () => h.result,
+  labEnd: (_s: unknown, kind: string, e: { paid: number; place: number }) =>
+    h.log.push(`lab ${kind} ${e.paid} ${e.place}`),
+}));
 vi.mock('../sideRaces', () => ({
   finishFree: () => h.log.push('finishFree'),
   finishDaily: () => h.log.push('finishDaily'),
@@ -290,8 +294,9 @@ describe('director', () => {
     d.startRace();
     expect(host.racing()).toBe(true);
     save.cash = 100;
-    host.pay(420);
+    host.pay(420, 2);
     expect(save.cash).toBe(520);
     expect(h.saved).toBe(1);
+    expect(h.log).toContain('lab online 420 2'); // G01: and the crash lab hears of it
   });
 });

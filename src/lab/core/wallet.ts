@@ -1,0 +1,114 @@
+// G01: the ledger. Every dollar, card, piece of gear and point of crash data the lab hands out or takes goes
+// through here, with where it came from; nothing else under src/lab or src/view/lab writes `save.cash` or the
+// materials (src/lab/writes.test.ts looks). Cash is the only one of the four a shop takes; the materials
+// cannot be bought with one another or sold (docs/不做清单.md).
+//
+// Each source goes to telemetry as one `wallet` event per batch: what a department moved within one go of the
+// script (a settlement, a tap) is summed first, so a box of five things is one event.
+//
+// Nothing here stores the save: whoever settles or answers the tap does, once.
+
+import type { Save } from '../../meta';
+import { event } from '../../funnel';
+import type { DeptId } from './dept';
+import { coreForWallet, type CardId } from './state';
+
+/** An amount of any of the four: a price or a reward. */
+export interface Purse {
+  cash?: number;
+  data?: number;
+  cards?: Partial<Record<CardId, number>>;
+  gear?: readonly number[];
+}
+
+/** Who moved it: a department, and what for if it has several reasons (`archive.level`, `box.ad`). */
+export type Source = DeptId | `${DeptId}.${string}`;
+
+/** Gear waiting for the backpack; G11 empties it at every settlement, so this is a stop, not a size. */
+export const TRAY = 200;
+
+interface Moved {
+  cash: number;
+  data: number;
+  cards: number;
+  gear: number;
+}
+const moved = new Map<Source, Moved>();
+
+/** Send what has moved since the last time. Runs by itself at the end of the current go of the script. */
+function report(): void {
+  const all = [...moved];
+  moved.clear();
+  for (const [src, m] of all) {
+    const out = Object.fromEntries(Object.entries(m).filter(([, n]) => n !== 0));
+    if (Object.keys(out).length) event('wallet', { src, ...out });
+  }
+}
+
+function note(src: Source, d: Partial<Moved>): void {
+  if (!moved.size) queueMicrotask(report);
+  const m = moved.get(src) ?? { cash: 0, data: 0, cards: 0, gear: 0 };
+  m.cash += d.cash ?? 0;
+  m.data += d.data ?? 0;
+  m.cards += d.cards ?? 0;
+  m.gear += d.gear ?? 0;
+  moved.set(src, m);
+}
+
+/** An amount as it is paid: whole, never below 0 (a NaN from a broken field is 0, not a broken purse). */
+const whole = (n: number | undefined): number => (n !== undefined && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
+
+const cardList = (p: Purse): [CardId, number][] =>
+  (Object.entries(p.cards ?? {}) as [CardId, number][]).map(([id, n]): [CardId, number] => [id, whole(n)]);
+
+/** Pay `p` to the player. Fractions are dropped. */
+export function give(save: Save, p: Purse, src: Source): void {
+  const c = coreForWallet(save);
+  const [cash, data] = [whole(p.cash), whole(p.data)];
+  save.cash += cash;
+  c.data += data;
+  let cards = 0;
+  for (const [id, n] of cardList(p)) {
+    if (!n) continue;
+    c.cards[id] = (c.cards[id] ?? 0) + n;
+    cards += n;
+  }
+  const gear = (p.gear ?? [])
+    .filter((g) => Number.isSafeInteger(g) && g >= 0)
+    .slice(0, Math.max(0, TRAY - c.gear.length));
+  c.gear.push(...gear);
+  note(src, { cash, data, cards, gear: gear.length });
+}
+
+/** Whether the player has all of `p`. Prices are cash, data and cards; gear is not something a price asks
+ *  for by number (merging it is the backpack's own business, G11). */
+export function can(save: Save, p: Purse): boolean {
+  const c = coreForWallet(save);
+  return (
+    save.cash >= whole(p.cash) &&
+    c.data >= whole(p.data) &&
+    cardList(p).every(([id, n]) => (c.cards[id] ?? 0) >= n) &&
+    !p.gear?.length
+  );
+}
+
+/** Take all of `p`, or nothing and false. */
+export function spend(save: Save, p: Purse, src: Source): boolean {
+  if (!can(save, p)) return false;
+  const c = coreForWallet(save);
+  const [cash, data] = [whole(p.cash), whole(p.data)];
+  save.cash -= cash;
+  c.data -= data;
+  let cards = 0;
+  for (const [id, n] of cardList(p)) {
+    const left = (c.cards[id] ?? 0) - n;
+    if (left > 0) c.cards[id] = left;
+    else delete c.cards[id];
+    cards += n;
+  }
+  note(src, { cash: -cash, data: -data, cards: -cards });
+  return true;
+}
+
+/** Hand up to `most` pieces of waiting gear over to the backpack, oldest first (G11). The rest wait on. */
+export const takeGear = (save: Save, most = TRAY): number[] => coreForWallet(save).gear.splice(0, Math.max(0, most));

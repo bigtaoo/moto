@@ -1,0 +1,13 @@
+// The crash lab's shared words (src/i18n/lab.ts): the three materials, power and the licence classes.
+
+export const WORDS = {
+  // G01
+  cards: 'Cards',
+  data: 'Crash data',
+  gear: 'Gear',
+  power: 'Power',
+  class: 'Class {c}',
+  legend: 'Legend',
+};
+
+export type CoreKey = keyof typeof WORDS;
