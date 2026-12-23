@@ -176,6 +176,13 @@ export function wireChrome(w: Wiring): void {
   hud.muteBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
   hud.muteBtn.addEventListener('click', () => toggleSound(w));
   hud.pauseBtn.addEventListener('click', () => w.setPaused(true));
+  // §3.3.175: a mouse click leaves these two holding the focus, and a focused button takes Space as its own
+  // click (above), so every slap after a click toggled the sound or paused again. A pointer's click (detail
+  // > 0) hands the focus back to the game; a key's click (Tab, the arrow menus) keeps it where it was put.
+  for (const b of [hud.muteBtn, hud.pauseBtn])
+    b.addEventListener('click', (e) => {
+      if (e.detail > 0 && document.activeElement === b) controls.grab();
+    });
   // a click, not a press: a finger steering across the screen when the button comes up doesn't buy an ad
   for (const ev of ['pointerdown', 'pointerup'] as const) hud.tauntBtn.addEventListener(ev, (e) => e.stopPropagation());
   hud.tauntBtn.addEventListener('pointerdown', () => {
