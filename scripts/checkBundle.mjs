@@ -159,7 +159,16 @@ if (lazyTotal / 1024 > LAZY_TOTAL_GZ_KB) over.push(`lazy total ${kb(lazyTotal)} 
 if (!sheets.length) over.push(`no stylesheet linked from ${DIST}/index.html`);
 if (cssGz / 1024 > FIRST_CSS_GZ_KB) over.push(`first-screen CSS ${kb(cssGz)} kB > ${FIRST_CSS_GZ_KB}`);
 if (total / 2 ** 20 > TOTAL_MB) over.push(`whole build ${(total / 2 ** 20).toFixed(2)} MB > ${TOTAL_MB}`);
+// §3.3.211: the lab's core chunk imports none of the departments'. Every department imports the core, so an import
+// back is a ring, and whichever chunk of a ring is asked for first reads the others before they have run: the core
+// read the crew's table that way and threw, and the garage and every page of the lab stayed shut. No unit test sees
+// it, there being no chunks in one. A table the core reads goes in its chunk (vite.config.ts `lab`).
+for (const [r, buf] of files) {
+  if (!/(?:^|\/)lab-[\w-]{8}\.js$/.test(r)) continue;
+  for (const m of buf.toString().matchAll(STATIC))
+    if (m[1].startsWith('lab.')) over.push(`the lab's core chunk imports ${m[1]}`);
+}
 if (over.length) {
-  console.error(`bundle over budget: ${over.join('; ')}`);
+  console.error(`bundle fails: ${over.join('; ')}`);
   process.exit(1);
 }

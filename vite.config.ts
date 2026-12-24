@@ -99,7 +99,8 @@ export default defineConfig({
             // loader another, and each department's rules a chunk by their directory's name, so a new department
             // needs no line here. Pages and rows (src/view/lab/) and words split by their dynamic imports.
             // core/price.ts stays out (§3.3.208): the garage's prices need it on the first screen, and in here it
-            // would bring all of the lab with it, 12 kB
+            // would bring all of the lab with it, 12 kB. The two tables the core reads from a department are in
+            // (§3.3.211): in the department's chunk they made a ring with this one (scripts/checkBundle.mjs)
             {
               name: 'labWords',
               test: /[\\/]src[\\/]i18n[\\/]lab\.ts$/,
@@ -107,7 +108,7 @@ export default defineConfig({
             },
             {
               name: 'lab',
-              test: /[\\/]src[\\/]lab[\\/](core[\\/](?!price\.)[^\\/]+|\w+[\\/]index)\.ts$/,
+              test: /[\\/]src[\\/]lab[\\/](core[\\/](?!price\.)[^\\/]+|\w+[\\/]index|crew[\\/]table|licence[\\/]numbers)\.ts$/,
               includeDependenciesRecursively: false,
             },
             {
