@@ -163,6 +163,16 @@ describe('the page', () => {
     expect(bodyHtml(s)).toContain('Your next race decides the whole cup.');
   });
 
+  it('says why there is no cup in one race at a division behind the furthest (§3.3.211)', () => {
+    const s = save({ reborn: 1, div: 1, reach: 2, lab: { licence: { earned: 1 } } });
+    strong(s);
+    expect(bodyHtml(s)).not.toContain('lcskip');
+    expect(bodyHtml(s)).toContain('Only at the furthest division you have reached.');
+    s.div = 2;
+    expect(bodyHtml(s)).toContain('lcskip');
+    expect(bodyHtml(s)).not.toContain('Only at the furthest division');
+  });
+
   it('tells a career held back why its rivals are weaker', () => {
     expect(bodyHtml(save({ reborn: 4 }))).toContain('For now your rivals are weaker than your class');
   });

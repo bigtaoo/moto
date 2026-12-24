@@ -24,14 +24,12 @@ export interface Paid {
   n: number;
   data: number;
   cards: { id: CardId; n: number } | null;
-  /** The money for cards that have nowhere to go: none since §3.3.206, for they are kept. */
-  spare: number;
   gear: Piece[];
 }
 
 /** Pay the lines the week's runs are over and have not been paid for. */
 function owed(save: Save, p: Hunt, rng: Rng): Paid {
-  const paid: Paid = { n: 0, data: 0, cards: null, spare: 0, gear: [] };
+  const paid: Paid = { n: 0, data: 0, cards: null, gear: [] };
   const to = over(sumOf(p));
   let [cards, gear] = [0, 0];
   for (; p.got < to; p.got++, paid.n++) {

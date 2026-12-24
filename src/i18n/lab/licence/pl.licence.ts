@@ -37,4 +37,6 @@ export const WORDS = {
   rowWon: 'Puchar wygrany w jednym wyścigu!',
   rowLost: 'Nie pierwsze miejsce. Puchar nadal czeka.',
   open: 'Otwórz',
+  // S11 (§3.3.211)
+  skipFar: 'Tylko w najwyższej lidze, do której dotarłeś.',
 };

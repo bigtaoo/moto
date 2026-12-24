@@ -70,6 +70,11 @@ export const crew: Dept = {
       const id = RIVALS[Math.floor(s.rng() * RIVALS.length)];
       if (++m.feuds[id] === SETTLED) news(s, `合同 ${cardOf(id)}`);
     }
+    // a cup of one race pays no cards, and a cup it broke off is over (`cup`, src/lab/crew/rules.ts)
+    if (r.one) {
+      m.cups -= m.cups % CUP;
+      return;
+    }
     if (++m.cups % CUP) return;
     // the ones worth a card are the ones worth chasing: the two in support, while they still want any
     const first = support(m);

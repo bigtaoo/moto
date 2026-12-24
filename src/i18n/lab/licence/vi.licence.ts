@@ -37,4 +37,6 @@ export const WORDS = {
   rowWon: 'Đoạt cúp trong một chặng!',
   rowLost: 'Chưa về nhất. Cúp vẫn còn đó.',
   open: 'Mở',
+  // S11 (§3.3.211)
+  skipFar: 'Chỉ mở ở hạng đấu cao nhất bạn đã tới.',
 };

@@ -37,4 +37,6 @@ export const WORDS = {
   rowWon: 'Kupa tek yarışta kazanıldı!',
   rowLost: 'Birinci olamadın. Kupa hâlâ açık.',
   open: 'Aç',
+  // S11 (§3.3.211)
+  skipFar: 'Yalnızca ulaştığın en üst ligde açık.',
 };

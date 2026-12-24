@@ -80,7 +80,7 @@ function start(who: Player, has: ReadonlySet<string>, outcomes: Outcomes, seed: 
 interface Pick {
   kind: Kind;
   offer: Offer;
-  one: string;
+  one: Race['one'];
   mode?: Mode;
 }
 
@@ -158,6 +158,7 @@ function ride(s: State, p: Pick): Race {
       : freePay(s.today, cellPrize(div, tier, plus), s.rng);
   return {
     kind: p.kind,
+    one: p.one,
     weight,
     cls,
     tier,

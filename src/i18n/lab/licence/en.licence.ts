@@ -37,6 +37,8 @@ export const WORDS = {
   rowWon: 'Cup won in one race!',
   rowLost: 'Not first. The cup is still open to you.',
   open: 'Open',
+  // S11 (§3.3.211)
+  skipFar: 'Only at the furthest division you have reached.',
 };
 
 export type LicenceKey = keyof typeof WORDS;

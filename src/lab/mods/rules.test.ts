@@ -258,7 +258,7 @@ describe('what the lab is told', () => {
     await loadWords('mods', 'en');
     const steps = rules.next?.(make({ cur: 1, carry: 'pan', stars: { r1: 3 }, cards: {} }), 0) ?? [];
     expect(steps.map((s) => s.key)).toEqual(['w0.2', 'r1.4']);
-    expect(steps.map((s) => s.name())).toEqual(['Packed weapon: star 2', 'Shopping Cart: star 4']);
+    expect(steps.map((s) => s.name())).toEqual(['Your weapon: star 2', 'Shopping Cart: star 4']);
     expect(steps[1]).toMatchObject({ cost: costOf('r1', 4), add: starOf('r1', 4), open: true });
     const s = make({ stars: { r0: 6 }, plates: { r0: 3 } });
     const [p, none] = rules.next?.(s, 0) ?? [];

@@ -2,11 +2,24 @@
 // (src/lab/rally/table.ts). What a mod is worth is this file's: the bot's runs (./rallyClear.ts) come out at about
 // even at the power a level asks for, and these clear the thirty levels in some fifty runs.
 
-import { cellOf, askedFor, BACK, GEAR_AT, LEVELS, OK, PART, rivalsAt, SLIPS, STAGES } from '../../src/lab/rally/table';
+import {
+  askedFor,
+  BACK,
+  backFor,
+  cellOf,
+  GEAR_AT,
+  LEVELS,
+  OK,
+  PART,
+  rivalsAt,
+  SLIPS,
+  STAGES,
+  STAKE_TOP,
+} from '../../src/lab/rally/table';
 import { stagePay } from '../../src/lab/rally/rules';
 import type { Run } from '../../src/lab/rally/run';
 import { DEPT_AT } from '../../src/opens';
-import { type Dept, earn, give, news, own, power, spend, strength } from './model';
+import { type Dept, earn, give, news, own, power, type State, spend, strength } from './model';
 
 /** The mod picked after each stage: this much stronger until the run ends. */
 const MOD = 0.03;
@@ -23,12 +36,19 @@ interface Mine {
   stage: number;
   slips: number;
   stake: number;
+  /** What the stake comes back as: the least the player was worth it at the start of any stage of the run. */
+  back: number;
 }
+
+/** The player's power as the game shows it. */
+const shown = (s: State): number => strength(power(s)) * 1000;
+/** What a cleared level's stake pays over the stake itself. */
+export const settle = (stake: number, back: number): number => Math.round(stake * back) - stake;
 
 export const rally: Dept = {
   dir: 'rally',
   start(s) {
-    s.at.rally = { cleared: 0, playing: 0, stage: 0, slips: SLIPS, stake: 0 } satisfies Mine;
+    s.at.rally = { cleared: 0, playing: 0, stage: 0, slips: SLIPS, stake: 0, back: BACK } satisfies Mine;
   },
   open: (s) => s.cups >= (DEPT_AT.rally ?? 0),
   mode: {
@@ -40,13 +60,15 @@ export const rally: Dept = {
       if (!m.playing) {
         const next = Math.min(LEVELS, m.cleared + 1);
         // the next level if it is a fight, else the best one already cleared
-        m.playing = (strength(power(s)) * 1000) / askedFor(next) >= READY ? next : m.cleared;
+        m.playing = shown(s) / askedFor(next) >= READY ? next : m.cleared;
         if (!m.playing) return undefined;
         m.stage = 0;
         m.slips = SLIPS;
-        m.stake = m.playing > m.cleared ? Math.floor(s.cash * STAKE) : 0;
+        m.stake = m.playing > m.cleared ? Math.min(STAKE_TOP, Math.floor(s.cash * STAKE)) : 0;
+        m.back = BACK;
         s.cash -= m.stake;
       }
+      m.back = Math.min(m.back, backFor(shown(s), m.playing));
       const { cls, tier } = cellOf(m.playing);
       const foe = rivalsAt(m.playing) / 1000 / (1 + MOD * m.stage);
       return { weight: PART, cls, tier, div: (m.playing + m.stage) % 5, foe };
@@ -63,7 +85,7 @@ export const rally: Dept = {
         give(s, '拉力', { box: 'iron', cls: r.cls });
         if (m.playing > m.cleared) {
           m.cleared = m.playing;
-          earn(s, '拉力押注', m.stake * (BACK - 1));
+          earn(s, '拉力押注', settle(m.stake, m.back));
           s.cash += m.stake;
           m.stake = 0;
           give(s, '拉力', { box: 'safe', cls: r.cls });

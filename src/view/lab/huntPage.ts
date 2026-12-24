@@ -63,9 +63,7 @@ function thingsHtml(z: Partial<Prize>): string {
 /** What lines have just paid. */
 function paidHtml(title: string, p: R.Paid): string {
   const tiles = p.gear.map((g) => pieceTile(g.slot, g)).join('');
-  return `<div class="hupaid"><b>${title}</b><div class="huthings">${thingsHtml({ data: p.data, cards: p.cards?.n, gear: p.gear.length })}${
-    p.spare ? `<span><b>+${money(p.spare)}</b></span>` : ''
-  }</div>${tiles ? `<div class="hutiles">${tiles}</div>` : ''}</div>`;
+  return `<div class="hupaid"><b>${title}</b><div class="huthings">${thingsHtml({ data: p.data, cards: p.cards?.n, gear: p.gear.length })}</div>${tiles ? `<div class="hutiles">${tiles}</div>` : ''}</div>`;
 }
 
 /** The run just ridden. */

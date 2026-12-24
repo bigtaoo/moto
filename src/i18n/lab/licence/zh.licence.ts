@@ -37,4 +37,6 @@ export const WORDS = {
   rowWon: '一场拿下杯赛！',
   rowLost: '没拿到第一，这个杯还可以接着打。',
   open: '打开',
+  // S11 (§3.3.211)
+  skipFar: '只在你到过的最高分区开放。',
 };

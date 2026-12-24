@@ -37,6 +37,8 @@ export interface Race {
   falls: number;
   near: number;
   shoves: number;
+  /** The one race of an exam or a skipped cup. */
+  one: 'exam' | 'skip' | '';
   /** A race of the career's cups, an old cup ridden again too. */
   cup: boolean;
   /** The longest chain of knockdowns, and grudges settled. */

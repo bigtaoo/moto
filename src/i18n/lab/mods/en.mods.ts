@@ -26,7 +26,7 @@ export const WORDS = {
   more_heavy: 'Shove +{n}%.',
   // the results card's cheapest ways up
   step: '{name}: star {n}',
-  packedOne: 'Packed weapon',
+  packedOne: 'Your weapon',
   // G17
   more_mow: 'Tails lose speed {n}% faster.',
   more_bags: 'You carry one more suitcase.',

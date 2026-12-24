@@ -107,7 +107,6 @@ describe('a run', () => {
     (coreOf(s).cards as Record<string, number>)[id] = 1000;
     const d = run(s, 12_000);
     expect(d.paid.cards).toMatchObject({ id });
-    expect(d.paid.spare).toBe(0);
     expect(coreOf(s).cards[id]).toBe(1000 + (d.paid.cards?.n ?? 0));
     expect(s.cash).toBe(1000 + d.cash);
   });

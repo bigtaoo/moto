@@ -37,4 +37,6 @@ export const WORDS = {
   rowWon: 'Coupe gagnée en une course !',
   rowLost: 'Pas premier. La coupe reste ouverte.',
   open: 'Ouvrir',
+  // S11 (§3.3.211)
+  skipFar: 'Seulement dans la plus haute division atteinte.',
 };

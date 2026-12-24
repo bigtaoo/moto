@@ -6,6 +6,7 @@
 import '../../style.licence.css';
 import { SKIP_PAY, rebornPay } from '../../career';
 import { gameNow } from '../../clock';
+import { reached } from '../../garageRules';
 import { getLang, money, num } from '../../i18n';
 import { className, coreWord, wordsOf } from '../../i18n/lab';
 import type { LicenceKey } from '../../i18n/lab/licence/en.licence';
@@ -129,14 +130,15 @@ const next = (cls: number, isExam: boolean): string =>
   `<p>${w(isExam ? 'next' : 'nextSkip')}</p><button class="primary lcride">${tl('rbRide')} ${icon('play')}</button>` +
   `<button class="shift lcoff">${w('off')}</button></section>`;
 
-/** One race for the whole cup. With a cup begun, a player strong enough reads when the button comes back. */
+/** One race for the whole cup. A player strong enough reads why the button is not there: a cup is begun, or this is
+ *  a division behind the furthest one. */
 function skip(save: Save, mine: number, now: number): string {
   const need = skipPower(save);
-  const wait = mine >= need && save.cup.race > 0;
+  const why = mine < need ? '' : save.cup.race > 0 ? w('skipWhen') : save.div < reached(save) ? w('skipFar') : '';
   return (
     `<section class="lccard"><h3>${w('skip')}</h3><p>${w('skipIs', { n: num(SKIP_PAY * 100) })}</p>` +
     `${asks(w('skipAt', { n: num(need) }), mine, mine >= need)}` +
-    `${wait ? `<p class="lclock">${icon('lock')} <span>${w('skipWhen')}</span></p>` : ''}` +
+    `${why ? `<p class="lclock">${icon('lock')} <span>${why}</span></p>` : ''}` +
     `${skipDue(save, now) ? `<button class="shift lcskip">${w('skipGo')}</button>` : ''}</section>`
   );
 }

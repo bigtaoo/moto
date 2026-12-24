@@ -38,4 +38,6 @@ export const WORDS = {
   rowWon: 'Piala dimenangkan dalam satu balapan!',
   rowLost: 'Bukan juara 1. Pialanya masih terbuka.',
   open: 'Buka',
+  // S11 (§3.3.211)
+  skipFar: 'Hanya di divisi terjauh yang sudah kamu capai.',
 };
