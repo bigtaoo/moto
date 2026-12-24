@@ -8,6 +8,7 @@ import { storeSave } from '../../meta';
 import { load } from '../../lazy';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
+import { money } from '../../i18n';
 import { gameNow } from '../../clock';
 import { event } from '../../funnel';
 import type { DeptId } from './dept';
@@ -55,6 +56,9 @@ export async function openDept(
       save,
       changed() {
         storeSave(save);
+        // opened from a results card: the cash on it is what is in the pocket now
+        const cash = app.querySelector('.cashline > b');
+        if (cash) cash.textContent = money(save.cash);
         redraw();
       },
       go: (to) => void openDept(to, save, app, redraw, lab),

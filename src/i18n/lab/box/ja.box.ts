@@ -1,0 +1,23 @@
+import type { BoxKey } from './en.box';
+
+export const WORDS: Record<BoxKey, string> = {
+  // G05
+  what: 'どの箱にも中身は3つ。もらえるのは1つだけ。',
+  first: '届いている箱を開けよう。',
+  paper: 'ダンボール箱',
+  iron: '鉄の箱',
+  safe: '金庫',
+  pick: '1つ選ぼう',
+  all: '3つとももらう',
+  got: '手に入れたもの',
+  open: '開ける',
+  next: '次の箱（{n}）',
+  ready: '未開封の箱：{n}',
+  left: '次の箱まであと{n}レース',
+  how: '箱の手に入れ方',
+  byRaces: '{n}レースごと。カップ以外は半分で計算。',
+  byCup: 'カップで3位以内',
+  byTitle: 'シーズン優勝',
+  mine: '使用中',
+  soon: '次に解放',
+};

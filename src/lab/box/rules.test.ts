@@ -1,0 +1,264 @@
+// G05: when crates come, that one looked at stays as it was, and what taking pays. Through the real lab, with a
+// stand-in for the mod bay: ready or not.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { type RaceSummary, settleRace } from '../../career';
+import { parseSave, type Save } from '../../meta';
+import { ROSTER } from '../../sim/config';
+import { DIVISIONS } from '../../sim/ladder';
+import type { World } from '../../sim/world';
+import type { RaceKind, Shell } from '../core/dept';
+import { coreOf, hasPart } from '../core/state';
+import { give } from '../core/wallet';
+
+const h = vi.hoisted(() => ({ events: [] as [string, Record<string, unknown>][] }));
+vi.mock('../../funnel', () => ({ event: (n: string, m: Record<string, unknown>) => h.events.push([n, m]) }));
+
+const { Lab } = await import('../core/run');
+const { bayOf } = await import('./bay');
+const { envOf } = await import('./draw');
+const { bench, collect, progress, rules, take, waiting } = await import('./rules');
+
+const BOX: Shell = { id: 'box', ready: true, rules: () => Promise.resolve({ rules }) };
+const MODS: Shell = { id: 'mods', ready: true };
+const lab = new Lab([BOX, MODS]);
+
+beforeEach(() => {
+  h.events.length = 0;
+});
+
+const again = (s: Save): Save => parseSave(JSON.stringify(s));
+/** A race with the player in `place` and nothing else going on. */
+function summary(place: number): RaceSummary {
+  const places = [place];
+  for (let p = 1; places.length <= ROSTER.length; p++) if (p !== place) places.push(p);
+  const none = Array(ROSTER.length + 1).fill(0);
+  const pay = { kos: 0, grudgeKos: 0, shoves: 0, nearPay: 0, chainPay: 0, fines: 0, grudges: [] };
+  return { place, places, ...pay, koPlayer: none, koByPlayer: none };
+}
+/** One race as src/raceEnd.ts settles it: the career, then the lab. */
+async function race(s: Save, kind: RaceKind = 'cup', place = 5, weapon: string | null = null, l = lab): Promise<Save> {
+  const divIndex = s.div;
+  if (kind === 'cup') settleRace(s, summary(place));
+  else s.races++;
+  await l.settle(s, kind, { w: { divIndex, player: { weapon, place } } as World, falls: 0, paid: 0 }, 1);
+  return s;
+}
+const have = (s: Save) => Object.values(bayOf(s).have).join(' ');
+
+describe('cardboard crates', () => {
+  it('start with the second race, and come with every third after it', async () => {
+    const s = parseSave(null);
+    await race(s);
+    expect([hasPart(s, 'box'), waiting(s)]).toEqual([false, 0]);
+    const got = [];
+    for (let r = 2; r <= 11; r++) {
+      await race(s);
+      got.push(waiting(s));
+    }
+    expect(got).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 4]);
+  });
+
+  it('are there after the second race whatever that race was', async () => {
+    for (const kind of ['cup', 'free', 'daily', 'dummy'] as RaceKind[]) {
+      const s = await race(parseSave(null));
+      expect(waiting(await race(s, kind)), kind).toBe(1);
+    }
+  });
+
+  it('take twice as many races outside the cup', async () => {
+    const s = parseSave(null);
+    await race(await race(s));
+    for (let i = 0; i < 5; i++) await race(s, 'free');
+    expect([waiting(s), progress(s)]).toEqual([1, { left: 1, done: 2.5 }]);
+    await race(s, 'free');
+    expect([waiting(s), progress(s)]).toEqual([2, { left: 3, done: 0 }]);
+  });
+
+  it('give an old career one to start with, not one for every race it ran', () => {
+    const s = parseSave(JSON.stringify({ v: 7, races: 300, played: 300 }));
+    expect(lab.open(s, 'box', 1)).toBe(true);
+    rules.first?.(s, 300);
+    expect(have(s)).toBe('1 0 0');
+  });
+});
+
+describe('the crates a cup brings', () => {
+  /** A whole cup from division `div`, in `place` every race. */
+  const cup = async (over: Partial<Save>, place: number): Promise<{ s: Save; rank: number; title: boolean }> => {
+    const s = Object.assign(await race(await race(parseSave(null))), over);
+    s.cup = { ...s.cup, race: 0, pts: s.cup.pts.map(() => 0), of: undefined };
+    bayOf(s).have = { paper: 0, iron: 0, safe: 0 };
+    const titles = s.titles;
+    let end = null;
+    for (let r = 0; r < 4; r++) {
+      const before = JSON.stringify(s);
+      await race(s, 'cup', place);
+      if (r === 3) end = settleRace(parseSave(before), summary(place)).end;
+      else expect(bayOf(s).have.iron).toBe(0);
+    }
+    return { s, rank: end?.rank ?? 0, title: s.titles > titles };
+  };
+
+  it('are an iron one for the top three and a safe with it for the title, in every season', async () => {
+    const last = DIVISIONS.length - 1;
+    let seen = '';
+    for (const over of [{ div: 0 }, { div: last, tier: 0 }, { div: last, tier: 9 }, { div: last, tier: 9, endless: 3 }])
+      for (const gate of [0, 1])
+        for (const place of [1, 2, 3, 4, 7]) {
+          const from = parseSave(JSON.stringify({ v: 7, ...over, gate }));
+          const { s, rank, title } = await cup({ div: from.div, tier: from.tier, endless: from.endless, gate }, place);
+          const { iron, safe } = bayOf(s).have;
+          expect([iron, safe], JSON.stringify({ over, gate, place })).toEqual([rank <= 3 ? 1 : 0, title ? 1 : 0]);
+          seen += `${iron}${safe} `;
+        }
+    for (const kind of ['00', '10', '11']) expect(seen).toContain(kind);
+  });
+});
+
+describe('a crate on the bench', () => {
+  const two = async () => race(await race(parseSave(null)));
+
+  it('is the same after a reload, whether the save was stored in between or not', async () => {
+    const s = await two();
+    const env = envOf(s, 1, lab);
+    const unseen = again(s);
+    const seen = bench(s, env);
+    expect(seen?.fresh).toBe(true);
+    expect(bench(unseen, env)?.out).toEqual(seen?.out); // left before it was stored
+    expect(bench(again(s), env)).toEqual({ out: seen?.out, fresh: false });
+  });
+
+  it('stays the one it was when the pool changes, or a better one comes', async () => {
+    const s = await two();
+    const was = structuredClone(bench(s, { cards: true, extra: 0 })?.out);
+    s.garage.owned = [0, 1, 2, 3];
+    give(s, { boxes: { safe: 1 } }, 'rally');
+    collect(s);
+    expect(bench(s, { cards: true, extra: 5 })?.out).toEqual(was);
+    take(s, 0);
+    expect(bench(s, { cards: true, extra: 0 })?.out.kind).toBe('safe'); // and then the best one first
+  });
+
+  it('has cards only once the mod bay is built and open', async () => {
+    const s = await two();
+    const now = (l: InstanceType<typeof Lab>) => envOf(s, 1, l).cards;
+    expect([now(lab), now(new Lab([BOX]))]).toEqual([false, false]); // it opens with the fourth race
+    await race(await race(s));
+    expect([now(lab), now(new Lab([BOX])), now(new Lab([BOX, { ...MODS, ready: false }]))]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it('takes the extra cards of the departments', async () => {
+    const more: Shell = {
+      id: 'archive',
+      ready: true,
+      rules: () => Promise.resolve({ rules: { add: () => ({ boxCards: 3 }) } }),
+    };
+    const l = new Lab([more, BOX, MODS]);
+    await l.preload();
+    expect(envOf(Object.assign(await two(), { races: 50 }), 1, l).extra).toBe(3);
+  });
+});
+
+describe('taking', () => {
+  const open = async (): Promise<Save> => {
+    const s = await race(await race(parseSave(null)));
+    bench(s, { cards: true, extra: 0 });
+    h.events.length = 0;
+    return s;
+  };
+
+  it('pays the one thing picked, once, and reports the crate', async () => {
+    const s = await open();
+    const [cards] = bayOf(s).out?.things ?? [];
+    const cash = s.cash;
+    expect(take(s, 0)).toHaveLength(1);
+    expect(coreOf(s).cards).toEqual({ [cards.id ?? '']: 6 });
+    expect([s.cash - cash, coreOf(s).data, waiting(s), bayOf(s).no]).toEqual([0, 0, 0, 1]);
+    expect(take(s, 0)).toBeNull();
+    await Promise.resolve();
+    expect(h.events[0]).toEqual([
+      'box_open',
+      { kind: 'paper', no: 0, pick: 'cards', id: cards.id, n: 6, mine: cards.id === 'r0' ? 1 : 0, left: 0 },
+    ]);
+    expect(h.events[1]).toEqual(['wallet', { src: 'box', cards: 6 }]);
+  });
+
+  it('pays all three for the ad', async () => {
+    const s = await open();
+    const cash = s.cash;
+    expect(take(s, 'all')).toHaveLength(3);
+    expect([s.cash - cash, coreOf(s).data, Object.values(coreOf(s).cards)]).toEqual([500, 30, [6]]);
+    await Promise.resolve();
+    expect(h.events.map(([n, m]) => [n, m.pick ?? m.src])).toEqual([
+      ['box_open', 'all'],
+      ['wallet', 'box.ad'],
+    ]);
+  });
+
+  it('takes nothing that is not there', async () => {
+    const s = await open();
+    expect([take(s, 3), waiting(s)]).toEqual([null, 1]);
+  });
+});
+
+describe('the ledger', () => {
+  it('is emptied into the bay at a settlement and when the page asks, each crate once', async () => {
+    const s = await race(await race(parseSave(null)));
+    give(s, { boxes: { iron: 2 } }, 'rally');
+    expect([waiting(s), rules.dot?.(s, 1)]).toEqual([3, 3]); // counted where they lie
+    await race(s);
+    expect([have(s), coreOf(s).boxes]).toEqual(['1 2 0', {}]);
+    give(s, { boxes: { safe: 1 } }, 'tower');
+    expect([collect(s), collect(s), have(s)]).toEqual([true, false, '1 2 1']);
+  });
+});
+
+describe('a save that came in broken', () => {
+  const read = (box: unknown): ReturnType<typeof bayOf> =>
+    bayOf(parseSave(JSON.stringify({ v: 7, titles: 2, lab: { box } })));
+
+  it('is mended field by field', () => {
+    const b = read({
+      seed: 'x',
+      no: -1,
+      have: { paper: 2, iron: 'z', safe: -1 },
+      toward: 9,
+      dry: null,
+      arm: 'gun',
+      out: 4,
+    });
+    expect(b.seed).toBeLessThan(1e9);
+    expect(b).toMatchObject({ no: 0, have: { paper: 2, iron: 0, safe: 0 }, toward: 0, dry: 0, titles: 2, since: -1 });
+    expect([b.arm, b.out]).toEqual([null, null]);
+    expect(read({ seed: 5, no: 3, have: 7, toward: 1.5, arm: 'cone' })).toMatchObject({
+      seed: 5,
+      no: 3,
+      toward: 1.5,
+      arm: 'cone',
+    });
+  });
+
+  it('draws a crate again when what lay on the bench cannot be read', () => {
+    const cash = { is: 'cash', cash: 5, data: 0 };
+    const good = {
+      kind: 'paper',
+      things: [cash, { is: 'cards', cash: 0, data: 0, id: 'w3', n: 6 }, { ...cash, is: 'mix' }],
+    };
+    const have = { paper: 1 };
+    expect(read({ have, out: good }).out).toEqual(good);
+    const bad = [
+      { ...good, kind: 'gold' },
+      { ...good, things: [cash, cash] },
+      { ...good, things: [cash, cash, null] },
+      { ...good, things: [cash, cash, { is: 'cards', cash: 0, data: 0, id: 'x9', n: 6 }] },
+      { ...good, things: [cash, cash, { is: 'gear', cash: 0, data: 0 }] },
+      { ...good, things: [cash, cash, { is: 'cash', cash: -5, data: 0 }] },
+      { ...good, kind: 'iron' }, // none of those waiting
+    ];
+    for (const out of bad) expect(read({ have, out }).out, JSON.stringify(out)).toBeNull();
+  });
+});

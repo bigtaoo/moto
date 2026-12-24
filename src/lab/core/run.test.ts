@@ -21,7 +21,9 @@ const { part } = await import('./state');
 const { give } = await import('./wallet');
 const { onLazyFail } = await import('../../lazy');
 
-const app = {} as HTMLElement;
+/** The one thing a page looks for in the screen behind it: the cash on a results card. */
+const cashline = { textContent: '' };
+const app = { querySelector: () => cashline } as unknown as HTMLElement;
 const old = (played: number): Save => parseSave(JSON.stringify({ v: 7, races: 99, played, lab: { core: { played } } }));
 const make = (id: Shell['id'], rules: Rules, more: Partial<Shell> = {}): Shell => ({
   id,
@@ -241,11 +243,12 @@ describe('a page', () => {
     const first = vi.fn();
     const lab = new Lab([make('box', { first }, { page: () => Promise.resolve({ open: (x) => (host = x) }) })]);
     const s = old(8);
+    s.cash = 1200;
     expect(await openDept('box', s, app, redraw, lab)).toBe(true);
     expect([first.mock.calls[0][1], h.saved]).toEqual([8, 1]);
     (host as unknown as Host).changed();
     // drawn once for the plate's ring that went, and once for the change
-    expect([h.saved, redraw.mock.calls.length]).toEqual([2, 2]);
+    expect([h.saved, redraw.mock.calls.length, cashline.textContent]).toEqual([2, 2, '$1,200']);
   });
 
   it('puts the sign in front the first time only, and says which it was', async () => {
@@ -284,7 +287,7 @@ describe('a page', () => {
   });
 
   it('that is not built does not open, and says nothing', async () => {
-    expect(await openDept('box', old(0), app)).toBe(false);
+    expect(await openDept('box', old(0), app, undefined, new Lab([{ id: 'box', ready: false }]))).toBe(false);
     expect(failed).toEqual([]);
   });
 

@@ -1,0 +1,9 @@
+/* G05: the crates' line on the results card (src/view/lab/boxRow.ts), and the bar it shares with their page. */
+.labbox { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); font-size: 13px; font-weight: 700; text-align: left; }
+.labbox > .ic { flex: none; width: 20px; height: 20px; }
+.labbox > span { flex: 1 1 auto; min-width: 0; }
+/* a crate that waits is a state: a yellow edge, like the player's own row */
+.labbox.got { padding: 3px 4px 3px 14px; font-weight: 900; box-shadow: inset 5px 0 0 var(--yellow), inset 7px 0 0 var(--ink); }
+.labbox > .shift { flex: none; justify-content: center; min-width: 72px; min-height: 44px; margin: 0; }
+.boxbar { display: block; flex: none; width: 72px; height: 10px; overflow: hidden; border: 2px solid var(--ink); border-radius: 5px; background: var(--paper); }
+.boxbar > i { display: block; height: 100%; background: repeating-linear-gradient(-45deg, var(--yellow) 0 4px, var(--ink) 4px 8px); }

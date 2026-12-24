@@ -1,0 +1,88 @@
+/* G05: the test bay's page (src/view/lab/boxPage.ts). The crate is drawn here in three makes; coming to the page
+   drops it, its lid flies up, and its three things rise out of it one after the other. */
+@import './style.boxrow.css';
+.overlay.boxpage .pbody { max-height: max(62vh, 100vh - 150px); }
+.boxes { display: grid; gap: 6px; }
+.boxhead { display: grid; justify-items: center; text-align: center; }
+.boxhead > b { font-size: 18px; font-weight: 900; }
+.boxes > .boxhead > p { margin: 0; font-size: 14px; font-weight: 700; }
+
+i.crate { --face: var(--yellow-dk); --band: var(--ink); position: relative; display: block; box-sizing: border-box; width: 84px; height: 44px; margin: 32px 0 4px; border: 3px solid var(--ink); border-radius: 4px; background: linear-gradient(90deg, transparent 42%, var(--panel-warm) 42% 58%, transparent 58%), var(--face); }
+i.crate > i { position: absolute; left: -7px; right: -7px; top: -14px; box-sizing: border-box; height: 14px; border: 3px solid var(--ink); border-radius: 4px; background: linear-gradient(90deg, transparent 42%, var(--panel-warm) 42% 58%, transparent 58%), var(--face); transform-origin: 0 100%; }
+/* iron: plates with a rivet in each corner */
+i.crate.iron, i.crate.iron > i { --face: var(--steel); }
+i.crate.iron { background: radial-gradient(circle, var(--bolt) 0 2.5px, var(--bolt-rim) 3px 4px, transparent 4.5px) 0 0 / 50% 50%, var(--face); }
+i.crate.iron > i { background: repeating-linear-gradient(90deg, var(--bolt) 0 3px, transparent 3px 14px), var(--face); }
+/* the safe: dark, with its dial */
+i.crate.safe, i.crate.safe > i { --face: var(--blue); }
+i.crate.safe { background: radial-gradient(circle, var(--ink) 0 3px, var(--yellow) 3.5px 9px, var(--ink) 9.5px 12px, transparent 12.5px), var(--face); }
+i.crate.safe > i { background: var(--face); }
+i.crate:is(.open, .opens) > i { transform: translate(-5px, -5px) rotate(-10deg); }
+i.crate.opens { animation: signdrop var(--t-drop) ease-out backwards; }
+i.crate.opens > i { animation: cratelid var(--t-drop) ease-out 220ms backwards; }
+@keyframes cratelid {
+  0% { transform: none; }
+  45% { transform: translate(-4px, -20px) rotate(-34deg); }
+  100% { transform: translate(-5px, -5px) rotate(-10deg); }
+}
+
+.boxthings { display: grid; gap: 6px; }
+.boxthing { position: relative; justify-content: flex-start; width: 100%; min-height: 56px; box-sizing: border-box; font-family: inherit; color: var(--ink); text-align: left; }
+.boxthing.got { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 3px solid var(--green); border-radius: 10px; background: var(--paper); }
+.boxart { display: flex; flex: none; justify-content: center; align-items: center; width: 84px; height: 44px; }
+.boxart > img { max-width: 100%; height: 100%; object-fit: contain; }
+.boxart > .ic { width: 32px; height: 32px; }
+.boxpic { min-width: 0; height: 36px; flex: 0 1 50px; }
+.boxsay { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.2; }
+.boxsay > b { font-size: 19px; font-weight: 900; }
+.boxsay > em { flex-basis: 100%; font-size: 12px; font-style: normal; }
+.boxsay > em > .ic { width: 12px; height: 12px; vertical-align: -1px; }
+.boxtag { position: absolute; top: -7px; right: 8px; padding: 0 7px; border: 2px solid var(--ink); border-radius: 7px; background: var(--yellow); font-size: 11px; font-style: normal; font-weight: 900; line-height: 15px; }
+/* hidden until they rise, so a tap meant for the button that led here cannot pick one unseen */
+.fresh .boxthing { animation: boxrise 200ms ease-out 380ms backwards; }
+.fresh .boxthing:nth-child(2) { animation-delay: 440ms; }
+.fresh .boxthing:nth-child(3) { animation-delay: 500ms; }
+@keyframes boxrise { from { visibility: hidden; opacity: 0; transform: translateY(-26px) scale(0.7); } }
+.boxall { justify-self: center; min-height: 44px; padding-inline: 18px; font-size: 14px; }
+button.boxnext { min-height: 48px; margin: 0 0 5px; padding-block: 8px; font-size: 20px; }
+
+.boxway { display: grid; gap: 6px; text-align: center; }
+.boxway .boxbar { width: 100%; height: 14px; box-sizing: border-box; border-radius: 7px; }
+.boxes > p.boxhow { margin: 6px 0 0; font-size: 13px; font-weight: 700; }
+.boxfrom { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.boxfrom > li { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: 2px solid var(--panel); font-size: 13px; font-weight: 700; }
+.boxfrom b { display: block; font-size: 14px; font-weight: 900; }
+.boxfrom i.crate { flex: none; width: 46px; height: 28px; margin: 12px 6px 2px; }
+.boxfrom i.crate > i { top: -11px; height: 11px; }
+
+.calm i.crate.opens, .calm .fresh .boxthing { animation: signfade var(--t-calm) ease-out backwards; }
+.calm i.crate.opens > i { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  i.crate.opens, .fresh .boxthing, .fresh .boxthing:nth-child(n) { animation: signfade var(--t-calm) ease-out backwards; }
+  i.crate.opens > i { animation: none; }
+}
+
+@media (orientation: landscape) and (min-width: 560px) {
+  .boxthings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .boxthings:has(> .got:only-child) { grid-template-columns: minmax(0, 360px); justify-content: center; }
+  .boxthings > :is(.opt, .got:not(:only-child)) { flex-direction: column; padding: 10px 8px; }
+  .boxthings > :is(.opt, .got:not(:only-child)) > .boxsay { flex-direction: column; align-items: center; text-align: center; }
+  .boxthings > :is(.opt, .got:not(:only-child)) > .boxsay > em { flex-basis: auto; }
+  .boxfrom { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  /* the crate beside its things */
+  .boxes:has(> .boxhead) { grid-template-columns: 128px minmax(0, 1fr); gap: 6px 12px; align-items: center; }
+  .boxes > .boxhead { grid-row: 1 / span 2; }
+  .boxes > :not(.boxhead) { grid-column: 2; }
+  .boxhead > b { font-size: 14px; }
+  .boxes > .boxhead > p { font-size: 13px; }
+  i.crate { width: 60px; height: 34px; margin: 26px 0 4px; }
+  .boxthings > :is(.opt, .got:not(:only-child)) { min-height: 0; padding: 4px 6px; gap: 0; }
+  .boxthings > :is(.opt, .got:not(:only-child)) > .boxart { height: 28px; }
+  .boxsay > b { font-size: 16px; }
+  button.boxnext { min-height: 44px; padding-block: 4px; font-size: 17px; }
+  .boxes > p.boxhow { margin: 0; }
+  .boxfrom > li { padding: 0; border: 0; line-height: 1.2; }
+  .boxfrom i.crate { margin-block: 12px 0; }
+}

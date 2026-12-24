@@ -1,0 +1,153 @@
+// G05: what a crate holds. The mod bay is another card's: here a stand-in for it is open or shut (`Env.cards`,
+// and through the real lab in ./rules.test.ts).
+import { describe, expect, it } from 'vitest';
+import { parseSave, type Save } from '../../meta';
+import { type CardId, coreOf, part } from '../core/state';
+import { MOST_STARS, room, STAR_CARDS } from '../mods/stars';
+import { bayOf, type Thing, WEAPONS } from './bay';
+import { draw, type Env, pool, rideCard, worth } from './draw';
+import { bench, take } from './rules';
+import { CARDS, CASH, DATA, MINE, PITY, SPARE } from './table';
+
+const OPEN: Env = { cards: true, extra: 0 };
+const SHUT: Env = { cards: false, extra: 0 };
+
+/** A career with a bay of its own, `boxes` cardboard crates in it. */
+const at = (seed: number, boxes = 1): Save => {
+  const s = parseSave(null);
+  bayOf(s).seed = seed;
+  bayOf(s).have.paper = boxes;
+  return s;
+};
+const stars = (s: Save, of: Partial<Record<CardId, number>>): void => {
+  part(s, 'mods').stars = of;
+};
+const hold = (s: Save, cards: Partial<Record<CardId, number>>): void => {
+  Object.assign(coreOf(s).cards, cards);
+};
+const fill = (s: Save, ids: readonly CardId[]): void => stars(s, Object.fromEntries(ids.map((id) => [id, MOST_STARS])));
+const cards = (things: readonly Thing[]): CardId | undefined => things.find((t) => t.is === 'cards')?.id;
+/** Whose cards the next `n` cardboard crates have; the first thing is taken from each. */
+const run = (s: Save, n: number, env = OPEN): (CardId | undefined)[] =>
+  Array.from({ length: n }, () => {
+    const id = cards(bench(s, env)?.out.things ?? []);
+    take(s, 1);
+    return id;
+  });
+
+describe('the three things', () => {
+  it('are cards, cash and data, more of each in a better crate', () => {
+    const s = at(1);
+    for (const kind of ['paper', 'iron', 'safe'] as const) {
+      const size = CARDS[kind] / CARDS.paper;
+      const things = draw(s, bayOf(s), kind, { cards: true, extra: 2 });
+      expect(things.map((t) => t.is)).toEqual(['cards', 'cash', 'data']);
+      expect([things[0].n, things[1].cash, things[2].data]).toEqual([
+        CARDS[kind] + 2,
+        Math.round(CASH * size),
+        DATA * size,
+      ]);
+    }
+  });
+
+  it('have no cards while the mod bay is shut, and are still three different ones', () => {
+    const s = at(1);
+    expect(draw(s, bayOf(s), 'paper', SHUT)).toEqual([
+      { is: 'cash', cash: 500, data: 0 },
+      { is: 'data', cash: 0, data: 30 },
+      { is: 'mix', cash: 250, data: 15 },
+    ]);
+  });
+
+  it('are money for the cards when every ride and weapon has all its stars', () => {
+    const s = at(1);
+    fill(s, pool(s));
+    const [a, b, c] = draw(s, bayOf(s), 'paper', { cards: true, extra: 1 });
+    expect([a, b, c]).toEqual([
+      { is: 'cash', cash: SPARE * 7, data: 0 },
+      { is: 'data', cash: 0, data: 30 },
+      { is: 'mix', cash: 525, data: 15 },
+    ]);
+  });
+
+  it('are the same for the same seed and number, and others for another', () => {
+    const one = run(at(77, 40), 40);
+    expect(run(at(77, 40), 40)).toEqual(one);
+    expect(run(at(78, 40), 40)).not.toEqual(one);
+  });
+});
+
+describe('whose cards', () => {
+  it('are never those of a ride further off than the next one', () => {
+    const s = at(5, 400);
+    expect(pool(s)).toEqual(['r0', 'r1', 'w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6']);
+    expect(new Set(run(s, 400))).toEqual(new Set(pool(s)));
+    s.garage.owned = [0, 1, 3];
+    expect(pool(s).filter((id) => id[0] === 'r')).toEqual(['r0', 'r1', 'r2', 'r3']);
+    s.garage.owned = [0, 1, 2, 3, 4, 5];
+    expect(pool(s).filter((id) => id[0] === 'r')).toHaveLength(6);
+  });
+
+  it('are never those of one that has all it can use', () => {
+    const s = at(6, 300);
+    fill(s, ['r0', 'w1', 'w2']);
+    hold(s, { w3: STAR_CARDS.reduce((a, b) => a + b) }); // no star bought yet, but the cards are in hand
+    const got = new Set(run(s, 300));
+    for (const id of ['r0', 'w1', 'w2', 'w3'] as const) expect(got.has(id), id).toBe(false);
+    expect(got.has('r1')).toBe(true);
+  });
+
+  it('have the ride in use in one of any ten cardboard crates', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      const s = at(seed, 60);
+      s.garage.owned = [0, 1, 2, 3, 4, 5];
+      s.garage.cur = 2;
+      const got = run(s, 60);
+      for (let i = 0; i + PITY <= got.length; i++) expect(got.slice(i, i + PITY), `${seed}:${i}`).toContain('r2');
+    }
+  });
+
+  it('owe that crate until the ride in use can take cards again', () => {
+    const s = at(9, 40);
+    fill(s, ['r0']);
+    expect(run(s, 20)).not.toContain('r0');
+    expect(bayOf(s).dry).toBe(20);
+    stars(s, {});
+    expect(run(s, 1)).toEqual(['r0']);
+    expect(bayOf(s).dry).toBe(0);
+  });
+
+  it('do not count a crate without cards towards it', () => {
+    const s = at(9, 12);
+    run(s, 12, SHUT);
+    expect([bayOf(s).dry, bayOf(s).no]).toEqual([0, 12]);
+  });
+
+  it('are for the ride in use or the weapon in hand more often than chance alone', () => {
+    let [ride, arm, n] = [0, 0, 0];
+    for (let seed = 0; seed < 4000; seed++) {
+      const s = at(seed);
+      s.garage.owned = [0, 1, 2, 3, 4, 5];
+      bayOf(s).arm = 'cone';
+      const id = cards(draw(s, bayOf(s), 'paper', OPEN));
+      n++;
+      if (id === rideCard(s)) ride++;
+      if (id === `w${WEAPONS.indexOf('cone')}`) arm++;
+    }
+    const want = MINE / 2 + (1 - MINE) / 13;
+    for (const got of [ride, arm]) expect(Math.abs(got / n - want)).toBeLessThan(0.02);
+  });
+});
+
+describe('taking cards', () => {
+  it('turns those past the last star into money, at the moment they are taken', () => {
+    const s = at(1);
+    const all = STAR_CARDS.reduce((a, b) => a + b);
+    hold(s, { w0: all - 2 });
+    expect(room(s, 'w0')).toBe(2);
+    const t: Thing = { is: 'cards', cash: 0, data: 0, id: 'w0', n: 6 };
+    expect(worth(s, t)).toEqual({ cash: SPARE * 4, data: 0, cards: { w0: 2 } });
+    hold(s, { w0: all });
+    expect(worth(s, t)).toEqual({ cash: SPARE * 6, data: 0, cards: {} });
+  });
+});
