@@ -12,6 +12,7 @@ import {
   JETPACK,
   LEVEL_HATS,
   LEVEL_PAINTS,
+  LEAGUE_PAINTS,
   SPONSOR_HATS,
   SPONSOR_PAINTS,
   OLD,
@@ -68,9 +69,9 @@ describe('the save keeps the collection safely', () => {
 });
 
 describe('the wardrobe', () => {
-  it('has 29 hats, 29 paints and 8 back items, old indices first', () => {
+  it('has 29 hats, 37 paints and 8 back items, old indices first', () => {
     expect(HATS.length).toBe(29);
-    expect(PAINTS.length).toBe(29);
+    expect(PAINTS.length).toBe(37);
     expect(BACKS.length).toBe(8);
     expect(count('hat')).toBe(29);
     expect(HATS[0]).toBe('none');
@@ -80,13 +81,13 @@ describe('the wardrobe', () => {
     expect(HATS.length).toBe(29);
   });
 
-  it('keeps the top tiers out of the shop: epic only from the weeks, a level or a sponsor, legendary from the book, an achievement, a rebuild, a level or a sponsor', () => {
+  it('keeps the top tiers out of the shop: epic only from the weeks, a level, a sponsor or the league, legendary from the book, an achievement, a rebuild, a level, a sponsor or the league', () => {
     for (const k of ['paint', 'hat', 'back'] as const) {
       for (let i = 0; i < count(k); i++) {
         const r = rarity(k, i);
         const src = source(k, i);
-        if (r === 2) expect(['week', 'track', 'level', 'sponsor'], `${k}${i}`).toContain(src);
-        if (r === 3) expect(['book', 'ach', 'reborn', 'level', 'sponsor'], `${k}${i}`).toContain(src);
+        if (r === 2) expect(['week', 'track', 'level', 'sponsor', 'league'], `${k}${i}`).toContain(src);
+        if (r === 3) expect(['book', 'ach', 'reborn', 'level', 'sponsor', 'league'], `${k}${i}`).toContain(src);
         if (src !== 'shop') expect(wearTier(k, i) === NOT_SOLD || src === 'reborn', `${k}${i}`).toBe(true);
       }
     }
@@ -166,7 +167,7 @@ describe('the book', () => {
     expect(s.show).toBe(show + (PAGE_PRIZE.w as number));
   });
 
-  it('asks for no look that only a level or a sponsor gives, and a page finished before those came stays finished and paid (G04)', () => {
+  it('asks for no look that only a level, a sponsor or the league gives, and a page finished before those came stays finished and paid (G04)', () => {
     const s = fresh();
     const c = colOf(s);
     s.hat.owned = Array.from({ length: LEVEL_HATS[0] }, (_, i) => i);
@@ -175,7 +176,7 @@ describe('the book', () => {
     expect(claimPage(s, c, 'hat')).toBe(true);
     const paid = JSON.stringify(s);
     s.hat.owned.push(...LEVEL_HATS, ...SPONSOR_HATS);
-    s.paint.owned.push(...LEVEL_PAINTS, ...SPONSOR_PAINTS);
+    s.paint.owned.push(...LEVEL_PAINTS, ...SPONSOR_PAINTS, ...LEAGUE_PAINTS);
     expect(bookCount(s, c)).toEqual({ n, all });
     expect(pageDone(s, c, 'hat')).toBe(true);
     expect(claimPage(s, c, 'hat')).toBe(false);

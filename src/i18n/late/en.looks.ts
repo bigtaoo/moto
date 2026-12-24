@@ -23,6 +23,16 @@ export const LOOKS_EN = {
   paint26: 'Hot Broth',
   paint27: 'Rusty Bolt',
   paint28: 'Soft Landing',
+  // G20: the looks only the league gives
+  src_league: 'League prize',
+  paint29: 'Moving Box',
+  paint30: 'Barrier Tape',
+  paint31: 'Bubble Gum Foam',
+  paint32: 'Burnt Rubber',
+  paint33: 'Toy Brick',
+  paint34: 'Steel Girder',
+  paint35: 'Moon Lander',
+  paint36: 'Cut Diamond',
 };
 
 export type LooksTable = Record<keyof typeof LOOKS_EN, string>;

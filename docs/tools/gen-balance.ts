@@ -334,6 +334,7 @@ const SOURCE = {
   track: '进度轨',
   level: '假人等级',
   sponsor: '赞助声望',
+  league: '联赛前五',
 } as const;
 const sale = (tier: number) => (tier === S.NOT_SOLD ? '不卖' : L.TIERS[tier].name);
 const from = (k: S.Wardrobe, i: number) => {

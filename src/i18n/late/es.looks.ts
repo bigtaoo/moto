@@ -23,4 +23,14 @@ export const LOOKS: LooksTable = {
   paint26: 'Caldo caliente',
   paint27: 'Tornillo oxidado',
   paint28: 'Aterrizaje suave',
+  // G20: the looks only the league gives
+  src_league: 'Premio de la liga',
+  paint29: 'Caja de mudanza',
+  paint30: 'Cinta de barrera',
+  paint31: 'Espuma de chicle',
+  paint32: 'Goma quemada',
+  paint33: 'Ladrillo de juguete',
+  paint34: 'Viga de acero',
+  paint35: 'Módulo lunar',
+  paint36: 'Diamante tallado',
 };

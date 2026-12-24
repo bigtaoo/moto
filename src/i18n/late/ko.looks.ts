@@ -23,4 +23,14 @@ export const LOOKS: LooksTable = {
   paint26: '뜨거운 국물',
   paint27: '녹슨 볼트',
   paint28: '푹신한 착지',
+  // G20: the looks only the league gives
+  src_league: '리그 보상',
+  paint29: '이사 상자',
+  paint30: '출입금지 테이프',
+  paint31: '풍선껌 스펀지',
+  paint32: '탄 고무',
+  paint33: '장난감 블록',
+  paint34: '철골',
+  paint35: '달 착륙선',
+  paint36: '세공 다이아',
 };

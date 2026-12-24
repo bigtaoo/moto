@@ -23,4 +23,14 @@ export const LOOKS: LooksTable = {
   paint26: 'Nước lèo nóng',
   paint27: 'Bu lông gỉ',
   paint28: 'Đáp êm',
+  // G20: the looks only the league gives
+  src_league: 'Thưởng giải đấu',
+  paint29: 'Thùng dọn nhà',
+  paint30: 'Băng cảnh báo',
+  paint31: 'Mút kẹo cao su',
+  paint32: 'Cao su cháy',
+  paint33: 'Khối đồ chơi',
+  paint34: 'Dầm thép',
+  paint35: 'Tàu đáp mặt trăng',
+  paint36: 'Kim cương cắt',
 };

@@ -23,4 +23,14 @@ export const LOOKS: LooksTable = {
   paint26: 'Brodo bollente',
   paint27: 'Bullone arrugginito',
   paint28: 'Atterraggio morbido',
+  // G20: the looks only the league gives
+  src_league: 'Premio della lega',
+  paint29: 'Scatolone',
+  paint30: 'Nastro da cantiere',
+  paint31: 'Spugna al chewing-gum',
+  paint32: 'Gomma bruciata',
+  paint33: 'Mattoncino',
+  paint34: 'Trave d’acciaio',
+  paint35: 'Modulo lunare',
+  paint36: 'Diamante tagliato',
 };

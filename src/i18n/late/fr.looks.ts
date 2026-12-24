@@ -23,4 +23,14 @@ export const LOOKS: LooksTable = {
   paint26: 'Bouillon brûlant',
   paint27: 'Boulon rouillé',
   paint28: 'Atterrissage en douceur',
+  // G20: the looks only the league gives
+  src_league: 'Récompense de ligue',
+  paint29: 'Carton de déménagement',
+  paint30: 'Ruban de chantier',
+  paint31: 'Mousse chewing-gum',
+  paint32: 'Gomme brûlée',
+  paint33: 'Brique de jeu',
+  paint34: 'Poutre d’acier',
+  paint35: 'Module lunaire',
+  paint36: 'Diamant taillé',
 };

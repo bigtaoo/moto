@@ -23,4 +23,14 @@ export const LOOKS: LooksTable = {
   paint26: '滚烫面汤',
   paint27: '生锈螺栓',
   paint28: '软着陆',
+  // G20: the looks only the league gives
+  src_league: '联赛奖励',
+  paint29: '搬家纸箱',
+  paint30: '警戒胶带',
+  paint31: '泡泡糖泡沫',
+  paint32: '烧胎橡胶',
+  paint33: '积木块',
+  paint34: '钢梁',
+  paint35: '登月舱',
+  paint36: '切割钻石',
 };

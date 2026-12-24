@@ -1,0 +1,4 @@
+/* G20: the league's line on the results card (src/view/lab/leagueRow.ts). */
+.lableague { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; margin: 0; padding: 5px 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; font-size: 13px; font-weight: 700; line-height: 1.3; }
+.lableague b { font-weight: 900; }
+.lableague.rose { background: color-mix(in srgb, var(--green-lt) 45%, var(--paper)); }

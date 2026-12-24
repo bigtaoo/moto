@@ -23,4 +23,14 @@ export const LOOKS: LooksTable = {
   paint26: 'Sıcak Çorba',
   paint27: 'Paslı Cıvata',
   paint28: 'Yumuşak İniş',
+  // G20: the looks only the league gives
+  src_league: 'Lig ödülü',
+  paint29: 'Taşınma Kolisi',
+  paint30: 'Emniyet Şeridi',
+  paint31: 'Sakızlı Sünger',
+  paint32: 'Yanık Lastik',
+  paint33: 'Oyuncak Tuğla',
+  paint34: 'Çelik Kiriş',
+  paint35: 'Ay Modülü',
+  paint36: 'Kesme Elmas',
 };

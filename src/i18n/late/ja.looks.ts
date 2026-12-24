@@ -23,4 +23,14 @@ export const LOOKS: LooksTable = {
   paint26: '熱々スープ',
   paint27: 'さびたボルト',
   paint28: 'ふんわり着地',
+  // G20: the looks only the league gives
+  src_league: 'リーグ賞品',
+  paint29: '引っ越し箱',
+  paint30: '立入禁止テープ',
+  paint31: '風船ガムスポンジ',
+  paint32: '焦げたゴム',
+  paint33: 'おもちゃブロック',
+  paint34: '鉄骨',
+  paint35: '月着陸船',
+  paint36: 'カットダイヤ',
 };

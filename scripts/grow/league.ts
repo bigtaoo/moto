@@ -1,42 +1,45 @@
-// The dummy league: a week, eight groups, the best ten races (docs/养成系统方案.md §6.4). First numbers.
+// The dummy league: a week, eight groups, the best ten races (docs/养成系统方案.md §6.4), by the game's own numbers
+// (src/lab/league/table.ts) against the game's own field (src/lab/league/field.ts).
 
-import { foeOf } from './licence';
-import { type Dept, give, news, own } from './model';
+import { bestSum, fieldOf, ptsAt } from '../../src/lab/league/field';
+import { askedFor, cellOf, KEEP, moveOf, PAR, prizeOf, TOP_GROUP } from '../../src/lab/league/table';
+import { DEPT_AT } from '../../src/opens';
+import { weekEnd } from '../../src/weekly';
+import { type Box, type Dept, give, news, own } from './model';
 
-const GROUPS = 8;
-const BEST = 10;
+/** What a race is worth by its place, next to the group's `PAR`: the bot's own (./leagueRace.ts prints them). */
+const WORTH = [1.14, 1.02, 0.87, 0.85, 0.85, 0.7, 0.7, 0.42];
 
 interface Mine {
   group: number;
   top: number;
-  races: number;
-  podiums: number;
+  pts: number[];
 }
-
-const cell = (group: number) => ({ cls: Math.min(6, group), tier: group > 6 ? 2 : 1 });
 
 export const league: Dept = {
   dir: 'league',
   start(s) {
-    s.at.league = { group: 0, top: 0, races: 0, podiums: 0 } satisfies Mine;
+    s.at.league = { group: 0, top: 0, pts: [] } satisfies Mine;
   },
-  open: (s) => s.races >= 60,
+  open: (s) => s.races >= (DEPT_AT.league ?? 0),
   day(s) {
     if (s.day % 7) return;
     const m = own<Mine>(s, 'league');
-    if (m.races >= BEST / 2) {
-      const share = m.podiums / m.races;
-      give(s, '联赛', { box: 'iron', gear: share >= 0.5 ? 2 : 1 });
-      // top five of twenty go up, the last five down, from the fourth group on
-      if (share >= 0.5) m.group = Math.min(GROUPS - 1, m.group + 1);
-      else if (share < 0.25 && m.group > 3) m.group--;
+    if (m.pts.length) {
+      const w = 2900 + s.day / 7;
+      const place = 1 + fieldOf(w, m.group).filter((d) => ptsAt(d, w, weekEnd(w)) > bestSum(m.pts)).length;
+      const { boxes, gear } = prizeOf(place);
+      const { cls } = cellOf(m.group);
+      give(s, '联赛', { gear, cls });
+      for (const [box, n] of Object.entries(boxes))
+        for (let i = 0; i < n; i++) give(s, '联赛', { box: box as Box, cls });
+      m.group += moveOf(m.group, place);
       if (m.group > m.top) {
         m.top = m.group;
         news(s, `联赛 ${m.group + 1} 组`);
       }
     }
-    m.races = 0;
-    m.podiums = 0;
+    m.pts = [];
   },
   mode: {
     kind: 'league',
@@ -44,15 +47,13 @@ export const league: Dept = {
     length: 1,
     offer(s) {
       const m = own<Mine>(s, 'league');
-      if (m.races >= BEST) return undefined;
-      const c = cell(m.group);
-      return { weight: 1, ...c, div: s.runs % 5, foe: foeOf(c.cls, c.tier) };
+      if (m.pts.length >= KEEP) return undefined;
+      return { weight: 1, ...cellOf(m.group), div: s.runs % 5, foe: askedFor(m.group) / 1000 };
     },
     done(s, r) {
       const m = own<Mine>(s, 'league');
-      m.races++;
-      if (r.place <= 3) m.podiums++;
+      m.pts.push(PAR[m.group] * (WORTH[r.place - 1] ?? 0));
     },
   },
-  lines: (s) => [{ name: '联赛（组）', done: own<Mine>(s, 'league').top + 1, of: GROUPS }],
+  lines: (s) => [{ name: '联赛（组）', done: own<Mine>(s, 'league').top + 1, of: TOP_GROUP + 1 }],
 };

@@ -23,4 +23,14 @@ export const LOOKS: LooksTable = {
   paint26: 'Kuah Panas',
   paint27: 'Baut Karatan',
   paint28: 'Mendarat Empuk',
+  // G20: the looks only the league gives
+  src_league: 'Hadiah liga',
+  paint29: 'Kardus Pindahan',
+  paint30: 'Pita Pembatas',
+  paint31: 'Busa Permen Karet',
+  paint32: 'Karet Gosong',
+  paint33: 'Balok Mainan',
+  paint34: 'Balok Baja',
+  paint35: 'Pendarat Bulan',
+  paint36: 'Berlian Asah',
 };
