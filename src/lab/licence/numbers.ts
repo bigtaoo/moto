@@ -5,9 +5,10 @@
  * over from the class below, the bot was on the podium 78 to 91 times in a hundred at the recommended power, and
  * 95 at the power a career reaches class C with. With 1.3, 1.2 and 1.15 it was 47 to 67 all the way up, and 55 there
  * (§3.3.191). §3.3.212 took every row down by the same part, 4 in the first season to 13 in the last: a title won
- * is to be followed by races won, not by two hours short of the next one. The odds were not measured again then. The
- * rows of C, B and Legend are for their own roads and rules (G18a): rain makes the rivals fall more than the
- * player, night brings the batons in twos.
+ * is to be followed by races won, not by two hours short of the next one. On the roads of today that is 46 to 70 at
+ * the recommended power and 74 to 86 as a career gets there (§3.3.214, scripts/grow/podium.ts). The rows of C, B and
+ * Legend are for their own roads and rules (G18a): rain makes the rivals fall more than the player, night brings
+ * the batons in twos. The growth simulator reads class A's row only: change another one and measure with podium.ts.
  */
 export const HARD: readonly (readonly [number, number, number])[] = [
   [1, 1, 1],
