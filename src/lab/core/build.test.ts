@@ -76,8 +76,8 @@ describe('what a race is given', () => {
     expect(blockOf(await labOf(make('licence', {})), old(40, { reborn: 2 }), 1, 1)?.cls).toBe(2);
   });
 
-  it('leaves a race as it is while no department that is built adds to one', () => {
-    expect([block(old(), 1), asked(game, old())]).toEqual([null, null]);
+  it('is nothing while the rules of the departments that are built are not in yet', () => {
+    expect([game.whole, block(old(), 1), asked(game, old())]).toEqual([false, null, null]);
   });
 
   it('goes to the career’s races and not to the free ones', () => {

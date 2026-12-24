@@ -1,0 +1,126 @@
+// G07: what the research page and its line on the results card say.
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { loadWords } from '../../i18n/lab';
+import { loadLate } from '../../i18n/late';
+import type { Finish, Host, RowCtx, Shell } from '../../lab/core/dept';
+import { lab } from '../../lab/core/run';
+import { give } from '../../lab/core/wallet';
+import { parseSave, type Save } from '../../meta';
+
+vi.stubGlobal('document', { createElement: (name: string) => ({ name, className: '', innerHTML: '' }) });
+/** The page as `openPage` lays it: the buttons are read back out of what was drawn. */
+const h = vi.hoisted(() => ({ body: null as unknown as Body }));
+interface Btn {
+  dataset: { line: string; layer: string };
+  onclick: () => void;
+}
+interface Body {
+  innerHTML: string;
+  buttons: Btn[];
+  focused: string[];
+}
+vi.mock('../subpage', () => ({
+  openPage: () => {
+    let html = '';
+    h.body = {
+      get innerHTML() {
+        return html;
+      },
+      set innerHTML(v) {
+        html = v;
+        h.body.buttons = [...v.matchAll(/rsbuy" data-line="(\w+)" data-layer="(\d+)"/g)].map((m) => ({
+          dataset: { line: m[1], layer: m[2] },
+          onclick: () => {},
+        }));
+      },
+      buttons: [],
+      focused: [],
+      querySelectorAll: () => h.body.buttons,
+      querySelector: (sel: string) => ({ focus: () => h.body.focused.push(sel) }),
+    } as unknown as Body;
+    return { el: { classList: { add: () => {} }, querySelector: () => h.body }, close: () => {} };
+  },
+}));
+
+const { bodyHtml, open } = await import('./researchPage');
+const { row } = await import('./researchRow');
+
+beforeAll(async () => {
+  await Promise.all([loadWords('core'), loadWords('lobby'), loadWords('research'), loadLate()]);
+});
+afterEach(() => vi.restoreAllMocks());
+
+const fresh = (research?: unknown, purse = {}): Save => {
+  const s = parseSave(null);
+  s.races = 10;
+  if (research) s.lab.research = research as Save['lab'][string];
+  give(s, purse, 'core.bonus');
+  return s;
+};
+
+describe('the page', () => {
+  it('says now and after, the price, and what is missing', () => {
+    const s = fresh({ structure: [1] }, { data: 10 });
+    s.cash = 100;
+    const html = bodyHtml(s);
+    expect(html).toContain('Defence <b>+0.5% → +1%</b>');
+    expect(html).toContain('Top speed <b>+0 → +0.1</b> km/h');
+    expect(html).toContain('$440');
+    expect(html).toContain('Crash data: 20 short');
+    expect(html).toContain('$340 short');
+    expect(html).toContain('Layer 2: 2 more levels in layer 1 first');
+    expect(html).not.toContain('rsrow can');
+  });
+
+  it('says why a layer is locked: a hall that is not built, a class, or nothing left', () => {
+    const done = { structure: [5, 5, 5] };
+    expect(bodyHtml(fresh(done))).toContain('Layers 4–15 come with the next licences');
+    vi.spyOn(lab, 'shell').mockReturnValue({ id: 'licence', ready: true } as Shell);
+    expect(bodyHtml(fresh(done))).toContain('Layer 4 opens at: Class C');
+    const s = fresh({ structure: Array(15).fill(5) });
+    s.reborn = 6;
+    expect(bodyHtml(s)).toContain('All fifteen layers done');
+  });
+
+  it('drops top speed from a level that cannot add any, and says so', () => {
+    vi.spyOn(lab, 'sum').mockReturnValue({ top: 1000 } as ReturnType<typeof lab.sum>);
+    const html = bodyHtml(fresh());
+    expect(html).toContain('at the limit of your class');
+    expect(html).not.toContain('Top speed <b>');
+    expect(html).toContain('Handling <b>');
+  });
+
+  it('buys on a tap, stores it and draws itself again', () => {
+    const s = fresh(undefined, { cash: 1000, data: 100 });
+    let stored = 0;
+    open({ app: {} as HTMLElement, save: s, changed: () => stored++, go: () => {} } as Host);
+    expect(h.body.buttons).toHaveLength(4);
+    h.body.buttons[2].onclick();
+    expect(s.lab.research).toEqual({ strike: [1] });
+    expect(stored).toBe(1);
+    expect(h.body.innerHTML).toContain('Attack <b>+0.5% → +1%</b>');
+    expect(h.body.focused[0]).toContain('data-line="strike"');
+    s.cash = 0;
+    h.body.buttons[2].onclick();
+    expect(stored).toBe(1);
+  });
+});
+
+describe('the line on the results card', () => {
+  const ctx = (note: unknown): RowCtx => ({ note, finish: {} as Finish }) as RowCtx;
+  const none = { falls: 0, kos: 0, shoves: 0, near: 0 };
+
+  it('says how much, and only what there was', () => {
+    const el = row(ctx({ data: 47, deeds: { ...none, falls: 3, kos: 7 } }));
+    expect(el?.className).toBe('labdata');
+    for (const s of ['+47 Crash data', 'Falls × 3', 'Knockouts × 7']) expect(el?.innerHTML).toContain(s);
+    expect(el?.innerHTML).not.toContain('Near misses');
+    const all = row(ctx({ data: 60, deeds: { falls: 1, kos: 1, shoves: 2, near: 5 } }));
+    for (const s of ['Into traffic or the wall × 2', 'Near misses × 5']) expect(all?.innerHTML).toContain(s);
+  });
+
+  it('is not there when the race paid none', () => {
+    expect(row(ctx(undefined))).toBeNull();
+    expect(row(ctx({ data: 0, deeds: none }))).toBeNull();
+  });
+});

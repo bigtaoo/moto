@@ -1,0 +1,165 @@
+// G07: the research department's page -- four lines on plates of their own: what a line adds by now, its fifteen
+// layers as a row of cells, and for every layer that is open what the next level turns the numbers into and what
+// it costs. A line ends with the one thing the next layer waits for. The rules are in src/lab/research/.
+
+import '../../style.research.css';
+import { getLang, money, num, t } from '../../i18n';
+import { className, coreWord, wordsOf } from '../../i18n/lab';
+import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
+import type { ResearchKey } from '../../i18n/lab/research/en.research';
+import { gameNow } from '../../clock';
+import type { Add, Host } from '../../lab/core/dept';
+import { power } from '../../lab/core/power';
+import { lab } from '../../lab/core/run';
+import { coreOf } from '../../lab/core/state';
+import { can } from '../../lab/core/wallet';
+import { buy, classNow, treeOf } from '../../lab/research/rules';
+import {
+  costOf,
+  LAYERS,
+  LEVELS,
+  levelsIn,
+  LINES,
+  type Line,
+  lineAdd,
+  nextShut,
+  openLayers,
+  shut,
+  stepAdd,
+  type Tree,
+} from '../../lab/research/tree';
+import type { Save } from '../../meta';
+import { LAB_TOP } from '../../sim/classes';
+import { deptIcon } from './deptIcons';
+import { icon, type IconName } from '../icons';
+import { openPage } from '../subpage';
+
+const w = wordsOf<ResearchKey>('research');
+const ICON: Record<Line, IconName> = { structure: 'user', drive: 'up', strike: 'burst', business: 'bag' };
+
+const one = (n: number): string => new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1 }).format(n);
+const pct = (n: number): string => `+${one(n / 10)}%`;
+const kmh = (n: number): string => `+${one((n / 1000) * 3.6)}`;
+
+/** The numbers a line may move: name, how to write one, and its unit. The teammate's defence goes with the
+ *  player's and is said in the line's own sentence. */
+const SAYS: readonly [Exclude<keyof Add, 'knack' | 'perk2'>, () => string, (n: number) => string, () => string][] = [
+  ['defence', () => w('defence'), pct, () => ''],
+  ['attack', () => w('attack'), pct, () => ''],
+  ['top', () => t('upTop'), kmh, () => ` ${t('kmh')}`],
+  ['accel', () => w('accel'), pct, () => ''],
+  ['steer', () => t('upSteer'), pct, () => ''],
+  ['bowl', () => w('bowl'), pct, () => ''],
+  ['cash', () => w('cash'), pct, () => ''],
+  ['data', () => coreWord('data'), pct, () => ''],
+  ['idle', () => w('idle'), (n) => num(8 + n), () => ''],
+  ['boxCards', () => w('boxCards'), (n) => `+${num(n)}`, () => ''],
+];
+
+/** "Defence +1% → +1.5%", one line a number; `capped`: top speed has no more to give in this class. */
+function gains(line: Line, tree: Tree, layer: number, capped: boolean): string {
+  const now = lineAdd(line, tree[line]);
+  const more = stepAdd(line, tree[line], layer);
+  return SAYS.filter(([k]) => more[k] && !(capped && k === 'top'))
+    .map(([k, name, say, unit]) => {
+      const n = now[k] ?? 0;
+      return `<span>${name()} <b>${say(n)} → ${say(n + (more[k] ?? 0))}</b>${unit()}</span>`;
+    })
+    .join('');
+}
+
+/** What the player is short of, in words; empty when the level can be bought. */
+function short(save: Save, cost: { cash: number; data: number }): string {
+  const data = cost.data - coreOf(save).data;
+  const cash = cost.cash - save.cash;
+  return [
+    data > 0 ? `${coreWord('data')}: ${coreWord('gapShort', { n: num(data) })}` : '',
+    cash > 0 ? coreWord('gapShort', { n: money(cash) }) : '',
+  ]
+    .filter(Boolean)
+    .map((s) => `<span>${s}</span>`)
+    .join('');
+}
+
+function layerRow(save: Save, line: Line, tree: Tree, layer: number, capped: boolean): string {
+  const r = levelsIn(tree[line], layer) + 1;
+  const cost = costOf(layer, r);
+  const ok = can(save, cost);
+  return (
+    `<div class="rsrow${ok ? ' can' : ''}"><div class="rswhat"><b>${w('layer', { t: layer })} <small>${r - 1}/${LEVELS}</small></b>` +
+    `<div class="rsfx">${gains(line, tree, layer, capped)}</div>${ok ? '' : `<div class="rsshort">${short(save, cost)}</div>`}</div>` +
+    `<button class="rsbuy" data-line="${line}" data-layer="${layer}"${ok ? '' : ' disabled'}>` +
+    `<span>${money(cost.cash)}</span><span>${deptIcon('research')} ${num(cost.data)}</span></button></div>`
+  );
+}
+
+/** What the next locked layer waits for: levels in the one under it, a class, or a hall that is not built. */
+function lockLine(line: Line, tree: Tree, cls: number): string {
+  const at = nextShut(tree[line], cls);
+  if (at === null) return openLayers(tree[line], cls).length ? '' : `<p class="rslock">${w('done')}</p>`;
+  const why = shut(tree[line], at, cls);
+  if (!why) return '';
+  const say =
+    'need' in why
+      ? w('needLevels', { t: at, n: why.need, u: at - 1 })
+      : lab.shell('licence')
+        ? w('needClass', { t: at, c: className(why.cls) })
+        : w('later', { a: at, b: LAYERS });
+  return `<p class="rslock">${icon('lock')} <span>${say}</span></p>`;
+}
+
+function lineCard(save: Save, line: Line, tree: Tree, cls: number, capped: boolean): string {
+  const cells = Array.from({ length: LAYERS }, (_, i) => {
+    const n = levelsIn(tree[line], i + 1);
+    const off = shut(tree[line], i + 1, cls) ? ' class="off"' : '';
+    return `<i${off}><u style="height:${(100 * n) / LEVELS}%"></u></i>`;
+  }).join('');
+  const rows = openLayers(tree[line], cls)
+    .map((n) => layerRow(save, line, tree, n, capped))
+    .join('');
+  return (
+    `<section class="rsline" data-line="${line}"><h3>${icon(ICON[line])} ${w(line)}</h3>` +
+    `<p class="rsis">${w(`${line}Is`)}</p><div class="rscells" aria-hidden="true">${cells}</div>` +
+    `${line === 'drive' && capped ? `<p class="rsis">${w('topMax')}</p>` : ''}${rows}${lockLine(line, tree, cls)}</section>`
+  );
+}
+
+/** The page's body. */
+export function bodyHtml(save: Save): string {
+  const now = gameNow();
+  const tree = treeOf(save);
+  const cls = classNow(save);
+  const capped = lab.sum(save, now).top >= LAB_TOP[cls];
+  const have = [
+    [coreWord('data'), num(coreOf(save).data)],
+    [t('cash'), money(save.cash)],
+    [coreWord('power'), num(power(lab, save, now))],
+  ];
+  return (
+    `<div class="rshave">${have.map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')}</div>` +
+    `<div class="rslines">${LINES.map((line) => lineCard(save, line, tree, cls, capped)).join('')}</div>`
+  );
+}
+
+export function open(host: Host): void {
+  const save = host.save as Save;
+  const page = openPage(host.app, wordsOf<LobbyKey>('lobby')('research'), '');
+  page.el.classList.add('respage');
+  const body = page.el.querySelector<HTMLElement>('.pbody');
+  if (!body) return;
+  const draw = (): void => {
+    body.innerHTML = bodyHtml(save);
+    for (const b of body.querySelectorAll<HTMLButtonElement>('.rsbuy'))
+      b.onclick = () => {
+        const { line, layer } = b.dataset;
+        if (!buy(save, line as Line, Number(layer))) return;
+        host.changed();
+        draw();
+        // the same button again, for a keyboard; the layer may have been finished with this level
+        body
+          .querySelector<HTMLElement>(`.rsbuy[data-line="${line}"][data-layer="${layer}"]:not(:disabled)`)
+          ?.focus({ preventScroll: true });
+      };
+  };
+  draw();
+}
