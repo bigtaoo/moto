@@ -81,8 +81,10 @@ export const CHECKS: readonly Check[] = [
     id: 2,
     name: '任何连续 6 场里有买得起的战力，也有一份奖励',
     // The licence as well: it is what opens research past the third layer, and those three are bought out by about
-    // race 90. Without it the answer is only ever "the first wave has run out" (§3.3.187).
-    needs: ['box', 'mods', 'research', 'sponsor', 'licence'],
+    // race 90. Without it the answer is only ever "the first wave has run out" (§3.3.187). And the second wave's
+    // own things to buy: with the licence and without them the rides and the layers run out by Legend, and the
+    // answer is 41 races; the market alone brings it down to 4 to 15 (§3.3.191).
+    needs: ['box', 'mods', 'research', 'sponsor', 'licence', 'gear', 'market', 'train'],
     run(l) {
       const found: string[] = [];
       let ok = true;
