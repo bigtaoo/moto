@@ -1,24 +1,21 @@
-// The rebuild (S13, 返厂重造): a career that has won the Legend title goes back to the factory and starts
-// again from the first stage with nothing -- no cash, no upgrades, one scooter -- for good: a badge, every
-// race paying more from then on (career.ts `rebornPay`) and a paint no one else has. It repeats without end,
-// each one asking a step further into the endless stages than the last.
+// The promotion (G10; until then the rebuild, S13): a career that has passed the exam starts the ladder again in
+// the next licence class. `save.reborn` counts them and is the class.
 //
-// Rules only; the screen and its ceremony are src/view/rebirthScreen.ts. Not on the first screen.
+// Rules only: who may, and the safe crate that comes with it, are src/lab/licence/rules.ts'; the page and its
+// ceremony src/view/lab/licencePage.ts. Not on the first screen.
 
-import { storeSave, type Save } from './meta';
-import * as funnel from './funnel';
-import { canRebuild } from './rebirthRule';
+import type { Save } from './meta';
+import { examDue } from './rebirthRule';
 import { newCup } from './cup';
 import { newFeud } from './feud';
 import { rebornPay } from './career';
 import { PAINTS } from './shop';
-import { keepPaid } from './paidGoods';
 
-/** The paint rebuild number `n` gives (index into PAINTS), or -1 past the last one. */
+/** The paint class number `n` comes with (index into PAINTS), or -1 past the last one. */
 export const rebirthPaint = (n: number): number => PAINTS.findIndex((p) => p.reborn === n);
 
-export interface Rebuilt {
-  /** The rebuild this was (1 the first). */
+export interface Promoted {
+  /** The class it is now (1: C). */
   n: number;
   /** What every race pays now, and paid before. */
   pay: number;
@@ -28,19 +25,15 @@ export interface Rebuilt {
 }
 
 /**
- * Wipe the career and count the rebuild. What goes is what the career's money bought and what the climb
- * stood on: cash, upgrades, rides (not one bought in the store), the stage and season, the cup, the feuds, the
- * tune-up, the wear, a weapon packed, the pit's services for the next race (a running sponsor deal is lost with
- * its stake). What stays is the player's: what the store sold, the looks and the show purse, titles and records,
- * achievements, the days, the settings and a nameplate's week.
+ * One class up. What goes is what stands on the class: the three upgrade lines, the tune-up, the wear, the cup
+ * and the climb, the feuds. The money, the rides, the lab and everything else stay.
  */
-export function rebuild(save: Save): Rebuilt | null {
-  if (!canRebuild(save)) return null;
+export function promote(save: Save): Promoted | null {
+  if (!examDue(save)) return null;
   const was = rebornPay(save.reborn);
-  save.cash = 0;
   save.up = { top: 0, steer: 0, hp: 0 };
-  save.garage = { cur: 0, owned: [0] };
-  keepPaid(save); // T01: a ride the player paid real money for is not the career's to lose
+  save.tune = { top: 0, steer: 0, hp: 0 };
+  save.wear = 0;
   save.tier = 0;
   save.div = 0;
   save.reach = 0;
@@ -49,10 +42,6 @@ export function rebuild(save: Save): Rebuilt | null {
   save.cup = newCup();
   save.feud = newFeud();
   save.grudges = [];
-  save.tune = { top: 0, steer: 0, hp: 0 };
-  save.wear = 0;
-  save.carry = null;
-  save.pit = save.pit.plate ? { plate: save.pit.plate } : {};
   save.reborn++;
   const paint = rebirthPaint(save.reborn);
   if (paint >= 0) {
@@ -60,15 +49,4 @@ export function rebuild(save: Save): Rebuilt | null {
     save.paint.cur = paint;
   }
   return { n: save.reborn, pay: rebornPay(save.reborn), was, paint };
-}
-
-/** T03: the rebuild screen's second tap. Rebuilt, saved at once (a tab closed in the middle of the ceremony
- *  still wakes up rebuilt) and reported with what the career had; null, and nothing kept, if it can't be. */
-export function rebuildNow(save: Save): Rebuilt | null {
-  const before = { cash: save.cash, races: save.races, endless: save.endless };
-  const r = rebuild(save);
-  if (!r) return null;
-  storeSave(save);
-  funnel.event('rebirth', { n: r.n, pay: r.pay, paint: r.paint, ...before });
-  return r;
 }

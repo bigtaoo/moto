@@ -74,8 +74,9 @@ describe('the page', () => {
 
   it('says why a layer is locked: a hall that is not built, a class, or nothing left', () => {
     const done = { structure: [5, 5, 5] };
+    const shell = vi.spyOn(lab, 'shell').mockReturnValue(null);
     expect(bodyHtml(fresh(done))).toContain('Layers 4–15 come with the next licences');
-    vi.spyOn(lab, 'shell').mockReturnValue({ id: 'licence', ready: true } as Shell);
+    shell.mockReturnValue({ id: 'licence', ready: true } as Shell);
     expect(bodyHtml(fresh(done))).toContain('Layer 4 opens at: Class C');
     const s = fresh({ structure: Array(15).fill(5) });
     s.reborn = 6;

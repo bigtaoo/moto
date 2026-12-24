@@ -28,9 +28,12 @@ import * as CAP from '../../src/adCap';
 import { ACHIEVEMENTS, ACH_ALL, dayMult } from '../../src/rewards';
 import { TUNE_MAX } from '../../src/tune';
 import { K_CAP, SHAPES } from '../../src/sim/bend';
-import { rebornPay } from '../../src/career';
 import { HP_COST, HP_CURVE, upgradePrice } from '../../src/garageRules';
 import * as RG from '../../src/rebirthGifts';
+import * as CR from '../../src/career';
+import * as RR from '../../src/rebirthRule';
+import * as LN from '../../src/lab/licence/numbers';
+import { CLASSES } from '../../src/sim/classes';
 import { MEND } from '../../src/streakMend';
 import type { Save } from '../../src/meta';
 import * as SN from '../../src/season';
@@ -307,7 +310,7 @@ p(
 p('');
 
 p('## 商店', '');
-p(`带进场的武器（每局一件，价格 = 基价 × 奖金倍数^${S.CARRY_CURVE} × 重造倍数，取整到 10；下表未重造）：`, '');
+p(`带进场的武器（每局一件，价格 = 基价 × 奖金倍数^${S.CARRY_CURVE} × 执照档倍数，取整到 10；下表是 D 档）：`, '');
 const kinds = Object.keys(S.CARRY) as C.WeaponKind[];
 p(...head('站', ...kinds));
 for (let t = 0; t < L.TIERS.length; t++)
@@ -327,7 +330,7 @@ const SOURCE = {
   week: '周任务',
   book: '图鉴',
   ach: '成就',
-  reborn: '重造',
+  reborn: '晋级',
   track: '进度轨',
   level: '假人等级',
   sponsor: '赞助声望',
@@ -335,7 +338,7 @@ const SOURCE = {
 const sale = (tier: number) => (tier === S.NOT_SOLD ? '不卖' : L.TIERS[tier].name);
 const from = (k: S.Wardrobe, i: number) => {
   const r = S.PAINTS[i]?.reborn;
-  return k === 'paint' && r ? `第 ${r} 次重造送` : SOURCE[W.source(k, i)];
+  return k === 'paint' && r ? `晋到第 ${r + 1} 档送` : SOURCE[W.source(k, i)];
 };
 p(...head('涂装', '价格', '开卖赛季', '稀有度', '来源'));
 S.PAINTS.forEach((x, i) =>
@@ -408,10 +411,10 @@ p(
   '',
   `内购三件（T13 起）：\`no_ads\`（永久，去掉插屏，激励位照旧）、\`starter_pack\`（永久，${L.VEHICLES[PAY.STARTER.ride].name} 一辆、${money(PAY.STARTER.cash)} 现金、帽子 ${S.HATS[PAY.STARTER.hat]}）和 \`cash_pack_small\`（消耗品，可反复买：发一次现金就在平台上消耗掉，消耗过的不恢复）。价格由各平台后台定（Playgama：$2.99 / $4.99 / $0.99）。店里只列平台目录里标了价的；一件都没有就不出商店入口。`,
   '',
-  `现金包 = ${PAY.PACK.wins} × 冠军奖金（${money(C.PRIZE[0])}）× 本站奖金倍数 × 重造倍数，取整到 10（\`src/paidGoods.ts\` 的 \`packCash\`），也就是本站 ${PAY.PACK.wins} 场第一的钱，跟着进度涨。买不到进度：车按站解锁，改装按赛季封顶。按标价每美元算，新手包（第一站约 ${money(Math.round((L.VEHICLES[PAY.STARTER.ride].price + PAY.STARTER.cash) / 4.99))}/美元，还带帽子）比现金包（第一站约 ${money(Math.round(PAY.packCash({ div: 0, tier: 0, endless: 0, reborn: 0 } as Save) / 0.99))}/美元）划算。`,
+  `现金包 = ${PAY.PACK.wins} × 冠军奖金（${money(C.PRIZE[0])}）× 本站奖金倍数 × 执照档倍数，取整到 10（\`src/paidGoods.ts\` 的 \`packCash\`），也就是本站 ${PAY.PACK.wins} 场第一的钱，跟着进度涨。买不到进度：车按站解锁，改装按赛季封顶。按标价每美元算，新手包（第一站约 ${money(Math.round((L.VEHICLES[PAY.STARTER.ride].price + PAY.STARTER.cash) / 4.99))}/美元，还带帽子）比现金包（第一站约 ${money(Math.round(PAY.packCash({ div: 0, tier: 0, endless: 0, reborn: 0 } as Save) / 0.99))}/美元）划算。`,
   '',
 );
-p(...head('站（未重造）', '现金包'));
+p(...head('站（D 档）', '现金包'));
 for (let t = 0; t < L.TIERS.length; t++)
   for (let d = 0; d < L.DIVISIONS.length; d++)
     p(row(L.stage(d, t).name, money(PAY.packCash({ div: d, tier: t, endless: 0, reborn: 0 } as Save))));
@@ -422,12 +425,12 @@ const deals = Object.entries(PIT.PIT.deals)
   .map(([k, v]) => `${k} ×${v}`)
   .join('、');
 p(
-  `每样只管下一局杯赛（名牌管 ${PIT.PIT.plateDays} 天），用完再买。保险 = 本站奖金 × ${PIT.PIT.insure}，贿赂 = 本站奖金 × ${PIT.PIT.bribe}；其余 = 系数 × 本站奖金^0.45 × 重造倍数，取整到 10（\`src/pit.ts\` 的 \`PIT\`）。`,
+  `每样只管下一局杯赛（名牌管 ${PIT.PIT.plateDays} 天），用完再买。保险 = 本站奖金 × ${PIT.PIT.insure}，贿赂 = 本站奖金 × ${PIT.PIT.bribe}；其余 = 系数 × 本站奖金^0.45 × 执照档倍数，取整到 10（\`src/pit.ts\` 的 \`PIT\`）。`,
   `赞助合同押金系数 ${PIT.PIT.stake}，连守 ${PIT.PIT.races} 局赔回押金的倍数：${deals}；kos 要 ${PIT.PIT.races} 局里打下的人数不少于自己平均速度的 ${PIT.PIT.kosOver} 倍（至少 ${PIT.PIT.kosMin} 个；速度是每局击倒数的滑动平均，每局占 1/5）；clean 要每局罚款都不到一张零星罚单（每次都靠边就守得住，跑一次就破）。保险最多赔回一张满星罚单。烟花、入场、名牌只用表演奖金。贿赂、队友${PIT.SIM_READY ? `只管下一场杯赛（贿赂：热度封顶 \`PIT_HEAT\` = ${PIT_HEAT} 星，\`src/raceOpts.ts\`；队友：\`src/sim/wingman.ts\`）` : '还没上架（`SIM_READY` = false）'}。`,
   '',
 );
 const svc = ['insure', 'fx', 'intro', 'plate', 'bribe', 'mate'] as const;
-p(...head('站（未重造）', '保险', '合同押金', '烟花', '入场', '名牌', '贿赂', '队友'));
+p(...head('站（D 档）', '保险', '合同押金', '烟花', '入场', '名牌', '贿赂', '队友'));
 for (let t = 0; t < L.TIERS.length; t++)
   for (let d = 0; d < L.DIVISIONS.length; d++) {
     // the prices read only where the career stands and how often it was rebuilt
@@ -435,24 +438,26 @@ for (let t = 0; t < L.TIERS.length; t++)
     const pr = svc.map((k) => money(PIT.price(at, k)));
     p(row(L.stage(d, t).name, pr[0], money(PIT.stakeOf(at)), ...pr.slice(1)));
   }
-p('', '## 返厂重造（S13）', '');
+p('', '## 执照（S13 重造，G10 改成晋级）', '');
 p(
-  'Legend 赛季冠军后，无尽打到 +n（第 n 次重造要 +n）才开。之后每局和杯赛奖金乘上倍数，维修区、随身武器的现金价格跟着乘。T07（§3.3.127）起没有尽头：前四次各送一款涂装，第五次起徽章和排行榜名牌边框按金属升级（`src/rebirthGifts.ts`），倍数每次涨得少一点，但每次至少 +0.1。',
+  `拿下 Legend 赛季冠军后，对下一档考官考一局，排在考官前面就过；晋级把赛季、杯赛进度和三条升级线清零，现金、车和 \`save.lab\` 留着。之后每局和杯赛奖金乘上档位倍数，维修区、随身武器的现金价格跟着乘。存档里 \`reborn\` 就是档位，封顶第 ${RR.LAST_CLASS + 1} 档（老存档重造得更多的，数留着，按最后一档算）。名牌边框见 \`src/rebirthGifts.ts\`。`,
+  '',
+  `对手战力 = 极速表的基准（\`src/sim/classes.ts\`）× 赛季难度：每档三个赛季各一个倍数，D 档不乘，C 档 ×${LN.HARD[1].join(' / ×')}，其余见下表；Legend 档无尽每级再 ×${LN.ENDLESS}（\`src/lab/licence/numbers.ts\`）。考官是下一档第一赛季的基准，不乘难度。战力到推荐值的 ${LN.SKIP_AT} 倍，一局定整个杯赛，要第一，奖金是整个杯赛的 ${CR.SKIP_PAY * 100}%。`,
   '',
 );
-p(...head('重造次数', '要无尽', '奖金倍数', '送的涂装', '徽章', '名牌边框'));
-for (let k = 1; k <= 14; k++) {
+p(...head('执照档', '奖金倍数', '难度倍数', '对手战力（三个赛季）', '考官', '送的涂装', '名牌边框'));
+for (let k = 0; k <= RR.LAST_CLASS; k++) {
   const paint = S.PAINTS.findIndex((x) => x.reborn === k);
-  const g = RG.giftsAt(k);
-  const seal = g.metal === 'plain' ? '—' : `${g.metal}${g.stars ? ` +${g.stars}` : ''}`;
+  const foe = CLASSES[k].foe.map((f, i) => Math.round(f * LN.hard(k, i)));
   p(
     row(
-      k,
-      `+${k}`,
-      `×${n(rebornPay(k))}`,
-      paint < 0 ? '—' : `paint${paint}`,
-      seal,
-      g.newFrame ? `${g.metal}（新）` : (RG.frameOf(k) ?? '—'),
+      ['D', 'C', 'B', 'A', 'S', 'SS', 'Legend'][k],
+      `×${n(CR.rebornPay(k))}`,
+      `×${LN.HARD[k].join(' / ×')}`,
+      foe.join(' / '),
+      CLASSES[k + 1]?.foe[0] ?? '—',
+      k === 0 || paint < 0 ? '—' : `paint${paint}`,
+      RG.frameOf(k) ?? '—',
     ),
   );
 }

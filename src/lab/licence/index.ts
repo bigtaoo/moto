@@ -1,5 +1,11 @@
-// The licence: seven classes and their exams (G10). An empty shell until its card is built (src/lab/core/dept.ts).
+// The licence office: seven classes and their exams (G10, src/lab/core/dept.ts).
 
 import type { Shell } from '../core/dept';
 
-export const shell: Shell = { id: 'licence', ready: false };
+export const shell: Shell = {
+  id: 'licence',
+  ready: false,
+  rules: () => import('./rules'),
+  page: () => import('../../view/lab/licencePage'),
+  row: () => import('../../view/lab/licenceRow'),
+};

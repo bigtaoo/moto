@@ -1,13 +1,22 @@
-// The rebuild's rule (S13), apart from the rebuild itself (src/rebirth.ts, not on the first screen): T06
-// puts the way in on the title card the moment a career qualifies, so the title needs the rule and nothing
-// else. §3.3.123 kept this rule (the Legend title, then +1 endless stage more than the rebuilds so far) over
-// the plan's earlier "after three seasons" wording, which docs/全面升级方案.md now points here for.
+// The licence's rules that the first screen and the settlement need (G10): whether the exam for the next class
+// is due, and what sitting one looks like in the save. The promotion itself is src/rebirth.ts, the office
+// src/lab/licence/. Until G10 this was the rebuild's rule (S13): the Legend title, and one endless level more
+// each time. Now the title is enough, and it ends at the seventh class.
 
+import { cupRaces } from './cup';
 import type { Save } from './meta';
 import { TIERS } from './sim/ladder';
 
-/** The endless level (`save.endless`, "+N") the next rebuild asks for: +1 for the first, +2 the second... */
-export const rebirthNeed = (save: Save): number => 1 + save.reborn;
+/** The last licence class, Legend; `save.reborn` counts promotions and is the class (more, in a save rebuilt
+ *  more often than there are classes). */
+export const LAST_CLASS = 6;
 
-/** Whether this career can go back to the factory now. */
-export const canRebuild = (save: Save): boolean => save.tier === TIERS.length - 1 && save.endless >= rebirthNeed(save);
+/** The Legend season is won and there is a class above: the examiner is waiting. */
+export const examDue = (save: Save): boolean =>
+  save.tier === TIERS.length - 1 && save.endless > 0 && save.reborn < LAST_CLASS;
+
+/** The cup running is the single race of an exam or of a skipped cup (src/lab/licence/rules.ts `sit`). */
+export const oneRace = (save: Save): boolean => cupRaces(save.cup) === 1;
+
+/** The next cup race is the exam. */
+export const sitting = (save: Save): boolean => oneRace(save) && examDue(save);

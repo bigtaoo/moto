@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { keptAt, OLD_AT, T06_AT } from './opens';
 import { parseSave, readSave } from './meta';
 import { migrate, SAVE_V } from './saveVersions';
-import { rebuild } from './rebirth';
+import { promote } from './rebirth';
 import { changeMore } from './settingsMore';
 // Five v0 saves and what the reader made of them before S01, when it still guessed a save's age from its
 // shape (captured from the old parseSave on 2026-12-08). The version table must give the same saves.
@@ -230,12 +230,12 @@ describe('save versions', () => {
       expect(parseSave(null).lab).toEqual({ core: { played: 0 } });
     });
 
-    it('a rebuild keeps the lab; a wipe starts it over', () => {
+    it('a promotion keeps the lab; a wipe starts it over', () => {
       const s = parseSave(
         JSON.stringify({ v: 6, races: 90, played: 90, tier: 3, div: 2, reach: 2, titles: 9, endless: 1 }),
       );
       s.lab.box = { n: 3 };
-      expect(rebuild(s)).not.toBeNull();
+      expect(promote(s)).not.toBeNull();
       expect(s.lab).toEqual({ core: { played: 90 }, box: { n: 3 } });
       expect(changeMore.wipe(s).lab).toEqual({ core: { played: 0 } });
     });

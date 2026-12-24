@@ -4,14 +4,17 @@
 // The same race for everybody -- the daily, the event board, online, and the free races, whose roads friends
 // dare each other on -- never asks, so it takes nothing (docs/养成系统方案.md §4.3).
 
+import { gameNow } from '../../clock';
 import type { Save } from '../../meta';
 import { LAB_FROM, type LabBlock } from '../../raceOpts';
+import { sitting } from '../../rebirthRule';
 import { capped, PLAIN, through, type Build } from '../../sim/build';
 import { CLASSES } from '../../sim/classes';
 import type { Perk } from '../../sim/ladder';
 import type { Add } from './dept';
-import { classOf } from './price';
+import { classOf, TOP_CLASS } from './price';
 import type { Lab } from './run';
+import { ENDLESS, hard, MET } from '../licence/numbers';
 import { coreOf } from './state';
 
 const NUMBERS = [
@@ -106,14 +109,60 @@ export const SETTLING = 12;
  * The licence class the career races in, as the race is to know it. Undefined until a department that raises
  * the player's power is built: the later seasons of class D are only harder (x1.13, x1.27) once there is
  * something to meet them with (research, G07), and the classes above come with the licence hall (G10).
- * Undefined too for the first races of a career that is older than the lab: see `SETTLING`.
+ * Undefined too for the first races of a career that is older than the lab: see `SETTLING`. The exam is ridden
+ * in the class the licence says, whatever else holds.
  */
 export function raceClass(lab: Lab, save: Save): number | undefined {
   const { played } = coreOf(save);
+  if (sitting(save)) return classOf(save);
   if (played >= LAB_FROM && save.races - played < SETTLING) return undefined;
-  if (lab.shell('licence')) return classOf(save);
+  if (lab.shell('licence')) return heldBack(save) ? metClass(lab, save) : classOf(save);
   return lab.shell('research') ? 0 : undefined;
 }
+
+/**
+ * G10: a career rebuilt before the licences existed is class C or higher the day they come, with none of the
+ * power its rivals now have. It is paid by its class, and until it has passed an exam of its own it meets the
+ * highest class its power is up to.
+ */
+export const heldBack = (save: Save): boolean =>
+  save.reborn > 0 && (save.lab.licence as { earned?: unknown } | undefined)?.earned !== save.reborn;
+
+/** The class a career held back rides in: undefined, the rivals it always had, while it is not up to class D's. */
+function metClass(lab: Lab, save: Save): number | undefined {
+  const t = total(lab.adds(save, gameNow()).map((a) => a.add));
+  const mine = Math.sqrt((1000 + t.attack) * (1000 + t.defence));
+  for (let cls = classOf(save); cls >= 0; cls--) if (mine >= MET * foeOf(cls, save.tier)) return cls;
+  return undefined;
+}
+
+/** What the endless levels past the last class's title multiply its rivals by. */
+export const climb = (save: Save, cls: number, tier: number): number =>
+  cls === TOP_CLASS && tier === save.tier ? ENDLESS ** save.endless : 1;
+
+/**
+ * What the rivals of the next career race are worth. The sim's own table is the start of it: the classes above D
+ * are harder than it (`HARD`), and so is every endless level. The examiner is the next class's first season as
+ * the table has it.
+ */
+export function foeNow(save: Save, cls: number | undefined, tier: number): number {
+  if (sitting(save)) return foeOf(classOf(save) + 1, 0);
+  const foe = foeOf(cls, tier);
+  if (!cls) return foe;
+  return foe * hard(cls, tier) * climb(save, cls, tier);
+}
+
+/** The player's numbers against rivals `k` times as strong as those the sim will put on the road. */
+const against = (t: Total, k: number): Total => {
+  const cut = (n: number) => (1000 + n) / k - 1000;
+  return {
+    ...t,
+    attack: cut(t.attack),
+    defence: cut(t.defence),
+    wingAttack: cut(t.wingAttack),
+    wingDefence: cut(t.wingDefence),
+  };
+};
 
 /** What the next career race at season `tier` is given, or null: a race without the lab. */
 export function blockOf(lab: Lab, save: Save, tier: number, now: number): LabBlock | null {
@@ -122,8 +171,9 @@ export function blockOf(lab: Lab, save: Save, tier: number, now: number): LabBlo
   const cls = raceClass(lab, save);
   const adds = lab.adds(save, now).map((a) => a.add);
   if (cls === undefined && !adds.length) return null;
+  const foe = foeOf(cls, tier);
   return {
-    build: toBuild(total(adds), cls ?? 0, foeOf(cls, tier)),
+    build: toBuild(against(total(adds), foeNow(save, cls, tier) / foe), cls ?? 0, foe),
     ...(cls === undefined ? {} : { cls }),
   };
 }

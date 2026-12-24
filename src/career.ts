@@ -9,21 +9,20 @@ import { dent } from './tune';
 import { cupOver, cupRaces, endCup, newCup, scoreRace, standings, type CupEnd, type Standing } from './cup';
 import { settleFeud, type FeudOutcome } from './feud';
 import type { PitOut } from './pit';
+import { examDue } from './rebirthRule';
+
+/** What the race prize and the cup bonus are multiplied by in each licence class, D to Legend (G10). */
+const CLASS_PAY: readonly number[] = [1, 1.6, 2.5, 4, 6.5, 10, 16];
 
 /**
- * S13: what a career rebuilt `k` times pays, as a multiple of the race prize and the cup bonus. The first
- * four each add a little more than the last (x1.2, x1.45, x1.75, x2.1), so the next one is worth the climb.
- * T07 (§3.3.127): from the fifth the step shrinks instead (+0.3, +0.25, +0.2, +0.15, then +0.1 every time
- * after), so it rises for good without running away from the prices that follow it (pit.ts `paysAt`).
- * src/rebirth.ts does the rebuilding; this is here because every race pays it.
+ * What a career in licence class `k` (`save.reborn`) is paid, as a multiple; past Legend, a save rebuilt more
+ * often than there are classes, it stays Legend's. Until G10 a rebuild raised it by a fifth and more (S13).
  */
-export function rebornPay(k: number): number {
-  const n = Math.max(0, Math.floor(k));
-  if (n <= 4) return 1 + 0.2 * n + 0.025 * n * (n - 1);
-  let x = 2.1;
-  for (let j = 5; j <= n; j++) x += Math.max(0.1, 0.35 - 0.05 * (j - 4));
-  return Math.round(x * 100) / 100;
-}
+export const rebornPay = (k: number): number =>
+  CLASS_PAY[Math.min(CLASS_PAY.length - 1, Math.max(0, Math.floor(k) || 0))];
+
+/** G10: a cup skipped in one race pays this share of its bonus. */
+export const SKIP_PAY = 0.6;
 
 /**
  * S13: the pit's services (src/pit.ts) settle with the race. pit.ts registers this when its chunk loads,
@@ -106,9 +105,14 @@ export function settleRace(save: Save, s: RaceSummary): Settlement {
   earned += feud.cash;
   const cupRace = save.cup.race;
   const cupOf = cupRaces(save.cup);
-  const end = cupOver(save.cup) ? endCup(save.cup, div, tier, save.endless, save.gate) : null;
+  // G10: a single race is an exam, which the licence office marks (src/lab/licence/rules.ts), or a cup skipped,
+  // which only first place takes; lost, it costs nothing
+  const solo = cupOf === 1;
+  const over = cupOver(save.cup) && (!solo || (s.place === 1 && !examDue(save)));
+  const end = over ? endCup(save.cup, div, tier, save.endless, save.gate) : null;
+  if (solo) save.cup = newCup();
   if (end) {
-    end.bonus = Math.round(end.bonus * k);
+    end.bonus = Math.round(end.bonus * k * (solo ? SKIP_PAY : 1));
     earned += end.bonus;
     save.gate = end.gateNext;
     if (end.promoted) save.div++;

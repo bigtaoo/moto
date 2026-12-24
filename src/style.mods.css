@@ -41,7 +41,7 @@
 .mdtile.no .thumb { opacity: 0.45; }
 .mdtile.has::after { content: ''; position: absolute; top: -7px; right: -7px; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ink); background: var(--red); }
 
-/* a star going in. The frames are the rebirth seal's (style.rebirth.css), under its name: the interface's
+/* a star going in. The frames are the licence office's (style.licence.css), under its name: the interface's
    sounds stamp whatever moves by it (src/view/uiSounds.ts) */
 .mdstars .fresh { animation: rbstamp 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 @keyframes rbstamp { from { transform: scale(3) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }

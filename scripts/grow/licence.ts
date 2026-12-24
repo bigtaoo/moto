@@ -1,17 +1,19 @@
 // The ladder: seasons, cups, and with the licence office built, the seven classes (docs/养成系统方案.md §6.1).
 // Which cell comes next, what winning it takes and pays. First numbers.
 
+import { SKIP_PAY } from '../../src/career';
 import { CUP_BONUS, CUP_RACES, FIRST_CUP, GATE_AT, POINTS } from '../../src/cup';
+import { ENDLESS, SKIP_AT } from '../../src/lab/licence/numbers';
+import { rules } from '../../src/lab/licence/rules';
+import type { LabSave } from '../../src/lab/core/dept';
 import { CLASSES } from '../../src/sim/classes';
 import { DIVISIONS, PROMOTE, TIERS } from '../../src/sim/ladder';
 import { classUp } from './garage';
 import { type Dept, earn, give, leave, news, own, PRIZE, power, type Race, type State, strength } from './model';
 
 const EXAMINER = 7;
-/** Past this much more strength than a cup asks for, one race against its boss settles it, for this share of the pay. */
-export const SKIP = { at: 1.3, pay: 0.6 };
-/** Endless: each level's rivals times the last (§6.1). */
-const ENDLESS = 1.08;
+/** The game's own: past this much more strength than a cup asks for, one race settles it, for this share of the pay. */
+export const SKIP = { at: SKIP_AT, pay: SKIP_PAY };
 
 /** Share of titles won with two falls or fewer in the whole cup. */
 const CLEAN = 0.3;
@@ -170,5 +172,6 @@ export const licence: Dept = {
   start(s) {
     s.at.licence = {};
   },
-  open: (s) => s.races >= 24,
+  // the game's own rule: the second season, or any class above D
+  open: (s) => rules.open?.({ reborn: s.cls, tier: s.tier } as LabSave, 0) ?? true,
 };

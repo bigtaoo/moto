@@ -5,7 +5,7 @@
 //
 // T03: the app layer is scanned too (it never reaches back into main.ts), and the view never writes the
 // save itself: what a screen changes is kept by a flow-layer function (book.ts takePage, rebirth.ts
-// rebuildNow, settingsMore.ts), so every write sits where the tests can reach it.
+// promote, settingsMore.ts), so every write sits where the tests can reach it.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

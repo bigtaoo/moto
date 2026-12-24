@@ -55,6 +55,7 @@ export interface OverCtx {
   race: () => RaceRun;
   showTitle: () => void;
   home: () => void;
+  start: () => void;
 }
 
 export class OverScreens {
@@ -65,7 +66,9 @@ export class OverScreens {
   /** A picker's or launch mode's chunk is on its way (S03: they and the garage load on first use). */
   private loading = false;
 
-  constructor(private readonly c: OverCtx) {}
+  constructor(private readonly c: OverCtx) {
+    labHook.go = this.onward;
+  }
 
   /** Run the frame of whatever is over the screen. False: nothing is (or it has nothing to draw). */
   frame(dt: number): boolean {
@@ -118,26 +121,54 @@ export class OverScreens {
       this.drop('garage'); // opened again over itself: the new one stands
       if (!g || !this.put('garage', this.stand)) return back();
       const shut = () => {
-        this.stand?.close();
-        this.stand = null;
-        this.drop('garage');
+        this.leaveGarage();
         back();
       };
-      // S13: a rebuilt career leaves the garage for the title card of the new one, wherever it was opened
-      const rebuilt = () => {
-        this.stand?.close();
-        this.stand = null;
-        this.drop('garage');
-        g.hide();
-        funnel.setScreen('title');
-        if (flow.screen !== 'title') return this.c.home();
-        this.c.race().build(this.c.save());
-        this.c.titleEl.classList.remove('hidden');
-        this.c.showTitle();
-      };
-      openGarage(g, this.c.save(), { ...acts, rebuilt }, shut, from, screen);
+      const licence = () =>
+        this.licence(
+          () => flow.over === 'garage',
+          () => g.redraw(),
+        );
+      openGarage(g, this.c.save(), { ...acts, licence }, shut, from, screen);
     });
   }
+
+  private leaveGarage(): void {
+    this.stand?.close();
+    this.stand = null;
+    this.drop('garage');
+  }
+
+  /** G10: the licence office, over the title card or the garage; `redraw` what it stands on. */
+  licence(still: () => boolean, redraw: () => void): void {
+    this.lazy(
+      'lab',
+      () => import('../lab/core/open'),
+      still,
+      (m) => void m.openDept('licence', this.c.save(), this.c.app, redraw),
+    );
+  }
+
+  /** G10: the licence office is done with the player: from wherever it was opened to the title card of the
+   *  career as it now is, or on into its next race. */
+  private readonly onward = (ride: boolean): void => {
+    const { flow, hud, app, titleEl } = this.c;
+    for (const p of app.querySelectorAll('.subpage')) p.remove();
+    if (flow.over === 'garage') {
+      this.leaveGarage();
+      hud.garage?.hide();
+      funnel.setScreen('title');
+    }
+    if (flow.screen !== 'title') {
+      hud.results.hide();
+      this.c.home();
+    } else {
+      this.c.race().build(this.c.save());
+      titleEl.classList.remove('hidden');
+      this.c.showTitle();
+    }
+    if (ride) this.c.start();
+  };
 
   /** The race's best moment played again before the results, if its chunk is in; `after` either way. */
   replay(rec: Replay, after: () => void): void {

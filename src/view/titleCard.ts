@@ -5,6 +5,7 @@
 
 import { titleInfo } from './title';
 import { cupRaces } from '../cup';
+import { sitting } from '../rebirthRule';
 import { t } from '../i18n';
 import { gameNow } from '../clock';
 import { labOpen } from '../opens';
@@ -34,8 +35,8 @@ export interface TitleCardActions {
   garage: () => void;
   /** The settings card (the pause menu without the race's rows). */
   opts: () => void;
-  /** T06: back to the factory, from the card once the career qualifies (src/rebirthRule.ts). */
-  rebuild: () => void;
+  /** G10: the licence office, from the card once the exam is due (src/rebirthRule.ts). */
+  licence: () => void;
   /** T17: the multiplayer page (src/net/mpPage.ts), from its door on the More page. */
   online: () => void;
 }
@@ -61,7 +62,7 @@ export function wireCard(root: HTMLElement, save: Save, on: TitleCardActions, re
       fn();
     };
   btn('.garagego', away(on.garage));
-  btn('.rebuildgo', away(on.rebuild));
+  btn('.examgo', on.licence);
   btn('.optsgo', on.opts);
   btn('.morego', () => {
     void lobbyCode(true).then((m) => {
@@ -107,11 +108,13 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   // money is the plate in the corner, the titles and the cup's goal are the results' and the profile's.
   const best = document.getElementById('best');
   if (best && save.races > 0)
-    best.textContent = t('best', {
-      div: stageName(save.div, save.tier, save.endless, save.reborn),
-      n: save.cup.race + 1,
-      m: cupRaces(save.cup),
-    });
+    best.textContent = sitting(save)
+      ? t('rbTitle')
+      : t('best', {
+          div: stageName(save.div, save.tier, save.endless, save.reborn),
+          n: save.cup.race + 1,
+          m: cupRaces(save.cup),
+        });
   // A returning player has read the tagline: its 52 px go to the grid of places to go instead.
   // (It is translated -- main.ts writes t('tagline') into it on boot -- so this is about room, not words.)
   const tag = document.querySelector<HTMLElement>('#title .card p');

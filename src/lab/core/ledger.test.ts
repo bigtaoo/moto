@@ -135,13 +135,13 @@ describe('the class price', () => {
     ]);
   });
 
-  it('follows what a rebuilt career is paid until the licence takes over (G10)', () => {
+  it('is what a thing costs a career, by its class (G10)', () => {
     const s = parseSave(null);
     const at = (reborn: number) => {
       s.reborn = reborn;
       return price(s, 1000);
     };
-    expect([0, 1, 4].map(at)).toEqual([1000, 1200, 2100]);
+    expect([0, 1, 4].map(at)).toEqual([1000, 1800, 8500]);
   });
 
   it('is whole dollars, and class D for a class that is not a number', () => {

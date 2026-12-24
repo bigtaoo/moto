@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Save } from '../../meta';
 import { parseSave } from '../../meta';
 import { hired, riderLabel } from '../../names';
-import { rebuildNow } from '../../rebirth';
+import { promote } from '../../rebirth';
 import { type Build, PLAIN } from '../../sim/build';
 import { GANG, ROSTER, WING } from '../../sim/config';
 import { World } from '../../sim/world';
@@ -129,7 +129,7 @@ describe('the record', () => {
     expect(crewOf(make({ crew: { signed: [1, 2], wing: 0, sup: [2, 2] } })).sup).toEqual([2, 0]);
   });
 
-  it('outlives a rebuilt career: the members, their stars and the scores', () => {
+  it('outlives a promotion: the members, their stars and the scores', () => {
     const s = make({
       crew: { signed: [1, 7], mate: true, wing: 7, sup: [1, 0], feuds: [0, 3, 2, 0, 0, 0, 0, 4] },
       stars: { m1: 4 },
@@ -139,7 +139,7 @@ describe('the record', () => {
       races: 200,
     });
     const was = crewOf(s);
-    expect(rebuildNow(s)).not.toBeNull();
+    expect(promote(s)).not.toBeNull();
     expect(crewOf(s)).toMatchObject({ signed: was.signed, wing: 7, sup: [1, 0], feuds: was.feuds });
     expect(starsOf(s, 'm1')).toBe(4);
     // the career's own count starts again at nought, and so do the scores after it

@@ -43,8 +43,8 @@ import {
   fitted,
 } from '../src/tune';
 import { buy, can, price, sign, stakeOf, type DealKind } from '../src/pit';
-import { rebuild } from '../src/rebirth';
-import { canRebuild } from '../src/rebirthRule';
+import { promote } from '../src/rebirth';
+import { examDue } from '../src/rebirthRule';
 
 /** T07: the lifetime counts the tiered achievements (src/ach2.ts) read, to set their last tiers by. */
 const lifeLine = (save: ReturnType<typeof parseSave>): string => {
@@ -324,10 +324,11 @@ for (let run = first; run < first + careers; run++) {
       raceSecs = 0;
       if (e.champion && !e.nextTier && save.reborn >= rebuilds) done = true;
     }
-    if (save.reborn < rebuilds && canRebuild(save)) {
-      const r = rebuild(save);
-      if (!r) throw new Error('canRebuild said yes, rebuild said no');
-      const at = `career ${run + 1} rebuild ${r.n}: race ${save.races}, ${mins.toFixed(0)} min, day ${day - 1000}, pays x${r.pay.toFixed(2)}`;
+    if (save.reborn < rebuilds && examDue(save)) {
+      // G10: the exam itself is not ridden here (scripts/grow-sim.ts has it); this is what comes after it
+      const r = promote(save);
+      if (!r) throw new Error('the exam was due, the promotion said no');
+      const at = `career ${run + 1} class ${r.n}: race ${save.races}, ${mins.toFixed(0)} min, day ${day - 1000}, pays x${r.pay.toFixed(2)}`;
       rebuiltAt.push(`${at} | ${lifeLine(save)}`);
       console.log(`=== ${at}`);
     }

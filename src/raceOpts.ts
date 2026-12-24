@@ -2,7 +2,7 @@
 // a security shift (src/shift.ts), a free race the player picked (src/free.ts) or the daily challenge
 // (src/dailyRace.ts). Lifted out of main.ts in 3.3.69, where the modes no longer fitted on one line each.
 
-import { isFinale } from './cup';
+import { cupRaces, isFinale } from './cup';
 import { fitted } from './tune';
 import { raceMutator } from './sim/fun';
 import { dailyOpts } from './dailyDay';
@@ -25,8 +25,10 @@ export type LabBlock = Pick<WorldOpts, 'build' | 'cls'>;
 /**
  * Filled in by the crash lab once its chunk and its departments' rules are here (src/app/overScreens.ts `lab`).
  * Until then, and while there is nothing to put in, a race is the one without a lab. `tier`: the season raced.
+ * `go`: what a page of the lab leaves its place with (G10): the title card of the career as it now is, or the
+ * career's next race.
  */
-export const labHook: { block?: (save: Save, tier: number) => LabBlock | null } = {};
+export const labHook: { block?: (save: Save, tier: number) => LabBlock | null; go?: (ride: boolean) => void } = {};
 
 /** `n`: which shift or free race of this session it is, so each gets a seed of its own. */
 export interface RaceMode {
@@ -82,7 +84,8 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
     tier: m.free ? m.free.tier : save.tier,
     ...(m.free?.road === undefined ? null : { road: m.free.road }),
     // the "+N" levels past the career belong to its own top stage, not to a season ridden back through
-    endless: m.free && m.free.tier < save.tier ? 0 : save.endless,
+    // G10: nor to the licence exam, whose rivals are the next class's (a cup of one race)
+    endless: (m.free && m.free.tier < save.tier) || (!side && cupRaces(save.cup) === 1) ? 0 : save.endless,
     rookie: side ? -1 : save.races,
     // S16: a ride the player watched an ad to try (src/adSlots.ts), for the cup's next race only
     vehicle: !side && typeof trial === 'number' && VEHICLES[trial] ? trial : save.garage.cur,

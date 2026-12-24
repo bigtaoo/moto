@@ -89,7 +89,7 @@
 .gegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 0; }
 .gepiece { padding: 7px 0 4px; }
 
-/* a piece just made. The frames are the rebirth seal's (style.rebirth.css), under its name: the interface's
+/* a piece just made. The frames are the promotion plate's (style.licence.css), under a name of its own: the interface's
    sounds stamp whatever moves by it (src/view/uiSounds.ts) */
 .gehead.fresh .gtile { animation: rbstamp 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 @keyframes rbstamp { from { transform: scale(3) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }

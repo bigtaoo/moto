@@ -37,7 +37,6 @@ import type { MpPageHost } from '../net/mpPage';
 
 /** The free race's and the division stop's pickers, fetched the first time either is asked for. */
 const scenes = withLate(() => import('../view/scenes'));
-const rebirth = withLate(() => import('../view/rebirthScreen'));
 const mpPage = withLate(() => import('../net/mpPage'));
 
 /** What the screens are drawn with and on. */
@@ -96,6 +95,7 @@ export class Director {
       race: () => this.race,
       showTitle: this.showTitle,
       home: this.goHome,
+      start: () => this.startRace(),
     });
   }
 
@@ -202,7 +202,7 @@ export class Director {
   };
 
   /** §3.3.166: the player's way home (the results, the pause menu): the build waits behind the cover. The
-   *  garage's rebuild and multiplayer go home at once (`goHome`): what they open next stands over the title. */
+   *  licence office and multiplayer go home at once (`goHome`): what they open next stands over the title. */
   readonly home = (): void => {
     if (this.flow.screen !== 'title') this.cut(this.goHome);
   };
@@ -386,14 +386,7 @@ export class Director {
         ),
       launch: () => this.over.openLaunch(),
       opts: () => hud.menu.show(true, menuSettings(save), 'settings'),
-      // T06: the rebuild from the card; after its ceremony, the new career's title (as from the garage)
-      rebuild: () =>
-        this.over.lazy('rebirth', rebirth, this.over.onTitle, (m) =>
-          m.openRebirth(save, this.showTitle, () => {
-            this.race.build(save);
-            this.showTitle();
-          }),
-        ),
+      licence: () => this.over.licence(this.over.onTitle, this.showTitle), // T06, G10: the exam, from the card
       online: () => this.over.lazy('net', mpPage, this.over.onTitle, (m) => m.openMp(this.mpHost())),
     });
   };

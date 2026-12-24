@@ -102,7 +102,7 @@ button { font-family: inherit; color: var(--ink); touch-action: manipulation; }
   -webkit-mask: var(--ic-up) center / contain no-repeat; mask: var(--ic-up) center / contain no-repeat;
 }
 .st.me.plate { background: linear-gradient(90deg, #d4af37, var(--yellow) 60%, #d4af37); box-shadow: inset 0 0 0 2px var(--ink); }
-/* T07: the rebuilds' nameplate frame (src/rebirthGifts.ts), from the fifth; over the gold plate if both */
+/* T07: the classes' nameplate frame (src/rebirthGifts.ts), from A up; over the gold plate if both */
 .fr-bronze { --fr: #b5713a; } .fr-silver { --fr: #c3cad3; } .fr-gold { --fr: #e3b53b; } .fr-diamond { --fr: #8fe3f2; }
 .st.me.fr { box-shadow: inset 0 0 0 3px var(--fr), inset 0 0 0 5px var(--ink); }
 /* 3.3.79: the show purse stands beside the cash and must not read as more of it -- same chip, the taunt's

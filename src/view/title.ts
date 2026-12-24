@@ -1,6 +1,6 @@
 // The title screen for a returning player. T06 (§3.3.123) split it in two: the card itself keeps the Race
 // button, the garage, the one thing worth doing today and a More button (and, once the career qualifies,
-// the way into the rebuild); everything else -- the streak, the week, where the next cup runs, the next ride,
+// the way to the licence exam); everything else -- the streak, the week, where the next cup runs, the next ride,
 // the nemesis, the shift, the side games, the book and the board -- is on the More page, a screen of its own
 // (G09: the crash lab's lobby, src/view/lab/lobbyPage.ts, in a chunk of its own).
 // Before that it was a dozen rows and tiles on one card, and a new player's second and third races each
@@ -13,7 +13,7 @@ import { t, money } from '../i18n';
 import { payOn } from '../platform';
 import { selling } from '../storeShelf';
 import { labOpen } from '../opens';
-import { canRebuild } from '../rebirthRule';
+import { examDue } from '../rebirthRule';
 import { sysName } from './sysNames';
 import { bookHas, dailyTile, freshSys, todayPick, weekLeft } from './titleRules';
 
@@ -44,10 +44,10 @@ function today(save: Save): string {
   return pick ? dailyButton(save, ' today') : '';
 }
 
-/** T06: the rebuild, on the card from the moment the career qualifies (src/rebirthRule.ts). */
-const rebuildButton = (save: Save): string =>
-  canRebuild(save)
-    ? `<button class="shift rebuildgo has"><span>${icon('up')} ${t('rbTitle')}</span><small>${t('rbTitleTip')}</small></button>`
+/** G10: the licence exam, on the card from the moment it is due (src/rebirthRule.ts). */
+const examButton = (save: Save): string =>
+  examDue(save)
+    ? `<button class="shift examgo has"><span>${icon('up')} ${t('rbTitle')}</span><small>${t('rbTitleTip')}</small></button>`
     : '';
 
 /** T06: the way to the More page, from race 4 the crash lab's lobby (G09); it names the system this race opened
@@ -65,6 +65,6 @@ export function titleInfo(save: Save): string {
   const n = save.streak.n;
   return (
     `<div class="corner">${optsButton()}${n > 1 ? `<div class="streakday">${t('streakDay', { n })}</div>` : ''}<div class="cash">${money(save.cash)}</div></div>` +
-    `<div class="tiles plates">${garageButton(save)}${rebuildButton(save)}${today(save)}${storeButton()}${moreButton(save)}</div>`
+    `<div class="tiles plates">${garageButton(save)}${examButton(save)}${today(save)}${storeButton()}${moreButton(save)}</div>`
   );
 }

@@ -7,7 +7,7 @@ import { CAPS } from '../../sim/build';
 import { LAB_TOP } from '../../sim/classes';
 import type { Add } from './dept';
 import { LAB_FROM } from '../../raceOpts';
-import { foeOf, raceClass, total, type Total } from './build';
+import { climb, foeOf, raceClass, total, type Total } from './build';
 import { classOf } from './price';
 import type { Lab } from './run';
 
@@ -32,8 +32,12 @@ export const LEVEL = 0.95;
 /** The power recommended for a season of class `cls`. */
 export const recommended = (cls: number, tier: number): number => Math.round(foeOf(cls, tier) * LEVEL);
 
-/** What the career's next cup asks for, or null while power counts for nothing. */
+/**
+ * What the career's next cup asks for, or null while power counts for nothing. The licence's harder rivals
+ * (`HARD`) are not in it: they are what makes the recommended power a race every other time. The endless levels are.
+ */
 export function asked(lab: Lab, save: Save): number | null {
   const cls = raceClass(lab, save);
-  return save.races < LAB_FROM || cls === undefined || !lab.whole ? null : recommended(cls, save.tier);
+  if (save.races < LAB_FROM || cls === undefined || !lab.whole) return null;
+  return Math.round(recommended(cls, save.tier) * climb(save, cls, save.tier));
 }

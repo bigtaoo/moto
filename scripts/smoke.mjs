@@ -6,7 +6,7 @@
 //              races and the garage stop (S03's whole test)
 //   screens    a save in today's format with every S11–S17 field in use: the profile, the calendar, the
 //              week page and its theme race, the book, settings page 2, the garage's looks, pit and
-//              rebuild, the free picker's ghost and dare box, and no store where nothing is sold
+//              licence office, the free picker's ghost and dare box, and no store where nothing is sold
 //   store      the same save where the host sells something (?fakeads): the store, and one thing bought
 //   fresh      a new player's title card and its More page after races 1 to 6 (T06: one new door a race)
 //   portrait   a phone held upright, 390 × 844

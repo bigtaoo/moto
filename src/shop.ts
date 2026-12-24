@@ -12,7 +12,7 @@ export interface Paint {
   ride: number;
   mark: number;
   price: number;
-  /** S13: given, not sold -- the rebuild (src/rebirth.ts) this paint comes with. Names: late keys. */
+  /** S13: given, not sold -- the promotion (G10, src/rebirth.ts) this paint comes with. Names: late keys. */
   reborn?: number;
 }
 
@@ -30,7 +30,7 @@ export const PAINTS: Paint[] = [
   { body: 0x3c3f58, ride: 0xe0602a, mark: 0x5fe0ff, price: 1600 },
   { body: 0xff8fc8, ride: 0x7a3cff, mark: 0xffffff, price: 5000 },
   { body: 0xd9b45a, ride: 0x1c1c22, mark: 0xe23b3b, price: 20000 },
-  // S13: one for each of the first four rebuilds, and only for them
+  // S13: one for each of the first four promotions, and only for them
   { body: 0xf0efe9, ride: 0x141414, mark: 0xff3b30, price: 0, reborn: 1 },
   { body: 0x1fb5a8, ride: 0xf7c948, mark: 0x10201f, price: 0, reborn: 2 },
   { body: 0x2a1840, ride: 0x9cff3c, mark: 0xff4fd8, price: 0, reborn: 3 },
@@ -137,9 +137,9 @@ export function freeCarry(save: Save, k: C.WeaponKind): number {
  * gets richer, so a capped player takes $1292 at the first rung and $2471 at the last, x1.9 against the
  * purse's x10.8. A top-rung bat was 44% of a race for one extra knockdown. `purse ** CARRY_CURVE` tracks
  * that x1.9 instead, holding the weapon at about 8% of a race's take all career.
- * T07 (§3.3.127): on the pit's and the tune-up's scale now (purse ** 0.45 times the rebuild's pay), so a
- * weapon costs the same share of a race after a rebuild as before it; at 0.3 and with no rebuild in it, a
- * third-rebuild bat was half the price, in race money, it was the first time round.
+ * T07 (§3.3.127): on the pit's and the tune-up's scale now (purse ** 0.45 times the class's pay), so a
+ * weapon costs the same share of a race after a promotion as before it; at 0.3 and with no class in it, a
+ * class-A bat was half the price, in race money, it was the first time round.
  */
 export const CARRY_CURVE = 0.45;
 

@@ -27,7 +27,7 @@
   content: ''; flex: none; width: 12px; height: 12px; margin-right: 5px; border-radius: 50%; background: var(--pink);
 }
 
-/* ---------- the tabs: small route signs, the picked one blue; the rebuild a plate at the row's end ---------- */
+/* ---------- the tabs: small route signs, the picked one blue; the licence a plate at the row's end ---------- */
 /* a scroll box (.tabs.over): no flex shrink, or a long pit list squeezes it to nothing */
 #garage .tabs { flex: none; gap: 6px; margin: 8px 0 4px; padding: 0 0 4px; }
 #garage .tabs .tab, #garage .tabs .rbopen {

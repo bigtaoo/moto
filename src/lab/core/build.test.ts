@@ -73,7 +73,9 @@ describe('what a race is given', () => {
     expect(blockOf(await labOf(box), old(), 2, 1)).not.toHaveProperty('cls');
     const b = blockOf(await labOf(box, make('research', {})), old(), 2, 1);
     expect(b).toMatchObject({ cls: 0, build: { dealt: felt(1200, CLASSES[0].foe[2]) } });
-    expect(blockOf(await labOf(make('licence', {})), old(40, { reborn: 2 }), 1, 1)?.cls).toBe(2);
+    expect(
+      blockOf(await labOf(make('licence', {})), old(40, { reborn: 2, lab: { licence: { earned: 2 } } }), 1, 1)?.cls,
+    ).toBe(2);
   });
 
   it('is nothing while the rules of the departments that are built are not in yet', () => {
@@ -135,7 +137,7 @@ describe('power', () => {
 
 describe('the gap after a race', () => {
   let steps: Step[];
-  const save = () => old(40, { cash: 1000, reborn: 2, tier: 2 });
+  const save = () => old(40, { cash: 1000, reborn: 2, tier: 2, lab: { licence: { earned: 2 } } });
   const l = async () => labOf(make('licence', {}), make('mods', { next: () => steps }));
   const gap = async (kind: RaceKind = 'cup', s = save()) => gapOf(await l(), s, kind, 1);
   beforeEach(() => {

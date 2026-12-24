@@ -16,8 +16,8 @@ const KEY = 'dummy-brawl-v1';
 export const VETERAN = '{"races":20,"div":2,"cash":5000,"garage":{"cur":3,"owned":[0,3]},"cup":{"race":3,"pts":[]}}';
 
 /**
- * T03: a save in today's format (v5) with every field S11–S17 added in use: the profile's counts, a rebuild
- * behind it (so the garage offers the next one), the pit's services, the book and the week's tasks, and
+ * T03: a save in today's format (v5) with every field S11–S17 added in use: the profile's counts, a promotion
+ * behind it (so the garage has the licence office at its head), the pit's services, the book and the week's tasks, and
  * what the store sold. Past race 6, so the garage has its looks and its pit tabs.
  */
 export const CURRENT = JSON.stringify({

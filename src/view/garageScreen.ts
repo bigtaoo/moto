@@ -17,7 +17,7 @@ import { isOpen } from '../opens';
 import type { Save } from '../meta';
 import { pitHtml, bindPit } from './pitTab';
 import { tl, lateReady, loadLate, type LateKey } from '../i18n/late';
-import { openRebirth } from './rebirthScreen';
+import { classLetter } from './licenceName';
 import { adTuneHtml, adRideHtml, bindAds } from './adButtons';
 import { tabHint } from './tabHint';
 import { metalOf } from '../rebirthGifts';
@@ -178,7 +178,7 @@ export class Garage {
     if (!this.tabs(save).includes(this.tab) || this.mustBuy) this.tab = 'up';
     this.el.classList.remove('hidden');
     this.draw();
-    // the pit's and the rebuild's words are a chunk of their own (S13): English until they are in
+    // the pit's and the licence's words are a chunk of their own (S13): English until they are in
     if (!lateReady()) void loadLate().then(() => this.redraw());
   }
 
@@ -262,14 +262,12 @@ export class Garage {
     // U06: two white plates on the head's right, the banknote and the show purse's pink star (the mark its
     // prices carry in the pit) instead of the words, which stay on as the plates' names
     const purses = `<div class="gpurse"><b title="${t('cash')}">${money(save.cash)}</b>${isOpen(save, 'looks') ? `<b class="sh" title="${tl('showCash')}">${money(save.show)}</b>` : ''}</div>`;
-    // S13: the rebuild is offered from the last season on, and its badge stays up for good after the first
+    // G10: the way to the licence office from the last season on, and the class past D beside the name
     const legend = save.tier === TIERS.length - 1 || save.reborn > 0;
-    // T07: in the rebuilds' metal from the fifth on (src/rebirthGifts.ts)
+    // in the class's metal from the third on (src/rebirthGifts.ts)
     const badge =
-      save.reborn > 0
-        ? `<span class="rbadge m-${metalOf(save.reborn)}">${tl('rbBadge', { n: save.reborn })}</span>`
-        : '';
-    // U06: the rebuild is a plate at the end of the tab row, no longer a second round sign in the head
+      save.reborn > 0 ? `<span class="rbadge m-${metalOf(save.reborn)}">${classLetter(save.reborn)}</span>` : '';
+    // U06: it is a plate at the end of the tab row, no longer a second round sign in the head
     const rb = legend && !on.next ? `<button class="rbopen">${tl('rbOpen')}</button>` : '';
     card.innerHTML = `<div class="ghead">${back}<h2>${t('garage')}${badge}</h2>${purses}</div>
       ${hint}${tabs || rb ? `<div class="tabs">${tabs}${rb}</div>` : ''}
@@ -278,7 +276,7 @@ export class Garage {
     const row = card.querySelector<HTMLElement>('.tabs');
     if (row) {
       tabHint(row); // makes the row a scroll box (.over) when it is wider than the card
-      // U06: it may be, now that the rebuild sits at its end; keep the picked tab in view
+      // U06: it may be, now that the licence sits at its end; keep the picked tab in view
       const pick = row.querySelector('.tab.on')?.getBoundingClientRect();
       const edge = row.getBoundingClientRect().right - 40;
       if (pick && pick.right > edge) row.scrollLeft += pick.right - edge;
@@ -298,15 +296,7 @@ export class Garage {
     bindPit(card, save, on);
     bindAds(card, save, () => this.redraw());
     const ro = card.querySelector<HTMLButtonElement>('.rbopen');
-    if (ro)
-      // in this chunk, not one of its own: a lazy chunk under this lazy chunk split i18n and names out of
-      // the first screen (0.6 kB, 3.3.109). It adds 1.5 kB here.
-      ro.onclick = () =>
-        openRebirth(
-          save,
-          () => this.redraw(),
-          () => on.rebuilt?.(),
-        );
+    if (ro) ro.onclick = () => on.licence?.();
     const gb = card.querySelector<HTMLButtonElement>('.gback');
     if (gb)
       gb.onclick = () => {

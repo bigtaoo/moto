@@ -27,26 +27,27 @@ async function boot(bought: string[] = []) {
   p.flushEarly();
   const pp = await import('./platformPay');
   const { parseSave } = await import('./meta');
-  const { rebuild } = await import('./rebirth');
+  const { promote } = await import('./rebirth');
   const { changeMore } = await import('./settingsMore');
-  return { pp, parseSave, rebuild, changeMore };
+  return { pp, parseSave, promote, changeMore };
 }
 
 describe('paid goods survive a fresh start (T01)', () => {
   beforeEach(() => vi.unstubAllGlobals());
 
-  it('a rebuild keeps the starter pack ride; a restore after it pays no cash again', async () => {
-    const { pp, parseSave, rebuild } = await boot(['starter_pack']);
+  it('a promotion keeps the starter pack; a restore after it pays no cash again', async () => {
+    const { pp, parseSave, promote } = await boot(['starter_pack']);
     const s = parseSave(null);
     expect(await pp.purchase(s, 'starter_pack')).toBe(true);
     Object.assign(s, { tier: 2, div: 4, reach: 4, endless: 1, titles: 4 });
     s.garage.cur = STARTER.ride;
-    expect(rebuild(s)).not.toBeNull();
+    const had = s.cash;
+    expect(promote(s)).not.toBeNull();
     expect(s.garage.owned).toContain(STARTER.ride);
     expect(s.hat.owned).toContain(STARTER.hat);
-    expect(s.cash).toBe(0);
+    expect(s.cash).toBe(had);
     await pp.restore(s);
-    expect(s.cash).toBe(0);
+    expect(s.cash).toBe(had);
   });
 
   it('a deleted save keeps what was bought and the ad caps; a restore gives back the goods, not the cash', async () => {

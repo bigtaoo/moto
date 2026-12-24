@@ -5,7 +5,7 @@
 // keeps what it owns.
 //
 // Rarity: common and rare are sold for show money; epic only comes from the weekly tasks (src/weekly.ts);
-// legendary only from the book (src/book.ts), an achievement (src/ach2.ts) or a rebuild (src/rebirth.ts).
+// legendary only from the book (src/book.ts), an achievement (src/ach2.ts) or a promotion (src/rebirth.ts).
 // G04: a few of every rarity come from the dummy's level instead (src/lab/archive/road.ts), and are never sold.
 
 import * as S from './shop';

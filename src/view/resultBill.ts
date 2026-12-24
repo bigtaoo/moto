@@ -181,12 +181,15 @@ function cupLine(l: League): [string, boolean] {
       `${tl('cupRank', { o: ord(e.rank) })}${bonus} · ${tl(e.last ? (e.gateNext ? 'topAgain' : 'topWin') : 'top3')}`,
       false,
     ];
-  const fin = l.race === l.races - 1 ? `${tl('final')} · ${t('x2pts')}` : '';
+  const fin = l.races > 1 && l.race === l.races - 1 ? `${tl('final')} · ${t('x2pts')}` : '';
   return [[fin, l.goal].filter(Boolean).join(' · '), false];
 }
 
+// G10: an exam or a skipped cup is one race: "race 1/1" says nothing, and the finale's double points are not so
 const cupName = (l: League) =>
-  `${tl('cupHead', { div: l.div })} · ${l.end ? tl('final') : tl('raceN', { n: l.race, m: l.races })}`;
+  l.races === 1
+    ? l.div
+    : `${tl('cupHead', { div: l.div })} · ${l.end ? tl('final') : tl('raceN', { n: l.race, m: l.races })}`;
 
 /**
  * U03: the cup as a blue route sign -- a stop for every race (run: ticked; this one: lit; to come: empty) to a
@@ -194,11 +197,11 @@ const cupName = (l: League) =>
  */
 export function routeHtml(l: League): string {
   const stops = Array.from(
-    { length: l.races },
+    { length: l.races > 1 ? l.races : 0 },
     (_, i) => `<i class="${i < l.race - 1 ? 'done' : i < l.race ? 'now' : ''}"></i>`,
   ).join('');
   const [line, win] = cupLine(l);
-  return `<div class="route${win ? ' win' : ''}"><b>${cupName(l)}</b><p>${stops}${icon('flag')}</p>${line ? `<small>${line}</small>` : ''}</div>`;
+  return `<div class="route${win ? ' win' : ''}"><b>${cupName(l)}</b>${stops ? `<p>${stops}${icon('flag')}</p>` : ''}${line ? `<small>${line}</small>` : ''}</div>`;
 }
 
 /** The cup table after this race (the top 3 and the player), and how the cup ended if it did. */

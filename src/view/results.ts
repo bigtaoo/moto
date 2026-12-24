@@ -43,7 +43,7 @@ export interface League {
   season: string;
   /** The show purse's gold nameplate is rented this week (S13): the player's row in the table wears it. */
   plate?: boolean;
-  /** T07: the rebuilds' nameplate frame (src/rebirthGifts.ts), from the fifth on; the player's row wears it. */
+  /** T07: the classes' nameplate frame (src/rebirthGifts.ts), from A up; the player's row wears it. */
   frame?: string | null;
 }
 

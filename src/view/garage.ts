@@ -34,8 +34,8 @@ export interface GarageActions {
     act: () => boolean,
     fields: (price: number) => Record<string, string | number | boolean>,
   ) => void;
-  /** The career was rebuilt from scratch (S13): leave the garage for the title card of the new one. */
-  rebuilt?: () => void;
+  /** G10: the licence office, over the garage. */
+  licence?: () => void;
   /** Leave: back to wherever the garage was opened from. */
   close: () => void;
   /** The garage stands between the results and the next race (3.3.62): its way out is the race. */

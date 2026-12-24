@@ -24,6 +24,7 @@ import { rivals } from './rivalsLoad';
 import { tierName } from '../names';
 import { money } from '../i18n';
 import { tl, type LateKey } from '../i18n/late';
+import { classLetter } from './licenceName';
 import { TIERS } from '../sim/ladder';
 import '../style.collect.css';
 
@@ -31,10 +32,10 @@ const CARRY_KEY = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' } as const
 /** §3.3.110's four join the three once their names are here (the lazy text, src/view/talk.ts gearText). */
 const MORE = ['noodle', 'chicken', 'cone', 'foam'] as const;
 
-/** Why a look is locked: the rebuild that gives it, where a look that is never sold comes from (S14), or
+/** Why a look is locked: the licence that gives it, where a look that is never sold comes from (S14), or
  *  the season it goes on sale in. */
 function why(k: Wardrobe, i: number): string {
-  if (k === 'paint' && PAINTS[i].reborn) return tl('rbLock', { n: PAINTS[i].reborn ?? 0 });
+  if (k === 'paint' && PAINTS[i].reborn) return classLetter(PAINTS[i].reborn ?? 0);
   if (wearTier(k, i) === NOT_SOLD) return tl(`src_${source(k, i)}` as LateKey);
   return tierName(wearTier(k, i));
 }
@@ -88,7 +89,7 @@ function looks(save: Save, k: Wardrobe, n: number, skip: (i: number) => boolean)
 }
 
 export function shopHtml(save: Save): string {
-  // the rebuild paints show from the last season on, locked until the rebuild that gives them (S13)
+  // the promotions' paints show from the last season on, locked until the class that gives them (S13, G10)
   const late = save.tier === TIERS.length - 1 || save.reborn > 0;
   // T11: a progress-track paint only shows once owned -- it is a period's prize, not a goal on the rack
   const paints = looks(

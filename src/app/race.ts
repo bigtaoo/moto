@@ -29,7 +29,8 @@ import { Moments } from '../moments';
 import { Loop, newFeel, type Feel } from '../loop';
 import { labHook, raceOpts } from '../raceOpts';
 import { PAINTS, HATS, BACKS } from '../shop';
-import { cupRaces, riderName } from '../cup';
+import { cupRaces, isFinale, riderName } from '../cup';
+import { sitting } from '../rebirthRule';
 import { REVENGE_PAY } from '../feud';
 import { usedControl, type SlapCoach, type StartCoach } from '../coach';
 import { t, money } from '../i18n';
@@ -125,15 +126,15 @@ export class RaceRun {
     this.loop = new Loop(now);
   }
 
-  /** What the crash lab put into this race (G03), as text to compare. */
+  /** What the crash lab put into this race (G03), and whether the boss is in it (G10), as text to compare. */
   private lab = '';
-  private static text = (b: { build?: unknown; cls?: number } | null | undefined): string =>
-    JSON.stringify([b?.build, b?.cls]);
+  private static text = (b: { build?: unknown; cls?: number } | null | undefined, boss: boolean): string =>
+    JSON.stringify([b?.build, b?.cls, boss]);
 
   /** G03: whether a career race built now would ride on other numbers: the one behind the title is made before
    *  the lab's rules are in, and before what the player then buys. */
   stale(save: Save): boolean {
-    return this.lab !== RaceRun.text(labHook.block?.(save, save.tier));
+    return this.lab !== RaceRun.text(labHook.block?.(save, save.tier), isFinale(save.cup));
   }
 
   /** A new race, from the save and the kind of race the flow has lined up. */
@@ -143,7 +144,7 @@ export class RaceRun {
     // the roads of this licence, and on the last one before the next licence that one's too
     loadRoads(save.reborn + (save.tier === TIERS.length - 1 ? 1 : 0));
     const opts = raceOpts(save, flow.lineUp(this.p.len));
-    this.lab = RaceRun.text(opts);
+    this.lab = RaceRun.text(opts, isFinale(save.cup));
     const side = !bot && (flow.free !== null || !!flow.daily);
     if (side && flow.free) ghostHook.road?.(opts);
     this.world = new World(opts);
@@ -264,7 +265,7 @@ export class RaceRun {
         : w.mutator
           ? t('mutPill', { name: t(`mut_${w.mutator}`) })
           : w.boss >= 0
-            ? `${t('bossPill', { n: Math.round(BOSS.pay * w.div.prize) })} · ${t('x2pts')}`
+            ? `${t('bossPill', { n: Math.round(BOSS.pay * w.div.prize) })}${cupRaces(save.cup) > 1 ? ` · ${t('x2pts')}` : ''}`
             : '';
     // G18a: and the licence class's rule, before the race it changes
     const rules = [extra, w.rain ? t('ruleRain') : '', w.night ? t('ruleNight') : ''].filter(Boolean).join(' · ');
@@ -277,11 +278,13 @@ export class RaceRun {
           ? `${stageLabel(w.div, w.divIndex)} · ${t('dRace')}`
           : free
             ? `${stageLabel(w.div, w.divIndex)} · ${t('freeStake')} ${money(free.stake)}`
-            : t('pill', {
-                div: stageLabel(w.div, w.divIndex),
-                n: save.cup.race + 1,
-                m: cupRaces(save.cup),
-              });
+            : sitting(save)
+              ? `${stageLabel(w.div, w.divIndex)} · ${t('rbTitle')}`
+              : t('pill', {
+                  div: stageLabel(w.div, w.divIndex),
+                  n: save.cup.race + 1,
+                  m: cupRaces(save.cup),
+                });
     this.p.hud.setLeague(league, rules);
     this.p.hud.setNemesis(nem, nem ? riderName(nem.id) : '', Math.round(REVENGE_PAY * w.div.prize));
   }

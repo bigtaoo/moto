@@ -114,9 +114,10 @@ describe('buying', () => {
   it('goes by class D until there is a licence hall, by the player’s own after', () => {
     const s = rich({ strike: [5, 5, 5] });
     s.reborn = 2;
+    const shell = vi.spyOn(lab, 'shell').mockReturnValue(null);
     expect(classNow(s)).toBe(0);
     expect(buy(s, 'strike', 4)).toBe(false);
-    vi.spyOn(lab, 'shell').mockReturnValue({ id: 'licence', ready: true } as Shell);
+    shell.mockReturnValue({ id: 'licence', ready: true } as Shell);
     expect(classNow(s)).toBe(2);
     expect(buy(s, 'strike', 4)).toBe(true);
   });
