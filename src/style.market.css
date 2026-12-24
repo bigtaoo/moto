@@ -1,0 +1,50 @@
+/* G15: the flea market's page (src/view/lab/marketPage.ts): six stalls, each a striped awning over what lies on it. */
+.overlay.marketpage .pbody { max-height: max(62vh, 100vh - 150px); }
+.mktop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; margin-bottom: 8px; font-size: 13px; font-weight: 800; }
+.mktop .cashline { margin: 0; font-size: 16px; }
+.mkstalls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mkstall { --cloth: var(--blue); position: relative; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; padding: 24px 7px 7px; background: var(--paper); border: 3px solid var(--ink); border-radius: 6px 6px 12px 12px; }
+.mkstall.free { --cloth: var(--green); }
+/* the awning: stripes that end in scallops */
+.mkstall::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 18px; background: linear-gradient(90deg, var(--cloth) 50%, var(--panel-warm) 50%) 0 0 / 28px 100%; border-bottom: 2px solid var(--ink); -webkit-mask: radial-gradient(circle at 7px 11px, #000 7px, transparent 7.5px) 0 0 / 14px 100%, linear-gradient(#000, #000) 0 0 / 100% 11px no-repeat; mask: radial-gradient(circle at 7px 11px, #000 7px, transparent 7.5px) 0 0 / 14px 100%, linear-gradient(#000, #000) 0 0 / 100% 11px no-repeat; }
+.mkgood { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.mkgood > .boxart { width: 100%; height: 52px; }
+.mkgood > .boxsay { flex: none; justify-content: center; width: 100%; text-align: center; }
+.mkgood > .boxsay > span { min-width: 0; overflow-wrap: anywhere; font-weight: 900; }
+.mkgood > .boxsay > em { font-weight: 700; }
+.mkgood > .boxart > .crface { width: 52px; height: 52px; }
+.mkgood > .boxart > .sw { width: 44px; height: 44px; margin: 0; }
+.mkgood > .boxart > .thumb { width: auto; height: 100%; margin: 0; }
+.mkgood i.crate { width: 60px; height: 32px; margin: 16px 0 0; }
+/* on the awning, clear of the picture and the name */
+.mkgood > .boxtag { top: -23px; right: 0; }
+.marketpage .mkbuy { width: 100%; min-height: 44px; margin: 0; padding: 6px 8px; font-size: 16px; font-weight: 900; }
+.marketpage button.primary.mkbuy::after { display: none; }
+.mkstall.sold { background: var(--panel); }
+.mkstall.sold > .mkgood { filter: grayscale(1); }
+.mkgone { display: grid; place-items: center; min-height: 44px; font-size: 14px; font-weight: 900; }
+.mkgone.just { animation: mkstamp 0.3s ease-out; }
+@keyframes mkstamp { from { transform: scale(1.7) rotate(-8deg); opacity: 0; } 70% { transform: scale(0.94); opacity: 1; } }
+.mkmore { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mkmore > .x2 { flex: 1 1 auto; min-height: 44px; font-size: 14px; }
+.mkmore .ic { width: 12px; height: 12px; vertical-align: -1px; }
+.mknote { margin: 6px 2px 2px; font-size: 12px; font-weight: 700; line-height: 1.3; }
+
+.calm .mkgone.just { animation: none; }
+@media (prefers-reduced-motion: reduce) { .mkgone.just { animation: none; } }
+
+@media (orientation: landscape) and (min-width: 560px) {
+  .mkstalls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  .mktop { margin-bottom: 4px; }
+  .mkstall { padding-top: 20px; gap: 4px; }
+  /* the picture beside the words: two rows of stalls and little to scroll */
+  .mkgood { flex-direction: row; }
+  .mkgood > .boxart { flex: 0 0 60px; width: 60px; height: 40px; }
+  .mkgood > .boxart > .crface { width: 40px; height: 40px; }
+  .mkgood > .boxart > .sw { width: 34px; height: 34px; }
+  .mkgood > .boxtag { top: -20px; }
+  .mkgood i.crate { width: 44px; height: 24px; margin-top: 12px; }
+  .mkgood > .boxsay { flex: 1; width: auto; justify-content: flex-start; text-align: left; }
+}

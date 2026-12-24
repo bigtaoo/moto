@@ -1,46 +1,62 @@
-// The flea market: six stalls a day, the first one free (docs/养成系统方案.md §5.9). First numbers.
+// The flea market: six stalls a day, the first one free (docs/养成系统方案.md §5.9), on the game's own table
+// (src/lab/market/table.ts, G15).
 
-import { type Buy, type Dept, type Gift, give, own, PRICE } from './model';
+import * as T from '../../src/lab/market/table';
+import { DEPT_AT } from '../../src/opens';
+import { count, source } from '../../src/wardrobe';
+import { type Buy, type Dept, type Gift, give, own, PRICE, type State } from './model';
 
-const FREE = 3;
-/** The five other stalls: what is on them and the price in class D. */
-const STALLS: [Gift, number][] = [
-  [{ cards: 6 }, 1500],
-  [{ cards: 6 }, 1500],
-  [{ gear: 1 }, 3000],
-  [{ box: 'iron' }, 4000],
-  [{}, 2500],
-];
-const REFRESH = 1500;
+const OPENS = DEPT_AT.market ?? 30;
+/** Every look the garage sells. The show purse buys some of them too, which is left out: it only makes the stall
+ *  run dry sooner. */
+const LOOKS = (['paint', 'hat', 'back'] as const).reduce(
+  (n, k) => n + Array.from({ length: count(k) }, (_, i) => i).filter((i) => i > 0 && source(k, i) === 'shop').length,
+  0,
+);
+const PAID = T.STALLS.flatMap((stall) => (stall === 'free' ? [] : [stall]));
 
 interface Mine {
   sold: boolean[];
-  refreshed: number;
+  paid: number;
+  looks: number;
 }
-const fresh = () => STALLS.map(() => false);
+const fresh = (): boolean[] => PAID.map(() => false);
+
+/** What is on a stall now: the game's stand-ins (src/lab/market/stock.ts) for what cannot be had. */
+function goodOf(s: State, stall: (typeof PAID)[number]): { gift: Gift; cash: number; power: boolean } {
+  const gear = { gift: { gear: 1 }, cash: T.PRICE.gear, power: true };
+  const cards = { gift: { cards: T.LOT }, cash: T.PRICE.cards, power: true };
+  const spare = s.has.has('gear') ? gear : cards;
+  if (stall === 'cards') return cards;
+  if (stall === 'gear') return spare;
+  if (stall === 'iron') return { gift: { box: 'iron' }, cash: T.PRICE.iron, power: true };
+  return own<Mine>(s, 'market').looks < LOOKS ? { gift: {}, cash: T.PRICE.look, power: false } : spare;
+}
 
 export const market: Dept = {
   dir: 'market',
   start(s) {
-    s.at.market = { sold: fresh(), refreshed: 0 } satisfies Mine;
+    s.at.market = { sold: fresh(), paid: 0, looks: 0 } satisfies Mine;
   },
-  open: (s) => s.races >= 20,
+  open: (s) => s.runs >= OPENS && s.has.has('mods'),
   day(s) {
-    s.at.market = { sold: fresh(), refreshed: 0 } satisfies Mine;
-    give(s, '集市', { cards: FREE });
+    Object.assign(own<Mine>(s, 'market'), { sold: fresh(), paid: 0 });
+    give(s, '集市', { cards: T.FREE });
   },
   buys(s) {
     const m = own<Mine>(s, 'market');
     const out: Buy[] = [];
-    STALLS.forEach(([gift, cash], i) => {
+    PAID.forEach((stall, i) => {
       if (m.sold[i]) return;
+      const { gift, cash, power } = goodOf(s, stall);
       out.push({
         sink: '集市',
         cash: cash * PRICE[s.cls],
-        power: i < 4,
+        power,
         rank: 2,
         take: () => {
           m.sold[i] = true;
+          if (!power) m.looks++;
           give(s, '集市', gift);
         },
       });
@@ -48,12 +64,12 @@ export const market: Dept = {
     if (!out.length)
       out.push({
         sink: '集市',
-        cash: REFRESH * PRICE[s.cls] * 2 ** m.refreshed,
+        cash: T.REDRAW * PRICE[s.cls] * T.REDRAW_GROWS ** m.paid,
         power: false,
         rank: 2.5,
         take: () => {
           m.sold = fresh();
-          m.refreshed++;
+          m.paid++;
         },
       });
     return out;
