@@ -105,7 +105,7 @@ describe('settling', () => {
   });
 
   it('counts a cup race whole and the others half, unless the mode says', async () => {
-    expect([shareOf('cup'), shareOf('online'), shareOf('launch')]).toEqual([1, 0.5, 0.5]);
+    expect([shareOf('cup'), shareOf('online'), shareOf('launch')]).toEqual([1, 0.5, 0.1]);
     const lab = new Lab([make('archive', { settle: (_s, f) => [f.share, f.place] })]);
     const w = { player: { place: 5 } } as unknown as World;
     const note = async (kind: 'cup' | 'tower', e: object) =>
@@ -113,7 +113,7 @@ describe('settling', () => {
     expect(await note('cup', {})).toEqual([1, 3]);
     expect(await note('tower', { share: 1.5 })).toEqual([1.5, 3]);
     expect((await lab.settle(old(0), 'cup', { w, falls: 0, paid: 0 }, 1))?.notes[0].note).toEqual([1, 5]);
-    expect((await lab.settle(old(0), 'launch', { w: null, falls: 0, paid: 0 }, 1))?.notes[0].note).toEqual([0.5, 0]);
+    expect((await lab.settle(old(0), 'launch', { w: null, falls: 0, paid: 0 }, 1))?.notes[0].note).toEqual([0.1, 0]);
   });
 
   it('pays for the races run before the lab once, whenever a department is first there', async () => {

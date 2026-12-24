@@ -41,8 +41,10 @@ export interface Ended {
   share?: number;
 }
 
-/** What a race counts for in xp, data and boxes: a cup race whole, everything else half (design §2, §5). */
-export const shareOf = (kind: RaceKind): number => (kind === 'cup' ? 1 : 0.5);
+/** What a race counts for in xp, data and boxes: a cup race whole, everything else half (design §2, §5). A shot
+ *  of the launch ramp is over in twenty seconds and is no race: at a half it would pay four times the cup's
+ *  xp a minute. */
+export const shareOf = (kind: RaceKind): number => (kind === 'cup' ? 1 : kind === 'launch' ? 0.1 : 0.5);
 
 /** An error in one department must be reported and must not stop the others: out of the way it goes to the
  *  window's own handler, which sends `error_report {js_error}` (src/errorReport.ts). */

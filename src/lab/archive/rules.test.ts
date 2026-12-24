@@ -54,7 +54,7 @@ describe('a race', () => {
 
   it('is worth half in a side mode, and the launch has no place and no world', () => {
     expect(run(at(20), race({ kind: 'free', share: 0.5, kos: 2 })).xp).toBe(55);
-    expect(run(at(20), race({ kind: 'launch', share: 0.5, w: null, place: 0 })).xp).toBe(20);
+    expect(run(at(20), race({ kind: 'launch', share: 0.1, w: null, place: 0 })).xp).toBe(4);
     // the newcomer's floor is for the cup only
     expect(run(at(12, { races: 6 }), race({ kind: 'free', share: 0.5 })).xp).toBe(50);
     expect(run(at(12, { races: 6 })).xp).toBe(200);
