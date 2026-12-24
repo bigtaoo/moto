@@ -16,6 +16,18 @@ import { gameNow } from './clock';
 /** The most heat a bribed race can reach (LAW.HEAT): T07 made it none, so every fine is the no-star one and the buggies never come sooner or keener for a fight. */
 export const PIT_HEAT = 0;
 
+/** Races before the crash lab counts for anything: they are the tutorial's. */
+export const LAB_FROM = 4;
+
+/** What the crash lab puts into a race of the career (G03): the player's numbers and the rivals' class. */
+export type LabBlock = Pick<WorldOpts, 'build' | 'cls'>;
+
+/**
+ * Filled in by the crash lab once its chunk and its departments' rules are here (src/app/overScreens.ts `lab`).
+ * Until then, and while there is nothing to put in, a race is the one without a lab. `tier`: the season raced.
+ */
+export const labHook: { block?: (save: Save, tier: number) => LabBlock | null } = {};
+
 /** `n`: which shift or free race of this session it is, so each gets a seed of its own. */
 export interface RaceMode {
   chase: boolean;
@@ -80,5 +92,8 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
     // the pit's bribe and teammate (src/pit.ts) are bought for the cup's next race, and only it
     heatCap: !side && save.pit.bribe ? PIT_HEAT : undefined,
     wingman: !side && save.pit.mate === true,
+    // G03: the cup and the shift ride on what the lab has built. A free race does not: friends dare each other
+    // on its road (src/dare.ts), so it is the same for everyone, as the daily and the event board are
+    ...(m.free ? null : labHook.block?.(save, save.tier)),
   };
 }

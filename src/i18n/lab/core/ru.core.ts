@@ -8,4 +8,7 @@ export const WORDS: Record<CoreKey, string> = {
   power: 'Сила',
   class: 'Класс {c}',
   legend: 'Легенда',
+  // G03
+  gapShort: 'Не хватает {n}',
+  gapWays: 'Самые дешёвые способы усилиться:',
 };

@@ -16,6 +16,7 @@ import type { Save } from '../meta';
 import type { shopActions } from '../shopping';
 import * as funnel from '../funnel';
 import { load, withLate } from '../lazy';
+import { LAB_FROM, labHook } from '../raceOpts';
 import type { Showcase } from '../view/showcase';
 
 /** The extras: a chunk that fails leaves the player without them, quietly (the garage without its stand,
@@ -36,7 +37,12 @@ const highlight = () =>
   );
 
 /** G01: the crash lab's rules, there by the flag (src/raceEnd.ts `labEnd`). */
-const lab = () => load('lab', () => import('../lab/core/run'), { loud: false }).then((m) => m?.lab.preload());
+const lab = async () => {
+  const m = await load('lab', () => import('../lab/core/run'), { loud: false });
+  if (!m) return;
+  await m.lab.preload();
+  labHook.block = m.block; // G03: and the race takes the player's numbers from it from now on
+};
 
 /** What the over-screens need from the Director. */
 export interface OverCtx {
@@ -81,6 +87,12 @@ export class OverScreens {
     void podium();
     void highlight();
     void lab();
+  }
+
+  /** G03: the race behind the title is ridden with what the lab has built, so its rules come early for a career
+   *  they count in. After the first load's `game_ready` (src/app/boot.ts), which a chunk must not hold up. */
+  lab(): void {
+    if (this.c.save().races >= LAB_FROM) setTimeout(() => void lab(), 200);
   }
 
   private put(o: Over, up: { frame(dt: number): void } | null): boolean {

@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
     parts: { over: () => void };
     world: { div: { name: string }; chase: boolean; countdown: number };
     builds: number;
+    old: boolean;
     moments: { score: number };
     falls: number;
   },
@@ -34,6 +35,7 @@ vi.mock('./race', () => ({
   ghostHook: {},
   RaceRun: class {
     builds = 0;
+    old = false;
     world = { div: { name: 'dirt' }, chase: false, countdown: 3 };
     moments = { score: 0 };
     falls = 0;
@@ -43,10 +45,14 @@ vi.mock('./race', () => ({
     }
     build() {
       this.builds++;
+      this.old = false;
       h.log.push('build');
     }
     intro() {
       h.log.push('intro');
+    }
+    stale() {
+      return this.old;
     }
   },
 }));
@@ -68,6 +74,7 @@ vi.mock('./overScreens', () => ({
       after();
     }
     lazy() {}
+    lab() {}
     onTitle = () => true;
     openLaunch() {}
     frame() {
@@ -196,6 +203,17 @@ describe('director', () => {
     expect(h.music).toEqual(['race']);
     d.startRace(); // already racing: nothing
     expect(h.log.filter((x) => x === 'intro')).toHaveLength(1);
+  });
+
+  it('builds the waiting race again under the cover when the lab has moved since, once', () => {
+    const { d, app } = make();
+    if (h.race) h.race.old = true;
+    d.startRace();
+    d.startRace(); // the second tap of a double one
+    expect(d.flow.screen).toBe('title');
+    painted(app);
+    expect(d.flow.screen).toBe('race');
+    expect(h.log).toEqual(['build', 'intro', 'prefetch', 'level_started']);
   });
 
   it('settles a cup race once, shows the results, and "again" builds the next race', () => {

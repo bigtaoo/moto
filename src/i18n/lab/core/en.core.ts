@@ -8,6 +8,9 @@ export const WORDS = {
   power: 'Power',
   class: 'Class {c}',
   legend: 'Legend',
+  // G03
+  gapShort: '{n} short',
+  gapWays: 'Cheapest ways up:',
 };
 
 export type CoreKey = keyof typeof WORDS;

@@ -63,6 +63,18 @@ describe('settling', () => {
     expect([JSON.stringify(s), h.saved, h.events, failed]).toEqual([before, 0, [], []]);
   });
 
+  it('says nothing with only the shared part built, which has a place on the card once another is', async () => {
+    const core: Shell = { id: 'core', ready: true, row: () => gone() };
+    expect(await new Lab([core, { id: 'box', ready: false }]).settle(old(9), 'cup', race, 1)).toBeNull();
+    const lab = new Lab([core, make('box', { settle: () => 'ok' })]);
+    expect([lab.any, lab.whole]).toEqual([true, false]);
+    expect((await lab.settle(old(9), 'cup', race, 1))?.notes).toMatchObject([
+      { shell: { id: 'core' }, note: undefined },
+      { shell: { id: 'box' }, note: 'ok' },
+    ]);
+    expect(lab.whole).toBe(true);
+  });
+
   it('asks the departments in registry order and stores the save once', async () => {
     const order: string[] = [];
     const say = (id: Shell['id']) =>

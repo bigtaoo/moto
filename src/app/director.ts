@@ -114,10 +114,19 @@ export class Director {
     );
   }
 
-  /** From the title card into the race waiting behind it. */
+  /** From the title card into the race waiting behind it, built again first if the lab's numbers have moved. */
   readonly startRace = (): void => {
+    if (!this.race.world || this.flow.screen !== 'title') return; // still booting, or already gone
+    if (this.flow.side || !this.race.stale(this.save)) return this.enterRace();
+    unlockAudio(); // inside the tap: the start itself comes after the cover is up
+    this.cut(() => {
+      this.race.build(this.save);
+      this.enterRace();
+    });
+  };
+
+  private readonly enterRace = (): void => {
     const world = this.race.world;
-    if (!world || this.flow.screen !== 'title') return; // still booting, or already gone
     this.race.intro(this.save); // the first race's ran behind the title
     this.parts.controls.grab();
     this.stage.raceStart();
@@ -323,6 +332,7 @@ export class Director {
   readonly showTitle = (): void => {
     const { app, hud, titleEl } = this.parts;
     const save = this.save;
+    this.over.lab();
     drawTitle(save, {
       ach: this.bootAch,
       app,

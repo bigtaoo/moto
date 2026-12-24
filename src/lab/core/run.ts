@@ -10,6 +10,9 @@ import { storeSave } from '../../meta';
 import { load } from '../../lazy';
 import type { World } from '../../sim/world';
 import type { Add, DeptId, Finish, RaceKind, Rules, Shell, Step } from './dept';
+import { gameNow } from '../../clock';
+import type { LabBlock } from '../../raceOpts';
+import { blockOf } from './build';
 import { SHELLS } from './registry';
 import { coreOf, hasPart, part } from './state';
 
@@ -54,7 +57,9 @@ export class Lab {
     shells: readonly Shell[],
     private readonly fail: (e: unknown) => void = report,
   ) {
-    this.built = shells.filter((s) => s.ready);
+    const ready = shells.filter((s) => s.ready);
+    // the shared part has nothing to settle, add or say on its own
+    this.built = ready.some((s) => s.id !== 'core') ? ready : [];
   }
 
   /** Whether any department is built. */
@@ -77,6 +82,11 @@ export class Lab {
         if (m) this.rules.set(s.id, m.rules);
       }),
     );
+  }
+
+  /** Whether the rules of every department that is built are in. */
+  get whole(): boolean {
+    return this.built.every((s) => this.has(s.id));
   }
 
   /** Whether what `id` needs to be used is here; one without rules needs nothing. */
@@ -127,10 +137,10 @@ export class Lab {
     await this.preload();
     this.enter(save);
     const notes: LabEnd['notes'] = [];
-    for (const [id, r] of this.in()) {
-      const shell = this.shell(id);
-      if (!shell) continue;
-      notes.push({ shell, note: this.guard(() => r.settle?.(save, finish)) });
+    for (const shell of this.built) {
+      const r = this.rules.get(shell.id);
+      if (r) notes.push({ shell, note: this.guard(() => r.settle?.(save, finish)) });
+      else if (!shell.rules) notes.push({ shell, note: undefined }); // nothing to settle, but it may have a row
     }
     storeSave(save);
     return { save, finish, notes, changed: () => storeSave(save) };
@@ -159,3 +169,6 @@ export class Lab {
 
 /** The game's lab. */
 export const lab = new Lab(SHELLS);
+
+/** What the game's next career race is given (src/raceOpts.ts `labHook`). */
+export const block = (save: Save, tier: number): LabBlock | null => blockOf(lab, save, tier, gameNow());

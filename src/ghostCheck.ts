@@ -55,7 +55,8 @@ const OPTS: { [K in keyof WorldOpts]-?: (v: unknown) => boolean } = {
   // a ghost is one rider's run: a multiplayer race (§3.3.138) is never one
   seats: () => false,
   even: () => false,
-  // the player's progression (G02): no race passes it yet. G03 decides which runs may leave a ghost with one
+  // the player's progression (G02): only the cup and the shift ride with it (src/raceOpts.ts), and a ghost is a
+  // free race's, the same for whoever is dared (G03)
   build: () => false,
   cls: () => false,
   rivalBuild: () => false,

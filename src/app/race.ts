@@ -24,7 +24,7 @@ import { react } from '../view/react';
 import { sfx } from '../view/audio';
 import { Moments } from '../moments';
 import { Loop, newFeel, type Feel } from '../loop';
-import { raceOpts } from '../raceOpts';
+import { labHook, raceOpts } from '../raceOpts';
 import { PAINTS, HATS, BACKS } from '../shop';
 import { cupRaces, riderName } from '../cup';
 import { REVENGE_PAY } from '../feud';
@@ -122,11 +122,23 @@ export class RaceRun {
     this.loop = new Loop(now);
   }
 
+  /** What the crash lab put into this race (G03), as text to compare. */
+  private lab = '';
+  private static text = (b: { build?: unknown; cls?: number } | null | undefined): string =>
+    JSON.stringify([b?.build, b?.cls]);
+
+  /** G03: whether a career race built now would ride on other numbers: the one behind the title is made before
+   *  the lab's rules are in, and before what the player then buys. */
+  stale(save: Save): boolean {
+    return this.lab !== RaceRun.text(labHook.block?.(save, save.tier));
+  }
+
   /** A new race, from the save and the kind of race the flow has lined up. */
   build(save: Save): void {
     const { hud, controls, flow, bot } = this.p;
     this.drop();
     const opts = raceOpts(save, flow.lineUp(this.p.len));
+    this.lab = RaceRun.text(opts);
     const side = !bot && (flow.free !== null || !!flow.daily);
     if (side && flow.free) ghostHook.road?.(opts);
     this.world = new World(opts);

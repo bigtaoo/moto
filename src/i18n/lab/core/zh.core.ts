@@ -8,4 +8,7 @@ export const WORDS: Record<CoreKey, string> = {
   power: '战力',
   class: '{c} 级',
   legend: '传奇级',
+  // G03
+  gapShort: '还差 {n}',
+  gapWays: '最便宜的涨法：',
 };

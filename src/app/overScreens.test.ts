@@ -53,7 +53,7 @@ describe('race-start prefetch (T02 item 6)', () => {
 
   it('runs at both race starts: off the title card and the next race or a restart', () => {
     const src = readFileSync(new URL('./director.ts', import.meta.url), 'utf8');
-    for (const name of ['startRace', 'nextRace']) {
+    for (const name of ['enterRace', 'nextRace']) {
       const at = src.indexOf(`readonly ${name} = `);
       expect(at).toBeGreaterThan(0);
       const body = src.slice(at, src.indexOf('\n  };', at));

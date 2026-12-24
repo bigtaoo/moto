@@ -4,3 +4,34 @@
   gap: 6px;
   margin: 6px 0;
 }
+/* G03: how far behind the player's power is (src/view/lab/gapRow.ts), a white plate with the ways up folded in
+   it. Yellow is the colour of a state: what is missing wears it. */
+.labgap { background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; text-align: left; }
+.labgap > summary {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 2px 10px;
+  font-size: 14px; font-weight: 900; cursor: pointer; list-style: none;
+}
+.labgap > summary::-webkit-details-marker { display: none; }
+.labgap > summary::after {
+  content: ''; flex: none; border: 5px solid transparent; border-top: 6px solid var(--ink); transform: translateY(3px);
+}
+.labgap[open] > summary::after { transform: translateY(-3px) rotate(180deg); }
+.labgap > summary > span { min-width: 0; }
+.labgap > summary > em {
+  margin-left: auto; padding: 1px 8px; background: var(--yellow); border-radius: 7px; font-style: normal; font-size: 13px;
+}
+.labgap > p { margin: 0 10px 2px; font-size: 12px; font-weight: 700; }
+.labgap > ul { margin: 0 10px 8px; padding: 0; list-style: none; }
+.labgap li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 4px 0;
+  border-top: 2px solid var(--panel); font-size: 13px;
+}
+.labgap li > :is(span, b) { font-weight: 900; }
+.labgap li > em { grid-column: 1 / -1; font-style: normal; font-size: 12px; font-weight: 700; }
+/* a price in reach is green, as in the garage */
+.labgap li.can > em { color: var(--green); }
+
+/* the cup card on a phone on its side is a grid (style.road.css): the rows go under its small buttons */
+@media (orientation: landscape) and (max-height: 400px) {
+  #results.road .card .labrows { grid-column: 1 / -1; grid-row: 4; margin: 0; }
+}

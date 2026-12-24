@@ -1,6 +1,7 @@
 // One player's life (G00): pick a mode, draw a race, settle it, spend the money, again. The same for every
 // player and every set of departments; what differs is in the departments' own files.
 
+import { steep } from '../../src/lab/core/build';
 import { LAB_TOP } from '../../src/sim/classes';
 import { DIVISIONS } from '../../src/sim/ladder';
 import { KO_BONUS, PRIZE as PLACES, SHOVE_BONUS } from '../../src/sim/config';
@@ -129,7 +130,7 @@ function ride(s: State, p: Pick): Race {
   const have = power(s);
   const ratio = strength(have) / foe;
   const m = s.outcomes.means({
-    ratio,
+    ratio: steep(ratio), // as the race feels it (G03)
     cls,
     tier,
     div: Math.min(DIVISIONS.length - 1, div),
