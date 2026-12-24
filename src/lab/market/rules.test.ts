@@ -10,6 +10,7 @@ import { Lab } from '../core/run';
 import type { DeptId, Shell } from '../core/dept';
 import { coreOf } from '../core/state';
 import { memberOf } from '../crew/record';
+import { pool } from '../box/draw';
 import { room } from '../mods/stars';
 
 const sent = vi.hoisted(() => [] as { name: string; data: Record<string, unknown> }[]);
@@ -76,7 +77,12 @@ describe('what is on the stalls', () => {
         expect(x).toBeTruthy();
         if (x.k === 'cards') {
           ids.push(x.id);
-          expect(room(save, x.id)).toBeGreaterThanOrEqual(x.n);
+          // past the sixth star only when no star anywhere takes that many (§3.3.206)
+          if (room(save, x.id) < x.n) {
+            expect(x.id[0]).not.toBe('m');
+            const others = g.flatMap((y) => (y.k === 'cards' ? [y.id] : []));
+            expect(pool(save).filter((id) => room(save, id) >= x.n && !others.includes(id))).toEqual([]);
+          }
           if (x.id[0] === 'm') expect(memberOf(save, Number(x.id[1]))).toBe(true);
         }
         if (x.k === 'look') {
@@ -90,11 +96,39 @@ describe('what is on the stalls', () => {
     }
   });
 
-  it('puts something else there while a department is shut or everything has its stars', () => {
+  it('puts something else there while a department is shut', () => {
     expect(goods(saved(), T, NO_GEAR).map((g) => g.k)).toEqual(['cards', 'cards', 'cards', 'cards', 'iron', 'look']);
     expect(goods(saved(), T, NOTHING).map((g) => g.k)).toEqual(['cash', 'iron', 'iron', 'iron', 'iron', 'look']);
-    const done = saved(undefined, { crew: {} }, { mods: { stars: { ...full, m0: 6 } } });
-    expect(goods(done).map((g) => g.k)).toEqual(['cash', 'gear', 'gear', 'gear', 'iron', 'look']);
+  });
+
+  it('sells cards for the plates once everything has its stars, and keeps them there (§3.3.206)', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const done = saved({ seed, from: 60 }, { carry: 'pan' }, { mods: { stars: { ...full, m0: 6 } } });
+      const g = structuredClone(goods(done));
+      expect(g.map((x) => x.k)).toEqual(['cards', 'cards', 'cards', 'gear', 'iron', 'look']);
+      const ids = g.flatMap((x) => (x.k === 'cards' ? [x.id] : []));
+      // the ride in use and the weapon carried first: one that nobody uses has no use for a plate
+      expect(ids.slice(0, 2)).toEqual(['r0', 'w0']);
+      expect(new Set(ids).size).toBe(3);
+      expect(goods(parseSave(JSON.stringify(done)))).toEqual(g);
+      const had = coreOf(done).cards.w0 ?? 0;
+      expect(buy(done, 1, g[1], T, ALL)).toBe(true);
+      expect(coreOf(done).cards.w0).toBe(had + LOT);
+      const again = redraw(done, visit(done, T, ALL).stock, true, T, ALL);
+      expect(again && goods(done).filter((x) => x.k === 'cards')).toHaveLength(3);
+    }
+  });
+
+  it('keeps a stall with cards of a two-digit weapon or ride (§3.3.206)', () => {
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 300; seed++) {
+      const s = saved({ seed, from: 60 }, { reborn: 6, tier: 5, races: 900 });
+      const g = structuredClone(goods(s));
+      const again = parseSave(JSON.stringify(s));
+      expect(visit(again, T, ALL)).toMatchObject({ fresh: false, stock: { goods: g } });
+      for (const x of g) if (x.k === 'cards' && x.id.length > 2) seen.add(x.id);
+    }
+    expect(seen.size).toBeGreaterThan(0);
   });
 
   it('sells the cards of the crew once they are in it', () => {

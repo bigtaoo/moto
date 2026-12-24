@@ -22,7 +22,7 @@ import { load } from './lazy';
 import { frameOf } from './rebirthGifts';
 import { doubleLeft } from './adCap';
 import { raceDay } from './tomorrow';
-import { gameNow } from './clock';
+import { gameNow, raced } from './clock';
 import type { RaceKind } from './lab/core/dept';
 import type { Ended, LabEnd } from './lab/core/run';
 
@@ -46,6 +46,7 @@ export function tallyLater(save: Save, w: World, falls: number, prof?: ProfCount
  */
 export async function labEnd(save: Save, kind: RaceKind, e: Ended): Promise<LabEnd | null> {
   const now = gameNow();
+  raced(); // §3.3.206: one more day the clock may come to
   const m = await load('lab', () => import('./lab/core/run'), { loud: false });
   return m ? m.lab.settle(save, kind, e, now) : null;
 }

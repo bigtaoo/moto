@@ -28,7 +28,8 @@ vi.mock('../../weekly', async (real) => {
 const { rules, take, swapDeal, countsOf } = await import('./rules');
 const { boardAt, swap, swapCost } = await import('./board');
 const { dealsOf, doneBy, firstPrize, reps } = await import('./record');
-const { BOARD } = await import('./terms');
+const { BOARD, EXTRA } = await import('./terms');
+const { cashOf } = await import('./pay');
 const { tallyRace } = await import('../../raceTally');
 type Note = import('./rules').Note;
 type Deal = import('./terms').Deal;
@@ -151,14 +152,17 @@ describe('a contract done', () => {
     expect(coreOf(s).cards.r0).toBeGreaterThanOrEqual(3);
   });
 
-  it('pays money for cards nothing has room for', () => {
+  it('keeps cards nothing has room for: the ride is plated with them (§3.3.206)', () => {
     const s = saved({ ...today, deals: [deal('kos', { x: 'cards' })] });
     const cards = coreOf(s).cards as Record<string, number>;
     const ids = [...s.garage.owned.map((i) => `r${i}`), ...Array.from({ length: 12 }, (_, i) => `w${i}`)];
     for (const id of ids as 'r0'[]) cards[id] = (cards[id] ?? 0) + room(s, id);
+    const had = cards.r0;
     const n = run(s, race(world({ kos: 25 })));
-    expect(n.done[0].paid.cards).toEqual([]);
-    expect(n.done[0].paid.cash).toBeGreaterThan(Math.round((firstPrize(s) * 0.6) / 10) * 10);
+    expect(n.done[0].paid.cards).toEqual([['r0', EXTRA.cards]]);
+    expect(n.done[0].paid.cash).toBe(cashOf(s, deal('kos', { x: 'cards' })));
+    expect(coreOf(s).cards.r0).toBe(had + EXTRA.cards);
+    expect(room(s, 'r0')).toBe(0);
   });
 });
 

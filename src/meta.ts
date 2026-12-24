@@ -10,7 +10,7 @@ import { TUNE_MAX } from './tune';
 import { store } from './saveStore';
 import { newPlayerId } from './collect';
 import { readDaily, today, type Daily } from './daily';
-import { primeClock, seenDay } from './clock';
+import { daysLeft, MOST_DAYS, primeClock, seenDay, SPARE_DAYS } from './clock';
 import { newDailyRace, readDailyRace, type DailyRace } from './dailyRace';
 import type { QualityMode } from './view/quality';
 import { isLang, type Lang } from './i18n';
@@ -39,6 +39,8 @@ export interface Save {
   at: number;
   /** §3.3.120: the latest UTC day the game has seen, which src/clock.ts holds the clock at; 0 before. */
   clock: number;
+  /** §3.3.206: how many new days it may still come to before a race is run (src/clock.ts `daysLeft`). */
+  clockLeft: number;
   best: number;
   /** Division index into DIVISIONS: where this cup is being run. */
   div: number;
@@ -189,6 +191,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
     played: 0,
     at: 0,
     clock: 0,
+    clockLeft: SPARE_DAYS,
     best: 0,
     div: 0,
     reach: 0,
@@ -277,7 +280,10 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       ? s.grudges.filter((n, i, a) => Number.isInteger(n) && n >= 1 && n <= ROSTER.length && a.indexOf(n) === i)
       : [];
     const div = Math.max(0, Math.min(DIVISIONS.length - 1, Math.floor(num(s.div))));
-    primeClock(count(s.clock)); // before today() below: a clock put back since the last write is held
+    // gone or broken: as many as a new save has
+    const clockLeft =
+      Number(s.clockLeft) >= 0 && s.clockLeft !== null ? Math.min(MOST_DAYS, count(s.clockLeft)) : SPARE_DAYS;
+    primeClock(count(s.clock), clockLeft); // before today() below: a clock put back since the last write is held
     const save: Save = {
       v: Math.max(SAVE_V, count(s.v)),
       cash: count(s.cash),
@@ -294,6 +300,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       played: count(s.played),
       at: count(s.at),
       clock: count(s.clock),
+      clockLeft,
       best: count(s.best),
       div,
       // never short of where it stands (a save from before 3.3.69 has no reach: it has been everywhere up to there)
@@ -365,6 +372,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
 export function storeSave(s: Save): void {
   s.at = Date.now();
   s.clock = seenDay();
+  s.clockLeft = daysLeft();
   const more = unknown.get(s);
   store.write(JSON.stringify(more ? { ...more, ...s } : s));
 }

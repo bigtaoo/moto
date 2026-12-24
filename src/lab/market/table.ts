@@ -6,7 +6,7 @@ export const STALLS = ['free', 'cards', 'cards', 'gear', 'iron', 'look'] as cons
 export type Stall = (typeof STALLS)[number];
 export const FREE_AT = STALLS.indexOf('free');
 
-/** Cards on the free stall, and what one is worth there once nothing takes cards any more. */
+/** Cards on the free stall, and what one is worth there while the mod bay is shut and nothing takes cards. */
 export const FREE = 3;
 export const FREE_CASH = 150;
 /** Cards on a stall that sells them. */
@@ -22,5 +22,5 @@ export const REDRAW_GROWS = 1.5;
 export const REDRAW_TOP = 40;
 
 /** Days of new goods a save may have beyond the races run since the market opened: a clock pushed on day after
- *  day runs out of them, a player who looks in without racing for a week does not. */
-export const SPARE_DAYS = 7;
+ *  day runs out of them, a player who looks in without racing for a week does not. The clock's own number. */
+export { SPARE_DAYS } from '../../clock';

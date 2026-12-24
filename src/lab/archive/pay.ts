@@ -11,7 +11,7 @@ import type { LabSave } from '../core/dept';
 import { classOf, price } from '../core/price';
 import { BOX_KINDS, type BoxKind, type CardId, count, isRec, part } from '../core/state';
 import { give } from '../core/wallet';
-import { room } from '../mods/stars';
+import { deal } from '../mods/deal';
 import { levelOf } from './levels';
 import { type Gift, giftAt, TRIES } from './road';
 
@@ -28,8 +28,7 @@ export interface Loot {
   marks: NonNullable<Gift['mark']>[];
 }
 
-/** Cash for a card nothing has room for (design §5.2), and cards instead of a cart the player already has. */
-const CARD_CASH = 150;
+/** Cards instead of a cart the player already has. */
 const CART_CARDS = 2;
 const CART = 1;
 const ARMS = Object.keys(WEAPON) as WeaponKind[];
@@ -52,22 +51,16 @@ const bump = <K extends string>(at: Partial<Record<K, number>>, k: K, n: number)
 };
 
 /** `n` cards of level `lv`: the ride in use for the first two, then rides and weapons in turn. What has no star
- *  left to go to passes them on, and a player with nothing left gets the cash. */
+ *  left to go to passes them on, and when nothing has they are for the ride's plates (§3.3.206). */
 function cards(save: LabSave, lv: number, n: number, loot: Loot): void {
   const cur = `r${save.garage.cur}` as CardId;
   const open = armsShown(save); // G17: not the weapons of classes to come
   const arms = ARMS.slice(0, open).map((_, i) => `w${(lv + i) % open}` as CardId);
   const rides = [cur, ...save.garage.owned.map((i) => `r${i}` as CardId)];
-  let left = n;
-  for (const id of lv < 10 || lv % 2 ? [...rides, ...arms] : [...arms, ...rides]) {
-    const k = Math.min(left, room(save, id));
-    if (k <= 0) continue;
+  for (const [id, k] of deal(save, lv < 10 || lv % 2 ? [...rides, ...arms] : [...arms, ...rides], n, cur)) {
     give(save, { cards: { [id]: k } }, 'archive.level');
     bump(loot.cards, id, k);
-    left -= k;
-    if (!left) return;
   }
-  cash(save, left * CARD_CASH, loot);
 }
 function cash(save: LabSave, base: number, loot: Loot): void {
   const n = price(save, base);
@@ -144,7 +137,7 @@ export function lend(save: LabSave): void {
     if (!wantsCart(save)) {
       // bought in the meantime: its cards instead, and nothing to say about it
       delete r.cart;
-      give(save, { cards: { [`r${CART}`]: Math.min(CART_CARDS, room(save, `r${CART}`)) } }, 'archive.level');
+      give(save, { cards: { [`r${CART}`]: CART_CARDS } }, 'archive.level');
     } else if (typeof save.mon.trial !== 'number') {
       delete r.cart;
       save.mon.trial = CART;

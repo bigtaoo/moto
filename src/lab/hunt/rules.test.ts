@@ -100,15 +100,16 @@ describe('a run', () => {
     });
   });
 
-  it('gives money for cards the ride has no room for', () => {
+  it('keeps cards past the last star for the plates, as a crate does (§3.3.206)', () => {
     const s = make();
     R.turn(s, NOW);
     const id = rideCard(s);
-    (coreOf(s).cards as Record<string, number>)[id] = 1e6;
+    (coreOf(s).cards as Record<string, number>)[id] = 1000;
     const d = run(s, 12_000);
-    expect(d.paid.cards).toBeNull();
-    expect(d.paid.spare).toBeGreaterThan(0);
-    expect(s.cash).toBe(1000 + d.cash + d.paid.spare);
+    expect(d.paid.cards).toMatchObject({ id });
+    expect(d.paid.spare).toBe(0);
+    expect(coreOf(s).cards[id]).toBe(1000 + (d.paid.cards?.n ?? 0));
+    expect(s.cash).toBe(1000 + d.cash);
   });
 
   it('that outlasts its week pays its money and counts for neither', () => {

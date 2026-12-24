@@ -3,11 +3,11 @@
 
 import type { Save } from '../../meta';
 import { WEAPON, type WeaponKind } from '../../sim/config';
-import { VEHICLES } from '../../sim/ladder';
+import { isCard } from '../core/cards';
+import { price } from '../core/price';
 import { BOX_KINDS, type BoxKind, type CardId, count, isRec, part } from '../core/state';
-import { CREW } from '../crew/table';
 import { unpack } from '../gear/piece';
-import { EVERY, GEAR } from './table';
+import { CARDS, CASH, DATA, EVERY, GEAR } from './table';
 
 /** The weapons by their card's number (`w0` is the pan). */
 export const WEAPONS = Object.keys(WEAPON) as WeaponKind[];
@@ -51,27 +51,40 @@ export interface Bay {
   out: Out | null;
 }
 
-/** How many there are of what a card can be for. */
-const OF: Record<string, number> = { r: VEHICLES.length, w: WEAPONS.length, m: CREW.length };
-const isCard = (v: unknown): v is CardId =>
-  typeof v === 'string' && /^[rwm](0|[1-9]\d?)$/.test(v) && Number(v.slice(1)) < OF[v[0]];
-const MOST_ALIKE = Math.max(...Object.values(GEAR));
+/** What the research adds to a crate's cards at most: the business line's last layer, one card
+ *  (src/lab/research/tree.ts, `boxCards`). */
+const EXTRA = 1;
 
-function thing(v: unknown): Thing | null {
+/** One thing out of a crate of `kind`, with no more in it than ./draw.ts can put there. */
+function thing(v: unknown, save: Save, kind: BoxKind): Thing | null {
   if (!isRec(v)) return null;
-  const [cash, data, n] = [count(v.cash), count(v.data), count(v.n)];
+  const size = CARDS[kind] / CARDS.paper;
+  const most = (x: unknown, top: number): number | null => {
+    const n = count(x);
+    return n === null ? null : Math.min(n, top);
+  };
+  const [cash, data] = [most(v.cash, price(save, CASH * size)), most(v.data, DATA * size)];
   if (cash === null || data === null) return null;
-  if (v.is === 'cards') return n && isCard(v.id) ? { is: 'cards', cash, data, id: v.id, n } : null;
-  if (v.is === 'gear')
-    return n && n <= MOST_ALIKE && unpack(v.g) ? { is: 'gear', cash, data, g: v.g as number, n } : null;
-  return v.is === 'cash' || v.is === 'data' || v.is === 'mix' ? { is: v.is, cash, data } : null;
+  // cards and gear are all there is in theirs
+  if (v.is === 'cards') {
+    const n = most(v.n, CARDS[kind] + EXTRA);
+    return n && isCard(v.id) ? { is: 'cards', cash: 0, data: 0, id: v.id, n } : null;
+  }
+  if (v.is === 'gear') {
+    const n = most(v.n, GEAR[kind]);
+    return n && unpack(v.g) ? { is: 'gear', cash: 0, data: 0, g: v.g as number, n } : null;
+  }
+  if (v.is === 'cash') return { is: 'cash', cash, data: 0 };
+  if (v.is === 'data') return { is: 'data', cash: 0, data };
+  return v.is === 'mix' ? { is: 'mix', cash, data } : null;
 }
 
-function out(v: unknown): Out | null {
+function out(v: unknown, save: Save): Out | null {
   if (!isRec(v) || !Array.isArray(v.things) || v.things.length !== 3) return null;
-  const things = v.things.map(thing).filter((t): t is Thing => t !== null);
   const kind = BOX_KINDS.find((k) => k === v.kind);
-  return kind && things.length === 3 ? { kind, things } : null;
+  if (!kind) return null;
+  const things = v.things.map((t) => thing(t, save, kind)).filter((t): t is Thing => t !== null);
+  return things.length === 3 ? { kind, things } : null;
 }
 
 export const newSeed = (): number => Math.floor(Math.random() * 1e9);
@@ -89,7 +102,7 @@ export function bayOf(save: Save): Bay {
   p.since = count(p.since) ?? -1;
   p.arm = WEAPONS.find((k) => k === p.arm) ?? null;
   const b = p as unknown as Bay;
-  b.out = out(p.out);
+  b.out = out(p.out, save);
   if (b.out && !b.have[b.out.kind]) b.out = null;
   return b;
 }

@@ -5,7 +5,7 @@ import { parseSave, type Save } from '../../meta';
 const sent = vi.hoisted(() => [] as { name: string; data: unknown }[]);
 vi.mock('../../funnel', () => ({ event: (name: string, data: unknown) => sent.push({ name, data }) }));
 
-const { can, give, spend, takeBoxes, takeGear, TRAY } = await import('./wallet');
+const { can, give, spend, takeBoxes, takeGear } = await import('./wallet');
 const { coreOf, hasPart, part } = await import('./state');
 const { CLASS_PRICE, classOf, price, priceAt } = await import('./price');
 
@@ -106,15 +106,14 @@ describe('the ledger', () => {
     expect(sent).toEqual([]);
   });
 
-  it('holds so much gear and no more, and hands it over oldest first', () => {
+  it('holds all the gear there is, and hands it over oldest first (§3.3.206)', () => {
     const s = parseSave(null);
-    give(s, { gear: Array.from({ length: TRAY + 5 }, (_, i) => i) }, 'box');
-    expect(coreOf(s).gear.length).toBe(TRAY);
+    give(s, { gear: Array.from({ length: 205 }, (_, i) => i) }, 'box');
+    give(s, { gear: [900, 901] }, 'box');
+    expect(coreOf(s).gear.length).toBe(207);
     expect(takeGear(s, 3)).toEqual([0, 1, 2]);
-    expect(takeGear(s).length).toBe(TRAY - 3);
-    const over = saved({ core: { gear: Array.from({ length: TRAY + 9 }, () => 1) } });
-    give(over, { gear: [2, 3] }, 'box');
-    expect(coreOf(over).gear.length).toBe(TRAY + 9); // more than fits is kept, and nothing is added
+    expect(takeGear(s).length).toBe(204);
+    expect(coreOf(s).gear).toEqual([]);
   });
 });
 

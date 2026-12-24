@@ -39,7 +39,7 @@ export function visit(save: Save, now = gameNow(), l: Lab = lab): { stock: Stock
 export const costOf = (save: LabSave, i: number, g: Good): number =>
   i === FREE_AT || g.k === 'cash' ? 0 : price(save as Save, PRICE[g.k]);
 
-/** The free stall's money, when nothing takes cards. */
+/** The free stall's money, while the mod bay is shut (§3.3.206: with it open there are always cards). */
 export const freeCash = (save: LabSave): number => price(save as Save, FREE_CASH) * FREE;
 
 function hand(save: Save, g: Good, src: Source): void {

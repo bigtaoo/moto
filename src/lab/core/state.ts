@@ -3,6 +3,7 @@
 // The shared record is here: the races run before the lab existed, and the three materials.
 
 import type { Save } from '../../meta';
+import { isCard } from './cards';
 import type { DeptId } from './dept';
 
 /** Whose cards: a ride, a weapon or a crew mate, by its number (`r0`, `w3`, `m1`). */
@@ -34,7 +35,6 @@ export interface CoreView {
   readonly boxes: Readonly<Partial<Record<BoxKind, number>>>;
 }
 
-const CARD = /^[rwm]\d{1,2}$/;
 /** Past any number the game can count to; a save that says more is broken. */
 const MOST = 1e9;
 
@@ -56,7 +56,7 @@ export function coreForWallet(save: Save): Core {
   const cards: Core['cards'] = {};
   for (const [id, v] of Object.entries(isRec(r.cards) ? r.cards : {})) {
     const n = count(v);
-    if (n && CARD.test(id)) cards[id as CardId] = n;
+    if (n && isCard(id)) cards[id] = n;
   }
   const boxes: Core['boxes'] = {};
   for (const k of BOX_KINDS) {

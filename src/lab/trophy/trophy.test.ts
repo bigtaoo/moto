@@ -431,3 +431,32 @@ describe('a broken save', () => {
     expect(colOf(s).n.near).toBe(30);
   });
 });
+
+describe('a room that came in broken (§3.3.206)', () => {
+  const room = (trophy: object): Save => save({ lab: { core: { played: 0 }, trophy } });
+
+  it('owes no more than all there is to have reached', () => {
+    const all = (T.RIDES + T.WEAPONS.length) * T.RIDE_AT.length;
+    const owe = { master: 1e9, medals: 1e9, feats: 1e9, cash: 1e9 };
+    expect(read(room({ owe })).owe).toEqual({
+      master: all,
+      medals: T.CLASSES * T.ROADS * T.MEDALS,
+      feats: T.FEATS.reduce((n, f) => n + f.steps.length, 0),
+      cash: all * T.MASTER_CASH,
+    });
+    // the cash goes by the levels it is for
+    const s = room({ owe: { ...owe, master: 3 } });
+    expect(claim(s)).toBe(3 * T.MASTER_CASH);
+    expect(read(room({ owe: { cash: 500 } })).owe).toBeNull();
+    // what is right stays
+    const good = { master: 12, medals: 4, feats: 9, cash: 1800 };
+    expect(read(room({ owe: good })).owe).toEqual(good);
+  });
+
+  it('keeps no cup from a road or a class that is not there', () => {
+    const last = { cls: 0, div: 1, of: 4, pts: Array(ROSTER.length + 1).fill(3) };
+    expect(read(room({ last })).last).toEqual(last);
+    for (const bad of [{ cls: T.CLASSES }, { div: T.ROADS }, { of: 0 }, { pts: [1] }])
+      expect(read(room({ last: { ...last, ...bad } })).last).toBeNull();
+  });
+});

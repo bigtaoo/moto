@@ -1,6 +1,6 @@
 // G08: the idle money is worked out from the save and the time, and no way of moving the clock pays more of it.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { gameNow, resetClock } from '../../clock';
+import { gameNow, raced, resetClock, SPARE_DAYS } from '../../clock';
 import { parseSave, type Save } from '../../meta';
 import { fillPurse, healPurse, purse, takePurse } from './idle';
 import { firstPrize } from './record';
@@ -132,5 +132,28 @@ describe('a broken record', () => {
       healPurse(s, T);
       expect(purse(s, T + 9 * HOUR).full).toBe(true);
     }
+  });
+});
+
+describe('a clock pushed on day after day (§3.3.206)', () => {
+  it('fills no more purses than the clock has days for, until a race is run', () => {
+    const s = saved({ at: T });
+    gameNow(T);
+    /** Purses taken over `n` days of pushing it on, looking in every eight hours. */
+    const push = (from: number, n: number): number => {
+      let got = 0;
+      for (let h = 8; h <= n * 24; h += 8) {
+        const now = gameNow(from + h * HOUR);
+        const p = purse(s, now);
+        if (p.full && takePurse(s, now)) got++;
+      }
+      return got;
+    };
+    const first = push(T, 60);
+    expect(first).toBeLessThanOrEqual((SPARE_DAYS + 1) * 3);
+    expect(first).toBeGreaterThanOrEqual(SPARE_DAYS * 3 - 1);
+    expect(push(T + 60 * DAY, 30)).toBe(0);
+    raced();
+    expect(push(T + 90 * DAY, 30)).toBeLessThanOrEqual(3);
   });
 });

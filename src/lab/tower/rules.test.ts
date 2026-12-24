@@ -152,6 +152,30 @@ describe('the week’s ten', () => {
     expect(towerOf(s).wk).toEqual({ w: WEEK + 1, n: 1 });
   });
 
+  it('pay once a week, wherever the clock goes (§3.3.206)', () => {
+    let s = top();
+    const again = (x: Save): Save => parseSave(JSON.stringify(x));
+    for (let n = 1; n <= T.WEEKLY; n++) run(s, T.FLOORS + n);
+    expect(run(s, T.FLOORS + 1, best(), 1, WEEK + 1)).toMatchObject({ first: true });
+    s = again(s);
+    // the clock put back into the week that is done: nothing left there, and nothing there is paid again
+    expect(run(s, T.FLOORS + 1)).toBeNull();
+    expect(run(s, T.FLOORS + T.WEEKLY)).toBeNull();
+    // and the week after goes on where it stood
+    expect(run(s, T.FLOORS + 1, best(), 1, WEEK + 1)).toBeNull();
+    expect(run(s, T.FLOORS + 2, best(), 1, WEEK + 1)).toMatchObject({ first: true });
+    // a week half done, left and come back to
+    expect(run(s, T.FLOORS + 1, best(), 1, WEEK + 2)).toMatchObject({ first: true });
+    expect(run(s, T.FLOORS + 3, best(), 1, WEEK + 1)).toMatchObject({ first: true });
+    expect(towerOf(s)).toMatchObject({
+      wk: { w: WEEK + 1, n: 3 },
+      old: [
+        [WEEK, T.WEEKLY],
+        [WEEK + 2, 1],
+      ],
+    });
+  });
+
   it('light the dot in the lobby until the week is begun', () => {
     const at = WEEK * 7 * 86_400_000 + 5 * 86_400_000;
     const dot = (s: Save) => rules.dot?.(s as LabSave, at);
