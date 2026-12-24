@@ -8,8 +8,8 @@ import { settleFree, type Free } from './free';
 import { settleDailyRace } from './dailyRace';
 import { today } from './daily';
 import { dailyWrong, submitSane } from './boardGuard';
-import { storeSave, type Save } from './meta';
-import { labEnd, tallyLater } from './raceEnd';
+import type { Save } from './meta';
+import { raceOver } from './raceEnd';
 import * as funnel from './funnel';
 import type { Results } from './view/results';
 import type { World } from './sim/world';
@@ -42,9 +42,7 @@ export function finishFree(c: SideCtx, w: World, f: Free, falls: number): void {
   }
   const r = settleFree(c.save, w, f);
   r.day = raceDay(c.save, today(), 'free'); // S19
-  storeSave(c.save);
-  tallyLater(c.save, w, falls);
-  r.lab = labEnd(c.save, 'free', { w, falls, paid: r.paid });
+  r.lab = raceOver(c.save, 'free', { w, falls, paid: r.paid });
   funnel.event('free_end', { place: r.place, stake: r.stake, paid: r.paid, div: f.road ?? f.div, tier: f.tier });
   c.shown();
   c.results.showFree(r, c.save, {
@@ -67,9 +65,7 @@ export function finishFree(c: SideCtx, w: World, f: Free, falls: number): void {
 export function finishShift(c: SideCtx, w: World, falls: number): void {
   const r = settleShift(c.save, w);
   r.day = raceDay(c.save, today(), 'shift');
-  storeSave(c.save);
-  tallyLater(c.save, w, falls);
-  r.lab = labEnd(c.save, 'shift', { w, falls, paid: r.earned });
+  r.lab = raceOver(c.save, 'shift', { w, falls, paid: r.earned });
   funnel.event('shift_end', { caught: r.caught, of: r.of, cash: r.earned, n: c.shifts });
   c.shown();
   c.results.showShift(r, c.save, {
@@ -83,9 +79,7 @@ export function finishShift(c: SideCtx, w: World, falls: number): void {
 export function finishDaily(c: SideCtx, w: World, falls: number): void {
   const r = settleDailyRace(c.save, w, falls, today());
   r.day = raceDay(c.save, today(), 'daily');
-  storeSave(c.save);
-  tallyLater(c.save, w, falls);
-  r.lab = labEnd(c.save, 'daily', { w, falls, paid: r.paid });
+  r.lab = raceOver(c.save, 'daily', { w, falls, paid: r.paid });
   funnel.event('drace_end', { score: r.score.total, place: r.score.place, best: r.best, runs: r.runs, paid: r.paid });
   submitSane('daily_points', r.pts, dailyWrong(c.save, r.score.total, today())); // every day's best added up
   c.shown();

@@ -486,4 +486,7 @@ export const LATE: LateTable = {
   hz_cup: 'Dev fincan',
   hz_sled: 'Test kızağı',
   ...CAREER,
+  // S216: a race above class D whose rules did not come
+  labShort:
+    'Çarpışma laboratuvarı yüklenemedi ve sınıfındaki yarış için gerekli. Bağlantını kontrol et ve tekrar dene.',
 };

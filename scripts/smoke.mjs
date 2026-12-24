@@ -11,7 +11,7 @@
 //   fresh      a new player's title card and its More page after races 1 to 6 (T06: one new door a race)
 //   portrait   a phone held upright, 390 × 844
 //   event      an event run to its results, on the week's event day (U03)
-//   blocked    two chunks the network will not give, then gives
+//   blocked    two chunks the network will not give, then gives; the crash lab's rules refused and stalled
 //   offline    no relay answers: the More page has no online door (T17)
 //   online     a relay of our own, and one race on it between this desktop and a phone (T17)
 //

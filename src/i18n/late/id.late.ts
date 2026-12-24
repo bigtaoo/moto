@@ -487,4 +487,6 @@ export const LATE: LateTable = {
   hz_cup: 'Cangkir raksasa',
   hz_sled: 'Kereta uji',
   ...CAREER,
+  // S216: a race above class D whose rules did not come
+  labShort: 'Lab Tabrak gagal dimuat, padahal balapan di kelasmu membutuhkannya. Periksa koneksi lalu coba lagi.',
 };

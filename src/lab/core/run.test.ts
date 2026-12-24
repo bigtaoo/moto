@@ -23,7 +23,7 @@ const { openDept, readyLab } = await import('./open');
 const { SHELLS } = await import('./registry');
 const { part } = await import('./state');
 const { give } = await import('./wallet');
-const { onLazyFail } = await import('../../lazy');
+const { cold, onLazyFail } = await import('../../lazy');
 
 /** The one thing a page looks for in the screen behind it: the cash on a results card. */
 const cashline = { textContent: '' };
@@ -42,6 +42,7 @@ const gone = () => Promise.reject(new Error('offline'));
 let failed: [string, boolean][] = [];
 beforeEach(() => {
   h.saved = 0;
+  cold.clear();
   h.events.length = 0;
   h.pages.length = 0;
   pages.length = 0;
@@ -93,7 +94,7 @@ describe('settling', () => {
     expect(lab.whole).toBe(true);
   });
 
-  it('asks the departments in registry order and stores the save once', async () => {
+  it('asks the departments in registry order, and leaves the storing to who asked', async () => {
     const order: string[] = [];
     const say = (id: Shell['id']) =>
       make(id, {
@@ -108,9 +109,9 @@ describe('settling', () => {
     const end = await new Lab([say('archive'), say('box'), make('mods', {})]).settle(s, 'free', race, 77);
     expect(order).toEqual(['archive', 'box']);
     expect(end?.notes.map((n) => n.note)).toEqual(['archive free 3 2 77', 'box free 3 2 77', undefined]);
-    expect([s.cash, h.saved, h.events]).toEqual([300, 1, ['wallet', 'wallet']]);
+    expect([s.cash, h.saved, h.events]).toEqual([300, 0, ['wallet', 'wallet']]);
     end?.changed();
-    expect(h.saved).toBe(2);
+    expect(h.saved).toBe(1);
   });
 
   it('counts a cup race whole and the others half, unless the mode says', async () => {
@@ -176,8 +177,10 @@ describe('settling', () => {
     ]);
     const heard = async () => (await lab.settle(old(0), 'cup', race, 1))?.notes.map((n) => n.note);
     expect(await heard()).toEqual(['ok']);
-    expect(failed).toEqual([['lab.archive', false]]); // reported, nothing said to the player
+    expect(failed).toEqual([['labRules', false]]); // reported, nothing said to the player
     up = true;
+    expect(await heard()).toEqual(['ok']); // not at once: a chunk that fails is left alone for a second (src/lazy.ts)
+    cold.clear();
     expect(await heard()).toEqual(['here', 'ok']);
   });
 
@@ -200,6 +203,19 @@ describe('settling', () => {
       ],
     ]);
     expect(lab.sum(s, 1)).toMatchObject({ cash: 955, idle: 2, boxCards: 1 });
+  });
+
+  it('asks for the rules once, however many ask, and a tap does not sit out the rest after a failure (§3.3.216)', async () => {
+    let up = false;
+    const rules = vi.fn(() => (up ? Promise.resolve({ rules: {} }) : gone()));
+    const lab = new Lab([make('archive', {}, { rules }), make('box', {})]);
+    await Promise.all([lab.preload(), lab.preload(), lab.preload(true)]);
+    expect([rules.mock.calls.length, lab.has('box'), lab.has('archive'), failed.length]).toEqual([2, true, false, 1]);
+    up = true;
+    await lab.preload();
+    expect([rules.mock.calls.length, lab.whole]).toEqual([2, false]);
+    await lab.preload(true);
+    expect([rules.mock.calls.length, lab.whole]).toEqual([3, true]);
   });
 
   it('collects what can be bought next with whose it is', async () => {
@@ -284,6 +300,17 @@ describe('a page', () => {
     expect(up()).toBe(true);
     pages.length = 1; // however it went: its Back, the backdrop, or the race it started
     expect(up()).toBe(false);
+  });
+
+  it('asks for the sign with the page, not after it (§3.3.216)', async () => {
+    let page = (_: { open: () => void }) => {};
+    const sign = vi.fn(() => Promise.resolve({ sign: (_a: HTMLElement, _i: string, enter: () => void) => enter() }));
+    const lab = new Lab([make('lobby', {}, { sign }), make('box', {}, { page: () => new Promise((r) => (page = r)) })]);
+    const s = old(8);
+    const up = openDept('box', s, app, undefined, lab);
+    expect([sign.mock.calls.length, Object.keys(s.lab)]).toEqual([1, ['core']]);
+    page({ open: () => {} });
+    expect(await up).toBe(true);
   });
 
   it('opens without its sign when that does not come', async () => {

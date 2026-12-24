@@ -23,7 +23,7 @@ import { tl, type LateKey } from '../i18n/late';
 import { money } from '../i18n';
 import { today } from '../daily';
 import { icon, type IconName } from './icons';
-import { twinName, wingOf } from '../lab/crew/record';
+import { twinName, wingOf } from '../lab/crew/wing';
 import type { GarageActions } from './garage';
 
 const DEALS: DealKind[] = ['podium', 'kos', 'clean'];

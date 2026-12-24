@@ -160,6 +160,36 @@ describe('a failed save write', () => {
 
 // T01 (§3.3.116): two copies of one save -- the mock's storage and our own, or a guest's and an account's
 // after a sign-in -- and which goes on. More races ever (`played`) wins; on a tie, the later write (`at`).
+// §3.3.216: without a Bridge the save is our own localStorage's, and a full or closed one was swallowed in silence
+describe('a failed local write', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('tells the game once, the way the Bridge’s does, and goes on trying', async () => {
+    vi.resetModules();
+    let full = true;
+    const kept: string[] = [];
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: (_k: string, v: string) => {
+        if (full) throw new Error('QuotaExceededError');
+        kept.push(v);
+      },
+    });
+    const { SaveStore } = await import('./saveStore');
+    const s = new SaveStore();
+    const told = vi.fn();
+    s.onWriteFailed = told;
+    s.slot('bak', 'a'); // a side slot costs nothing, on either path
+    expect(told).not.toHaveBeenCalled();
+    s.write('b');
+    s.write('c');
+    expect(told).toHaveBeenCalledTimes(1);
+    full = false;
+    s.write('d');
+    expect([kept, told.mock.calls.length]).toEqual([['d'], 1]);
+  });
+});
+
 describe('two copies of the save (T01)', () => {
   beforeEach(() => {
     vi.unstubAllGlobals();

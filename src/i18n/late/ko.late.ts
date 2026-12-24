@@ -484,4 +484,6 @@ export const LATE: LateTable = {
   hz_cup: '거대 찻잔',
   hz_sled: '시험 썰매',
   ...CAREER,
+  // S216: a race above class D whose rules did not come
+  labShort: '충돌 연구소를 불러오지 못했습니다. 지금 등급의 레이스에는 꼭 필요합니다. 연결을 확인하고 다시 시도하세요.',
 };

@@ -487,4 +487,6 @@ export const LATE: LateTable = {
   hz_cup: 'Wielka filiżanka',
   hz_sled: 'Sanie testowe',
   ...CAREER,
+  // S216: a race above class D whose rules did not come
+  labShort: 'Laboratorium się nie wczytało, a wyścig w twojej klasie go wymaga. Sprawdź połączenie i spróbuj ponownie.',
 };

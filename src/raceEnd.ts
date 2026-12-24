@@ -28,21 +28,43 @@ import type { Ended, LabEnd } from './lab/core/run';
 
 /**
  * What a race counts beyond its pay -- the profile (S11, cup races: `prof`), the week, the book and S14's
- * achievements (src/raceTally.ts) -- from its own chunk, the save stored again once it is in. A tab closed
- * in between loses this one race from those counts and nothing else.
+ * achievements (src/raceTally.ts) -- from its own chunk.
  */
-export function tallyLater(save: Save, w: World, falls: number, prof?: ProfCount): void {
-  void load('raceTally', () => import('./raceTally'), { loud: false }).then((m) => {
-    if (!m) return;
-    m.tallyRace(save, w, falls, prof);
-    storeSave(save);
+const tally = async (save: Save, w: World, falls: number, prof?: ProfCount): Promise<void> => {
+  const m = await load('raceTally', () => import('./raceTally'), { loud: false });
+  m?.tallyRace(save, w, falls, prof);
+};
+
+/** §3.3.216: the save of a race paid and not stored yet. */
+let owed: Save | null = null;
+const store = (): void => {
+  if (owed) storeSave(owed);
+  owed = null;
+};
+if (typeof window !== 'undefined') window.addEventListener('pagehide', store);
+/** The longest the pay waits for the counts, whose chunks are there by the flag but for a bad network, ms. */
+const OWED_MS = 1000;
+
+/**
+ * Every kind of race, once it is paid: the counts and the lab's departments, then the save, stored once with all of
+ * it in (§3.3.216; each of the three stored it before). A page that goes first stores the pay on its way out.
+ * Resolves to `labEnd`'s.
+ */
+export function raceOver(save: Save, kind: RaceKind, e: Ended, prof?: ProfCount): Promise<LabEnd | null> {
+  owed = save;
+  const end = labEnd(save, kind, e);
+  const late = setTimeout(store, OWED_MS);
+  void Promise.allSettled([end, e.w && tally(save, e.w, e.falls, prof)]).then(() => {
+    clearTimeout(late);
+    owed = save;
+    store();
   });
+  return end;
 }
 
 /**
  * G01: the crash lab's settlement, its departments in registry order (src/lab/core/run.ts), after the race
- * has been paid and stored. Every kind of race calls it once. Null: nothing built, or the chunk did not
- * come; the race itself is settled either way.
+ * has been paid. Null: nothing built, or the chunk did not come; the race itself is settled either way.
  */
 export async function labEnd(save: Save, kind: RaceKind, e: Ended): Promise<LabEnd | null> {
   const now = gameNow();
@@ -85,15 +107,9 @@ export function settleWorld(save: Save, w: World, falls: number, bare?: boolean)
   const ach = afterRace(save, { place, falls, kos: w.kos, near: w.flair.near, chain: w.flair.best });
   submitSane('takedowns', save.life.kos, takedownsWrong(save, w.kos));
   const day = raceDay(save, today(), 'cup'); // S19: the day's races and tomorrow's gift
-  storeSave(save);
-  // the profile's count (S11) and the week, the book and S14's achievements, from their own chunk
-  tallyLater(save, w, falls, {
-    place,
-    div: w.divIndex,
-    ride: save.garage.cur,
-    chain: w.flair.best,
-    places: of((r) => r.place),
-  });
+  const paid = s.earned + daily.cash + daily.firstWin;
+  const prof = { place, div: w.divIndex, ride: save.garage.cur, chain: w.flair.best, places: of((r) => r.place) };
+  const lab = raceOver(save, 'cup', { w, falls, paid }, prof);
   funnel.raceDone(place);
   tele.raceEnd(s);
   for (const kind of daily.done) funnel.event('daily_done', { kind, done: daily.rows.filter((r) => r.done).length });
@@ -138,7 +154,7 @@ export function settleWorld(save: Save, w: World, falls: number, bare?: boolean)
     double: s.earned > 0 && platform.rewardedReady() && doubleLeft(save, 'double_cash') ? s.earned : 0,
     doubled: false,
     day,
-    lab: labEnd(save, 'cup', { w, falls, paid: s.earned + daily.cash + daily.firstWin }),
+    lab,
   };
   if (res.double) tele.adOffer('double_cash');
   return res;

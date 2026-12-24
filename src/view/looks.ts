@@ -14,7 +14,7 @@ import type { RaceView } from './scene';
 import type { World } from '../sim/world';
 import type { Save } from '../meta';
 import { hired } from '../names';
-import { twinName, wingOf } from '../lab/crew/record';
+import { twinName, wingOf } from '../lab/crew/wing';
 import type { Ragdoll } from './ragdoll';
 import { Kit, cached, kitMaterial } from './toon';
 

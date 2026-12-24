@@ -18,19 +18,27 @@ const run = {
   },
 };
 let net: () => Promise<unknown> = () => Promise.resolve(run);
-vi.mock('../i18n/late', () => ({ withLate: (f: unknown) => f, loadLate: () => Promise.resolve(), tl: () => '' }));
+const note = vi.hoisted(() => ({ said: [] as unknown[] }));
+vi.mock('../view/loadNote', () => ({ loadNote: (...a: unknown[]) => note.said.push(a), noteOff: () => {} }));
+vi.mock('../i18n/late', () => ({
+  withLate: (f: unknown) => f,
+  loadLate: () => Promise.resolve(),
+  tl: (k: string) => k,
+}));
+const cold = vi.hoisted(() => new Map<string, object>());
 vi.mock('../lazy', () => ({
+  cold,
   load: () => {
     h.asks++;
     return net();
   },
 }));
 
-async function over(races = 60) {
+async function over(races = 60, reborn = 0) {
   vi.resetModules(); // the fetch under way is the module's
   const { OverScreens } = await import('./overScreens');
   const hook = (await import('../raceOpts')).labHook;
-  const save = parseSave(JSON.stringify({ v: 7, races }));
+  const save = parseSave(JSON.stringify({ v: 7, races, reborn }));
   return { o: new OverScreens({ flow: new GameFlow(), save: () => save } as never), hook };
 }
 const settled = async (p: Promise<void> | null) => {
@@ -42,6 +50,7 @@ const settled = async (p: Promise<void> | null) => {
 
 beforeEach(() => {
   h.asks = 0;
+  note.said = [];
   h.whole = true;
   h.preload = () => Promise.resolve();
   net = () => Promise.resolve(run);
@@ -104,4 +113,32 @@ it('a stalled fetch is waited for once, four seconds, and its rules still count 
   here(run);
   await vi.advanceTimersByTimeAsync(0);
   expect(hook.block).toBe(block);
+});
+
+it('above class D each start asks anew and waits its fill, and without them there is no race (§3.3.216)', async () => {
+  const { o, hook } = await over(60, 1);
+  net = () => new Promise(() => {});
+  const again = () => {};
+  for (const _ of [1, 2]) {
+    cold.set('lab', {}).set('labRules', {});
+    const p = o.rules();
+    expect([p === null, cold.size]).toEqual([false, 0]);
+    await vi.advanceTimersByTimeAsync(3900);
+    expect(await settled(p)).toBe(false);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(await settled(p)).toBe(true);
+    expect(o.short(again)).toBe(true);
+  }
+  expect(note.said).toEqual([
+    [again, 'labShort'],
+    [again, 'labShort'],
+  ]);
+  hook.block = block;
+  expect(o.short(again)).toBe(false);
+});
+
+it('class D races without them as before, and nobody hears of a lab that is not open', async () => {
+  expect((await over(60, 0)).o.short(() => {})).toBe(false);
+  expect((await over(3, 1)).o.short(() => {})).toBe(false);
+  expect(note.said).toEqual([]);
 });

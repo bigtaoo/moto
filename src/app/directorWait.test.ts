@@ -11,6 +11,9 @@ const h = vi.hoisted(() => ({
   rules: null as null | Promise<void>,
   old: false,
   broken: false,
+  /** What the line over the title asks again with, while the rules are missing (`OverScreens.short`). */
+  again: null as null | (() => void),
+  short: false,
 }));
 
 vi.mock('../saveStore', async (orig) => {
@@ -42,6 +45,10 @@ vi.mock('./overScreens', () => ({
     lab() {}
     rules() {
       return h.rules;
+    }
+    short(again: () => void) {
+      if (h.short) h.again = again;
+      return h.short;
     }
     onTitle = () => true;
   },
@@ -121,6 +128,8 @@ beforeEach(() => {
   h.rules = null;
   h.old = false;
   h.broken = false;
+  h.short = false;
+  h.again = null;
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   vi.stubGlobal('requestAnimationFrame', (f: () => void) => setTimeout(f, 16));
 });
@@ -163,6 +172,46 @@ describe('a start before the lab rules are in', () => {
     c.d.flow.free = { div: 0, tier: 0, stake: 0 } as Free;
     c.d.startRace();
     expect(c.d.flow.screen).toBe('race');
+  });
+
+  // §3.3.216: refused or stalled, a class-C player raced class D's road for class D's pay without a word
+  it('does not start without them above class D: it stays at the title, and asks again from there', async () => {
+    const { d, covered } = make();
+    const here = coming();
+    h.short = true;
+    d.startRace();
+    here();
+    await time(20);
+    expect([d.flow.screen, covered(), h.log]).toEqual(['title', false, []]);
+    h.short = false;
+    h.old = true;
+    h.again?.();
+    await time(20);
+    expect([d.flow.screen, h.log]).toEqual(['race', ['build', 'start']]);
+  });
+
+  it('nor does the next race: the results go to the title, the race waiting behind it', async () => {
+    const { d } = make();
+    d.flow.go('race');
+    d.flow.go('results');
+    h.short = true;
+    d.nextRace('race_end');
+    await time(20);
+    expect([d.flow.screen, d.flow.side, h.log]).toEqual(['title', false, ['build', 'title']]);
+  });
+
+  it('nor a shift, whose button asks for the shift, and Race for the cup', async () => {
+    const { d } = make();
+    const here = coming();
+    h.short = true;
+    d.flow.pick('shift');
+    d.startRace();
+    here();
+    await time(20);
+    expect([d.flow.screen, d.flow.chase]).toEqual(['title', false]);
+    h.short = false;
+    h.again?.();
+    expect([d.flow.screen, d.flow.chase]).toEqual(['race', true]);
   });
 
   it('with nothing to wait for it goes inside the tap, as it always has', () => {

@@ -6,7 +6,7 @@
 
 import { load } from '../lazy';
 import { withLate } from '../i18n/late';
-import { welcomeOpen } from '../opens';
+import { isOpen, welcomeOpen } from '../opens';
 import { dayOf } from '../metrics';
 import { gameNow } from '../clock';
 import type { Save } from '../meta';
@@ -22,15 +22,21 @@ export interface LiveActs {
   redraw: () => void;
 }
 
+const liveMore = () =>
+  load(
+    'liveMore',
+    withLate(() => import('./liveMore')),
+    { loud: false },
+  );
+/** §3.3.216: the block's code, asked for with the page's and not after it. */
+export const liveSoon = (save: Save): Promise<unknown> | null =>
+  isOpen(save, 'track') || isOpen(save, 'events') ? liveMore() : null;
+
 /** Draw the More page's T11 block into `body`'s slot, if it has one. */
 export function fillLive(body: HTMLElement, save: Save, on: LiveActs): void {
   const slot = body.querySelector<HTMLElement>('.liveslot');
   if (!slot) return;
-  void load(
-    'liveMore',
-    withLate(() => import('./liveMore')),
-    { loud: false },
-  ).then((m) => m && slot.isConnected && m.drawLive(slot, save, on));
+  void liveMore().then((m) => m && slot.isConnected && m.drawLive(slot, save, on));
 }
 
 /** The title is up: once a day, see whether a welcome back is due. */

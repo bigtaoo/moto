@@ -61,7 +61,7 @@ export class SaveStore {
   /** The newest snapshot waiting for the write in flight: writes go one at a time, so an older one never lands last. */
   private queued: string | null = null;
   private writing = false;
-  /** A write ran out of retries this session: `onWriteFailed` has been told, and is told once. */
+  /** A write ran out of retries this session, or our own storage took none: `onWriteFailed` has been told, and is told once. */
   private failed = false;
   /**
    * §3.3.131: the save could not be read at boot and is being read again behind the game: until that read
@@ -188,7 +188,7 @@ export class SaveStore {
     try {
       localStorage.setItem(localKey(null), json);
     } catch {
-      /* private mode: progress lasts for this page */
+      this.tell(); // full, or a private window: progress lasts for this page (§3.3.216)
     }
   }
 
@@ -216,6 +216,14 @@ export class SaveStore {
     while (this.writing) await wait(100);
   }
 
+  /** The save is not being kept: the player is told once a session. */
+  private tell(): void {
+    if (!this.failed) {
+      this.failed = true;
+      this.onWriteFailed();
+    }
+  }
+
   private async drain(): Promise<void> {
     this.writing = true;
     let tries = 0;
@@ -231,11 +239,7 @@ export class SaveStore {
         console.warn('Bridge storage write failed', e);
         this.queued ??= json; // a newer snapshot that came in meanwhile goes instead
         if (tries >= WRITE_RETRY_MS.length) {
-          // out of retries: it goes with the next save, and the player is told once
-          if (!this.failed) {
-            this.failed = true;
-            this.onWriteFailed();
-          }
+          this.tell(); // out of retries: it goes with the next save
           break;
         }
         await wait(WRITE_RETRY_MS[tries++]);

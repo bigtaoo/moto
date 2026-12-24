@@ -485,4 +485,6 @@ export const LATE: LateTable = {
   hz_cup: '巨大ティーカップ',
   hz_sled: '実験ソリ',
   ...CAREER,
+  // S216: a race above class D whose rules did not come
+  labShort: '衝突研究所を読み込めませんでした。今の級のレースには必要です。接続を確認してもう一度お試しください。',
 };

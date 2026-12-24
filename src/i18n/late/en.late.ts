@@ -485,6 +485,8 @@ export const LATE_EN = {
   hz_cup: 'Giant teacup',
   hz_sled: 'Test sled',
   ...CAREER_EN,
+  // S216: a race above class D whose rules did not come
+  labShort: 'The Crash Lab did not load, and a race in your class needs it. Check your connection and try again.',
 };
 
 export type LateKey = keyof typeof LATE_EN;

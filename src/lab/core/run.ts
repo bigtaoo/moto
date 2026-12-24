@@ -1,13 +1,13 @@
 // G01: what the lab does as a whole -- settle a race, open a page's rules, collect the numbers -- by asking
 // each department in registry order. Chunk `lab`, fetched at every race start (src/app/overScreens.ts
-// `prefetch`) so it is there at the flag; the departments' own rules come with it, one chunk each.
+// `prefetch`) so it is there at the flag; the departments' own rules come with it, one chunk for all.
 //
 // Departments do not stand or fall together: a chunk that does not come, or one that throws, leaves its own
 // department out of this race and the others are settled as ever.
 
 import type { Save } from '../../meta';
 import { storeSave } from '../../meta';
-import { load } from '../../lazy';
+import { cold, load } from '../../lazy';
 import type { World } from '../../sim/world';
 import type { Adds, DeptId, Finish, RaceKind, Rules, Shell, Step } from './dept';
 import { gameNow } from '../../clock';
@@ -18,6 +18,10 @@ import { SHELLS } from './registry';
 import { coreOf, hasPart, part } from './state';
 import { give } from './wallet';
 import { DEPT_AT } from '../../opens';
+import { spare } from '../../i18n/late';
+import { SPARE } from '../../i18n/late/spare';
+
+Object.assign(spare, SPARE);
 
 /** A race as the lab settled it: what each department had to say, in registry order. */
 export interface LabEnd {
@@ -92,17 +96,30 @@ export class Lab {
     return this.built.filter((s) => s.page && this.open(save, s.id, now));
   }
 
-  /** Fetch the rules of every department, quietly; one that failed is asked for again the next
-   *  time. Never rejects. */
-  async preload(): Promise<void> {
-    await Promise.all(
+  /** The rules on their way, whoever asked. */
+  private coming: Promise<unknown> | null = null;
+
+  /** Fetch the rules of every department, quietly: one chunk (§3.3.216, vite.config.ts `labRules`), so one failure
+   *  and one rest after it (src/lazy.ts), which a tap (`ask`) does not sit out. What failed is asked for again the
+   *  next time. Never rejects. */
+  async preload(ask = false): Promise<void> {
+    if (this.whole) return;
+    if (ask) cold.delete('labRules');
+    this.coming ??= load('labRules', this.fetch, { loud: false }).finally(() => {
+      this.coming = null;
+    });
+    await this.coming;
+  }
+
+  /** Each department's rules count as they come, also when another's do not. */
+  private readonly fetch = async (): Promise<void> => {
+    const got = await Promise.allSettled(
       this.built.map(async (s) => {
-        if (!s.rules || this.rules.has(s.id)) return;
-        const m = await load(`lab.${s.id}`, s.rules, { loud: false });
-        if (m) this.rules.set(s.id, m.rules);
+        if (s.rules && !this.rules.has(s.id)) this.rules.set(s.id, (await s.rules()).rules);
       }),
     );
-  }
+    for (const g of got) if (g.status === 'rejected') throw g.reason;
+  };
 
   /** Whether the rules of every department that is built are in. */
   get whole(): boolean {
@@ -144,7 +161,7 @@ export class Lab {
     return changed;
   }
 
-  /** Settle a race: null when no department is built. Stores the save if there was anything to settle. */
+  /** Settle a race: null when no department is built. The caller stores the save (src/raceEnd.ts `raceOver`). */
   async settle(save: Save, kind: RaceKind, e: Ended, now: number): Promise<LabEnd | null> {
     if (!this.any) return null;
     await this.preload();
@@ -169,7 +186,6 @@ export class Lab {
       if (r) notes.push({ shell, note: this.guard(() => r.settle?.(save, finish)) });
       else if (!shell.rules) notes.push({ shell, note: undefined }); // nothing to settle, but it may have a row
     }
-    storeSave(save);
     return { save, finish, notes, changed: () => storeSave(save) };
   }
 

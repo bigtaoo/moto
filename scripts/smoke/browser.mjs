@@ -49,6 +49,13 @@ export class Browser {
   errors = [];
   /** The addresses the network refused because `block` said to (the Bridge and the collector among them). */
   refused = [];
+  /** S216: every script asked of our server, in order: `{ name, at }`, `at` in ms. Emptied by whoever counts. */
+  asked = [];
+  /** S216: answer every script this many ms late. */
+  delay = 0;
+  /** S216: a script whose name matches is never answered, until `release`. */
+  hold = null;
+  #held = [];
   ws = null;
   origin = '';
   #server = null;
@@ -81,8 +88,16 @@ export class Browser {
         res.writeHead(404).end();
         return;
       }
-      res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' });
-      createReadStream(path).pipe(res);
+      const send = () => {
+        res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' });
+        createReadStream(path).pipe(res);
+      };
+      if (extname(path) !== '.js') return send();
+      const name = rel.slice(rel.lastIndexOf('/') + 1);
+      this.asked.push({ name, at: Date.now() });
+      if (this.hold?.test(name)) this.#held.push(send);
+      else if (this.delay) setTimeout(send, this.delay);
+      else send();
     });
     await new Promise((r) => this.#server.listen(0, '127.0.0.1', r));
     this.origin = `http://127.0.0.1:${this.#server.address().port}`;
@@ -194,6 +209,12 @@ export class Browser {
   /** Keep the Bridge and the collector off the network, and `more` besides (a chunk, to see it fail). */
   block(more) {
     return this.cdp('Network.setBlockedURLs', { urls: [...OFFLINE, ...more] });
+  }
+
+  /** S216: answer what `hold` kept back, and hold nothing more. */
+  release() {
+    this.hold = null;
+    for (const send of this.#held.splice(0)) send();
   }
 
   /**

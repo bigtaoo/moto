@@ -4,6 +4,7 @@
 import { CURRENT, VETERAN } from './shim.mjs';
 import { MORE, ON_FIRST, PAGE, RESULTS, SHOWN, SUBPAGE, TITLE } from './checks.mjs';
 import { QUERY, toTitle } from './veteran.mjs';
+import { labLoad } from './labLoad.mjs';
 
 /** The doors a system opens (T06, src/opens.ts), by class, on the card or on its More page. The rides are a
  *  tab in the garage and the looks and the pit are the garage's too, so they are not here. */
@@ -216,9 +217,14 @@ const NOTE = `!!document.querySelector('.loadnote.on')`;
 /**
  * T02's lazy loader (src/lazy.ts) under a network that will not give two of its chunks, the book and the
  * menu: the tap says so on screen, the card stays where it was and throws nothing, and once the network
- * is back the same taps open both.
+ * is back the same taps open both. Then the crash lab's (./labLoad.mjs).
  */
 export async function blocked(b, c) {
+  await pages(b, c);
+  await labLoad(b, c);
+}
+
+async function pages(b, c) {
   const from = b.errors.length;
   await b.cdp('Network.setCacheDisabled', { cacheDisabled: true });
   await b.block(['*bookPage-*', '*/menu-*']);

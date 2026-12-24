@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { LazySlot } from '../lazySlot';
 import { GameFlow } from '../gameFlow';
 
+const lab = vi.hoisted(() => ({ asked: 0 }));
+vi.mock('../lab/core/run', () => ({ lab: { preload: () => (lab.asked++, Promise.resolve()), whole: false } }));
 vi.mock('../view/showcase', () => ({}));
 vi.mock('../view/podium', () => ({}));
 vi.mock('../view/highlight', () => ({}));
@@ -12,14 +14,14 @@ vi.mock('../view/highlight', () => ({}));
 const { OverScreens } = await import('./overScreens');
 type Ctx = ConstructorParameters<typeof OverScreens>[0];
 
-function over(make: () => Promise<object>) {
+function over(make: () => Promise<object>, races = 0) {
   const garage = new LazySlot('garage', make);
   const hud = {
     loadGarage: vi.fn((loud = true) => garage.get(loud)),
     results: { preload: vi.fn(() => Promise.resolve()) },
     menu: { preload: vi.fn(() => Promise.resolve()) },
   };
-  const ctx = { flow: new GameFlow(), hud } as unknown as Ctx;
+  const ctx = { flow: new GameFlow(), hud, save: () => ({ races }) } as unknown as Ctx;
   return { o: new OverScreens(ctx), hud, garage };
 }
 
@@ -39,16 +41,34 @@ describe('race-start prefetch (T02 item 6)', () => {
   });
 
   it('a garage that failed at one race start is fetched again at the next', async () => {
+    vi.useFakeTimers();
     let fail = true;
     const make = vi.fn(() => (fail ? Promise.reject(new Error('net')) : Promise.resolve({})));
     const { o, garage } = over(make);
     o.prefetch();
-    await settle();
-    expect(garage.value).toBeNull(); // tried twice (src/lazy.ts), reported, not shown
+    await vi.advanceTimersByTimeAsync(600);
+    expect([make.mock.calls.length, garage.value]).toEqual([2, null]); // tried twice (src/lazy.ts), reported, not shown
     fail = false;
+    await vi.advanceTimersByTimeAsync(60_000); // a race later
     o.prefetch();
-    await settle();
+    await vi.advanceTimersByTimeAsync(0);
     expect(garage.value).not.toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('leaves the crash lab alone until the race whose end opens it (§3.3.216)', async () => {
+    for (const [races, asked] of [
+      [0, 0],
+      [2, 0],
+      [3, 1],
+      [60, 1],
+    ]) {
+      lab.asked = 0;
+      over(() => Promise.resolve({}), races).o.prefetch();
+      await settle();
+      await settle();
+      expect([races, lab.asked]).toEqual([races, asked]);
+    }
   });
 
   it('runs at both race starts: off the title card and the next race or a restart', () => {

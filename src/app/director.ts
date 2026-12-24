@@ -20,7 +20,7 @@ import { storeSave, type Save } from '../meta';
 import { countAd } from '../adCap';
 import { FIRST_CUP, isFinale } from '../cup';
 import { pickDiv } from '../garageRules';
-import { labEnd, settleWorld } from '../raceEnd';
+import { raceOver, settleWorld } from '../raceEnd';
 import { shopActions } from '../shopping';
 import { finishFree, finishShift, finishDaily, type SideCtx } from '../sideRaces';
 import { hintNeed, type SlapCoach, type StartCoach } from '../coach';
@@ -128,11 +128,29 @@ export class Director {
     if (!wait && (this.flow.side || !this.race.stale(this.save))) return this.enterRace();
     unlockAudio(); // inside the tap: the start itself comes after the cover is up
     this.cover.cut(() => {
-      if (this.flow.screen !== 'title') return;
+      if (this.flow.screen !== 'title' || this.short(this.flow.chase)) return;
       this.race.build(this.save);
       this.enterRace();
     }, wait);
   };
+
+  private readonly goShift = (): void => {
+    if (this.flow.screen !== 'title') return;
+    this.flow.pick('shift');
+    this.race.build(this.save);
+    this.startRace();
+  };
+
+  /** §3.3.216: no race above class D without the lab's rules. True: the player is told, and back at the title. */
+  private short(shift: boolean): boolean {
+    if (!(shift || this.flow.lab) || !this.over.short(shift ? this.goShift : this.startRace)) return false;
+    if (this.flow.screen !== 'title') this.goHome();
+    else if (shift) {
+      this.flow.home(); // or the next tap on Race would be the shift's
+      this.race.build(this.save);
+    }
+    return true;
+  }
 
   private readonly enterRace = (): void => {
     const world = this.race.world;
@@ -163,6 +181,7 @@ export class Director {
     const wait = shift || this.flow.lab ? this.over.rules() : null;
     this.cover.cut(() => {
       if (this.flow.screen !== from) return; // the race ended, or the page was left, while it waited
+      if (this.short(shift)) return;
       if (this.save.races > FIRST_CUP && this.save.mon.noAds !== true) platform.interstitial(placement);
       this.setPaused(false); // the pause menu's restart: the race behind the cover stays still until it goes
       this.flow.again(shift);
@@ -359,11 +378,7 @@ export class Director {
           'title',
         );
       },
-      shift: () => {
-        this.flow.pick('shift');
-        this.race.build(save);
-        this.startRace();
-      },
+      shift: this.goShift,
       dailyRace: () => {
         this.flow.pick('daily');
         this.race.build(save);
@@ -408,8 +423,7 @@ export class Director {
     app: this.parts.app,
     pay: (paid, place) => {
       this.save.cash += paid;
-      storeSave(this.save);
-      void labEnd(this.save, 'online', { w: null, falls: 0, paid, place }); // G01
+      void raceOver(this.save, 'online', { w: null, falls: 0, paid, place }); // G01
     },
   });
 

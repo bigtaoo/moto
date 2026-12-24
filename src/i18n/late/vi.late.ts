@@ -486,4 +486,6 @@ export const LATE: LateTable = {
   hz_cup: 'Tách trà khổng lồ',
   hz_sled: 'Xe trượt thử nghiệm',
   ...CAREER,
+  // S216: a race above class D whose rules did not come
+  labShort: 'Viện va chạm chưa tải được, mà cuộc đua ở hạng của bạn cần có nó. Hãy kiểm tra kết nối và thử lại.',
 };

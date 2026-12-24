@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { load, onLazyFail } from './lazy';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cold, load, onLazyFail } from './lazy';
 import { LazySlot } from './lazySlot';
 import { loadErrors } from './loadErrors';
 
@@ -41,6 +41,71 @@ describe('load (T02)', () => {
       throw new Error('no page');
     });
     await expect(load('x', failing())).resolves.toBeNull();
+  });
+});
+
+// §3.3.216: a chunk nobody answers for, and one that is refused again and again
+describe('load under a bad network (§3.3.216)', () => {
+  const told = vi.fn();
+  beforeEach(() => {
+    vi.useFakeTimers();
+    told.mockClear();
+    onLazyFail(told);
+    cold.clear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    onLazyFail(() => {});
+  });
+  const quiet = { loud: false };
+
+  it('gives a stalled chunk eight seconds, and hands it over at the next ask once it has come', async () => {
+    let here = (_: string) => {};
+    const one = new Promise<string>((ok) => (here = ok)); // the browser shares one fetch among all who ask
+    let got: string | null | undefined;
+    void load('slow', () => one).then((m) => (got = m));
+    await vi.advanceTimersByTimeAsync(7900);
+    expect(got).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(got).toBeNull();
+    expect(told).toHaveBeenCalledExactlyOnceWith('slow', true, undefined);
+    here('late');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(await load('slow', () => one, quiet)).toBe('late');
+  });
+
+  it('waits a moment before the second attempt', async () => {
+    const imp = failing();
+    void load('x', imp);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(imp).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(imp).toHaveBeenCalledTimes(2);
+  });
+
+  it('sixty quiet asks in three seconds are four requests at most; the pauses grow, and one success ends them', async () => {
+    const imp = failing();
+    for (let i = 0; i < 60; i++) {
+      void load('late.de', imp, quiet);
+      await vi.advanceTimersByTimeAsync(50);
+    }
+    expect(imp.mock.calls.length).toBeLessThanOrEqual(4);
+    await vi.advanceTimersByTimeAsync(60_000);
+    imp.mockClear();
+    void load('late.de', imp, quiet);
+    await vi.advanceTimersByTimeAsync(600); // failed a third time: four seconds' rest
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(await load('late.de', imp, quiet)).toBeNull();
+    expect(imp).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(await load('late.de', () => Promise.resolve('de'), quiet)).toBe('de');
+    expect(cold.has('late.de')).toBe(false);
+  });
+
+  it('a tap is never put off by it', async () => {
+    void load('book', failing(), quiet);
+    await vi.advanceTimersByTimeAsync(600);
+    expect(await load('book', () => Promise.resolve('book'))).toBe('book');
   });
 });
 
