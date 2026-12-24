@@ -22,7 +22,8 @@ const TITLE = stage(DIVISIONS.length - 1, TIERS.length - 1).prize;
 export const firstPrize = (save: LabSave): number => {
   const now = Math.round(PRIZE[0] * stage(save.div, save.tier, save.endless).prize * rebornPay(save.reborn));
   if (save.reborn <= 0) return now;
-  const kept = hasPart(save, 'sponsor') ? count(rec(save).keep) : 0;
+  // the growth simulator (scripts/grow/sponsor.ts) asks with the four numbers above and no record
+  const kept = save.lab && hasPart(save, 'sponsor') ? count(rec(save).keep) : 0;
   return Math.max(now, kept ?? 0, Math.round(PRIZE[0] * TITLE * rebornPay(save.reborn - 1)));
 };
 
