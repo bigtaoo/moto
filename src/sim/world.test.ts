@@ -28,7 +28,8 @@ import type { WorldOpts } from './types';
 // race's opening scuffle changed, and this race is neither; the scuffle's World field is set only in race 1.
 // 3.3.198 (G17): the version moved for the licence classes' rides and weapons; a race with none of them is the same.
 // 3.3.200 (G18b): and for the roads and rules of classes A, S and SS, and a hired teammate with habits; same again.
-const GOLDEN = { version: 57, mid: '32a245b4', end: '57ef88a5', endTick: 4164 };
+// 3.3.202 (G21): and for the bounty hunt, a ride of its own; a race without one is the same.
+const GOLDEN = { version: 58, mid: '32a245b4', end: '57ef88a5', endTick: 4164 };
 
 const OPTS: WorldOpts = { seed: 1, upgrades: { top: 2, steer: 2, hp: 2 }, div: 2, nemesis: 3, tier: 1, vehicle: 2 };
 const MID = 60 * TICK_HZ;

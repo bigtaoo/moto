@@ -3,6 +3,7 @@
 import type * as C from './config';
 import type { Build, RivalBuild } from './build';
 import type { Mutator } from './fun';
+import type { HuntOpts } from './hunt';
 import type { OwnKnack } from './rideKnacks';
 
 export type Side = -1 | 1;
@@ -313,6 +314,9 @@ export type SimEvent =
       power: number;
     }
   | { type: 'whiff'; rider: number; dodged: boolean }
+  /** A hunt's boss (G21) staggers where another would have come off, for `pts` of its health; its bar has run out. */
+  | { type: 'shrug'; rider: number; cause: CrashCause; pts: number }
+  | { type: 'huntBar'; rider: number; bars: number }
   | { type: 'shove'; from: number; to: number; into: ShoveInto }
   | {
       type: 'steal';
@@ -455,6 +459,8 @@ export interface WorldOpts {
   arms?: number;
   /** The road to ride instead of the division's own, by id (src/sim/roads.ts): a free race on one of the classes' roads. Without the class's rules. */
   road?: number;
+  /** A bounty hunt instead of a race (G21, src/sim/hunt.ts). Single player's, like `build`. */
+  hunt?: HuntOpts;
   /** League rivals with numbers of their own instead of the class's, in roster order. */
   rivalBuild?: RivalBuild[];
 }

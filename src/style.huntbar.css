@@ -1,0 +1,38 @@
+/* G21: a hunt's bar and clock in the race HUD (src/view/lab/huntBar.ts). The bar has the rail's place, above the
+   road's vanishing point and away from the player; the rail and the place go while it is there.
+   They are the HUD's own (style.hud.css), so they are named here as what they carry, not dressed. */
+#hud.hunting :is([class~='prog'], [class~='place']) { display: none; }
+.hutime {
+  flex: none; min-width: 64px; box-sizing: border-box; padding: 3px 8px; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper);
+  color: var(--ink); font-size: 22px; font-weight: 900; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums;
+}
+.hutime.late { background: var(--red); color: var(--paper); }
+.hubar {
+  --full: var(--red); --under: #ffb03a;
+  position: absolute; left: 16px; right: 16px; top: calc(max(10px, env(safe-area-inset-top)) + 52px); height: 20px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 8px; padding: 0 8px; overflow: hidden; border: 2px solid var(--ink); border-radius: 7px; background: var(--under);
+  color: #fff; font-size: 13px; font-weight: 900; line-height: 1; white-space: nowrap; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill;
+}
+/* each bar that runs out leaves the next one's colour behind it */
+.hubar[data-bars='1'] { --full: #e07a12; --under: #7b5cd6; }
+.hubar[data-bars='2'] { --full: #7b5cd6; --under: var(--red); }
+.huleft { position: absolute; inset: 0; background: var(--full); transform-origin: 0 50%; transition: transform 0.15s ease-out; }
+.hubar :is(b, em, span) { position: relative; }
+.hubar b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hubar em { margin-left: auto; font-style: normal; color: #ffe37a; }
+.hubar span { font-variant-numeric: tabular-nums; }
+.hubar.gone { animation: hugone 0.5s ease-out; }
+@keyframes hugone { 0%, 40% { filter: brightness(1.9); } 100% { filter: none; } }
+.calm .hubar.gone { animation: none; }
+@media (max-width: 559px) {
+  .hubar { top: calc(max(10px, env(safe-area-inset-top)) + 50px); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .hutime { font-size: 19px; min-width: 56px; }
+  /* in the row, between the pips and the money, clear of the race's second line and of the call-outs over the road;
+     the plate it stands in for only says the name again, so of that the second line alone is left */
+  .hubar { position: relative; flex: 1 1 0; min-width: 0; left: auto; right: auto; top: auto; height: 22px; }
+  #hud.hunting [class~='league'] { display: contents; font-size: 0; }
+  /* the call-outs stand on 24% of the page: at 241 px high the big moment of their pop reached the bar's foot */
+  #hud.hunting [class~='banner'] { margin-top: 8px; }
+}

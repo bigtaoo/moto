@@ -14,10 +14,12 @@ import { land } from './build';
 import { bagTakes } from './rideKnacks';
 import { ARM, armFx, armReach, loaded, spend, strikeExtra, swung } from './armKnacks';
 import { HABITS } from './wingman';
+import { GIVE, hunted, hunting, pack } from './hunting';
 import { knack, seatOf, type Seat } from './seats';
 
 /** The player and the teammate they hired never land a blow on each other (src/sim/wingman.ts). */
-const friends = (a: Rider, b: Rider): boolean => (a.isPlayer ? b.ally : a.ally && b.isPlayer);
+const friends = (w: World, a: Rider, b: Rider): boolean =>
+  (a.isPlayer ? b.ally : a.ally && b.isPlayer) || pack(w, a, b);
 
 /** The rider `r` could hit right now on either side, nearest first. */
 export function targetFor(w: World, r: Rider, tol = 0): Rider | null {
@@ -25,7 +27,7 @@ export function targetFor(w: World, r: Rider, tol = 0): Rider | null {
   let best: Rider | null = null;
   let bestD = Infinity;
   for (const o of w.riders) {
-    if (o === r || o.state !== 'ride' || o.airT > 0 || friends(r, o)) continue;
+    if (o === r || o.state !== 'ride' || o.airT > 0 || friends(w, r, o)) continue;
     const dx = Math.abs(o.x - r.x);
     const dz = Math.abs(o.z - r.z);
     if (dz > C.ATTACK.reachZ + tol || dx > reach || dx < C.ATTACK.minX) continue;
@@ -90,7 +92,7 @@ function toss(w: World, r: Rider): boolean {
   for (const o of w.riders)
     if (
       o !== r &&
-      !friends(r, o) &&
+      !friends(w, r, o) &&
       o.state === 'ride' &&
       o.invT === 0 &&
       o.z - r.z > 1 &&
@@ -132,7 +134,7 @@ export function resolveAttack(w: World, r: Rider): void {
     let victim: Rider | null = null;
     let bestD = Infinity;
     for (const o of w.riders) {
-      if (o === r || o === dodged || o === not || o.state !== 'ride' || o.invT > 0 || o.airT > 0 || friends(r, o))
+      if (o === r || o === dodged || o === not || o.state !== 'ride' || o.invT > 0 || o.airT > 0 || friends(w, r, o))
         continue;
       if (w.road.apart(r.x, r.z, o.x, o.z)) continue;
       const dx = side ? (o.x - r.x) * side : Math.abs(o.x - r.x);
@@ -173,20 +175,23 @@ export function resolveAttack(w: World, r: Rider): void {
 function strike(w: World, r: Rider, victim: Rider, counter: boolean): void {
   const A = C.ATTACK;
   // the boss is armoured: a blow does one damage (a full haymaker two) and barely moves it
-  const base = victim.boss
-    ? r.power >= 1
-      ? 2
-      : 1
-    : (r.weapon ? C.WEAPON[r.weapon].dmg : 1) +
-      r.hit +
-      (counter ? A.counterDmg : 0) +
-      (r.power >= 1 ? C.CHARGE.dmg : 0) +
-      (r.ammo === 1 ? armFx(w, r, 'last') : 0);
+  const prize = hunted(w, victim); // a hunt's boss takes the whole blow, off its own bar (hunt.ts)
+  const base =
+    victim.boss && !prize
+      ? r.power >= 1
+        ? 2
+        : 1
+      : (r.weapon ? C.WEAPON[r.weapon].dmg : 1) +
+        r.hit +
+        (counter ? A.counterDmg : 0) +
+        (r.power >= 1 ? C.CHARGE.dmg : 0) +
+        (r.ammo === 1 ? armFx(w, r, 'last') : 0);
   const bag = bagTakes(w, victim);
-  const dmg = bag ? 0 : land(w, r, victim, base);
-  victim.hp -= dmg;
+  const dmg = bag ? 0 : prize ? (hunting.rules?.huntBlow(w, r, victim, base) ?? 0) : land(w, r, victim, base);
+  if (!prize) victim.hp -= dmg;
   victim.vx +=
     r.atkSide *
+    (prize ? GIVE : 1) *
     (r.weapon && C.WEAPON[r.weapon].pull ? -1 : 1) *
     (1 + armFx(w, r, 'push') * 1e-3) *
     (A.push + (r.weapon ? C.WEAPON[r.weapon].push : 0) + r.power * C.CHARGE.push) *
@@ -197,7 +202,8 @@ function strike(w: World, r: Rider, victim: Rider, counter: boolean): void {
   victim.stagT = victim.isPlayer ? A.stagger.player : A.stagger.ai;
   victim.shoveT = C.SHOVE.ticks;
   victim.openT = 0;
-  victim.speed *= A.slow;
+  // level with whoever strikes it, a hunt's boss stays level: they lose as much pace by the swing
+  victim.speed *= prize ? A.selfSlow : A.slow;
   strikeExtra(w, r, victim);
   victim.hitT = 6;
   victim.hitBy = r.id;
@@ -274,6 +280,7 @@ export function credit(w: World, v: Rider, by: Rider): void {
 }
 
 export function knockOff(w: World, v: Rider, by: Rider): void {
+  if (hunted(w, v)) return hunting.rules?.shrug(w, v, 'ko', by.atkSide * 6);
   if (by.isPlayer) seatOf(w, by).kos++;
   credit(w, v, by);
   crash(w, v, 'ko', by.atkSide * 6 * (by.weapon === 'hammer' ? ARM.hammer.fling : 1), by.weapon);
@@ -281,6 +288,7 @@ export function knockOff(w: World, v: Rider, by: Rider): void {
 
 export function crash(w: World, r: Rider, c: CrashCause, vx: number, arm?: C.WeaponKind | null): void {
   if (r.state !== 'ride') return;
+  if (hunted(w, r)) return hunting.rules?.shrug(w, r, c, vx);
   r.state = 'down';
   r.downT = C.DOWN.lie[c];
   r.bandT = Math.round(C.AI.band.downSecs * C.TICK_HZ);

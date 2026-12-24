@@ -65,6 +65,8 @@ const OPTS: { [K in keyof WorldOpts]-?: (v: unknown) => boolean } = {
   cls: () => false,
   arms: () => false,
   rivalBuild: () => false,
+  // nor is a bounty hunt a free race (G21)
+  hunt: () => false,
 };
 
 /** A race's options with only the keys the sim reads, each checked; null when one is out of range. */

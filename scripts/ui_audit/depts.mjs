@@ -8,7 +8,7 @@
 //  - it never opened.
 //
 //   npm run build
-//   node scripts/ui_audit/depts.mjs dist <outdir> [--lang de,zh] [--view 748x241] [--hours 5,20,50]
+//   node scripts/ui_audit/depts.mjs dist <outdir> [--lang de,zh] [--view 748x241] [--hours 5,20,50] [--only hunt]
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -75,7 +75,7 @@ function read() {
 
 const { dist, out, langs, sizes, flag } = auditArgs(
   process.argv.slice(2),
-  'usage: node scripts/ui_audit/depts.mjs <dist> <outdir> [--lang de,zh] [--view 748x241] [--hours 5,20,50]',
+  'usage: node scripts/ui_audit/depts.mjs <dist> <outdir> [--lang de,zh] [--view 748x241] [--hours 5,20,50] [--only hunt]',
 );
 const lives = ['--import', 'tsx', 'scripts/ui_audit/lives.ts', ...(flag('hours') || '5,20,50').split(',')];
 const SAVES = Object.entries(JSON.parse(execFileSync(process.execPath, lives, { maxBuffer: 1e8 })));
@@ -124,7 +124,8 @@ async function one(lang, view, hours, save) {
     (await c.click('#titleinfo .morego')) &&
     (await c.until(`!!(${MORE})`));
   if (!(await lobby())) return say(at, true, 'the lobby never opened');
-  const ids = await b.evaluate(`[...${MORE}.querySelectorAll('.dept')].map((e) => e.dataset.dept)`);
+  const all = await b.evaluate(`[...${MORE}.querySelectorAll('.dept')].map((e) => e.dataset.dept)`);
+  const ids = all.filter((id) => !flag('only') || flag('only').split(',').includes(id));
   if (!ids.length) say(at, true, 'no departments in the lobby');
   for (const [i, id] of ids.entries()) {
     // the page's own way back to the lobby; a page without one gets the game loaded again

@@ -8,6 +8,7 @@ import * as RC from './roadConfig';
 import type { World } from './world';
 import type { Rider } from './types';
 import { avoid, clampEdge, cutLine, laneClearance, nearestLane } from './lanes';
+import { hunting } from './hunting';
 import { harass, maybeSwing, rest, roll, shadow } from './pursuit';
 import { thugThink } from './thug';
 import { wingThink } from './wingman';
@@ -36,7 +37,7 @@ function pickFoe(w: World, r: Rider): Rider | null {
   let best: Rider | null = null;
   let bestD = Infinity;
   for (const o of w.riders) {
-    if (o === r || o.state !== 'ride' || o.finished) continue;
+    if (o === r || o.state !== 'ride' || o.finished || (w.hunt && !o.isPlayer)) continue;
     const d = Math.abs(o.z - r.z) + Math.abs(o.x - r.x) * 0.5;
     if (Math.abs(o.z - r.z) > (o.isPlayer ? 14 : 10) || d >= bestD) continue;
     best = o;
@@ -65,6 +66,7 @@ export function rivalThink(w: World, r: Rider): void {
   if (r.state !== 'ride') return;
   if (r.thug) return thugThink(w, r);
   if (r.ally) return wingThink(w, r);
+  if (w.hunt && r.id === w.boss) return hunting.rules?.huntThink(w, r, w.hunt);
   // the hunt is for the leading human (src/sim/seats.ts); single player: the player
   const p = w.lead;
   const gap = p.z - r.z;

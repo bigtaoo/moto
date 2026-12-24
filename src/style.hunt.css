@@ -1,0 +1,89 @@
+/* G21: the hunt's page (src/view/lab/huntPage.ts): the boss and the green button in .hulead, the week's runs and the
+   lines in .huinfo. Upright one stands on the other; on a wide screen they are side by side. */
+.hupage { display: grid; gap: 12px; }
+.hulead, .huinfo { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.hupage .cuphead { margin: 2px 0 -3px; opacity: 1; color: var(--blue); }
+.hupage button.primary { width: 100%; margin: 2px 0 4px; }
+
+/* the poster: a sheet with a nail through it, the face, and the hat over that */
+.huposter { position: relative; display: block; width: 84px; aspect-ratio: 5 / 6; border: 3px solid var(--ink); border-radius: 4px; background: #f3dfae; box-shadow: 3px 3px 0 rgba(22, 22, 26, 0.35); rotate: -2deg; overflow: hidden; }
+.huposter > i { position: absolute; z-index: 1; left: 50%; top: 3px; width: 8px; height: 8px; margin-left: -4px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--steel); }
+.huposter svg { position: absolute; left: 4%; bottom: 0; width: 92%; height: auto; }
+.huposter .huhat { bottom: auto; top: 10%; left: 21%; width: 58%; }
+.huhead { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center; }
+.huhead > div { display: grid; gap: 2px; justify-items: start; line-height: 1.2; }
+.huhead b { font-size: 25px; font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
+.huhead small { font-size: 12px; font-weight: 700; }
+.hulv { padding: 1px 9px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); font-size: 15px; font-weight: 900; }
+.hulv.up { background: var(--yellow); }
+.hulv .ic { width: 13px; height: 13px; margin: 0 0 0 5px; vertical-align: -1px; }
+.hupower { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 8px; background: var(--panel); font-size: 14px; font-weight: 700; }
+.hupower b { font-size: 17px; font-weight: 900; }
+.hupower.ok span + span b { color: var(--green); }
+.hupower.short span + span b { color: var(--red); }
+.huroad { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: 14px; font-weight: 800; line-height: 1.3; }
+.huroad b { font-weight: 900; }
+.hunote { font-size: 13px; font-weight: 700; line-height: 1.3; }
+.huup { padding: 5px 9px; border: 2px solid var(--ink); border-radius: 8px; background: var(--yellow); }
+.hugoing { margin-top: 2px; font-weight: 900; }
+
+/* the week: three runs and their sum, the rail over the three lines, and what each line gives */
+.huruns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.huruns > b { padding: 5px 2px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); font-size: 16px; font-weight: 900; line-height: 1.2; text-align: center; font-variant-numeric: tabular-nums; }
+.huruns span { grid-column: 1 / -1; font-size: 14px; font-weight: 700; text-align: right; }
+.huruns span b { font-size: 18px; font-weight: 900; }
+.hurail { position: relative; height: 14px; margin-right: 3px; border: 2px solid var(--ink); border-radius: 7px; background: var(--paper); }
+.hurail i { display: block; height: 100%; border-radius: 5px; background: var(--red); }
+.hurail b { position: absolute; top: -5px; bottom: -5px; width: 6px; margin-left: -4px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 3px; background: var(--paper); }
+/* the last one stands inside the end of the rail */
+.hurail b:last-child { margin-left: -5px; }
+.hurail b.ok { background: var(--green); }
+.hulines { display: grid; margin: 0; padding: 0; list-style: none; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper); overflow: hidden; }
+.hulines li { display: grid; grid-template-columns: 58px minmax(0, 1fr) 20px; gap: 0 8px; align-items: center; min-height: 32px; padding: 3px 9px; }
+.hulines li + li { border-top: 1px solid var(--mute); }
+.hulines li > b { font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.hulines .ok { background: color-mix(in srgb, var(--green-lt) 45%, var(--paper)); }
+.huthings { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 13px; font-weight: 700; line-height: 1.3; }
+.huthings b { font-weight: 900; }
+.hutick { justify-self: center; width: 7px; height: 13px; margin-top: -4px; border: solid var(--green); border-width: 0 4px 4px 0; rotate: 42deg; }
+.hunext { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 11px; align-items: center; }
+.hunext .huposter { width: 38px; border-width: 2px; }
+.hunext .huposter > i { display: none; }
+.hunext span:not(.huposter) { display: grid; font-size: 13px; font-weight: 700; line-height: 1.2; }
+.hunext b { font-size: 16px; font-weight: 900; }
+
+/* the run that is over, and what a line gave */
+.hudone { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; padding: 6px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--panel-warm); }
+.hudone small { grid-column: 1 / -1; font-size: 13px; font-weight: 800; line-height: 1.25; }
+.hudone b { font-size: 18px; font-weight: 900; }
+.hudone .huoff { font-size: 32px; line-height: 1.05; color: var(--red); font-variant-numeric: tabular-nums; }
+.hupaid { display: grid; gap: 3px; justify-items: center; padding: 6px 10px; border: 3px solid var(--ink); border-radius: 12px; background: color-mix(in srgb, var(--green-lt) 45%, var(--paper)); text-align: center; }
+.hupaid > b { font-size: 18px; font-weight: 900; line-height: 1.2; }
+.hupaid .huthings { justify-content: center; font-size: 14px; }
+
+@media (orientation: landscape) and (min-width: 560px) {
+  .hupage { grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
+}
+/* a phone on its side: the green button comes before what can wait */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 400px) {
+  .hulead, .huinfo { gap: 5px; }
+  .hupage button.primary { margin: 0 0 3px; padding: 6px 10px; font-size: 18px; }
+  .huhead { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; }
+  .huhead .huposter { width: 44px; border-width: 2px; }
+  .huhead .huposter > i { display: none; }
+  .huhead > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; }
+  .huhead b { font-size: 18px; }
+  .hulv { font-size: 13px; }
+  .hupower { padding: 1px 8px; }
+  .huruns { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: center; }
+  .huruns > b { padding: 2px; font-size: 15px; }
+  .huruns span { grid-column: auto; }
+  .huruns span b { font-size: 16px; }
+  .hudone { grid-template-columns: auto auto; padding: 2px 9px; }
+  .hudone .huoff { font-size: 23px; }
+  .hudone b { font-size: 15px; }
+  .hudone small { font-size: 12px; }
+  .hudone ~ :is(.huhead, .hupower, .huup, .hupaid) { order: 1; }
+  .hupaid { padding: 2px 8px; }
+  .hupaid > b { font-size: 15px; }
+}

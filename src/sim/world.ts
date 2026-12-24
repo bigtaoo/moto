@@ -28,6 +28,8 @@ import { targetFor, tryAttack, resolveAttack, updatePickups } from './combat';
 import { chaseSetup, chaseEnd } from './chase';
 import { contacts } from './contacts';
 import { crownBoss, crownTwin, type Twin } from './stunts';
+import type { Hunt } from './hunt';
+import { hunting } from './hunting';
 import { updateBoss } from './bossMove';
 import { placeHazards, updateHazards } from './hazards';
 import { placePuddles } from './puddles';
@@ -185,6 +187,8 @@ export class World {
   /** Cars coming the wrong way (G18b, wrongWay.ts), and a cup finale's second boss (stunts.ts). */
   declare readonly wrong?: WrongWay;
   declare readonly twin?: Twin;
+  /** A bounty hunt (G21, hunt.ts): ninety seconds behind a boss that never comes off. Set only in one. */
+  declare readonly hunt?: Hunt;
   /** Which of the crew the hired teammate is (WorldOpts.mate): how he rides (wingman.ts). */
   declare readonly mate?: number;
   /** What each side's last blow left over (build.ts `land`): the player's, the field's. */
@@ -247,8 +251,9 @@ export class World {
     if (more) (this as { more?: readonly MoreSeat[] }).more = more;
     fitKnacks(this);
     if (this.chase) chaseSetup(this);
-    if (opts.boss && !this.chase) crownBoss(this);
-    const twin = opts.boss && opts.twin && !multi ? crownTwin(this) : undefined;
+    if (opts.hunt && lab && !this.chase) (this as { hunt?: Hunt }).hunt = hunting.rules?.huntSetup(this, opts.hunt);
+    else if (opts.boss && !this.chase) crownBoss(this);
+    const twin = opts.boss && opts.twin && !multi && !this.hunt ? crownTwin(this) : undefined;
     if (twin) (this as { twin?: Twin }).twin = twin;
     openRoad(this, rk, bats, (lab && opts.arms) || 0);
     placeHazards(this);
@@ -334,7 +339,7 @@ export class World {
   /** Riders in the race (the thugs and the player's teammate aren't). */
   get racers(): number {
     let n = 0;
-    for (const r of this.riders) if (!r.thug && !r.ally) n++;
+    for (const r of this.riders) if (!r.thug && !r.ally && !(this.hunt && r.state === 'away')) n++;
     return n;
   }
 
@@ -380,8 +385,8 @@ export class World {
     updatePickups(this);
     updateHazards(this);
     updateBoss(this);
-    // on a security shift the player is the security: no buggies, hunters or thugs
-    if (!this.chase) {
+    // on a security shift the player is the security: no buggies, hunters or thugs. Nor in a hunt: that is the boss's
+    if (!this.chase && !this.hunt) {
       updatePatrol(this);
       leaderThreats(this);
     }
@@ -417,6 +422,7 @@ export class World {
     // ...and so does the last one leaving a multiplayer race (src/sim/control.ts)
     if (this.more && this.overT < 0 && humansDone(this)) this.overT = this.tick + Math.round(1.6 * C.TICK_HZ);
     if (this.chase) chaseEnd(this);
+    if (this.hunt) hunting.rules?.huntEnd(this);
     // Every rival is home and a human is still out there: give them a short run at the flag
     // instead of a lap of an empty road until the time cap.
     if (this.overT < 0 && this.finished > 0 && this.riders.every((r) => r.thug || r.ally || r.isPlayer || r.finished)) {

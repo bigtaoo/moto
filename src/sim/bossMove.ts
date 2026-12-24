@@ -27,7 +27,9 @@ type Clocks = Pick<World, 'bossT' | 'bossCd'>;
 /** Each tick, after the hazards. */
 export function updateBoss(w: World): void {
   if (w.boss < 0) return;
-  const move = M.by[w.div.env];
+  // no buggies in a hunt (world.ts): a boss who would whistle one up does the other thing
+  const own = M.by[w.div.env];
+  const move = w.hunt && own === 'buggy' ? M.twin[own] : own;
   tick(w, w, w.riders[w.boss], move);
   if (w.twin) tick(w, w.twin, w.riders[w.twin.id], M.twin[move]);
 }

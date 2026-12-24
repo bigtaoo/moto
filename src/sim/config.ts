@@ -8,7 +8,7 @@ import { type Arm, NEW_ARMS, type NewArm } from './arms';
  * Bump on any change to the race rules that alters what a seed plus inputs produce, and record the new
  * golden hash in world.test.ts. Replays and (later) online rooms only mix the same version.
  */
-export const SIM_VERSION = 57;
+export const SIM_VERSION = 58;
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;

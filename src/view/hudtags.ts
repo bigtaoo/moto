@@ -4,7 +4,6 @@
 import type { World } from '../sim/world';
 import type { RaceView } from './scene';
 import { t } from '../i18n';
-import { riderLabel } from '../names';
 import { handleOf, me, mine, nameOf } from './me';
 
 /** A rival tag's height plus a hair of air: the step a tag is lifted to clear one already placed. */
@@ -93,7 +92,7 @@ export class Tags {
       // T17: another human's tag is sky blue and carries their handle (src/view/me.ts); the local rider has none
       const human = handleOf(r.id) !== undefined;
       l.className = human ? 'tag human' : r.thug ? 'tag thug' : r.ally ? 'tag ally' : r.boss ? 'tag boss' : 'tag';
-      l.textContent = r.id === me() ? '' : r.boss ? `${t('bossTag')} · ${riderLabel(r.name)}` : nameOf(r);
+      l.textContent = r.id === me() ? '' : r.boss ? `${t('bossTag')} · ${nameOf(r)}` : nameOf(r);
       this.box.appendChild(l);
       this.labels.push(l);
     }

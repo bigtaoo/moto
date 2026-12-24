@@ -1,32 +1,57 @@
-// The weekly boss hunt: three runs of ninety seconds (docs/养成系统方案.md §6.5). First numbers.
+// The weekly boss hunt: the best three runs of ninety seconds, three lines (docs/养成系统方案.md §6.5), by the game's
+// own numbers (src/lab/hunt/table.ts). What a run knocks off is the bot's (./huntProbe.ts).
 
-import { FAIR, foeOf } from './licence';
-import { type Dept, give, own } from './model';
+import {
+  askedFor,
+  BOSSES,
+  bossIn,
+  cellOf,
+  floorAt,
+  KEEP,
+  LINES,
+  over,
+  PRIZES,
+  startAt,
+} from '../../src/lab/hunt/table';
+import { DEPT_AT } from '../../src/opens';
+import { type Dept, give, news, own } from './model';
 
-const RUNS = 3;
-/** Each week whose lines were all passed: the boss is this much tougher. */
-const STEP = 1.12;
+/** The points of a run by the player's strength next to the boss's: ./huntProbe.ts, all levels. */
+const WORTH: readonly [ratio: number, pts: number][] = [
+  [0.6, 1200],
+  [0.8, 3000],
+  [0.9, 6600],
+  [1, 12_500],
+  [1.1, 22_500],
+  [1.25, 46_000],
+  [1.45, 92_000],
+];
+function worth(ratio: number): number {
+  const i = WORTH.findIndex(([r]) => r >= ratio);
+  if (i < 0) return WORTH[WORTH.length - 1][1];
+  if (!i) return (WORTH[0][1] * ratio) / WORTH[0][0];
+  const [[a, lo], [b, hi]] = [WORTH[i - 1], WORTH[i]];
+  return lo + ((hi - lo) * (ratio - a)) / (b - a);
+}
 
 interface Mine {
-  level: number;
-  runs: number;
-  passed: number;
+  lv: number;
+  /** This week's runs, and the lines they are over. */
+  runs: number[];
+  got: number;
 }
 
 export const hunt: Dept = {
   dir: 'hunt',
   start(s) {
-    s.at.hunt = { level: 0, runs: 0, passed: 0 } satisfies Mine;
+    s.at.hunt = { lv: 0, runs: [], got: 0 } satisfies Mine;
   },
-  open: (s) => s.races >= 80,
+  open: (s) => s.races >= (DEPT_AT.hunt ?? 0),
   day(s) {
     if (s.day % 7) return;
     const m = own<Mine>(s, 'hunt');
-    if (m.passed)
-      give(s, '悬赏', { data: 60 * m.passed, cards: 3 * m.passed, gear: m.passed === RUNS ? 1 : undefined });
-    if (m.passed === RUNS) m.level++;
-    m.runs = 0;
-    m.passed = 0;
+    if (m.got === LINES.length) news(s, `悬赏 ${++m.lv} 级`);
+    Object.assign(m, { runs: [], got: 0 });
   },
   mode: {
     kind: 'hunt',
@@ -34,14 +59,19 @@ export const hunt: Dept = {
     length: 1,
     offer(s) {
       const m = own<Mine>(s, 'hunt');
-      return m.runs >= RUNS
-        ? undefined
-        : { weight: 1, cls: s.cls, tier: 1, div: s.day % 5, foe: foeOf(0, 0) * STEP ** m.level };
+      m.lv = Math.max(m.lv || startAt(s.cls, 0), floorAt(s.cls));
+      if (m.runs.length >= KEEP) return undefined;
+      const { div } = BOSSES[bossIn(Math.floor(s.day / 7))];
+      return { weight: 1, ...cellOf(m.lv), div, foe: askedFor(m.lv) / 1000 };
     },
     done(s, r) {
       const m = own<Mine>(s, 'hunt');
-      m.runs++;
-      if (r.ratio >= FAIR) m.passed++;
+      m.runs.push(worth(r.ratio));
+      const to = over(m.runs.reduce((a, b) => a + b, 0));
+      for (; m.got < to; m.got++) {
+        const { data, cards, gear } = PRIZES[m.got];
+        give(s, '悬赏', { data, cards, gear: gear || undefined, cls: cellOf(m.lv).cls });
+      }
     },
   },
 };

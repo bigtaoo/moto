@@ -100,6 +100,11 @@ const PARTS: Partial<Record<string, (s: State) => Rec>> = {
     const last = { w: w - 1, g: 0, place: won ? 4 : 8, pts: 20_000, move: won ? 1 : 0, gear, paint: won, seen: false };
     return { w, g: group, top, n: top.length, ...(s.day > 6 ? { last, paid: [w - 1] } : { last: null, paid: [] }) };
   },
+  hunt: (s) => {
+    const { lv, runs, got } = own<{ lv: number; runs: number[]; got: number }>(s, 'hunt');
+    const top = runs.map(Math.round).sort((a, b) => b - a);
+    return { w: weekOf(Date.now()), lv: Math.max(1, lv), up: s.day > 6 && got < 3, top, n: top.length, got, old: [] };
+  },
 };
 
 export function saveOf(s: State): Rec {

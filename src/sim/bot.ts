@@ -49,7 +49,10 @@ export function botInput(w: World, skill = 1, fight = true, comply = false, seat
   for (const r of w.riders) {
     if (!fight || r === p || r.state !== 'ride') continue;
     const gap = r.z - p.z;
-    if (gap > -3 && gap < 18 && (!prey || gap < prey.z - p.z)) prey = r;
+    // on a hunt its eyes are on the boss, and on the crew only while the boss is out of sight
+    if (w.hunt && prey?.boss) break;
+    if (w.hunt && r.boss && gap > -3 && gap < 40) prey = r;
+    else if (gap > -3 && gap < 18 && (!prey || gap < prey.z - p.z)) prey = r;
   }
   let want: number = prey ? clampEdge(prey.x + (p.x >= prey.x ? 1.7 : -1.7)) : C.LANE_X[nearestLane(p.x)];
   const plan = mine(botCuts, w, seat, () => ({ cutId: -1, cutTake: false }));

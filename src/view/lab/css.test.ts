@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const DEPTS =
-  'archive box crew gear lab league licence lobby market mods rally research ride sponsor tower train trophy'.split(
+  'archive box crew gear hunt huntbar lab league licence lobby market mods rally research ride sponsor tower train trophy'.split(
     ' ',
   );
 /** Everybody's: the frame a page stands in, and the attribute for less movement. */
