@@ -39,7 +39,7 @@ const CARD = /^[rwm]\d{1,2}$/;
 const MOST = 1e9;
 
 type Rec = Record<string, unknown>;
-const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
+export const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 /** A count as a save may hold it: whole, at least 0, believable. Null: it is not one. */
 export const count = (v: unknown): number | null =>
   typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MOST ? Math.floor(v) : null;
