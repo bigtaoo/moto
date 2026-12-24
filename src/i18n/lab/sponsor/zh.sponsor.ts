@@ -21,7 +21,7 @@ export const WORDS: Record<SponsorKey, string> = {
   rep: '声望 {n} / {m}',
   repUp: '{name}：声望 {n}',
   face: '{name} 代言人',
-  signs: '到 {c}签约',
+  signs: '{c}起签约',
   them: '赞助商',
   perk: '每一级声望：赞助费 +{n}%',
   s0: '大半场比赛都粘得住。',

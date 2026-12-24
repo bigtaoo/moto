@@ -19,7 +19,7 @@ export const WORDS = {
   stay: 'Sin prisa. El aprobado no caduca.',
   keep: 'Conservas',
   rides: 'Vehículos: {n}',
-  labKeep: 'Todo el laboratorio de choques',
+  labKeep: 'Todo el laboratorio',
   looks: 'Aspectos, títulos y logros',
   again: 'Empieza de nuevo: la temporada y las tres mejoras',
   layers: 'Nuevas capas de investigación: {a}–{b}',

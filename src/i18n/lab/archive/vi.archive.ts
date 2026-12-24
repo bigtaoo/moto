@@ -23,4 +23,6 @@ export const WORDS: Record<ArchiveKey, string> = {
   points: 'Điểm tập đã để dành: {n}',
   title: 'Huyền thoại va chạm',
   got: 'Quà của bạn',
+  // §3.3.210
+  more: 'còn {n} món',
 };

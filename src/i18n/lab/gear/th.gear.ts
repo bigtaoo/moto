@@ -38,7 +38,7 @@ export const WORDS: Record<GearKey, string> = {
   waiting: 'รอที่ว่าง {n} ชิ้น',
   bagEmpty: 'กระเป๋าว่างเปล่า',
   again: 'สุ่มใหม่',
-  charm: 'และของประดับบนรถ',
+  charm: 'ของประดับบนรถ',
   attack: 'โจมตี',
   defence: 'ป้องกัน',
   both: 'โจมตีและป้องกัน',

@@ -20,4 +20,7 @@ export const WORDS: Record<LobbyKey, string> = {
   depts: 'Abteilungen',
   enter: 'Hinein',
   opened: 'Neu im Labor:',
+  // §3.3.210
+  tour: 'Fang hier an: {dept}',
+  spend: 'Hier ist dein Geld richtig:',
 };

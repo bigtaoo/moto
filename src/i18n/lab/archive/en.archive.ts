@@ -23,6 +23,8 @@ export const WORDS = {
   points: 'Training points saved: {n}',
   title: 'Crash Legend',
   got: 'Your gifts',
+  // §3.3.210
+  more: '{n} more',
 };
 
 export type ArchiveKey = keyof typeof WORDS;

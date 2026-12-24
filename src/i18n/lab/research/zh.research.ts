@@ -9,7 +9,7 @@ export const WORDS: Record<ResearchKey, string> = {
   strike: '拍击',
   business: '经营',
   structureIs: '你和队友挨打更扛得住',
-  driveIs: '跑得更快，最高到本级上限',
+  driveIs: '跑得更快，最高到本档上限',
   strikeIs: '拍得更狠，翻滚时撞倒的范围更大',
   businessIs: '每场赚得更多',
   defence: '防御',
@@ -24,7 +24,7 @@ export const WORDS: Record<ResearchKey, string> = {
   needLevels: '第 {t} 层：第 {u} 层再买 {n} 级',
   needClass: '第 {t} 层要求：{c}',
   later: '第 {a}–{b} 层随后面的执照开放',
-  topMax: '极速已到本级上限，加速和操控还能继续涨。',
+  topMax: '极速已到本档上限，加速和操控还能继续涨。',
   done: '十五层全部完成',
   // G22
   basic: '基础研究',

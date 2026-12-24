@@ -21,7 +21,7 @@ export const WORDS: Record<TrainKey, string> = {
   wash: '收回全部点数',
   sure: '确定？再点一次',
   washIs: '每次贵一倍，每周一便宜一档',
-  topMax: '极速已到本级上限，加速还算数。',
+  topMax: '极速已到本档上限，加速还算数。',
   accel: '加速',
   attack: '攻击',
   defence: '防御',

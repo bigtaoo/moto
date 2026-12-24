@@ -67,6 +67,21 @@ describe('the row', () => {
     expect(html).not.toMatch(/<button|onclick/);
   });
 
+  it('folds three gifts or more into one line: the best of them and how many are left', () => {
+    const { el } = drawn(at(6, 2));
+    const [closed, inside] = (el?.innerHTML ?? '').split('</summary>');
+    expect((el as unknown as { name: string }).name).toBe('details');
+    expect(el?.className).toBe('lablv up go');
+    const all = [...inside.matchAll(/<li>/g)].length;
+    expect(all).toBeGreaterThanOrEqual(3);
+    expect(closed).toContain('Level up!');
+    expect(closed).toContain(`${all - 1} more`);
+    expect(closed).not.toContain('<li>');
+    // the line in sight is the first of the list
+    const best = inside.match(/<span>(.*?)<\/span>/)?.[1] ?? '?';
+    expect(closed).toContain(best);
+  });
+
   it('only says how many wait when there are many', () => {
     const html = drawn(at(30, 1)).el?.innerHTML ?? '';
     expect(html).toContain('Gifts waiting in the archive: 29');

@@ -269,7 +269,7 @@ export const TR: Table = {
   nmTrack: 'Bilet',
   nmEvents: 'Etkinlikler',
   // G09
-  lab: 'Çarpma Lab.',
+  lab: 'Çarpışma Lab.',
   // G18a
   div5: 'Vinç Limanı',
   div6: 'Market Otoparkı',

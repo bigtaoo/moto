@@ -27,7 +27,7 @@ export const WORDS: Record<TrainKey, string> = {
   defence: 'Obrona',
   push: 'Siła pchnięcia',
   chain: 'Czas serii nokautów',
-  bowl: 'Zasięg kręgli',
+  bowl: 'Zasięg koziołkowania',
   near: 'Kasa za jazdę o włos',
   ko: 'Kasa za nokaut',
   fall: 'Kasa za upadek',

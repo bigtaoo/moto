@@ -30,6 +30,8 @@
 .lgboard li:is(.up, .down):not(:last-child) { border-bottom: 3px solid var(--green); }
 .lgboard li.down:not(:last-child) { border-bottom-color: var(--red); }
 .lgboard .me { background: var(--yellow); font-weight: 900; }
+.lgboard .me small { margin-left: 7px; font-size: 12px; font-weight: 900; color: var(--blue); }
+.lgboard .me small .ic { margin: 0 1px 0 0; }
 .lgboard b { font-weight: 900; }
 .lgboard b:last-child { text-align: right; }
 .lgboard em { font-size: 12px; font-style: normal; color: var(--green); }

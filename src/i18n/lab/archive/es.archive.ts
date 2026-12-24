@@ -23,4 +23,6 @@ export const WORDS: Record<ArchiveKey, string> = {
   points: 'Puntos de entrenamiento guardados: {n}',
   title: 'Leyenda del choque',
   got: 'Tus regalos',
+  // §3.3.210
+  more: '{n} más',
 };

@@ -42,7 +42,7 @@ export const WORDS = {
   waiting: '{n} waiting for room',
   bagEmpty: 'The backpack is empty.',
   again: 'Reroll',
-  charm: 'and a charm on your ride',
+  charm: 'a charm on your ride',
   // what gear can add
   attack: 'Attack',
   defence: 'Defence',

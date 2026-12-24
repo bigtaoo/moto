@@ -19,7 +19,7 @@ export const WORDS = {
   stay: 'Không cần vội. Kết quả không hết hạn.',
   keep: 'Bạn giữ lại',
   rides: 'Xe: {n}',
-  labKeep: 'Toàn bộ phòng thí nghiệm',
+  labKeep: 'Toàn bộ viện va chạm',
   looks: 'Ngoại hình, danh hiệu, thành tựu',
   again: 'Làm lại: mùa giải và ba nâng cấp',
   layers: 'Tầng nghiên cứu mới: {a}–{b}',

@@ -40,7 +40,10 @@
 }
 .labnew b { display: inline-flex; align-items: center; gap: 4px; font-weight: 900; color: var(--blue); }
 
+/* the cup card's own gap is above them already */
+#results.road .card .labrows { margin: 0; }
+
 /* the cup card on a phone on its side is a grid (style.road.css): the rows go under its small buttons */
 @media (orientation: landscape) and (max-height: 400px) {
-  #results.road .card .labrows { grid-column: 1 / -1; grid-row: 4; margin: 0; }
+  #results.road .card .labrows { grid-column: 1 / -1; grid-row: 4; }
 }

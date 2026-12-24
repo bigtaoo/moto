@@ -20,6 +20,9 @@ export const WORDS = {
   depts: 'Departments',
   enter: 'Go in',
   opened: 'New in the lab:',
+  // §3.3.210
+  tour: 'Start here: {dept}',
+  spend: 'Spend here next:',
 };
 
 export type LobbyKey = keyof typeof WORDS;

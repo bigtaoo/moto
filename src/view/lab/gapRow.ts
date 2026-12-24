@@ -14,7 +14,8 @@ import { icon } from '../icons';
 /** The races the gap has been reported for: the card is drawn again after a doubled prize or a purchase. */
 const told = new WeakSet<Finish>();
 
-function price(p: Purse): string {
+/** A price, in words short enough for a line. */
+export function price(p: Purse): string {
   const cards = Object.values(p.cards ?? {}).reduce((n: number, k) => n + (k ?? 0), 0);
   return [
     p.cash ? money(p.cash) : '',

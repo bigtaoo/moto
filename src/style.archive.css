@@ -1,13 +1,11 @@
 /* G04: the dummy's level, on the results card (src/view/lab/archiveRow.ts) and at the top of the archive's page. */
-.lablv {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; align-items: center; padding: 6px 10px;
-  background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; text-align: left;
-}
+.lablv { background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; text-align: left; }
+div.lablv, .lablv > summary { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; align-items: center; padding: 6px 10px; }
 .lvn {
   display: grid; place-items: center; min-width: 38px; height: 34px; padding: 0 5px; border-radius: 10px; box-sizing: border-box;
   background: var(--blue); color: var(--paper); font-size: 18px; font-weight: 900; line-height: 1;
 }
-.lablv > .lvn { grid-row: span 2; }
+:is(.lablv, .lablv > summary) > .lvn { grid-row: span 2; }
 .lvhead { display: flex; justify-content: space-between; gap: 2px 10px; font-size: 14px; font-weight: 900; line-height: 1.15; }
 .lvhead > em { flex: none; font-style: normal; font-size: 13px; }
 .lvhead .ic { width: 13px; height: 13px; vertical-align: -1px; }
@@ -16,11 +14,24 @@
 .lvbar.go > i { animation: lvfill 0.7s ease-out; }
 @keyframes lvfill { from { transform: scaleX(var(--was)); } }
 /* a new level: the state's yellow, and the number jumps once */
-.lablv.up > .lvn { background: var(--yellow); color: var(--ink); }
-.lablv.up.go > .lvn { animation: lvpop 0.45s ease-out; }
+.lablv.up .lvn { background: var(--yellow); color: var(--ink); }
+.lablv.up.go .lvn { animation: lvpop 0.45s ease-out; }
 @keyframes lvpop { 40% { transform: scale(1.35) rotate(-6deg); } }
 .lablv > :is(p, ul) { grid-column: 1 / -1; margin: 2px 0 0; }
 .lablv > p { font-size: 13px; font-weight: 700; }
+/* §3.3.210: a pile of gifts, folded: the plate is the handle, with the best gift and how many more there are */
+details.lablv > summary { width: 100%; min-height: 44px; box-sizing: border-box; cursor: pointer; list-style: none; }
+.lablv > summary::-webkit-details-marker { display: none; }
+.lablv > summary > .lvbest { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; margin: 2px 0 0; font-size: 13px; font-weight: 700; line-height: 1.15; opacity: 1; }
+.lvbest > :not(.coin, span, em) { flex: none; width: 16px; height: 16px; margin: 0; }
+.lvbest > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lvbest > em { flex: none; margin-left: auto; font-style: normal; font-weight: 900; }
+.lvbest::after { content: ''; flex: none; border: 5px solid transparent; border-top: 6px solid var(--ink); transform: translateY(3px); }
+.lablv[open] > summary .lvbest::after { transform: translateY(-3px) rotate(180deg); }
+/* open, the list says it all: the line in the handle keeps only its place */
+.lablv[open] > summary .lvbest > :not(em) { display: none; }
+.lablv[open] > summary .lvbest > em { visibility: hidden; }
+details.lablv > :is(p, ul) { margin: 0 10px 8px; }
 /* what a level gives: a sign and a few words each */
 .lablv > ul, .lvgot ul, .lvroad ul { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 0; padding: 0; list-style: none; }
 :is(.lablv, .lvgot, .lvroad) ul > li { display: inline-flex; align-items: center; gap: 5px; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.15; }
@@ -48,5 +59,5 @@
   .lvroad { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lvbar.go > i, .lablv.up.go > .lvn { animation: none; }
+  .lvbar.go > i, .lablv.up.go .lvn { animation: none; }
 }

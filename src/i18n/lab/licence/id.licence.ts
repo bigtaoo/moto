@@ -19,7 +19,7 @@ export const WORDS = {
   stay: 'Santai saja. Kelulusan tidak hangus.',
   keep: 'Tetap milikmu',
   rides: 'Kendaraan: {n}',
-  labKeep: 'Seluruh lab tabrakan',
+  labKeep: 'Seluruh Lab Tabrak',
   looks: 'Tampilan, gelar, pencapaian',
   again: 'Mulai lagi: musim dan tiga upgrade',
   layers: 'Lapis riset baru: {a}–{b}',
