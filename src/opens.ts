@@ -33,7 +33,7 @@ export const LOBBY_AT = 4;
 /** Whether any department is built (`ready` in its shell; unlocks.test.ts holds the two together). Until
  *  one is, the button stays "More" and the page behind it what it was. A constant of its own because the first
  *  screen may not pull in the registry. */
-export const LAB_READY: boolean = false;
+export const LAB_READY: boolean = true;
 /** Whether the More button is the lab's door for this save. */
 export const labOpen = (save: Pick<Save, 'races'>): boolean => LAB_READY && save.races >= LOBBY_AT;
 

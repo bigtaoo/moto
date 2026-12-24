@@ -4,7 +4,7 @@ import type { Shell } from '../core/dept';
 
 export const shell: Shell = {
   id: 'archive',
-  ready: false,
+  ready: true,
   rules: () => import('./rules'),
   page: () => import('../../view/lab/archivePage'),
   row: () => import('../../view/lab/archiveRow'),
