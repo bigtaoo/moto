@@ -27,7 +27,6 @@ const app = { querySelector: () => cashline } as unknown as HTMLElement;
 const old = (played: number): Save => parseSave(JSON.stringify({ v: 7, races: 99, played, lab: { core: { played } } }));
 const make = (id: Shell['id'], rules: Rules, more: Partial<Shell> = {}): Shell => ({
   id,
-  ready: true,
   rules: () => Promise.resolve({ rules }),
   ...more,
 });
@@ -52,12 +51,12 @@ describe('the registry', () => {
     expect([...ids].sort()).toEqual(dirs.map((d) => d.name).sort());
   });
 
-  it('has something behind each shell that says it is ready', () => {
-    for (const s of SHELLS) if (s.ready) expect(s.rules ?? s.page ?? s.row, s.id).toBeTypeOf('function');
+  it('has something behind each shell', () => {
+    for (const s of SHELLS) expect(s.rules ?? s.page ?? s.row, s.id).toBeTypeOf('function');
   });
 
-  it('gets what each ready shell promises from its chunks', async () => {
-    for (const s of SHELLS.filter((x) => x.ready)) {
+  it('gets what each shell promises from its chunks', async () => {
+    for (const s of SHELLS) {
       if (s.rules) expect((await s.rules()).rules, s.id).toBeTypeOf('object');
       if (s.page) expect((await s.page()).open, s.id).toBeTypeOf('function');
       if (s.row) expect((await s.row()).row, s.id).toBeTypeOf('function');
@@ -67,16 +66,16 @@ describe('the registry', () => {
 });
 
 describe('settling', () => {
-  it('does nothing at all while no department is built', async () => {
+  it('does nothing at all with no department in the list', async () => {
     const s = old(9);
     const before = JSON.stringify(s);
-    expect(await new Lab([{ id: 'box', ready: false }]).settle(s, 'cup', race, 1)).toBeNull();
+    expect(await new Lab([]).settle(s, 'cup', race, 1)).toBeNull();
     expect([JSON.stringify(s), h.saved, h.events, failed]).toEqual([before, 0, [], []]);
   });
 
   it('says nothing with only the shared part built, which has a place on the card once another is', async () => {
-    const core: Shell = { id: 'core', ready: true, row: () => gone() };
-    expect(await new Lab([core, { id: 'box', ready: false }]).settle(old(9), 'cup', race, 1)).toBeNull();
+    const core: Shell = { id: 'core', row: () => gone() };
+    expect(await new Lab([core]).settle(old(9), 'cup', race, 1)).toBeNull();
     const lab = new Lab([core, make('box', { settle: () => 'ok' })]);
     expect([lab.any, lab.whole]).toEqual([true, false]);
     expect((await lab.settle(old(9), 'cup', race, 1))?.notes).toMatchObject([
@@ -287,7 +286,7 @@ describe('a page', () => {
   });
 
   it('that is not built does not open, and says nothing', async () => {
-    expect(await openDept('box', old(0), app, undefined, new Lab([{ id: 'box', ready: false }]))).toBe(false);
+    expect(await openDept('box', old(0), app, undefined, new Lab([]))).toBe(false);
     expect(failed).toEqual([]);
   });
 

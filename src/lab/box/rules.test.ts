@@ -18,8 +18,8 @@ const { bayOf } = await import('./bay');
 const { envOf } = await import('./draw');
 const { bench, collect, progress, rules, take, waiting } = await import('./rules');
 
-const BOX: Shell = { id: 'box', ready: true, rules: () => Promise.resolve({ rules }) };
-const MODS: Shell = { id: 'mods', ready: true };
+const BOX: Shell = { id: 'box', rules: () => Promise.resolve({ rules }) };
+const MODS: Shell = { id: 'mods' };
 const lab = new Lab([BOX, MODS]);
 
 beforeEach(() => {
@@ -146,17 +146,12 @@ describe('a crate on the bench', () => {
     const now = (l: InstanceType<typeof Lab>) => envOf(s, 1, l).cards;
     expect([now(lab), now(new Lab([BOX]))]).toEqual([false, false]); // it opens with the fourth race
     await race(await race(s));
-    expect([now(lab), now(new Lab([BOX])), now(new Lab([BOX, { ...MODS, ready: false }]))]).toEqual([
-      true,
-      false,
-      false,
-    ]);
+    expect([now(lab), now(new Lab([BOX]))]).toEqual([true, false]);
   });
 
   it('takes the extra cards of the departments', async () => {
     const more: Shell = {
       id: 'archive',
-      ready: true,
       rules: () => Promise.resolve({ rules: { add: () => ({ boxCards: 3 }) } }),
     };
     const l = new Lab([more, BOX, MODS]);

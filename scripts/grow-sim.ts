@@ -1,13 +1,13 @@
 // The growth simulator (G00, docs/养成系统方案.md §3.4): three players, 1,800 races each, one of them on to 300
 // hours, without a picture and without a race. Reads scripts/grow/probe.tsv; no race is run here.
 //
-//   npx tsx scripts/grow-sim.ts            the departments in scripts/grow/built.ts (npm run check:grow)
-//   npx tsx scripts/grow-sim.ts --full     the whole plan: the timetable, the money, the ten checks; red is allowed
+//   npx tsx scripts/grow-sim.ts            the ten checks, 8 seeds (npm run check:grow)
+//   npx tsx scripts/grow-sim.ts --full     the same with 32 seeds, the timetable and the money; red is allowed
 //   npx tsx scripts/grow-sim.ts --wave 1   the first wave as it ships, or the second (2); red is allowed
 
-import { BUILT } from './grow/built';
+import { SHELLS } from '../src/lab/core/registry';
 import { judge } from './grow/checks';
-import { ALL, WAVE1, WAVE2 } from './grow/depts';
+import { ALL, DEPTS, WAVE1, WAVE2 } from './grow/depts';
 import { lives, player, SEEDS_FULL } from './grow/lives';
 import { CLASS_NAMES, PER_HOUR, type State } from './grow/model';
 import { play } from './grow/play';
@@ -77,8 +77,10 @@ function classTables(many: State[]): void {
 function main(argv: string[]): void {
   const wave = argv.includes('--wave') ? argv[argv.indexOf('--wave') + 1] : '';
   const full = argv.includes('--full') || wave !== '';
-  const has = new Set(wave === '1' ? WAVE1 : wave === '2' ? WAVE2 : full ? ALL : BUILT);
-  for (const d of has) if (!ALL.includes(d)) throw new Error(`built.ts：没有叫 ${d} 的部门`);
+  const has = new Set(wave === '1' ? WAVE1 : wave === '2' ? WAVE2 : ALL);
+  const mine = DEPTS.map((d) => d.dir).sort();
+  const game = SHELLS.flatMap((s) => (s.id === 'core' ? [] : [s.id])).sort();
+  if (`${mine}` !== `${game}`) throw new Error(`模拟器的部门和游戏的对不上：${mine} / ${game}`);
 
   const l = lives(has, 1, full ? SEEDS_FULL : undefined);
   const wrong = [l.short, l.long, l.endless, ...l.many].flatMap((s) =>

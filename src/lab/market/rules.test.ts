@@ -24,7 +24,7 @@ type Good = import('./stock').Good;
 
 const DAY = 86_400_000;
 const T = Date.UTC(2026, 11, 24, 10);
-const labOf = (...ids: DeptId[]): Lab => new Lab(ids.map((id): Shell => ({ id, ready: true })));
+const labOf = (...ids: DeptId[]): Lab => new Lab(ids.map((id): Shell => ({ id })));
 const ALL = labOf('box', 'mods', 'crew', 'gear', 'market');
 const NO_GEAR = labOf('box', 'mods', 'crew', 'market');
 const NOTHING = labOf('market');

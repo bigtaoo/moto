@@ -97,7 +97,6 @@ describe('the way into a race', () => {
   it('puts the class’s weapons on the road once the licence hall is there', async () => {
     const shell = (id: Shell['id'], rules: Rules): Shell => ({
       id,
-      ready: true,
       rules: () => Promise.resolve({ rules }),
     });
     const game = async (...shells: Shell[]) => {
@@ -119,7 +118,6 @@ describe('the way into a race', () => {
     const seen: unknown[] = [];
     const mods: Shell = {
       id: 'mods',
-      ready: true,
       rules: () => Promise.resolve({ rules: { add: (_s, _n, race) => (seen.push(race), {}) } }),
     };
     const l = new Lab([mods]);

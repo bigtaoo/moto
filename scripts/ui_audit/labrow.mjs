@@ -2,6 +2,7 @@
 // sizes asked for. A screen is bad when
 //  - `next`: the button for the next race is not whole in view while the rows are closed, or cannot be
 //    brought there once they are open;
+//  - `clear`: that button lies on the cup's route sign above it;
 //  - `over`: something in the rows runs out of its box;
 //  - `font`: text in the rows under 11 px;
 //  - `<44`: what is tapped to open a row is under 44 px.
@@ -26,7 +27,8 @@ const SAVE = JSON.stringify({
   tier: 2,
   reborn: 2,
   races: 40,
-  lab: { core: { played: 0 } },
+  // and the licence is its own (G10): a career that never sat an exam rides against its own power, with no gap
+  lab: { core: { played: 0 }, licence: { earned: 2 } },
   cup: { race: 1, pts: [8, 10, 6, 5, 4, 3, 2, 1] },
 });
 const ROWS = `document.querySelector('#results .labrows')`;
@@ -49,6 +51,7 @@ function read(reach) {
   return {
     gap: !!box.querySelector('.labgap'),
     next: inView && next.contains(hit),
+    clear: r.top >= document.querySelector('#results .route').getBoundingClientRect().bottom - 1,
     over: over.map((e) => `${e.tagName}:${e.textContent.slice(0, 40)}`),
     font: Math.min(...seen.map((e) => Number.parseFloat(getComputedStyle(e).fontSize))),
     small: [...box.querySelectorAll('summary, button')].filter((e) => e.getBoundingClientRect().height < 43.5).length,
@@ -75,11 +78,11 @@ async function take(tag, reach) {
   await sleep(150);
   const p = await b.evaluate(`(${read})(${reach})`);
   await picture(tag);
-  const wrong = !p.gap || !p.next || p.over.length > 0 || p.font < 11 || p.small > 0;
+  const wrong = !p.gap || !p.next || !p.clear || p.over.length > 0 || p.font < 11 || p.small > 0;
   n++;
   if (wrong) bad++;
   console.log(
-    `${wrong ? 'BAD ' : 'ok  '} ${tag.padEnd(18)} gap ${p.gap}  next ${p.next}  font ${p.font}  <44 ${p.small}  over ${p.over}`,
+    `${wrong ? 'BAD ' : 'ok  '} ${tag.padEnd(18)} gap ${p.gap}  next ${p.next}  clear ${p.clear}  font ${p.font}  <44 ${p.small}  over ${p.over}`,
   );
 }
 

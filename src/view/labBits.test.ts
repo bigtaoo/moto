@@ -51,7 +51,7 @@ function end(rows: [Shell['id'], Shell['row']][]): LabEnd {
   return {
     save: parseSave(null),
     finish: { kind: 'cup' } as Finish,
-    notes: rows.map(([id, r]) => ({ shell: { id, ready: true, row: r }, note: id })),
+    notes: rows.map(([id, r]) => ({ shell: { id, row: r }, note: id })),
     changed: () => {},
   };
 }

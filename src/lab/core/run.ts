@@ -61,22 +61,21 @@ export class Lab {
     shells: readonly Shell[],
     private readonly fail: (e: unknown) => void = report,
   ) {
-    const ready = shells.filter((s) => s.ready);
     // the shared part and the lobby have nothing to settle, add or say on their own
-    this.built = ready.some((s) => s.id !== 'core' && s.id !== 'lobby') ? ready : [];
+    this.built = shells.some((s) => s.id !== 'core' && s.id !== 'lobby') ? shells : [];
   }
 
-  /** Whether any department is built. */
+  /** Whether there is any department. */
   get any(): boolean {
     return this.built.length > 0;
   }
 
-  /** A department that is built, or null. */
+  /** A department in the list, or null. */
   shell(id: DeptId): Shell | null {
     return this.built.find((s) => s.id === id) ?? null;
   }
 
-  /** Whether `id` is built and open to this save: by the races run (`DEPT_AT`), or by its own rule. */
+  /** Whether `id` is open to this save: by the races run (`DEPT_AT`), or by its own rule. */
   open(save: Save, id: DeptId, now: number): boolean {
     const s = this.shell(id);
     if (!s) return false;
@@ -92,7 +91,7 @@ export class Lab {
     return this.built.filter((s) => s.page && this.open(save, s.id, now));
   }
 
-  /** Fetch the rules of every department that is built, quietly; one that failed is asked for again the next
+  /** Fetch the rules of every department, quietly; one that failed is asked for again the next
    *  time. Never rejects. */
   async preload(): Promise<void> {
     await Promise.all(

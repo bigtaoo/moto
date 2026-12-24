@@ -32,9 +32,12 @@ export const ON_FIRST = (
   const r = e && e.getBoundingClientRect(); return !!r && r.height > 0 && r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; })`;
 /** U03 (§3.3.151): the cup race's card is road signs -- the place, the money plate (the fold, closed), the
  *  route sign and the main button on the first screen, the way to the menu inside the fold. The place is its
- *  post's box: a sign hung crooked (4th on) pokes its box's corners out, not the diamond drawn in it. */
+ *  post's box: a sign hung crooked (4th on) pokes its box's corners out, not the diamond drawn in it.
+ *  §3.3.204: and the button starts where the route sign ends -- it used to lie on the sign's last line. */
+const CLEAR = `document.querySelector('#results .again').getBoundingClientRect().top >= document.querySelector('#results .route').getBoundingClientRect().bottom - 1`;
 const ROAD = `!!document.querySelector('#results.road') && !document.querySelector('#results details.more[open]')
   && ${ON_FIRST('.post', 'summary.earn', '.route', '.again')}
+  && ${CLEAR}
   && [...document.querySelectorAll('#results .home')].every((h) => !!h.closest('details.more'))`;
 
 export class Checks {

@@ -105,7 +105,9 @@
 .route.win small { color: var(--yellow); }
 
 /* ---------- the main button: the countdown is a bar along its foot ---------- */
-#results.road .card .again { position: relative; margin: 0; min-height: 58px; box-shadow: var(--rim), 0 5px 0 var(--ink); }
+/* `bottom: auto`: the older cards' sticky button steps up over the scroll pill (style.ui.css), and here the same
+   38 px lifted it onto the route's last line on every card longer than the screen (§3.3.204) */
+#results.road .card .again { position: relative; bottom: auto; margin: 0; min-height: 58px; box-shadow: var(--rim), 0 5px 0 var(--ink); }
 #results.road .card .again:active { box-shadow: var(--rim), 0 1px 0 var(--ink); }
 #results.road .card .again.auto { background: var(--green); }
 /* the seconds stay in the button for a screen reader, clipped out of sight; the bar fills from the left */

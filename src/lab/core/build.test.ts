@@ -15,7 +15,7 @@ const { gapOf, shortOf } = await import('./gap');
 const { block, lab: game, Lab } = await import('./run');
 
 const old = (races = 40, more: object = {}): Save => parseSave(JSON.stringify({ v: 7, races, tier: 1, ...more }));
-const make = (id: Shell['id'], rules: Rules): Shell => ({ id, ready: true, rules: () => Promise.resolve({ rules }) });
+const make = (id: Shell['id'], rules: Rules): Shell => ({ id, rules: () => Promise.resolve({ rules }) });
 const labOf = async (...shells: Shell[]) => {
   const l = new Lab(shells);
   await l.preload();

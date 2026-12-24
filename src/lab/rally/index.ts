@@ -4,7 +4,6 @@ import type { Shell } from '../core/dept';
 
 export const shell: Shell = {
   id: 'rally',
-  ready: true,
   rules: () => import('./rules'),
   page: () => import('../../view/lab/rallyPage'),
 };

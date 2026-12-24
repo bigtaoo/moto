@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newsOf, shelf } from './unlocks';
 import { parseSave } from './meta';
-import { DEPT_AT, isOpen, keptAt, LAB_READY, labOpen, LOBBY_AT, OLD_AT, OPEN_AT, SYSTEMS, T06_AT } from './opens';
-import { SHELLS } from './lab/core/registry';
+import { DEPT_AT, isOpen, keptAt, labOpen, LOBBY_AT, OLD_AT, OPEN_AT, SYSTEMS, T06_AT } from './opens';
 import { shiftOpen } from './shift';
 import { freeOpen } from './free';
 import { dailyRaceOpen } from './dailyRace';
@@ -121,9 +120,8 @@ describe('the lab’s doors (G09)', () => {
     expect([Math.min(...at), Math.max(...at)]).toEqual([2, 60]);
   });
 
-  it('stand behind the More button only once a department is built', () => {
-    expect(LAB_READY).toBe(SHELLS.some((s) => s.ready && s.id !== 'core' && s.id !== 'lobby'));
+  it('stand behind the More button from race 4', () => {
     expect(labOpen({ races: LOBBY_AT - 1 })).toBe(false);
-    expect(labOpen({ races: LOBBY_AT })).toBe(LAB_READY);
+    expect(labOpen({ races: LOBBY_AT })).toBe(true);
   });
 });

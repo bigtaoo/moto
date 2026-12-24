@@ -29,10 +29,9 @@ const { callOff, examPower, heldPower, officeOf, paperOf, rules, sit, skipDue, s
 let mine = 1000;
 const POWER: Shell = {
   id: 'research',
-  ready: true,
   rules: () => Promise.resolve({ rules: { add: () => ({ attack: mine - 1000, defence: mine - 1000 }) } }),
 };
-const lab = new Lab([POWER, { id: 'licence', ready: true, rules: () => Promise.resolve({ rules }) }]);
+const lab = new Lab([POWER, { id: 'licence', rules: () => Promise.resolve({ rules }) }]);
 await lab.preload();
 
 beforeEach(() => {

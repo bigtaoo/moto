@@ -96,7 +96,7 @@ describe('the points', () => {
 });
 
 describe('taking them back', () => {
-  const whole = new Lab([{ id: 'train', ready: true, rules: async () => ({ rules }) }]);
+  const whole = new Lab([{ id: 'train', rules: async () => ({ rules }) }]);
 
   it('leaves the race’s block as it was before the first point', async () => {
     await whole.preload();

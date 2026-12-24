@@ -11,7 +11,7 @@ import { pack as packPiece } from '../../src/lab/gear/piece';
 import { pack as packTree, type TreeId } from '../../src/lab/train/tree';
 import { WEAPONS } from '../../src/lab/trophy/table';
 import { weekOf } from '../../src/weekly';
-import { BUILT } from '../grow/built';
+import { ALL } from '../grow/depts';
 import { support } from '../grow/crew';
 import { garage } from '../grow/garage';
 import { ladder } from '../grow/licence';
@@ -117,7 +117,7 @@ export function saveOf(s: State): Rec {
     cards: without(Object.fromEntries(Object.entries(cards).map(([k, n]) => [k, Math.floor(n)])), (n) => n > 0),
   };
   const lab: Rec = { core };
-  for (const id of BUILT) if (PARTS[id]) lab[id] = PARTS[id](s);
+  for (const id of ALL) if (PARTS[id]) lab[id] = PARTS[id](s);
   return {
     v: 7,
     races: s.runs,
@@ -135,7 +135,7 @@ export function saveOf(s: State): Rec {
   };
 }
 
-const has = new Set(BUILT);
+const has = new Set(ALL);
 console.log(
   JSON.stringify(
     Object.fromEntries(process.argv.slice(2).map((h) => [h, saveOf(play(player(1, Number(h) * PER_HOUR), has))])),

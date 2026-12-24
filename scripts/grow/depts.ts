@@ -1,5 +1,5 @@
 // Every department the plan has, in the order they open, and the three batches of content that change a
-// department's numbers without being one (G00). ./built.ts says which are in the game today.
+// department's numbers without being one (G00). grow-sim.ts holds the list to the game's own (src/lab/core/registry.ts).
 
 import { archive } from './archive';
 import { box } from './box';

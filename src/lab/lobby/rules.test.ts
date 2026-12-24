@@ -29,7 +29,7 @@ describe('the doors a race opened', () => {
   });
 
   it('are not named to a career older than the lab: it finds them ringed', () => {
-    const open = (['archive', 'box', 'mods'] as const).map((id) => ({ id, ready: true }));
+    const open = (['archive', 'box', 'mods'] as const).map((id) => ({ id }));
     const doors = vi.spyOn(lab, 'doors').mockReturnValue(open);
     const s = at(120);
     rules.first?.(s, 120);

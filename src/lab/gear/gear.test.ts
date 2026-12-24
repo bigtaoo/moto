@@ -330,7 +330,7 @@ describe('a line', () => {
 });
 
 describe('through the lab', () => {
-  const lab = new Lab([{ id: 'gear', ready: true, rules: () => Promise.resolve({ rules: R.rules }) }]);
+  const lab = new Lab([{ id: 'gear', rules: () => Promise.resolve({ rules: R.rules }) }]);
 
   it('opens with three gloves and one merge to make', async () => {
     const s = parseSave(JSON.stringify({ v: 7, races: 25, played: 25, cash: 5000 }));

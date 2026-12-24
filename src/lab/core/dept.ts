@@ -210,8 +210,6 @@ export interface SignModule {
 /** A department as the registry holds it. */
 export interface Shell {
   readonly id: DeptId;
-  /** Whether it is built. False: nothing of it is fetched, settled, drawn or given a place anywhere. */
-  readonly ready: boolean;
   readonly rules?: () => Promise<{ readonly rules: Rules }>;
   readonly page?: () => Promise<PageModule>;
   readonly row?: () => Promise<RowModule>;

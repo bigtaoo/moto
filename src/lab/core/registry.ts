@@ -1,7 +1,7 @@
 // G01: the departments of the crash lab, in the order everything goes in: a race is settled in it, the
 // results card's rows stand in it, the numbers are summed in it. The list is whole from the start, so a card
 // that builds a department changes its own shell and never this file. Safe to import from a node script
-// (scripts/grow/built.ts): a shell pulls in nothing.
+// (scripts/grow-sim.ts): a shell pulls in nothing.
 
 import type { Shell } from './dept';
 import { shell as core } from './index';

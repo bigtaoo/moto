@@ -5,7 +5,6 @@ import type { Shell } from '../core/dept';
 
 export const shell: Shell = {
   id: 'lobby',
-  ready: true,
   rules: () => import('./rules'),
   row: () => import('../../view/lab/lobbyRow'),
   sign: () => import('../../view/lab/signPage'),

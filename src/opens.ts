@@ -30,12 +30,8 @@ export const OPEN_AT = {
  *  player's first races are results and the next race, and nothing in between. */
 export const LOBBY_AT = 4;
 
-/** Whether any department is built (`ready` in its shell; unlocks.test.ts holds the two together). Until
- *  one is, the button stays "More" and the page behind it what it was. A constant of its own because the first
- *  screen may not pull in the registry. */
-export const LAB_READY: boolean = true;
 /** Whether the More button is the lab's door for this save. */
-export const labOpen = (save: Pick<Save, 'races'>): boolean => LAB_READY && save.races >= LOBBY_AT;
+export const labOpen = (save: Pick<Save, 'races'>): boolean => save.races >= LOBBY_AT;
 
 /** The same for the departments of the lab. One that is not here opens by a rule of its own (`Rules.open`,
  *  src/lab/core/dept.ts), and one that is not built yet has no place anywhere (src/lab/core/run.ts `open`). */

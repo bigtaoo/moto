@@ -118,7 +118,7 @@ describe('buying', () => {
     const shell = vi.spyOn(lab, 'shell').mockReturnValue(null);
     expect(classNow(s)).toBe(0);
     expect(buy(s, 'strike', 4)).toBe(false);
-    shell.mockReturnValue({ id: 'licence', ready: true } as Shell);
+    shell.mockReturnValue({ id: 'licence' } as Shell);
     expect(classNow(s)).toBe(2);
     expect(buy(s, 'strike', 4)).toBe(true);
   });
@@ -162,7 +162,7 @@ describe('basic research (G22)', () => {
     const s = rich({ ...all, ...record });
     give(s, { cash: 1e9, data: 1e6 }, 'core.bonus');
     s.reborn = 6;
-    vi.spyOn(lab, 'shell').mockReturnValue({ id: 'licence', ready: true } as Shell);
+    vi.spyOn(lab, 'shell').mockReturnValue({ id: 'licence' } as Shell);
     return s;
   };
 

@@ -37,7 +37,7 @@ describe('the lobby’s words', () => {
     for (const s of SHELLS) {
       if (s.id === 'core' || s.id === 'lobby') continue;
       expect(files['./lab/lobby/en.lobby.ts'][s.id], s.id).toBeTruthy();
-      if (!s.ready || !s.page) continue;
+      if (!s.page) continue;
       expect(files[`./lab/${s.id}/en.${s.id}.ts`], s.id).toMatchObject({
         what: expect.any(String),
         first: expect.any(String),

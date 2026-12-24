@@ -77,7 +77,7 @@ describe('the page', () => {
     const done = { structure: [5, 5, 5] };
     const shell = vi.spyOn(lab, 'shell').mockReturnValue(null);
     expect(bodyHtml(fresh(done))).toContain('Layers 4–15 come with the next licences');
-    shell.mockReturnValue({ id: 'licence', ready: true } as Shell);
+    shell.mockReturnValue({ id: 'licence' } as Shell);
     expect(bodyHtml(fresh(done))).toContain('Layer 4 opens at: Class C');
     const s = fresh({ structure: Array(15).fill(5) });
     s.reborn = 6;
@@ -85,7 +85,7 @@ describe('the page', () => {
   });
 
   it('sells basic research under a finished line, and never stops (G22)', () => {
-    vi.spyOn(lab, 'shell').mockReturnValue({ id: 'licence', ready: true } as Shell);
+    vi.spyOn(lab, 'shell').mockReturnValue({ id: 'licence' } as Shell);
     const s = fresh({ strike: Array(15).fill(5), basic: { strike: 5 } }, { cash: 1e9, data: 1e5 });
     s.reborn = 6;
     open({ app: {} as HTMLElement, save: s, changed: () => {}, go: () => {} } as Host);

@@ -1,9 +1,9 @@
 // G09: the crash lab's lobby, the page behind the title's More button: the departments that are open, then what
-// the More page always held (src/view/lab/lobbyParts.ts). Before race 4 (`labOpen`, src/opens.ts), and while no
-// department is built, it is the More page as it was. A department's page is laid over it, so closing that one
+// the More page always held (src/view/lab/lobbyParts.ts). Before race 4 (`labOpen`, src/opens.ts) it is the
+// More page as it was. A department's page is laid over it, so closing that one
 // comes back here.
 //
-// A department puts itself here by being `ready`, open and having a page: its plate wears its icon, its name, a
+// A department puts itself here by being open and having a page: its plate wears its icon, its name, a
 // ring until the player has been in, and a dot when something waits. One with a line for the top of the lobby
 // (`Shell.strip`) gets that too. No department's name appears in this file.
 
