@@ -11,7 +11,7 @@ import { foeOf } from '../core/build';
 import { type Floor, floorOf, KINDS, RULES } from './floors';
 import { judge, newTally, note, sofar, under } from './judge';
 import { blockAt, floorOpts } from './ride';
-import { bits, cleared, starsIn, starsOf, towerOf, weekly } from './run';
+import { bits, cleared, OLD, starsIn, starsOf, towerOf, turn, weekly } from './run';
 import { askedFor, BOSS_EVERY, cellOf, crateAt, FLOORS, PER_CLASS, STAR_STEP, WEEKLY } from './table';
 
 const all = Array.from({ length: FLOORS }, (_, i) => floorOf(i + 1));
@@ -188,13 +188,14 @@ describe('the save', () => {
   const read = (tower: unknown) => towerOf(parseSave(JSON.stringify({ v: 7, races: 40, lab: { tower } })));
 
   it('starts empty, and from what it can read of a broken one', () => {
-    expect(read(undefined)).toEqual({ s: '', got: 0, wk: { w: 0, n: 0 } });
-    expect(read({ s: 12, got: -1, wk: 'x' })).toEqual({ s: '', got: 0, wk: { w: 0, n: 0 } });
+    expect(read(undefined)).toEqual({ s: '', got: 0, wk: { w: 0, n: 0 }, old: [] });
+    expect(read({ s: 12, got: -1, wk: 'x' })).toEqual({ s: '', got: 0, wk: { w: 0, n: 0 }, old: [] });
     // from the first digit that is none of ours up, the floors are not cleared
     expect(read({ s: '1370011', got: 1, wk: { w: 3000, n: 99 } })).toEqual({
       s: '137',
       got: 1,
       wk: { w: 3000, n: WEEKLY },
+      old: [],
     });
     expect(cleared(read({ s: '7'.repeat(300) }))).toBe(FLOORS);
     expect(read({ got: 999 }).got).toBe((FLOORS * 3) / STAR_STEP);
@@ -207,9 +208,21 @@ describe('the save', () => {
     expect([weekly(t, 3000), weekly(t, 3001)]).toEqual([4, 0]);
   });
 
-  it('weighs what it was given to: under 400 bytes with everything', () => {
-    const full = { s: '7'.repeat(FLOORS), got: 24, wk: { w: 3000, n: 10 } };
+  it('knows two years of weeks gone by, the oldest forgotten first, and drops what it cannot read', () => {
+    const old = Array.from({ length: 110 }, (_, i) => [2900 + i, 10]);
+    const t = read({ wk: { w: 3010, n: 4 }, old: [...old, 'x', [null, 3], [3009, 1e9]] });
+    expect(t.old).toHaveLength(OLD);
+    expect([weekly(t, 2900), weekly(t, 2950), weekly(t, 3009), weekly(t, 3010)]).toEqual([0, 10, WEEKLY, 4]);
+    expect(read({ old: { a: 1 } }).old).toEqual([]);
+    turn(t, 3011, 1);
+    expect([t.old.length, t.wk, weekly(t, 3010)]).toEqual([OLD, { w: 3011, n: 1 }, 4]);
+  });
+
+  it('weighs what it was given to: under 400 bytes with everything, and ten a week for two years', () => {
+    const full = { s: '7'.repeat(FLOORS), got: 24, wk: { w: 3000, n: 10 }, old: [] };
     expect(JSON.stringify(full).length).toBeLessThan(400);
+    const old = Array.from({ length: OLD }, (_, i) => [3000 + i, 10]);
+    expect(JSON.stringify(old).length).toBeLessThan(1100);
     expect([crateAt(25), crateAt(100), crateAt(600)]).toEqual(['paper', 'iron', 'safe']);
   });
 });

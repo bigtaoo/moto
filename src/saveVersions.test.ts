@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { SPARE_DAYS } from './clock';
 import { keptAt, OLD_AT, T06_AT } from './opens';
 import { parseSave, readSave } from './meta';
 import { migrate, SAVE_V } from './saveVersions';
@@ -36,6 +37,9 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   // T05 (still v5, an added field): no latest day seen yet (src/clock.ts)
   expect(s.clock).toBe(0);
   delete s.clock;
+  // §3.3.206 (still v7, an added field): as many new days left as a new save has
+  expect(s.clockLeft).toBe(SPARE_DAYS);
+  delete s.clockLeft;
   // T06 (v5 -> v6): the systems the old unlock table had already opened stay open (src/opens.ts)
   // G09: and what T06's table had open, now that some of it opens later
   const n = s.races as number;

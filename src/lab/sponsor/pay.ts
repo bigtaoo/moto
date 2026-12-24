@@ -4,15 +4,11 @@
 import { armsShown } from '../../garageRules';
 import { give as own, type Look, SPONSOR_HATS, SPONSOR_PAINTS } from '../../wardrobe';
 import type { LabSave } from '../core/dept';
-import { price } from '../core/price';
 import type { CardId } from '../core/state';
 import { give } from '../core/wallet';
-import { room } from '../mods/stars';
+import { deal } from '../mods/deal';
 import { doneBy, firstPrize } from './record';
 import { type Deal, EXTRA, PAYS, REP_GIFT, repAt } from './terms';
-
-/** Cash for a card nothing has room for (design §5.2). */
-const CARD_CASH = 150;
 
 export interface Paid {
   cash: number;
@@ -25,7 +21,7 @@ export interface Paid {
 export const cashOf = (save: LabSave, d: Deal): number => Math.round((firstPrize(save) * PAYS[d.z]) / 10) * 10;
 
 /** Pay for contract `d`, the `n`-th done: the cards go to what is in use, the ride and a weapon in turn, and
- *  past their last star to whatever has room. */
+ *  past their last star to whatever has room, or to the plates of the ride once nothing has (§3.3.206). */
 export function pay(save: LabSave, d: Deal, n: number): Paid {
   const p: Paid = { cash: cashOf(save, d), data: 0, iron: 0, cards: [] };
   if (d.x === 'data') p.data = EXTRA.data;
@@ -34,14 +30,7 @@ export function pay(save: LabSave, d: Deal, n: number): Paid {
     const rides = [save.garage.cur, ...save.garage.owned].map((i) => `r${i}` as CardId);
     const open = armsShown(save); // G17: not the weapons of classes to come
     const arms = Array.from({ length: open }, (_, i) => `w${(n + i) % open}` as CardId);
-    let left: number = EXTRA.cards;
-    for (const id of new Set(n % 2 ? [...arms, ...rides] : [...rides, ...arms])) {
-      const k = Math.min(left, room(save, id));
-      if (k > 0) p.cards.push([id, k]);
-      left -= Math.max(0, k);
-      if (!left) break;
-    }
-    p.cash += left * price(save, CARD_CASH);
+    p.cards = deal(save, n % 2 ? [...arms, ...rides] : [...rides, ...arms], EXTRA.cards, rides[0]);
   }
   give(
     save,

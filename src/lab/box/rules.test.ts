@@ -8,14 +8,17 @@ import { DIVISIONS } from '../../sim/ladder';
 import type { World } from '../../sim/world';
 import type { RaceKind, Shell } from '../core/dept';
 import { coreOf, hasPart } from '../core/state';
+import { price } from '../core/price';
 import { give } from '../core/wallet';
+import { pack, roll } from '../gear/piece';
 
 const h = vi.hoisted(() => ({ events: [] as [string, Record<string, unknown>][] }));
 vi.mock('../../funnel', () => ({ event: (n: string, m: Record<string, unknown>) => h.events.push([n, m]) }));
 
 const { Lab } = await import('../core/run');
 const { bayOf } = await import('./bay');
-const { envOf } = await import('./draw');
+const { draw, envOf } = await import('./draw');
+const { CARDS, CASH, DATA } = await import('./table');
 const { bench, collect, progress, rules, take, waiting } = await import('./rules');
 
 const BOX: Shell = { id: 'box', rules: () => Promise.resolve({ rules }) };
@@ -257,5 +260,50 @@ describe('a save that came in broken', () => {
       { ...good, kind: 'iron' }, // none of those waiting
     ];
     for (const out of bad) expect(read({ have, out }).out, JSON.stringify(out)).toBeNull();
+  });
+});
+
+describe('a crate on the bench with more in it than crates hold (§3.3.206)', () => {
+  const bench9 = (things: object[], kind: string, more: object = {}): Save =>
+    parseSave(JSON.stringify({ v: 7, ...more, lab: { box: { have: { [kind]: 1 }, out: { kind, things } } } }));
+
+  it('is read as the most one of its kind could', () => {
+    const big = { cash: 1e9, data: 1e9 };
+    const things = [
+      { is: 'cards', ...big, id: 'r0', n: 1e9 },
+      { is: 'cash', ...big },
+      { is: 'data', ...big },
+    ];
+    for (const kind of ['paper', 'iron', 'safe'] as const)
+      for (const reborn of [0, 6]) {
+        const s = bench9(things, kind, { reborn });
+        const size = CARDS[kind] / CARDS.paper;
+        const got = bayOf(s).out?.things;
+        expect(got?.map((t) => [t.cash, t.data, t.n])).toEqual([
+          [0, 0, CARDS[kind] + 1],
+          [price(s, CASH * size), 0, undefined],
+          [0, DATA * size, undefined],
+        ]);
+      }
+    // three pieces of gear are a safe's; paper has none
+    const g = pack(roll(0));
+    const gear = [{ is: 'gear', cash: 0, data: 0, g, n: 3 }, ...things.slice(1)];
+    expect(bayOf(bench9(gear, 'safe')).out?.things[0].n).toBe(3);
+    expect(bayOf(bench9(gear, 'iron')).out?.things[0].n).toBe(1);
+    expect(bayOf(bench9(gear, 'paper')).out).toBeNull();
+  });
+
+  it('and every crate there is comes back as it was', () => {
+    for (const kind of ['paper', 'iron', 'safe'] as const)
+      for (const cards of [true, false])
+        for (const extra of [0, 1])
+          for (let no = 0; no < 40; no++) {
+            const s = parseSave(JSON.stringify({ v: 7, reborn: no % 7, races: 400 }));
+            const b = bayOf(s);
+            Object.assign(b, { seed: 7, no, have: { ...b.have, [kind]: 1 } });
+            const things = draw(s, b, kind, { cards, extra, gear: no % 2 > 0 });
+            b.out = { kind, things };
+            expect(bayOf(again(s)).out).toEqual({ kind, things });
+          }
   });
 });

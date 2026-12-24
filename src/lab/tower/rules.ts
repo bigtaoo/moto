@@ -16,7 +16,7 @@ import { grant } from '../gear/grant';
 import type { Piece, Rng } from '../gear/piece';
 import { type Floor, floorOf } from './floors';
 import { judge, type Tally, type Verdict } from './judge';
-import { bits, cleared, starsOf, type Tower, towerOf, weekly } from './run';
+import { bits, cleared, starsOf, type Tower, towerOf, turn, weekly } from './run';
 import * as T from './table';
 
 /** What a floor pays a place, before the career's own class: the stage's purse at the floor's class. */
@@ -108,7 +108,7 @@ export function finish(
   const was = top ? 0 : bits(t, no);
   const now = v.stars | was;
   const first = v.stars > 0 && !was;
-  if (top && first) t.wk = { w: week, n: no - T.FLOORS };
+  if (top && first) turn(t, week, no - T.FLOORS);
   if (!top && now !== was) t.s = t.s.slice(0, no - 1) + now + t.s.slice(no);
   const done: Done = {
     f,

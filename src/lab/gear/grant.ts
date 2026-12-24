@@ -10,20 +10,17 @@
 
 import type { Save } from '../../meta';
 import { hasPart } from '../core/state';
-import { give, type Source, TRAY } from '../core/wallet';
+import { give, type Source } from '../core/wallet';
 import { pack, type Piece, type Rng, roll } from './piece';
 import { collect } from './store';
 
-/** Give these very pieces. Before the gear store opens they wait in the ledger, 200 at most (wallet.ts TRAY), and are
- *  in the backpack the moment it does. The caller stores the save. */
+/** Give these very pieces. Before the gear store opens they wait in the ledger and are in the backpack
+ *  the moment it does. The caller stores the save. */
 export function grantPieces(save: Save, got: readonly Piece[], src: Source): void {
   // not before `Rules.first`: that fills the part, and only while there is none
   const open = hasPart(save, 'gear');
+  give(save, { gear: got.map(pack) }, src);
   if (open) collect(save);
-  for (let i = 0; i < got.length; i += TRAY) {
-    give(save, { gear: got.slice(i, i + TRAY).map(pack) }, src);
-    if (open) collect(save);
-  }
 }
 
 /** Give `n` pieces as content of class `cls` drops them, and say which. */

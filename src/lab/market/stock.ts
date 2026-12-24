@@ -1,18 +1,20 @@
 // G15: what is on the six stalls. The save's seed and the day decide it, and it is written down when the player
 // comes in, so a race run or a ride bought meanwhile changes nothing on the stalls. Only what the player can use
-// is sold: cards that still have a star to go to, gear once its department is open, a look not owned yet.
+// is sold: cards that still have a star to go to (or a plate, once none has), gear once its department is open, a look not owned yet.
 
 import { gameNow, HEAL_DAYS } from '../../clock';
 import type { Save } from '../../meta';
 import { dayOf } from '../../metrics';
 import { wearTier } from '../../shop';
 import { count as looks, owns, source, type Look } from '../../wardrobe';
-import { mates, pool } from '../box/draw';
+import { WEAPONS } from '../box/bay';
+import { mates, pool, rideCard } from '../box/draw';
+import { isCard } from '../core/cards';
 import { classOf } from '../core/price';
 import { type Lab, lab } from '../core/run';
 import { type CardId, count, isRec } from '../core/state';
 import { pack, roll, unpack } from '../gear/piece';
-import { room } from '../mods/stars';
+import { plated, room } from '../mods/stars';
 import { FREE, FREE_AT, LOT, SPARE_DAYS, type Stall, STALLS } from './table';
 
 /** What lies on a stall. `cash` is only ever on the free one. */
@@ -58,6 +60,14 @@ function cardsFor(save: Save, n: number, now: number, l: Lab): CardId[] {
   return [...pool(save), ...mates(save, now, l)].filter((id) => room(save, id) >= n);
 }
 
+/** What can be plated instead, once no star anywhere is left for a stall (§3.3.206): the ride in use, then the weapon
+ *  carried, for a plate works on nothing else; past those two whatever there is. As a crate's cards (box/draw.ts). */
+function platesFor(save: Save, now: number, l: Lab): { first: CardId[]; all: CardId[] } {
+  const all = l.open(save, 'mods', now) ? pool(save).filter(plated) : [];
+  const arm: CardId[] = save.carry ? [`w${WEAPONS.indexOf(save.carry)}`] : [];
+  return { first: [rideCard(save), ...arm].filter((id) => all.includes(id)), all };
+}
+
 /** The looks the garage would sell by now and the player has not got. */
 const looksFor = (save: Save): Look[] =>
   KINDS.flatMap((k) =>
@@ -80,8 +90,12 @@ function draw(save: Save, seed: number, no: number, kept: readonly (Good | null)
   const pick = <T>(of: readonly T[], roll01: () => number): T => of[Math.floor(roll01() * of.length)];
   const cards = (n: number, rng: () => number): Good | null => {
     const used = out.flatMap((g) => (g?.k === 'cards' ? [g.id] : []));
-    const open = cardsFor(save, n, now, l).filter((id) => !used.includes(id));
-    return open.length ? { k: 'cards', id: pick(open, rng), n } : null;
+    const free = (ids: CardId[]): CardId[] => ids.filter((id) => !used.includes(id));
+    const open = free(cardsFor(save, n, now, l));
+    if (open.length) return { k: 'cards', id: pick(open, rng), n };
+    const plates = platesFor(save, now, l);
+    const id = free(plates.first)[0] ?? pick(free(plates.all), rng);
+    return id ? { k: 'cards', id, n } : null;
   };
   STALLS.forEach((stall, i) => {
     if (out[i]) return;
@@ -112,8 +126,7 @@ function draw(save: Save, seed: number, no: number, kept: readonly (Good | null)
 function goodOf(v: unknown, i: number): Good | null {
   if (!isRec(v)) return null;
   const n = i === FREE_AT ? FREE : LOT;
-  if (v.k === 'cards' && typeof v.id === 'string' && /^[rwm]\d$/.test(v.id))
-    return { k: 'cards', id: v.id as CardId, n };
+  if (v.k === 'cards' && isCard(v.id)) return { k: 'cards', id: v.id, n };
   if (i === FREE_AT) return v.k === 'cash' ? { k: 'cash' } : null;
   if (v.k === 'gear' && unpack(v.g)) return { k: 'gear', g: v.g as number };
   if (v.k === 'iron') return { k: 'iron' };
@@ -123,9 +136,14 @@ function goodOf(v: unknown, i: number): Good | null {
   return null;
 }
 
-/** Whether a good not sold yet can still be: the star may have filled up since, the look been bought elsewhere. */
-function sells(save: Save, g: Good, now: number, l: Lab): boolean {
-  if (g.k === 'cards') return cardsFor(save, g.n, now, l).includes(g.id);
+/** Whether a good not sold yet can still be: the star may have filled up since, the look been bought elsewhere.
+ *  `others`: whose cards lie on the other stalls. Cards for a plate stay only while no star takes a lot of them. */
+function sells(save: Save, g: Good, others: readonly CardId[], now: number, l: Lab): boolean {
+  if (g.k === 'cards') {
+    const open = cardsFor(save, g.n, now, l);
+    if (open.includes(g.id)) return true;
+    return open.every((id) => others.includes(id)) && platesFor(save, now, l).all.includes(g.id);
+  }
   if (g.k === 'gear') return l.open(save, 'gear', now);
   if (g.k === 'look') return !owns(save, { k: g.w, i: g.i });
   return true;
@@ -160,9 +178,10 @@ export function stockAt(save: Save, now = gameNow(), l: Lab = lab): Stock {
     from,
   };
   const had = Array.isArray(r.goods) ? r.goods : [];
-  const kept = STALLS.map((_, i) => {
-    const g = goodOf(had[i], i);
-    return g && (sold.includes(i) || sells(save, g, now, l)) ? g : null;
+  const read = STALLS.map((_, i) => goodOf(had[i], i));
+  const kept = read.map((g, i) => {
+    const others = read.flatMap((x, j) => (x?.k === 'cards' && j !== i ? [x.id] : []));
+    return g && (sold.includes(i) || sells(save, g, others, now, l)) ? g : null;
   });
   return { ...s, goods: draw(save, seed, drawNo(s), kept, now, l) };
 }

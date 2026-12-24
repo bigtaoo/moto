@@ -12,6 +12,7 @@ import {
   FEATS,
   type Level,
   levelOf,
+  MASTER_CASH,
   MEDALS,
   POINTS,
   RIDE_AT,
@@ -64,14 +65,25 @@ function lastOf(v: unknown): LastRace | null {
   if (!isRec(v) || !Array.isArray(v.pts) || v.pts.length !== ROSTER.length + 1) return null;
   const [cls, div, of] = [count(v.cls), count(v.div), count(v.of)];
   const pts = v.pts.map(count);
-  if (cls === null || div === null || !of || pts.includes(null)) return null;
+  if (cls === null || cls >= CLASSES || div === null || div >= ROADS || !of || pts.includes(null)) return null;
   return { cls, div, of, pts: pts as number[] };
 }
 
+/** All the levels of mastery, medals and tiers there are: nobody has more coming than that. */
+const ALL = {
+  master: RIDES * RIDE_AT.length + WEAPONS.length * WEAPON_AT.length,
+  medals: CLASSES * ROADS * MEDALS,
+  feats: FEATS.reduce((n, f) => n + f.steps.length, 0),
+};
+
+/** The cash is for the levels of mastery, so it can be no more than those pay in full. */
 function oweOf(v: unknown): Owe | null {
   if (!isRec(v)) return null;
-  const cash = count(v.cash);
-  return cash ? { master: count(v.master) ?? 0, medals: count(v.medals) ?? 0, feats: count(v.feats) ?? 0, cash } : null;
+  const [master, medals, feats] = (['master', 'medals', 'feats'] as const).map((k) =>
+    Math.min(ALL[k], count(v[k]) ?? 0),
+  );
+  const cash = Math.min(master * MASTER_CASH, count(v.cash) ?? 0);
+  return cash ? { master, medals, feats, cash } : null;
 }
 
 export function read(save: LabSave): Room {

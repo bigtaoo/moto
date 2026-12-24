@@ -15,7 +15,7 @@ const { grant, grantPieces } = await import('./grant');
 const { fused, levelPrice, pack, roll, unpack, worth } = await import('./piece');
 const R = await import('./rules');
 const { charmOf, outfitAdd, setAdd } = await import('./stats');
-const { roomOf, storeOf, waitingOf, wornOf } = await import('./store');
+const { collect, roomOf, storeOf, waitingOf, wornOf } = await import('./store');
 const T = await import('./table');
 
 type P = import('./piece').Piece;
@@ -180,6 +180,7 @@ describe('the backpack', () => {
           R.wearBest(s);
         }
       }
+      s.reborn = 6;
       for (let i = 0; i < 6; i++) storeOf(s).lv[i] = 100;
       const size = JSON.stringify(s.lab.gear).length + JSON.stringify(coreOf(s).gear).length;
       expect(size, `tidy ${tidy}`).toBeLessThan(6000);
@@ -358,5 +359,26 @@ describe('through the lab', () => {
     give(s, { gear: [pack(piece(4))] }, 'rally.stage');
     R.rules.settle?.(s, { kind: 'cup' } as never);
     expect([storeOf(s).bag.length, coreOf(s).gear.length]).toEqual([1, 0]);
+  });
+});
+
+describe('what the save may say (§3.3.206)', () => {
+  const read = (reborn: number, lv: unknown[], gear: number[] = []): Save =>
+    parseSave(JSON.stringify({ v: 7, reborn, races: 60, lab: { gear: { lv }, core: { played: 60, gear } } }));
+
+  it('a slot stands no higher than the licence lets it', () => {
+    T.LEVELS.forEach((top, reborn) => {
+      expect(storeOf(read(reborn, [100, 1e6, top, top - 1, 0, 3])).lv).toEqual([top, top, top, top - 1, 0, 3]);
+    });
+  });
+
+  it('gear that waited in the ledger all comes in, however much of it', () => {
+    const s = read(0, [], Array(450).fill(pack(piece(0, 0))));
+    let n = 0;
+    collect(s, () => 0);
+    expect(coreOf(s).gear).toEqual([]);
+    // three of a kind become one of the next: count back what each was made of
+    for (const p of storeOf(s).bag) n += 3 ** (unpack(p)?.q ?? 0);
+    expect(n).toBe(450);
   });
 });

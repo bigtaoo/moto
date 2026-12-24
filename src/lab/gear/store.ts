@@ -5,17 +5,18 @@
 
 import type { Save } from '../../meta';
 import { gearSlots } from '../archive/levels';
+import { classOf } from '../core/price';
 import { count, part } from '../core/state';
 import { takeGear } from '../core/wallet';
 import { fused, pack, type Piece, type Rng, unpack } from './piece';
-import { BAG, BEST, MERGE, SLOTS, TOP_LEVEL, WAITING } from './table';
+import { BAG, BEST, LEVELS, MERGE, SLOTS, WAITING } from './table';
 
 export interface Store {
   /** By slot; not counted in the backpack. */
   worn: (number | null)[];
   /** Oldest first; those past `roomOf` wait. */
   bag: number[];
-  /** By slot. */
+  /** By slot; no higher than the licence class lets a slot go (`LEVELS`). */
   lv: number[];
 }
 
@@ -27,7 +28,7 @@ export function storeOf(save: Save): Store {
   const [worn, lv] = [p.worn, p.lv].map((v) => (Array.isArray(v) ? (v as unknown[]) : []));
   p.worn = SLOTS.map((_, i) => (unpack(worn[i])?.slot === i ? worn[i] : null));
   p.bag = pieces(p.bag);
-  p.lv = SLOTS.map((_, i) => Math.min(TOP_LEVEL, count(lv[i]) ?? 0));
+  p.lv = SLOTS.map((_, i) => Math.min(LEVELS[classOf(save)], count(lv[i]) ?? 0));
   return p as unknown as Store;
 }
 
@@ -56,7 +57,7 @@ function squeeze(list: readonly number[], rng: Rng): number[] {
   return out.map(pack);
 }
 
-/** Bring in what the ledger holds. Whether anything came. */
+/** Bring in all the ledger holds. Whether anything came. */
 export function collect(save: Save, rng: Rng = Math.random): boolean {
   const s = storeOf(save);
   const came = takeGear(save);

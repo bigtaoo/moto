@@ -9,14 +9,12 @@ import { PRIZE } from '../../sim/config';
 import * as L from '../../sim/ladder';
 import { weekOf } from '../../weekly';
 import { rideCard } from '../box/draw';
-import { SPARE } from '../box/table';
 import type { LabSave, Rules } from '../core/dept';
-import { classOf, price } from '../core/price';
+import { classOf } from '../core/price';
 import { type CardId, hasPart } from '../core/state';
 import { give } from '../core/wallet';
 import { grant } from '../gear/grant';
 import type { Piece, Rng } from '../gear/piece';
-import { room } from '../mods/stars';
 import { type Hunt, huntOf, sumOf } from './state';
 import { bossIn, BOSSES, cellOf, floorAt, FULL, KEEP, LINES, over, PAY, PRIZES, startAt } from './table';
 
@@ -26,7 +24,7 @@ export interface Paid {
   n: number;
   data: number;
   cards: { id: CardId; n: number } | null;
-  /** The money for cards that have nowhere to go. */
+  /** The money for cards that have nowhere to go: none since §3.3.206, for they are kept. */
   spare: number;
   gear: Piece[];
 }
@@ -43,12 +41,10 @@ function owed(save: Save, p: Hunt, rng: Rng): Paid {
     gear += z.gear;
   }
   if (!paid.n) return paid;
-  // for the ride in use; what its last star does not need is money, as in a crate (src/lab/box/draw.ts)
+  // for the ride in use, all of them: past its last star they are for its plates, as a crate's are (§3.3.206)
   const id = rideCard(save);
-  const n = Math.min(cards, room(save, id));
-  if (n) paid.cards = { id, n };
-  paid.spare = price(save, SPARE) * (cards - n);
-  give(save, { cash: paid.spare, data: paid.data, cards: n ? { [id]: n } : {} }, 'hunt.line');
+  if (cards) paid.cards = { id, n: cards };
+  give(save, { data: paid.data, cards: { [id]: cards } }, 'hunt.line');
   if (gear) paid.gear = grant(save, gear, cellOf(p.lv).cls, 'hunt.line', rng);
   return paid;
 }

@@ -16,7 +16,7 @@ vi.mock('../../funnel', () => ({
 
 const { rules, claim, ON_CARD } = await import('./rules');
 const { contractSlots, gearSlots, levelOf, standOf, trainPoints } = await import('./levels');
-const { waiting } = await import('./pay');
+const { lend, waiting } = await import('./pay');
 const { totalTo } = await import('./road');
 type Note = import('./rules').Note;
 
@@ -143,6 +143,11 @@ describe('the first ten levels', () => {
     s.garage.owned.push(1);
     run(s);
     expect([(s.lab.archive as { cart?: number }).cart, coreOf(s).cards.r1]).toEqual([undefined, 2]);
+    // the cart has every star by then: its cards are kept all the same (§3.3.206)
+    const t = at(16, { garage: { cur: 0, owned: [0, 1] } });
+    Object.assign(t.lab, { mods: { stars: { r1: 6 } }, archive: { ...(t.lab.archive as object), cart: 1 } });
+    lend(t);
+    expect(coreOf(t).cards.r1).toBe(2);
   });
 });
 
@@ -178,13 +183,14 @@ describe('weapons for free', () => {
 });
 
 describe('cards', () => {
-  it('go to what still has a star to get, and turn into cash when nothing has', () => {
+  it('go to what still has a star to get, and wait for a plate on the ride when nothing has (§3.3.206)', () => {
     const full: Record<string, number> = {};
     const s0 = at(11);
     for (const id of ['r0', ...Object.keys(WEAPON).map((_, i) => `w${i}`)]) full[id] = room(s0, id as `r${number}`);
     const s = at(11, { cash: 0, lab: { core: { played: 0, cards: full }, archive: { xp: totalTo(12), got: 11 } } });
     const loot = claim(s);
-    expect([loot?.cards, loot?.cash, s.cash]).toEqual([{}, 600, 600]);
+    expect([loot?.cards, loot?.cash, s.cash]).toEqual([{ r0: 4 }, 0, 0]);
+    expect(coreOf(s).cards.r0).toBe(full.r0 + 4);
     const t = at(15);
     (t.lab.archive as Record<string, unknown>).xp = totalTo(16);
     expect(Object.keys(claim(t)?.cards ?? {})[0]).toMatch(/^w/);

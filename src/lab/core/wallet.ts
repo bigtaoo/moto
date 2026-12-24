@@ -26,9 +26,6 @@ export interface Purse {
 /** Who moved it: a department, and what for if it has several reasons (`archive.level`, `box.ad`). */
 export type Source = DeptId | `${DeptId}.${string}`;
 
-/** Gear waiting for the backpack; G11 empties it at every settlement, so this is a stop, not a size. */
-export const TRAY = 200;
-
 interface Moved {
   cash: number;
   data: number;
@@ -77,9 +74,8 @@ export function give(save: Save, p: Purse, src: Source): void {
     c.cards[id] = (c.cards[id] ?? 0) + n;
     cards += n;
   }
-  const gear = (p.gear ?? [])
-    .filter((g) => Number.isSafeInteger(g) && g >= 0)
-    .slice(0, Math.max(0, TRAY - c.gear.length));
+  // however many: the gear store takes them all in, and merges what it has no room for (§3.3.206)
+  const gear = (p.gear ?? []).filter((g) => Number.isSafeInteger(g) && g >= 0);
   c.gear.push(...gear);
   let boxes = 0;
   for (const k of BOX_KINDS) {
@@ -121,8 +117,9 @@ export function spend(save: Save, p: Purse, src: Source): boolean {
   return true;
 }
 
-/** Hand up to `most` pieces of waiting gear over to the backpack, oldest first (G11). The rest wait on. */
-export const takeGear = (save: Save, most = TRAY): number[] => coreForWallet(save).gear.splice(0, Math.max(0, most));
+/** Hand the waiting gear over to the backpack, oldest first (G11): all of it, or up to `most` pieces. */
+export const takeGear = (save: Save, most = Infinity): number[] =>
+  coreForWallet(save).gear.splice(0, Math.max(0, most));
 
 /** Hand every waiting box over to the test bay (G05). */
 export function takeBoxes(save: Save): Partial<Record<BoxKind, number>> {
