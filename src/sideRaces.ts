@@ -44,12 +44,15 @@ export function finishFree(c: SideCtx, w: World, f: Free, falls: number): void {
   r.day = raceDay(c.save, today(), 'free'); // S19
   storeSave(c.save);
   tallyLater(c.save, w, falls);
-  r.lab = labEnd(c.save, 'free', { w, falls, paid: r.paid });
+  r.lab = labEnd(c.save, 'free', { w, falls, paid: Math.max(0, r.paid - f.stake) }); // a stake come back is no pay
   funnel.event('free_end', { place: r.place, stake: r.stake, paid: r.paid, div: f.road ?? f.div, tier: f.tier });
   c.shown();
+  let gone = false;
   c.results.showFree(r, c.save, {
     again: () => {
-      if (c.save.cash >= f.stake) {
+      // once: the second tap of a double one, while the cover comes down, would take a second stake
+      if (!gone && c.save.cash >= f.stake) {
+        gone = true;
         c.stake(f);
         c.next('free_end');
       }

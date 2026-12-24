@@ -486,4 +486,6 @@ export const LATE: LateTable = {
   hz_cup: 'Dev fincan',
   hz_sled: 'Test kızağı',
   ...CAREER,
+  // S215: a free race's odds against the ride
+  freeEase: 'Aracın bir pist için ne kadar iyiyse, o pist o kadar az öder.',
 };

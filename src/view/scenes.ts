@@ -6,7 +6,7 @@ import { icon } from './icons';
 import { openPage } from './subpage';
 import { t, money } from '../i18n';
 import { tl } from '../i18n/late';
-import { scenes, stakes, FREE_BACK, type Free, type Scene } from '../free';
+import { scenes, freeStakes, FREE_BACK, type Free, type Scene } from '../free';
 import { reached } from '../garageRules';
 import type { Save } from '../meta';
 import { ghostBlock, ghostMark, wireGhost, type Stage } from './freeGhost';
@@ -14,7 +14,7 @@ import { ghostBlock, ghostMark, wireGhost, type Stage } from './freeGhost';
 /** One stage as a tile: its name, the odds it pays at, and a mark on the one the cup is at. */
 const sceneTile = (s: Scene, i: number, odds: boolean, mark = ''): string =>
   `<button class="shift pick${s.here ? ' on' : ''}" data-i="${i}"><span>${icon('flag')} ${s.name}</span>
-    <small>${s.here ? tl('sceneHere') : odds ? tl('sceneOdds', { n: s.edge.toFixed(1) }) : tl('scenePurse', { n: s.prize.toFixed(1) })}${mark}</small></button>`;
+    <small>${odds ? tl('sceneOdds', { n: s.edge.toFixed(2) }) : s.here ? tl('sceneHere') : tl('scenePurse', { n: s.prize.toFixed(1) })}${mark}</small></button>`;
 
 /** The part of a tile a race is made of. */
 const track = (s: Stage): Stage => ({ div: s.div, tier: s.tier, ...(s.road === undefined ? null : { road: s.road }) });
@@ -37,13 +37,13 @@ export function openFree(app: HTMLElement, save: Save, go: (f: Free) => void): v
   const list = scenes(save);
   // 0 first and chosen by default: riding a track the player likes must cost nothing. A stake is something
   // they go out of their way to put up, and at an outgrown stage it is a bad bet -- which is the point.
-  const bets = [0, ...stakes(save.cash)];
+  const bets = [0, ...freeStakes(save)];
   let bet = 0;
   const rules = tl('freeRules', { a: FREE_BACK[0].toFixed(1), b: FREE_BACK[1].toFixed(1), c: FREE_BACK[2].toFixed(1) });
   const chip = (b: number): string =>
     `<button class="bet${b === bet ? ' on' : ''}" data-b="${b}">${b === 0 ? tl('freeNoStake') : money(b)}</button>`;
   const tiles = (): string => list.map((s, i) => sceneTile(s, i, bet > 0, ghostMark(s))).join('');
-  const body = `<p class="ptip">${rules}</p>
+  const body = `<p class="ptip">${rules} ${tl('freeEase')}</p>
       <div class="bets">${bets.map(chip).join('')}</div>
       <div class="tiles scenes">${tiles()}</div>${ghostBlock()}`;
   const page = openPage(app, t('freeRace'), body);

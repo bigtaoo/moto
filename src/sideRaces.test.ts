@@ -11,6 +11,7 @@ const host = vi.hoisted(() => ({
   saved: 0,
   events: [] as { name: string; data?: unknown }[],
   tallied: 0,
+  lab: [] as unknown[],
   submitted: [] as unknown[][],
 }));
 vi.mock('./saveStore', async (orig) => {
@@ -24,7 +25,10 @@ vi.mock('./saveStore', async (orig) => {
 vi.mock('./funnel', () => ({ event: (name: string, data?: unknown) => host.events.push({ name, data }) }));
 vi.mock('./raceEnd', () => ({
   tallyLater: () => host.tallied++,
-  labEnd: (_s: unknown, kind: string) => Promise.resolve(kind),
+  labEnd: (_s: unknown, kind: string, e: unknown) => {
+    host.lab.push(e);
+    return Promise.resolve(kind);
+  },
 }));
 vi.mock('./boardGuard', () => ({
   dailyWrong: () => null,
@@ -68,11 +72,18 @@ function ctx(save: Save) {
 beforeEach(() => {
   host.saved = 0;
   host.tallied = 0;
+  host.lab.length = 0;
   host.events.length = 0;
   host.submitted.length = 0;
 });
 
 describe('side races', () => {
+  it('tells the lab what a free race won, not the stake come back with it (§3.3.215)', () => {
+    finishFree(ctx(parseSave(null)).sc, w, free, 0); // 900 back on 500
+    finishFree(ctx(parseSave(null)).sc, w, { ...free, stake: 2000 }, 0); // and on 2000: a loss is no payment
+    expect(host.lab).toMatchObject([{ paid: 400 }, { paid: 0 }]);
+  });
+
   it('a free race: kept, tallied, reported, and its card offers the same stake again only if it is affordable', () => {
     const save = parseSave(null);
     const { c, on, sc } = ctx(save);
@@ -88,6 +99,8 @@ describe('side races', () => {
     save.cash = 600;
     on.free.again();
     expect(c.stake).toHaveBeenCalledWith(free);
+    on.free.again(); // §3.3.215: the second tap of a double one takes no second stake
+    expect(c.stake).toHaveBeenCalledTimes(1);
     expect(c.next).toHaveBeenCalledWith('free_end');
     on.free.pick();
     expect(c.pickFree).toHaveBeenCalled();

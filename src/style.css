@@ -142,6 +142,7 @@ button { font-family: inherit; color: var(--ink); touch-action: manipulation; }
 .ac.got { opacity: 1; }
 .ac.got i { color: var(--green); }
 .opts { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.opt:disabled { opacity: 0.5; cursor: default; }
 .opt.off b { opacity: 0.45; }
 /* Eight languages down one column ran off a phone card: two to a row, and room for more. */
 .opts.langs { display: grid; grid-template-columns: 1fr 1fr; }

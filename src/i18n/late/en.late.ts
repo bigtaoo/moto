@@ -485,6 +485,8 @@ export const LATE_EN = {
   hz_cup: 'Giant teacup',
   hz_sled: 'Test sled',
   ...CAREER_EN,
+  // S215: a free race's odds against the ride
+  freeEase: 'The better your ride is for a track, the less it pays.',
 };
 
 export type LateKey = keyof typeof LATE_EN;

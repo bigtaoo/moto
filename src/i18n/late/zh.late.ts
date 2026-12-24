@@ -483,4 +483,6 @@ export const LATE: LateTable = {
   hz_cup: '大茶杯',
   hz_sled: '试验滑车',
   ...CAREER,
+  // S215: a free race's odds against the ride
+  freeEase: '车比赛道要求的越好，赔得越少。',
 };
