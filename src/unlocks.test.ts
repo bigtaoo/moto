@@ -48,16 +48,55 @@ describe('what a race opened', () => {
     expect(new Set(Object.values(OPEN_AT)).size).toBe(SYSTEMS.length);
   });
 
+  // §3.3.219: by numbers written here. Read off the tables themselves the test passed whatever they said.
   it('flips every gate exactly on its race', () => {
+    const gates: Record<(typeof SYSTEMS)[number], number> = {
+      daily: 1,
+      rides: 3,
+      shift: 7,
+      looks: 9,
+      pit: 10,
+      launch: 11,
+      week: 12,
+      free: 16,
+      book: 18,
+      track: 20,
+      events: 22,
+    };
+    expect(Object.keys(gates).sort()).toEqual([...SYSTEMS].sort());
     for (const sys of SYSTEMS) {
-      expect(isOpen(after(OPEN_AT[sys] - 1), sys)).toBe(false);
-      expect(isOpen(after(OPEN_AT[sys]), sys)).toBe(true);
+      expect(isOpen(after(gates[sys] - 1), sys), sys).toBe(false);
+      expect(isOpen(after(gates[sys]), sys), sys).toBe(true);
     }
-    expect(shiftOpen(after(OPEN_AT.shift - 1))).toBe(false);
-    expect(shiftOpen(after(OPEN_AT.shift))).toBe(true);
-    expect(freeOpen(after(OPEN_AT.free - 1))).toBe(false);
-    expect(freeOpen(after(OPEN_AT.free))).toBe(true);
-    expect(dailyRaceOpen(after(OPEN_AT.free))).toBe(true);
+    for (const [open, race] of [
+      [shiftOpen, 7],
+      [freeOpen, 16],
+      [dailyRaceOpen, 6],
+    ] as const) {
+      expect(open(after(race - 1)), `${race}`).toBe(false);
+      expect(open(after(race)), `${race}`).toBe(true);
+    }
+  });
+
+  it('opens the lab at four races, and its departments one by one', () => {
+    expect(labOpen(after(3))).toBe(false);
+    expect(labOpen(after(4))).toBe(true);
+    expect(DEPT_AT).toEqual({
+      box: 2,
+      lobby: 4,
+      archive: 4,
+      mods: 4,
+      research: 6,
+      sponsor: 8,
+      crew: 14,
+      trophy: 18,
+      market: 21,
+      gear: 25,
+      rally: 25,
+      tower: 35,
+      league: 45,
+      hunt: 60,
+    });
   });
 
   it('names a ride the career has just reached, once', () => {

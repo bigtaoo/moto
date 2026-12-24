@@ -76,4 +76,5 @@ export const rules: Rules = {
   },
   settle,
   dot: (save) => (waiting(save) ? 1 : 0),
+  level: levelOf,
 };

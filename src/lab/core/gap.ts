@@ -20,7 +20,8 @@ export interface Way {
 export interface Gap {
   power: number;
   asked: number;
-  /** The cheapest upgrades that raise power, three at most: those in reach first, then the least short. */
+  /** The cheapest upgrades that raise power, three at most: those in reach first, then the least short. None, with
+   *  nothing on sale that does: the card says nothing then, and telemetry still does (§3.3.219). */
   ways: Way[];
 }
 
@@ -67,12 +68,11 @@ export function waysOf(lab: Lab, save: Save, now: number): Way[] {
     );
 }
 
-/** The gap after a race of `kind`, or null when there is none to speak of or nothing to be done about it. */
+/** The gap after a race of `kind`, or null when there is none to speak of. */
 export function gapOf(lab: Lab, save: Save, kind: RaceKind, now: number): Gap | null {
   const need = CAREER.includes(kind) ? asked(lab, save) : null;
   if (need === null) return null;
   const mine = power(lab, save, now);
   if (mine >= need * BEHIND) return null;
-  const ways = waysOf(lab, save, now).slice(0, WAYS);
-  return ways.length ? { power: mine, asked: need, ways } : null;
+  return { power: mine, asked: need, ways: waysOf(lab, save, now).slice(0, WAYS) };
 }

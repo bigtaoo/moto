@@ -273,7 +273,7 @@ describe('a career rebuilt before the licences', () => {
     const asks = (cls: number) => Math.ceil(foeOf(cls, 1) * hard(cls, 1) * MET);
     expect(at(asks(0))).toBe(0);
     expect(at(asks(2))).toBe(2);
-    expect(fieldsOf(lab, s, 1)).toEqual({ lab_power: asks(2), lab_held: 1 });
+    expect(fieldsOf(lab, s, 1)).toMatchObject({ lab_power: asks(2), lab_held: 1 });
     expect(heldPower(s, lab)).toBe(asks(4));
     expect(at(asks(4))).toBe(4);
     expect(heldPower(s, lab)).toBe(0);

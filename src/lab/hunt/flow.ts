@@ -2,10 +2,11 @@
 // page's own chunk brings this and the race's bar in; how the result looks is handed in (`Show`).
 
 import { gameNow } from '../../clock';
-import { type Free, freeHook } from '../../free';
+import type { Free } from '../../free';
 import type { Save } from '../../meta';
 import type { SideCtx } from '../../sideRaces';
 import type { World } from '../../sim/world';
+import { depart } from '../core/depart';
 import { addsNow, type Show, sideOver } from '../core/sideEnd';
 import { huntOpts } from './ride';
 import { type Done, finish } from './rules';
@@ -68,5 +69,5 @@ export function ride(save: Save, on: On): boolean {
       again: (c) => c.next('restart'),
     },
   };
-  return !!freeHook.go?.(f);
+  return depart('hunt', f);
 }

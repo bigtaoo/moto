@@ -19,7 +19,11 @@ interface El {
   html(): string;
   all(sel: string): El[];
 }
-const h = vi.hoisted(() => ({ pages: [] as { title: string; body: El; closed: boolean }[], sounds: [] as string[] }));
+const h = vi.hoisted(() => ({
+  pages: [] as { title: string; body: El; closed: boolean }[],
+  sounds: [] as string[],
+  said: [] as unknown[],
+}));
 function make(html: string): El {
   let own = html;
   let made = new Map<string, El>();
@@ -72,7 +76,7 @@ vi.mock('../subpage', () => ({
   },
 }));
 vi.mock('../../cues', () => ({ cue: (n: string) => h.sounds.push(n) }));
-vi.mock('../../funnel', () => ({ event: () => {} }));
+vi.mock('../../funnel', () => ({ event: (...a: unknown[]) => h.said.push(a) }));
 
 const { benchHtml, firstOf, lacking, open, postsHtml, tilesHtml } = await import('./crewPage');
 const { loadLines, sheetHtml } = await import('./crewSign');
@@ -150,7 +154,10 @@ describe('the page', () => {
     expect(crewOf(s).sup).toEqual([0, 2]);
     p.tap('[data-post="wing"]');
     expect(crewOf(s).wing).toBe(3);
+    const had = s.cash;
     p.tap('.crhire');
+    expect(had - s.cash).toBeGreaterThan(0);
+    expect(h.said).toContainEqual(['pit_bought', { kind: 'mate', price: had - s.cash, cash: s.cash, show: s.show }]);
     expect(s.pit.mate).toBe(true);
     expect(p.stored()).toBe(4);
     expect(h.sounds).toEqual(['coin']);

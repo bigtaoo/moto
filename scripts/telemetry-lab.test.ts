@@ -56,9 +56,9 @@ describe('the lab in one session', () => {
     expect([l.sec, l.bare, l.left]).toEqual([26, 1, 'lab_box']);
   });
 
-  it('keeps the three fields out of what an event says of its own', () => {
+  it('keeps the four fields out of what an event says of its own', () => {
     expect(own(player.evs[1])).toEqual({ step_id: 'x' });
-    for (const k of ['lab_cls', 'lab_power', 'lab_held']) expect(COMMON.has(k)).toBe(true);
+    for (const k of ['lab_cls', 'lab_power', 'lab_held', 'lab_lv']) expect(COMMON.has(k)).toBe(true);
   });
 });
 
@@ -71,10 +71,21 @@ describe('the lab over many sessions', () => {
     expect(all.events.get('open research')).toEqual({ times: 3, sessions: 2, players: 1 });
     expect(all.events.get('res_buy')).toEqual({ times: 1, sessions: 1, players: 1 });
     const text = labReport([player, twin, rookie, old]).join('\n');
-    expect(text).toContain('lab (2 sessions, 1 players)');
+    expect(text).toContain('lab: opened by 1 of the 1 players with 4 races or more (2 sessions), median power');
     expect(text).toMatch(/research\.buy\s+cash -900\s+data -30/);
     expect(text).toContain('1 race(s) went without the rules');
     expect(labReport([rookie, old])).toEqual([]);
+  });
+
+  it('counts as inside only who opened a page, out of who had the races for it (§3.3.219)', () => {
+    const paid = made('s6', 'p6', [
+      ['progression_completed', 90, { ...lab(0, 700), career_race: 6 }],
+      ['wallet', 91, { ...lab(0, 700), src: 'research.race', data: 40 }],
+    ]);
+    const all = labAll([player, paid, rookie, old]);
+    expect([all.sessions, all.players, all.could]).toEqual([1, 1, 2]);
+    expect(all.purse['research.race']).toEqual({ data: 125 }); // what came in is still counted
+    expect(labReport([paid]).join('\n')).toContain('opened by 0 of the 1 players');
   });
 });
 
@@ -114,7 +125,7 @@ describe('the event dictionary', () => {
     expect(listed.filter((s) => s !== 'src').sort()).toEqual([...said].sort());
   });
 
-  it('has the three common fields', () => {
+  it('has the common fields', () => {
     for (const k of COMMON) expect(doc, k).toContain(`| \`${k}\` |`);
   });
 });

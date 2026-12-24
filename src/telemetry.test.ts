@@ -5,6 +5,7 @@ import { CUP_RACES } from './cup';
 import { settleRace, type Settlement } from './career';
 import { parseSave, type Save } from './meta';
 import { World } from './sim/world';
+import { LIMITS, parseBatch } from '../server/wire';
 
 /**
  * Just enough page for the module to wire itself to. Everything telemetry reports is shaped in node --
@@ -242,6 +243,52 @@ describe('a race, start to finish', () => {
     host.sent.length = 0;
     tele.raceStart(raced(6), true);
     expect(one('progression_started').bare).toBe(true);
+  });
+
+  it('opens with who is on the road, once the lab’s rules can say (§3.3.219)', () => {
+    tele.raceStart(raced());
+    expect(one('progression_started')).not.toHaveProperty('foe_x');
+    host.sent.length = 0;
+    const start = { foe_cls: 2, foe_x: 2.26, lab_races: 31 };
+    labHook.fields = (_, atStart) => (atStart ? start : { lab_power: 1, lab_held: 0, lab_lv: 5 });
+    tele.raceStart(raced());
+    labHook.fields = undefined;
+    expect(one('progression_started')).toMatchObject(start);
+  });
+
+  // §3.3.219: past 64 fields, or 24 letters a key, server/wire.ts drops them and says nothing
+  it('sends nothing the collector would drop', () => {
+    labHook.fields = (_, atStart): Record<string, number> =>
+      atStart ? { foe_cls: 2, foe_x: 2.26, lab_races: 31 } : { lab_power: 1, lab_held: 0, lab_lv: 5 };
+    Object.assign(performance, { memory: { usedJSHeapSize: 5e7 } });
+    try {
+      const run = (seed: number, end: (w: World) => void) => {
+        const w = raced(seed);
+        tele.raceStart(w);
+        for (let i = 0; i < 700; i++) tele.frame(16.7, true, true);
+        end(w);
+      };
+      run(5, (w) => tele.raceEnd(settled(save, w)));
+      run(6, () => tele.raceRestart());
+      const common = host.common!();
+      for (const name of ['progression_started', 'performance_sample', 'progression_failed'])
+        expect(named(name).length, name).toBeGreaterThan(0);
+      for (const { name, data } of host.sent) {
+        const all = { ...common, ...data };
+        expect(Object.keys(all).length, name).toBeLessThanOrEqual(LIMITS.fields);
+        const got = parseBatch(
+          JSON.stringify({ sid: 'abc', v: '1', n: 1, t: 1, evs: [{ e: name, i: 0, s: 1, t: 1, d: all }] }),
+        );
+        const kept = got.ok ? got.batch.evs[0].d : got.why;
+        expect(
+          Object.keys(all).filter((k) => typeof kept === 'string' || !(k in (kept ?? {}))),
+          name,
+        ).toEqual([]);
+      }
+    } finally {
+      labHook.fields = undefined;
+      Reflect.deleteProperty(performance, 'memory');
+    }
   });
 });
 

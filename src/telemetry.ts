@@ -153,6 +153,7 @@ export function raceStart(w: World, bare?: boolean): void {
     nemesis: w.nemesis > 0,
     mutator: w.mutator ?? 'none',
     boss: w.boss >= 0,
+    ...labHook.fields?.(save, true),
     ...between,
   });
 }
@@ -378,9 +379,9 @@ function sendSample(p: Props | null): void {
     long_task_count: win.lt,
     long_task_total_ms: Math.round(win.ltMs),
     long_task_max_ms: Math.round(win.ltMax),
-    memory_measurement_supported: !!mem,
+    memory_supported: !!mem,
     js_error_count: win.js,
-    unhandled_rejection_count: win.rej,
+    rejection_count: win.rej,
     webgl_context_loss_count: win.gl,
     asset_load_error_count: win.assets,
     dpr: Math.round(devicePixelRatio * 4) / 4,

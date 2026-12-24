@@ -3,11 +3,12 @@
 // The page's own chunk brings this in, so nothing of the tower is on the first screen.
 
 import { gameNow } from '../../clock';
-import { type Free, freeHook } from '../../free';
+import type { Free } from '../../free';
 import type { Save } from '../../meta';
 import type { SideCtx } from '../../sideRaces';
 import type { World } from '../../sim/world';
 import { weekOf } from '../../weekly';
+import { depart } from '../core/depart';
 import { addsNow, type Show, sideOver } from '../core/sideEnd';
 import { type Floor, floorOf } from './floors';
 import { newTally, note, sofar, type Tally } from './judge';
@@ -62,5 +63,5 @@ export function ride(
       },
     },
   };
-  return !!freeHook.go?.(f);
+  return depart('tower', f);
 }

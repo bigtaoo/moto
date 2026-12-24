@@ -4,7 +4,7 @@
 // crawler, where a session ended, what the funnel's steps are -- are in scripts/telemetry-read.ts.
 //
 // Usage:
-//   npx tsx scripts/telemetry-trace.ts                       every day on disk, one line per session
+//   npx tsx scripts/telemetry-trace.ts                       every day on disk, one line per session, then one per player
 //   npx tsx scripts/telemetry-trace.ts 2026-11-25            one day
 //   npx tsx scripts/telemetry-trace.ts --v 0.2.0+e348781     only that build
 //   npx tsx scripts/telemetry-trace.ts --trace               every session's events, in order
@@ -30,6 +30,7 @@ import {
   type Session,
 } from './telemetry-read.ts';
 import { labLine, labMark, labReport } from './telemetry-lab.ts';
+import { began, playersReport } from './telemetry-players.ts';
 
 const DIR = 'telemetry-archive/self';
 
@@ -128,13 +129,14 @@ const dark = all.filter((s) => !bot(s) && unfocused(s));
 let shown = all.filter((s) => (has('bots') || !bot(s)) && (has('unfocused') || !unfocused(s)));
 if (onlyV) shown = shown.filter((s) => s.v === onlyV);
 if (onlySid) shown = shown.filter((s) => s.sid === onlySid || s.uid === onlySid);
-shown.sort((a, b) => a.v.localeCompare(b.v) || dur(a) - dur(b));
+shown.sort((a, b) => began(a) - began(b));
 
 if (onlySid || has('trace')) {
   for (const s of shown) trace(s);
 } else {
   console.log(HEAD);
   for (const s of shown) console.log(line(s));
+  console.log(`\n${playersReport(shown).join('\n')}`);
 }
 
 const byV = new Map<string, Session[]>();
