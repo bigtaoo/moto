@@ -128,9 +128,20 @@ export function raceClass(lab: Lab, save: Save): number | undefined {
 export const heldBack = (save: Save): boolean =>
   save.reborn > 0 && (save.lab.licence as { earned?: unknown } | undefined)?.earned !== save.reborn;
 
+/** `metClass` is adding the player up. A department that asks for the class on the way (the crew's wingman is
+ *  measured by it) gets the licence's own: what it adds by that is no part of the player's power. */
+let asking = false;
+
 /** The class a career held back rides in: undefined, the rivals it always had, while it is not up to class D's. */
 function metClass(lab: Lab, save: Save): number | undefined {
-  const t = total(lab.adds(save, gameNow()).map((a) => a.add));
+  if (asking) return classOf(save);
+  asking = true;
+  let t: Total;
+  try {
+    t = total(lab.adds(save, gameNow()).map((a) => a.add));
+  } finally {
+    asking = false;
+  }
   const mine = Math.sqrt((1000 + t.attack) * (1000 + t.defence));
   for (let cls = classOf(save); cls >= 0; cls--) if (mine >= MET * foeOf(cls, save.tier)) return cls;
   return undefined;

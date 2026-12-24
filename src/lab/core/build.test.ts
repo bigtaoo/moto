@@ -9,7 +9,7 @@ vi.mock('../../funnel', () => ({ event: () => {} }));
 const { capped, PLAIN } = await import('../../sim/build');
 const { CLASSES } = await import('../../sim/classes');
 const { LAB_FROM, labHook, raceOpts } = await import('../../raceOpts');
-const { blockOf, felt, foeOf, SETTLING, steep, toBuild, total } = await import('./build');
+const { blockOf, felt, foeOf, raceClass, SETTLING, steep, toBuild, total } = await import('./build');
 const { asked, power, powerOf, recommended } = await import('./power');
 const { gapOf, shortOf } = await import('./gap');
 const { block, lab: game, Lab } = await import('./run');
@@ -105,6 +105,22 @@ describe('a career older than the lab', () => {
     expect(asked(l, at(45 + SETTLING - 1))).toBeNull();
     expect(blockOf(l, at(45 + SETTLING), 2, 1)?.cls).toBe(0);
     expect(asked(l, at(45 + SETTLING))).toBe(recommended(0, 2));
+  });
+
+  it('rebuilt before the licences, is asked for its class by a department that adds by it, and keeps what that adds', async () => {
+    const failed: unknown[] = [];
+    const l: InstanceType<typeof Lab> = new Lab(
+      [
+        make('licence', {}),
+        make('crew', { add: (s) => ({ attack: 500, defence: 500, wingAttack: foeOf(raceClass(l, s as Save), 1) }) }),
+      ],
+      (e) => failed.push(e),
+    );
+    await l.preload();
+    const s = old(80, { reborn: 2 });
+    expect(l.adds(s, 1)).toMatchObject([{ id: 'crew', add: { attack: 500 } }]);
+    // up to class D's rivals and no higher: measured by all that it has
+    expect([raceClass(l, s), failed]).toEqual([0, []]);
   });
 
   it('is not a new one, nor one that had hardly begun', async () => {
