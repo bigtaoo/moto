@@ -21,7 +21,7 @@ export const WORDS: Record<GearKey, string> = {
   kitchen: '주방',
   office: '사무실',
   site: '공사장',
-  lab: '실험장',
+  lab: '충돌 연구소',
   rule: '같은 것 셋이면 더 좋은 하나. 항상 성공.',
   mergeAll: '모두 합성',
   mergeThis: '셋 합성',

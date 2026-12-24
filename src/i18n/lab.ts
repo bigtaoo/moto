@@ -45,3 +45,7 @@ const CLASS = ['D', 'C', 'B', 'A', 'S', 'SS'] as const;
 /** A licence class by its number, as a sign says it: "Class B", "Legend". */
 export const className = (cls: number): string =>
   CLASS[cls] ? coreWord('class', { c: CLASS[cls] }) : coreWord('legend');
+
+/** Several things said in one line, set apart as the language does it (§3.3.210): full width in Chinese and Japanese. */
+export const listed = (items: readonly string[]): string =>
+  items.join(({ zh: '，', ja: '、' } as Partial<Record<Lang, string>>)[getLang()] ?? ', ');

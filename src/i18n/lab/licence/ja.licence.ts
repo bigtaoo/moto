@@ -19,7 +19,7 @@ export const WORDS = {
   stay: '急がなくても合格は消えません。',
   keep: 'そのまま残る',
   rides: '乗り物：{n}',
-  labKeep: '衝突ラボのすべて',
+  labKeep: '衝突研究所のすべて',
   looks: '見た目・称号・実績',
   again: '最初から：シーズンと3つの強化',
   layers: '新しい研究層：{a}〜{b}',

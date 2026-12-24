@@ -21,7 +21,7 @@ export const WORDS: Record<LeagueKey, string> = {
   lab5: 'Cối Xay Gió',
   lab6: 'Mỏ Đá',
   lab7: 'Hải Đăng',
-  dummy: 'Phòng thử {lab} số {n}',
+  dummy: 'Viện {lab} số {n}',
   ai: 'Mười chín đối thủ kia đều là hình nộm AI, không phải người chơi thật.',
   asks: 'Cần',
   yours: 'Bạn có',

@@ -11,6 +11,7 @@ import { favRide } from '../profile';
 import { t, num, ord, type Key } from '../i18n';
 import { tl } from '../i18n/late';
 import { rideName } from '../rideText';
+import { loadTitle, titleOf } from './lab/playerTitle';
 
 const row = (k: string, v: string): string => `<div class="tl"><span>${k}</span><b>${v}</b></div>`;
 
@@ -18,7 +19,9 @@ const row = (k: string, v: string): string => `<div class="tl"><span>${k}</span>
 export function profileHtml(save: Save): string {
   const p = save.prof;
   const ride = favRide(p);
+  const title = titleOf(save);
   let out =
+    (title && `<div class="tl metitle"><span>${t('you')}</span><b>${title}</b></div>`) +
     row(tl('pRaces'), num(save.races)) +
     row(tl('pWins'), num(save.life.wins)) +
     row(tl('pKos'), num(save.life.kos)) +
@@ -46,5 +49,10 @@ export function profileHtml(save: Save): string {
 /** Open the profile over `app`. */
 export function openProfile(app: HTMLElement, save: Save): void {
   const page = openPage(app, t('profile'), profileHtml(save));
+  // the title's words are the archive's, and few have one
+  void loadTitle(save).then((has) => {
+    const body = page.el.querySelector('.pbody');
+    if (has && body && !body.querySelector('.metitle')) body.innerHTML = profileHtml(save);
+  });
   page.el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
 }

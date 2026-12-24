@@ -10,10 +10,10 @@ import { giftAt, TITLE_AT, XP } from '../../lab/archive/road';
 import { claim } from '../../lab/archive/rules';
 import type { Host, LabSave } from '../../lab/core/dept';
 import { classOf } from '../../lab/core/price';
-import { icon } from '../icons';
 import { openPage } from '../subpage';
 import { gearLoad } from '../talk';
 import { bar, giftLines, lines, lootLines, w } from './archiveLoot';
+import { titleOf } from './playerTitle';
 
 /** Levels of the road shown past the player's own; the ones that give something of their own are listed
  *  however far off they are. */
@@ -35,11 +35,9 @@ function body(save: LabSave, got: Loot | null): string {
   const { lv, have, cost } = standOf(save);
   const held = waiting(save);
   const points = trainPoints(save);
-  // one star for every ten levels past the title
-  const stars = lv >= TITLE_AT ? icon('star').repeat(Math.min(10, 1 + Math.floor((lv - TITLE_AT) / 10))) : '';
   return (
     `<div class="lablv"><b class="lvn">${num(lv)}</b>` +
-    `<div class="lvhead"><span>${lv >= TITLE_AT ? `${w('title')} ${stars}` : w('level', { n: num(lv) })}</span>` +
+    `<div class="lvhead"><span>${titleOf(save) || w('level', { n: num(lv) })}</span>` +
     `<em>${w('xp', { n: num(have), m: num(cost) })}</em></div>${bar(0, have / cost, false)}</div>` +
     (held ? `<button class="primary lvclaim">${w('claim', { n: num(held) })}</button>` : '') +
     (got ? `<div class="lvgot"><h3>${w('got')}</h3><ul>${lines(lootLines(got, true))}</ul></div>` : '') +

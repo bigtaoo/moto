@@ -4,7 +4,8 @@
 // comes back here.
 //
 // A department puts itself here by being open and having a page: its plate wears its icon, its name, a
-// ring until the player has been in, and a dot when something waits. One with a line for the top of the lobby
+// ring until the player has been in, and a dot when something waits (src/view/lab/lobbyNext.ts: one ring at a
+// time when many are new). One with a line for the top of the lobby
 // (`Shell.strip`) gets that too. No department's name appears in this file.
 
 import '../../style.lobby.css';
@@ -33,6 +34,7 @@ import { fillMp } from '../mpSlot';
 import { openPage } from '../subpage';
 import { wireCard, type TitleCardActions } from '../titleCard';
 import { deptIcon } from './deptIcons';
+import { marks, nextLine } from './lobbyNext';
 import { moreParts } from './lobbyParts';
 
 const w = wordsOf<LobbyKey>('lobby');
@@ -57,16 +59,15 @@ const adUp = (save: Save): boolean =>
 /** The departments: what the player has, and a plate for each door that is open. */
 function deptParts(l: Lab, save: Save): string {
   const now = gameNow();
-  const { seen } = doorsOf(save);
-  const plates = l
-    .doors(save, now)
-    .map((s) => {
-      const cls = `${seen.includes(s.id) ? '' : ' fresh'}${l.dot(save, s.id, now) > 0 ? ' has' : ''}`;
-      return `<button class="shift dept${cls}" data-dept="${s.id}"><span>${deptIcon(s.id)} ${deptName(s.id)}</span></button>`;
-    })
+  const open = l.doors(save, now).map((s) => s.id);
+  const plates = [...marks(open, doorsOf(save).seen, (id) => l.dot(save, id, now))]
+    .map(
+      ([id, cls]) =>
+        `<button class="shift dept${cls}" data-dept="${id}"><span>${deptIcon(id)} ${deptName(id)}</span></button>`,
+    )
     .join('');
   const have = `<p class="labhave"><span>${coreWord('power')} <b>${num(power(l, save, now))}</b></span><span>${coreWord('data')} <b>${num(coreOf(save).data)}</b></span></p>`;
-  return `<section class="grp depts"><div class="cuphead">${w('depts')}</div>${have}<div class="labstrips"></div><div class="tiles mini">${plates}</div></section>`;
+  return `<section class="grp depts"><div class="cuphead">${w('depts')}</div>${have}<div class="labnext"></div><div class="labstrips"></div><div class="tiles mini">${plates}</div></section>`;
 }
 
 /** Wire what only the lobby has; the card's own buttons are `wireCard`'s. */
@@ -120,7 +121,7 @@ function wire(body: HTMLElement, save: Save, on: TitleCardActions, redraw: () =>
     };
 }
 
-/** The departments' own lines over the plates. */
+/** The lobby's own line, then the departments', over the plates. */
 function fillStrips(body: HTMLElement, l: Lab, save: Save, on: TitleCardActions, redraw: () => void): void {
   const box = body.querySelector('.labstrips');
   const host: Host = {
@@ -129,6 +130,8 @@ function fillStrips(body: HTMLElement, l: Lab, save: Save, on: TitleCardActions,
     changed: () => l.stored(save, redraw),
     go: (id) => void openDept(id, save, on.app, redraw),
   };
+  const slot = body.querySelector('.labnext');
+  void nextLine(l, host, gameNow()).then((el) => el && slot?.replaceChildren(el));
   for (const m of strips)
     try {
       const el = m.strip(host);

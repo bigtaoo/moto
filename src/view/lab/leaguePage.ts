@@ -33,6 +33,7 @@ import { openPage } from '../subpage';
 import { crate } from './boxArt';
 import { pieceTile } from './gearArt';
 import { badge, ladder } from './leagueArt';
+import { loadTitle, titleOf } from './playerTitle';
 import { makeRows } from './rows';
 
 const w = wordsOf<LeagueKey>('league');
@@ -54,13 +55,13 @@ const place = (n: number): string => t('place', { o: ord(n) });
 /** How many lines the board has around the player before it is asked for all of them. */
 const AROUND = 3;
 
-/** The board: all of it, or the lines around the player. */
-export function boardHtml(lines: readonly R.Line[], g: number, all: boolean): string {
+/** The board: all of it, or the lines around the player, whose own has the title they earned (§3.3.210). */
+export function boardHtml(lines: readonly R.Line[], g: number, all: boolean, title = ''): string {
   const at = lines.findIndex((l) => !l.dummy);
   const from = all ? 0 : Math.max(0, Math.min(at - AROUND, FIELD - 2 * AROUND - 1));
   const shown = all ? lines : lines.slice(from, from + 2 * AROUND + 1);
   const row = (l: R.Line): string => {
-    const name = l.dummy ? dummyName(l.dummy) : t('you');
+    const name = l.dummy ? dummyName(l.dummy) : `${t('you')}${title && `<small>${title}</small>`}`;
     const line = l.place === UP ? ' up' : g >= DOWN_FROM && l.place === FIELD - DOWN ? ' down' : '';
     return `<li class="${l.dummy ? '' : 'me'}${line}"><b>${l.place}</b><span>${name}${l.foe ? icon('target') : ''}</span><em>${l.up ? `+${num(l.up)}` : ''}</em><b>${num(l.pts)}</b></li>`;
   };
@@ -121,7 +122,7 @@ export function leagueHtml(save: Save, last: Last | null, done: R.Done | null, a
       <div class="lgroad"><span>${classRoad(meet.div, cls, tier)} · ${className(cls)}</span><b>${w('win', { n: money(R.racePay(p.g, meet.div, 1)) })}</b></div>
       <div class="lgnote">${w('keep', { n: p.n, m: KEEP })}</div>
       <div class="lgnote lgai">${icon('user')}<span>${w('ai')}</span></div></div>
-    <div class="lginfo"><div class="cuphead">${w('board')}<small>${w('since')}</small></div>${boardHtml(R.board(p, now), p.g, all)}
+    <div class="lginfo"><div class="cuphead">${w('board')}<small>${w('since')}</small></div>${boardHtml(R.board(p, now), p.g, all, titleOf(save))}
       <div class="lgnote">${icon('target')} ${w('next')}</div>
       <ul class="lgmoves"><li class="up">${w('up', { n: UP })}</li>${p.g >= DOWN_FROM ? `<li class="down">${w('down', { n: DOWN })}</li>` : ''}</ul>
       <div class="cuphead">${w('prizes')}</div>${prizesHtml(p.g)}
@@ -138,7 +139,7 @@ const wayIn = (loud: boolean) =>
 export function open(host: Host): void {
   void wayIn(false); // there by the time the button is tapped
   // the gear's and the looks' words are other chunks' (src/lab/core/open.ts fetches a page's own)
-  void Promise.all([loadWords('gear'), loadLate()]).then(() => show(host, null));
+  void Promise.all([loadWords('gear'), loadLate(), loadTitle(host.save as Save)]).then(() => show(host, null));
 }
 
 function show(host: Host, after: After | null): void {

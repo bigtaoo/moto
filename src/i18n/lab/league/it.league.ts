@@ -21,7 +21,7 @@ export const WORDS: Record<LeagueKey, string> = {
   lab5: 'Mulino',
   lab6: 'Cava',
   lab7: 'Faro',
-  dummy: 'Laboratorio {lab} n. {n}',
+  dummy: 'Lab {lab} n. {n}',
   ai: 'Gli altri diciannove sono manichini IA, non giocatori veri.',
   asks: 'Serve',
   yours: 'Hai',

@@ -3,6 +3,26 @@
 .labhave b { font-weight: 900; }
 .labstrips:empty { display: none; }
 .labstrips { display: grid; gap: 6px; margin-bottom: 8px; }
+/* §3.3.210: the one line of the lobby's own: a blue sign to the next new door, then a white plate for the money */
+.labnext:empty { display: none; }
+.labnext { margin-bottom: 6px; }
+.labnext > button { width: 100%; min-height: 44px; margin: 0; color: var(--ink); text-align: left; }
+.labnext > .labtour {
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 3px solid var(--ink); border-radius: 12px;
+  background: var(--blue); color: var(--paper); font-size: 15px; font-weight: 900;
+}
+.labtour > .ic { flex: none; width: 20px; height: 20px; }
+.labtour > b { flex: 1; min-width: 0; }
+.labtour > em { font-style: normal; font-size: 13px; }
+.labnext > .labspend {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; align-items: baseline; padding: 6px 10px;
+  border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); font-size: 13px; font-weight: 700;
+}
+.labspend > small { grid-column: 1 / -1; font-size: 12px; font-weight: 700; }
+.labspend > span { font-size: 15px; font-weight: 900; }
+.labspend > em { grid-column: 1; font-style: normal; font-weight: 900; }
+.labspend > em.can { color: var(--green); }
+.labspend > b { grid-column: 2; grid-row: 2; font-weight: 900; }
 .morebody .grp.depts { margin-bottom: 4px; }
 /* room between the plates and at the edges for the ring of a new one and the dot in its corner */
 .overlay.morepage .card .morebody .depts .tiles { gap: 12px 11px; padding: 2px 5px 4px; }
@@ -17,6 +37,7 @@
 @media (orientation: landscape) and (min-width: 560px) {
   /* the departments across the top, four plates to a row; the three groups under them as before */
   .morepage .morebody .grp.depts { grid-column: 1 / -1; grid-row: auto; }
+  .labstrips { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .overlay.morepage .card .morebody .depts .tiles { grid-template-columns: repeat(4, 1fr); }
   .overlay.subpage .morebody .depts .tiles > .shift:only-child { grid-column: auto; }
   .morebody .grp.depts + .grp { grid-row: span 2; }

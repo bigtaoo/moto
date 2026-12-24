@@ -19,7 +19,7 @@ export const WORDS = {
   stay: 'Senza fretta. L’esame resta valido.',
   keep: 'Ti restano',
   rides: 'Veicoli: {n}',
-  labKeep: 'Tutto il laboratorio crash',
+  labKeep: 'Tutto il Crash Lab',
   looks: 'Look, titoli e obiettivi',
   again: 'Riparte da zero: la stagione e i tre potenziamenti',
   layers: 'Nuovi strati di ricerca: {a}–{b}',

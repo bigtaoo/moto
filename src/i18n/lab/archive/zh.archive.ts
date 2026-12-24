@@ -23,4 +23,6 @@ export const WORDS: Record<ArchiveKey, string> = {
   points: '攒着的特训点：{n}',
   title: '碰撞传奇',
   got: '你的礼物',
+  // §3.3.210
+  more: '还有 {n} 件',
 };

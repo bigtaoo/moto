@@ -23,4 +23,6 @@ export const WORDS: Record<ArchiveKey, string> = {
   points: 'Biriken antrenman puanı: {n}',
   title: 'Çarpışma Efsanesi',
   got: 'Hediyelerin',
+  // §3.3.210
+  more: '{n} tane daha',
 };

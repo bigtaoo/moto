@@ -44,13 +44,10 @@ export function shortOf(save: Save, p: Purse): number {
   );
 }
 
-/** The gap after a race of `kind`, or null when there is none to speak of or nothing to be done about it. */
-export function gapOf(lab: Lab, save: Save, kind: RaceKind, now: number): Gap | null {
-  const need = CAREER.includes(kind) ? asked(lab, save) : null;
-  if (need === null) return null;
+/** Every step on sale that raises power: those in reach first, then the least short; the cheapest of each first. */
+export function waysOf(lab: Lab, save: Save, now: number): Way[] {
   const mine = power(lab, save, now);
-  if (mine >= need * BEHIND) return null;
-  const ways = lab
+  return lab
     .steps(save, now)
     .filter(({ step }) => step.open)
     .map(({ id, step }): Way => {
@@ -67,7 +64,15 @@ export function gapOf(lab: Lab, save: Save, kind: RaceKind, now: number): Gap | 
         a.short - b.short ||
         (a.step.cost.cash ?? 0) - (b.step.cost.cash ?? 0) ||
         (a.step.cost.data ?? 0) - (b.step.cost.data ?? 0),
-    )
-    .slice(0, WAYS);
+    );
+}
+
+/** The gap after a race of `kind`, or null when there is none to speak of or nothing to be done about it. */
+export function gapOf(lab: Lab, save: Save, kind: RaceKind, now: number): Gap | null {
+  const need = CAREER.includes(kind) ? asked(lab, save) : null;
+  if (need === null) return null;
+  const mine = power(lab, save, now);
+  if (mine >= need * BEHIND) return null;
+  const ways = waysOf(lab, save, now).slice(0, WAYS);
   return ways.length ? { power: mine, asked: need, ways } : null;
 }

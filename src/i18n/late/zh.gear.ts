@@ -30,7 +30,7 @@ export const NEW_GEAR: NewGearTable = {
   kn_launch: '弹射',
   kn_launch_is: '摔倒以后，一下子就回到高速。',
   // what opens them, after "Unlocks:" (rideAt, unlocks)
-  rideCls: '{c} 级',
+  rideCls: '{c} 档',
   // a rival fell over a suitcase the player dropped
   intoBag: '被你的行李绊倒了！+${n}',
 };

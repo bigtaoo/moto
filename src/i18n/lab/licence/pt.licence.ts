@@ -19,7 +19,7 @@ export const WORDS = {
   stay: 'Sem pressa. A aprovação não expira.',
   keep: 'Você mantém',
   rides: 'Veículos: {n}',
-  labKeep: 'Todo o laboratório de batidas',
+  labKeep: 'Todo o laboratório',
   looks: 'Visuais, títulos e conquistas',
   again: 'Recomeça: a temporada e as três melhorias',
   layers: 'Novas camadas de pesquisa: {a}–{b}',

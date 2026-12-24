@@ -15,7 +15,7 @@ export const WORDS: Record<ResearchKey, string> = {
   defence: 'Abwehr',
   accel: 'Antritt',
   attack: 'Angriff',
-  bowl: 'Kegelweite',
+  bowl: 'Reichweite beim Umkegeln',
   cash: 'Renngeld',
   idle: 'Sponsorengeld, Std.',
   boxCards: 'Extrakarten je Kiste',

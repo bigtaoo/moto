@@ -4,7 +4,7 @@
 
 import { gameNow } from '../../clock';
 import { getLang, money, num, t } from '../../i18n';
-import { className, coreWord, wordsOf } from '../../i18n/lab';
+import { className, coreWord, listed, wordsOf } from '../../i18n/lab';
 import type { GearKey } from '../../i18n/lab/gear/en.gear';
 import type { Add, Host } from '../../lab/core/dept';
 import { power } from '../../lab/core/power';
@@ -44,13 +44,11 @@ export function parts(a: Add): { key: string; n: number }[] {
         ];
   return [...pair, ...Object.entries(rest).map(([key, n]) => ({ key, n: n as number }))].filter((x) => x.n);
 }
-const said = (a: Add): string =>
-  parts(a)
-    .map((x) => `${label(x.key)} <b>${shown(x.key, x.n)}</b>`)
-    .join(', ');
+const said = (a: Add, ...also: string[]): string =>
+  listed([...parts(a).map((x) => `${label(x.key)} <b>${shown(x.key, x.n)}</b>`), ...also]);
 
 const tag = (p: Piece): string => `<em class="gq q${p.q}">${w(`q${p.q}` as GearKey)}</em>`;
-const nameOf = (p: Piece): string => `${w(SLOTS[p.slot])}, ${w(`q${p.q}` as GearKey)}, ${w(SETS[p.set])}`;
+const nameOf = (p: Piece): string => listed([w(SLOTS[p.slot]), w(`q${p.q}` as GearKey), w(SETS[p.set])]);
 
 /** What the page's green button does now; the bench has it when there is nothing to pick up. */
 export const goal = (s: Store): 'merge' | 'wear' | null =>
@@ -118,8 +116,8 @@ function setHtml(s: Store, p: Piece): string {
   const n = setCounts(wornOf(s))[p.set];
   const id = SETS[p.set];
   const tiers = [...SET_TIERS].reverse().map((x) => {
-    const charm = x.n === CHARM_AT ? ` ${w('charm')}` : '';
-    return `<li class="${n >= x.n ? 'on' : ''}"><em>${x.n}</em><span>${said(setAdd(id, x.n))}${charm}</span></li>`;
+    const all = said(setAdd(id, x.n), ...(x.n === CHARM_AT ? [w('charm')] : []));
+    return `<li class="${n >= x.n ? 'on' : ''}"><em>${x.n}</em><span>${all}</span></li>`;
   });
   return `<div class="gesets"><div class="gesetname">${setArt(id)}<b>${w(id)}</b><span>${n}/${SLOTS.length}</span></div><ul>${tiers.join('')}</ul></div>`;
 }

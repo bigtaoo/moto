@@ -19,7 +19,7 @@ export const WORDS = {
   stay: 'Acele yok. Sonuç silinmez.',
   keep: 'Sende kalanlar',
   rides: 'Araçlar: {n}',
-  labKeep: 'Çarpışma laboratuvarının tamamı',
+  labKeep: 'Tüm Çarpışma Lab.',
   looks: 'Görünümler, unvanlar, başarımlar',
   again: 'Baştan başlar: sezon ve üç yükseltme',
   layers: 'Yeni araştırma katmanları: {a}–{b}',

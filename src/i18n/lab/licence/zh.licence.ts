@@ -19,7 +19,7 @@ export const WORDS = {
   stay: '不着急，成绩一直有效。',
   keep: '你留下的',
   rides: '载具：{n}',
-  labKeep: '整个碰撞实验室',
+  labKeep: '整个试验所',
   looks: '外观、头衔和成就',
   again: '重新开始：赛季和三条升级线',
   layers: '新的研究层：{a}–{b}',

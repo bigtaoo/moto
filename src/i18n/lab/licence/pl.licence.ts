@@ -19,7 +19,7 @@ export const WORDS = {
   stay: 'Bez pośpiechu. Wynik nie przepada.',
   keep: 'Zostaje ci',
   rides: 'Pojazdy: {n}',
-  labKeep: 'Całe laboratorium kraks',
+  labKeep: 'Całe laboratorium',
   looks: 'Wygląd, tytuły, osiągnięcia',
   again: 'Od nowa: sezon i trzy ulepszenia',
   layers: 'Nowe warstwy badań: {a}–{b}',

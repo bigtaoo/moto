@@ -94,15 +94,15 @@
   display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 5px 0 3px; opacity: 1;
   background: linear-gradient(var(--paper), var(--paper)) center / 100% 3px no-repeat;
 }
-.route i { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--paper); background: var(--blue); }
-.route i.done { background: var(--paper); }
-.route i.done::after {
+.route > p > i { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--paper); background: var(--blue); }
+.route > p > i.done { background: var(--paper); }
+.route > p > i.done::after {
   content: ''; display: block; width: 3px; height: 6px; margin: 1px auto 0; border: solid var(--blue); border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
-.route i.now { width: 22px; height: 22px; background: var(--yellow); border-color: var(--ink); box-shadow: 0 0 0 2px var(--paper); }
-.route .ic { width: 22px; height: 22px; padding: 2px; background: var(--blue); }
-.route small { display: block; font-size: var(--fs-label); font-weight: 800; }
-.route.win small { color: var(--yellow); }
+.route > p > i.now { width: 22px; height: 22px; background: var(--yellow); border-color: var(--ink); box-shadow: 0 0 0 2px var(--paper); }
+.route > p > .ic { width: 22px; height: 22px; padding: 2px; background: var(--blue); }
+.route > small { display: block; font-size: var(--fs-label); font-weight: 800; }
+.route.win > small { color: var(--yellow); }
 
 /* ---------- the main button: the countdown is a bar along its foot ---------- */
 /* `bottom: auto`: the older cards' sticky button steps up over the scroll pill (style.ui.css), and here the same
@@ -119,7 +119,7 @@
 /* ---------- one row of plates ---------- */
 #results.road .dayrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #results.road .dayrow > * { width: 100%; min-height: 48px; margin: 0; }
-#results.road .dayrow .double { margin: 0; border-radius: 12px; padding: 4px 8px; font-size: 15px; justify-content: center; }
+#results.road .dayrow .double { margin: 0; border-radius: 12px; padding: 4px 8px; font-size: 15px; line-height: 1.15; justify-content: center; }
 #results.road .dayrow .shift { justify-content: center; padding: 4px 8px; }
 /* the gift and the day's races say a line each, so they take the row's width: no word stacked on a word */
 #results.road .dayrow :is(.tmrgift, .day3) { grid-column: 1 / -1; }
