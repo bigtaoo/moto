@@ -38,7 +38,7 @@ export const market: Dept = {
   start(s) {
     s.at.market = { sold: fresh(), paid: 0, looks: 0 } satisfies Mine;
   },
-  open: (s) => s.runs >= OPENS && s.has.has('mods'),
+  open: (s) => s.cups >= OPENS && s.has.has('mods'),
   day(s) {
     Object.assign(own<Mine>(s, 'market'), { sold: fresh(), paid: 0 });
     give(s, '集市', { cards: T.FREE });
@@ -64,7 +64,7 @@ export const market: Dept = {
     if (!out.length)
       out.push({
         sink: '集市',
-        cash: T.REDRAW * PRICE[s.cls] * T.REDRAW_GROWS ** m.paid,
+        cash: T.REDRAW * PRICE[s.cls] * T.REDRAW_GROWS ** Math.min(T.REDRAW_TOP, m.paid),
         power: false,
         rank: 2.5,
         take: () => {

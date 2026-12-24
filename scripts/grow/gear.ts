@@ -1,9 +1,10 @@
 // The gear store: six slots, seven qualities, three make one of the next (docs/养成系统方案.md §5.6), by the game's
 // own numbers and rules (src/lab/gear). What falls is still the plan's guess: G12 builds the rally it falls in.
 
-import { levelPrice as priceOf, lineOf, mainOf, rollLine } from '../../src/lab/gear/piece';
+import { levelPrice as priceOf, lineOf, mainOf, rollLine, WASHES } from '../../src/lab/gear/piece';
 import { setAdd } from '../../src/lab/gear/stats';
 import * as T from '../../src/lab/gear/table';
+import { DEPT_AT } from '../../src/opens';
 import type { Add } from '../../src/lab/core/dept';
 import { type Buy, type Dept, news, own, PRICE, type State } from './model';
 
@@ -69,7 +70,7 @@ export const gearDept: Dept = {
       worth: 0,
     } satisfies Mine;
   },
-  open: (s) => s.races >= 25,
+  open: (s) => s.cups >= (DEPT_AT.gear ?? 0),
   take(s, g) {
     if (!g.gear) return;
     const m = gear(s);
@@ -129,7 +130,7 @@ export const gearDept: Dept = {
         const weak = weakest(m, i, q);
         out.push({
           sink: '词条重洗',
-          cash: REROLL.cash * PRICE[s.cls] * REROLL.grow ** m.washes[i],
+          cash: REROLL.cash * PRICE[s.cls] * REROLL.grow ** Math.min(WASHES, m.washes[i]),
           // A line that adds nothing to the power is rolled again for one that may: that is power bought. One that
           // does add is only rolled again with money left over.
           power: weak.gain > 0,

@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetClock } from '../../clock';
 import { dayOf } from '../../metrics';
 import { parseSave, type Save } from '../../meta';
+import { rebornPay } from '../../career';
+import { PRIZE } from '../../sim/config';
+import { stage } from '../../sim/ladder';
 import { World } from '../../sim/world';
 import { owns, SPONSOR_HATS, SPONSOR_PAINTS } from '../../wardrobe';
 import type { Finish } from '../core/dept';
@@ -120,6 +123,31 @@ describe('what a race counts', () => {
     expect(dealsOf(s, 3).map((d) => d.p)).toEqual([0, 1, 0]);
     expect(run(s, race(null, { kind: 'launch', share: 0.1 }))).toEqual({ done: [], best: null, looks: [] });
     expect(dealsOf(s, 3).map((d) => d.p)).toEqual([0, 1, 0]);
+  });
+});
+
+// §3.3.208: a promotion starts the seasons over, and every sum here went back to the first division's with them.
+describe('the day of a promotion', () => {
+  const at = (reborn: number, tier: number, div: number): Save => Object.assign(saved(), { reborn, tier, div });
+  it('leaves what the sponsors pay where it was, until the new class passes it', () => {
+    for (let r = 0; r < 8; r++) {
+      const before = firstPrize(at(r, 2, 4));
+      expect(firstPrize(at(r + 1, 0, 0))).toBe(before);
+      expect(firstPrize(at(r + 1, 1, 2))).toBe(before);
+      const last = firstPrize(at(r + 1, 2, 4));
+      if (r < 6) expect(last).toBeGreaterThan(before);
+      else expect(last).toBe(before); // Legend again
+    }
+  });
+  it('still goes by the division, in the first class and past where the last one ended', () => {
+    const pays = (r: number) => [0, 1, 2].flatMap((t) => [0, 1, 2, 3, 4].map((d) => firstPrize(at(r, t, d))));
+    expect(pays(0)[0]).toBe(PRIZE[0]);
+    expect(new Set(pays(0)).size).toBeGreaterThan(12);
+    for (const r of [1, 3, 6]) {
+      const p = pays(r);
+      expect(p[14]).toBe(Math.round(PRIZE[0] * stage(4, 2).prize * rebornPay(r)));
+      expect(p[13]).toBe(Math.round(PRIZE[0] * stage(3, 2).prize * rebornPay(r)));
+    }
   });
 });
 

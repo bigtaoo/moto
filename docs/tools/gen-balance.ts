@@ -34,12 +34,14 @@ import * as CR from '../../src/career';
 import * as RR from '../../src/rebirthRule';
 import * as LN from '../../src/lab/licence/numbers';
 import { CLASSES } from '../../src/sim/classes';
+import { CLASS_PRICE } from '../../src/lab/core/price';
 import { MEND } from '../../src/streakMend';
 import type { Save } from '../../src/meta';
 import * as SN from '../../src/season';
 import * as EV from '../../src/events';
 import * as WB from '../../src/welcome';
 import { MP_BEAT, MP_PRIZE, mpPay } from '../../src/mpPrize';
+import { CLASS_NAMES } from '../../scripts/grow/model';
 import { growTables } from './growTables';
 import { roadTables } from './roadTables';
 
@@ -112,7 +114,10 @@ for (const k of ['top', 'steer', 'hp'] as const) {
   );
 }
 p(row('accel', n(C.PLAYER_BASE.accel), '—', '—', '—'), '');
-p('升级价格是 `upgradeCost(level)`（`src/sim/config.ts`），level 是当前等级（买第 level+1 级）：', '');
+p(
+  `三条线的价都再乘执照的档位价（${CLASSES.map((_, i) => `${CLASS_NAMES[i]} ×${CLASS_PRICE[i]}`).join('，')}；§3.3.208，\`upgradePrice\`）。下面写的是 D 档的价。升级价格是 \`upgradeCost(level)\`（\`src/sim/config.ts\`），level 是当前等级（买第 level+1 级）：`,
+  '',
+);
 const maxLv = Math.max(L.UPGRADE_MAX.top, L.UPGRADE_MAX.steer, L.UPGRADE_MAX.hp);
 p(...head('当前等级', ...Array.from({ length: maxLv }, (_, i) => String(i))));
 p(row('价格', ...Array.from({ length: maxLv }, (_, i) => money(C.upgradeCost(i)))));

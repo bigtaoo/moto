@@ -38,7 +38,7 @@ const levels = (c: number): number => {
 export const growTables = (): string[] => [
   '## 养成（草稿，G00）',
   '',
-  '方案见 [养成系统方案.md](养成系统方案.md)。执照的对手倍率和极速是游戏里的数（`src/sim/classes.ts`）；其余是成长模拟器里的模型（`scripts/grow/`），部门还没做，每张部门卡做完就换成游戏里真的数。跑出来的结果（到达时间、每档末的战力、钱的账）在方案 §3.2、§3.5、§3.6，用 `npx tsx scripts/grow-sim.ts --full` 重算。',
+  '方案见 [养成系统方案.md](养成系统方案.md)。执照的对手倍率和极速是游戏里的数（`src/sim/classes.ts`）；其余是成长模拟器用的数（`scripts/grow/`），奖金、档位价和升级线直接用游戏里的（§3.3.208）。跑出来的结果（到达时间、每档末的战力、钱的账）在方案 §3.2、§3.5、§3.6，用 `npx tsx scripts/grow-sim.ts --full` 重算。',
   '',
   '### 执照档位',
   '',

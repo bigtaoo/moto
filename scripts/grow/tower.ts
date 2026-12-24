@@ -3,8 +3,9 @@
 // (./towerClear.ts): it clears a floor in some 58 rides of 100 at the power asked for.
 
 import { type Floor, floorOf } from '../../src/lab/tower/floors';
-import { prizeOf } from '../../src/lab/tower/rules';
+import { floorPay, prizeOf } from '../../src/lab/tower/rules';
 import { askedFor, BOSS_EVERY, crateAt, FLOORS, PART, rivalsAt, STAR_STEP, WEEKLY } from '../../src/lab/tower/table';
+import { DEPT_AT } from '../../src/opens';
 import { type Dept, give, news, own, power, type State, strength } from './model';
 
 /** Of the rides that end high enough, those that met the condition too; a floor that only asks for a place has none. */
@@ -37,7 +38,7 @@ export const tower: Dept = {
   start(s) {
     s.at.tower = { floor: 0, stars: 0, ten: 0, week: -1 } satisfies Mine;
   },
-  open: (s) => s.races >= 35,
+  open: (s) => s.cups >= (DEPT_AT.tower ?? 0),
   mode: {
     kind: 'tower',
     share: 9,
@@ -47,6 +48,7 @@ export const tower: Dept = {
       if (!f || (strength(power(s)) * 1000) / askedFor(f.no) < READY) return undefined;
       return { weight: PART, cls: f.cls, tier: f.tier, div: f.div, foe: rivalsAt(f.no) / 1000 };
     },
+    pay: (_, o, place) => floorPay(o, place),
     done(s, r) {
       const m = own<Mine>(s, 'tower');
       const f = nextOf(s);

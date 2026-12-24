@@ -57,7 +57,7 @@ export const crew: Dept = {
   start(s) {
     s.at.crew = { ids: [], feuds: CREW.map(() => 0), cups: 0 } satisfies Mine;
   },
-  open: (s) => s.runs >= OPENS && s.has.has('mods'),
+  open: (s) => s.cups >= OPENS && s.has.has('mods'),
   race(s, r) {
     const m = crewAt(s);
     if (level(s) >= MATE_AT && !m.ids.includes(MATE)) {

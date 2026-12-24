@@ -97,7 +97,9 @@ export default defineConfig({
             },
             // G01: the crash lab. What every department shares and all sixteen shells are one chunk, its words'
             // loader another, and each department's rules a chunk by their directory's name, so a new department
-            // needs no line here. Pages and rows (src/view/lab/) and words split by their dynamic imports
+            // needs no line here. Pages and rows (src/view/lab/) and words split by their dynamic imports.
+            // core/price.ts stays out (§3.3.208): the garage's prices need it on the first screen, and in here it
+            // would bring all of the lab with it, 12 kB
             {
               name: 'labWords',
               test: /[\\/]src[\\/]i18n[\\/]lab\.ts$/,
@@ -105,12 +107,12 @@ export default defineConfig({
             },
             {
               name: 'lab',
-              test: /[\\/]src[\\/]lab[\\/](core[\\/][^\\/]+|\w+[\\/]index)\.ts$/,
+              test: /[\\/]src[\\/]lab[\\/](core[\\/](?!price\.)[^\\/]+|\w+[\\/]index)\.ts$/,
               includeDependenciesRecursively: false,
             },
             {
               name: (id: string) => `lab.${/[\\/]src[\\/]lab[\\/](\w+)[\\/]/.exec(id)?.[1]}`,
-              test: /[\\/]src[\\/]lab[\\/]\w+[\\/][^\\/]+\.ts$/,
+              test: /[\\/]src[\\/]lab[\\/](?!core[\\/])\w+[\\/][^\\/]+\.ts$/,
               includeDependenciesRecursively: false,
             },
             { name: 'app', tags: ['$initial'], test: /[\\/]src[\\/]/ },

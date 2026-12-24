@@ -1,6 +1,7 @@
 // The archive: the dummy's level (docs/养成系统方案.md §5.1), on the game's own road (src/lab/archive/road.ts, G04).
 
 import { BACK, costOf, type Gift, giftAt, newXp, standAt, xpOf as xpOfRace } from '../../src/lab/archive/road';
+import { DEPT_AT } from '../../src/opens';
 import { type Dept, give, news, own, PRICE, type Race, type State } from './model';
 
 /** From level `n` to the next. */
@@ -13,7 +14,7 @@ interface Mine {
 export const level = (s: State): number => (s.has.has('archive') ? own<Mine>(s, 'archive').level : 1);
 
 /** The cup race that opens it (`DEPT_AT`, src/opens.ts), and what the races before it are worth. */
-const FROM = 4;
+const FROM = DEPT_AT.archive ?? 0;
 
 /** What is lent, worn or opens something elsewhere: new to the player, and nothing the wallet counts. */
 const named = (g: Gift): string | undefined =>
@@ -44,18 +45,18 @@ function reward(s: State, n: number): void {
 }
 
 /** A cup race is a whole one, everything else a half of its length (`Finish.share`; docs/养成系统方案.md §3.1). */
-export const xpOf = (r: Race): number => xpOfRace(r, r.kind === 'main' ? 1 : 0.5 * r.weight);
+export const xpOf = (r: Race): number => xpOfRace(r, r.cup ? 1 : 0.5 * r.weight);
 
 export const archive: Dept = {
   dir: 'archive',
   start(s) {
     s.at.archive = { level: 1, xp: (FROM - 1) * BACK.before } satisfies Mine;
   },
-  open: (s) => s.runs >= FROM,
+  open: (s) => s.cups >= FROM,
   race(s, r) {
     const m = own<Mine>(s, 'archive');
     const xp = xpOf(r);
-    m.xp += r.kind === 'main' ? newXp(xp, standAt(m.xp).lv, s.runs) : xp;
+    m.xp += r.cup ? newXp(xp, standAt(m.xp).lv, s.cups) : xp;
     for (const to = standAt(m.xp).lv; m.level < to; ) reward(s, ++m.level);
   },
 };

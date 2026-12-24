@@ -20,14 +20,12 @@ import {
   stepOf,
   TOP_REP,
 } from '../../src/lab/sponsor/terms';
-import { PRIZE as FINISH_PRIZE } from '../../src/sim/config';
+import { SLOT_AT } from '../../src/lab/archive/road';
+import type { LabSave } from '../../src/lab/core/dept';
+import { firstPrize } from '../../src/lab/sponsor/record';
+import { DEPT_AT } from '../../src/opens';
 import { level } from './archive';
-import { cellPrize } from './licence';
-import { bonus, type Dept, earn, give, news, own, PRIZE, type Race, type State } from './model';
-
-/** The cup race that opens it (`DEPT_AT`, src/opens.ts), and the level that brings a fourth contract. */
-const FROM = 8;
-const FOURTH = 30;
+import { bonus, type Dept, earn, give, news, own, type Race, type State } from './model';
 
 interface Mine {
   done: number[];
@@ -37,26 +35,25 @@ interface Mine {
   filled: number;
 }
 
-const first = (s: State): number => FINISH_PRIZE[0] * cellPrize(s.div, s.tier) * PRIZE[s.cls];
+const first = (s: State): number => firstPrize({ div: s.div, tier: s.tier, endless: s.plus, reborn: s.cls } as LabSave);
 const reps = (m: Mine): number => m.done.reduce((a, n) => a + repAt(n).lv, 0);
 
-/** What the probe table does not have is guessed from what it has: a chain comes with a race full of
- *  knockdowns, one knockdown in ten is a grudge, and the pan is in hand at one finish in five. */
+/** What the probe table does not have is a guess: the pan is in hand at one finish in five. */
 const countsOf = (s: State, r: Race): Counts => ({
-  cup: r.kind === 'main',
+  cup: r.cup,
   place: r.place,
   kos: r.kos,
   shoves: r.shoves,
   near: r.near,
-  chain: s.rng() < r.kos / 20 ? 3 : 0,
-  grudge: Math.round(r.kos / 10),
+  chain: r.chain,
+  grudge: r.grudge,
   pan: s.rng() < 0.2,
   falls: r.falls,
   ride: 0,
 });
 
 function fill(s: State, m: Mine): void {
-  const slots = BOARD.slots + (level(s) >= FOURTH ? 1 : 0);
+  const slots = BOARD.slots + (level(s) >= SLOT_AT ? 1 : 0);
   while (m.deals.length < slots && m.filled < BOARD.perDay) {
     m.deals.push(draw(m.n++, m.deals, signedAt(s.cls), m.done, [0]));
     m.filled++;
@@ -82,7 +79,7 @@ export const sponsor: Dept = {
   start(s) {
     s.at.sponsor = { done: Array(SPONSORS).fill(0), deals: starters(), n: 0, filled: 0 } satisfies Mine;
   },
-  open: (s) => s.runs >= FROM,
+  open: (s) => s.cups >= (DEPT_AT.sponsor ?? 0),
   day(s) {
     const m = own<Mine>(s, 'sponsor');
     m.filled = 0;

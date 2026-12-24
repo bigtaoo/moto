@@ -3,13 +3,14 @@
 
 import { SKIP_PAY } from '../../src/career';
 import { CUP_BONUS, CUP_RACES, FIRST_CUP, GATE_AT, POINTS } from '../../src/cup';
-import { ENDLESS, SKIP_AT } from '../../src/lab/licence/numbers';
+import { ENDLESS, hard, SKIP_AT } from '../../src/lab/licence/numbers';
 import { rules } from '../../src/lab/licence/rules';
 import type { LabSave } from '../../src/lab/core/dept';
 import { CLASSES } from '../../src/sim/classes';
 import { DIVISIONS, PROMOTE, TIERS } from '../../src/sim/ladder';
 import { classUp } from './garage';
-import { type Dept, earn, give, leave, news, own, PRIZE, power, type Race, type State, strength } from './model';
+import { bonus, type Dept, earn, give, leave, news, own, PRIZE, power, type Race, type State, strength } from './model';
+import { cellPrize } from './pay';
 
 const EXAMINER = 7;
 /** The game's own: past this much more strength than a cup asks for, one race settles it, for this share of the pay. */
@@ -37,12 +38,17 @@ interface Mine {
 export const FAIR = 0.9;
 export const ladder = (s: State): Mine => own<Mine>(s, 'ladder');
 
+/** The class whose road and weapons the probe's table for C and up was measured on (scripts/grow/measure.ts, `up`). */
+const TABLE_AT = 3;
+
 /** The rivals' multiplier in a cell. */
 export const foeOf = (cls: number, tier: number, plus = 0): number => (CLASSES[cls].foe[tier] / 1000) * ENDLESS ** plus;
 /** The player's strength over the rivals' in the cell the career is at. */
 export const ratioNow = (s: State): number => strength(power(s)) / foeOf(s.cls, s.tier, s.plus);
 
-export const cellPrize = (div: number, tier: number): number => DIVISIONS[div].prize * TIERS[tier].prize;
+/** The bonus for place `rank` of the cup now running; what the lab adds to cash counts for it too. */
+const cupBonus = (s: State, rank: number): number =>
+  (CUP_BONUS[rank - 1] ?? 0) * cellPrize(s.div, s.tier, s.plus) * PRIZE[s.cls] * (1 + bonus(s).cash);
 
 const cupOf = (s: State): number => (s.cls + s.tier + s.div === 0 ? FIRST_CUP : CUP_RACES);
 
@@ -93,12 +99,35 @@ function forward(s: State, m: Mine, champion: boolean): void {
   }
 }
 
-/** What the career has next: the examiner at the class above, or the cell it stands at. */
-export function next(s: State): { foe: number; cls: number; tier: number; div: number; one: 'exam' | 'skip' | '' } {
+/**
+ * What the career has next: the examiner at the class above, or the cell it stands at. `foe` is what the page
+ * recommends, `road` what the race puts there: every race but the exam has `hard` on top (src/lab/core/build.ts `foeNow`).
+ * It is always the row of `TABLE_AT`: the rows of C, B and Legend also make up for the rain and the night of their own
+ * roads, and the probe's table was measured on none of those.
+ */
+export function next(s: State): {
+  foe: number;
+  road: number;
+  cls: number;
+  tier: number;
+  div: number;
+  one: 'exam' | 'skip' | '';
+} {
   const m = ladder(s);
-  if (m.exam) return { foe: foeOf(s.cls + 1, 0), cls: s.cls, tier: s.tier, div: s.div, one: 'exam' };
+  if (m.exam) {
+    const foe = foeOf(s.cls + 1, 0);
+    return { foe, road: foe, cls: s.cls, tier: s.tier, div: s.div, one: 'exam' };
+  }
   const skip = s.cls > 0 && m.race === 0 && ratioNow(s) >= SKIP.at;
-  return { foe: foeOf(s.cls, s.tier, s.plus), cls: s.cls, tier: s.tier, div: s.div, one: skip ? 'skip' : '' };
+  const foe = foeOf(s.cls, s.tier, s.plus);
+  return {
+    foe,
+    road: s.cls ? foe * hard(TABLE_AT, s.tier) : foe,
+    cls: s.cls,
+    tier: s.tier,
+    div: s.div,
+    one: skip ? 'skip' : '',
+  };
 }
 
 /** Note the moment the next cup stops being a wall. */
@@ -123,10 +152,9 @@ export function mainRace(s: State, r: Race, one: string): void {
     give(s, '晋级', { box: 'safe' });
     return;
   }
-  const prize = (CUP_BONUS[0] ?? 0) * cellPrize(s.div, s.tier) * PRIZE[s.cls];
   if (one === 'skip') {
     if (r.place !== 1) return;
-    earn(s, '杯赛', prize * SKIP.pay);
+    earn(s, '杯赛', cupBonus(s, 1) * SKIP.pay);
     medal(s, m, 2);
     give(s, '杯赛', { box: 'iron' });
     return forward(s, m, true);
@@ -139,7 +167,7 @@ export function mainRace(s: State, r: Race, one: string): void {
   m.race = 0;
   m.pts = new Array(EXAMINER + 1).fill(0);
   if (rank > PROMOTE) return;
-  earn(s, '杯赛', (CUP_BONUS[rank - 1] ?? 0) * cellPrize(s.div, s.tier) * PRIZE[s.cls]);
+  earn(s, '杯赛', cupBonus(s, rank));
   give(s, '杯赛', { box: 'iron' });
   medal(s, m, rank === 1 ? (s.rng() < CLEAN ? 3 : 2) : 1);
   if (s.div < DIVISIONS.length - 1) return forward(s, m, rank === 1);
