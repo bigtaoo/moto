@@ -55,11 +55,11 @@ export function askedFor(lv: number): number {
  *  equal numbers (its field is quicker), and a run has to come out at about even: measured, see rallyClear.ts. */
 const TOUGH: readonly (readonly number[])[] = [
   [1110, 1035, 1055],
-  [1165, 1050, 970],
+  [1205, 1085, 1010],
   [1170, 1035, 985],
   [1125, 1035, 975],
   [1115, 1020, 965],
-  [1055, 980, 965],
+  [1075, 980, 965],
   [1035, 1000, 940],
 ];
 

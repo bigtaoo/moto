@@ -54,6 +54,9 @@ describe('a race', () => {
 
   it('is worth half in a side mode, and the launch has no place and no world', () => {
     expect(run(at(20), race({ kind: 'free', share: 0.5, kos: 2 })).xp).toBe(55);
+    // a rally stage is 0.6 of a race long and still a side mode: half of its length
+    const stage = run(at(20), race({ kind: 'rally', share: 0.6, kos: 2 })).xp;
+    expect(stage).toBe(run(at(20), race({ kind: 'free', share: 0.3, kos: 2 })).xp);
     expect(run(at(20), race({ kind: 'launch', share: 0.1, w: null, place: 0 })).xp).toBe(4);
     // the newcomer's floor is for the cup only
     expect(run(at(12, { races: 6 }), race({ kind: 'free', share: 0.5 })).xp).toBe(50);
