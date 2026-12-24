@@ -20,7 +20,7 @@ export const PIT_HEAT = 0;
 export const LAB_FROM = 4;
 
 /** What the crash lab puts into a race of the career (G03): the player's numbers and the rivals' class. */
-export type LabBlock = Pick<WorldOpts, 'build' | 'cls'>;
+export type LabBlock = Pick<WorldOpts, 'build' | 'cls' | 'arms'>;
 
 /** G17: what the lab is told of the race it is asked about. */
 export interface RaceIn {

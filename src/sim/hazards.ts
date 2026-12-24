@@ -10,6 +10,7 @@ import { PUDDLE, wade } from './puddles';
 import { crash } from './combat';
 import { knack } from './seats';
 import { RIDE } from './rideKnacks';
+import { armFx, spend } from './armKnacks';
 
 const H = { ...HAZARD, ...ROAD_HAZARD };
 const KIND = {
@@ -134,9 +135,9 @@ function aiPour(w: World, r: Rider): void {
 /** Pour the oil can out behind `r`. */
 export function pour(w: World, r: Rider): boolean {
   const z = r.z - OIL.back;
-  w.slicks.push({ id: w.nextId++, x: w.road.clampX(r.x, z), z, by: r.id, t: OIL.life });
-  r.weapon = null;
-  r.strap = false; // the can is empty now
+  const big = armFx(w, r, 'big');
+  w.slicks.push({ id: w.nextId++, x: w.road.clampX(r.x, z), z, by: r.id, t: OIL.life, ...(big ? { big } : null) });
+  spend(w, r, true); // the can is empty now
   r.atkCd = C.ATTACK.cooldown;
   w.events.push({ type: 'oil', rider: r.id, x: r.x, z });
   return true;
@@ -158,8 +159,9 @@ export function updateHazards(w: World): void {
     for (const r of w.riders) {
       if (r.state !== 'ride' || r.airT > 0 || r.invT > 0) continue;
       const own = r.id === s.by;
-      if (Math.abs(r.x - s.x) > (s.bag ? RIDE.bags.half : OIL.halfW) || Math.abs(r.z - s.z) > OIL.halfZ) continue;
-      if (s.bag && (own || r.ally)) continue;
+      const half = s.bag ? RIDE.bags.half : OIL.halfW * (1 + (s.big ?? 0) * 1e-3);
+      if (Math.abs(r.x - s.x) > half || Math.abs(r.z - s.z) > OIL.halfZ) continue;
+      if ((s.bag || s.wet) && (own || r.ally)) continue;
       // the mobility scooter's knack: its tyres don't care about oil (src/sim/ladder.ts PERK)
       if ((own && OIL.life - s.t < OIL.grace) || (!s.cone && !s.bag && sure(w, r))) continue;
       if (!own) {
@@ -169,7 +171,7 @@ export function updateHazards(w: World): void {
       w.slicks.splice(i, 1);
       const side = r.x >= s.x ? 1 : -1;
       if (s.bag) crash(w, r, 'bag', side * OIL.kick);
-      else if (!s.cone) crash(w, r, 'oil', side * OIL.kick);
+      else if (!s.cone) crash(w, r, s.wet ? 'puddle' : 'oil', side * OIL.kick);
       else {
         // a boss' cone (src/sim/bossMove.ts): ridden into, it wobbles the rider and takes their pace
         r.vx += side * CONE.kick;

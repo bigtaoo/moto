@@ -9,7 +9,7 @@ import type { Save } from '../../meta';
 import { storeSave } from '../../meta';
 import { load } from '../../lazy';
 import type { World } from '../../sim/world';
-import type { Add, DeptId, Finish, RaceKind, Rules, Shell, Step } from './dept';
+import type { Adds, DeptId, Finish, RaceKind, Rules, Shell, Step } from './dept';
 import { gameNow } from '../../clock';
 import type { LabBlock, RaceIn } from '../../raceOpts';
 import { blockOf, total, type Total } from './build';
@@ -174,7 +174,7 @@ export class Lab {
   }
 
   /** What each department adds to the player's numbers now, in registry order (G03 sums them). */
-  adds(save: Save, now: number, race?: RaceIn): { id: DeptId; add: Add }[] {
+  adds(save: Save, now: number, race?: RaceIn): { id: DeptId; add: Adds }[] {
     return [...this.in(save, now)].flatMap(([id, r]) => {
       const add = this.guard(() => r.add?.(save, now, race));
       return add ? [{ id, add }] : [];

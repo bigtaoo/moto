@@ -167,6 +167,7 @@ export class Showcase {
       this.rider.setWeapon(now.carry);
       if (now.carry) this.rider.swing(1);
     }
+    this.rider.setWeapon(now.carry); // G17: a stand-in, once its model is here
     if (now.top > was.top) {
       if (!calm) {
         this.shake = 0.7;

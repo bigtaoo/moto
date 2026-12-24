@@ -12,6 +12,8 @@
 
 import type { Save } from '../../meta';
 import type { World } from '../../sim/world';
+import type { ArmFx } from '../../sim/arms';
+import type { WeaponKind } from '../../sim/config';
 import type { Perk } from '../../sim/ladder';
 import type { RaceIn } from '../../raceOpts';
 import type { Purse } from './wallet';
@@ -80,6 +82,9 @@ export interface Finish {
   readonly now: number;
 }
 
+/** What weapons add by kind (G17): permille of attack, and the extras of src/sim/arms.ts in its units. */
+export type ArmAdds = Partial<Record<WeaponKind, { attack: number; fx: Partial<Record<ArmFx, number>> }>>;
+
 /**
  * What a department adds to the player's numbers. Everything is a permille on top of the neutral 1000 and
  * the departments' are summed, not multiplied (design §3.5): `{ attack: 50 }` is +5%. src/lab/core/build.ts
@@ -111,6 +116,14 @@ export interface Add {
   boxCards?: number;
 }
 
+/** With what only the mod bay adds (G17): numbers that go with a weapon, not with the rider. */
+export interface Adds extends Add {
+  /** The packed weapon's own attack. Power counts it; the race does not, it has `arms`. */
+  packed?: number;
+  /** Weapons with stars, by kind: attack on top of the player's while it is in hand, and its extras. */
+  arms?: ArmAdds;
+}
+
 /** An upgrade the player could buy next, for the results card's "three cheapest" row (G03). */
 export interface Step {
   /** Unique within the department; `gap_shown` reports it. */
@@ -120,7 +133,7 @@ export interface Step {
   name: () => string;
   cost: Purse;
   /** What the player's numbers gain over now. */
-  add: Add;
+  add: Adds;
   /** Whether it can be bought at all today but for its cost (class, level, a queue). */
   open: boolean;
 }
@@ -141,7 +154,7 @@ export interface Rules {
   /** Settle a race, in registry order. What it returns is handed to the department's row. */
   settle?(save: LabSave, f: Finish): unknown;
   /** What it adds to the player's numbers now. A pure function of the save and the time. */
-  add?(save: LabSave, now: number, race?: RaceIn): Add;
+  add?(save: LabSave, now: number, race?: RaceIn): Adds;
   /** What can be bought next, cheapest first; three are plenty. Pure. */
   next?(save: LabSave, now: number): Step[];
   /** How many things wait to be picked up or bought: the red dot (0: none). Pure, never stored. */

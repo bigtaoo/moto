@@ -18,11 +18,12 @@ export const LINES: Lines = [
 // S12b (§3.3.110): the new weapons, each ride's knack and what a boss shouts as it winds up its move. Lazy
 // with the lines above; the shop, the garage and the race read it through src/view/talk.ts gearText().
 import type { BossMove } from '../sim/types';
+import type { WeaponKind } from '../sim/config';
 import type { OldPerk } from '../sim/ladder';
 
 export type Gear = {
   /** [its name in the shop, called out when it comes to hand] */
-  weapon: Record<'noodle' | 'chicken' | 'cone' | 'foam', readonly [string, string]>;
+  weapon: Record<Exclude<WeaponKind, 'pan' | 'bat' | 'oil'>, readonly [string, string]>;
   /** A rival took the player's weapon off them. */
   took: string;
   /** [the knack's name, one line on it] */
@@ -36,6 +37,12 @@ export const GEAR: Gear = {
     chicken: ['Rubber chicken', 'RUBBER CHICKEN!'],
     cone: ['Traffic cone', 'TRAFFIC CONE!'],
     foam: ['Fire extinguisher', 'EXTINGUISHER!'],
+    // G17
+    plunger: ['Plunger', 'PLUNGER!'],
+    baguette: ['Baguette', 'BAGUETTE!'],
+    hammer: ['Inflatable hammer', 'INFLATABLE HAMMER!'],
+    mop: ['Mop', 'MOP!'],
+    sign: ['Road sign', 'ROAD SIGN!'],
   },
   took: '{name} TOOK IT!',
   perk: {

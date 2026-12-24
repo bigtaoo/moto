@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import type { World } from '../sim/world';
 import type { Hazard } from '../sim/types';
+import { ARM } from '../sim/armKnacks';
 import { HAZARD as H, OIL } from '../sim/fun';
 import { spraying } from '../sim/hazards';
 import { ROAD_HALF } from '../sim/config';
@@ -145,9 +146,15 @@ function sprayGeo(): THREE.BufferGeometry {
   );
 }
 
-/** An oil slick, flat on y = 0 at radius ~1: a lumpy black puddle with a rainbow sheen and a glint. */
-function slickGeo(): THREE.BufferGeometry {
-  return cached('slick', () => {
+/** What a slick is poured from: its puddle, then the three bands of its sheen. */
+const OILY = [0x17151f, 0x9a5ce0, 0x2fc4b2, 0xf0c838];
+/** G17: where a wet mop went. */
+const SOAPY = [0x4f9fd0, 0x8ccdf0, 0xdff4ff, 0xffffff];
+
+/** A slick, flat on y = 0 at radius ~1: a lumpy puddle with a sheen and a glint. */
+function slickGeo(wet = false): THREE.BufferGeometry {
+  return cached(wet ? 'slick:wet' : 'slick', () => {
+    const hue = wet ? SOAPY : OILY;
     const flat = [-Math.PI / 2, 0, 0] as [number, number, number];
     const k = new Kit(0);
     for (const [x, z, r] of [
@@ -157,15 +164,11 @@ function slickGeo(): THREE.BufferGeometry {
       [0.25, -0.58, 0.38],
       [-0.4, 0.5, 0.34],
     ]) {
-      k.add(new THREE.CircleGeometry(r, 16), 0x17151f, { at: [x, 0, z], rot: flat, ink: false });
+      k.add(new THREE.CircleGeometry(r, 16), hue[0], { at: [x, 0, z], rot: flat, ink: false });
     }
     // the sheen: three bands of colour, part way round
-    [
-      [0.36, 0x9a5ce0],
-      [0.45, 0x2fc4b2],
-      [0.53, 0xf0c838],
-    ].forEach(([r, c], i) => {
-      k.add(new THREE.RingGeometry(r, r + 0.08, 18, 1, 0.3 + i * 0.25, Math.PI * 1.1), c, {
+    [0.36, 0.45, 0.53].forEach((r, i) => {
+      k.add(new THREE.RingGeometry(r, r + 0.08, 18, 1, 0.3 + i * 0.25, Math.PI * 1.1), hue[i + 1], {
         at: [0.08, 0.006, 0.05],
         rot: flat,
         ink: false,
@@ -332,13 +335,13 @@ export class HazardView {
       seen.add(s.id);
       let m = this.slicks.get(s.id);
       if (!m) {
-        m = new THREE.Mesh(slickGeo(), kitMaterial());
+        m = new THREE.Mesh(slickGeo(s.wet), kitMaterial());
         this.slicks.set(s.id, m);
         this.group.add(m);
       }
       place(m, s.x, 0.03, s.z, s.id * 2.4);
       // pours out over a few frames
-      const grow = Math.min(1, (OIL.life - s.t + 1) / 8);
+      const grow = Math.min(1, ((s.wet ? ARM.mop.life : OIL.life) - s.t + 1) / 8) * (1 + (s.big ?? 0) * 1e-3);
       m.scale.set(OIL.halfW * 1.15 * grow, 1, OIL.halfZ * 1.15 * grow);
     }
     for (const [id, m] of this.slicks)

@@ -235,7 +235,7 @@ export class World {
     fitKnacks(this);
     if (this.chase) chaseSetup(this);
     if (opts.boss && !this.chase) crownBoss(this);
-    openRoad(this, rk, bats);
+    openRoad(this, rk, bats, (lab && opts.arms) || 0);
     placeHazards(this);
     if (this.rain) placePuddles(this);
   }

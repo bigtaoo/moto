@@ -2,6 +2,8 @@
 // read on their own: the career ladder (ladder.ts), the law (law.ts) and the road's features (roadConfig.ts,
 // moved out unchanged by T02, §3.3.118). Units: metres, seconds, m/s.
 
+import { type Arm, NEW_ARMS, type NewArm } from './arms';
+
 /**
  * Bump on any change to the race rules that alters what a seed plus inputs produce, and record the new
  * golden hash in world.test.ts. Replays and (later) online rooms only mix the same version.
@@ -107,8 +109,8 @@ export const CHARGE = { min: 15, full: 27, reach: 0.5, push: 5, dmg: 1, drag: 0.
  * `throw` (at whoever is in its line ahead, GEAR.throw metres at most; then it is gone) or `spray` (whoever
  * it hits rides blind for GEAR.blind ticks, losing pace and unable to swing; GEAR.shots to a can).
  */
-export type WeaponKind = 'pan' | 'bat' | 'oil' | 'noodle' | 'chicken' | 'cone' | 'foam';
-export const WEAPON: Record<WeaponKind, { dmg: number; reach: number; push: number; cd?: number; use?: string }> = {
+export type WeaponKind = 'pan' | 'bat' | 'oil' | 'noodle' | 'chicken' | 'cone' | 'foam' | NewArm;
+export const WEAPON: Record<WeaponKind, Arm> = {
   pan: { dmg: 2, reach: 0.2, push: 1 },
   bat: { dmg: 2, reach: 0.6, push: 2 },
   oil: { dmg: 0, reach: 0, push: 0, use: 'pour' },
@@ -116,7 +118,10 @@ export const WEAPON: Record<WeaponKind, { dmg: number; reach: number; push: numb
   chicken: { dmg: 1, reach: 0, push: 0.3, cd: 0.45 },
   cone: { dmg: 2, reach: 0, push: 2, use: 'throw' },
   foam: { dmg: 0, reach: 0.4, push: 0, use: 'spray' },
+  ...NEW_ARMS,
 };
+/** The licence classes' (G17, src/sim/arms.ts), in the order they open. */
+export const NEW_KINDS: readonly NewArm[] = ['plunger', 'baguette', 'hammer', 'mop', 'sign'];
 export const GEAR = { throw: 9, throwX: 1.6, shots: 3, blind: 75, blindSlow: 0.995 };
 /** What lies on the road (src/sim/field.ts openRoad), by share. */
 export const PICK: [WeaponKind, number][] = [

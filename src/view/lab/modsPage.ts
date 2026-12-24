@@ -14,14 +14,15 @@ import { power } from '../../lab/core/power';
 import { classOf } from '../../lab/core/price';
 import { lab } from '../../lab/core/run';
 import type { CardId } from '../../lab/core/state';
-import { type Facts, factsOf, firstOf, type Line, type LineKey, type Trait } from '../../lab/mods/facts';
+import { type Extra, type Facts, factsOf, firstOf, type Line, type LineKey, type Trait } from '../../lab/mods/facts';
 import { raise, starOf } from '../../lab/mods/rules';
 import { MOST_STARS } from '../../lab/mods/stars';
 import { isRide, ITEMS, numberOf, WEAPONS } from '../../lab/mods/table';
-import { rideShown } from '../../garageRules';
+import { armsShown, rideShown } from '../../garageRules';
 import type { Save } from '../../meta';
 import { PAINTS } from '../../shop';
 import { LAB_TOP } from '../../sim/classes';
+import { NEW_KINDS } from '../../sim/config';
 import { knackText, rideName } from '../../rideText';
 import { icon } from '../icons';
 import { shy } from './shy';
@@ -51,7 +52,7 @@ export const shown = (key: LineKey, n: number): string =>
   key === 'top' ? `+${one(n * 0.0036)} ${t('kmh')}` : `+${one(n / 10)}%`;
 
 const LABEL: Record<LineKey, () => string> = {
-  attack: () => w('attack'),
+  packed: () => w('attack'),
   defence: () => w('defence'),
   top: () => t('upTop'),
   steer: () => t('upSteer'),
@@ -74,10 +75,20 @@ function trait(x: Trait, gear: Gear | null): string {
   return `<li class="${x.has ? 'on' : ''}"><em>${x.star}${icon('star')}</em><span><b>${name}</b> ${what}</span></li>`;
 }
 
+const extra = (x: Extra): string =>
+  `<li class="${x.has ? 'on' : ''}"><em>${x.star}${icon('star')}</em><span>${w(`fx_${x.fx}`, { n: one(x.n) })}</span></li>`;
+
+/** What a licence class's weapon does by itself (G17), under its numbers. */
+const own = (id: CardId): string => {
+  const kind = isRide(id) ? '' : WEAPONS[numberOf(id)].kind;
+  const does = NEW_KINDS.find((k) => k === kind);
+  return does ? `<p class="mdnote">${w(`does_${does}`)}</p>` : '';
+};
+
 /** Why the next star cannot be had, or null. */
 export function lacking(f: Facts, cash: number): string | null {
   if (f.stars >= MOST_STARS) return w('full');
-  if (!f.owned) return w('garageFirst');
+  if (!f.owned) return isRide(f.id) ? w('garageFirst') : w('classFirst', { c: className(WEAPONS[numberOf(f.id)].cls) });
   if (f.have < f.need) return w('lack', { n: f.need - f.have });
   return cash < f.cash ? w('noCash') : null;
 }
@@ -107,8 +118,8 @@ export function benchHtml(save: Save, f: Facts, gear: Gear | null, fresh = 0): s
     ? `<button class="primary mdgo" disabled>${why}</button>`
     : `<button class="primary mdgo">${icon('star')} ${w('raise', { n: f.stars + 1 })}</button>`;
   return `<div class="mdhead">${picture(save, f.id)}<div><b>${nameOf(f.id, gear)}</b>${stars(f.stars, fresh)}${tag ? `<em>${tag}</em>` : ''}</div></div>
-    <div class="mdwhat"><ul class="mdnums${fresh ? ' fresh' : ''}">${f.lines.map(line).join('')}</ul>${counts(save, f)}
-    ${f.traits.length ? `<ul class="mdtraits">${f.traits.map((x) => trait(x, gear)).join('')}</ul>` : ''}</div>${cards}${go}`;
+    <div class="mdwhat"><ul class="mdnums${fresh ? ' fresh' : ''}">${f.lines.map(line).join('')}</ul>${own(f.id)}${counts(save, f)}
+    <ul class="mdtraits">${f.traits.map((x) => trait(x, gear)).join('')}${f.extras.map(extra).join('')}</ul></div>${cards}${go}`;
 }
 
 function tile(save: Save, f: Facts, gear: Gear | null, on: boolean): string {
@@ -128,7 +139,7 @@ export function shelfHtml(save: Save, at: CardId, gear: Gear | null): string {
     ) +
     group(
       w('weapons'),
-      ITEMS.filter((id) => !isRide(id)),
+      ITEMS.filter((id) => !isRide(id) && numberOf(id) < armsShown(save)),
     )
   );
 }

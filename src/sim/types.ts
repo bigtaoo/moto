@@ -187,6 +187,10 @@ export interface Slick {
   cone?: boolean;
   /** A suitcase off the luggage trolley (G17): it trips whoever rides into it, but not its owner. */
   bag?: boolean;
+  /** Where a mop has been (G17): it catches everyone but whoever mopped. */
+  wet?: boolean;
+  /** Wider by this many thousandths (the oil can's and the mop's stars). */
+  big?: number;
 }
 
 /** A cup boss' signature move (src/sim/fun.ts BOSS_MOVE). */
@@ -309,11 +313,15 @@ export type SimEvent =
       cause: CrashCause;
       vx: number;
       speed: number;
+      /** Knocked off with this in the striker's hand. */
+      arm?: C.WeaponKind;
     }
   | { type: 'scrape'; rider: number; vx: number; speed: number }
   | { type: 'recover'; rider: number }
   | { type: 'pickup'; rider: number; kind: C.WeaponKind }
   | { type: 'drop'; pickup: number }
+  /** The weapon in the rider's hand has had its last blow (G17). */
+  | { type: 'broke'; rider: number; kind: C.WeaponKind }
   | { type: 'patrolWarn'; by?: number }
   | { type: 'patrolLetGo'; fine: number; by?: number }
   | { type: 'patrolTicket'; fine: number; by?: number }
@@ -425,6 +433,8 @@ export interface WorldOpts {
   build?: Build;
   /** Licence class (src/sim/classes.ts): how hard the rivals hit and how fast they ride. The season is `tier`. */
   cls?: number;
+  /** The licence class whose weapons lie on the road (G17, src/sim/arms.ts), with those of the classes below it. */
+  arms?: number;
   /** The road to ride instead of the division's own, by id (src/sim/roads.ts): a free race on one of the classes' roads. Without the class's rules. */
   road?: number;
   /** League rivals with numbers of their own instead of the class's, in roster order. */

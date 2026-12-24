@@ -18,6 +18,12 @@ export const GEAR: Gear = {
     chicken: ['Pollo de goma', '¡POLLO DE GOMA!'],
     cone: ['Cono', '¡CONO!'],
     foam: ['Extintor', '¡EXTINTOR!'],
+    // G17
+    plunger: ['Desatascador', '¡DESATASCADOR!'],
+    baguette: ['Baguete', '¡BAGUETE!'],
+    hammer: ['Martillo hinchable', '¡MARTILLO HINCHABLE!'],
+    mop: ['Fregona', '¡FREGONA!'],
+    sign: ['Señal de tráfico', '¡SEÑAL DE TRÁFICO!'],
   },
   took: '¡{name} SE LO LLEVÓ!',
   perk: {

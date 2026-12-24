@@ -18,6 +18,12 @@ export const GEAR: Gear = {
     chicken: ['Gà cao su', 'GÀ CAO SU!'],
     cone: ['Cọc tiêu', 'CỌC TIÊU!'],
     foam: ['Bình cứu hỏa', 'BÌNH CỨU HỎA!'],
+    // G17
+    plunger: ['Cây thụt bồn cầu', 'CÂY THỤT BỒN CẦU!'],
+    baguette: ['Bánh mì baguette', 'BÁNH MÌ BAGUETTE!'],
+    hammer: ['Búa hơi', 'BÚA HƠI!'],
+    mop: ['Cây lau nhà', 'CÂY LAU NHÀ!'],
+    sign: ['Biển báo', 'BIỂN BÁO!'],
   },
   took: '{name} LẤY MẤT VŨ KHÍ!',
   perk: {

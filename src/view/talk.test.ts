@@ -32,7 +32,7 @@ describe('the new weapons, knacks and boss cues (3.3.110)', () => {
       for (const k of Object.keys(en.weapon)) all.push(...GEAR.weapon[k]);
       for (const k of Object.keys(en.perk)) all.push(...GEAR.perk[k]);
       for (const k of Object.keys(en.cue)) all.push(GEAR.cue[k]);
-      expect(all, code).toHaveLength(1 + 4 * 2 + 6 * 2 + 5);
+      expect(all, code).toHaveLength(1 + 9 * 2 + 6 * 2 + 5);
       expect(GEAR.took, code).toContain('{name}');
       for (const s of all) {
         expect(typeof s, code).toBe('string');

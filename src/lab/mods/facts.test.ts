@@ -14,6 +14,7 @@ const make = (id: CardId, n: number, more: object = {}): Save =>
   parseSave(
     JSON.stringify({
       v: 7,
+      reborn: 6,
       races: 30,
       cash: 1e6,
       garage: { owned: RIDES.map((_, i) => i), cur: isRide(id) ? numberOf(id) : 0 },
@@ -25,8 +26,8 @@ const make = (id: CardId, n: number, more: object = {}): Save =>
 const block = (save: Save) => toBuild(total([rules.add?.(save, 0) ?? {}]), 0, 1000);
 
 /** What the block says for one line. */
-const inBlock = (b: ReturnType<typeof block>, key: Line['key'], n: number): [number, number] => {
-  if (key === 'attack') return [b.dealt, felt(1000 + n, 1000)];
+const inBlock = (b: ReturnType<typeof block>, key: Line['key'], n: number, id: CardId): [number, number] => {
+  if (key === 'packed') return [b.arms?.[WEAPONS[numberOf(id)].kind]?.dealt ?? b.dealt, felt(1000 + n, 1000)];
   if (key === 'defence') return [b.taken, through(felt(1000 + n, 1000))];
   return [key === 'top' ? b.top : b[key] - 1000, n];
 };
@@ -40,7 +41,7 @@ describe('the page’s numbers', () => {
       expect(f.lines.length).toBeGreaterThan(0);
       const was = block(s);
       for (const l of f.lines) {
-        const [is, said] = inBlock(was, l.key, l.now);
+        const [is, said] = inBlock(was, l.key, l.now, id);
         expect(is, `${l.key} ${n}`).toBe(said);
       }
       if (n === MOST_STARS) {
@@ -52,7 +53,7 @@ describe('the page’s numbers', () => {
       raise(s, id);
       const now = block(s);
       for (const l of f.lines) {
-        const [is, said] = inBlock(now, l.key, l.after as number);
+        const [is, said] = inBlock(now, l.key, l.after as number, id);
         expect(is, `${l.key} ${n} then`).toBe(said);
         expect(l.after).toBeGreaterThan(l.now);
       }
@@ -68,8 +69,22 @@ describe('the page’s numbers', () => {
     }
   });
 
-  it('a weapon has no such stars yet, and a thing not in use says so', () => {
-    expect(factsOf(make('w2', 5), 'w2').traits).toEqual([]);
+  it.each(WEAPONS.map((_, i) => `w${i}` as const))(
+    '%s: the third and the fifth star are the block’s effects (G17)',
+    (id) => {
+      const kind = WEAPONS[numberOf(id)].kind;
+      for (let n = 1; n <= MOST_STARS; n++) {
+        const { extras, traits } = factsOf(make(id, n), id);
+        expect(traits).toEqual([]);
+        expect(new Set(extras.map((x) => x.star))).toEqual(new Set([3, 5]));
+        const has = extras.filter((x) => x.has).map((x) => x.fx);
+        expect(Object.keys(block(make(id, n)).arms?.[kind]?.fx ?? {}).sort()).toEqual([...new Set(has)].sort());
+        for (const x of extras) expect(x.n).toBeGreaterThan(0);
+      }
+    },
+  );
+
+  it('a thing not in use says so', () => {
     const s = make('w2', 5, { garage: { owned: [0, 1], cur: 0 } });
     expect(factsOf(s, 'r1')).toMatchObject({ used: false, owned: true, can: false, have: 0, need: 4 });
     expect(factsOf(s, 'r4')).toMatchObject({ used: false, owned: false, can: false });

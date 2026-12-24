@@ -177,7 +177,7 @@ describe('the crew in a crate (R11)', () => {
     const things = bench(s, env)?.out.things ?? [];
     expect(things[0].id).toBe('m2');
     expect(bayOf(parseSave(JSON.stringify(s))).out?.things).toEqual(things);
-    for (const id of ['m8', 'm02', 'w7', 'r6', 'x1', 2]) {
+    for (const id of ['m8', 'm02', 'w12', 'r12', 'x1', 2]) {
       const raw = JSON.parse(JSON.stringify(s));
       raw.lab.box.out.things[0].id = id;
       expect(bayOf(parseSave(JSON.stringify(raw))).out, String(id)).toBeNull();

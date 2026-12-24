@@ -61,13 +61,20 @@ export function pickDiv(save: Save, div: number): boolean {
 
 export type RideState = 'riding' | 'owned' | 'buy' | 'locked';
 
+/** Whether the player is told of what licence class `cls` opens (G17): from the class before, and class C's in a
+ *  first career's last season. */
+const classShown = (save: Save, cls: number): boolean =>
+  cls <= save.reborn + (save.reborn || save.tier >= L.TIERS.length - 1 ? 1 : 0);
+
 /** Whether the garage has a card for it: the career's rides always, a licence class' (G17) from the class before. */
 export function rideShown(save: Save, v: number): boolean {
   const cls = L.VEHICLES[v].cls;
-  if (cls === undefined || save.garage.owned.includes(v)) return true;
-  // a first career is told of class C in its last season
-  return cls <= save.reborn + (save.reborn || save.tier >= L.TIERS.length - 1 ? 1 : 0);
+  return cls === undefined || save.garage.owned.includes(v) || classShown(save, cls);
 }
+
+/** How many of the weapons, in their order, cards may be for: those open and the next class's (G17). */
+export const armsShown = (save: Save): number =>
+  Object.values(C.WEAPON).filter((w) => !w.cls || classShown(save, w.cls)).length;
 
 export function rideState(save: Save, v: number): RideState {
   if (save.garage.cur === v) return 'riding';

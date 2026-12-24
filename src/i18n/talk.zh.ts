@@ -18,6 +18,12 @@ export const GEAR: Gear = {
     chicken: ['橡胶鸡', '橡胶鸡！'],
     cone: ['路锥', '路锥！'],
     foam: ['灭火器', '灭火器！'],
+    // G17
+    plunger: ['马桶搋', '马桶搋！'],
+    baguette: ['法棍', '法棍！'],
+    hammer: ['充气锤', '充气锤！'],
+    mop: ['拖把', '拖把！'],
+    sign: ['路牌', '路牌！'],
   },
   took: '{name}抢走了！',
   perk: {

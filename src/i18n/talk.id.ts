@@ -18,6 +18,12 @@ export const GEAR: Gear = {
     chicken: ['Ayam karet', 'AYAM KARET!'],
     cone: ['Kerucut lalu lintas', 'KERUCUT!'],
     foam: ['Pemadam api', 'PEMADAM API!'],
+    // G17
+    plunger: ['Pompa wc', 'POMPA WC!'],
+    baguette: ['Roti baguette', 'ROTI BAGUETTE!'],
+    hammer: ['Palu tiup', 'PALU TIUP!'],
+    mop: ['Alat pel', 'ALAT PEL!'],
+    sign: ['Rambu jalan', 'RAMBU JALAN!'],
   },
   took: '{name} MENGAMBIL SENJATAMU!',
   perk: {

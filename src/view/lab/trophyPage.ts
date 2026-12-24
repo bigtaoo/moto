@@ -26,7 +26,7 @@ import { load } from '../../lazy';
 import type { Save } from '../../meta';
 import { stageName } from '../../names';
 import type { WeaponKind } from '../../sim/config';
-import { rideName } from '../garage';
+import { rideName } from '../../rideText';
 import { icon } from '../icons';
 import { forcedTier } from '../quality';
 import { loadRivals, rivals } from '../rivalsLoad';

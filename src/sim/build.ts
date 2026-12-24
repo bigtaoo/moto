@@ -5,6 +5,8 @@
 // Nothing here shortens the get-up, and nothing ever will: there is no such number.
 
 import { LAB_TOP } from './classes';
+import type { ArmBuild } from './arms';
+import type { WeaponKind } from './config';
 import type { OldPerk, Perk } from './ladder';
 import type { RidePerk } from './rides';
 import type { Rider } from './types';
@@ -49,6 +51,8 @@ export interface Build extends Fighter {
   knack: Knacks;
   /** A second knack on top of the ride's own. */
   perk2: Perk | null;
+  /** The weapons with stars, by kind (G17): whichever is in hand counts, bought or picked up. Absent for none. */
+  arms?: Partial<Record<WeaponKind, ArmBuild>>;
 }
 
 /** A defence (thousandths) as `taken`. Rounded up, so a rider level with the field never needs a blow more. */
@@ -106,6 +110,7 @@ export function capped(b: Build, cls: number): Build {
       ...more,
     },
     perk2: b.perk2,
+    ...(b.arms ? { arms: b.arms } : null),
   };
 }
 
@@ -114,18 +119,20 @@ export const RIDE_PERKS: readonly RidePerk[] = ['mow', 'bags', 'drip', 'bumper',
 const ours = (r: Rider): boolean => r.isPlayer || r.ally;
 
 /** What `r`'s blow on `v` is multiplied by. Between two rivals, always 1. */
-export const blow = (r: Rider, v: Rider): number =>
-  ours(r) === ours(v) ? 1 : (r.dealt ?? 1000) * (v.taken ?? 1e6) * 1e-9;
+export const blow = (r: Rider, v: Rider, dealt = r.dealt): number =>
+  ours(r) === ours(v) ? 1 : (dealt ?? 1000) * (v.taken ?? 1e6) * 1e-9;
 
 /**
  * The damage a blow of `dmg` does. Hit points are whole and few, so what is left of a multiplied blow waits in
  * `w.due` (the player's side's, then the field's) for that side's next one. Without it a rider of four took
  * four blows at any attack from 1.0 to 1.3 times its defence, and most of what the lab sells bought nothing.
  */
-export function land(w: { due?: [number, number] }, r: Rider, v: Rider, dmg: number): number {
+export function land(w: { due?: [number, number]; build?: Build }, r: Rider, v: Rider, dmg: number): number {
   if (!w.due || ours(r) === ours(v)) return dmg;
   const side = ours(r) ? 0 : 1;
-  const all = w.due[side] + dmg * blow(r, v);
+  // the player's: with that weapon's own stars
+  const arm = r.isPlayer && r.weapon ? w.build?.arms?.[r.weapon] : undefined;
+  const all = w.due[side] + dmg * blow(r, v, arm?.dealt ?? r.dealt);
   const n = Math.floor(all);
   w.due[side] = all - n;
   return n;

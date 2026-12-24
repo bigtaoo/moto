@@ -129,6 +129,12 @@ export class DollBody {
     this.q[i].copy(this.p[i]);
   }
 
+  /** Point `i` put at `to`, on its way from `was` a STEP ago: a posed frame the physics can go on from (G17). */
+  set(i: number, to: THREE.Vector3, was: THREE.Vector3): void {
+    this.p[i].copy(to);
+    this.q[i].copy(was);
+  }
+
   /**
    * The sim's own bounds for the road the body is over, handed in by the view as the body moves (the
    * launch mode's open field keeps the default). Only the tumble is held to them; the limbs still spill.

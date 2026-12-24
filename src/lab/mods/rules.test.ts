@@ -10,7 +10,7 @@ import { TICK_HZ, WEAPON } from '../../sim/config';
 import { VEHICLES } from '../../sim/ladder';
 import { World } from '../../sim/world';
 import { toBuild, total } from '../core/build';
-import type { Add } from '../core/dept';
+import type { Adds } from '../core/dept';
 import { CLASS_PRICE } from '../core/price';
 import { type CardId, coreOf } from '../core/state';
 
@@ -20,6 +20,7 @@ vi.mock('../../funnel', () => ({ event: (name: string, more: object) => h.events
 const { loadWords } = await import('../../i18n/lab');
 const { addOf, costOf, inUse, raisable, raise, rules, starOf } = await import('./rules');
 const { MOST_STARS, STAR_CARDS, starsOf } = await import('./stars');
+const { fxOf } = await import('./arms');
 const { isRide, ITEMS, numberOf, RIDES, STAR_CASH, WEAPONS } = await import('./table');
 
 const STARS = Array.from({ length: MOST_STARS - 1 }, (_, i) => i + 2);
@@ -31,6 +32,7 @@ interface Has {
   carry?: string | null;
   cur?: number;
   owned?: number[];
+  reborn?: number;
 }
 const make = ({
   cash = 1e6,
@@ -39,6 +41,7 @@ const make = ({
   carry = null,
   cur = 0,
   owned = RIDES.map((_, i) => i),
+  reborn = 6,
 }: Has = {}): Save =>
   parseSave(
     JSON.stringify({
@@ -46,6 +49,7 @@ const make = ({
       races: 30,
       cash,
       carry,
+      reborn,
       garage: { owned, cur },
       lab: { core: { cards }, ...(stars === undefined ? {} : { mods: { stars } }) },
     }),
@@ -53,7 +57,9 @@ const make = ({
 /** The save with `id` in use at `n` stars. */
 const using = (id: CardId, n: number): Save =>
   make({ stars: { [id]: n }, ...(isRide(id) ? { cur: numberOf(id) } : { carry: WEAPONS[numberOf(id)].kind }) });
-const block = (save: Save) => toBuild(total([rules.add?.(save, 0) as Add]), 0, 1000);
+const block = (save: Save) => toBuild(total([rules.add?.(save, 0) as Adds]), 0, 1000);
+/** What the block says of blows with weapon `id`. */
+const dealtBy = (b: Build, id: CardId): number => b.arms?.[WEAPONS[numberOf(id)].kind]?.dealt ?? b.dealt;
 
 /** Whether a race with `build` goes another way for the player than one with the plain block, in a few seeds, on every division's road (ice and leaves are not on the first). */
 const tells = (vehicle: number, build: Build): boolean =>
@@ -85,7 +91,7 @@ describe('the table', () => {
   it('is of the rides and the weapons there are, each with the knack it was sold with', () => {
     expect(RIDES.map((r) => r.perk)).toEqual(VEHICLES.map((v) => v.perk));
     expect(WEAPONS.map((x) => x.kind).sort()).toEqual(Object.keys(WEAPON).sort());
-    expect(ITEMS).toHaveLength(19);
+    expect(ITEMS).toHaveLength(24);
     for (const r of RIDES) expect(r.second).not.toBe(r.perk);
   });
 
@@ -93,7 +99,7 @@ describe('the table', () => {
     const six = ITEMS.map((id) => addOf(id, MOST_STARS));
     const rides = six.slice(0, RIDES.length);
     expect(rides.reduce((n, a) => n + (a.defence ?? 0), 0) / rides.length).toBe(250);
-    for (const a of six.slice(RIDES.length)) expect(a).toEqual({ attack: 250 });
+    for (const a of six.slice(RIDES.length)) expect(a).toEqual({ packed: 250 });
     expect(Math.max(...rides.map((a) => a.top ?? 0))).toBe(LAB_TOP[0]);
   });
 
@@ -115,7 +121,14 @@ describe('what a star does', () => {
         expect(is.top, `${to}`).toBeGreaterThan(was.top);
         expect((is.knack[RIDES[numberOf(id)].perk] ?? 1000) > 1000).toBe(to >= 3);
         expect(is.perk2).toBe(to >= 5 ? RIDES[numberOf(id)].second : null);
-      } else expect(is.dealt, `${to}`).toBeGreaterThan(was.dealt);
+      } else {
+        // G17: that weapon's blows, and no others
+        expect(dealtBy(is, id), `${to}`).toBeGreaterThan(dealtBy(was, id));
+        expect(is.dealt).toBe(was.dealt);
+        const kind = WEAPONS[numberOf(id)].kind;
+        expect(Object.keys(is.arms ?? {})).toEqual([kind]);
+        expect(is.arms?.[kind]?.fx).toEqual(fxOf(kind, to));
+      }
     }
   });
 
@@ -134,18 +147,20 @@ describe('what a star does', () => {
 
   it('counts for the ride ridden and the weapon packed, nothing else', () => {
     const stars = { r1: 6, r2: 3, w0: 6, w1: 2 };
-    expect(rules.add?.(make({ stars }), 0)).toEqual({});
-    expect(rules.add?.(make({ stars, cur: 2, carry: 'bat' }), 0)).toEqual({ ...addOf('r2', 3), attack: 50 });
+    // G17: a weapon's stars go with it whether it is packed or picked up; only the packed one is in the power
+    const arms = { pan: { attack: 250, fx: fxOf('pan', 6) }, bat: { attack: 50, fx: {} } };
+    expect(rules.add?.(make({ stars }), 0)).toEqual({ arms });
+    expect(rules.add?.(make({ stars, cur: 2, carry: 'bat' }), 0)).toEqual({ ...addOf('r2', 3), packed: 50, arms });
     expect(inUse(make({ cur: 4, carry: 'foam' }))).toEqual(['r4', 'w6']);
     // G17: the race says which ride it is raced on (one lent for an ad), and a shift takes no weapon along
     const s = make({ stars, cur: 2, carry: 'bat' });
-    expect(rules.add?.(s, 0, { chase: false, ride: 1 })).toEqual({ ...addOf('r1', 6), attack: 50 });
-    expect(rules.add?.(s, 0, { chase: true, ride: 2 })).toEqual(addOf('r2', 3));
+    expect(rules.add?.(s, 0, { chase: false, ride: 1 })).toEqual({ ...addOf('r1', 6), packed: 50, arms });
+    expect(rules.add?.(s, 0, { chase: true, ride: 2 })).toEqual({ ...addOf('r2', 3), arms });
   });
 
   it('is nothing for a thing the table does not have', () => {
     expect(addOf('r12', 4)).toEqual({});
-    expect(addOf('w9', 4)).toEqual({});
+    expect(addOf('w12', 4)).toEqual({});
   });
 });
 
@@ -201,8 +216,10 @@ describe('the price', () => {
 
 describe('what the lab is told', () => {
   it('the dot is how many things can be raised now', () => {
-    expect(rules.dot?.(make(), 0)).toBe(19);
-    expect(rules.dot?.(make({ owned: [0, 1] }), 0)).toBe(9);
+    expect(rules.dot?.(make(), 0)).toBe(24);
+    // class D has none of the licence classes' weapons
+    expect(rules.dot?.(make({ reborn: 0 }), 0)).toBe(19);
+    expect(rules.dot?.(make({ owned: [0, 1], reborn: 0 }), 0)).toBe(9);
     expect(rules.dot?.(make({ cards: { r0: 4, r1: 3, w2: 19 }, stars: { w2: 2 } }), 0)).toBe(1);
     expect(rules.dot?.(make({ cash: 399 }), 0)).toBe(0);
     expect(rules.dot?.(make({ stars: Object.fromEntries(ITEMS.map((id) => [id, 6])) }), 0)).toBe(0);

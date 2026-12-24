@@ -7,7 +7,7 @@ import type { RowCtx } from '../../lab/core/dept';
 import type { Master, Note } from '../../lab/trophy/rules';
 import { CLEAN, TROPHY_AT } from '../../lab/trophy/table';
 import { stageName } from '../../names';
-import { rideName } from '../garage';
+import { rideName } from '../../rideText';
 import { icon } from '../icons';
 import { cup, featText, medal, w, weaponName } from './trophyArt';
 

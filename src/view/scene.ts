@@ -188,6 +188,8 @@ export class RaceView {
       ? new gear.GearFx(w, this.riders, {
           M: BOSS_MOVE,
           iceLen: HAZARD.ice.len,
+          rags: this.ragdolls,
+          fx: this.fx,
         })
       : null;
     if (this.gear) this.group.add(this.gear.group);

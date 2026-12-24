@@ -2,7 +2,10 @@
 // dictionary for most of the game's languages, and without one it breaks a word anywhere and says nothing.
 // scripts/ui_audit/depts.mjs finds the next one (`split`). An upright bar here is a soft hyphen on the page.
 
-const LONG = 'Team|kollege Einkaufs|wagen Schwimm|nudel Compa|gno Compa|ñero Coéqui|pier Напар|ник'.split(' ');
+const LONG = (
+  'Team|kollege Einkaufs|wagen Schwimm|nudel Krankenhaus|bett Quietsch|hammer Compa|gno Compa|ñero Coéqui|pier ' +
+  'Напар|ник Газоно|косилка Испыта|тельные'
+).split(' ');
 
 /** `name` as a tile writes it: a hyphen where the line ends, nothing where it fits. */
 export function shy(name: string): string {

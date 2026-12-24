@@ -4,6 +4,7 @@
 
 import type { Save } from '../meta';
 import {
+  armOpen,
   PAINTS,
   HATS,
   BACKS,
@@ -18,7 +19,7 @@ import {
 import { rarity, source } from '../wardrobe';
 import { weaponThumb } from './thumbs';
 import { lookArt, lookName } from './lookArt';
-import type { WeaponKind } from '../sim/config';
+import { NEW_KINDS, type WeaponKind } from '../sim/config';
 import { icon } from './icons';
 import { rivals } from './rivalsLoad';
 import { tierName } from '../names';
@@ -30,7 +31,7 @@ import '../style.collect.css';
 
 const CARRY_KEY = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' } as const;
 /** §3.3.110's four join the three once their names are here (the lazy text, src/view/talk.ts gearText). */
-const MORE = ['noodle', 'chicken', 'cone', 'foam'] as const;
+const MORE = ['noodle', 'chicken', 'cone', 'foam', ...NEW_KINDS] as const;
 
 /** Why a look is locked: the licence that gives it, where a look that is never sold comes from (S14), or
  *  the season it goes on sale in. */
@@ -101,7 +102,9 @@ export function shopHtml(save: Save): string {
   const hats = looks(save, 'hat', HATS.length, () => false);
   const backs = looks(save, 'back', BACKS.length, () => false);
   const g = rivals()?.talk.gearText();
-  const kinds: WeaponKind[] = g ? ['pan', 'bat', 'oil', ...MORE] : ['pan', 'bat', 'oil'];
+  const kinds: WeaponKind[] = g
+    ? ['pan', 'bat', 'oil', ...MORE.filter((k) => armOpen(save, k))]
+    : ['pan', 'bat', 'oil'];
   const carry = kinds
     .map((k) => {
       const price = carryPrice(save, k);

@@ -32,7 +32,7 @@ const [races, cls, tier, from, crash] = [
   arg('crash', 0),
 ];
 
-const FASTEST = VEHICLES.reduce((a, v, i) => (v.top > VEHICLES[a].top ? i : a), 0);
+const FASTEST = VEHICLES.reduce((a, v, i) => (!v.cls && v.top > VEHICLES[a].top ? i : a), 0);
 const COLS = ['time', 'place', 'won', 'kos', 'bowls', 'near', 'falls', 'cash', 'extra', 'data'] as const;
 type Got = Record<(typeof COLS)[number], number>;
 

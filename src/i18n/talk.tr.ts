@@ -18,6 +18,12 @@ export const GEAR: Gear = {
     chicken: ['Lastik tavuk', 'LASTİK TAVUK!'],
     cone: ['Trafik konisi', 'TRAFİK KONİSİ!'],
     foam: ['Yangın söndürücü', 'YANGIN SÖNDÜRÜCÜ!'],
+    // G17
+    plunger: ['Lavabo pompası', 'LAVABO POMPASI!'],
+    baguette: ['Baget', 'BAGET!'],
+    hammer: ['Şişme çekiç', 'ŞİŞME ÇEKİÇ!'],
+    mop: ['Paspas', 'PASPAS!'],
+    sign: ['Trafik levhası', 'TRAFİK LEVHASI!'],
   },
   took: '{name} SİLAHINI KAPTI!',
   perk: {

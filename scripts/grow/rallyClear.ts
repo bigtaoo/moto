@@ -27,7 +27,7 @@ const levels = which.includes('-')
   ? Array.from({ length: to - from + 1 }, (_, i) => from + i)
   : which.split(',').map(Number);
 const skill = Number(skillArg);
-const FAST = VEHICLES.reduce((best, v, i) => (v.top > VEHICLES[best].top ? i : best), 0);
+const FAST = VEHICLES.reduce((best, v, i) => (!v.cls && v.top > VEHICLES[best].top ? i : best), 0);
 
 /** Worth more the further on the list: what somebody who reads only the names takes. A curse one time in three. */
 function choose(r: Run): number {

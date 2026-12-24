@@ -296,7 +296,7 @@ describe('an old career', () => {
   it('gets back what its save says it did', () => {
     const s = open(save(OLD), 300);
     const r = read(s);
-    expect(r.rides).toEqual([120, 60, 41, 20, 0, 3]);
+    expect(r.rides.slice(0, 6)).toEqual([120, 60, 41, 20, 0, 3]);
     expect([r.weapons.pan, r.weapons.bat, r.weapons.oil]).toEqual([150, 150, 0]);
     // the class below: every road, and the season's title; this one: the three roads behind it
     expect(r.medals).toEqual({ '0,0': 1, '0,1': 1, '0,2': 1, '0,3': 1, '0,4': 2, '1,0': 1, '1,1': 1, '1,2': 1 });
@@ -394,7 +394,7 @@ describe('a broken save', () => {
       later: 'a newer build’s own',
     };
     const r = read(s);
-    expect(r.rides).toEqual([30, 0, 0, 0, 0, 0]);
+    expect(r.rides.filter(Boolean)).toEqual([30]);
     expect([r.weapons.pan, r.weapons.bat]).toEqual([40, 0]);
     expect(r.medals).toEqual({ '0,0': 3, '0,1': 2 });
     expect([r.feats.kos, r.feats.races]).toEqual([T.FEATS.find((f) => f.id === 'kos')?.steps.length, 0]);

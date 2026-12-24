@@ -12,7 +12,7 @@ import { capped, type Knacks, PLAIN, RIDE_PERKS, through, type Build } from '../
 import { CLASSES } from '../../sim/classes';
 import type { OldPerk, Perk } from '../../sim/ladder';
 import type { RidePerk } from '../../sim/rides';
-import type { Add } from './dept';
+import type { Adds, ArmAdds } from './dept';
 import { classOf, TOP_CLASS } from './price';
 import type { Lab } from './run';
 import { ENDLESS, hard, MET } from '../licence/numbers';
@@ -20,6 +20,7 @@ import { coreOf } from './state';
 
 const NUMBERS = [
   'attack',
+  'packed',
   'defence',
   'wingAttack',
   'wingDefence',
@@ -42,16 +43,18 @@ export type Total = Record<Key, number> & {
   /** The licence classes' rides' (G17) only when something adds to them. */
   knack: Record<OldPerk, number> & Partial<Record<RidePerk, number>>;
   perk2: Perk | null;
+  arms?: ArmAdds;
 };
 
 const num = (n: number | undefined): number => (Number.isFinite(n) ? (n as number) : 0);
 
-export function total(adds: readonly Add[]): Total {
+export function total(adds: readonly Adds[]): Total {
   const t = { knack: {}, perk2: null } as Total;
   for (const k of NUMBERS) t[k] = adds.reduce((n, a) => n + num(a[k]), 0);
   for (const k of KNACKS) t.knack[k] = adds.reduce((n, a) => n + num(a.knack?.[k]), 0);
   for (const a of adds) {
     if (a.perk2) t.perk2 = a.perk2;
+    if (a.arms) t.arms = { ...t.arms, ...a.arms };
     for (const k of RIDE_PERKS) if (a.knack?.[k]) t.knack[k] = (t.knack[k] ?? 0) + num(a.knack[k]);
   }
   return t;
@@ -77,6 +80,16 @@ export function felt(mine: number, foe: number): number {
 
 export const steep = (r: number): number => Math.min(MOST, Math.max(LEAST, r * r * r * r * r));
 
+/** The weapons with stars as the race takes them (G17): what a blow with each is worth, the player's attack in it. */
+function toArms(arms: ArmAdds, attack: number, foe: number): Build['arms'] {
+  const out: NonNullable<Build['arms']> = {};
+  for (const k of Object.keys(arms) as (keyof ArmAdds)[]) {
+    const a = arms[k];
+    if (a) out[k] = { dealt: felt(1000 + attack + a.attack, foe), fx: a.fx };
+  }
+  return out;
+}
+
 /** The sum as the sim's block, for a race against rivals of `foe`. */
 export function toBuild(t: Total, cls: number, foe: number): Build {
   const plus = (n: number) => 1000 + Math.round(n);
@@ -99,6 +112,7 @@ export function toBuild(t: Total, cls: number, foe: number): Build {
       },
       knack,
       perk2: t.perk2,
+      ...(t.arms ? { arms: toArms(t.arms, t.attack, foe) } : null),
     },
     cls,
   );
@@ -192,5 +206,6 @@ export function blockOf(lab: Lab, save: Save, tier: number, now: number, race?: 
   return {
     build: toBuild(against(total(adds), foeNow(save, cls, tier) / foe), cls ?? 0, foe),
     ...(cls === undefined ? {} : { cls }),
+    ...(cls ? { arms: cls } : {}), // the class's weapons on the road (G17)
   };
 }

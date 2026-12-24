@@ -74,6 +74,12 @@ export const WEAPONS: readonly { kind: WeaponKind; cls: number }[] = [
   { kind: 'chicken', cls: 0 },
   { kind: 'cone', cls: 0 },
   { kind: 'foam', cls: 0 },
+  // G17: one a class, in the order they open
+  { kind: 'plunger', cls: 1 },
+  { kind: 'baguette', cls: 2 },
+  { kind: 'hammer', cls: 3 },
+  { kind: 'mop', cls: 4 },
+  { kind: 'sign', cls: 5 },
 ];
 
 /** Everything that has stars here, rides first. */

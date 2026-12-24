@@ -42,7 +42,7 @@ const saved = (market: unknown = { seed: 7, from: 60 }, more: object = {}, lab: 
     }),
   );
 const goods = (s: Save, now = T, l = ALL): Good[] => visit(s, now, l).stock.goods;
-const full = { r0: 6, r1: 6, r2: 6, r3: 6, r4: 6, r5: 6, w0: 6, w1: 6, w2: 6, w3: 6, w4: 6, w5: 6, w6: 6 };
+const full = { r0: 6, r1: 6, r2: 6, r3: 6, r4: 6, r5: 6, w0: 6, w1: 6, w2: 6, w3: 6, w4: 6, w5: 6, w6: 6, w7: 6 };
 
 beforeEach(() => {
   resetClock();

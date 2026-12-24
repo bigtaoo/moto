@@ -20,6 +20,7 @@ const make = (stars: object, cards: object, cash = 1e6, owned = [0, 1, 2]): Save
       v: 7,
       races: 30,
       cash,
+      reborn: 6,
       garage: { owned, cur: 1 },
       carry: 'bat',
       lab: { core: { cards }, mods: { stars } },
@@ -49,7 +50,7 @@ describe('the mod bay’s page', () => {
   });
 
   it('prints permille as percent and thousandths of a m/s as km/h', () => {
-    expect([shown('attack', 50), shown('steer', 24), shown('top', 500)]).toEqual(['+5%', '+2.4%', '+1.8 km/h']);
+    expect([shown('packed', 50), shown('steer', 24), shown('top', 500)]).toEqual(['+5%', '+2.4%', '+1.8 km/h']);
   });
 
   it('says what is in the way: the cards, the cash, the garage, or nothing left', () => {

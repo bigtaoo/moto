@@ -123,6 +123,10 @@ describe('the book', () => {
     expect(entries(s, c, 'r').map((e) => e.id)).toEqual([...RIVALS]);
     expect(entries(s, c, 'h').map((e) => e.id)).toEqual([...HAZARDS]);
     expect(entries(s, c, 'w').map((e) => e.id)).toEqual(['pan', 'bat', 'oil', 'noodle', 'chicken', 'cone', 'foam']);
+    // G17: a licence class' weapon is in it once met
+    c.seen.w = ['hammer'];
+    expect(entries(s, c, 'w').map((e) => e.id)).toEqual([...WEAPONS, 'hammer']);
+    c.seen.w = [];
     expect(entries(s, c, 't')).toHaveLength(MUTATORS.length);
     expect(entries(s, c, 'ride')).toHaveLength(SEASON_RIDES);
     // G17: a licence class' ride is in it once bought

@@ -2,6 +2,7 @@
 // neither the results card nor the page ever lists the same thing twice. Money, cards, data and boxes go
 // through the ledger; the rest is lent or worn, and is kept here until a cup race can take it.
 
+import { armsShown } from '../../garageRules';
 import type { Save } from '../../meta';
 import { isOpen } from '../../opens';
 import { WEAPON, type WeaponKind } from '../../sim/config';
@@ -54,7 +55,8 @@ const bump = <K extends string>(at: Partial<Record<K, number>>, k: K, n: number)
  *  left to go to passes them on, and a player with nothing left gets the cash. */
 function cards(save: LabSave, lv: number, n: number, loot: Loot): void {
   const cur = `r${save.garage.cur}` as CardId;
-  const arms = ARMS.map((_, i) => `w${(lv + i) % ARMS.length}` as CardId);
+  const open = armsShown(save); // G17: not the weapons of classes to come
+  const arms = ARMS.slice(0, open).map((_, i) => `w${(lv + i) % open}` as CardId);
   const rides = [cur, ...save.garage.owned.map((i) => `r${i}` as CardId)];
   let left = n;
   for (const id of lv < 10 || lv % 2 ? [...rides, ...arms] : [...arms, ...rides]) {

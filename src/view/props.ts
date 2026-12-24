@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import type { World } from '../sim/world';
 import { place } from './road';
-import { makeWeapon } from './rider';
+import { makeWeapon, stale } from './rider';
 import { ACCESS } from './access';
 import type { WeaponKind } from '../sim/config';
 import { Kit, cached, kitMaterial, paintedMaterial, prim, roundedBox, shared } from './toon';
@@ -227,7 +227,7 @@ export class PatrolView {
 /**
  * The gold ring under every pickup: one geometry and material for all of them, kept across races. With the
  * colour-blind shapes on (S11) each weapon's ring has its own outline -- the pan's round, the bat's a
- * triangle, the oil's a square, and the 3.3.110 four have five, six, eight and twelve sides -- on top of the
+ * triangle, the oil's a square, and the 3.3.110 four have five, six, eight and twelve sides, G17's what is left -- on top of the
  * weapons' own shapes.
  */
 const RING_SIDES: Record<WeaponKind, number> = {
@@ -238,6 +238,12 @@ const RING_SIDES: Record<WeaponKind, number> = {
   chicken: 6,
   cone: 8,
   foam: 12,
+  // G17
+  plunger: 7,
+  baguette: 9,
+  hammer: 10,
+  mop: 11,
+  sign: 16,
 };
 const ringGeos = new Map<number, THREE.BufferGeometry>();
 let ringGeo: THREE.BufferGeometry | null = null;
@@ -246,7 +252,17 @@ let ringMat: THREE.Material | null = null;
 interface PickupView {
   root: THREE.Group;
   spin: THREE.Group;
+  wpn: THREE.Group;
   seen: number;
+}
+
+/** The weapon as it hangs over the road, larger than in a hand. */
+function onOffer(spin: THREE.Group, kind: WeaponKind): THREE.Group {
+  const wpn = makeWeapon(kind);
+  wpn.scale.setScalar(1.8);
+  wpn.position.set(0, 0, -0.7);
+  spin.add(wpn);
+  return wpn;
 }
 
 export class Pickups {
@@ -294,18 +310,19 @@ export class Pickups {
     for (const k of w.pickups) {
       let v = this.views.get(k.id);
       if (!v) {
-        const wpn = makeWeapon(k.kind);
-        wpn.scale.setScalar(1.8);
-        wpn.position.set(0, 0, -0.7);
         const spin = new THREE.Group();
-        spin.add(wpn);
+        const wpn = onOffer(spin, k.kind);
         const root = new THREE.Group();
         root.add(spin, this.ring(k.kind));
-        v = { root, spin, seen: stamp };
+        v = { root, spin, wpn, seen: stamp };
         this.views.set(k.id, v);
         this.group.add(root);
       }
       v.seen = stamp;
+      if (stale(v.wpn, k.kind)) {
+        v.wpn.removeFromParent();
+        v.wpn = onOffer(v.spin, k.kind);
+      }
       place(v.root, k.x, 0, k.z);
       v.spin.position.y = 1 + Math.sin(this.t * 3 + k.id) * 0.15;
       v.spin.rotation.y = this.t * 2.5;

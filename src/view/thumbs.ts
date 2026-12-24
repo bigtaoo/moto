@@ -12,6 +12,7 @@ import { buildRide } from './rides';
 import { drawn, whenRides } from './ridePack';
 import { makeHat } from './hats';
 import { makeBack } from './wardrobeModels';
+import { rivals } from './rivalsLoad';
 import { makeWeapon } from './rider';
 import { kitMaterial } from './toon';
 import type { Hat } from '../shop';
@@ -125,12 +126,21 @@ export const hatThumb = (h: Hat): string =>
         'thumb sm',
       );
 
-/** A weapon on its own. */
-export const weaponThumb = (k: WeaponKind): string =>
-  img(
-    shot(`wep:${k}`, () => makeWeapon(k)),
-    'thumb sm',
-  );
+/** A weapon on its own. G17: a bat stands in for one whose model is on the way, until the pictures are taken again. */
+export function weaponThumb(k: WeaponKind): string {
+  const gear = rivals()?.gear;
+  if (!gear || gear.has(k)) return img(weaponShot(k, gear ? 'wep' : 'wep?'), 'thumb sm');
+  gear.whenArms(rearm);
+  return img(weaponShot('bat'), `thumb sm" data-arm="${k}`);
+}
+const weaponShot = (k: WeaponKind, key = 'wep'): string => shot(`${key}:${k}`, () => makeWeapon(k));
+
+function rearm(): void {
+  for (const el of document.querySelectorAll<HTMLImageElement>('img[data-arm]')) {
+    el.src = weaponShot(el.dataset.arm as WeaponKind) || el.src;
+    el.removeAttribute('data-arm');
+  }
+}
 
 /** S14: a back item on its own; 'none' has nothing to draw. */
 export const backThumb = (b: string): string =>

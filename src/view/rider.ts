@@ -43,7 +43,7 @@ export function headKit(body: number, mark: number): Kit {
 export function makeWeapon(want: WeaponKind): THREE.Group {
   // §3.3.110's weapons are modelled in the lazy chunk (./gear): a bat stands in until it is here
   const lazy = rivals()?.gear;
-  const kind = want === 'pan' || want === 'oil' || lazy ? want : 'bat';
+  const kind = want === 'pan' || want === 'oil' || lazy?.has(want) ? want : 'bat';
   let geo = weaponGeo.get(kind);
   if (!geo) {
     const k = new Kit(0.02);
@@ -75,6 +75,7 @@ export function makeWeapon(want: WeaponKind): THREE.Group {
     weaponGeo.set(kind, (geo = shared(k.build())));
   }
   const g = new THREE.Group();
+  g.name = kind; // what it is a model of: a stand-in is taken for the real one later (`stale`)
   g.add(new THREE.Mesh(geo, kitMaterial()));
   return g;
 }
@@ -84,6 +85,10 @@ const trailGeo = () =>
   (trail ??= shared(
     new THREE.RingGeometry(0.35, 1.5, 14, 1, Math.PI - 0.35, Math.PI / 2 + 0.75).rotateX(-Math.PI / 2),
   ));
+
+/** Whether `g` stands in for a weapon that can be drawn by now (G17). */
+export const stale = (g: THREE.Object3D | null, kind: WeaponKind): boolean =>
+  !!g && g.name !== kind && !!rivals()?.gear.has(kind);
 
 export class RiderView {
   readonly root = new THREE.Group();
@@ -246,7 +251,7 @@ export class RiderView {
   }
 
   setWeapon(kind: WeaponKind | null): void {
-    if (kind === this.weaponKind) return;
+    if (kind === this.weaponKind && !(kind && stale(this.weapon, kind))) return;
     this.weapon?.removeFromParent();
     this.weapon = kind ? makeWeapon(kind) : null;
     this.weaponKind = kind;

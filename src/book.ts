@@ -8,7 +8,8 @@ import * as funnel from './funnel';
 import type { Col, SeenKind } from './col';
 import { ACH_IDS } from './rewards';
 import { ACH2_IDS } from './ach2';
-import { ROSTER, WEAPON } from './sim/config';
+import { NEW_KINDS, ROSTER, WEAPON } from './sim/config';
+import type { NewArm } from './sim/arms';
 import { SEASON_RIDES, VEHICLES } from './sim/ladder';
 import { MUTATORS } from './sim/fun';
 import { BACKS, HATS, PAINTS } from './shop';
@@ -18,8 +19,9 @@ export type Page = 'ach' | 'r' | 'ride' | 'w' | 'h' | 't' | 'hat' | 'paint' | 'b
 export const PAGES: readonly Page[] = ['ach', 'r', 'ride', 'w', 'h', 't', 'hat', 'paint', 'back'];
 
 export const RIVALS: readonly string[] = [...ROSTER.map((r) => r.name), 'boss', 'thug'];
-/** Every weapon in the sim (S12 added four; §3.3.120 put them in the book). */
-export const WEAPONS: readonly string[] = Object.keys(WEAPON);
+/** Every weapon of the career (S12 added four; §3.3.120 put them in the book). G17: a licence class' weapon is in the
+ *  book once met, as LATER is. */
+export const WEAPONS: readonly string[] = Object.keys(WEAPON).filter((k) => !NEW_KINDS.includes(k as NewArm));
 /** `cones`: the road works' cones or a boss' (§3.3.120; a boss' cones used to count as oil). */
 export const HAZARDS: readonly string[] = [
   'cow',
@@ -74,7 +76,7 @@ export function entries(save: Save, c: Col, p: Page): Entry[] {
       // G17: the classes' rides are in the book once bought, and not asked for before, as LATER is
       return ownPage(VEHICLES.length, save.garage.owned).filter((e, v) => v < SEASON_RIDES || e.got);
     case 'w':
-      return seenPage(c, 'w', WEAPONS);
+      return seenPage(c, 'w', [...WEAPONS, ...NEW_KINDS.filter((k) => c.seen.w.includes(k))]);
     case 'h':
       return seenPage(c, 'h', [...HAZARDS, ...LATER.filter((h) => c.seen.h.includes(h))]);
     case 't':

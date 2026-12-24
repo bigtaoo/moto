@@ -5,7 +5,7 @@
 import type { Save } from '../../meta';
 import { CAPS } from '../../sim/build';
 import { LAB_TOP } from '../../sim/classes';
-import type { Add } from './dept';
+import type { Adds } from './dept';
 import { LAB_FROM } from '../../raceOpts';
 import { climb, foeOf, raceClass, total, type Total } from './build';
 import { classOf } from './price';
@@ -19,11 +19,11 @@ const SMALL = { top: 1e-5, accel: 1e-4, push: 5e-5, steer: 5e-5 };
 export function powerOf(t: Total, cls: number): number {
   const held = (k: 'accel' | 'push' | 'steer') => SMALL[k] * Math.min(t[k], CAPS[k] - 1000);
   const small = SMALL.top * Math.min(t.top, LAB_TOP[cls]) + held('accel') + held('push') + held('steer');
-  return Math.round(Math.sqrt((1000 + t.attack) * (1000 + t.defence)) * (1 + small));
+  return Math.round(Math.sqrt((1000 + t.attack + t.packed) * (1000 + t.defence)) * (1 + small));
 }
 
 /** The player's power now, with `more` bought on top. */
-export const power = (lab: Lab, save: Save, now: number, more: Add = {}): number =>
+export const power = (lab: Lab, save: Save, now: number, more: Adds = {}): number =>
   powerOf(total([...lab.adds(save, now).map((a) => a.add), more]), classOf(save));
 
 /** Recommended is a little under level: there the bot is on the podium about every other race. */

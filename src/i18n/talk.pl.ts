@@ -18,6 +18,12 @@ export const GEAR: Gear = {
     chicken: ['Gumowy kurczak', 'GUMOWY KURCZAK!'],
     cone: ['Pachołek', 'PACHOŁEK!'],
     foam: ['Gaśnica', 'GAŚNICA!'],
+    // G17
+    plunger: ['Przepychacz', 'PRZEPYCHACZ!'],
+    baguette: ['Bagietka', 'BAGIETKA!'],
+    hammer: ['Dmuchany młot', 'DMUCHANY MŁOT!'],
+    mop: ['Mop', 'MOP!'],
+    sign: ['Znak drogowy', 'ZNAK DROGOWY!'],
   },
   took: '{name} ZGARNIA TWOJĄ BROŃ!',
   perk: {

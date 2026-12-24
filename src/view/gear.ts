@@ -8,13 +8,16 @@ import * as THREE from 'three';
 import type { World } from '../sim/world';
 import type { BossMove, SimEvent } from '../sim/types';
 import type { WeaponKind } from '../sim/config';
-import { GEAR } from '../sim/config';
+import type { NewArm } from '../sim/arms';
+import { GEAR, NEW_KINDS } from '../sim/config';
+import type { ArmFx, Stage } from './armFx';
+import { armPack, armsHere, whenArms } from './armPack';
 import type { BOSS_MOVE } from '../sim/fun';
 
 /** The boss' table and the ice patch's length, handed in by scene.ts: an import of src/sim/fun from this lazy
  * chunk made the bundler pull fun.ts and ladder.ts out of the main chunk into preloaded chunks of their own,
  * +1.8 kB on the first screen (§3.3.110). */
-export type Tables = { M: typeof BOSS_MOVE; iceLen: number };
+export type Tables = { M: typeof BOSS_MOVE; iceLen: number } & Stage;
 import { place } from './road';
 import { rbox, ball } from './rider';
 import { Kit, cached, kitMaterial } from './toon';
@@ -62,9 +65,19 @@ export function kit(kind: WeaponKind, k: Kit): boolean {
       .add(new THREE.CylinderGeometry(0.022, 0.022, 0.3, 6), 0x2a2a30, { at: [0, 0.22, 0.38], rot: ALONG })
       .add(new THREE.ConeGeometry(0.05, 0.1, 8), 0x2a2a30, { at: [0, 0.22, 0.56], rot: ALONG })
       .add(new THREE.CylinderGeometry(0.102, 0.102, 0.06, 12), 0xf0f0f0, { at: [0, 0, 0.2], ink: false });
-  } else return false;
+  } else {
+    // G17: in a chunk of their own
+    const p = NEW_KINDS.includes(kind as NewArm) ? armPack() : null;
+    p?.kit(kind as NewArm, k);
+    return !!p;
+  }
   return true;
 }
+
+export { whenArms };
+
+/** Whether `kind` can be drawn now; asking for one that cannot sends for it (G17). */
+export const has = (kind: WeaponKind): boolean => !NEW_KINDS.includes(kind as NewArm) || !!armPack();
 
 /** A traffic cone standing up: orange, a white band, a dark square foot. */
 function coneParts(k: Kit, s: number, at: [number, number, number], rot = UP): void {
@@ -119,6 +132,8 @@ export class GearFx {
   private flights: { mesh: THREE.Mesh; from: [number, number]; to: number; t: number; miss: boolean }[] = [];
   private readonly foam: HTMLDivElement;
   private t = 0;
+  /** G17: the licence classes' weapons at work, once their chunk is here. */
+  private arms: ArmFx | null = null;
 
   constructor(
     private w: World,
@@ -143,10 +158,12 @@ export class GearFx {
     this.cones.clear();
     for (const f of this.flights) f.mesh.removeFromParent();
     this.flights = [];
+    this.arms?.reset(w);
   }
 
   note(e: SimEvent): void {
     const w = this.w;
+    this.arms?.note(e);
     const near = (id: number) => Math.abs(w.riders[id].z - mine(w).z) < 30;
     if (e.type === 'bossWind' && near(e.rider)) sfx.tell();
     else if (e.type === 'bossMove') {
@@ -194,6 +211,11 @@ export class GearFx {
     const w = this.w;
     const M = this.k.M;
     this.t += dt;
+    if (!this.arms && armsHere()) {
+      this.arms = armsHere()?.armFx(w, this.k) ?? null;
+      if (this.arms) this.group.add(this.arms.group);
+    }
+    this.arms?.update(dt);
     // a boss' cones on the road
     const seen = this.seen;
     seen.clear();

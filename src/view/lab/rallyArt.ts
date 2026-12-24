@@ -11,6 +11,7 @@ import type { Mod } from '../../lab/rally/mods';
 import { GEAR_AT, SLIPS } from '../../lab/rally/table';
 import type { Stage } from '../../lab/rally/route';
 import { stageName } from '../../names';
+import { knackText } from '../../rideText';
 import type { WeaponKind } from '../../sim/config';
 import { icon } from '../icons';
 import { rivals } from '../rivalsLoad';
@@ -58,7 +59,7 @@ export function linesOf(a: Add): { text: string; bad: boolean }[] {
 export function face(m: Mod): { pic: string; name: string; does: string } {
   const perk = m.add?.perk2;
   if (perk) {
-    const k = rivals()?.talk.gearText()?.perk[perk];
+    const k = knackText(perk, rivals()?.talk.gearText()?.perk);
     return { pic: icon('star'), name: k?.[0] ?? '', does: k?.[1] ?? '' };
   }
   if (m.weapon) {

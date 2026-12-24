@@ -163,12 +163,12 @@ p('', 'rookie 是新手杯（生涯前三局）的路形。', '');
 
 p('## 载具', '');
 p(...head('载具', '价格', '解锁阶（rung）', 'top', 'steer', 'hp', 'accel'));
-const licence = (cls: number) => `驾照 ${['D', 'C', 'B', 'A', 'S', 'SS', 'Legend'][cls]}`;
+const licence = (cls: number) => `执照 ${['D', 'C', 'B', 'A', 'S', 'SS', 'Legend'][cls]}`;
 for (const v of L.VEHICLES)
   p(row(v.name, money(v.price), v.cls ? licence(v.cls) : v.rung, sgn(v.top), sgn(v.steer), sgn(v.hp), sgn(v.accel)));
 p(
   '',
-  `rung = 赛季 × ${L.DIVISIONS.length} + 级别，0 是生涯第一站。写着驾照的到那一级才卖，价格是 $30,000 × 那一级的档位价。`,
+  `rung = 赛季 × ${L.DIVISIONS.length} + 级别，0 是生涯第一站。写着执照的到那一级才卖，价格是 $30,000 × 那一级的档位价。`,
   '',
 );
 
@@ -287,7 +287,15 @@ p(row('前摇', `玩家 ${C.ATTACK.windup} tick，AI ${C.ATTACK.windupAI} tick�
 p(row('打中', `对方速度 ×${C.ATTACK.slow}，自己出手 ×${C.ATTACK.selfSlow}（打中打空都扣）`));
 p(row('破绽反击', `AI 打空后 ${C.ATTACK.open} tick，反击 +${C.ATTACK.counterDmg} 伤害并缴械`));
 p(row('蓄力重击', `${C.CHARGE.min}–${C.CHARGE.full} tick，满蓄 +${C.CHARGE.dmg} 伤害、+${C.CHARGE.reach} m 范围`));
-for (const [k, w] of Object.entries(C.WEAPON)) p(row(`武器 ${k}`, `伤害 ${w.dmg}，范围 +${w.reach}，推力 +${w.push}`));
+for (const [k, w] of Object.entries(C.WEAPON)) {
+  const more = [w.cd && `等 ${w.cd} 倍`, w.uses && `打 ${w.uses} 下就断`, w.cls && `${licence(w.cls)} 级起`];
+  p(
+    row(
+      `武器 ${k}`,
+      [`伤害 ${w.dmg}，范围 +${w.reach}，${w.pull ? '往回拽' : '推力'} +${w.push}`, ...more.filter(Boolean)].join('，'),
+    ),
+  );
+}
 p(row('抢武器 `STEAL`', `玩家 ${n(C.STEAL.player * 100)}%，AI ${n(C.STEAL.ai * 100)}%`));
 p(row('对手 hp', `${C.RIVAL_HP}（+ 赛季 hp）`));
 p(row('无敌帧', `${C.INVULN_TICKS} tick`));

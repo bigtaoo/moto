@@ -2,13 +2,15 @@
 // `addOf` the race is given (facts.test.ts holds them to the block), its price, and what stands in the way.
 
 import type { Save } from '../../meta';
+import type { ArmFx } from '../../sim/arms';
 import type { Perk } from '../../sim/ladder';
 import { type CardId, coreOf } from '../core/state';
 import { addOf, costOf, inUse, owned, raisable } from './rules';
 import { MOST_STARS, STAR_CARDS, starsOf } from './stars';
-import { isRide, numberOf, RIDES, SECOND, TRAIT } from './table';
+import { ARM_STARS } from './arms';
+import { isRide, numberOf, RIDES, SECOND, TRAIT, WEAPONS } from './table';
 
-export const LINES = ['attack', 'defence', 'top', 'steer', 'accel'] as const;
+export const LINES = ['packed', 'defence', 'top', 'steer', 'accel'] as const;
 export type LineKey = (typeof LINES)[number];
 
 /** One number: `now`, and `after` with the next star (null: there is none). Top speed in thousandths of a m/s, the
@@ -28,6 +30,37 @@ export interface Trait {
   has: boolean;
 }
 
+/** A weapon's star that does more than attack (G17): `n` in the units the page shows. */
+export interface Extra {
+  star: number;
+  fx: ArmFx;
+  n: number;
+  has: boolean;
+}
+
+/** The sim's units as the player reads them: seconds, metres, percent, or a count as it is. */
+const UNIT: Partial<Record<ArmFx, number>> = {
+  stun: 1 / 30,
+  blind: 1 / 30,
+  reach: 1e-3,
+  range: 1e-3,
+  uses: 1,
+  last: 1,
+  sweep: 1,
+  keep: 1,
+};
+
+function extrasOf(id: CardId, stars: number): Extra[] {
+  const kind = isRide(id) ? undefined : WEAPONS[numberOf(id)]?.kind;
+  if (!kind) return [];
+  return ARM_STARS[kind].flatMap((fx, i) =>
+    (Object.keys(fx) as ArmFx[]).map((k) => {
+      const star = i ? SECOND : TRAIT;
+      return { star, fx: k, n: (fx[k] ?? 0) * (UNIT[k] ?? 0.1), has: stars >= star };
+    }),
+  );
+}
+
 export interface Facts {
   id: CardId;
   stars: number;
@@ -36,6 +69,7 @@ export interface Facts {
   used: boolean;
   lines: Line[];
   traits: Trait[];
+  extras: Extra[];
   /** Cards in hand, and what the next star asks for (0: six stars). */
   have: number;
   need: number;
@@ -66,6 +100,7 @@ export function factsOf(save: Save, id: CardId): Facts {
           { star: SECOND, perk: r.second, more: 0, has: stars >= SECOND },
         ]
       : [],
+    extras: extrasOf(id, stars),
     have: coreOf(save).cards[id] ?? 0,
     need: more ? STAR_CARDS[stars - 1] : 0,
     cash: more ? (costOf(id, stars + 1).cash ?? 0) : 0,

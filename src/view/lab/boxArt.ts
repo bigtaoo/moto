@@ -30,7 +30,7 @@ const DATA = `<svg class="boxpic" aria-hidden="true" viewBox="0 0 56 40"><path d
 
 const NAMED: Partial<Record<WeaponKind, LateKey>> = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' };
 /** The four newer weapons are named and modelled in the rivals' chunk (src/view/rivalsLoad.ts). */
-type Newer = 'noodle' | 'chicken' | 'cone' | 'foam';
+type Newer = Exclude<WeaponKind, 'pan' | 'bat' | 'oil'>;
 
 /** Whether `id` is drawn only once the rivals' chunk is in. */
 export const wantsRivals = (id: CardId): boolean =>

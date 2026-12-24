@@ -121,7 +121,16 @@ export const CARRY: Record<C.WeaponKind, number> = {
   chicken: 40,
   cone: 50,
   foam: 90,
+  // G17: a licence class opens each (src/sim/arms.ts)
+  plunger: 80,
+  baguette: 90,
+  hammer: 100,
+  mop: 110,
+  sign: 130,
 };
+
+/** Whether the player's licence class has `k` on sale (G17). */
+export const armOpen = (save: Save, k: C.WeaponKind): boolean => (C.WEAPON[k].cls ?? 0) <= save.reborn;
 
 /** G04: times `k` may still be brought along for nothing, as the dummy's level gives them (src/lab/archive/):
  *  a weapon is hired by the race, so a level pays the hire and never makes it the player's. Read straight off
@@ -152,7 +161,7 @@ const fullPrice = (save: Save, k: C.WeaponKind): number =>
 /** Buy a weapon for the next race: one at a time, so not while one is already bought. */
 export function buyCarry(save: Save, k: C.WeaponKind): boolean {
   const p = carryPrice(save, k);
-  if (save.carry !== null || save.cash < p) return false;
+  if (save.carry !== null || save.cash < p || !armOpen(save, k)) return false;
   save.cash -= p;
   const left = freeCarry(save, k);
   if (left > 0) (save.lab.archive as { free: Record<string, number> }).free[k] = left - 1;

@@ -7,7 +7,7 @@
 // The collector bundles this file (server/sim.gen.ts, via src/ghostVerify.ts) and runs the same check on
 // what it is sent, so the two ends cannot disagree on what a ghost is.
 
-import { TICK_HZ, TIME_CAP_S, type WeaponKind } from './sim/config';
+import { TICK_HZ, TIME_CAP_S, WEAPON } from './sim/config';
 import { MUTATORS } from './sim/fun';
 import { DIVISIONS, TIERS, VEHICLES } from './sim/ladder';
 import { NEW_ROADS, OLD_ROADS } from './sim/roads';
@@ -19,7 +19,6 @@ export const GHOST_MAX = 16_000;
 /** The last tick a race can be kept at: the time cap, and a minute's slack for the countdown and the sweep. */
 export const MAX_END = (TIME_CAP_S + 60) * TICK_HZ;
 
-const WEAPONS: readonly WeaponKind[] = ['pan', 'bat', 'oil', 'noodle', 'chicken', 'cone', 'foam'];
 const B64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const HASH = /^[0-9a-f]{8}$/;
 
@@ -47,7 +46,7 @@ const OPTS: { [K in keyof WorldOpts]-?: (v: unknown) => boolean } = {
   tier: (v) => int(v, 0, TIERS.length - 1),
   endless: (v) => int(v, 0, 9999),
   vehicle: (v) => int(v, 0, VEHICLES.length - 1),
-  weapon: (v) => (WEAPONS as readonly unknown[]).includes(v),
+  weapon: (v) => Object.keys(WEAPON).includes(v as string),
   rookie: (v) => int(v, -1, 1e6),
   chase: (v) => typeof v === 'boolean',
   boss: (v) => typeof v === 'boolean',
@@ -61,6 +60,7 @@ const OPTS: { [K in keyof WorldOpts]-?: (v: unknown) => boolean } = {
   // free race's, the same for whoever is dared (G03)
   build: () => false,
   cls: () => false,
+  arms: () => false,
   rivalBuild: () => false,
 };
 

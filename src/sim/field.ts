@@ -11,6 +11,7 @@ import { through, type Fighter } from './build';
 import { Prng } from './rng';
 import { CLASSES } from './classes';
 import { NIGHT } from './roads';
+import { loaded, onRoad } from './armKnacks';
 import type { World } from './world';
 import type { Rider, SeatOpts, WorldOpts } from './types';
 
@@ -160,10 +161,11 @@ export function arm(w: World, opts: WorldOpts): void {
   const p = w.player;
   p.steer *= knack(w, p, 'grip') || 1;
   if (knack(w, p, 'two') > 1) p.spare = 'pan';
+  loaded(w, p);
 }
 
 /** The traffic the race opens with, and the weapons lying on the road. */
-export function openRoad(w: World, rk: number, bats: boolean): void {
+export function openRoad(w: World, rk: number, bats: boolean, arms: number): void {
   // the field of traffic the race opens with, spaced out by the same easing (else the rookie race starts
   // in the wall of cars its lower density was meant to take away)
   const fill = Math.max(0.2, C.rookieEase(rk, 'traffic'));
@@ -174,8 +176,8 @@ export function openRoad(w: World, rk: number, bats: boolean): void {
     // not behind the cones, nor right in front of a ramp
     if (w.road.worksHi(z) < x + 0.5) x = C.LANE_X[2];
     for (const r of w.road.ramps) if (!r.trail && Math.abs(r.x - x) < 1 && Math.abs(r.z - z) < 15) z = r.z - 20;
-    let roll = w.traffic.float();
-    const kind = bats ? 'bat' : (C.PICK.find(([, p]) => (roll -= p) < 0)?.[0] ?? 'pan');
+    const roll = w.traffic.float();
+    const kind = bats ? 'bat' : onRoad(roll, arms);
     w.pickups.push({ id: w.nextId++, x, z, kind });
   }
 }

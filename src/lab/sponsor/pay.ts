@@ -1,7 +1,7 @@
 // G08: what a finished contract pays, and what reputation gives. All of it through the ledger
 // (src/lab/core/wallet.ts); the looks go into the wardrobe.
 
-import { WEAPON } from '../../sim/config';
+import { armsShown } from '../../garageRules';
 import { give as own, type Look, SPONSOR_HATS, SPONSOR_PAINTS } from '../../wardrobe';
 import type { LabSave } from '../core/dept';
 import { price } from '../core/price';
@@ -13,7 +13,6 @@ import { type Deal, EXTRA, PAYS, REP_GIFT, repAt } from './terms';
 
 /** Cash for a card nothing has room for (design §5.2). */
 const CARD_CASH = 150;
-const ARMS = Object.keys(WEAPON).length;
 
 export interface Paid {
   cash: number;
@@ -33,7 +32,8 @@ export function pay(save: LabSave, d: Deal, n: number): Paid {
   else if (d.x === 'iron') p.iron = 1;
   else {
     const rides = [save.garage.cur, ...save.garage.owned].map((i) => `r${i}` as CardId);
-    const arms = Array.from({ length: ARMS }, (_, i) => `w${(n + i) % ARMS}` as CardId);
+    const open = armsShown(save); // G17: not the weapons of classes to come
+    const arms = Array.from({ length: open }, (_, i) => `w${(n + i) % open}` as CardId);
     let left: number = EXTRA.cards;
     for (const id of new Set(n % 2 ? [...arms, ...rides] : [...rides, ...arms])) {
       const k = Math.min(left, room(save, id));

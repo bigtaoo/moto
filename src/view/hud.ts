@@ -4,7 +4,8 @@ import { icon } from './icons';
 import { controlKind } from './input';
 import { DESKTOP } from '../device';
 import type { World } from '../sim/world';
-import { ATTACK, WEAPON } from '../sim/config';
+import { armReach } from '../sim/armKnacks';
+import { ATTACK } from '../sim/config';
 import type { RaceView } from './scene';
 import { BREAK_AT, type Nemesis } from '../feud';
 import { Results } from './results';
@@ -370,7 +371,7 @@ export class Hud {
     let left = false;
     let right = false;
     if (p.state === 'ride') {
-      const reach = ATTACK.reachX + (p.weapon ? WEAPON[p.weapon].reach : 0) + 0.3;
+      const reach = ATTACK.reachX + armReach(w, p) + 0.3;
       for (const o of w.riders) {
         if (o === p || o.state !== 'ride') continue;
         const dx = o.x - p.x;

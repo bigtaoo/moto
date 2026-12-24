@@ -23,7 +23,7 @@ const [from, to] = which.split('-').map(Number);
 const groups = which.includes('-')
   ? Array.from({ length: to - from + 1 }, (_, i) => from + i)
   : which.split(',').map(Number);
-const FAST = VEHICLES.reduce((best, v, i) => (v.top > VEHICLES[best].top ? i : best), 0);
+const FAST = VEHICLES.reduce((best, v, i) => (!v.cls && v.top > VEHICLES[best].top ? i : best), 0);
 const mid = (a: number[]): number => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 for (const g of groups)

@@ -2,9 +2,8 @@
 // the race: a ride's while it is ridden, a weapon's while it is packed. The numbers are ./table.ts, the stars in
 // the save ./stars.ts. Pure but for `raise`, which pays through the ledger.
 //
-// A weapon's stars should count for any of its kind, picked up off the road too (design §5.3). The block the race
-// takes has one attack for the whole rider, whatever is in the hand, so that waits for the interface: for now it
-// is the packed one's.
+// A weapon's stars count for any of its kind, picked up off the road too (design §5.3): the race is given every
+// weapon with stars (`arms`, G17) and asks the one in the hand. Power goes by the packed one (`packed`).
 
 import { event } from '../../funnel';
 import { rideName } from '../../rideText';
@@ -12,20 +11,21 @@ import { wordsOf } from '../../i18n/lab';
 import type { ModsKey } from '../../i18n/lab/mods/en.mods';
 import type { Save } from '../../meta';
 import type { RaceIn } from '../../raceOpts';
-import type { Add, Rules, Step } from '../core/dept';
-import { priceAt } from '../core/price';
+import type { Adds, ArmAdds, Rules, Step } from '../core/dept';
+import { classOf, priceAt } from '../core/price';
 import { type CardId, isRec, part } from '../core/state';
 import { can, type Purse, spend } from '../core/wallet';
+import { fxOf } from './arms';
 import { MOST_STARS, STAR_CARDS, starsOf } from './stars';
 import { isRide, ITEMS, numberOf, RIDES, SECOND, STAR_CASH, TRAIT, WEAPON_STAR, WEAPONS } from './table';
 
 const w = wordsOf<ModsKey>('mods');
 
 /** What `id` adds with `stars` stars, when it is the one in use. A thing not in the table adds nothing. */
-export function addOf(id: CardId, stars: number): Add {
+export function addOf(id: CardId, stars: number): Adds {
   const n = Math.min(MOST_STARS, stars) - 1;
   if (n <= 0) return {};
-  if (!isRide(id)) return WEAPONS[numberOf(id)] ? { attack: WEAPON_STAR * n } : {};
+  if (!isRide(id)) return WEAPONS[numberOf(id)] ? { packed: WEAPON_STAR * n } : {};
   const r = RIDES[numberOf(id)];
   if (!r) return {};
   return {
@@ -39,10 +39,10 @@ export function addOf(id: CardId, stars: number): Add {
 }
 
 /** What star `to` of `id` adds to the one before it. */
-export function starOf(id: CardId, to: number): Add {
+export function starOf(id: CardId, to: number): Adds {
   const [was, is] = [addOf(id, to - 1), addOf(id, to)];
-  const out: Add = {};
-  for (const k of ['attack', 'defence', 'top', 'steer', 'accel'] as const) {
+  const out: Adds = {};
+  for (const k of ['packed', 'defence', 'top', 'steer', 'accel'] as const) {
     const d = (is[k] ?? 0) - (was[k] ?? 0);
     if (d) out[k] = d;
   }
@@ -51,13 +51,27 @@ export function starOf(id: CardId, to: number): Add {
   return out;
 }
 
+/** The licence class a thing opens in. */
+const classFor = (id: CardId): number => (isRide(id) ? RIDES : WEAPONS)[numberOf(id)].cls;
+
+/** Every weapon with a star to its name, as the race takes them. */
+export function armsOf(save: Save): ArmAdds | null {
+  const out: ArmAdds = {};
+  WEAPONS.forEach(({ kind }, i) => {
+    const n = Math.min(MOST_STARS, starsOf(save, `w${i}`));
+    if (n > 1) out[kind] = { attack: WEAPON_STAR * (n - 1), fx: fxOf(kind, n) };
+  });
+  return Object.keys(out).length ? out : null;
+}
+
 /** What star `to` of `id` costs: the class it unlocked in sets the cash, its own cards the rest. */
-export function costOf(id: CardId, to: number, cls = (isRide(id) ? RIDES : WEAPONS)[numberOf(id)].cls): Purse {
+export function costOf(id: CardId, to: number, cls = classFor(id)): Purse {
   return { cash: priceAt(STAR_CASH[to - 2], cls), cards: { [id]: STAR_CARDS[to - 2] } };
 }
 
-/** Whether `id` can take stars: a ride has to be in the garage; the weapons are everybody's. */
-export const owned = (save: Save, id: CardId): boolean => !isRide(id) || save.garage.owned.includes(numberOf(id));
+/** Whether `id` can take stars: a ride has to be in the garage, a weapon's class reached (G17). */
+export const owned = (save: Save, id: CardId): boolean =>
+  isRide(id) ? save.garage.owned.includes(numberOf(id)) : classFor(id) <= classOf(save);
 
 /** The ride and the weapon the next race takes, or the race given (G17): a lent ride has no stars of the one in
  *  the garage, and a shift packs no weapon. */
@@ -107,8 +121,11 @@ function steps(save: Save): Step[] {
 }
 
 export const rules: Rules = {
-  add: (save, _now, race) =>
-    Object.assign({}, ...inUse(save as Save, race).map((id) => addOf(id, starsOf(save as Save, id)))) as Add,
+  add: (save, _now, race) => {
+    const arms = armsOf(save as Save);
+    const all = inUse(save as Save, race).map((id) => addOf(id, starsOf(save as Save, id)));
+    return Object.assign({}, ...all, arms ? { arms } : null) as Adds;
+  },
   next: (save) => steps(save as Save),
   dot: (save) => ITEMS.filter((id) => raisable(save as Save, id)).length,
 };

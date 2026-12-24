@@ -60,6 +60,8 @@ export class Ragdoll {
   active = false;
   /** Seconds since the throw. */
   age = 0;
+  /** G17: a weapon's own way of coming off (./armFalls): writes the body's points itself, until it says false. */
+  stunt: ((body: DollBody, dt: number) => boolean) | null = null;
   /** Called when the body slams into the road (sim x, z, impact speed in m/s). */
   onImpact: ((x: number, z: number, v: number) => void) | null = null;
 
@@ -93,6 +95,7 @@ export class Ragdoll {
 
   private thrown(): void {
     this.active = true;
+    this.stunt = null;
     this.mode = 'tumble';
     this.roll = 0;
     this.age = 0;
@@ -141,7 +144,10 @@ export class Ragdoll {
   update(dt: number): void {
     if (!this.active || this.mode !== 'tumble') return;
     this.age += dt;
-    this.body.update(dt);
+    if (!this.stunt?.(this.body, dt)) {
+      this.stunt = null;
+      this.body.update(dt);
+    }
     this.draw();
   }
 
