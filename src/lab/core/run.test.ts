@@ -12,7 +12,7 @@ vi.mock('../../meta', async (orig) => ({
   ...(await orig<typeof import('../../meta')>()),
   storeSave: () => h.saved++,
 }));
-vi.mock('../../funnel', () => ({ event: (name: string) => h.events.push(name) }));
+vi.mock('../../funnel', () => ({ event: (name: string) => h.events.push(name), onLeave: () => {} }));
 
 const { Lab, shareOf } = await import('./run');
 const { openDept, readyLab } = await import('./open');

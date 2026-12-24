@@ -135,8 +135,7 @@ export function saveOf(s: State): Rec {
   };
 }
 
-// the endless nodes are in the game wherever their department is (G22)
-const has = new Set<string>([...BUILT, 'plating']);
+const has = new Set(BUILT);
 console.log(
   JSON.stringify(
     Object.fromEntries(process.argv.slice(2).map((h) => [h, saveOf(play(player(1, Number(h) * PER_HOUR), has))])),

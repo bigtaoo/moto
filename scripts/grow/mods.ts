@@ -165,6 +165,7 @@ export const modsDept: Dept = {
           take: () => {
             m.cards[id] -= PLATE.cards;
             m.plates[id] = n + 1;
+            news(s, '第一层镀层');
           },
         });
       }

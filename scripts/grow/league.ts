@@ -5,10 +5,25 @@ import { bestSum, fieldOf, ptsAt } from '../../src/lab/league/field';
 import { askedFor, cellOf, KEEP, moveOf, PAR, prizeOf, TOP_GROUP } from '../../src/lab/league/table';
 import { DEPT_AT } from '../../src/opens';
 import { weekEnd } from '../../src/weekly';
-import { type Box, type Dept, give, news, own } from './model';
+import { type Box, type Dept, give, news, own, power, strength } from './model';
 
-/** What a race is worth by its place, next to the group's `PAR`: the bot's own (./leagueRace.ts prints them). */
-const WORTH = [1.14, 1.02, 0.87, 0.85, 0.85, 0.7, 0.7, 0.42];
+/** What a race is worth by its place, next to the group's `PAR`, at so many times the power the group is about: the
+ *  bot's own, all eight groups (./leagueRace.ts prints them). Past the last row more power brings nothing more. */
+const WORTH: readonly { at: number; by: readonly number[] }[] = [
+  { at: 0.8, by: [0.62, 0.52, 0.51, 0.4, 0.27, 0.27, 0.21, 0.18] },
+  { at: 1, by: [1.09, 0.99, 0.81, 0.73, 0.73, 0.6, 0.51, 0.49] },
+  { at: 1.15, by: [1.45, 1.35, 1.28, 1.14, 1.14, 1.1, 0.8, 0.8] },
+  { at: 1.3, by: [1.68, 1.61, 1.39, 1.39, 1.3, 1.3, 1.1, 1.1] },
+  { at: 1.6, by: [1.85, 1.79, 1.67, 1.62, 1.34, 1.34, 1.2, 1.2] },
+];
+function worth(place: number, times: number): number {
+  const i = WORTH.findIndex((w) => w.at >= times);
+  const to = WORTH[i < 0 ? WORTH.length - 1 : i];
+  if (i <= 0) return to.by[place - 1] ?? 0;
+  const from = WORTH[i - 1];
+  const part = (times - from.at) / (to.at - from.at);
+  return from.by[place - 1] * (1 - part) + to.by[place - 1] * part;
+}
 
 interface Mine {
   group: number;
@@ -52,7 +67,7 @@ export const league: Dept = {
     },
     done(s, r) {
       const m = own<Mine>(s, 'league');
-      m.pts.push(PAR[m.group] * (WORTH[r.place - 1] ?? 0));
+      m.pts.push(PAR[m.group] * worth(r.place, (1000 * strength(power(s))) / askedFor(m.group)));
     },
   },
   lines: (s) => [{ name: '联赛（组）', done: own<Mine>(s, 'league').top + 1, of: TOP_GROUP + 1 }],

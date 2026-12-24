@@ -1,8 +1,11 @@
-// G01: which departments the growth model may count on: the ones whose shell says `ready`
-// (src/lab/core/registry.ts), by directory name. scripts/grow-sim.ts reads this, so a department joins the
-// books the moment its card is done and not a day before. `core` is what they share, not one of them.
+// G01: what the growth model may count on: the departments whose shell says `ready` (src/lab/core/registry.ts), by
+// directory name, and the content that is in the game with them (§3.3.203: the rides, the plating and the roads are
+// all built). `core` is what the departments share, not one of them.
 
 import { SHELLS } from '../../src/lab/core/registry';
-import type { DeptId } from '../../src/lab/core/dept';
+import { CONTENT } from './depts';
 
-export const BUILT: readonly DeptId[] = SHELLS.filter((s) => s.ready && s.id !== 'core').map((s) => s.id);
+export const BUILT: readonly string[] = [
+  ...SHELLS.filter((s) => s.ready && s.id !== 'core').map((s) => s.id),
+  ...CONTENT,
+];

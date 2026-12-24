@@ -153,8 +153,21 @@ const ROAD: Readonly<Record<number, Gift>> = {
 /** Past them, ten levels over and over. */
 const LOOP = ['cash', 'cards', 'data', 'cash', 'iron', 'cards', 'data', 'cash', 'cards', 'both'] as const;
 
+/** §3.3.203: the levels that give a paint on top of theirs, and the first one's index in src/wardrobe.ts. They stand
+ *  where nothing else is new within the hour: closely up to the sixtieth, then on the way from S to Legend. */
+const PAINT_FROM = 37;
+const PAINT_AT = [
+  25, 28, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 52, 53, 54, 55, 57, 58, 59, 99, 102, 105, 108, 111, 114, 117, 120,
+  123, 126, 129, 132, 135,
+];
+
 /** What reaching level `n` gives, at licence class `cls` (cash goes by the class anyway). */
 export function giftAt(n: number, cls: number): Gift {
+  const g = plainAt(n, cls);
+  const i = PAINT_AT.indexOf(n);
+  return i < 0 ? g : { ...g, look: { k: 'paint', i: PAINT_FROM + i } };
+}
+function plainAt(n: number, cls: number): Gift {
   const own = ROAD[n];
   if (own || n < 2) return own ?? {};
   const k = LOOP[(n - TITLE_AT - 1) % LOOP.length];

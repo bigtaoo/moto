@@ -10,5 +10,5 @@ export const WORDS: Record<MarketKey, string> = {
   fresh: 'Género nuevo en {n} h',
   held: 'Género nuevo tras tu próxima carrera',
   redraw: 'Género nuevo',
-  dearer: 'Cada vez cuesta el doble, hasta mañana.',
+  dearer: 'Cada vez cuesta un 50 % más, hasta mañana.',
 };

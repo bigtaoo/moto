@@ -221,13 +221,13 @@ describe('taking what is there', () => {
 });
 
 describe('new goods today', () => {
-  it('doubles in price, starts over the next day, and never brings the free stall back', () => {
+  it('goes up by half, starts over the next day, and never brings the free stall back', () => {
     const s = saved();
     const at = (now = T) => visit(s, now, ALL).stock;
     const first = structuredClone(at());
     buy(s, FREE_AT, first.goods[0], T, ALL);
     buy(s, 1, first.goods[1], T, ALL);
-    for (const times of [1, 2, 4, 8]) {
+    for (const times of [1, 1.5, 2.25, 3.375]) {
       expect(redrawCost(s, at())).toBe(price(s, REDRAW * times));
       expect(redraw(s, at(), false, T, ALL)).toBe(true);
       expect(at().sold).toEqual([FREE_AT]);

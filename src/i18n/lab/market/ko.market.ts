@@ -10,5 +10,5 @@ export const WORDS: Record<MarketKey, string> = {
   fresh: '{n}시간 뒤 새 물건',
   held: '다음 경기 후 새 물건',
   redraw: '새 물건',
-  dearer: '바꿀 때마다 두 배, 내일이면 원래 값.',
+  dearer: '바꿀 때마다 50% 비싸지고, 내일이면 원래 값.',
 };

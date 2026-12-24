@@ -39,7 +39,7 @@ const twist = (cls: number): Partial<WorldOpts> => ({
 });
 
 // If one of these changes, either the change was meant (bump SIM_VERSION and update them) or something broke.
-const GOLDEN: Record<number, string> = { 3: '3bb81160', 4: '4ad32da7', 5: '5591ba44', 6: 'b9528083' };
+const GOLDEN: Record<number, string> = { 3: '43c735e0', 4: '4ad32da7', 5: '5591ba44', 6: '4fe0014c' };
 
 describe('a race in the last classes', () => {
   it.each([3, 4, 5, 6])('of class %i has its golden hash', (cls) => {

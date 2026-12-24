@@ -101,6 +101,7 @@ export const researchDept: Dept = {
           rank: RANK[line],
           take: () => {
             m.basic[line]++;
+            news(s, `基础研究 ${line}`);
           },
         });
     return out;

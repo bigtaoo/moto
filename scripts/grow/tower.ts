@@ -50,6 +50,7 @@ export const tower: Dept = {
     done(s, r) {
       const m = own<Mine>(s, 'tower');
       const f = nextOf(s);
+      if (f) news(s, `塔的条件 ${f.kind}`);
       if (!f || r.place > f.place) return;
       const only = f.kind === 'first' || f.kind === 'heads';
       if (!only && s.rng() > MEETS) return;

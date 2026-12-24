@@ -67,6 +67,8 @@ export const hunt: Dept = {
     done(s, r) {
       const m = own<Mine>(s, 'hunt');
       m.runs.push(worth(r.ratio));
+      // each of the six fights its own way, on its own road
+      news(s, `悬赏的头目 ${bossIn(Math.floor(s.day / 7)) + 1}`);
       const to = over(m.runs.reduce((a, b) => a + b, 0));
       for (; m.got < to; m.got++) {
         const { data, cards, gear } = PRIZES[m.got];

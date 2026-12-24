@@ -10,5 +10,5 @@ export const WORDS: Record<MarketKey, string> = {
   fresh: 'あと{n}時間で入れ替え',
   held: '次のレース後に入れ替え',
   redraw: '品を入れ替え',
-  dearer: '入れ替えるたびに倍額。明日には元どおり。',
+  dearer: '入れ替えるたびに5割増し。明日には元どおり。',
 };

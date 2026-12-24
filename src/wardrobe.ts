@@ -68,8 +68,8 @@ const BACKS: Extra[] = [
   given('wings', 3, 'book'),
   given('jetpack', 3, 'ach'),
 ];
-/** Paints 10..36: 15..20 are the progress track's, one a period (T11, src/season.ts); 21 and 22 a level's, 23..28
- *  the sponsors', 29..36 the league's, a group each. */
+/** Paints 10..69: 15..20 are the progress track's, one a period (T11, src/season.ts); 21 and 22 a level's, 23..28
+ *  the sponsors', 29..36 the league's, a group each; 37..69 the level's again, from the twenty-fifth on (§3.3.203). */
 const PAINTS: (S.Paint & { tier: number; rare: Rarity; src: Source })[] = [
   { body: 0x3a6fd8, ride: 0xf2c230, mark: 0xffffff, price: 2400, tier: 0, rare: 0, src: 'shop' },
   { body: 0x101418, ride: 0x39ff88, mark: 0x39ff88, price: 9000, tier: 1, rare: 1, src: 'shop' },
@@ -98,12 +98,48 @@ const PAINTS: (S.Paint & { tier: number; rare: Rarity; src: Source })[] = [
   { body: 0x7f93a6, ride: 0x2f3c4a, mark: 0xffb03a, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'league' },
   { body: 0x8f86b8, ride: 0x3a2f5c, mark: 0x7cf0e0, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'league' },
   { body: 0xbff3ff, ride: 0x1f56c4, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'league' },
+  { body: 0xfff04d, ride: 0x8fe0ff, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
+  { body: 0xb5482f, ride: 0x8d8f8c, mark: 0xf3e3d3, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
+  { body: 0xd3171e, ride: 0xf7c52b, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
+  { body: 0x2fc4e8, ride: 0xffffff, mark: 0xff5a4e, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
+  { body: 0x5c7f2b, ride: 0xd8e08a, mark: 0x6b3f1d, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
+  { body: 0xe3262d, ride: 0x2ecc55, mark: 0xffc21a, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
+  { body: 0x4a6896, ride: 0xc98b3c, mark: 0xf2f2f2, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
+  { body: 0x2e8b3d, ride: 0xff4f62, mark: 0x151515, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
+  { body: 0x8a8d8c, ride: 0xff7a1a, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
+  { body: 0x6a4228, ride: 0xf1e6d2, mark: 0xc6884a, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
+  { body: 0xc2185b, ride: 0x1a1a1a, mark: 0xffc1d9, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
+  { body: 0xd6f23c, ride: 0x2b6b3f, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
+  { body: 0x27453a, ride: 0xf5f5ee, mark: 0xffd34d, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
+  { body: 0x4b1f4f, ride: 0xc77fd6, mark: 0xffe08a, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
+  { body: 0xff9f1c, ride: 0x0f5e9c, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
+  { body: 0x141414, ride: 0xf5f5f5, mark: 0xe10600, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
+  { body: 0xff8a70, ride: 0xfdf6ee, mark: 0x1c2b22, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
+  { body: 0x3a4353, ride: 0xffe94a, mark: 0xb8c8dc, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
+  { body: 0x006d77, ride: 0x3f2fa3, mark: 0x4fe3a3, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
+  { body: 0x5a0d16, ride: 0xe8e8ec, mark: 0xff3355, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
+  { body: 0xe8452c, ride: 0xb8e04a, mark: 0x101010, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0xd9f3f7, ride: 0x4a7c9b, mark: 0xe5383b, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0x7a1fa2, ride: 0xff6f00, mark: 0xffd54f, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0xb8642e, ride: 0x2f7d6b, mark: 0xf3d9b1, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0x0d2137, ride: 0x2bf0a6, mark: 0xb45cff, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0x1f9d55, ride: 0xffffff, mark: 0xd90429, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0x5f8ea0, ride: 0xd7e9ee, mark: 0x1b2a33, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0xe6007e, ride: 0xf3f3f3, mark: 0x59c13a, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0x8c3b1f, ride: 0xf3a6b3, mark: 0x3b1f14, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0x0b0b14, ride: 0x35d0ff, mark: 0xff5ec7, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0x0a2a6c, ride: 0xd4af37, mark: 0xd62828, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0xededed, ride: 0xbdbdbd, mark: 0x202020, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0x2a1536, ride: 0xff7b54, mark: 0xffd56b, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
 ];
 /** The progress track's paints, in the order the periods give them out. */
 export const TRACK_PAINTS: readonly number[] = [15, 16, 17, 18, 19, 20];
 /** G04: the looks only the dummy's level gives, lowest level first. */
 export const LEVEL_HATS: readonly number[] = [20, 21, 22];
-export const LEVEL_PAINTS: readonly number[] = [21, 22];
+export const LEVEL_PAINTS: readonly number[] = [
+  21, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 22, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63,
+  64, 65, 66, 67, 68, 69,
+];
 /** G08: the looks only a sponsor's reputation gives, in the sponsors' order (src/lab/sponsor/terms.ts). */
 export const SPONSOR_HATS: readonly number[] = [23, 24, 25, 26, 27, 28];
 export const SPONSOR_PAINTS: readonly number[] = [23, 24, 25, 26, 27, 28];

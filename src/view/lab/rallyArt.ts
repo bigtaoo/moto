@@ -16,6 +16,7 @@ import type { WeaponKind } from '../../sim/config';
 import { icon } from '../icons';
 import { rivals } from '../rivalsLoad';
 import { weaponThumb } from '../thumbs';
+import { shy } from './shy';
 
 const w = wordsOf<RallyKey>('rally');
 const gear = wordsOf<GearKey>('gear');
@@ -101,7 +102,7 @@ export function routeHtml(route: readonly Stage[], { cls, tier }: ReturnType<typ
     .map((s, i) => {
       const now = i < at ? 'done' : i === at ? 'here' : '';
       const mark = i < at ? icon('star') : GEAR_AT.includes(i + 1) ? icon('bag') : '';
-      return `<li class="${now}"${i === at ? ' aria-current="step"' : ''}><b>${i + 1}${mark}</b><span>${classRoad(s.div, cls, tier)}</span></li>`;
+      return `<li class="${now}"${i === at ? ' aria-current="step"' : ''}><b>${i + 1}${mark}</b><span>${shy(classRoad(s.div, cls, tier))}</span></li>`;
     })
     .join('')}</ol>`;
 }

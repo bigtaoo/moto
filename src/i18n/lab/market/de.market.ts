@@ -10,5 +10,5 @@ export const WORDS: Record<MarketKey, string> = {
   fresh: 'Neue Ware in {n} Std.',
   held: 'Neue Ware nach dem nächsten Rennen',
   redraw: 'Neue Ware',
-  dearer: 'Kostet jedes Mal das Doppelte, bis morgen.',
+  dearer: 'Kostet jedes Mal die Hälfte mehr, bis morgen.',
 };

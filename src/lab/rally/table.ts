@@ -54,13 +54,13 @@ export function askedFor(lv: number): number {
 /** The rivals next to the power asked for, permille, by class and season. A season's races are not equally hard at
  *  equal numbers (its field is quicker), and a run has to come out at about even: measured, see rallyClear.ts. */
 const TOUGH: readonly (readonly number[])[] = [
-  [1110, 1035, 1055],
-  [1205, 1085, 1010],
-  [1170, 1035, 985],
-  [1125, 1035, 975],
-  [1115, 1020, 965],
-  [1075, 980, 965],
-  [1035, 1000, 940],
+  [1110, 1035, 1040],
+  [1265, 1115, 1040],
+  [1135, 995, 955],
+  [1145, 1025, 975],
+  [1110, 985, 945],
+  [1080, 980, 890],
+  [1045, 970, 900],
 ];
 
 /** What level `lv`'s rivals are worth, to be put against the player's attack and defence. */

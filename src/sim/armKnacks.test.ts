@@ -93,8 +93,8 @@ const stars = (kind: C.WeaponKind, fx: ArmBuild['fx'], dealt = 1000): Arms => ({
 const GOLDEN: Record<NewArm, string> = {
   plunger: '54314b47',
   baguette: '9141497b',
-  hammer: 'd4d45ed1',
-  mop: '9f0b56b5',
+  hammer: 'bb43096f',
+  mop: 'fd105aa3',
   sign: 'dd92981e',
 };
 

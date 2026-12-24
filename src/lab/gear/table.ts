@@ -97,7 +97,7 @@ export const REROLL_GROWS = 1.3;
 // ---- where it comes from and where it goes
 
 /** What falls, by the class of the content: 1.4 is a quality 1, or a 2 four times in ten. */
-export const DROPS = [0, 0, 0.5, 1.1, 1.4, 2.1, 3];
+export const DROPS = [0, 0, 0.7, 1.4, 1.55, 2.05, 2.9];
 /** Pieces the backpack holds, before the dummy's level adds to it (src/lab/archive/levels.ts). */
 export const BAG = 40;
 /** Pieces that may wait outside it; past that they are merged where they lie, and nothing is lost by it. */

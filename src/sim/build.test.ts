@@ -100,13 +100,14 @@ describe("the player's block (G02)", () => {
 });
 
 describe('a blow a little harder than level', () => {
-  /** Damage done by 1000 blows of one, at attack `a` against a field at 2300. */
+  const field = CLASSES[2].foe[1];
+  /** Damage done by 1000 blows of one, at attack `a` against that field. */
   const over = (a: number, side: 0 | 1) => {
     const w = new World({
       seed: 9,
       cls: 2,
       tier: 1,
-      build: block({ dealt: Math.round(2300 * a), taken: through(2300 * a) }),
+      build: block({ dealt: Math.round(field * a), taken: through(field * a) }),
     });
     let sum = 0;
     for (let i = 0; i < 1000; i++) sum += side ? land(w, w.riders[1], w.player, 1) : land(w, w.player, w.riders[1], 1);

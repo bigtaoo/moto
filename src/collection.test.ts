@@ -69,9 +69,9 @@ describe('the save keeps the collection safely', () => {
 });
 
 describe('the wardrobe', () => {
-  it('has 29 hats, 37 paints and 8 back items, old indices first', () => {
+  it('has 29 hats, 70 paints and 8 back items, old indices first', () => {
     expect(HATS.length).toBe(29);
-    expect(PAINTS.length).toBe(37);
+    expect(PAINTS.length).toBe(70);
     expect(BACKS.length).toBe(8);
     expect(count('hat')).toBe(29);
     expect(HATS[0]).toBe('none');

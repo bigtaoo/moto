@@ -26,9 +26,9 @@ const PAGE = `[...document.querySelectorAll('.overlay')].at(-1)`;
 function read() {
   const page = [...document.querySelectorAll('.overlay')].at(-1);
   const card = page.querySelector('.card').getBoundingClientRect();
-  // the unread dot sits on its plate's corner on purpose: not something that ran out
+  // the unread dot and a piece's set badge sit on their plates' corners on purpose: not something that ran out
   const dots = document.createElement('style');
-  dots.textContent = '.has::after { display: none !important; }';
+  dots.textContent = '.has::after, .gtile .gset { display: none !important; }';
   document.head.append(dots);
   const seen = [...page.querySelectorAll('.card *')].filter((e) => e.getClientRects().length);
   const over = seen.filter((e) => {

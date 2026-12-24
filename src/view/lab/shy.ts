@@ -4,7 +4,7 @@
 
 const LONG = (
   'Team|kollege Einkaufs|wagen Schwimm|nudel Krankenhaus|bett Quietsch|hammer Compa|gno Compa|ñero Coéqui|pier ' +
-  'Напар|ник Газоно|косилка Испыта|тельные Limetten|rausch Trauben|brause'
+  'Напар|ник Газоно|косилка Испыта|тельные Limetten|rausch Trauben|brause Anfänger|wiese'
 ).split(' ');
 
 /** `name` as a tile writes it: a hyphen where the line ends, nothing where it fits. */

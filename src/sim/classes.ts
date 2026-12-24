@@ -12,11 +12,11 @@ export interface LicenceClass {
 export const CLASSES: readonly LicenceClass[] = [
   { foe: [1000, 1130, 1270], top: 0 },
   { foe: [1430, 1620, 1820], top: 1 },
-  { foe: [2050, 2300, 2600], top: 2 },
-  { foe: [2950, 3300, 3750], top: 3 },
-  { foe: [4200, 4750, 5350], top: 4 },
+  { foe: [2050, 2250, 2550], top: 2 },
+  { foe: [2900, 3250, 3750], top: 3 },
+  { foe: [4250, 4750, 5500], top: 4 },
   { foe: [6050, 6800, 7700], top: 5 },
-  { foe: [8650, 9750, 11000], top: 6 },
+  { foe: [8450, 9600, 11000], top: 6 },
 ];
 
 /** The most top speed the lab may give the player in each class, thousandths of a m/s. */

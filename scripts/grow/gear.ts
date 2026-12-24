@@ -1,7 +1,7 @@
 // The gear store: six slots, seven qualities, three make one of the next (docs/养成系统方案.md §5.6), by the game's
 // own numbers and rules (src/lab/gear). What falls is still the plan's guess: G12 builds the rally it falls in.
 
-import { levelPrice as priceOf, mainOf } from '../../src/lab/gear/piece';
+import { levelPrice as priceOf, lineOf, mainOf, rollLine } from '../../src/lab/gear/piece';
 import { setAdd } from '../../src/lab/gear/stats';
 import * as T from '../../src/lab/gear/table';
 import type { Add } from '../../src/lab/core/dept';
@@ -28,11 +28,26 @@ interface Mine {
   bag: number[][];
   level: number[];
   washes: number[];
+  /** The lines of the piece worn, by slot: numbers into the game's own sixteen. */
+  lines: number[][];
   /** Pieces that ever landed, and what they were worth in common ones. */
   fell: number;
   worth: number;
 }
 export const gear = (s: State): Mine => own<Mine>(s, 'gear');
+/** What a line is worth to the power, in thousandths of the root: half its attack and half its defence. */
+const worthOf = (line: number, q: number): number => {
+  const a = lineOf(line, q);
+  return ((a.attack ?? 0) + (a.defence ?? 0)) / 2;
+};
+/** The line of the piece in slot `i` the player would roll again: the least useful one, and what a new one is worth
+ *  over it on the average. None above nought: rolling it again is not for the power. */
+function weakest(m: Mine, i: number, q: number): { at: number; gain: number } {
+  const now = m.lines[i];
+  const at = now.reduce((best, l, k) => (worthOf(l, q) < worthOf(now[best], q) ? k : best), 0);
+  const open = T.LINES.map((_, l) => l).filter((l) => !now.includes(l));
+  return { at, gain: open.reduce((n, l) => n + worthOf(l, q), 0) / open.length - worthOf(now[at], q) };
+}
 const worn = (m: Mine, i: number): number => {
   for (let q = QUALITY.length - 1; q >= 0; q--) if (m.bag[i][q]) return q;
   return -1;
@@ -49,6 +64,7 @@ export const gearDept: Dept = {
       bag: SLOTS.map(() => QUALITY.map(() => 0)),
       level: SLOTS.map(() => 0),
       washes: SLOTS.map(() => 0),
+      lines: SLOTS.map(() => []),
       fell: 0,
       worth: 0,
     } satisfies Mine;
@@ -70,13 +86,24 @@ export const gearDept: Dept = {
         m.bag[i][at + 1]++;
       }
       const now = worn(m, i);
-      if (now > before) m.washes[i] = 0;
+      if (now > before) {
+        m.washes[i] = 0;
+        // Merged from what was worn, it keeps the lines it had; found as it is, all of them are new.
+        if (q > before) m.lines[i] = [];
+        while (m.lines[i].length < T.LINES_AT[now]) m.lines[i].push(rollLine(m.lines[i], s.rng));
+      }
       if (now >= 0) news(s, `第一件${QUALITY[now]}`);
+      // a set wakes at two, four and six pieces; from four on the ride wears its charm
+      const set = T.SET_TIERS.find((t) => setPieces(m) >= t.n);
+      if (set) news(s, `套装 ${set.n} 件`);
     }
   },
   power(s) {
     const m = gear(s);
     const all: Add[] = SLOTS.flatMap((_, i) => (worn(m, i) < 0 ? [] : [mainOf(i, worn(m, i), m.level[i])]));
+    SLOTS.forEach((_, i) => {
+      for (const l of m.lines[i]) all.push(lineOf(l, worn(m, i)));
+    });
     all.push(setAdd(T.SETS[0], setPieces(m)));
     const of = (k: 'attack' | 'defence' | 'top') => all.reduce((n, a) => n + (a[k] ?? 0), 0) / 1000;
     return { def: of('defence'), atk: of('attack'), top: of('top') };
@@ -98,16 +125,21 @@ export const gearDept: Dept = {
             m.level[i]++;
           },
         });
-      if (q >= 2)
+      if (q >= 2) {
+        const weak = weakest(m, i, q);
         out.push({
           sink: '词条重洗',
           cash: REROLL.cash * PRICE[s.cls] * REROLL.grow ** m.washes[i],
-          power: false,
-          rank: 3,
+          // A line that adds nothing to the power is rolled again for one that may: that is power bought. One that
+          // does add is only rolled again with money left over.
+          power: weak.gain > 0,
+          rank: weak.gain > 0 ? 2 : 3,
           take: () => {
             m.washes[i]++;
+            if (weak.gain > 0) m.lines[i][weak.at] = rollLine(m.lines[i], s.rng);
           },
         });
+      }
     }
     return out;
   },

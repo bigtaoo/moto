@@ -120,7 +120,7 @@
   .gearpage .gehead em { margin-top: 1px; line-height: 1.3; }
   .gearpage .gebench .gelv { margin-top: 2px; }
   .gearpage .gebench .gelv span { display: none; }
-  .gearpage .gebench .gebuttons button { margin-top: 3px; padding-block: 3px; }
+  .gearpage .gebench .gebuttons button { margin-top: 3px; padding: 3px 4px; white-space: nowrap; }
   .gearpage .gebench .gebuttons button.primary { flex-grow: 1.6; padding-block: 7px; font-size: 15px; line-height: 1.15; }
   .gearpage .gewhat { grid-area: 1 / 2 / -1 / 3; }
   .gearpage .genums { margin-top: 0; }
