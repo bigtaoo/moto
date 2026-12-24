@@ -24,14 +24,17 @@ export function loaded(boot: Record<string, number> = {}): void {
 export function input(): void {
   if (firstInput) return;
   firstInput = true;
-  track('first_input', { ms: Math.round(performance.now() - t0), screen });
+  track('first_input', { ms: Math.round(performance.now() - t0), screen: currentScreen() });
 }
 
 /** The screen the player is on (for the leave reason). */
 export function setScreen(s: string): void {
   screen = s;
 }
-export const currentScreen = (): string => screen;
+/** What the lab lays over that screen, once it has (§3.3.209, src/lab/core/pages.ts): the page's name, and how
+ *  long there was one since the last race ended. */
+export const over: { name?: () => string | undefined; ms: number } = { ms: 0 };
+export const currentScreen = (): string => over.name?.() ?? screen;
 
 /** Seconds of actual racing (not paused); sends play_30s, play_60s ... as they pass. */
 export function playing(dt: number): void {
@@ -83,7 +86,7 @@ export function leave(): void {
   if (left) return;
   left = true;
   track('session_end', {
-    reason: screen,
+    reason: currentScreen(),
     sec: sec(),
     races: racesThisSession,
     played: Math.round(played),

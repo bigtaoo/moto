@@ -45,6 +45,8 @@ export interface RaceSummary {
   stuntPay?: number;
   /** The weekly mutator was on: the prize is MUTATOR.prize times. */
   mutator?: boolean;
+  /** §3.3.209: ridden without the lab's rules (src/raceOpts.ts `bare`), so on a class-D road and for its pay. */
+  bare?: boolean;
   fines: number;
   places: number[];
   koPlayer: number[];
@@ -84,7 +86,7 @@ export interface Settlement {
 export function settleRace(save: Save, s: RaceSummary): Settlement {
   const { div, tier } = save;
   const st = L.stage(div, tier, save.endless);
-  const k = rebornPay(save.reborn);
+  const k = rebornPay(s.bare ? 0 : save.reborn);
   const prize = Math.round((C.PRIZE[s.place - 1] ?? 0) * st.prize * (s.mutator ? MUTATOR.prize : 1) * k);
   const stuntPay = s.stuntPay ?? 0;
   const koBonus = s.kos * C.KO_BONUS;
@@ -108,7 +110,7 @@ export function settleRace(save: Save, s: RaceSummary): Settlement {
   // G10: a single race is an exam, which the licence office marks (src/lab/licence/rules.ts), or a cup skipped,
   // which only first place takes; lost, it costs nothing
   const solo = cupOf === 1;
-  const over = cupOver(save.cup) && (!solo || (s.place === 1 && !examDue(save)));
+  const over = cupOver(save.cup) && (!solo || (s.place === 1 && !s.bare && !examDue(save)));
   const end = over ? endCup(save.cup, div, tier, save.endless, save.gate) : null;
   if (solo) save.cup = newCup();
   if (end) {

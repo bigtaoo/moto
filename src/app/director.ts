@@ -31,6 +31,7 @@ import { today } from '../daily';
 import * as platform from '../platform';
 import * as funnel from '../funnel';
 import * as tele from '../telemetry';
+import { Cover } from './cover';
 import { OverScreens } from './overScreens';
 import { load, withLate } from '../lazy';
 import type { MpPageHost } from '../net/mpPage';
@@ -64,6 +65,7 @@ export class Director {
   private readonly engine = new LazySlot('engine', async () => new (await import('../view/engineBed')).EngineBed());
   /** The garage, launch mode, the replay and the podium: what stands over a screen (T02). */
   readonly over: OverScreens;
+  private readonly cover: Cover;
   /** Achievements the boot found won (an older save, a long streak): marked new on the title card. */
   bootAch: Unlocked[] = [];
   /** ?stats: the frame-time overlay. */
@@ -88,6 +90,7 @@ export class Director {
     void this.engine.get(false);
     this.flow.onScreen = (s) => this.screenChanged(s);
     freeHook.go = this.ride;
+    this.cover = new Cover(p.app);
     this.over = new OverScreens({
       flow: this.flow,
       hud: p.hud,
@@ -120,12 +123,14 @@ export class Director {
   /** From the title card into the race waiting behind it, built again first if the lab's numbers have moved. */
   readonly startRace = (): void => {
     if (!this.race.world || this.flow.screen !== 'title') return; // still booting, or already gone
-    if (this.flow.side || !this.race.stale(this.save)) return this.enterRace();
+    const wait = this.flow.lab ? this.over.rules() : null;
+    if (!wait && (this.flow.side || !this.race.stale(this.save))) return this.enterRace();
     unlockAudio(); // inside the tap: the start itself comes after the cover is up
-    this.cut(() => {
+    this.cover.cut(() => {
+      if (this.flow.screen !== 'title') return;
       this.race.build(this.save);
       this.enterRace();
-    });
+    }, wait);
   };
 
   private readonly enterRace = (): void => {
@@ -143,7 +148,7 @@ export class Director {
       world: world.div.name,
       level: String(this.save.cup.race + 1),
     });
-    if (!this.parts.bot) tele.raceStart(world);
+    if (!this.parts.bot) tele.raceStart(world, this.race.bare);
   };
 
   /** From the results (or a restart): the next race, straight into its countdown. */
@@ -153,7 +158,10 @@ export class Director {
     // cup ceremony and the first race of the new division -- the one race r53 lost 10 of 16 players in the
     // middle of -- and the garage stop now stands there too. The first ad waits until that race is behind them.
     // S16: and never once the player has bought them off (src/platformPay.ts `no_ads`)
-    this.cut(() => {
+    const from = this.flow.screen;
+    const wait = shift || this.flow.lab ? this.over.rules() : null;
+    this.cover.cut(() => {
+      if (this.flow.screen !== from) return; // the race ended, or the page was left, while it waited
       if (this.save.races > FIRST_CUP && this.save.mon.noAds !== true) platform.interstitial(placement);
       this.setPaused(false); // the pause menu's restart: the race behind the cover stays still until it goes
       this.flow.again(shift);
@@ -168,30 +176,9 @@ export class Director {
         world: this.race.world.div.name,
         level: String(this.save.cup.race + 1),
       });
-      tele.raceStart(this.race.world);
-    });
+      tele.raceStart(this.race.world, this.race.bare);
+    }, wait);
   };
-
-  /**
-   * §3.3.166: a race is built in about 100-250 ms on a phone (the road, the scenery, the riders' meshes). It
-   * ran inside the tap, so the button stood still, its sound waited and the card hung on until the race was
-   * there. Now the tap draws a dark cover over the screen at once, the build runs after that frame is
-   * painted, and the cover fades off the new race (style.css `#app.cut`). A hidden page runs no frames: the
-   * timer builds it anyway. A second tap in between does nothing.
-   */
-  private cut(f: () => void): void {
-    const c = this.parts.app.classList;
-    if (c.contains('cut')) return;
-    c.add('cut');
-    const go = () => {
-      clearTimeout(t);
-      if (!c.contains('cut')) return;
-      f();
-      c.remove('cut');
-    };
-    const t = setTimeout(go, 250);
-    requestAnimationFrame(() => setTimeout(go));
-  }
 
   /** Out of a race or the results and back to the title card (3.3.33: nothing ever went back, so the launch
    * game, the achievements, the board and the streak's ad all sat where a reload was the only way to them). */
@@ -208,7 +195,7 @@ export class Director {
   /** §3.3.166: the player's way home (the results, the pause menu): the build waits behind the cover. The
    *  licence office and multiplayer go home at once (`goHome`): what they open next stands over the title. */
   readonly home = (): void => {
-    if (this.flow.screen !== 'title') this.cut(this.goHome);
+    if (this.flow.screen !== 'title') this.cover.cut(this.goHome);
   };
 
   /** The pause menu's restart: the same kind of race again, from its countdown. */
@@ -267,7 +254,7 @@ export class Director {
     if (w.chase) return finishShift(this.side(), w, this.race.falls);
     const { hud } = this.parts;
     const save = this.save;
-    const res = settleWorld(save, w, this.race.falls);
+    const res = settleWorld(save, w, this.race.falls, this.race.bare);
     const place = res.place;
     this.flow.go('results');
     platform.lifecycle(place <= L.PROMOTE ? 'level_completed' : 'level_failed', {

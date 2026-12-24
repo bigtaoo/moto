@@ -13,6 +13,7 @@ import type { Adds, DeptId, Finish, RaceKind, Rules, Shell, Step } from './dept'
 import { gameNow } from '../../clock';
 import type { LabBlock, RaceIn } from '../../raceOpts';
 import { blockOf, total, type Total } from './build';
+import { fieldsOf, FieldsSaid } from './fields';
 import { SHELLS } from './registry';
 import { coreOf, hasPart, part } from './state';
 import { give } from './wallet';
@@ -218,3 +219,7 @@ export const lab = new Lab(SHELLS);
 /** What the game's next career race is given (src/raceOpts.ts `labHook`). */
 export const block = (save: Save, tier: number, race?: RaceIn): LabBlock | null =>
   blockOf(lab, save, tier, gameNow(), race);
+
+/** What it says of the player on every telemetry event (`labHook.fields`). */
+const said = new FieldsSaid();
+export const fields = (save: Save) => said.of(() => fieldsOf(lab, save, gameNow()), save);

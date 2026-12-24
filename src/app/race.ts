@@ -27,7 +27,7 @@ import { react } from '../view/react';
 import { sfx } from '../view/audio';
 import { Moments } from '../moments';
 import { Loop, newFeel, type Feel } from '../loop';
-import { labHook, raceOpts, rideOf } from '../raceOpts';
+import { bare, labHook, raceOpts, rideOf } from '../raceOpts';
 import { PAINTS, HATS, BACKS } from '../shop';
 import { cupRaces, isFinale, purseUp, riderName } from '../cup';
 import { sitting } from '../rebirthRule';
@@ -128,12 +128,15 @@ export class RaceRun {
 
   /** What the crash lab put into this race (G03), and whether the boss is in it (G10), as text to compare. */
   private lab = '';
+  /** §3.3.209: built without the lab's rules, and paid as such (src/raceOpts.ts `bare`). */
+  bare = false;
   private static text = (b: { build?: unknown; cls?: number } | null | undefined, boss: boolean): string =>
     JSON.stringify([b?.build, b?.cls, boss]);
 
   /** G03: whether a career race built now would ride on other numbers: the one behind the title is made before
    *  the lab's rules are in, and before what the player then buys. */
   stale(save: Save): boolean {
+    if (this.bare && labHook.block) return true; // even if they change nothing in it, it is paid by how it was built
     const race = { chase: false, ride: rideOf(save) };
     return this.lab !== RaceRun.text(labHook.block?.(save, save.tier, race), isFinale(save.cup));
   }
@@ -144,7 +147,9 @@ export class RaceRun {
     this.drop();
     // the roads of this licence, and on the last one before the next licence that one's too
     loadRoads(save.reborn + (save.tier === TIERS.length - 1 ? 1 : 0));
-    const opts = raceOpts(save, flow.lineUp(this.p.len));
+    const mode = flow.lineUp(this.p.len);
+    const opts = raceOpts(save, mode);
+    this.bare = bare(save, mode);
     this.lab = RaceRun.text(opts, isFinale(save.cup));
     const side = !bot && ((flow.free !== null && !flow.free.rally) || !!flow.daily); // G12: no ghost on a rally
     if (side && flow.free) ghostHook.road?.(opts);

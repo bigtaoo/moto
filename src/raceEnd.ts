@@ -52,7 +52,7 @@ export async function labEnd(save: Save, kind: RaceKind, e: Ended): Promise<LabE
 }
 
 /** `falls`: times the player came off this race. */
-export function settleWorld(save: Save, w: World, falls: number): RaceResult {
+export function settleWorld(save: Save, w: World, falls: number, bare?: boolean): RaceResult {
   const place = w.player.place;
   const before = shelf(save);
   const extra = purseUp(save.cup, w);
@@ -67,6 +67,7 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
     chainPay: w.flair.chainPay,
     stuntPay: stuntPay(w.flair),
     mutator: extra,
+    bare,
     fines: w.fines,
     grudges: [...w.grudges],
     places: of((r) => r.place),

@@ -432,3 +432,29 @@ describe('career settlement, seasons and the garage', () => {
     expect(pay(2)).toBe(Math.round(pay(0) * 2.5));
   });
 });
+
+describe('§3.3.209: a bare race, ridden without the lab rules', () => {
+  const save = (of: number, race: number, reborn = 3) => {
+    const s = parseSave(null);
+    s.reborn = reborn;
+    s.cup.of = of;
+    s.cup.race = race;
+    return s;
+  };
+  it('is paid at class D, the class it was ridden in, the cup it ends as well', () => {
+    const plain = settleRace(save(4, 3, 0), raceSummary(1));
+    const full = settleRace(save(4, 3), raceSummary(1));
+    const bare = settleRace(save(4, 3), raceSummary(1, { bare: true }));
+    expect(bare.prize).toBe(plain.prize);
+    expect(bare.end?.bonus).toBe(plain.end?.bonus);
+    expect(full.prize).toBeGreaterThan(plain.prize);
+  });
+
+  it('never wins the skip it was started as: that is asked for again, at no cost', () => {
+    expect(settleRace(save(1, 0), raceSummary(1)).end).not.toBeNull();
+    const s = save(1, 0);
+    expect(settleRace(s, raceSummary(1, { bare: true })).end).toBeNull();
+    expect(s.cup.race).toBe(0);
+    expect(cupRaces(s.cup)).toBeGreaterThan(1);
+  });
+});

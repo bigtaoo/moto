@@ -139,7 +139,7 @@ describe('who was behind it', () => {
 });
 
 describe('what an event says of its own', () => {
-  it('keeps what the event itself said and drops the thirteen it merely carries', () => {
+  it('keeps what the event itself said and drops the ones it merely carries', () => {
     seq = 0;
     expect(own(ev('game_loaded', 1.4, { ...C, ms: 1400, save_ms: 12 }))).toEqual({ ms: 1400, save_ms: 12 });
     expect(own(ev('idle', 40))).toEqual({});

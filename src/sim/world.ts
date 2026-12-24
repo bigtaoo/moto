@@ -251,8 +251,10 @@ export class World {
     if (more) (this as { more?: readonly MoreSeat[] }).more = more;
     fitKnacks(this);
     if (this.chase) chaseSetup(this);
-    if (opts.hunt && lab && !this.chase) (this as { hunt?: Hunt }).hunt = hunting.rules?.huntSetup(this, opts.hunt);
-    else if (opts.boss && !this.chase) crownBoss(this);
+    if (opts.hunt && lab && !this.chase) {
+      if (!hunting.rules) throw new Error('no hunt'); // its rules are a chunk's: not a race paid as a hunt (§3.3.209)
+      (this as { hunt?: Hunt }).hunt = hunting.rules.huntSetup(this, opts.hunt);
+    } else if (opts.boss && !this.chase) crownBoss(this);
     const twin = opts.boss && opts.twin && !multi && !this.hunt ? crownTwin(this) : undefined;
     if (twin) (this as { twin?: Twin }).twin = twin;
     openRoad(this, rk, bats, (lab && opts.arms) || 0);

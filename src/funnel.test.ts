@@ -113,4 +113,22 @@ describe('the early-session funnel', () => {
     expect(names()).toEqual(['session_end', 'session_end']);
     expect(sent.map((e) => e.data.reason)).toEqual(['race', 'results']);
   });
+
+  it('is on a page while it is up, and back on the screen under it however it went (§3.3.209)', async () => {
+    const f = await session();
+    f.setScreen('results');
+    const up = { lab_licence: true, lab_box: true };
+    const { setPage } = await import('./lab/core/pages');
+    setPage('lab_licence', () => up.lab_licence);
+    setPage('lab_box', () => up.lab_box);
+    expect(f.currentScreen()).toBe('lab_box');
+    up.lab_box = false; // nobody says a page has gone: it is just not there any more
+    expect(f.currentScreen()).toBe('lab_licence');
+    f.input();
+    f.leave();
+    expect([first('first_input')!.screen, first('session_end')!.reason]).toEqual(['lab_licence', 'lab_licence']);
+    f.setScreen('race'); // the race it started took the page away
+    up.lab_licence = false;
+    expect(f.currentScreen()).toBe('race');
+  });
 });

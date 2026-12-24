@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cupRaces, purseUp } from './cup';
 import { parseSave, type Save } from './meta';
-import { labHook, raceOpts } from './raceOpts';
+import { bare, labHook, raceOpts } from './raceOpts';
 import { MUTATOR, weeklyMutator } from './sim/fun';
 import { LEGEND } from './sim/roads';
 import { gameNow } from './clock';
@@ -69,5 +69,26 @@ describe('the mutator', () => {
       expect(shift(at(c, 1)).mutator).toBeUndefined();
       expect([0, 1, 2, 3].map((r) => pays(at(c, r)))).toEqual([false, true, false, false]);
     }
+  });
+});
+
+describe('§3.3.209: a race built without the lab rules', () => {
+  const save = at(3);
+  it('is a bare one where the lab counts, and only there', () => {
+    const c = { chase: false, n: 0, free: null };
+    expect(bare(save, c)).toBe(false); // the rules are in
+    labHook.block = undefined;
+    expect(bare(save, c)).toBe(true);
+    expect(bare(save, { ...c, chase: true })).toBe(true);
+    expect(bare(save, { ...c, daily: true })).toBe(false);
+    expect(bare(save, { ...c, free: { div: 0, tier: 0, stake: 0 } })).toBe(false);
+    expect(bare(parseSave(JSON.stringify({ v: 7, races: 3 })), c)).toBe(false);
+  });
+
+  it('has no examiner, so the licence office does not mark a race that was not its exam', () => {
+    expect(cup(at(3, 0, 1)).boss).toBe(true);
+    labHook.block = undefined;
+    expect(cup(at(3, 0, 1)).boss).toBe(false);
+    expect(cup(at(3, 3)).boss).toBe(true); // a cup's own finale keeps its boss
   });
 });

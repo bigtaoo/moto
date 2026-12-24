@@ -13,7 +13,16 @@ import { gameNow } from '../../clock';
 import { event } from '../../funnel';
 import type { DeptId } from './dept';
 import { doorsOf } from './doors';
+import { setPage } from './pages';
 import { lab as game, type Lab } from './run';
+
+/** The page about to be laid over `app` is the player's screen, `lab_<name>`, until no more pages are up than now
+ *  (§3.3.209). */
+export function onPage(name: DeptId, app: HTMLElement): void {
+  const up = app.getElementsByClassName('subpage');
+  const under = up.length;
+  setPage(`lab_${name}`, () => up.length > under);
+}
 
 /** Open the page of `id` over `app`; `redraw` when it has changed the save. False: not built, or a chunk did
  *  not come. */
@@ -63,6 +72,7 @@ export async function openDept(
       },
       go: (to) => void openDept(to, save, app, redraw, lab),
     });
+  onPage(id, app);
   if (s) s.sign(app, id, enter);
   else enter();
   if (first) redraw(); // its ring goes
