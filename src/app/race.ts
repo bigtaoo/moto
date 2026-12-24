@@ -170,7 +170,7 @@ export class RaceRun {
     hangCharm(this.view, save); // G11: four pieces of a set show on the ride
     this.ghost = side ? (ghostHook.make?.(this, opts, !!flow.daily) ?? null) : null;
     if (dailyRaceOpen(save)) void load('ghostRun', () => import('./ghostRun'), { loud: false }); // there for the first free or daily race
-    setMe(0);
+    setMe(0, undefined, flow.free?.rally?.foes);
     const lazy = rivals();
     lazy?.looks.crewOn(this.view, this.world, save); // G13: before the tags, which take his name
     hud.setup(this.world);

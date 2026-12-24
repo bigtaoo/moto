@@ -52,6 +52,8 @@ export interface Free {
 export interface RallyRide {
   /** For the race's pill. */
   readonly name: string;
+  /** G20: who the seven are when they are not the road's own, by rider id less one, for their tags. */
+  readonly foes?: readonly string[];
   opts(save: Save, length?: number): WorldOpts;
   done(c: SideCtx, w: World, falls: number): void;
   /** The pause menu's restart. */

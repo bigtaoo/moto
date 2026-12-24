@@ -93,14 +93,7 @@ export class Tags {
       // T17: another human's tag is sky blue and carries their handle (src/view/me.ts); the local rider has none
       const human = handleOf(r.id) !== undefined;
       l.className = human ? 'tag human' : r.thug ? 'tag thug' : r.ally ? 'tag ally' : r.boss ? 'tag boss' : 'tag';
-      l.textContent =
-        r.id === me()
-          ? ''
-          : r.boss
-            ? `${t('bossTag')} · ${riderLabel(r.name)}`
-            : human
-              ? nameOf(r)
-              : riderLabel(r.name);
+      l.textContent = r.id === me() ? '' : r.boss ? `${t('bossTag')} · ${riderLabel(r.name)}` : nameOf(r);
       this.box.appendChild(l);
       this.labels.push(l);
     }

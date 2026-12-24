@@ -14,7 +14,7 @@ import type { World } from '../../sim/world';
 import { raceDay } from '../../tomorrow';
 import type { Add } from '../core/dept';
 import { lab, type LabEnd } from '../core/run';
-import { meetOf } from './field';
+import { type Dummy, fieldOf, meetOf } from './field';
 import { leagueOpts } from './ride';
 import { type Done, finish } from './rules';
 import { leagueOf } from './state';
@@ -37,15 +37,18 @@ function over(c: SideCtx, w: World, falls: number, show: Show): void {
   show(done, end, c.home);
 }
 
-/** Ride the week's next race. `name` is what the race's pill says. False: the game is elsewhere. */
-export function ride(save: Save, on: { name: string; show: Show }): boolean {
+/** Ride the week's next race. `name` is what the race's pill says, `who` a dummy's name for its tag. False: the game is elsewhere. */
+export function ride(save: Save, on: { name: string; who: (d: Dummy) => string; show: Show }): boolean {
   const p = leagueOf(save);
+  const meet = meetOf(p.w, p.g, p.n);
+  const all = fieldOf(p.w, p.g);
   const f: Free = {
-    div: meetOf(p.w, p.g, p.n).div,
+    div: meet.div,
     tier: 0,
     stake: 0,
     rally: {
       name: on.name,
+      foes: meet.foes.map((i) => on.who(all[i])),
       opts: (s, length) => leagueOpts(s, leagueOf(s), addsNow(s), length),
       done: (c, w, falls) => over(c, w, falls, on.show),
       // the same race over: one that was not finished has not been ridden

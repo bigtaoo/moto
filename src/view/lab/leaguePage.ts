@@ -46,6 +46,8 @@ interface After {
 
 /** "Steel group". */
 export const groupName = (g: number): string => w('group', { g: w(`g${g}` as LeagueKey) });
+/** On the road there is room for the lab and the number. */
+const tagName = (d: Dummy): string => `${w(`lab${d.lab}` as LeagueKey)} ${d.no}`;
 const dummyName = (d: Dummy): string => w('dummy', { lab: w(`lab${d.lab}` as LeagueKey), n: d.no });
 const place = (n: number): string => t('place', { o: ord(n) });
 
@@ -189,6 +191,7 @@ function show(host: Host, after: After | null): void {
         if (page.el.isConnected === false) return; // left while it came
         const off = m?.[0].ride(save, {
           name: w('pill', { n: leagueOf(save).n + 1 }),
+          who: tagName,
           show: (done, end, home) => show(host, { done, end, home }),
         });
         if (!off) return draw();

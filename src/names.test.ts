@@ -3,6 +3,8 @@ import { loadLang, setLang } from './i18n';
 import * as C from './sim/config';
 import * as L from './sim/ladder';
 import { riderLabel, stageLabel, stageName, tierName } from './names';
+import { World } from './sim/world';
+import { nameOf, setMe } from './view/me';
 
 afterEach(() => setLang('en'));
 
@@ -48,5 +50,14 @@ describe('names (S05)', () => {
     expect(stageLabel(st, 4)).toMatch(/ \+2$/);
     expect(riderLabel('You')).toBe('你');
     expect(riderLabel(C.GANG.name)).not.toBe(C.GANG.name);
+  });
+
+  it('names the seven as the league does for its race, and as ever for the next (G20)', () => {
+    const { riders } = new World({ seed: 1, length: 400 });
+    setMe(0, undefined, ['Quarry 3', 'Windmill 8']);
+    expect([1, 2, 3].map((id) => nameOf(riders[id]))).toEqual(['Quarry 3', 'Windmill 8', riderLabel(riders[3].name)]);
+    expect(nameOf(riders[0])).toBe(riderLabel('You'));
+    setMe(0);
+    expect(nameOf(riders[1])).toBe(riderLabel(riders[1].name));
   });
 });

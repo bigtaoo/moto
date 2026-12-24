@@ -10,6 +10,7 @@ import { SETS, SLOTS } from '../../src/lab/gear/table';
 import { pack as packPiece } from '../../src/lab/gear/piece';
 import { pack as packTree, type TreeId } from '../../src/lab/train/tree';
 import { WEAPONS } from '../../src/lab/trophy/table';
+import { weekOf } from '../../src/weekly';
 import { BUILT } from '../grow/built';
 import { support } from '../grow/crew';
 import { garage } from '../grow/garage';
@@ -71,6 +72,18 @@ const PARTS: Partial<Record<string, (s: State) => Rec>> = {
     return { worn: SLOTS.map((_, i) => all[i].pop() ?? null), bag: all.flat(), lv: m.level };
   },
   rally: (s) => ({ clear: own<{ cleared: number }>(s, 'rally').cleared }),
+  // this week's races; and from a day's play on, last week's end, not seen yet
+  league: (s) => {
+    const { group, pts } = own<{ group: number; pts: number[] }>(s, 'league');
+    const w = weekOf(Date.now());
+    const top = pts.map(Math.round).sort((a, b) => b - a);
+    const won = group > 0;
+    const gear = [0, 1]
+      .slice(won ? 0 : 1)
+      .map((slot) => packPiece({ slot, set: 2, q: 2, lines: [0, 3, 6], washes: 0 }));
+    const last = { w: w - 1, g: 0, place: won ? 4 : 8, pts: 20_000, move: won ? 1 : 0, gear, paint: won, seen: false };
+    return { w, g: group, top, n: top.length, ...(s.day > 6 ? { last, paid: [w - 1] } : { last: null, paid: [] }) };
+  },
 };
 
 export function saveOf(s: State): Rec {
