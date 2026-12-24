@@ -5,7 +5,7 @@ import { parseSave, type Save } from '../../meta';
 const sent = vi.hoisted(() => [] as { name: string; data: unknown }[]);
 vi.mock('../../funnel', () => ({ event: (name: string, data: unknown) => sent.push({ name, data }) }));
 
-const { can, give, spend, takeGear, TRAY } = await import('./wallet');
+const { can, give, spend, takeBoxes, takeGear, TRAY } = await import('./wallet');
 const { coreOf, hasPart, part } = await import('./state');
 const { CLASS_PRICE, classOf, price, priceAt } = await import('./price');
 
@@ -20,9 +20,9 @@ beforeEach(() => {
 describe('the shared record', () => {
   it('starts empty, and survives the store with everything in it', () => {
     const s = parseSave(null);
-    expect(coreOf(s)).toEqual({ played: 0, data: 0, cards: {}, gear: [] });
+    expect(coreOf(s)).toEqual({ played: 0, data: 0, cards: {}, gear: [], boxes: {} });
     give(s, { cash: 10, data: 5, cards: { r1: 2, m0: 1 }, gear: [7, 9] }, 'box');
-    expect(coreOf(again(s))).toEqual({ played: 0, data: 5, cards: { r1: 2, m0: 1 }, gear: [7, 9] });
+    expect(coreOf(again(s))).toEqual({ played: 0, data: 5, cards: { r1: 2, m0: 1 }, gear: [7, 9], boxes: {} });
   });
 
   it('drops a broken field and keeps the rest', () => {
@@ -37,7 +37,7 @@ describe('the shared record', () => {
       },
       { played: 99 },
     );
-    expect(coreOf(s)).toEqual({ played: 12, data: 0, cards: { r1: 3, r3: 1 }, gear: [1, 4] });
+    expect(coreOf(s)).toEqual({ played: 12, data: 0, cards: { r1: 3, r3: 1 }, gear: [1, 4], boxes: {} });
   });
 
   it('takes every race on record when the old count is gone or broken', () => {
@@ -70,7 +70,7 @@ describe('the ledger', () => {
     give(s, { data: 2, cards: { w1: 3 }, gear: [5] }, 'archive');
     give(s, { cash: 1 }, 'box.ad');
     expect(spend(s, { cash: 30, data: 4, cards: { w1: 3 } }, 'research')).toBe(true);
-    expect([s.cash, coreOf(s)]).toEqual([111, { played: 0, data: 8, cards: {}, gear: [5] }]);
+    expect([s.cash, coreOf(s)]).toEqual([111, { played: 0, data: 8, cards: {}, gear: [5], boxes: {} }]);
     expect(sent).toEqual([]);
     await Promise.resolve();
     expect(sent).toEqual([
@@ -101,7 +101,7 @@ describe('the ledger', () => {
     const cash = s.cash;
     give(s, { cash: Number.NaN, data: -5, cards: { r1: Number.POSITIVE_INFINITY }, gear: [-1, 0.5] }, 'market');
     expect(spend(s, { cash: -100, data: -100 }, 'market')).toBe(true);
-    expect([s.cash, coreOf(s)]).toEqual([cash, { played: 0, data: 0, cards: {}, gear: [] }]);
+    expect([s.cash, coreOf(s)]).toEqual([cash, { played: 0, data: 0, cards: {}, gear: [], boxes: {} }]);
     await Promise.resolve();
     expect(sent).toEqual([]);
   });
@@ -146,5 +146,18 @@ describe('the class price', () => {
 
   it('is whole dollars, and class D for a class that is not a number', () => {
     expect([priceAt(333, 1), priceAt(100, Number.NaN), priceAt(100, -2)]).toEqual([599, 100, 100]);
+  });
+
+  it('holds the boxes any department gives until the test bay takes them, once', async () => {
+    const s = parseSave(null);
+    give(s, { boxes: { iron: 1 } }, 'archive.level');
+    give(s, { boxes: { iron: 1, safe: 1, paper: -3 } }, 'archive.level');
+    expect(coreOf(again(s)).boxes).toEqual({ iron: 2, safe: 1 });
+    expect(spend(s, { boxes: { iron: 1 } }, 'crew')).toBe(false); // never a price
+    expect(takeBoxes(s)).toEqual({ iron: 2, safe: 1 });
+    expect(takeBoxes(s)).toEqual({});
+    expect(coreOf(saved({ core: { boxes: { iron: 'x', safe: 2.5, gold: 4 } } })).boxes).toEqual({ safe: 2 });
+    await Promise.resolve();
+    expect(sent[sent.length - 1]).toEqual({ name: 'wallet', data: { src: 'archive.level', boxes: 3 } });
   });
 });

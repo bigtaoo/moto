@@ -26,6 +26,8 @@ const NUMBERS = [
   'bowl',
   'cash',
   'data',
+  'idle',
+  'boxCards',
 ] as const;
 type Key = (typeof NUMBERS)[number];
 const KNACKS = Object.keys(PLAIN.knack) as Perk[];

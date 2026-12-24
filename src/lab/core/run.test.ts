@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseSave, type Save } from '../../meta';
 import type { World } from '../../sim/world';
-import type { Host, Rules, Shell } from './dept';
+import type { Finish, Host, Rules, Shell } from './dept';
 
 const h = vi.hoisted(() => ({ saved: 0, events: [] as string[] }));
 vi.mock('../../meta', async (orig) => ({
@@ -153,7 +153,7 @@ describe('settling', () => {
     );
     const s = old(3);
     for (const now of [1, 2]) expect((await lab.settle(s, 'cup', race, now))?.notes[1].note).toBe('ok');
-    expect([n, errs]).toEqual([1, ['first', 'settle', 'settle']]);
+    expect([n, errs]).toEqual([1, ['first', 'add', 'settle', 'add', 'settle']]);
     expect(lab.adds(s, 1)).toEqual([{ id: 'box', add: { attack: 5 } }]);
     expect([lab.dot(s, 'box', 1), lab.dot(s, 'archive', 1), lab.dot(s, 'rally', 1)]).toEqual([2, 0, 0]);
   });
@@ -170,6 +170,27 @@ describe('settling', () => {
     expect(failed).toEqual([['lab.archive', false]]); // reported, nothing said to the player
     up = true;
     expect(await heard()).toEqual(['here', 'ok']);
+  });
+
+  it('pays the bonus on race cash the departments add up to, as it stood when the race was run', async () => {
+    const seen: number[][] = [];
+    const settle = (_s: unknown, f: Finish) => void seen.push([f.paid, f.extra, f.data]);
+    let up = 100;
+    const lab = new Lab([
+      make('box', { settle: (s, f) => (settle(s, f), (up = 900)), add: () => ({ cash: up, data: 50 }) }),
+      make('mods', { settle, add: () => ({ cash: 55, data: 20, idle: 2, boxCards: 1 }) }),
+    ]);
+    const s = old(3);
+    s.cash = 0;
+    await lab.settle(s, 'cup', race, 1);
+    expect([s.cash, seen]).toEqual([
+      46,
+      [
+        [300, 46, 70],
+        [300, 46, 70],
+      ],
+    ]);
+    expect(lab.sum(s, 1)).toMatchObject({ cash: 955, idle: 2, boxCards: 1 });
   });
 
   it('collects what can be bought next with whose it is', async () => {

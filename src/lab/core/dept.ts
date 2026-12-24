@@ -71,6 +71,10 @@ export interface Finish {
   readonly falls: number;
   /** The cash this race paid before the lab had its say. */
   readonly paid: number;
+  /** What the departments' `cash` added to it, already paid. */
+  readonly extra: number;
+  /** The departments' `data`, summed: permille on top of a race's crash data. */
+  readonly data: number;
   /** The game's clock at the flag, ms (src/clock.ts). */
   readonly now: number;
 }
@@ -96,9 +100,14 @@ export interface Add {
   knack?: Partial<Record<Perk, number>>;
   /** A second perk; the last department in registry order to name one wins. */
   perk2?: Perk;
-  /** Race cash and crash data. */
+  /** Race cash: the lab pays it on every race (src/lab/core/run.ts `settle`). */
   cash?: number;
+  /** Crash data: the department that pays data for a race (G07) adds it, from `Finish.data`. */
   data?: number;
+  /** Hours the idle income may pile up past its eight -- hours, not permille (G08 reads the sum). */
+  idle?: number;
+  /** Cards more in a box -- cards, not permille (G05 reads the sum). */
+  boxCards?: number;
 }
 
 /** An upgrade the player could buy next, for the results card's "three cheapest" row (G03). */

@@ -8,6 +8,10 @@ import type { DeptId } from './dept';
 /** Whose cards: a ride, a weapon or a crew mate, by its number (`r0`, `w3`, `m1`). */
 export type CardId = `${'r' | 'w' | 'm'}${number}`;
 
+/** The three boxes of the test bay (design §5.2). */
+export type BoxKind = 'paper' | 'iron' | 'safe';
+export const BOX_KINDS: readonly BoxKind[] = ['paper', 'iron', 'safe'];
+
 export interface Core {
   /** Races run up to the moment the save became v7; 0 for a career begun since. Never changes. */
   played: number;
@@ -17,6 +21,8 @@ export interface Core {
   cards: Partial<Record<CardId, number>>;
   /** Gear won and not in the backpack yet, a whole number each (G11 says what is in it). */
   gear: number[];
+  /** Boxes given and not taken in by the test bay yet (G05). */
+  boxes: Partial<Record<BoxKind, number>>;
 }
 
 /** `readonly` all the way: everybody but the wallet reads. */
@@ -25,6 +31,7 @@ export interface CoreView {
   readonly data: number;
   readonly cards: Readonly<Partial<Record<CardId, number>>>;
   readonly gear: readonly number[];
+  readonly boxes: Readonly<Partial<Record<BoxKind, number>>>;
 }
 
 const CARD = /^[rwm]\d{1,2}$/;
@@ -51,6 +58,11 @@ export function coreForWallet(save: Save): Core {
     const n = count(v);
     if (n && CARD.test(id)) cards[id as CardId] = n;
   }
+  const boxes: Core['boxes'] = {};
+  for (const k of BOX_KINDS) {
+    const n = count(isRec(r.boxes) ? r.boxes[k] : 0);
+    if (n) boxes[k] = n;
+  }
   const core: Core = {
     ...r, // a newer build's own fields stay
     // gone or broken: every race on record, so an old career is paid for them rather than for none
@@ -58,6 +70,7 @@ export function coreForWallet(save: Save): Core {
     data: count(r.data) ?? 0,
     cards,
     gear: (Array.isArray(r.gear) ? r.gear : []).filter((g): g is number => Number.isSafeInteger(g) && g >= 0),
+    boxes,
   };
   checked.add(core);
   save.lab.core = core;

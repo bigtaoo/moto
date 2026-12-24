@@ -12,9 +12,10 @@ import type { World } from '../../sim/world';
 import type { Add, DeptId, Finish, RaceKind, Rules, Shell, Step } from './dept';
 import { gameNow } from '../../clock';
 import type { LabBlock } from '../../raceOpts';
-import { blockOf } from './build';
+import { blockOf, total, type Total } from './build';
 import { SHELLS } from './registry';
 import { coreOf, hasPart, part } from './state';
+import { give } from './wallet';
 import { DEPT_AT } from '../../opens';
 
 /** A race as the lab settled it: what each department had to say, in registry order. */
@@ -144,15 +145,21 @@ export class Lab {
   /** Settle a race: null when no department is built. Stores the save if there was anything to settle. */
   async settle(save: Save, kind: RaceKind, e: Ended, now: number): Promise<LabEnd | null> {
     if (!this.any) return null;
+    await this.preload();
+    this.enter(save, now);
+    // as the player raced: before this race's levels and boxes add to it
+    const sum = this.sum(save, now);
+    const extra = Math.floor((Math.max(0, e.paid) * Math.max(0, sum.cash)) / 1000);
+    if (extra) give(save, { cash: extra }, 'core.bonus');
     const finish: Finish = {
       kind,
       now,
       ...e,
       place: e.place ?? e.w?.player.place ?? 0,
       share: e.share ?? shareOf(kind),
+      extra,
+      data: Math.max(0, sum.data),
     };
-    await this.preload();
-    this.enter(save, now);
     const notes: LabEnd['notes'] = [];
     for (const shell of this.built) {
       if (!this.open(save, shell.id, now)) continue;
@@ -170,6 +177,11 @@ export class Lab {
       const add = this.guard(() => r.add?.(save, now));
       return add ? [{ id, add }] : [];
     });
+  }
+
+  /** All of that summed: the idle hours, the cards in a box, the cash and data bonus. */
+  sum(save: Save, now: number): Total {
+    return total(this.adds(save, now).map((a) => a.add));
   }
 
   /** What each department has for sale next (G03's three cheapest). */

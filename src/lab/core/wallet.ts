@@ -1,4 +1,4 @@
-// G01: the ledger. Every dollar, card, piece of gear and point of crash data the lab hands out or takes goes
+// G01: the ledger. Every dollar, card, box, piece of gear and point of crash data the lab hands out or takes goes
 // through here, with where it came from; nothing else under src/lab or src/view/lab writes `save.cash` or the
 // materials (src/lab/writes.test.ts looks). Cash is the only one of the four a shop takes; the materials
 // cannot be bought with one another or sold (docs/不做清单.md).
@@ -11,7 +11,7 @@
 import type { Save } from '../../meta';
 import { event } from '../../funnel';
 import type { DeptId } from './dept';
-import { coreForWallet, type CardId } from './state';
+import { BOX_KINDS, coreForWallet, type BoxKind, type CardId } from './state';
 
 /** An amount of any of the four: a price or a reward. */
 export interface Purse {
@@ -19,6 +19,8 @@ export interface Purse {
   data?: number;
   cards?: Partial<Record<CardId, number>>;
   gear?: readonly number[];
+  /** Boxes, unopened: any department may give one, the test bay takes them in (`takeBoxes`). Never a price. */
+  boxes?: Partial<Record<BoxKind, number>>;
 }
 
 /** Who moved it: a department, and what for if it has several reasons (`archive.level`, `box.ad`). */
@@ -32,6 +34,7 @@ interface Moved {
   data: number;
   cards: number;
   gear: number;
+  boxes: number;
 }
 const moved = new Map<Source, Moved>();
 
@@ -47,11 +50,12 @@ function report(): void {
 
 function note(src: Source, d: Partial<Moved>): void {
   if (!moved.size) queueMicrotask(report);
-  const m = moved.get(src) ?? { cash: 0, data: 0, cards: 0, gear: 0 };
+  const m = moved.get(src) ?? { cash: 0, data: 0, cards: 0, gear: 0, boxes: 0 };
   m.cash += d.cash ?? 0;
   m.data += d.data ?? 0;
   m.cards += d.cards ?? 0;
   m.gear += d.gear ?? 0;
+  m.boxes += d.boxes ?? 0;
   moved.set(src, m);
 }
 
@@ -77,10 +81,16 @@ export function give(save: Save, p: Purse, src: Source): void {
     .filter((g) => Number.isSafeInteger(g) && g >= 0)
     .slice(0, Math.max(0, TRAY - c.gear.length));
   c.gear.push(...gear);
-  note(src, { cash, data, cards, gear: gear.length });
+  let boxes = 0;
+  for (const k of BOX_KINDS) {
+    const n = whole(p.boxes?.[k]);
+    if (n) c.boxes[k] = (c.boxes[k] ?? 0) + n;
+    boxes += n;
+  }
+  note(src, { cash, data, cards, gear: gear.length, boxes });
 }
 
-/** Whether the player has all of `p`. Prices are cash, data and cards; gear is not something a price asks
+/** Whether the player has all of `p`. Prices are cash, data and cards; boxes are none, and gear is not something a price asks
  *  for by number (merging it is the backpack's own business, G11). */
 export function can(save: Save, p: Purse): boolean {
   const c = coreForWallet(save);
@@ -88,7 +98,8 @@ export function can(save: Save, p: Purse): boolean {
     save.cash >= whole(p.cash) &&
     c.data >= whole(p.data) &&
     cardList(p).every(([id, n]) => (c.cards[id] ?? 0) >= n) &&
-    !p.gear?.length
+    !p.gear?.length &&
+    !BOX_KINDS.some((k) => whole(p.boxes?.[k]))
   );
 }
 
@@ -112,3 +123,11 @@ export function spend(save: Save, p: Purse, src: Source): boolean {
 
 /** Hand up to `most` pieces of waiting gear over to the backpack, oldest first (G11). The rest wait on. */
 export const takeGear = (save: Save, most = TRAY): number[] => coreForWallet(save).gear.splice(0, Math.max(0, most));
+
+/** Hand every waiting box over to the test bay (G05). */
+export function takeBoxes(save: Save): Partial<Record<BoxKind, number>> {
+  const c = coreForWallet(save);
+  const all = c.boxes;
+  c.boxes = {};
+  return all;
+}
