@@ -5,7 +5,7 @@ import type { Build, RivalBuild } from './build';
 import type { Mutator } from './fun';
 
 export type Side = -1 | 1;
-export type CrashCause = 'ko' | 'car' | 'wall' | 'cones' | 'oil' | 'cow';
+export type CrashCause = 'ko' | 'car' | 'wall' | 'cones' | 'oil' | 'cow' | 'lift' | 'puddle';
 /** What a shove can put a rider into. */
 export type ShoveInto = Exclude<CrashCause, 'ko'>;
 /** A rival's habit (src/sim/traits.ts); 'none' for the player and the thugs. */
@@ -106,6 +106,8 @@ export interface Rider {
   /** Ticks left of being carried by a blow (no steering), and of a crash still counting for whoever struck. */
   stagT: number;
   shoveT: number;
+  /** Ticks running of sliding sideways in a puddle (rain only, puddles.ts). */
+  wet?: number;
   /** Ticks left wide open after swinging at the player and missing. */
   openT: number;
   /** The swing under way: whom it is aimed at (-1: nobody) and where they were and how they were moving then. */
@@ -152,11 +154,12 @@ export interface Rider {
 /**
  * A division's roadside hazard (src/sim/hazards.ts). cow and weed move: x is where they are now (px last
  * tick), `side` the way they're heading. leaves and ice are patches `w` metres wide from z on. A hydrant
- * stands by the barrier on `side`.
+ * stands by the barrier on `side`. G18a (roads.ts): a lift crosses as a cow does and a cart as a weed; a puddle
+ * is a patch `len` long (puddles.ts).
  */
 export interface Hazard {
   id: number;
-  kind: 'cow' | 'weed' | 'leaves' | 'ice' | 'hydrant';
+  kind: 'cow' | 'weed' | 'leaves' | 'ice' | 'hydrant' | 'lift' | 'cart' | 'puddle';
   x: number;
   px: number;
   z: number;
@@ -167,6 +170,8 @@ export interface Hazard {
   /** Ticks out of step with the others, and (weed) ticks until a burst one rolls again. */
   phase: number;
   t: number;
+  /** A puddle's length. */
+  len?: number;
 }
 
 /** An oil slick on the road, or a boss' cone (§3.3.110): who put it there and ticks left. */
@@ -410,6 +415,8 @@ export interface WorldOpts {
   build?: Build;
   /** Licence class (src/sim/classes.ts): how hard the rivals hit and how fast they ride. The season is `tier`. */
   cls?: number;
+  /** The road to ride instead of the division's own, by id (src/sim/roads.ts): a free race on one of the classes' roads. Without the class's rules. */
+  road?: number;
   /** League rivals with numbers of their own instead of the class's, in roster order. */
   rivalBuild?: RivalBuild[];
 }

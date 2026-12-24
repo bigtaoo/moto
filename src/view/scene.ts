@@ -60,7 +60,7 @@ export class RaceView {
   /** §3.3.110's boss moves and new weapons on the road (lazy: ./gear), null until that chunk is here. */
   readonly gear: import('./gear').GearFx | null;
   private readonly track: Track;
-  private readonly traffic = new Traffic();
+  private readonly traffic: Traffic;
   private readonly patrol = new PatrolView();
   private readonly pickups = new Pickups();
   private readonly shadows = new Shadows();
@@ -73,6 +73,8 @@ export class RaceView {
   /** Christmas (§3.3.174, scenery chunk): the hats that fly off and the barrier lights; null out of season. */
   private readonly xmas: import('./xmas').Xmas | null;
   private readonly hazards: HazardView;
+  /** The puddles of a rainy race (G18a, a chunk of its own); null in the dry. */
+  private readonly water: import('./zones/wet').Water | null;
   /** Each rider's bowling slide already applied to its ragdoll. */
   private readonly slid: number[] = [];
   private readonly cam: RaceCamera;
@@ -118,7 +120,7 @@ export class RaceView {
     others: ReadonlyMap<number, Worn> = new Map(),
   ) {
     this.cam = new RaceCamera(stage);
-    const env = raceEnv(w.div.env, slot, seed);
+    const env = raceEnv(w.div.env, slot, seed, w.rain, w.night);
     stage.setEnv(env);
     this.shadows.light(env.light ?? [0, 1, 0], env.time === 'night');
     this.sight = new Sight(stage, (i, h, out) => this.projectRider(i, h, out));
@@ -127,7 +129,11 @@ export class RaceView {
     // §3.3.120 it calms the camera instead (raceCamera.ts: no roll, no shake, half the lean into a bend).
     // The landmarks (S07) are laid out first, so no tree grows inside one, and built after, on the course
     // the Track has put in use.
-    const marks = scenery()?.landmarks(env, seed, w.length, w.road, stage.tier) ?? null;
+    const marks = scenery()?.landmarks(w.div.env, env, seed, w.length, w.road, stage.tier) ?? null;
+    // what a licence class's own road and its rain bring (G18a), if their chunks are here
+    const pack = scenery()?.roads?.pack(w.div.env);
+    const wet = w.rain ? scenery()?.roads?.wet() : null;
+    this.traffic = new Traffic(pack);
     this.track = new Track(w.length, seed, env, w.road, w.bend, true, marks?.keepOut);
     if (marks) this.group.add(marks.build());
     this.marks = marks;
@@ -164,7 +170,9 @@ export class RaceView {
       for (let i = 1; i <= 7 && i < w.riders.length; i++)
         if (!w.riders[i].thug && i !== my && !others.has(i))
           looks.dressRival(this.riders[i], this.ragdolls[i], i, w.riders[i].boss, head);
-    this.hazards = new HazardView(w);
+    this.hazards = new HazardView(w, pack?.hazard, !!wet);
+    this.water = wet ? new wet.Water(env, w) : null;
+    if (this.water) this.group.add(this.water.group);
     const gear = rivals()?.gear;
     this.gear = gear
       ? new gear.GearFx(w, this.riders, {
@@ -395,6 +403,7 @@ export class RaceView {
     this.patrol.update(w, alpha, dt);
     this.pickups.update(w, dt);
     this.hazards.update(w, dt, alpha);
+    this.water?.update(w, dt, this.fx);
     this.gear?.update(dt, alpha);
     this.xmas?.update(dt);
     this.fx.scale = this.stage.fxScale;

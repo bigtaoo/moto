@@ -10,6 +10,7 @@ import { EVEN_LEVEL, knack, newSeat, rivalSlot, seatId, seatSlot, seatsIn, type 
 import { through, type Fighter } from './build';
 import { Prng } from './rng';
 import { CLASSES } from './classes';
+import { NIGHT } from './roads';
 import type { World } from './world';
 import type { Rider, SeatOpts, WorldOpts } from './types';
 
@@ -73,7 +74,7 @@ export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): Mo
       aware: Math.min(1, s.aware + d.mind),
       body: s.body,
       ride: s.ride,
-      weapon: bats ? 'bat' : s.weapon,
+      weapon: bats || (w.night && i % NIGHT.armed === 0) ? 'bat' : s.weapon,
       trait: TRAIT_OF[i],
       accel: C.PLAYER_BASE.accel * traitAccel(w, TRAIT_OF[i]),
     });
@@ -95,9 +96,9 @@ export function lineUp(w: World, opts: WorldOpts, rk: number, bats: boolean): Mo
       z: -1000,
       top: G.top,
       steer: G.steer,
-      hp: G.hp,
+      hp: w.night ? NIGHT.hp : G.hp,
       aggr: G.aggr,
-      aware: G.aware,
+      aware: w.night ? NIGHT.aware : G.aware,
       body: G.body,
       ride: G.ride,
     });
@@ -148,7 +149,7 @@ export function arm(w: World, opts: WorldOpts): void {
     } else if (own && !r.thug) {
       set(r, own);
       r.top += own.top * 1e-3;
-    } else if (foe) set(r, { dealt: foe, taken: through(foe) });
+    } else if (foe) set(r, { dealt: r.thug && w.night ? Math.round(foe * NIGHT.hit) : foe, taken: through(foe) });
   }
   if (!foe && !w.build && !opts.rivalBuild) return;
   // where each side's leftovers start, anywhere in a blow: from nought, every race's first blow would do

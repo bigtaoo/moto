@@ -28,8 +28,10 @@ const GROUND_XS = ((e, f) => [-160, -70, -30, -f, -14, -BANK_W, -e, e, BANK_W, 1
   ROAD_HALF + SHOULDER - 0.05,
   BANK_W + BANK_FADE,
 );
+/** How steeply the ground climbs past 20 m on the course in use (Env.rise): set by each Track. */
+let rise = 0.08;
 /** How far the ground at sim x stands off the road's own surface: rising toward the edges of the course. */
-const groundLift = (x: number) => -0.04 + Math.max(0, Math.abs(x) - 20) * 0.08;
+export const groundLift = (x: number) => -0.04 + Math.max(0, Math.abs(x) - 20) * rise;
 
 /**
  * World height of the drawn ground under sim (x, z): the mesh is straight between its columns, which is not
@@ -65,6 +67,7 @@ export class Track {
   ) {
     this.group = this.C.group;
     useBend(bend);
+    rise = env.rise ?? 0.08;
     const from = -60;
     const to = length + 320;
     this.road(from, to);

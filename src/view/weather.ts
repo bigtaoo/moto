@@ -30,7 +30,7 @@ const NEAR_FADE = 6;
 export const FADE = 0.15;
 const FADES: [number, number, number] = [FADE, FADE, FADE];
 
-interface Kind {
+export interface Kind {
   /** How many on the top tier. */
   n: number;
   /** The box round the camera, in m: across, up, along. */
@@ -52,6 +52,8 @@ interface Kind {
   cap?: number;
   /** Spin, rad/s; gulls instead turn to where they fly and beat their wings. */
   spin: number;
+  /** Falls as it is, leaning into the way the bikes go: rain (G18a). */
+  streak?: boolean;
   /** Blinks, rad/s: lit on the upper part of a sine of this rate, out below it (fireflies). */
   blink?: number;
   geo: () => THREE.BufferGeometry;
@@ -79,7 +81,8 @@ function gull(): THREE.BufferGeometry {
   return g;
 }
 
-export const KINDS: Record<Exclude<Weather, null>, Kind> = {
+/** The rain is the wet chunk's (zones/wet.ts), put in by packs.ts. */
+export const KINDS: Record<Exclude<Weather, null | 'rain'>, Kind> & { rain?: Kind } = {
   dust: {
     n: 110,
     box: [56, 4, 56],
@@ -210,8 +213,8 @@ export class WeatherPool {
 
   /** How many a zone shows on a tier. */
   static count(env: Env, tier: number): number {
-    if (!env.weather) return 0;
-    return Math.min(MAX, Math.round(KINDS[env.weather].n * TIER_SHARE[Math.max(0, Math.min(5, tier))]));
+    const k = env.weather && KINDS[env.weather];
+    return k ? Math.min(MAX, Math.round(k.n * TIER_SHARE[Math.max(0, Math.min(5, tier))])) : 0;
   }
 
   /** Before each frame: a new zone draws its field afresh; then every particle is put where `t`, in s, says. */
@@ -236,7 +239,10 @@ export class WeatherPool {
       const v = fold(m.y + m.vy * t - cy, bh);
       const w = fold(m.z + m.vz * t + sway * 0.5 - cz, bd);
       o.position.set(u + cx, v + cy, w + cz);
-      if (k.spin) {
+      if (k.streak) {
+        o.rotation.set(0, 0, 0);
+        o.scale.setScalar(m.size);
+      } else if (k.spin) {
         o.rotation.set(t * k.spin + m.phase, t * k.spin * 0.7 + m.phase * 2, 0);
         o.scale.setScalar(m.size);
       } else {
@@ -262,7 +268,7 @@ export class WeatherPool {
   /** A zone's field: its shape and colours, and every particle's start, the same for that zone every time. */
   private zone(env: Env): void {
     this.env = env;
-    this.kind = env.weather ? KINDS[env.weather] : null;
+    this.kind = (env.weather && KINDS[env.weather]) || null;
     const k = this.kind;
     if (!k) return;
     let geo = this.geos.get(k);

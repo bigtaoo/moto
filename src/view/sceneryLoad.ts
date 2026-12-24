@@ -29,3 +29,10 @@ export function loadScenery(on: Stage): Promise<void> {
   });
   return wait;
 }
+
+/** Fetches the roads licence class `cls` races on (G18a: ./zones/packs), once the scenery itself is here; never rejects. */
+export const loadRoads = async (cls: number): Promise<void> => {
+  if (!cls) return;
+  await wait;
+  await mod?.loadPacks(cls);
+};

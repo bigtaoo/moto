@@ -270,4 +270,14 @@ export const JA: Table = {
   nmEvents: 'イベント',
   // G09
   lab: '衝突研究所',
+  // G18a
+  div5: 'クレーン港',
+  div6: 'スーパー駐車場',
+  ruleRain: '雨：水たまりに注意',
+  ruleNight: '夜：ギャングは二人組',
+  crashLift: 'フォークリフト！',
+  crashPuddle: '水たまりでスリップ！',
+  cartHit: 'カートの列！',
+  intoLift: 'フォークリフトへドン！ +${n}',
+  intoPuddle: '水たまりへドン！ +${n}',
 };

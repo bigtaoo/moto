@@ -109,6 +109,10 @@ export function ridge(kind: Skyline, back: boolean, rnd: Prng): Float32Array {
     const peak = (d: number) => (1 - Math.abs(d)) * (0.92 + 0.08 * Math.abs(Math.sin(d * 9)));
     if (back) lumps(16, [6, 10.5], [7, 14], peak);
     else lumps(14, [4, 8], [4, 9], peak);
+  } else if (kind === 'town') {
+    // blocks, some of them towers
+    h.fill(back ? 1 : 0.6);
+    lumps(back ? 60 : 70, back ? [1.6, 5] : [1, 3], [0.7, 2.4], () => 1);
   } else {
     // the sea: a line just above the horizon, and a few islands
     h.fill(0.15);
@@ -375,7 +379,8 @@ export function build(env: Env, clouds: number): Built {
     const foot = body.clone().lerp(sky, 0.7);
     const R = back ? 0.92 : 0.9;
     for (let i = 0; i < COLS; i++) {
-      const j = (i + 1) % COLS;
+      // a town's walls are straight up: each column is flat across
+      const j = env.skyline === 'town' ? i : (i + 1) % COLS;
       const az0 = (i / COLS) * 360;
       const az1 = ((i + 1) / COLS) * 360;
       // snow on whatever stands above 6 degrees, from a quarter of the way down

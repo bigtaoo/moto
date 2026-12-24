@@ -270,4 +270,14 @@ export const DE: Table = {
   nmEvents: 'Events',
   // G09
   lab: 'Crashlabor',
+  // G18a
+  div5: 'Kranhafen',
+  div6: 'Wagenpark',
+  ruleRain: 'Regen: Vorsicht, Pfützen',
+  ruleNight: 'Nacht: Banden zu zweit',
+  crashLift: 'GABELSTAPLER!',
+  crashPuddle: 'AQUAPLANING!',
+  cartHit: 'EINKAUFSWAGEN!',
+  intoLift: 'GEGEN DEN STAPLER! +${n}',
+  intoPuddle: 'IN DIE PFÜTZE! +${n}',
 };

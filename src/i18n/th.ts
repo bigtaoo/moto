@@ -270,4 +270,14 @@ export const TH: Table = {
   nmEvents: 'อีเวนต์',
   // G09
   lab: 'แล็บทดสอบชน',
+  // G18a
+  div5: 'ท่าเรือเครน',
+  div6: 'ลานจอดซูเปอร์',
+  ruleRain: 'ฝนตก: ระวังแอ่งน้ำ',
+  ruleNight: 'กลางคืน: แก๊งมาเป็นคู่',
+  crashLift: 'รถยก!',
+  crashPuddle: 'ลื่นน้ำล้ม!',
+  cartHit: 'รถเข็น!',
+  intoLift: 'ชนรถยกเลย! +${n}',
+  intoPuddle: 'ลงแอ่งน้ำเลย! +${n}',
 };

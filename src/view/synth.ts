@@ -52,6 +52,29 @@ function tick(t: number, at: number, f: number): number {
 }
 
 export const SYNTHS = {
+  /** G18a: wheels into standing water: a slap, then a bright hiss of drops thinning out. */
+  splash: (sr) => {
+    const lo = lowpass();
+    const hi = lowpass();
+    return norm(
+      make(sr, 0.5, (t) => {
+        const n = noise();
+        return lo(n, 0.12) * env(t, 0.004, 0.05) * 2.2 + (n - hi(n, 0.3)) * env(t, 0.03, 0.16) * 0.7;
+      }),
+      0.7,
+    );
+  },
+  /** G18a: a forklift's horn, twice: two reedy notes a little apart. */
+  toot: (sr) =>
+    norm(
+      make(sr, 0.42, (t) => {
+        const u = t < 0.21 ? t : t - 0.21;
+        const on = u < 0.14 ? Math.min(1, u * 120, (0.14 - u) * 120) : 0;
+        const reed = (f: number) => Math.tanh(2.5 * Math.sin(TAU * f * t));
+        return (reed(415) + 0.8 * reed(523)) * on;
+      }),
+      0.5,
+    ),
   /** A low sawtooth that sags in pitch, through a filter that opens and closes: mmmOOOoo. */
   moo: (sr) => {
     const lp = lowpass();

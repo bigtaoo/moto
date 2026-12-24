@@ -38,7 +38,15 @@ export const BOSS = { hp: 2, top: 1.2, aggr: 0.25, push: 0.5, pay: 300 };
  * ice; foam sprays everyone in the window blind (C.GEAR). `drop` metres behind it, `cd` seconds apart.
  */
 export const BOSS_MOVE = {
-  by: { meadow: 'cones', desert: 'oil', autumn: 'buggy', snow: 'ice', dusk: 'foam' } as const,
+  by: {
+    meadow: 'cones',
+    desert: 'oil',
+    autumn: 'buggy',
+    snow: 'ice',
+    dusk: 'foam',
+    harbour: 'oil',
+    lot: 'cones',
+  } as const,
   back: [3, 16],
   side: 2.5,
   wind: 36,

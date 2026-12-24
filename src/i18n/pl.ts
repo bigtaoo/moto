@@ -270,4 +270,14 @@ export const PL: Table = {
   nmEvents: 'Wydarzenia',
   // G09
   lab: 'Laboratorium',
+  // G18a
+  div5: 'Port Dźwigów',
+  div6: 'Parking Marketu',
+  ruleRain: 'Deszcz: uwaga na kałuże',
+  ruleNight: 'Noc: gangi parami',
+  crashLift: 'WÓZEK WIDŁOWY!',
+  crashPuddle: 'AKWAPLANACJA!',
+  cartHit: 'WÓZKI SKLEPOWE!',
+  intoLift: 'W WÓZEK WIDŁOWY! +${n}',
+  intoPuddle: 'W KAŁUŻĘ! +${n}',
 };

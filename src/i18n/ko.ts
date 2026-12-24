@@ -271,4 +271,14 @@ export const KO: Table = {
   nmEvents: '이벤트',
   // G09
   lab: '충돌 연구소',
+  // G18a
+  div5: '크레인 항구',
+  div6: '마트 주차장',
+  ruleRain: '비: 물웅덩이 조심',
+  ruleNight: '밤: 갱단이 둘씩',
+  crashLift: '지게차!',
+  crashPuddle: '물에 미끄러졌다!',
+  cartHit: '카트 행렬!',
+  intoLift: '지게차에 쾅! +${n}',
+  intoPuddle: '물웅덩이에 풍덩! +${n}',
 };

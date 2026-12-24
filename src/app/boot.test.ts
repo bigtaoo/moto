@@ -44,7 +44,7 @@ vi.mock('../view/blocker', () => ({
   },
 }));
 vi.mock('../view/motion', () => ({ setCalm: () => undefined }));
-vi.mock('../view/sceneryLoad', () => ({ loadScenery: () => Promise.resolve() }));
+vi.mock('../view/sceneryLoad', () => ({ loadScenery: () => Promise.resolve(), loadRoads: () => Promise.resolve() }));
 vi.mock('../view/screenFxLoad', () => ({ loadScreenFx: () => Promise.resolve() }));
 vi.mock('../view/rivalsLoad', () => ({ loadRivals: () => Promise.resolve() }));
 vi.mock('../saveBoot', async () => {

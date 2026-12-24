@@ -1,4 +1,5 @@
-// What each division's roadside hazard looks like (cows, tumbleweeds, leaves, ice, a burst hydrant), and the
+// What each division's roadside hazard looks like (cows, tumbleweeds, leaves, ice, a burst hydrant), what a licence
+// class's road sends across (G18a: its look comes from that road's own chunk, zones/pack.ts), and the
 // oil slicks poured from the oil can. Built from parts like everything else; the sim decides where they are.
 
 import * as THREE from 'three';
@@ -210,12 +211,24 @@ export class HazardView {
   }
   private readonly own: THREE.Material[] = [];
 
-  constructor(w: World) {
+  /**
+   * `cross`: what the road's own chunk sends across it (forklifts, trolleys); without it the cow and the tumbleweed
+   * stand in. `wet`: the rain's chunk draws the puddles; without it they lie there plain, never unseen.
+   */
+  constructor(w: World, cross?: () => THREE.BufferGeometry, wet = false) {
     const patches = w.hazards.filter((h) => h.kind === 'leaves' || h.kind === 'ice');
     if (patches.length) this.group.add(this.patchMesh(patches));
     for (const h of w.hazards) {
       if (h.kind === 'cow') this.add(h, { root: new THREE.Mesh(cowGeo(), kitMaterial()) });
-      else if (h.kind === 'weed') {
+      else if (h.kind === 'lift' || h.kind === 'cart')
+        this.add(h, { root: new THREE.Mesh((cross ?? cowGeo)(), kitMaterial()) });
+      else if (h.kind === 'puddle' && !wet) {
+        const root = new THREE.Mesh(slickGeo(), kitMaterial());
+        const len = h.len ?? 0;
+        place(root, h.cx, 0.03, h.z + len / 2);
+        root.scale.set(h.w / 2, 1, len / 2);
+        this.add(h, { root });
+      } else if (h.kind === 'weed') {
         const spin = new THREE.Mesh(weedGeo(), kitMaterial());
         spin.position.y = H.weed.r;
         const root = new THREE.Group();
@@ -289,6 +302,16 @@ export class HazardView {
         }
         const x = lerp(h.px, h.x, alpha);
         place(v.root, x, Math.abs(Math.sin(this.t * 5 + h.id)) * 0.05, h.z, (-h.side * Math.PI) / 2);
+      } else if (h.kind === 'lift') {
+        if (!v.heard && dz < EAR) {
+          v.heard = true;
+          sfx.ui('toot', 0.7 * (1 - dz / EAR) + 0.2);
+        }
+        place(v.root, lerp(h.px, h.x, alpha), 0, h.z, (-h.side * Math.PI) / 2);
+      } else if (h.kind === 'cart') {
+        const x = Math.abs(h.x - h.px) > 2 ? h.x : lerp(h.px, h.x, alpha);
+        v.root.visible = h.t === 0 && Math.abs(x) < ROAD_HALF + 1.8;
+        place(v.root, x, 0, h.z, (-h.side * Math.PI) / 2 + Math.sin(this.t * 17 + h.id) * 0.05);
       } else if (h.kind === 'weed') {
         const x = Math.abs(h.x - h.px) > 2 ? h.x : lerp(h.px, h.x, alpha);
         v.root.visible = h.t === 0 && Math.abs(x) < ROAD_HALF + 1.8;

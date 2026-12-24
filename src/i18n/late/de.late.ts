@@ -260,8 +260,7 @@ export const LATE: LateTable = {
   shiftSweep: 'Alle erwischt',
   tauntRow: 'Verhöhnt × {n}',
   through: '{o} ERNEUT · DURCH! +${n}',
-  // T02 (3.3.118): moved here from the main table, where only lazy screens read them (the garage, the
-  // menu, the launch, the shop, the scenes, the bill): 2.3 kB off the first screen and its language.
+  // T02 (3.3.118): moved here from the main table, only lazy screens read them (2.3 kB off the first screen)
   tuneOn: 'Montiert',
   tuneTip: 'Ein Tuning hält ein Rennen und ignoriert das Saisonlimit. Ab der zweiten Stufe geht es aufs Fahrzeug.',
   repair: 'Reparieren',
@@ -490,4 +489,8 @@ export const LATE: LateTable = {
   mpAiSeat: 'KI',
   // G04, G08: the looks the lab gives
   ...LOOKS,
+  // G18a
+  hz_lift: 'Gabelstapler',
+  hz_cart: 'Ausgebüxte Einkaufswagen',
+  hz_puddle: 'Regenpfütze',
 };

@@ -21,7 +21,7 @@ import * as tele from '../telemetry';
 import * as errs from '../errorReport';
 import { load } from '../lazy';
 import { setReader } from '../storeShelf';
-import { loadScenery } from '../view/sceneryLoad';
+import { loadRoads, loadScenery } from '../view/sceneryLoad';
 import { loadScreenFx } from '../view/screenFxLoad';
 import { loadRivals } from '../view/rivalsLoad';
 import type { Director } from './director';
@@ -143,7 +143,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   // the first race waits for the sky a little, never for good: a stalled request would otherwise leave the
   // game on its title card. Late, the sky goes up when it lands and the landmarks start with the next race.
   await Promise.race([
-    Promise.all([sceneryReady, fxReady, rivalsReady]),
+    Promise.all([sceneryReady, fxReady, rivalsReady, loadRoads(save.reborn)]),
     new Promise((ok) => setTimeout(ok, SCENERY_WAIT)),
   ]);
   platform.loadProgress(65);

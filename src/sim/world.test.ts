@@ -26,7 +26,7 @@ import type { WorldOpts } from './types';
 // line moves and the race ends sooner. hashState skips World.bend itself (fixed by the zone and seed).
 // 3.3.145: the version moved, the hashes did not -- only the rookie ramp (ROOKIE.len, rivalTop) and the first
 // race's opening scuffle changed, and this race is neither; the scuffle's World field is set only in race 1.
-const GOLDEN = { version: 54, mid: '32a245b4', end: '57ef88a5', endTick: 4164 };
+const GOLDEN = { version: 55, mid: '32a245b4', end: '57ef88a5', endTick: 4164 };
 
 const OPTS: WorldOpts = { seed: 1, upgrades: { top: 2, steer: 2, hp: 2 }, div: 2, nemesis: 3, tier: 1, vehicle: 2 };
 const MID = 60 * TICK_HZ;

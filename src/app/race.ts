@@ -14,9 +14,11 @@ import * as C from '../sim/config';
 import { botInput } from '../sim/bot';
 import { Recorder } from '../sim/replay';
 import { BOSS } from '../sim/fun';
+import { TIERS } from '../sim/ladder';
 import { RaceView } from '../view/scene';
 import { rivals } from '../view/rivalsLoad';
 import { hangCharm } from '../view/charm';
+import { loadRoads } from '../view/sceneryLoad';
 import type { Talk } from '../view/talk';
 import type { Stage } from '../view/stage';
 import type { Controls } from '../view/input';
@@ -138,6 +140,8 @@ export class RaceRun {
   build(save: Save): void {
     const { hud, controls, flow, bot } = this.p;
     this.drop();
+    // the roads of this licence, and on the last one before the next licence that one's too
+    loadRoads(save.reborn + (save.tier === TIERS.length - 1 ? 1 : 0));
     const opts = raceOpts(save, flow.lineUp(this.p.len));
     this.lab = RaceRun.text(opts);
     const side = !bot && (flow.free !== null || !!flow.daily);
@@ -262,6 +266,8 @@ export class RaceRun {
           : w.boss >= 0
             ? `${t('bossPill', { n: Math.round(BOSS.pay * w.div.prize) })} · ${t('x2pts')}`
             : '';
+    // G18a: and the licence class's rule, before the race it changes
+    const rules = [extra, w.rain ? t('ruleRain') : '', w.night ? t('ruleNight') : ''].filter(Boolean).join(' · ');
     // a free race is nobody's cup: the stage's name and the stake, not "race 1 of 4" (3.3.69)
     const league = w.chase
       ? t('shiftPill')
@@ -276,7 +282,7 @@ export class RaceRun {
                 n: save.cup.race + 1,
                 m: cupRaces(save.cup),
               });
-    this.p.hud.setLeague(league, extra);
+    this.p.hud.setLeague(league, rules);
     this.p.hud.setNemesis(nem, nem ? riderName(nem.id) : '', Math.round(REVENGE_PAY * w.div.prize));
   }
 

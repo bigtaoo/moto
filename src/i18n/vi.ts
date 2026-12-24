@@ -270,4 +270,14 @@ export const VI: Table = {
   nmEvents: 'Sự kiện',
   // G09
   lab: 'Viện va chạm',
+  // G18a
+  div5: 'Cảng Cần Cẩu',
+  div6: 'Bãi Xe Siêu Thị',
+  ruleRain: 'Mưa: coi chừng vũng nước',
+  ruleNight: 'Đêm: băng đảng đi đôi',
+  crashLift: 'XE NÂNG!',
+  crashPuddle: 'TRƯỢT NƯỚC!',
+  cartHit: 'XE ĐẨY!',
+  intoLift: 'ĐÂM VÀO XE NÂNG! +${n}',
+  intoPuddle: 'LAO VÀO VŨNG NƯỚC! +${n}',
 };

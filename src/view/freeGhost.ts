@@ -6,7 +6,7 @@
 // on by riding today's daily. One for a stage the player has not reached yet, or a day gone by, says so.
 
 import { tl } from '../i18n/late';
-import { ghostStore, slotOf } from '../ghostStore';
+import { ghostStore, slotOf, trackOf } from '../ghostStore';
 import { dareCode, ghostNews, payloadDare, readDare, secs, type Dare } from '../challenge';
 import { today } from '../daily';
 import { t } from '../i18n';
@@ -16,6 +16,7 @@ import { need } from './dom';
 export interface Stage {
   div: number;
   tier: number;
+  road?: number;
 }
 
 /** The best time on a stage, for its tile: '' when it has no ghost. */
@@ -58,7 +59,7 @@ export function wireGhost(el: HTMLElement, open: Stage[], go: (s: Stage) => void
       ghostNews.dare = d;
       return void (msg.textContent = tl('dareDaily', { n: d.val }));
     }
-    const at = open.find((s) => s.div === d.div && s.tier === d.tier);
+    const at = open.find((s) => trackOf(s) === d.div && s.tier === d.tier);
     if (!at) return void (msg.textContent = tl('dareLocked'));
     ghostNews.dare = d;
     go(at);

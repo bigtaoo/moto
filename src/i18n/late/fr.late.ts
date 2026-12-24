@@ -489,4 +489,8 @@ export const LATE: LateTable = {
   mpAiSeat: 'IA',
   // G04, G08: the looks the lab gives
   ...LOOKS,
+  // G18a
+  hz_lift: 'Chariot élévateur',
+  hz_cart: 'Caddies en fuite',
+  hz_puddle: 'Flaque de pluie',
 };

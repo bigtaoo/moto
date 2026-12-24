@@ -127,6 +127,18 @@ describe('the book', () => {
     expect(entries(s, c, 'ach')).toHaveLength(ACH_ALL);
   });
 
+  it('shows a licence class’s hazards once met, and never asks for them (G18a)', () => {
+    const s = fresh();
+    const c = colOf(s);
+    const before = bookCount(s, c).all;
+    c.seen.h = [...HAZARDS];
+    expect(pageDone(s, c, 'h')).toBe(true);
+    c.seen.h.push('puddle');
+    expect(entries(s, c, 'h').map((e) => e.id)).toEqual([...HAZARDS, 'puddle']);
+    expect(pageDone(s, c, 'h')).toBe(true);
+    expect(bookCount(s, c).all).toBe(before + 1);
+  });
+
   it('counts what a fresh save starts with: the scooter, the bare head and back, the first paint', () => {
     const s = fresh();
     const c = colOf(s);

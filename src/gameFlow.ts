@@ -139,7 +139,7 @@ export class GameFlow {
     storeSave(save);
     // T11: an event run is a free race with no stake; it counts as its own start
     if (f.ev) funnel.event('ev_start', { w: f.ev.w, div: f.div, tier: f.tier });
-    else funnel.event('free_start', { div: f.div, tier: f.tier, stake: f.stake, cash: save.cash });
+    else funnel.event('free_start', { div: f.road ?? f.div, tier: f.tier, stake: f.stake, cash: save.cash });
   }
 
   /** Back to the title card: the next race is the cup's. */

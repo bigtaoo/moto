@@ -270,4 +270,14 @@ export const ES: Table = {
   nmEvents: 'Eventos',
   // G09
   lab: 'Laboratorio',
+  // G18a
+  div5: 'Puerto Grúa',
+  div6: 'Parking del Súper',
+  ruleRain: 'Lluvia: ojo a los charcos',
+  ruleNight: 'Noche: bandas de dos en dos',
+  crashLift: '¡CARRETILLA!',
+  crashPuddle: '¡AQUAPLANING!',
+  cartHit: '¡CARRITOS!',
+  intoLift: '¡CONTRA LA CARRETILLA! +${n}',
+  intoPuddle: '¡AL CHARCO! +${n}',
 };

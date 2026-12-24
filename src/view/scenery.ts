@@ -5,12 +5,21 @@
 import type { Road } from '../sim/road';
 import type { Env } from './env';
 import { Landmarks, plan } from './landmarks';
+import type { Zone } from '../sim/bend';
+import { load } from '../lazy';
 import { Sky } from './sky';
 import type { Stage } from './stage';
 import { WeatherPool } from './weather';
 import { festive } from './xmas';
 
 export { santa, xmasRace } from './xmas';
+
+/** What the licence classes' own roads and the rain bring (G18a), once a player has got that far. */
+export let roads: typeof import('./zones/packs') | null = null;
+export async function loadPacks(cls: number): Promise<void> {
+  roads = await load('packs', () => import('./zones/packs'), { loud: false });
+  await roads?.loadPacks(cls);
+}
 
 /** Puts the sky and the weather up on the stage, for every race and the launch from now on. */
 export function install(stage: Stage): void {
@@ -23,6 +32,8 @@ export function install(stage: Stage): void {
 }
 
 /** One race's landmarks and crash-test props, laid out (not yet built: see Landmarks.build). */
-export function landmarks(env: Env, seed: number, length: number, road: Road, tier: number): Landmarks {
-  return new Landmarks(plan(env, seed, length, road), tier);
+export function landmarks(zone: Zone, env: Env, seed: number, length: number, road: Road, tier: number): Landmarks {
+  const p = roads?.pack(zone);
+  const all = plan(env, seed, length, road, p);
+  return new Landmarks(all, tier, p && roads?.dressing(p, all, { env, seed, length, tier }, road));
 }

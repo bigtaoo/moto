@@ -39,8 +39,25 @@ function weaponLine(k: C.WeaponKind, i: 0 | 1 | 2, name = ''): string {
 function say(hud: Hud, how: 'pop' | 'flash', text: string, kind?: string): void {
   if (text) hud[how](text, kind);
 }
-const INTO = { car: 'intoTraffic', cones: 'intoCones', wall: 'intoWall', oil: 'intoOil', cow: 'intoCow' } as const;
-const FELL = { ko: 'knockedOff', car: 'wipeout', wall: 'slammed', cones: 'cones', oil: 'slipped', cow: 'moo' } as const;
+const INTO = {
+  car: 'intoTraffic',
+  cones: 'intoCones',
+  wall: 'intoWall',
+  oil: 'intoOil',
+  cow: 'intoCow',
+  lift: 'intoLift',
+  puddle: 'intoPuddle',
+} as const;
+const FELL = {
+  ko: 'knockedOff',
+  car: 'wipeout',
+  wall: 'slammed',
+  cones: 'cones',
+  oil: 'slipped',
+  cow: 'moo',
+  lift: 'crashLift',
+  puddle: 'crashPuddle',
+} as const;
 
 /** T10: real seconds of slow motion as the player crosses the line (§3.3.126: about 0.65 s on the clock). */
 const FINISH_SLOW = 1;
@@ -48,7 +65,7 @@ const FINISH_SLOW = 1;
 /** T10: how hard a fall throws the player, 0..1: a car always all the way, a hit or a wall by the speed. */
 function knockPower(cause: keyof typeof FELL, speed: number): number {
   if (cause === 'car') return 1;
-  if (cause === 'oil' || cause === 'cones') return 0;
+  if (cause === 'oil' || cause === 'cones' || cause === 'puddle') return 0;
   return Math.max(0, Math.min(1, (speed - 18) / 14));
 }
 
@@ -150,7 +167,8 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         e.cause === 'car' ? 1.45 : e.cause === 'wall' || e.cause === 'cones' ? 1.2 : 1,
       );
       if (e.cause === 'cones') view.scatterCones(r.x, r.z);
-      view.fx.dust(r.x, r.z, e.speed, Math.random);
+      if (e.cause === 'puddle') view.fx.spray(r.x, r.z, e.speed, 24, Math.random, w.night === true);
+      else view.fx.dust(r.x, r.z, e.speed, Math.random);
       if (e.rider === me()) {
         tele.crashed(e.cause);
         feel.slow = 0.55;
@@ -177,6 +195,8 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         sfx.ouch('crash', e.rider === me() ? 1 : 0.6, at);
         if (e.cause === 'cow') sfx.moo(1);
         else if (e.cause === 'oil') sfx.slip();
+        else if (e.cause === 'puddle') sfx.ui('splash', 0.8, 0.8);
+        else if (e.cause === 'lift') sfx.ui('clang', 0.6, 0.8);
       }
       break;
     }
@@ -264,11 +284,16 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
     case 'weed': {
       const r = w.riders[e.rider];
       view.fx.dust(r.x, r.z, 10, Math.random);
-      if (near(e.rider)) sfx.rustle();
+      // the car park's trolleys come in as this event too (G18a)
+      const cart = w.hazards.some((h) => h.id === e.hazard && h.kind === 'cart');
+      if (near(e.rider)) {
+        if (cart) sfx.ui('clang', 0.6, 1.5);
+        else sfx.rustle();
+      }
       if (e.rider === me()) {
         view.shake(0.25);
         buzz(20);
-        hud.flash(t('tumbleweed'), 'bad');
+        hud.flash(t(cart ? 'cartHit' : 'tumbleweed'), 'bad');
       }
       break;
     }

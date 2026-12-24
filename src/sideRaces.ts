@@ -45,7 +45,7 @@ export function finishFree(c: SideCtx, w: World, f: Free, falls: number): void {
   storeSave(c.save);
   tallyLater(c.save, w, falls);
   r.lab = labEnd(c.save, 'free', { w, falls, paid: r.paid });
-  funnel.event('free_end', { place: r.place, stake: r.stake, paid: r.paid, div: f.div, tier: f.tier });
+  funnel.event('free_end', { place: r.place, stake: r.stake, paid: r.paid, div: f.road ?? f.div, tier: f.tier });
   c.shown();
   c.results.showFree(r, c.save, {
     again: () => {

@@ -3,6 +3,7 @@
 // `import * as L from './ladder'`, not the whole of config.ts.
 
 import { CLASSES, CLASS_TOP } from './classes';
+import { NEW_ROADS, OLD_ROADS, roadId } from './roads';
 
 export const UPGRADE_STEP = { top: 1.4, steer: 0.9, hp: 1 };
 /**
@@ -30,7 +31,8 @@ export const UPGRADE_CAP: readonly { top: number; steer: number; hp: number }[] 
  */
 export interface Division {
   name: string;
-  env: 'meadow' | 'desert' | 'autumn' | 'snow' | 'dusk';
+  /** The last two are the licence classes' (roads.ts): no division has them in class D. */
+  env: 'meadow' | 'desert' | 'autumn' | 'snow' | 'dusk' | 'harbour' | 'lot';
   mind: number;
   traffic: number;
   patrol: number;
@@ -162,9 +164,17 @@ export interface Stage extends Division {
  */
 export const ENDLESS = { top: 0.45, mind: 0.02, mindMax: 0.16, hpEvery: 3, traffic: 0.03, trafficMax: 6, prize: 0.15 };
 
-/** A division as raced in a season. `cls` past 0: a licence class above D, with speeds of its own (classes.ts). */
-export function stage(div: number, tier: number, plus = 0, cls = 0): Stage {
-  const d = DIVISIONS[Math.max(0, Math.min(DIVISIONS.length - 1, div))];
+/**
+ * A division as raced in a season. `cls` past 0: a licence class above D, with speeds of its own (classes.ts) and
+ * roads of its own (roads.ts). `road`: ridden on that road instead, by its id.
+ */
+export function stage(div: number, tier: number, plus = 0, cls = 0, road?: number): Stage {
+  const slot = Math.max(0, Math.min(DIVISIONS.length - 1, div));
+  const on = roadId(slot, cls, road);
+  const at = DIVISIONS[slot];
+  const { name, env, ramps, works, cuts } = on < OLD_ROADS ? DIVISIONS[on] : NEW_ROADS[on - OLD_ROADS];
+  // the road under the slot's own numbers; key for key what the division is when it is its own road
+  const d = on === slot ? at : { ...at, name, env, ramps, works, cuts };
   const ti = Math.max(0, Math.min(TIERS.length - 1, tier));
   const t = TIERS[ti];
   const n = ti === TIERS.length - 1 ? Math.max(0, Math.floor(plus)) : 0;
@@ -173,7 +183,7 @@ export function stage(div: number, tier: number, plus = 0, cls = 0): Stage {
     ...d,
     name: (ti ? `${t.name} ${d.name}` : d.name) + (n ? ` +${n}` : ''),
     tier: ti,
-    top: (cls ? CLASS_TOP[ti][DIVISIONS.indexOf(d)] + CLASSES[cls].top : t.top[DIVISIONS.indexOf(d)]) + n * E.top,
+    top: (cls ? CLASS_TOP[ti][slot] + CLASSES[cls].top : t.top[slot]) + n * E.top,
     mind: d.mind + t.mind + Math.min(E.mindMax, n * E.mind),
     hp: t.hp + Math.floor(n / E.hpEvery),
     dmg: t.dmg,

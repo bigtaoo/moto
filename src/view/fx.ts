@@ -201,6 +201,25 @@ export class Fx {
     }
   }
 
+  /** G18a: drops off wheels in standing water: `n` of them, up and out to both sides, and back with the pace. */
+  spray(x: number, z: number, speed: number, n: number, rnd: () => number, night: boolean): void {
+    const out = 1.2 + speed * 0.09;
+    for (let i = this.many(n); i > 0; i--) {
+      const side = rnd() < 0.5 ? -1 : 1;
+      this.add(
+        x + side * 0.15,
+        0.1,
+        z + (rnd() - 0.7) * 0.8,
+        side * out * (0.4 + rnd()),
+        1.6 + rnd() * 2.6,
+        speed * 0.55 + rnd() * 2,
+        0.35 + rnd() * 0.25,
+        0.1 + rnd() * 0.12,
+        night ? (rnd() < 0.5 ? 0x9db4dc : 0x6f88b8) : rnd() < 0.5 ? 0xffffff : 0xb9dcf2,
+      );
+    }
+  }
+
   private add(
     x: number,
     y: number,

@@ -5,28 +5,39 @@
 import { t, type Key } from './i18n';
 import * as C from './sim/config';
 import * as L from './sim/ladder';
+import { CLASS_ROADS, NEW_ROADS, OLD_ROADS, roadId } from './sim/roads';
 
-/** A division (zone) by index, in the player's language. */
-export const divName = (div: number): string => t(`div${Math.max(0, Math.min(L.DIVISIONS.length - 1, div))}` as Key);
+/** A road by its id (src/sim/roads.ts; the first five are the divisions' own), in the player's language. */
+const roadName = (id: number): string => t(`div${id}` as Key);
 
 /** A season (tier) by index, in the player's language. */
 export const tierName = (tier: number): string => t(`tier${Math.max(0, Math.min(L.TIERS.length - 1, tier))}` as Key);
 
-/** A stage as `L.stage(div, tier, plus)` would name it: the zone, its season after the first, and the endless `+n`. */
-export function stageName(div: number, tier: number, plus = 0): string {
+/** A stage as `L.stage` would name it for the same arguments: the road, its season after the first, and the endless
+ *  `+n`. `cls`: the licence class (a save's `reborn`), whose roads may be others (G18a). */
+export function stageName(div: number, tier: number, plus = 0, cls = 0, road?: number): string {
+  const slot = Math.max(0, Math.min(L.DIVISIONS.length - 1, div));
+  return named(roadId(slot, Math.min(CLASS_ROADS.length - 1, cls), road), tier, plus);
+}
+
+function named(road: number, tier: number, plus: number): string {
   const ti = Math.max(0, Math.min(L.TIERS.length - 1, tier));
   const n = ti === L.TIERS.length - 1 ? Math.max(0, Math.floor(plus)) : 0;
-  return (ti ? t('stageOf', { t: tierName(ti), d: divName(div) }) : divName(div)) + (n ? ` +${n}` : '');
+  const d = roadName(road);
+  return (ti ? t('stageOf', { t: tierName(ti), d }) : d) + (n ? ` +${n}` : '');
 }
 
 /**
- * The name of a stage the sim already built (a world's `div`), with the division index the world keeps
- * (`divIndex`) rather than a guess from the stage. The endless count is the ` +n` that `L.stage` puts on the
+ * The name of a stage the sim already built (a world's `div`). Its road is the one with its zone: a class may ride
+ * another than the division's own (G18a), so the index the world keeps (`divIndex`) only helps out. The endless count is the ` +n` that `L.stage` puts on the
  * name; names.test pins that format for every stage, so a change to it fails there, not on the screen.
  */
 export function stageLabel(st: L.Stage, div: number): string {
   const plus = / \+(\d+)$/.exec(st.name);
-  return stageName(div, st.tier, plus ? Number(plus[1]) : 0);
+  const isIt = (r: { env: string }) => r.env === st.env;
+  const own = L.DIVISIONS.findIndex(isIt);
+  const road = own < 0 ? OLD_ROADS + NEW_ROADS.findIndex(isIt) : own;
+  return named(road < OLD_ROADS && own < 0 ? div : road, st.tier, plus ? Number(plus[1]) : 0);
 }
 
 /** G13: what tonight's hired teammate goes by when he is not plain Mate (src/view/looks.ts `crewOn`). */

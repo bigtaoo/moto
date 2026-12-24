@@ -108,7 +108,7 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   const best = document.getElementById('best');
   if (best && save.races > 0)
     best.textContent = t('best', {
-      div: stageName(save.div, save.tier, save.endless),
+      div: stageName(save.div, save.tier, save.endless, save.reborn),
       n: save.cup.race + 1,
       m: cupRaces(save.cup),
     });

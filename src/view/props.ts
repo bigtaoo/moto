@@ -18,16 +18,16 @@ const DARK = 0x26262c;
 const TAIL = 0xff4a36;
 const HEAD = 0xfff2c0;
 const HUB = 0xb4bac2;
-const PAINT = { paint: 1 } as const;
-const CAR_INK = 0.045;
+export const PAINT = { paint: 1 } as const;
+export const CAR_INK = 0.045;
 /** A chamfered box: rounded corners with one segment, cheap enough for a street full of cars. */
-const cbox = (w: number, h: number, d: number, r = 0.08) =>
+export const cbox = (w: number, h: number, d: number, r = 0.08) =>
   prim(`cb:${w},${h},${d},${r}`, () => roundedBox(w, h, d, r));
 const tyre = (r: number, w: number) => new THREE.CylinderGeometry(r, r, w, 12).rotateZ(Math.PI / 2);
 const hub = (r: number, w: number) => new THREE.CylinderGeometry(r, r, w, 8).rotateZ(Math.PI / 2);
 
 /** Wheels, bumpers, lights and plate shared by every car type; `len` is the body length, `y` its middle. */
-function chassis(k: Kit, len: number, y = 0.72): Kit {
+export function chassis(k: Kit, len: number, y = 0.72): Kit {
   const zr = -len / 2;
   const zf = len / 2;
   for (const z of [zr + 0.85, zf - 0.85]) {
@@ -48,7 +48,7 @@ function chassis(k: Kit, len: number, y = 0.72): Kit {
 }
 
 /** Lower body, a glass cabin with painted pillars, and a painted roof slab. */
-function saloon(len: number, cabLen: number, cabZ: number, cabH = 0.54): Kit {
+export function saloon(len: number, cabLen: number, cabZ: number, cabH = 0.54): Kit {
   const k = new Kit(CAR_INK)
     .add(cbox(1.72, 0.6, len, 0.14), 0xffffff, { at: [0, 0.72, 0], ...PAINT })
     .add(cbox(1.58, cabH, cabLen, 0.1), GLASS, { at: [0, 1.02 + cabH / 2, cabZ] })
@@ -120,15 +120,23 @@ export const CAR_SHAPES = CAR_KITS.length;
 /** A car's shape: fixed by its id, so it never changes mid-race, and the sim never hears of it. */
 const carType = (id: number) => (Math.imul(id, 2654435761) >>> 0) % CAR_KITS.length;
 
+/** Car shapes a road has of its own (G18a, zones/pack.ts), by the shape they stand in for: its `key` keeps them apart. */
+export interface OwnCars {
+  key: string;
+  cars: Partial<Record<number, () => Kit>>;
+}
+
 export class Traffic {
   readonly group = new THREE.Group();
   private readonly meshes: THREE.InstancedMesh[];
   private readonly n: number[];
   private readonly col = new THREE.Color();
 
-  constructor() {
+  constructor(own?: OwnCars) {
     this.meshes = CAR_KITS.map((_, i) => {
-      const mesh = new THREE.InstancedMesh(carGeo(i), paintedMaterial(), MAX_CARS);
+      const kit = own?.cars[i];
+      const geo = kit ? cached(`car${i}:${own?.key}`, () => kit().build()) : carGeo(i);
+      const mesh = new THREE.InstancedMesh(geo, paintedMaterial(), MAX_CARS);
       mesh.count = 0;
       mesh.frustumCulled = false;
       mesh.setColorAt(0, this.col.set(0xffffff));

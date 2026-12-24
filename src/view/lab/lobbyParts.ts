@@ -44,7 +44,7 @@ function nextRide(save: Save): string {
   const st = rideState(save, i);
   const how =
     st === 'locked'
-      ? `${icon('lock')} ${t('rideAt', { d: stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length)) })}`
+      ? `${icon('lock')} ${t('rideAt', { d: stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length), 0, save.reborn) })}`
       : save.cash >= v.price
         ? `<em>${t('readyToBuy')}</em>`
         : t('toGo', { n: v.price - save.cash });
@@ -58,7 +58,7 @@ const freeTile = (save: Save): string =>
 /** Where the next cup starts, and the way to move it (3.3.69). Mid-cup the stage is settled, so it hides. */
 function nextStop(save: Save): string {
   if (save.cup.race > 0 || reached(save) === 0) return '';
-  const here = stageName(save.div, save.tier, save.endless);
+  const here = stageName(save.div, save.tier, save.endless, save.reborn);
   return `<div class="tl"><span>${icon('flag')} ${t('nextStop')}</span><span><b>${here}</b><button class="x2 stopgo">${t('swap')}</button></span></div>`;
 }
 

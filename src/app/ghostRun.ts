@@ -8,7 +8,7 @@
 
 import { Playback } from '../sim/replay';
 import { ghostHook, type GhostRide, type RaceRun } from './race';
-import { ghostStore, slotOf, sameRoad } from '../ghostStore';
+import { ghostStore, slotOf, sameRoad, trackOf } from '../ghostStore';
 import { finTicks, toGhost, toReplay } from '../ghostCode';
 import { dareCode, ghostNews, type News } from '../challenge';
 import { dailyScore, dailyOpts } from '../dailyDay';
@@ -55,7 +55,7 @@ export class GhostRun implements GhostRide {
 // a friend dared the player to is ridden on the friend's. The daily is the day's road whatever happens.
 ghostHook.road = (opts) => {
   const dare = ghostNews.dare;
-  if (dare && !dare.daily && dare.div === opts.div && dare.tier === opts.tier && !opts.mutator) {
+  if (dare && !dare.daily && dare.div === trackOf(opts) && dare.tier === opts.tier && !opts.mutator) {
     opts.seed = dare.seed;
     return;
   }
@@ -107,7 +107,7 @@ ghostHook.keep = (run, daily) => {
   const o = rec.opts;
   const dare = ghostNews.dare;
   const took =
-    dare && dare.daily === daily && dare.div === o.div && dare.tier === o.tier
+    dare && dare.daily === daily && dare.div === trackOf(o) && dare.tier === o.tier
       ? daily
         ? dailyOpts(dare.seed).seed === o.seed
         : dare.seed === o.seed
@@ -121,7 +121,7 @@ ghostHook.keep = (run, daily) => {
     dare: took && dare ? { val: dare.val, beat: s > 0 && (daily ? s > dare.val : s < dare.val) } : null,
     code:
       s > 0
-        ? dareCode({ daily, seed: daily ? dayOf(o.seed) : o.seed, div: o.div ?? 0, tier: o.tier ?? 0, val: s })
+        ? dareCode({ daily, seed: daily ? dayOf(o.seed) : o.seed, div: trackOf(o), tier: o.tier ?? 0, val: s })
         : null,
   };
   ghostNews.last = news;

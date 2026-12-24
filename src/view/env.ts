@@ -5,11 +5,14 @@
 import type { Division } from '../sim/ladder';
 
 /** What the far ring of the sky shows (sky.ts). */
-export type Skyline = 'hills' | 'mesas' | 'woods' | 'peaks' | 'sea';
+export type Skyline = 'hills' | 'mesas' | 'woods' | 'peaks' | 'sea' | 'town';
 /** A tree's shape (treeModels.ts, T09 3.3.128). */
 export type Tree = 'oak' | 'poplar' | 'acacia' | 'shrub' | 'maple' | 'birch' | 'fir' | 'pine' | 'cypress' | 'bush';
+/** A landmark of a road that comes with a licence class (G18a): its model and its rule are in that road's pack (zones/). */
+export type PackMark = 'crane' | 'ship' | 'shed' | 'mart' | 'pylon' | 'lamp' | 'shelter' | 'dancer';
 /** A landmark by the road (landmarks.ts). */
-export type Mark =
+export type Mark = CoreMark | PackMark;
+export type CoreMark =
   | 'farm'
   | 'windmill'
   | 'hay'
@@ -32,7 +35,7 @@ export type Mark =
 /** The time of day a race is lit for (daytime.ts, T09). */
 export type Daytime = 'morning' | 'noon' | 'dusk' | 'night';
 /** What falls or flies round the camera (weather.ts); null: a clear day. */
-export type Weather = 'dust' | 'leaves' | 'snow' | 'gulls' | 'fluff' | 'fireflies' | null;
+export type Weather = 'dust' | 'leaves' | 'snow' | 'gulls' | 'fluff' | 'fireflies' | 'rain' | null;
 
 export interface Env {
   sky: number;
@@ -53,6 +56,8 @@ export interface Env {
   trees: number;
   /** The zone's two tree shapes (treeModels.ts), the first the more common. */
   grove: [Tree, Tree];
+  /** How steeply the ground climbs away from the road past 20 m, if not the usual 0.08: a quay and a car park are flat. */
+  rise?: number;
   /** The top of the sky; `sky` is its colour at the horizon, where it meets the fog. */
   zenith: number;
   skyline: Skyline;
@@ -200,5 +205,59 @@ export const ENVS: Record<Division['env'], Env> = {
     clouds: 0.8,
     marks: ['lighthouse', 'neon', 'palm'],
     weather: 'gulls',
+  },
+  // G18a: a container quay, sea on one side (zones/harbour.ts)
+  harbour: {
+    sky: 0xcfe3ea,
+    fogNear: 105,
+    fogFar: 330,
+    hemiSky: 0xffffff,
+    hemiGround: 0x74868e,
+    hemi: 1.25,
+    sun: 0xfff0d8,
+    sunI: 1.5,
+    ground: [0xbdbcb2, 0xa9aaa4],
+    dirt: 0x8d8478,
+    trunk: 0x6a4e38,
+    grove: ['shrub', 'cypress'],
+    leaves: [0x5f8f4e, 0x74a05a, 0x4d8058],
+    trees: 0.14,
+    rise: 0.01,
+    zenith: 0x4f9fd0,
+    skyline: 'sea',
+    far: 0x7893a6,
+    sunDisc: 0xfff8dc,
+    sunAt: [-24, 8, 1.7],
+    cloud: 0xffffff,
+    clouds: 1,
+    marks: ['crane', 'ship', 'shed'],
+    weather: 'gulls',
+  },
+  // G18a: a supermarket's car park, bays and parked cars both sides (zones/lot.ts)
+  lot: {
+    sky: 0xd3e2ec,
+    fogNear: 100,
+    fogFar: 295,
+    hemiSky: 0xffffff,
+    hemiGround: 0x7c7f88,
+    hemi: 1.25,
+    sun: 0xfff2dc,
+    sunI: 1.5,
+    ground: [0x8d9197, 0x7e838a],
+    dirt: 0xa7a59c,
+    trunk: 0x6e4c34,
+    grove: ['oak', 'bush'],
+    leaves: [0x4c9a48, 0x62aa44, 0x3d8850],
+    trees: 0.22,
+    rise: 0.012,
+    zenith: 0x68a8dc,
+    skyline: 'town',
+    far: 0x8c9cae,
+    sunDisc: 0xfff8dc,
+    sunAt: [22, 7, 1.6],
+    cloud: 0xffffff,
+    clouds: 1.1,
+    marks: ['mart', 'pylon', 'lamp', 'shelter', 'dancer'],
+    weather: null,
   },
 };

@@ -270,4 +270,14 @@ export const ID: Table = {
   nmEvents: 'Event',
   // G09
   lab: 'Lab Tabrak',
+  // G18a
+  div5: 'Pelabuhan Derek',
+  div6: 'Parkiran Swalayan',
+  ruleRain: 'Hujan: awas genangan',
+  ruleNight: 'Malam: geng berdua',
+  crashLift: 'FORKLIFT!',
+  crashPuddle: 'TERGELINCIR AIR!',
+  cartHit: 'TROLI!',
+  intoLift: 'MENABRAK FORKLIFT! +${n}',
+  intoPuddle: 'MASUK GENANGAN! +${n}',
 };

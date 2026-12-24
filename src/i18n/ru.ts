@@ -270,4 +270,14 @@ export const RU: Table = {
   nmEvents: 'События',
   // G09
   lab: 'Краш-лаб',
+  // G18a
+  div5: 'Порт кранов',
+  div6: 'Парковка маркета',
+  ruleRain: 'Дождь: берегись луж',
+  ruleNight: 'Ночь: банды по двое',
+  crashLift: 'ПОГРУЗЧИК!',
+  crashPuddle: 'АКВАПЛАНИРОВАНИЕ!',
+  cartHit: 'ТЕЛЕЖКИ!',
+  intoLift: 'В ПОГРУЗЧИК! +${n}',
+  intoPuddle: 'В ЛУЖУ! +${n}',
 };

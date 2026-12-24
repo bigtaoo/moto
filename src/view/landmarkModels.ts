@@ -105,7 +105,8 @@ function pumpjack(): THREE.BufferGeometry {
   return k.build();
 }
 
-const BUILD: Record<Mark, () => THREE.BufferGeometry> = {
+/** Every kind's model; a road's pack adds its own (zones/packs.ts). */
+export const BUILD: Partial<Record<Mark, () => THREE.BufferGeometry>> = {
   farm,
   windmill,
   hay,
@@ -118,7 +119,7 @@ const BUILD: Record<Mark, () => THREE.BufferGeometry> = {
 
 /** The model for a landmark, built on first use and kept across races. */
 export function markGeo(m: Mark): THREE.BufferGeometry {
-  return cached(`mark:${m}`, BUILD[m]);
+  return cached(`mark:${m}`, BUILD[m] as () => THREE.BufferGeometry);
 }
 
 /** A lighthouse's lamp room, lit. */
@@ -142,7 +143,7 @@ function neonGlow(): THREE.BufferGeometry {
   return k.build();
 }
 
-const GLOW: Partial<Record<Mark, () => THREE.BufferGeometry>> = { lighthouse: lighthouseGlow, neon: neonGlow };
+export const GLOW: Partial<Record<Mark, () => THREE.BufferGeometry>> = { lighthouse: lighthouseGlow, neon: neonGlow };
 
 /** The lit parts of a landmark, drawn unlit (glowMaterial) over its model; null for most kinds. */
 export function glowGeo(m: Mark): THREE.BufferGeometry | null {

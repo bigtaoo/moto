@@ -276,6 +276,16 @@ export const EN = {
   nmEvents: 'Events',
   // G09
   lab: 'Crash Lab',
+  // G18a
+  div5: 'Crane Harbour',
+  div6: 'Trolley Park',
+  ruleRain: 'Rain: mind the puddles',
+  ruleNight: 'Night: gangs in pairs',
+  crashLift: 'FORKLIFT!',
+  crashPuddle: 'AQUAPLANED!',
+  cartHit: 'TROLLEYS!',
+  intoLift: 'INTO THE FORKLIFT! +${n}',
+  intoPuddle: 'INTO THE PUDDLE! +${n}',
 };
 
 export type Key = keyof typeof EN;

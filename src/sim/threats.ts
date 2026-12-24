@@ -5,6 +5,7 @@ import * as C from './config';
 import { clamp, type Rider, type Side } from './types';
 import type { World } from './world';
 import { nearestLane } from './lanes';
+import { NIGHT } from './roads';
 
 export function leaderThreats(w: World): void {
   const p = w.lead;
@@ -15,15 +16,21 @@ export function leaderThreats(w: World): void {
     const f = w.riders[r.foe];
     if (r.z < f.z - C.GANG.goneAt || f.finished || f.state === 'away') r.state = 'away';
   }
-  const leading = p.state === 'ride' && !p.finished && prog > C.LEADER.startAt && w.placeOf(p) === 1;
+  // G18a, night: the first pair is out before anyone has a lead to defend
+  // ... and they keep coming for a rider who never leads
+  const dark = w.night && w.tick >= NIGHT.openAt * C.TICK_HZ;
+  const first1 = w.placeOf(p) === 1;
+  const leading = p.state === 'ride' && !p.finished && (dark || (prog > C.LEADER.startAt && first1));
   if (!leading) {
-    w.threatCd = Math.max(w.threatCd, Math.round(C.LEADER.firstDelay * C.TICK_HZ));
+    const wait = w.night ? NIGHT.settle : C.LEADER.firstDelay;
+    w.threatCd = Math.max(w.threatCd, Math.round(wait * C.TICK_HZ));
     return;
   }
   // one threat at a time; the calm is counted from when the last one ends
   if (w.riders.some((r) => r.huntT > 0 || (r.thug && r.state !== 'away'))) return;
   if (--w.threatCd > 0) return;
-  const first = w.nextThreat;
+  // the hunt is for the leader; the thugs of the night are for anyone
+  const first = dark && !first1 ? 'ambush' : w.nextThreat;
   const second = first === 'hunt' ? 'ambush' : 'hunt';
   const start = (k: 'hunt' | 'ambush') => (k === 'hunt' ? startHunt(w) : startAmbush(w, prog));
   const done = start(first) ? first : start(second) ? second : null;
@@ -63,7 +70,7 @@ export function startAmbush(w: World, prog: number): boolean {
   const G = C.GANG;
   if (p.z + G.spawnAhead > w.length - 60) return false;
   const free = w.riders.filter((r) => r.thug && r.state === 'away');
-  const n = Math.min(free.length, prog >= G.pairFrom ? 2 : 1);
+  const n = Math.min(free.length, w.night || prog >= G.pairFrom ? 2 : 1);
   if (n === 0) return false;
   const first: Side = w.aiRng.float() < 0.5 ? 1 : -1;
   // a pair works together: from both sides at once, or the far one cuts in front while the near one strikes
@@ -79,11 +86,17 @@ export function startAmbush(w: World, prog: number): boolean {
     r.cutId = -1;
     r.vx = r.latV = 0;
     r.speed = r.pace = p.speed * G.lurk;
+    if (w.night) {
+      // quick enough for whoever they wait for
+      r.top = Math.max(r.top, p.top + NIGHT.top);
+    }
     r.hp = r.maxHp;
     r.invT = r.atkT = r.atkCd = r.hitT = r.downT = r.runT = r.rubT = r.gangT = r.intentT = r.escT = r.bandT = 0;
+    // the dark hides them till they pull out: no car clips one that is only waiting
+    if (w.night) r.invT = NIGHT.hid;
     r.gang = 'lurk';
     r.role = n === 1 ? 'strike' : pincer ? 'pincer' : k === 0 ? 'strike' : 'block';
-    r.weapon = k === 0 && prog >= G.batFrom ? 'bat' : 'pan';
+    r.weapon = w.night || (k === 0 && prog >= G.batFrom) ? 'bat' : 'pan';
     r.foe = p.id;
     r.foeSide = side;
     r.foeOff = C.AI.sideOff[0] + (C.AI.sideOff[1] - C.AI.sideOff[0]) * w.aiRng.float() + C.WEAPON[r.weapon].reach * 0.6;

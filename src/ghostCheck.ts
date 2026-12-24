@@ -10,6 +10,7 @@
 import { TICK_HZ, TIME_CAP_S, type WeaponKind } from './sim/config';
 import { MUTATORS } from './sim/fun';
 import { DIVISIONS, TIERS, VEHICLES } from './sim/ladder';
+import { NEW_ROADS, OLD_ROADS } from './sim/roads';
 import type { Upgrades, WorldOpts } from './sim/types';
 import { unpackRows, type Ghost } from './ghostCode';
 
@@ -42,6 +43,7 @@ const OPTS: { [K in keyof WorldOpts]-?: (v: unknown) => boolean } = {
   nemesis: (v) => int(v, 0, 99),
   length: (v) => num(v, 1, 1e6),
   div: (v) => int(v, 0, DIVISIONS.length - 1),
+  road: (v) => int(v, 0, OLD_ROADS + NEW_ROADS.length - 1),
   tier: (v) => int(v, 0, TIERS.length - 1),
   endless: (v) => int(v, 0, 9999),
   vehicle: (v) => int(v, 0, VEHICLES.length - 1),

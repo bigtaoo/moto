@@ -6,7 +6,7 @@
  * Bump on any change to the race rules that alters what a seed plus inputs produce, and record the new
  * golden hash in world.test.ts. Replays and (later) online rooms only mix the same version.
  */
-export const SIM_VERSION = 54;
+export const SIM_VERSION = 55;
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
@@ -147,7 +147,7 @@ export const STEAL = { player: 0.35, ai: 0.15 };
  * further), then the rider gets up (slowly, and with some clowning about) and runs back to it.
  */
 export const DOWN = {
-  lie: { ko: 30, car: 40, wall: 36, cones: 36, oil: 36, cow: 40 }, // ticks on the ground at least before getting up
+  lie: { ko: 30, car: 40, wall: 36, cones: 36, oil: 36, cow: 40, lift: 40, puddle: 36 }, // ticks on the ground at least before getting up
   stand: 1.7, // seconds getting up and on their feet before the run (the view: a slow climb up, then a gag)
   body: 20, // m/s² the body slows at ...
   /**

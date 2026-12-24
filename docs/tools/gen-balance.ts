@@ -38,6 +38,7 @@ import * as EV from '../../src/events';
 import * as WB from '../../src/welcome';
 import { MP_BEAT, MP_PRIZE, mpPay } from '../../src/mpPrize';
 import { growTables } from './growTables';
+import { roadTables } from './roadTables';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', '平衡表.md');
 const md: string[] = [];
@@ -142,7 +143,7 @@ const fullSteer = C.PLAYER_BASE.steer + L.UPGRADE_STEP.steer * L.UPGRADE_MAX.ste
 const push = (k: number, steer: number) =>
   Math.min(C.BEND.max, C.BEND.push * C.PLAYER_BASE.top ** 2 * k * (C.PLAYER_BASE.steer / steer));
 p(...head('路形', '弯的曲率（1/m）', '峰值上限', `基础车速 ${n(C.PLAYER_BASE.top)} m/s 的峰值推力`, '操控满级'));
-for (const z of ['rookie', 'meadow', 'desert', 'autumn', 'snow', 'dusk'] as const) {
+for (const z of ['rookie', 'meadow', 'desert', 'autumn', 'snow', 'dusk', 'harbour', 'lot'] as const) {
   const sh = SHAPES[z];
   const top = Math.min(sh.k[1], K_CAP, sh.kCap ?? K_CAP);
   p(
@@ -244,6 +245,8 @@ p(
   `生涯之后（Legend 最高级别每拿一次冠军 +1 级）：每级对手 +${E.top} m/s、mind +${E.mind}（最多 +${E.mindMax}）、每 ${E.hpEvery} 级 +1 hp、车流 +${n(E.traffic * 100)}%（最多 ${E.trafficMax} 级）、奖金 +${n(E.prize * 100)}%。`,
   '',
 );
+
+p(...roadTables(row, head, n));
 
 p('## 奖金（第一个级别的钱，乘以该站奖金倍数）', '');
 p(...head('名次', ...C.PRIZE.map((_, i) => String(i + 1))));

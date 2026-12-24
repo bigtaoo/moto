@@ -30,6 +30,8 @@ import { contacts } from './contacts';
 import { crownBoss } from './stunts';
 import { updateBoss } from './bossMove';
 import { placeHazards, updateHazards } from './hazards';
+import { placePuddles } from './puddles';
+import { CLASS_RULES } from './roads';
 import { MUTATOR, type Mutator } from './fun';
 import { updateTraffic } from './traffic';
 import { updatePatrol } from './patrol';
@@ -170,6 +172,9 @@ export class World {
   declare readonly more?: readonly MoreSeat[];
   /** The player's progression (WorldOpts.build). Never set without one, for the same reason. */
   declare readonly build?: Build;
+  /** The licence class's rules (G18a, roads.ts). Set only when they hold, for the same reason. */
+  declare readonly rain?: true;
+  declare readonly night?: true;
   /** What each side's last blow left over (build.ts `land`): the player's, the field's. */
   declare due?: [number, number];
 
@@ -182,7 +187,16 @@ export class World {
     const mut = this.mutator;
     const bats = mut === 'bats';
     this.divIndex = clamp(Math.floor(opts.div ?? 0), 0, L.DIVISIONS.length - 1);
-    this.div = L.stage(this.divIndex, Math.floor(opts.tier ?? 0), opts.endless ?? 0, lab ? opts.cls : 0);
+    this.div = L.stage(
+      this.divIndex,
+      Math.floor(opts.tier ?? 0),
+      opts.endless ?? 0,
+      lab ? opts.cls : 0,
+      multi ? undefined : opts.road,
+    );
+    const rules = lab && opts.cls && opts.road === undefined ? CLASS_RULES[opts.cls] : {};
+    if (rules.rain) (this as { rain?: true }).rain = true;
+    if (rules.night) (this as { night?: true }).night = true;
     if (lab && opts.build) (this as { build?: Build }).build = opts.build;
     this.rookie = multi ? -1 : Math.floor(opts.rookie ?? -1);
     const rk = this.chase ? -1 : this.rookie;
@@ -221,6 +235,7 @@ export class World {
     if (opts.boss && !this.chase) crownBoss(this);
     openRoad(this, rk, bats);
     placeHazards(this);
+    if (this.rain) placePuddles(this);
   }
 
   /** Seat 0's rider: the player, in single player. */

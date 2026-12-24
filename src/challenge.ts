@@ -8,6 +8,7 @@
 // `payload` (bridge.platform.payload, from the page's ?payload=), which that page reads.
 
 import { DIVISIONS, TIERS } from './sim/ladder';
+import { NEW_ROADS } from './sim/roads';
 import { TICK_HZ } from './sim/config';
 import { live } from './platform';
 
@@ -15,6 +16,7 @@ export interface Dare {
   daily: boolean;
   /** A free race's seed, or the daily's day. */
   seed: number;
+  /** The track: a division, or past those a licence class's road (src/ghostStore.ts trackOf). */
   div: number;
   tier: number;
   /** The tick the line was crossed on (free), or the score (daily). */
@@ -32,7 +34,7 @@ export function readDare(text: unknown): Dare | null {
   if (!m) return null;
   const n = (s: string) => parseInt(s, 36);
   const d: Dare = { daily: m[1].toUpperCase() === 'D', seed: n(m[2]), div: n(m[3]), tier: n(m[4]), val: n(m[5]) };
-  return d.div < DIVISIONS.length && d.tier < TIERS.length && d.seed > 0 && d.val > 0 ? d : null;
+  return d.div < DIVISIONS.length + NEW_ROADS.length && d.tier < TIERS.length && d.seed > 0 && d.val > 0 ? d : null;
 }
 
 /** A free race's result as the code and the card show it: seconds to the tenth. */

@@ -29,7 +29,7 @@ describe('weather (3.3.103)', () => {
     const sc = new THREE.Vector3();
     for (const name of ['desert', 'autumn', 'snow', 'dusk'] as const) {
       const env = ENVS[name];
-      const k = KINDS[env.weather!];
+      const k = KINDS[env.weather!]!;
       const [bw, bh, bd] = k.box;
       const fade = k.fade ?? [FADE, FADE, FADE];
       for (const [z, t] of [

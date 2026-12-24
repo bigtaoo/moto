@@ -9,12 +9,15 @@ import { tl } from '../i18n/late';
 import { scenes, stakes, FREE_BACK, type Free, type Scene } from '../free';
 import { reached } from '../garageRules';
 import type { Save } from '../meta';
-import { ghostBlock, ghostMark, wireGhost } from './freeGhost';
+import { ghostBlock, ghostMark, wireGhost, type Stage } from './freeGhost';
 
 /** One stage as a tile: its name, the odds it pays at, and a mark on the one the cup is at. */
 const sceneTile = (s: Scene, i: number, odds: boolean, mark = ''): string =>
   `<button class="shift pick${s.here ? ' on' : ''}" data-i="${i}"><span>${icon('flag')} ${s.name}</span>
     <small>${s.here ? tl('sceneHere') : odds ? tl('sceneOdds', { n: s.edge.toFixed(1) }) : tl('scenePurse', { n: s.prize.toFixed(1) })}${mark}</small></button>`;
+
+/** The part of a tile a race is made of. */
+const track = (s: Stage): Stage => ({ div: s.div, tier: s.tier, ...(s.road === undefined ? null : { road: s.road }) });
 
 /** Wire every tile on a page to `go`, and close the page behind it. */
 function wirePicks(page: { el: HTMLElement; close: () => void }, go: (i: number) => void): void {
@@ -45,7 +48,7 @@ export function openFree(app: HTMLElement, save: Save, go: (f: Free) => void): v
       <div class="tiles scenes">${tiles()}</div>${ghostBlock()}`;
   const page = openPage(app, t('freeRace'), body);
   const grid = page.el.querySelector('.scenes') as HTMLElement;
-  const wire = (): void => wirePicks(page, (i) => go({ div: list[i].div, tier: list[i].tier, stake: bet }));
+  const wire = (): void => wirePicks(page, (i) => go({ ...track(list[i]), stake: bet }));
   for (const b of page.el.querySelectorAll<HTMLButtonElement>('.bet')) {
     b.onclick = () => {
       bet = Number(b.dataset.b);
@@ -59,13 +62,13 @@ export function openFree(app: HTMLElement, save: Save, go: (f: Free) => void): v
   // S15: a friend's dare is ridden for nothing at stake, whatever chip is lit
   wireGhost(page.el, list, (s) => {
     page.close();
-    go({ div: s.div, tier: s.tier, stake: 0 });
+    go({ ...track(s), stake: 0 });
   });
 }
 
 /** Where the next cup runs: this season's divisions, as far as the career has climbed. */
 export function openStop(app: HTMLElement, save: Save, go: (div: number) => void): void {
-  const list = scenes(save).filter((s) => s.tier === save.tier && s.div <= reached(save));
+  const list = scenes(save).filter((s) => s.tier === save.tier && s.div <= reached(save) && s.road === undefined);
   const body = `<p class="ptip">${tl('stopTip')}</p>
     <div class="tiles scenes">${list.map((s, i) => sceneTile(s, i, false)).join('')}</div>`;
   wirePicks(openPage(app, t('stopPick'), body), (i) => go(list[i].div));

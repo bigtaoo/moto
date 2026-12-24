@@ -260,8 +260,7 @@ export const LATE: LateTable = {
   shiftSweep: 'Barrida completa',
   tauntRow: 'Burlas × {n}',
   through: '{o} OTRA VEZ · ¡PASAS! +${n}',
-  // T02 (3.3.118): moved here from the main table, where only lazy screens read them (the garage, the
-  // menu, the launch, the shop, the scenes, the bill): 2.3 kB off the first screen and its language.
+  // T02 (3.3.118): moved here from the main table, only lazy screens read them (2.3 kB off the first screen)
   tuneOn: 'Montado',
   tuneTip:
     'Una puesta a punto dura una carrera e ignora el tope de la temporada. Del segundo nivel en adelante castiga la moto.',
@@ -490,4 +489,8 @@ export const LATE: LateTable = {
   mpAiSeat: 'IA',
   // G04, G08: the looks the lab gives
   ...LOOKS,
+  // G18a
+  hz_lift: 'Carretilla elevadora',
+  hz_cart: 'Carritos sueltos',
+  hz_puddle: 'Charco de lluvia',
 };

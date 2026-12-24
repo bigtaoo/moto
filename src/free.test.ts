@@ -3,7 +3,9 @@ import { OPEN_AT } from './opens';
 import { DIVISIONS, stage } from './sim/ladder';
 import { parseSave } from './meta';
 import { pickDiv, reached } from './garageRules';
-import { freeEdge, freeOpen, freePay, scenes, stakes, STAKE_MIN, FREE_BACK } from './free';
+import { freeEdge, freeOpen, freePay, scenes, stakes, STAKE_MIN, FREE_BACK, type Scene } from './free';
+import { raceOpts } from './raceOpts';
+import { World } from './sim/world';
 
 /** A save standing at a division and tier, having reached `reach` this season. */
 function at(div: number, tier: number, reach = div, cash = 10000) {
@@ -41,6 +43,40 @@ describe('which tracks are open', () => {
   it('names the stages the way the cup does', () => {
     const list = scenes(at(0, 1));
     expect(list[0].name).toBe(stage(0, 0).name);
+  });
+
+  it('adds the licence classes’ roads as they come, in every season open, and keeps the old ones (G18a)', () => {
+    const save = at(1, 1, 2);
+    const roads = () => scenes(save).filter((s) => s.road !== undefined);
+    const old = scenes(save);
+    expect(roads()).toEqual([]);
+    save.reborn = 1;
+    expect(roads().map((s) => [s.tier, s.road])).toEqual([
+      [0, 5],
+      [1, 5],
+    ]);
+    save.reborn = 2;
+    expect(roads().map((s) => s.road)).toEqual([5, 6, 5, 6]);
+    expect(roads().map((s) => s.name)).toEqual(expect.arrayContaining(['Crane Harbour', 'Trolley Park']));
+    save.reborn = 7; // no more roads than there are
+    expect(roads()).toHaveLength(4);
+    expect(scenes(save).filter((s) => s.road === undefined)).toEqual(old);
+    expect(scenes(save).filter((s) => s.here)).toHaveLength(1);
+  });
+
+  it('races a picked road at its division’s pace, without a class’s rules (G18a)', () => {
+    const save = at(1, 1, 2);
+    save.reborn = 2;
+    const s = scenes(save).find((x) => x.road === 6 && x.tier === 1) as Scene;
+    const free = { div: s.div, tier: s.tier, road: s.road, stake: 0 };
+    const w = new World(raceOpts(save, { chase: false, free, n: 1 }));
+    expect(w.div.env).toBe('lot');
+    expect(w.div.prize).toBe(s.prize);
+    expect(w.div.top).toBe(stage(0, 1).top);
+    expect(w.night).toBeFalsy();
+    expect(w.rain).toBeFalsy();
+    const old = raceOpts(save, { chase: false, free: { div: 0, tier: 0, stake: 0 }, n: 1 });
+    expect('road' in old).toBe(false);
   });
 });
 

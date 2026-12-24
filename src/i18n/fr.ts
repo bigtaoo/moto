@@ -270,4 +270,14 @@ export const FR: Table = {
   nmEvents: 'Événements',
   // G09
   lab: 'Labo de crash',
+  // G18a
+  div5: 'Port des Grues',
+  div6: 'Parking du Super',
+  ruleRain: 'Pluie : gare aux flaques',
+  ruleNight: 'Nuit : gangs par deux',
+  crashLift: 'CHARIOT ÉLÉVATEUR !',
+  crashPuddle: 'AQUAPLANING !',
+  cartHit: 'LES CADDIES !',
+  intoLift: 'DANS LE CHARIOT ! +${n}',
+  intoPuddle: 'DANS LA FLAQUE ! +${n}',
 };

@@ -270,4 +270,14 @@ export const ZH: Table = {
   nmEvents: '限时活动',
   // G09
   lab: '试验所',
+  // G18a
+  div5: '吊机港口',
+  div6: '超市停车场',
+  ruleRain: '雨天：小心积水',
+  ruleNight: '夜战：帮派成对埋伏',
+  crashLift: '撞上叉车！',
+  crashPuddle: '积水打滑！',
+  cartHit: '撞上购物车！',
+  intoLift: '撞上叉车！+${n}',
+  intoPuddle: '滑进积水！+${n}',
 };

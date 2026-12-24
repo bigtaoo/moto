@@ -63,7 +63,7 @@ export const START = 140;
 const BEFORE = 400;
 const AFTER = 1000;
 
-export type Zone = 'meadow' | 'desert' | 'autumn' | 'snow' | 'dusk';
+export type Zone = 'meadow' | 'desert' | 'autumn' | 'snow' | 'dusk' | 'harbour' | 'lot';
 
 /**
  * The race's road: the zone's own, except in the rookie cup (a new player's first races, the same span as
@@ -121,6 +121,30 @@ export const SHAPES: Record<Zone | 'gentle' | 'rookie', BendShape> = {
     hillL: [130, 180],
     gap: [0, 60],
     crest: 0.55,
+  },
+  // G18a. The quays: dead straight along the stacks, then a short hard corner round the end of one; flat
+  harbour: {
+    k: [0.0068, 0.0082],
+    bend: [80, 130],
+    straight: [120, 240],
+    sMax: 0.45,
+    flip: 0.6,
+    hillA: [0.6, 1.4],
+    hillL: [150, 220],
+    gap: [140, 320],
+    crest: 0.5,
+  },
+  // G18a. The car park: in and out between the rows, over the humps
+  lot: {
+    k: [0.0058, 0.0075],
+    bend: [80, 130],
+    straight: [10, 60],
+    sMax: 0.4,
+    flip: 0.95,
+    hillA: [0.9, 1.8],
+    hillL: [90, 130],
+    gap: [30, 110],
+    crest: 0.85,
   },
   // the coast road: long sweepers, nearly flat
   dusk: {

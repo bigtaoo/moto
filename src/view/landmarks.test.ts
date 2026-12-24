@@ -5,8 +5,8 @@ import { DIVISIONS } from '../sim/ladder';
 import { Prng } from '../sim/rng';
 import { Road } from '../sim/road';
 import { Bend, SHAPES } from '../sim/bend';
-import { ENVS } from './env';
-import { Landmarks, PROPS, RULES, footing, keepOut, matrixOf, nearTrail, plan, shown } from './landmarks';
+import { ENVS, type Mark } from './env';
+import { Landmarks, PROPS, RULES, footing, keepOut, matrixOf, nearTrail, plan, shown, type Rule } from './landmarks';
 import { useBend } from './road';
 import { groundAt } from './track';
 
@@ -18,6 +18,8 @@ import { groundAt } from './track';
 const ZONES = DIVISIONS.map((d, i) => ({ d, i })).filter(
   ({ d }, i) => DIVISIONS.findIndex((e) => e.env === d.env) === i,
 );
+
+const rule = (k: Mark) => RULES[k] as Rule;
 
 function course(div: number, seed: number) {
   const d = DIVISIONS[div];
@@ -46,7 +48,7 @@ describe('landmarks (3.3.102)', () => {
         const spots = plan(env, seed, RACE_LEN, road);
         expect(spots.length).toBeGreaterThan(20);
         for (const s of spots) {
-          expect(Math.abs(s.x) - s.r).toBeGreaterThanOrEqual(RULES[s.kind].small ? ROAD_HALF + 6 : 30);
+          expect(Math.abs(s.x) - s.r).toBeGreaterThanOrEqual(rule(s.kind).small ? ROAD_HALF + 6 : 30);
           expect(nearTrail(road, RACE_LEN, s.x, s.z, s.r)).toBe(false);
         }
         let crowded = 0;
@@ -64,7 +66,7 @@ describe('landmarks (3.3.102)', () => {
         useBend(bend);
         for (const s of plan(env, seed, RACE_LEN, road)) {
           const at = new THREE.Vector3().setFromMatrixPosition(matrixOf(s, o));
-          if (RULES[s.kind].upright) {
+          if (rule(s.kind).upright) {
             // the model's own y = 0 is at or under the ground all over its footprint
             const r = Math.max(s.r, 0.5);
             for (const dx of [-r, 0, r])
@@ -97,7 +99,7 @@ describe('landmarks (3.3.102)', () => {
       expect(plan(env, 9, RACE_LEN, road)).toEqual(a);
       expect(plan(env, 10, RACE_LEN, road)).not.toEqual(a);
       const out = keepOut(a);
-      for (const s of a) if (!RULES[s.kind].grove) expect(out(s.x, s.z)).toBe(true);
+      for (const s of a) if (!rule(s.kind).grove) expect(out(s.x, s.z)).toBe(true);
       expect(out(0, 500)).toBe(false);
     }
   });
@@ -116,10 +118,10 @@ describe('landmarks (3.3.102)', () => {
     for (const { i } of ZONES) {
       const { env, road } = course(i, 4);
       const all = plan(env, 4, RACE_LEN, road);
-      const small = (t: number) => shown(all, t).filter((s) => RULES[s.kind].small).length;
+      const small = (t: number) => shown(all, t).filter((s) => rule(s.kind).small).length;
       expect(small(0)).toBeLessThan(small(5) * 0.7);
       expect(shown(all, 5)).toEqual(all);
-      expect(shown(all, 0).filter((s) => !RULES[s.kind].small)).toEqual(all.filter((s) => !RULES[s.kind].small));
+      expect(shown(all, 0).filter((s) => !rule(s.kind).small)).toEqual(all.filter((s) => !rule(s.kind).small));
     }
   });
 

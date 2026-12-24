@@ -26,15 +26,16 @@ import { CUT } from '../sim/roadConfig';
 import { Prng } from '../sim/rng';
 import type { Road } from '../sim/road';
 import { Chunks } from './chunks';
-import type { Env, Mark } from './env';
+import type { CoreMark, Env, Mark, PackMark } from './env';
 import { glowGeo, glowMaterial, markGeo } from './landmarkModels';
 import { type Moving, Movers } from './movers';
 import { toWorld, yawAt } from './road';
 import { kitMaterial } from './toon';
 import { groundAt } from './track';
+import type { ZonePack } from './zones/pack';
 
 /** How each kind is laid out: metres of road per one, how far out (|x|), the ground it takes (radius), its size. */
-interface Rule {
+export interface Rule {
   every: number;
   x: [number, number];
   r: number;
@@ -42,15 +43,17 @@ interface Rule {
   upright: boolean;
   /** Scale range. */
   s: [number, number];
-  /** Turned to show its front to the camera (+pi), or any way at all. */
-  facing: 'front' | 'side' | 'any';
+  /** Turned to show its front to the camera (+pi), square to the road ('road': its front to it), or any way at all. */
+  facing: 'front' | 'side' | 'any' | 'road';
+  /** G18a: on the pack's own side of the road only (the harbour's water, or its land: ZonePack.side). */
+  side?: 1 | -1;
   /** Cut on the cheapest tiers (small things in numbers). */
   small?: boolean;
   /** A tree may stand next to it (it is a plant itself): not in `keepOut`. */
   grove?: boolean;
 }
 
-export const RULES: Record<Mark, Rule> = {
+export const RULES: Record<CoreMark, Rule> & Partial<Record<PackMark, Rule>> = {
   farm: { every: 360, x: [46, 64], r: 13, upright: true, s: [0.95, 1.1], facing: 'front' },
   windmill: { every: 460, x: [40, 58], r: 8, upright: true, s: [0.9, 1.1], facing: 'front' },
   hay: { every: 55, x: [17, 40], r: 3, upright: false, s: [0.85, 1.15], facing: 'any', small: true },
@@ -112,30 +115,36 @@ export const thinAt = (tier: number) => Math.min(1, 0.5 + tier * 0.1);
  * Where everything in `env.marks` and PROPS stands along a course, deterministic in `seed`, the same on
  * every tier (see `shown`).
  */
-export function plan(env: Env, seed: number, length: number, R: Road): Spot[] {
+export function plan(env: Env, seed: number, length: number, R: Road, pack?: ZonePack): Spot[] {
   const rnd = new Prng(seed * 53 + 11);
   const out: Spot[] = [];
   const end = length + PAST;
   for (const kind of [...env.marks, ...PROPS]) {
     const rule = RULES[kind];
+    if (!rule) continue; // a road whose pack isn't here
     // big ones start past FIRST, alternating sides, a jittered gap apart; small ones are scattered, and start
     // at once unless they are rarer than FIRST (the dummies by the road: none in the opening frame)
     let z = rule.small && rule.every < FIRST ? 30 : FIRST + rnd.float() * rule.every * 0.5;
     let side = rnd.float() < 0.5 ? -1 : 1;
+    const own = rule.side && pack?.side ? rule.side * pack.side(seed) : 0;
     // the n-th small one of a kind is left out below the golden-ratio fraction of n: evenly, with no draw
     let n = 0;
     while (z < end) {
       const s = rule.s[0] + rnd.float() * (rule.s[1] - rule.s[0]);
       const r = kind === 'mesa' ? s : rule.r * s;
+      if (own) side = own;
       const x = side * (rule.x[0] + rnd.float() * (rule.x[1] - rule.x[0]));
       const h = kind === 'mesa' ? s * (0.55 + rnd.float() * 0.35) : s;
       const yaw =
         rule.facing === 'any'
           ? rnd.float() * Math.PI * 2
-          : (rnd.float() - 0.5) * 0.5 + (rule.facing === 'front' ? Math.PI : 0);
+          : rule.facing === 'road'
+            ? (side * Math.PI) / 2
+            : (rnd.float() - 0.5) * 0.5 + (rule.facing === 'front' ? Math.PI : 0);
       const ok =
         Math.abs(x) - r >= (rule.small ? ROAD_HALF + 6 : 30) &&
         !nearTrail(R, length, x, z, r) &&
+        !(!own && pack?.off?.(x, r, seed)) &&
         !out.some((o) => (o.x - x) ** 2 + (o.z - z) ** 2 < (o.r + r + 2) ** 2);
       const cut = rule.small ? (++n * 0.6180339887) % 1 : 0;
       if (ok) out.push({ kind, x, z, r, s, h, yaw, cut });
@@ -157,7 +166,7 @@ export function shown(spots: readonly Spot[], tier: number): Spot[] {
  * (cactus, palm). Given every spot, not a tier's share, so the trees are the same on every tier.
  */
 export function keepOut(spots: readonly Spot[]): (x: number, z: number) => boolean {
-  const big = spots.filter((s) => !RULES[s.kind].grove);
+  const big = spots.filter((s) => !RULES[s.kind]?.grove);
   return (x, z) => big.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < (s.r + 2.5) ** 2);
 }
 
@@ -195,10 +204,11 @@ const SINK: Partial<Record<Mark, number>> = { cactus: 0.15 };
 
 /** One spot's model matrix, stood on the course as it is bent now. */
 export function matrixOf(s: Spot, o: THREE.Object3D): THREE.Matrix4 {
-  if (RULES[s.kind].upright) {
+  const rule = RULES[s.kind] as Rule;
+  if (rule.upright) {
     toWorld(s.x, 0, s.z, o.position);
     o.position.y = footing(s) - (SINK[s.kind] ?? 0.12);
-    o.rotation.set(0, (RULES[s.kind].facing === 'any' ? 0 : yawAt(s.z)) + s.yaw, 0);
+    o.rotation.set(0, (rule.facing === 'any' ? 0 : yawAt(s.z)) + s.yaw, 0);
   } else {
     // tilted to the ground (as place() tilts a car to the road: sim +x is world -x, so a rise toward sim -x is
     // a positive roll), let down to the lowest of it, then turned its own way about its tilted up
@@ -212,6 +222,13 @@ export function matrixOf(s: Spot, o: THREE.Object3D): THREE.Matrix4 {
   else o.scale.setScalar(s.s);
   o.updateMatrix();
   return o.matrix.clone();
+}
+
+/** G18a: what a road's pack puts along it besides, where its trees may not grow, and whether its lamps are lit. */
+export interface Beside {
+  dark: boolean;
+  dress(C: Chunks): void;
+  bare(x: number): boolean;
 }
 
 /**
@@ -229,10 +246,15 @@ export class Landmarks {
   private readonly C = new Chunks();
 
   /** `all`: the whole layout (plan); `tier`: the quality tier, which decides how many small ones are built. */
-  constructor(all: Spot[], tier: number) {
+  constructor(
+    all: Spot[],
+    tier: number,
+    private readonly pack?: Beside,
+  ) {
     this.group = this.C.group;
     this.group.name = 'landmarks';
-    this.keepOut = keepOut(all);
+    const taken = keepOut(all);
+    this.keepOut = pack ? (x, z) => pack.bare(x) || taken(x, z) : taken;
     this.spots = shown(all, tier);
   }
 
@@ -246,10 +268,11 @@ export class Landmarks {
       const items = spots.map((s) => ({ z: s.z, m: matrixOf(s, o) }));
       this.C.sliced(markGeo(kind), kitMaterial(), items);
       // the lit parts (a lighthouse's lamp, a sign's neon) draw unlit, in a second mesh where there are any
-      const glow = glowGeo(kind);
+      const glow = this.pack?.dark === false ? null : glowGeo(kind);
       if (glow) this.C.sliced(glow, glowMaterial(), items);
       spots.forEach((s, i) => moving.push({ kind, m: items[i].m, x: s.x, z: s.z }));
     }
+    this.pack?.dress(this.C);
     this.C.seal();
     this.movers = new Movers(moving);
     if (this.movers.meshes.length) this.group.add(...this.movers.meshes);

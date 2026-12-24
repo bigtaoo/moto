@@ -33,6 +33,10 @@ export const HAZARDS: readonly string[] = [
   'patrol',
 ];
 
+/** G18a: the hazards that come with a licence class. In the book once met, and not asked for before: nobody in class
+ *  D can meet them, and the page's prize is within everyone's reach. */
+const LATER: readonly string[] = ['lift', 'cart', 'puddle'];
+
 /** What finishing a page gives: a legendary look, or show money. */
 export const PAGE_PRIZE: Record<Page, Look | number> = {
   ach: 20000,
@@ -71,7 +75,7 @@ export function entries(save: Save, c: Col, p: Page): Entry[] {
     case 'w':
       return seenPage(c, 'w', WEAPONS);
     case 'h':
-      return seenPage(c, 'h', HAZARDS);
+      return seenPage(c, 'h', [...HAZARDS, ...LATER.filter((h) => c.seen.h.includes(h))]);
     case 't':
       return seenPage(c, 't', MUTATORS);
     case 'hat':

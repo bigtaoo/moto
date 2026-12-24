@@ -1,5 +1,4 @@
-// S13: English, the source of every late key (src/i18n/late.ts). Same rules as src/i18n/en.ts: `{name}`
-// placeholders, money written `${n}`.
+// S13: English, the source of every late key (src/i18n/late.ts). Same rules as en.ts: `{name}`, money `${n}`.
 
 import { LOOKS_EN } from './en.looks';
 
@@ -260,8 +259,7 @@ export const LATE_EN = {
   shiftSweep: 'Clean sweep',
   tauntRow: 'Taunts × {n}',
   through: '{o} AGAIN · THROUGH! +${n}',
-  // T02 (3.3.118): moved here from the main table, where only lazy screens read them (the garage, the
-  // menu, the launch, the shop, the scenes, the bill): 2.3 kB off the first screen and its language.
+  // T02 (3.3.118): moved here from the main table, only lazy screens read them (2.3 kB off the first screen)
   tuneOn: 'Fitted',
   tuneTip: 'A tune-up lasts one race and ignores the season cap. Past the first level it dents the ride.',
   repair: 'Repair',
@@ -489,6 +487,10 @@ export const LATE_EN = {
   mpAiSeat: 'AI',
   // G04, G08: the looks the lab gives
   ...LOOKS_EN,
+  // G18a
+  hz_lift: 'Forklift',
+  hz_cart: 'Runaway trolleys',
+  hz_puddle: 'Rain puddle',
 };
 
 export type LateKey = keyof typeof LATE_EN;

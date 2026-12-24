@@ -270,4 +270,14 @@ export const IT: Table = {
   nmEvents: 'Eventi',
   // G09
   lab: 'Crash Lab',
+  // G18a
+  div5: 'Porto delle Gru',
+  div6: 'Parcheggio Market',
+  ruleRain: 'Pioggia: occhio alle pozze',
+  ruleNight: 'Notte: bande in coppia',
+  crashLift: 'MULETTO!',
+  crashPuddle: 'AQUAPLANING!',
+  cartHit: 'CARRELLI!',
+  intoLift: 'CONTRO IL MULETTO! +${n}',
+  intoPuddle: 'NELLA POZZA! +${n}',
 };

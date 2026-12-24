@@ -23,6 +23,8 @@ export const TIMES: Record<Zone, Daytime[]> = {
   autumn: ['noon', 'morning', 'dusk', 'night'],
   snow: ['noon', 'morning', 'dusk', 'night'],
   dusk: ['dusk', 'night', 'morning'],
+  harbour: ['noon', 'morning', 'dusk', 'night'],
+  lot: ['noon', 'morning', 'dusk', 'night'],
 };
 
 /** A colour pulled `t` of the way to `to` (0: as it is). */
@@ -153,6 +155,29 @@ function grade(zone: Zone, time: Exclude<Daytime, 'noon'>): Env {
   };
 }
 
+/**
+ * G18a: a time with the C class's rain over it: the sky, the far ridge and the ground gone to slate, no sun to
+ * speak of, the fog closer. The hills behind stay a step darker than the sky, so the horizon still reads.
+ */
+function wet(e: Env): Env {
+  const slate = e.time === 'night' ? 0x141b2c : e.time === 'noon' ? 0x9aa6b2 : 0x7f8896;
+  return {
+    ...e,
+    sky: pull(e.sky, slate, 0.72),
+    zenith: pull(e.zenith, pull(slate, 0x2a3240, 0.45), 0.75),
+    far: pull(e.far, slate, 0.5),
+    ground: [pull(e.ground[0], slate, 0.3), pull(e.ground[1], slate, 0.4)],
+    cloud: pull(e.cloud, pull(slate, 0x2a3240, 0.25), 0.8),
+    clouds: 1.8,
+    sun: pull(e.sun, slate, 0.4),
+    sunDisc: pull(e.sky, slate, 0.6),
+    sunI: e.sunI * 0.6,
+    fogNear: Math.round(e.fogNear * 0.6),
+    fogFar: Math.round(e.fogFar * 0.8),
+    weather: 'rain',
+  };
+}
+
 const made = new Map<string, Env>();
 
 /**
@@ -160,8 +185,8 @@ const made = new Map<string, Env>();
  * Env changes). The zone's own time is its palette as it was, with the time written on it; the coast's dusk
  * light comes from where the dusk grade puts it.
  */
-export function lit(zone: Zone, time: Daytime): Env {
-  const key = `${zone}/${time}`;
+export function lit(zone: Zone, time: Daytime, rain = false): Env {
+  const key = `${zone}/${time}/${rain}`;
   let e = made.get(key);
   if (!e) {
     const base = ENVS[zone];
@@ -169,6 +194,7 @@ export function lit(zone: Zone, time: Daytime): Env {
       e = { ...base, time, light: time === 'noon' ? NOON_LIGHT : GRADES[time].light };
     else e = grade(zone, time);
     e.weather = weatherAt(zone, time);
+    if (rain) e = wet(e);
     made.set(key, e);
   }
   return e;
@@ -192,7 +218,7 @@ export function timeFor(zone: Zone, slot: number, seed: number): Daytime {
   return list[i % list.length];
 }
 
-/** The Env a race is drawn in. */
-export function raceEnv(zone: Zone, slot: number, seed: number): Env {
-  return lit(zone, timeFor(zone, slot, seed));
+/** The Env a race is drawn in. `rain`, `night`: the licence class's rules (G18a), which the race's look follows. */
+export function raceEnv(zone: Zone, slot: number, seed: number, rain = false, night = false): Env {
+  return lit(zone, night ? 'night' : timeFor(zone, slot, seed), rain);
 }

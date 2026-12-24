@@ -78,7 +78,7 @@ export function openRebirth(save: Save, back: () => void, done: () => void): voi
   const top = TIERS.length - 1;
   el.innerHTML = `<div class="card"><div class="ghead"><h2>${tl('rbHead')}</h2>
     <button class="back">${icon('left')} ${t('back')}</button></div>
-    <p class="rbbody">${tl('rbBody', { stage: stageName(0, 0) })}</p><p class="rbkeep">${tl('rbKeep')}</p>${gets(save)}
+    <p class="rbbody">${tl('rbBody', { stage: stageName(0, 0, 0, save.reborn + 1) })}</p><p class="rbkeep">${tl('rbKeep')}</p>${gets(save)}
     ${ready ? `<button class="primary rbgo">${tl('rbGo')}</button>` : `<div class="rbneed">${icon('lock')} ${tl('rbNeed', { tier: tierName(top), n: rebirthNeed(save) })}</div>`}</div>`;
   need<HTMLButtonElement>(el, '.back').onclick = close;
   el.onclick = (e) => {

@@ -120,7 +120,7 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
       table,
       end: s.end,
       goal: s.end ? undefined : goalOf(save),
-      next: stageName(save.div, save.tier, save.endless),
+      next: stageName(save.div, save.tier, save.endless, save.reborn),
       season: tierName(save.tier),
       plate: (save.pit.plate ?? 0) > today(),
       frame: frameOf(save.reborn),

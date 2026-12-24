@@ -10,7 +10,7 @@ import { Recorder, Playback, type InputRow } from './sim/replay';
 import { SIM_VERSION, TICK_HZ } from './sim/config';
 import { finTicks, packRows, toGhost, toReplay, unpackRows, type Ghost } from './ghostCode';
 import { readGhost } from './ghostCheck';
-import { CAP, GhostStore, evict, sameRoad, slotOf, type Kv } from './ghostStore';
+import { CAP, GhostStore, evict, sameRoad, slotOf, trackOf, type Kv } from './ghostStore';
 import { dareCode, readDare } from './challenge';
 import type { WorldOpts } from './sim/types';
 
@@ -102,6 +102,8 @@ describe('ghost slots and roads', () => {
     expect(slotOf({ div: 2, tier: 1 }, false)).toBe('f2_1');
     expect(slotOf({ div: 2, tier: 1, mutator: 'ice' as never }, false)).toBe('f2_1_ice');
     expect(slotOf({ div: 2, tier: 1 }, true)).toBe('d');
+    // G18a: a licence class's road has a slot of its own, whatever division's pace it is ridden at
+    expect(slotOf({ div: 0, tier: 1, road: 5 }, false)).toBe('f5_1');
   });
 
   it('calls another seed, level or length another road', () => {
@@ -109,6 +111,7 @@ describe('ghost slots and roads', () => {
     expect(sameRoad(OPTS, { ...OPTS, seed: 1 })).toBe(false);
     expect(sameRoad(OPTS, { ...OPTS, endless: 2 })).toBe(false);
     expect(sameRoad(OPTS, { ...OPTS, length: 1200 })).toBe(false);
+    expect(sameRoad(OPTS, { ...OPTS, road: 5 })).toBe(false);
   });
 });
 
@@ -120,6 +123,23 @@ describe('challenge codes', () => {
     expect(readDare(`Can you beat it? code ${c.toLowerCase()} go`)).toEqual(d);
     expect(readDare({ daily: true })).toBeNull();
     expect(readDare('F12-Z9-1')).toBeNull(); // no such stage
+  });
+
+  it('carries a licence class’s road, and no road past the last (G18a)', () => {
+    for (const road of [5, 6]) {
+      const d = { daily: false, seed: 4242, div: trackOf({ div: 0, road }), tier: 2, val: 900 };
+      expect(d.div).toBe(road);
+      expect(readDare(dareCode(d))).toEqual(d);
+    }
+    expect(readDare(dareCode({ daily: false, seed: 4242, div: 7, tier: 2, val: 900 }))).toBeNull();
+  });
+
+  it('keeps and plays back a ghost of a licence class’s road (G18a)', () => {
+    const opts: WorldOpts = { ...OPTS, div: 0, road: 5 };
+    const { rec, fin } = ride(opts);
+    const g = readGhost(JSON.parse(JSON.stringify(toGhost(rec, Math.round((fin / TICK_HZ) * 100)))));
+    expect(g).not.toBeNull();
+    expect(toReplay(g as Ghost).opts.road).toBe(5);
   });
 });
 

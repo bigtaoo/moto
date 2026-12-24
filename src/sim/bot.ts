@@ -4,8 +4,12 @@ import * as C from './config';
 import type { World } from './world';
 import type { Rider } from './types';
 import { Prng } from './rng';
-import { clampEdge, cutLine, dodge, nearestLane, type CutPlan } from './lanes';
+import { clampEdge, cutLine, dodge, laneClearance, nearestLane, type CutPlan } from './lanes';
+import { puddleAt } from './hazards';
 import { gone, seatRider } from './seats';
+
+/** Seconds of road the bot wants ahead of it to hold its line through a puddle. */
+const WADE = 1.5;
 
 /** The bot is an input source, not part of the race: its dice must not come from the world's streams. */
 const botRngs = new WeakMap<World, Map<number, Prng>>();
@@ -55,6 +59,8 @@ export function botInput(w: World, skill = 1, fight = true, comply = false, seat
   // Ease toward the pick like a finger would, instead of jumping each tick when the choice flips.
   const prev = inp.targetX ?? p.x;
   inp.targetX = prev + (want - prev) * 0.25;
+  // in standing water it rides straight, unless something is coming up fast (rain, G18a)
+  if (w.rain && puddleAt(w, p.x, p.z) && laneClearance(w, p, p.x) > WADE) inp.targetX = p.x;
   const rng = mine(botRngs, w, seat, () => new Prng(w.seed * 31 + 11 + seat * 101));
   if (w.targetFor(p) && rng.float() < 0.25 * skill) inp.attack = true;
 }

@@ -108,7 +108,7 @@ function ridesHtml(save: Save): string {
           ? tl('rideIt')
           : st === 'buy'
             ? money(v.price)
-            : locked(stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length)));
+            : locked(stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length), 0, save.reborn));
     const off = st === 'riding' || st === 'locked' || (st === 'buy' && save.cash < v.price);
     // the ride in the player's own paint, so the card shows the thing they would be riding (3.3.66)
     return `<button class="ride ${st}" data-v="${i}" ${off ? 'disabled' : ''}>${rideThumb(i, PAINTS[save.paint.cur].ride)}
@@ -236,7 +236,7 @@ export class Garage {
     const hint =
       !on.next || !pick
         ? ''
-        : `<div class="ghint">${pick === 'top' ? tl('gearUp', { d: stageName(save.div, save.tier) }) : t('firstUp')}</div>`;
+        : `<div class="ghint">${pick === 'top' ? tl('gearUp', { d: stageName(save.div, save.tier, 0, save.reborn) }) : t('firstUp')}</div>`;
     // 3.3.66: leaving is not what this screen is for, so Back is a small white button at the top, where
     // every second-level page keeps it. The big yellow button at the foot is left for the one case where
     // going on IS the point: the stop that stands between the results and the next race.

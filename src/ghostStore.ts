@@ -39,14 +39,18 @@ export interface Kv {
   del(keys: string[]): Promise<void>;
 }
 
+/** The track a free race is on: the division, or a licence class's road by its id (G18a), which goes on from there. */
+export const trackOf = (o: Pick<WorldOpts, 'div' | 'road'>): number => o.road ?? o.div ?? 0;
+
 /** The slot a race's ghost is kept in: one per free stage (and week's theme), one for the day. */
-export const slotOf = (o: Pick<WorldOpts, 'div' | 'tier' | 'mutator'>, daily: boolean): string =>
-  daily ? 'd' : `f${o.div ?? 0}_${o.tier ?? 0}${o.mutator ? `_${o.mutator}` : ''}`;
+export const slotOf = (o: Pick<WorldOpts, 'div' | 'tier' | 'mutator' | 'road'>, daily: boolean): string =>
+  daily ? 'd' : `f${trackOf(o)}_${o.tier ?? 0}${o.mutator ? `_${o.mutator}` : ''}`;
 
 /** The same road: a ghost set on another (or at another "+N" level, or length) is no ghost of this one. */
 export const sameRoad = (a: WorldOpts, b: WorldOpts): boolean =>
   a.seed === b.seed &&
   a.div === b.div &&
+  a.road === b.road &&
   a.tier === b.tier &&
   a.mutator === b.mutator &&
   (a.endless ?? 0) === (b.endless ?? 0) &&

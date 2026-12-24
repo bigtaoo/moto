@@ -270,4 +270,14 @@ export const PT: Table = {
   nmEvents: 'Eventos',
   // G09
   lab: 'Laboratório',
+  // G18a
+  div5: 'Porto dos Guindastes',
+  div6: 'Pátio do Mercado',
+  ruleRain: 'Chuva: cuidado com as poças',
+  ruleNight: 'Noite: gangues em dupla',
+  crashLift: 'EMPILHADEIRA!',
+  crashPuddle: 'AQUAPLANAGEM!',
+  cartHit: 'CARRINHOS!',
+  intoLift: 'NA EMPILHADEIRA! +${n}',
+  intoPuddle: 'NA POÇA! +${n}',
 };

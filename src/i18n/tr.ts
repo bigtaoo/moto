@@ -270,4 +270,14 @@ export const TR: Table = {
   nmEvents: 'Etkinlikler',
   // G09
   lab: 'Çarpma Lab.',
+  // G18a
+  div5: 'Vinç Limanı',
+  div6: 'Market Otoparkı',
+  ruleRain: 'Yağmur: birikintilere dikkat',
+  ruleNight: 'Gece: çeteler ikişer ikişer',
+  crashLift: 'FORKLİFT!',
+  crashPuddle: 'SUDA KAYDIN!',
+  cartHit: 'ALIŞVERİŞ ARABALARI!',
+  intoLift: 'FORKLİFTE ÇARPTI! +${n}',
+  intoPuddle: 'SU BİRİKİNTİSİNE! +${n}',
 };
