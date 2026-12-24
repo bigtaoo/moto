@@ -36,7 +36,6 @@ export const WORDS = {
   slotLevel: 'Slot level {n}',
   keeps: 'The level stays when you change gear.',
   classTop: 'Top level for {c}',
-  noCash: 'Not enough cash',
   empty: 'Nothing worn here yet.',
   bag: 'Backpack',
   waiting: '{n} waiting for room',
@@ -58,6 +57,8 @@ export const WORDS = {
   idle: 'Sponsor pay, hours',
   // the results card's cheapest ways up
   step: '{name}: slot level {n}',
+  // S217
+  dearer: 'Each reroll of this piece costs {n}% more than the last.',
 };
 
 export type GearKey = keyof typeof WORDS;

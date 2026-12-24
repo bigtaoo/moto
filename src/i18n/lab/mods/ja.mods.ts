@@ -15,7 +15,6 @@ export const WORDS: Record<ModsKey, string> = {
   lack: 'カードがあと{n}枚',
   noCash: 'お金が足りない',
   garageFirst: '先にガレージで買おう',
-  full: '星6つ、すべて装着済み',
   more_magnet: '武器を拾える距離 +{n}%。',
   more_two: '予備のフライパンを持ってスタートする。',
   more_swivel: '攻撃の届く距離 +{n}%。',

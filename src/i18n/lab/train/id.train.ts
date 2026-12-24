@@ -15,7 +15,6 @@ export const WORDS: Record<TrainKey, string> = {
   left: 'Poin: {n}',
   need: 'Butuh {n} poin lagi di pohon ini',
   next: 'Poin berikutnya di level {n}',
-  full: 'Penuh',
   train: 'Latih',
   fill: 'Isi penuh ({n})',
   wash: 'Tarik semua poin',

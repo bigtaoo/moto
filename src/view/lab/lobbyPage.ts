@@ -31,10 +31,12 @@ import { event } from '../../funnel';
 import { wireBoard } from '../board';
 import { fillLive } from '../liveSlot';
 import { fillMp } from '../mpSlot';
+import { icon } from '../icons';
+import { scrollHint } from '../scrollHint';
 import { openPage } from '../subpage';
 import { wireCard, type TitleCardActions } from '../titleCard';
 import { deptIcon } from './deptIcons';
-import { marks, nextLine } from './lobbyNext';
+import { marks, nextDoor, nextLine } from './lobbyNext';
 import { moreParts } from './lobbyParts';
 
 const w = wordsOf<LobbyKey>('lobby');
@@ -66,8 +68,10 @@ function deptParts(l: Lab, save: Save): string {
         `<button class="shift dept${cls}" data-dept="${id}"><span>${deptIcon(id)} ${deptName(id)}</span></button>`,
     )
     .join('');
+  const next = nextDoor(save.races);
+  const door = next ? `<p class="labdoor">${icon('lock')} ${w('nextDoor', { n: num(next) })}</p>` : '';
   const have = `<p class="labhave"><span>${coreWord('power')} <b>${num(power(l, save, now))}</b></span><span>${coreWord('data')} <b>${num(coreOf(save).data)}</b></span></p>`;
-  return `<section class="grp depts"><div class="cuphead">${w('depts')}</div>${have}<div class="labnext"></div><div class="labstrips"></div><div class="tiles mini">${plates}</div></section>`;
+  return `<section class="grp depts"><div class="cuphead">${w('depts')}</div>${have}<div class="labnext"></div><div class="labstrips"></div><div class="tiles mini">${plates}${door}</div></section>`;
 }
 
 /** Wire what only the lobby has; the card's own buttons are `wireCard`'s. */
@@ -196,6 +200,7 @@ export async function openLobby(save: Save, on: TitleCardActions, redraw: () => 
   if (lab) onPage('lobby', on.app);
   open = openPage(on.app, lab ? t('lab') : t('more'), '');
   open.el.classList.add('morepage');
+  scrollHint(open.el);
   if (lab) event('lab_open', { dept: 'lobby', new: 0 });
   refillLobby(save, on, redraw);
   open.el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });

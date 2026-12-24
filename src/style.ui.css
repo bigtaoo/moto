@@ -16,6 +16,8 @@
 .ghead { flex-wrap: wrap; }
 .ghead .back { order: 2; margin-left: auto; }
 .ghead .cashline { order: 3; width: 100%; text-align: left; }
+.ghead .labcash { order: 1; width: auto; margin: 0 0 0 auto; font-size: 15px; }
+.ghead:has(.labcash) .back { margin-left: 0; }
 .back:active { transform: translateY(1px); }
 
 /* ---------- second-level pages ---------- */

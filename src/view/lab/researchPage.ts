@@ -37,6 +37,7 @@ import type { Save } from '../../meta';
 import { LAB_TOP } from '../../sim/classes';
 import { deptIcon } from './deptIcons';
 import { icon, type IconName } from '../icons';
+import { focusOn, patch, taps } from '../patch';
 import { openPage } from '../subpage';
 
 const w = wordsOf<ResearchKey>('research');
@@ -123,7 +124,7 @@ function basicRow(save: Save, line: Line, tree: Tree): string {
 /** What the next locked layer waits for: levels in the one under it, or a class. */
 function lockLine(line: Line, tree: Tree, cls: number): string {
   const at = nextShut(tree[line], cls);
-  if (at === null) return openLayers(tree[line], cls).length ? '' : `<p class="rslock">${w('done')}</p>`;
+  if (at === null) return openLayers(tree[line], cls).length ? '' : `<p class="rslock">${coreWord('full')}</p>`;
   const why = shut(tree[line], at, cls);
   if (!why) return '';
   const say =
@@ -157,7 +158,6 @@ export function bodyHtml(save: Save): string {
   const capped = lab.sum(save, now).top >= LAB_TOP[cls];
   const have = [
     [coreWord('data'), num(coreOf(save).data)],
-    [t('cash'), money(save.cash)],
     [coreWord('power'), num(power(lab, save, now))],
   ];
   return (
@@ -173,19 +173,18 @@ export function open(host: Host): void {
   const body = page.el.querySelector<HTMLElement>('.pbody');
   if (!body) return;
   const draw = (): void => {
-    body.innerHTML = bodyHtml(save);
-    for (const b of body.querySelectorAll<HTMLButtonElement>('.rsbuy'))
-      b.onclick = () => {
-        const { line, layer } = b.dataset;
-        const at = line as Line;
-        if (!(Number(layer) > LAYERS ? buyBasic(save, at) : buy(save, at, Number(layer)))) return;
-        host.changed();
-        draw();
-        // the same button again, for a keyboard; the layer may have been finished with this level
-        body
-          .querySelector<HTMLElement>(`.rsbuy[data-line="${line}"][data-layer="${layer}"]:not(:disabled)`)
-          ?.focus({ preventScroll: true });
-      };
+    patch(body, bodyHtml(save));
   };
+  taps(body, {
+    '.rsbuy': (b) => {
+      const { line, layer } = b.dataset;
+      const at = line as Line;
+      if (!(Number(layer) > LAYERS ? buyBasic(save, at) : buy(save, at, Number(layer)))) return;
+      host.changed();
+      draw();
+      // the same button again, for a keyboard; the layer may have been finished with this level
+      focusOn(page.el, `.rsbuy[data-line="${line}"][data-layer="${layer}"]`, '.back');
+    },
+  });
   draw();
 }

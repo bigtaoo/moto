@@ -13,7 +13,7 @@ import type { LicenceKey } from '../../i18n/lab/licence/en.licence';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import { type LateKey, tl } from '../../i18n/late';
 import type { Host } from '../../lab/core/dept';
-import { power } from '../../lab/core/power';
+import { power, recommended } from '../../lab/core/power';
 import { classOf } from '../../lab/core/price';
 import { lab } from '../../lab/core/run';
 import { ENDLESS } from '../../lab/licence/numbers';
@@ -32,13 +32,14 @@ import { LAYER_CLASS } from '../../lab/research/tree';
 import type { Save } from '../../meta';
 import { tierName } from '../../names';
 import { labHook } from '../../raceOpts';
-import { type Promoted, rebirthPaint } from '../../rebirth';
+import { type Promoted, promote, rebirthPaint } from '../../rebirth';
 import { frameOf } from '../../rebirthGifts';
 import { examDue, LAST_CLASS } from '../../rebirthRule';
 import { PAINTS } from '../../shop';
 import { TIERS } from '../../sim/ladder';
 import { sfx } from '../audio';
 import { icon } from '../icons';
+import { keepFocus, patch, taps } from '../patch';
 import { openPage } from '../subpage';
 import { deptIcon } from './deptIcons';
 
@@ -96,12 +97,17 @@ const keeps = (save: Save): string =>
 function ready(save: Save, cls: number): string {
   const to = cls + 1;
   const pay = times(rebornPay(to));
+  // what the first division of the new class asks, and what the player will have once the licence is taken: the
+  // three upgrade lines go with it
+  const after = structuredClone(save);
+  promote(after);
+  const [need, mine] = [recommended(to, 0), power(lab, after, gameNow())];
   return (
     `<section class="lccard got"><h3>${w('passed', { c: className(to) })}</h3><div class="lctwo">` +
     `<div class="lcget"><h4>${tl('rbGet')}</h4><ul class="lclist">${line(`<b class="lcx">${pay}</b>`, tl('rbPay', { x: pay.slice(1) }))}` +
     `${layersLine(to)}${paintLine(rebirthPaint(to))}${frameLine(to)}${safeLine()}</ul></div>` +
     `<div><h4>${w('keep')}</h4>${keeps(save)}</div></div>` +
-    `<p class="lcsmall">${w('stay')}</p>` +
+    `<p class="lcsmall">${w('stay')}</p>${asks(w('fair', { n: num(need) }), mine, mine >= need)}` +
     `<div class="lcfoot"><p class="lcsmall">${w('again')}</p><button class="primary lctake">${w('take')}</button></div></section>`
   );
 }
@@ -118,7 +124,7 @@ function exam(save: Save, cls: number, mine: number): string {
   return (
     `<section class="lccard"><h3>${w('exam', { c })}</h3><p>${w('examIs')}</p>${asks(w('fair', { n: num(need) }), mine, mine >= need)}` +
     (due
-      ? `${save.cup.race ? `<p class="lcsmall">${w('drop')}</p>` : ''}<button class="primary lcsit">${w('sit')} ${icon('play')}</button>`
+      ? `${save.cup.race ? `<p class="lcsmall">${w('drop')}</p>` : ''}<p class="lcsmall">${w('ifFail')}</p><button class="primary lcsit">${w('sit')} ${icon('play')}</button>`
       : `<p class="lclock">${icon('lock')} <span>${w('when', { tier: tierName(TIERS.length - 1) })}</span></p>`) +
     '</section>'
   );
@@ -170,37 +176,40 @@ export function open(host: Host): void {
   page.el.classList.add('licpage');
   const body = page.el.querySelector<HTMLElement>('.pbody');
   if (!body) return;
-  const on = (sel: string, fn: () => void): void => {
-    const b = body.querySelector<HTMLButtonElement>(sel);
-    if (b) b.onclick = fn;
-  };
   const go = (ride: boolean): void => {
     page.close();
     labHook.go?.(ride);
   };
   const draw = (): void => {
-    body.innerHTML = bodyHtml(save);
-    const ask = (paper: 'exam' | 'skip') => () => {
-      if (!sit(save, paper, gameNow())) return draw();
-      host.changed();
-      go(true);
-    };
-    on('.lcsit', ask('exam'));
-    on('.lcskip', ask('skip'));
-    on('.lcride', () => go(true));
-    on('.lcoff', () => {
+    patch(body, bodyHtml(save));
+  };
+  /** Nothing came of a tap: the page says how things stand now, and the keyboard stays on it. */
+  const again = (): void => {
+    draw();
+    keepFocus(page.el, '.primary', '.back');
+  };
+  const ask = (paper: 'exam' | 'skip') => (): void => {
+    if (!sit(save, paper, gameNow())) return again();
+    host.changed();
+    go(true);
+  };
+  taps(body, {
+    '.lcsit': ask('exam'),
+    '.lcskip': ask('skip'),
+    '.lcride': () => go(true),
+    '.lcoff': () => {
       callOff(save);
       host.changed();
       go(false); // the world behind the title card was built for the single race
-    });
-    on('.lctake', () => {
+    },
+    '.lctake': () => {
       const p = takeLicence(save, gameNow());
-      if (!p) return draw();
+      if (!p) return again();
       host.changed();
       page.close();
       ceremony(host.app, save, p);
-    });
-  };
+    },
+  });
   draw();
 }
 

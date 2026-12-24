@@ -32,7 +32,6 @@ export const WORDS: Record<GearKey, string> = {
   slotLevel: 'Cấp vị trí {n}',
   keeps: 'Đổi đồ vẫn giữ cấp.',
   classTop: 'Cấp tối đa cho {c}',
-  noCash: 'Không đủ tiền',
   empty: 'Chưa mặc gì ở đây.',
   bag: 'Ba lô',
   waiting: '{n} món đang chờ chỗ',
@@ -52,4 +51,6 @@ export const WORDS: Record<GearKey, string> = {
   data: 'Dữ liệu va chạm',
   idle: 'Tiền tài trợ, giờ',
   step: '{name}: cấp vị trí {n}',
+  // S217
+  dearer: 'Mỗi lần đổi lại trên món này đắt hơn lần trước {n}%.',
 };

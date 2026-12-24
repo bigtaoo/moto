@@ -24,7 +24,6 @@ export const WORDS: Record<ResearchKey, string> = {
   needLevels: 'Camada {t}: faltam {n} {n|nível|níveis} na camada {u}',
   needClass: 'A camada {t} abre com: {c}',
   topMax: 'A velocidade está no limite da sua classe. Aceleração e controle ainda sobem.',
-  done: 'As quinze camadas completas',
   // G22
   basic: 'Pesquisa básica',
   basicAt: 'nível {n}',

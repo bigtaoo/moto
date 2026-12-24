@@ -13,6 +13,7 @@ import { waysOf, type Way } from '../../lab/core/gap';
 import { power } from '../../lab/core/power';
 import type { Lab } from '../../lab/core/run';
 import type { Save } from '../../meta';
+import { DEPT_AT } from '../../opens';
 import { icon } from '../icons';
 import { deptIcon } from './deptIcons';
 import { price } from './gapRow';
@@ -47,6 +48,13 @@ export function tour(
   const left = unseen(open, seen);
   const been = open.length - left.length;
   return left.length > RINGS && been < TOUR ? { id: left[0], seen: been, all: open.length } : null;
+}
+
+/** The race that opens the next door, or 0 when no more will by a count of races (the licence and the training ground
+ *  go by rules of their own). */
+export function nextDoor(races: number): number {
+  const at = Object.values(DEPT_AT).filter((n) => n > races);
+  return at.length ? Math.min(...at) : 0;
 }
 
 /** The step to spend on next: the first way up that takes cash and is in reach, or else the first of any. */

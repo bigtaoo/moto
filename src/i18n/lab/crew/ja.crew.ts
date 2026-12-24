@@ -42,7 +42,6 @@ export const WORDS: Record<CrewKey, string> = {
   vs: '今シーズンのライバルとの比較。',
   raise: '星{n}まで鍛える',
   lack: 'カードがあと{n}枚',
-  full: '星6つ',
   twin: 'レースの日、{name}は今もライバル。こっちは双子の弟。',
   cardsHow:
     '契約したライバルをカップ戦で倒すと、終了時に本人のカードが1枚（1カップ{n}枚まで）。僚機は走ったカップごとに1枚もらえる。',
@@ -55,4 +54,6 @@ export const WORDS: Record<CrewKey, string> = {
   rowCards: 'クルーのカード',
   stepSign: '{name}と契約',
   stepStar: '{name}：星{n}',
+  // S217
+  makeRoom: 'サポートは2枠とも埋まっています。{name}と交代します。',
 };

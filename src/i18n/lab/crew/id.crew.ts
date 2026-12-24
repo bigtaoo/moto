@@ -42,7 +42,6 @@ export const WORDS: Record<CrewKey, string> = {
   vs: 'Dibanding rival musim ini.',
   raise: 'Latih ke bintang {n}',
   lack: 'Kurang {n} kartu',
-  full: 'Enam bintang',
   twin: 'Saat balapan, {name} tetap lawanmu. Yang ini saudara kembarnya.',
   cardsHow:
     'Jatuhkan rival yang sudah dikontrak di piala dan piala itu memberi satu kartunya, paling banyak {n} per piala. Pengawal dapat satu di tiap piala yang ia ikuti.',
@@ -55,4 +54,6 @@ export const WORDS: Record<CrewKey, string> = {
   rowCards: 'Kartu kru',
   stepSign: 'Kontrak {name}',
   stepStar: '{name}: bintang {n}',
+  // S217
+  makeRoom: 'Kedua posisi pendukung terisi: {name} akan digantikan.',
 };

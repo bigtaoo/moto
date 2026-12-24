@@ -15,7 +15,6 @@ export const WORDS: Record<TrainKey, string> = {
   left: 'Очки: {n}',
   need: 'Сначала ещё {n} {n|очко|очка|очков} в этой ветке',
   next: 'Следующее очко на уровне {n}',
-  full: 'Полно',
   train: 'Учить',
   fill: 'До конца ({n})',
   wash: 'Вернуть все очки',

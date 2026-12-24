@@ -1,6 +1,7 @@
 /* G06: the mod bay (src/view/lab/modsPage.ts): the thing on the bench, and the tiles of all that takes stars. */
 .mdbench { border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); padding: 8px 10px 10px; scroll-margin-top: 8px; }
 .mdhead { display: grid; grid-template-columns: 76px 1fr; gap: 10px; align-items: center; }
+.mdhead .pic { display: grid; place-items: center; flex: none; width: 76px; height: 64px; }
 .mdhead .thumb { width: 76px; height: 64px; margin: 0; }
 .mdhead > div { min-width: 0; }
 .mdhead b { display: block; font-size: 17px; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
@@ -32,6 +33,7 @@
 /* room at the edges for the dot in a tile's corner */
 .mdtiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 4px 4px 0; }
 .mdtile { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 44px; padding: 4px 1px 5px; cursor: pointer; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; }
+.mdtile .pic { display: grid; place-items: center; height: 38px; }
 .mdtile .thumb { height: 38px; margin: 0 auto; }
 .mdtile b { flex: 1; font-size: 11px; font-weight: 800; line-height: 1.15; text-align: center; overflow-wrap: anywhere; hyphens: auto; }
 .mdtile small { display: flex; justify-content: space-between; align-items: center; gap: 2px; margin: 3px 2px 0; font-size: 11.5px; font-weight: 900; white-space: nowrap; }

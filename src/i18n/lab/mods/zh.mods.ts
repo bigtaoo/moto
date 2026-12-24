@@ -15,7 +15,6 @@ export const WORDS: Record<ModsKey, string> = {
   lack: '还差 {n} 张卡',
   noCash: '钱不够',
   garageFirst: '先去车库买下它',
-  full: '六颗星已装满',
   more_magnet: '捡武器的距离 +{n}%。',
   more_two: '开局就多带一口平底锅。',
   more_swivel: '挥击距离 +{n}%。',

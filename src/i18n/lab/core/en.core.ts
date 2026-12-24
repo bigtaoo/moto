@@ -11,6 +11,10 @@ export const WORDS = {
   // G03
   gapShort: '{n} short',
   gapWays: 'Cheapest ways up:',
+  // S217
+  sure: 'Sure? Tap again',
+  full: 'Fully upgraded',
+  noAd: 'The ad did not play to the end, so there is no reward.',
 };
 
 export type CoreKey = keyof typeof WORDS;

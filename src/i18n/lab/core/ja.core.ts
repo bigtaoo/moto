@@ -11,4 +11,8 @@ export const WORDS: Record<CoreKey, string> = {
   // G03
   gapShort: 'あと{n}',
   gapWays: '安く上げる方法：',
+  // S217
+  sure: '本当に？もう一度タップ',
+  full: '強化は最大です',
+  noAd: '広告が最後まで再生されなかったため、報酬はありません。',
 };

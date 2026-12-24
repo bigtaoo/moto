@@ -5,6 +5,7 @@ import type { Finish, Host, RowCtx } from '../../lab/core/dept';
 import { parseSave, type Save } from '../../meta';
 
 const h = vi.hoisted(() => ({ body: null as unknown, cls: '' }));
+vi.mock('../patch', () => import('../patch.fake'));
 vi.mock('../../funnel', () => ({ event: () => {} }));
 vi.mock('../thumbs', () => ({ rideThumb: () => '', weaponThumb: () => '' }));
 vi.mock('../talk', () => ({ gearText: () => null, gearLoad: () => Promise.resolve() }));

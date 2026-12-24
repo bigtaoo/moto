@@ -42,7 +42,6 @@ export const WORDS: Record<CrewKey, string> = {
   vs: '이번 시즌 라이벌과 비교.',
   raise: '별 {n}까지 훈련',
   lack: '카드 {n}장 부족',
-  full: '별 여섯 개',
   twin: '경기 날 {name}은(는) 여전히 라이벌이다. 이쪽은 쌍둥이 동생.',
   cardsHow:
     '계약한 라이벌을 컵에서 쓰러뜨리면 컵이 끝날 때 그의 카드를 1장 준다. 컵마다 최대 {n}장. 윙맨은 달린 컵마다 1장을 받는다.',
@@ -55,4 +54,6 @@ export const WORDS: Record<CrewKey, string> = {
   rowCards: '크루 카드',
   stepSign: '{name} 계약',
   stepStar: '{name}: 별 {n}',
+  // S217
+  makeRoom: '지원 자리가 모두 찼습니다. {name}의 자리와 교체됩니다.',
 };

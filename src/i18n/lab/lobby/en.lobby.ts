@@ -23,6 +23,8 @@ export const WORDS = {
   // §3.3.210
   tour: 'Start here: {dept}',
   spend: 'Spend here next:',
+  // S217
+  nextDoor: 'Next door: race {n}',
 };
 
 export type LobbyKey = keyof typeof WORDS;

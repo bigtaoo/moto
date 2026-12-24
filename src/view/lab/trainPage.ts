@@ -5,7 +5,7 @@
 import '../../style.train.css';
 import { gameNow } from '../../clock';
 import { getLang, money, num, t } from '../../i18n';
-import { wordsOf } from '../../i18n/lab';
+import { coreWord, wordsOf } from '../../i18n/lab';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { TrainKey } from '../../i18n/lab/train/en.train';
 import { levelOf } from '../../lab/archive/levels';
@@ -37,7 +37,9 @@ import {
 import type { Save } from '../../meta';
 import { LAB_TOP } from '../../sim/classes';
 import { icon } from '../icons';
+import { focusOn, patch, taps } from '../patch';
 import { openPage } from '../subpage';
+import { short } from './short';
 import { nodeArt, treeArt } from './trainArt';
 
 const w = wordsOf<TrainKey>('train');
@@ -125,7 +127,7 @@ function act(save: Save, v: View, at: Trained, left: number): string {
   const n = at[v.tree][v.node] ?? 0;
   const lack = missing(at[v.tree], v.node);
   const no = (s: string, ic = '') => `<div class="trno">${ic}<span>${s}</span></div>`;
-  if (n >= LEVELS) return no(w('full'), icon('star'));
+  if (n >= LEVELS) return no(coreWord('full'), icon('star'));
   if (lack) return no(w('need', { n: lack }), icon('lock'));
   if (!left) return no(w('next', { n: levelOf(save) + 1 }));
   const more = Math.min(left, LEVELS - n);
@@ -153,7 +155,7 @@ function washing(save: Save, v: View, at: Trained): string {
   const off = can(save, { cash }) ? '' : ' disabled';
   return (
     `<div class="trwash"><button class="trback${v.sure ? ' sure' : ''}"${off}><span>${v.sure ? w('sure') : w('wash')}</span> ` +
-    `<b>${money(cash)}</b></button><small>${w('washIs')}</small></div>`
+    `<b>${money(cash)}</b>${short(save, cash)}</button><small>${w('washIs')}</small></div>`
   );
 }
 
@@ -182,14 +184,8 @@ export function open(host: Host): void {
   const v: View = { tree, node: start(trained(save), tree), sure: false };
   /** Draw it again; `focus`: the button to leave a keyboard on, the first of them that is there. */
   const draw = (...focus: string[]): void => {
-    body.innerHTML = bodyHtml(save, v);
-    for (const b of body.querySelectorAll<HTMLButtonElement>('button')) b.onclick = () => tap(b);
-    for (const f of focus) {
-      const b = body.querySelector<HTMLElement>(f);
-      if (!b) continue;
-      b.focus({ preventScroll: true });
-      break;
-    }
+    patch(body, bodyHtml(save, v));
+    focusOn(body, ...focus);
   };
   const tap = (b: HTMLButtonElement): void => {
     const { tree: to, node, learn: how } = b.dataset;
@@ -215,5 +211,6 @@ export function open(host: Host): void {
     }
     draw('.trback', `[data-node="${v.node}"]`);
   };
+  taps(body, { button: tap });
   draw();
 }

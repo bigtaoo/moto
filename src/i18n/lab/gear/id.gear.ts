@@ -32,7 +32,6 @@ export const WORDS: Record<GearKey, string> = {
   slotLevel: 'Level slot {n}',
   keeps: 'Level tetap saat perlengkapan diganti.',
   classTop: 'Level tertinggi untuk {c}',
-  noCash: 'Uang tidak cukup',
   empty: 'Belum ada yang dipakai di sini.',
   bag: 'Ransel',
   waiting: '{n} menunggu tempat',
@@ -52,4 +51,6 @@ export const WORDS: Record<GearKey, string> = {
   data: 'Data tabrakan',
   idle: 'Uang sponsor, jam',
   step: '{name}: level slot {n}',
+  // S217
+  dearer: 'Setiap acak ulang pada item ini {n}% lebih mahal dari sebelumnya.',
 };

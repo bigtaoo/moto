@@ -32,7 +32,6 @@ export const WORDS: Record<GearKey, string> = {
   slotLevel: 'Platz-Stufe {n}',
   keeps: 'Die Stufe bleibt, auch wenn du wechselst.',
   classTop: 'Höchststufe für {c}',
-  noCash: 'Nicht genug Geld',
   empty: 'Hier ist noch nichts angelegt.',
   bag: 'Rucksack',
   waiting: '{n} {n|wartet|warten} auf Platz',
@@ -52,4 +51,6 @@ export const WORDS: Record<GearKey, string> = {
   data: 'Crashdaten',
   idle: 'Sponsorengeld, Std.',
   step: '{name}: Platz-Stufe {n}',
+  // S217
+  dearer: 'Jedes Neuwürfeln dieses Teils kostet {n} % mehr als das letzte.',
 };

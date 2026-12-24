@@ -7,7 +7,8 @@ import type { Done, Note } from '../../lab/sponsor/rules';
 import { goalOf } from '../../lab/sponsor/terms';
 import { icon } from '../icons';
 import { lookName, swatch } from '../lookArt';
-import { goalText, mark, NAMES, paidText, spbar, w } from './sponsorArt';
+import { goalText, mark, paidText, spbar, w } from './sponsorArt';
+import { NAMES } from './sponsorNames';
 
 /** The races whose stamp has come down already: the card is drawn again after a doubled prize or a purchase. */
 const shown = new WeakSet<Finish>();

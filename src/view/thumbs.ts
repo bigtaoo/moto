@@ -87,11 +87,21 @@ function shot(key: string, make: () => THREE.Object3D | null): string {
   }
   cache.set(key, url);
   // the tab draws its whole list in one go: close once that run of calls is over, not between them
-  if (gl && !closing) {
+  if (gl && !closing && !held) {
     closing = true;
     queueMicrotask(close);
   }
   return url;
+}
+
+/** How many are taking pictures over several frames (./thumbsLater.ts): the renderer stays for them. */
+let held = 0;
+/** Keep the renderer until what this returns is called. */
+export function holdThumbs(): () => void {
+  held++;
+  return () => {
+    if (!--held) close();
+  };
 }
 
 /** `<img>` markup for a thumbnail, or '' where there is nothing to show. */
@@ -107,6 +117,13 @@ export function rideThumb(v: number, ride: number): string {
 }
 const rideShot = (v: number, ride: number): string =>
   shot(`ride:${v}:${ride}`, () => new THREE.Mesh(buildRide(v, ride).kit.build(), kitMaterial()));
+
+/** Whether the picture of `art` (./thumbsLater.ts) is taken already. */
+export function thumbReady(art: string, ride: number): boolean {
+  const k = art.slice(1);
+  if (art[0] === 'r') return cache.has(`ride:${drawn(Number(k)) === Number(k) ? k : 0}:${ride}`);
+  return cache.has(`wep:${k}`) || (!rivals()?.gear && cache.has(`wep?:${k}`));
+}
 
 /** The stand-ins on the page become the rides they stood in for. */
 function retake(): void {

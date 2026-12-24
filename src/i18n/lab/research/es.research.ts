@@ -24,7 +24,6 @@ export const WORDS: Record<ResearchKey, string> = {
   needLevels: 'Capa {t}: antes, {n} {n|nivel|niveles} más en la capa {u}',
   needClass: 'La capa {t} se abre con: {c}',
   topMax: 'La velocidad está al tope de tu clase. La aceleración y el manejo siguen subiendo.',
-  done: 'Las quince capas, completas',
   // G22
   basic: 'Investigación básica',
   basicAt: 'nivel {n}',

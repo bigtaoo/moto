@@ -16,7 +16,6 @@ export const WORDS = {
   lack: '{n} more {n|card|cards}',
   noCash: 'Not enough cash',
   garageFirst: 'Buy it in the garage first',
-  full: 'All six stars fitted',
   // the third star, by the ride's knack; its name stands in front
   more_magnet: 'Reach for pick-ups +{n}%.',
   more_two: 'You start with a spare frying pan.',

@@ -27,8 +27,9 @@ import { knackText, rideName } from '../../rideText';
 import { icon } from '../icons';
 import { shy } from './shy';
 import { loadRivals, rivals } from '../rivalsLoad';
+import { focusOn, patch, taps } from '../patch';
 import { openPage } from '../subpage';
-import { rideThumb, weaponThumb } from '../thumbs';
+import { fill, place } from '../thumbsLater';
 
 const w = wordsOf<ModsKey>('mods');
 type Gear = NonNullable<ReturnType<NonNullable<ReturnType<typeof rivals>>['talk']['gearText']>>;
@@ -43,8 +44,7 @@ function nameOf(id: CardId, gear: Gear | null): string {
   return gear?.weapon[kind][0] ?? '';
 }
 
-const picture = (save: Save, id: CardId): string =>
-  isRide(id) ? rideThumb(numberOf(id), PAINTS[save.paint.cur].ride) : weaponThumb(WEAPONS[numberOf(id)].kind);
+const picture = (id: CardId): string => place(isRide(id) ? `r${numberOf(id)}` : `w${WEAPONS[numberOf(id)].kind}`);
 
 const one = (n: number): string => new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1 }).format(n);
 /** A line's number as the player reads it: permille as percent, thousandths of a m/s as km/h. */
@@ -90,7 +90,7 @@ const plating = (f: Facts): boolean => f.stars >= MOST_STARS && f.need > 0;
 
 /** Why the next star or plate cannot be had, or null. */
 export function lacking(f: Facts, cash: number): string | null {
-  if (!f.need) return w('full');
+  if (!f.need) return coreWord('full');
   if (!f.owned) return isRide(f.id) ? w('garageFirst') : w('classFirst', { c: className(WEAPONS[numberOf(f.id)].cls) });
   if (f.have < f.need) return w('lack', { n: f.need - f.have });
   return cash < f.cash ? w('noCash') : null;
@@ -123,23 +123,23 @@ export function benchHtml(save: Save, f: Facts, gear: Gear | null, fresh = 0): s
   const lit = f.plates ? 0 : fresh;
   const plates = f.plates ? `<em class="mdplates${fresh ? ' fresh' : ''}">${w('plates', { n: f.plates })}</em>` : '';
   const is = plating(f) ? `<p class="mdnote">${w('plateIs', { n: one(PLATE.adds / 10) })}</p>` : '';
-  return `<div class="mdhead">${picture(save, f.id)}<div><b>${nameOf(f.id, gear)}</b>${stars(f.stars, lit)}${plates}${tag ? `<em>${tag}</em>` : ''}</div></div>
+  return `<div class="mdhead">${picture(f.id)}<div><b>${nameOf(f.id, gear)}</b>${stars(f.stars, lit)}${plates}${tag ? `<em>${tag}</em>` : ''}</div></div>
     <div class="mdwhat"><ul class="mdnums${fresh ? ' fresh' : ''}">${f.lines.map(line).join('')}</ul>${is}${own(f.id)}${counts(save, f)}
     <ul class="mdtraits">${f.traits.map((x) => trait(x, gear)).join('')}${f.extras.map(extra).join('')}</ul></div>${cards}${go}`;
 }
 
-function tile(save: Save, f: Facts, gear: Gear | null, on: boolean): string {
+function tile(f: Facts, gear: Gear | null, on: boolean): string {
   const cls = `mdtile${on ? ' on' : ''}${f.can ? ' has' : ''}${f.owned ? '' : ' no'}`;
   // past the stars it is always forty cards: the tile has no room for that and the plates too
   const cards = f.plates ? num(f.have) : f.need ? `${num(f.have)}/${num(f.need)}` : t('max');
   const has = f.plates ? `${icon('star')}+${num(f.plates)}` : `${f.stars}${icon('star')}`;
-  return `<button class="${cls}" data-id="${f.id}" aria-pressed="${on}">${picture(save, f.id)}<b>${shy(nameOf(f.id, gear))}</b><small><span>${f.owned ? '' : icon('lock')}${has}</span><span>${cards}</span></small></button>`;
+  return `<button class="${cls}" data-id="${f.id}" aria-pressed="${on}">${picture(f.id)}<b>${shy(nameOf(f.id, gear))}</b><small><span>${f.owned ? '' : icon('lock')}${has}</span><span>${cards}</span></small></button>`;
 }
 
 /** The tiles, the thing `at` marked. */
 export function shelfHtml(save: Save, at: CardId, gear: Gear | null): string {
   const group = (name: string, ids: readonly CardId[]): string =>
-    `<div class="cuphead">${name}</div><div class="mdtiles">${ids.map((id) => tile(save, factsOf(save, id), gear, id === at)).join('')}</div>`;
+    `<div class="cuphead">${name}</div><div class="mdtiles">${ids.map((id) => tile(factsOf(save, id), gear, id === at)).join('')}</div>`;
   return (
     group(
       t('rides'),
@@ -166,28 +166,27 @@ export function open(host: Host): void {
   const [bench, shelf] = [...body.children] as HTMLElement[];
 
   const draw = (fresh = 0): void => {
-    bench.innerHTML = benchHtml(save, factsOf(save, at), gear, fresh);
-    shelf.innerHTML = shelfHtml(save, at, gear);
-    const go = bench.querySelector<HTMLButtonElement>('.mdgo');
-    if (go)
-      go.onclick = () => {
-        if (!raise(save, at) && !plate(save, at)) return;
-        host.changed();
-        const f = factsOf(save, at);
-        draw(f.plates || f.stars);
-        bench.querySelector<HTMLButtonElement>('.mdgo')?.focus({ preventScroll: true });
-      };
-    for (const b of shelf.querySelectorAll<HTMLButtonElement>('.mdtile'))
-      b.onclick = () => {
-        at = b.dataset.id as CardId;
-        draw();
-        shelf.querySelector<HTMLButtonElement>(`[data-id="${at}"]`)?.focus({ preventScroll: true });
-        // the bench is over the tiles on a phone: bring it back into view
-        bench.scrollIntoView({ block: 'start' });
-      };
+    patch(bench, benchHtml(save, factsOf(save, at), gear, fresh));
+    patch(shelf, shelfHtml(save, at, gear));
+    fill(body, PAINTS[save.paint.cur].ride);
   };
+  taps(body, {
+    '.mdgo': () => {
+      if (!raise(save, at) && !plate(save, at)) return;
+      host.changed();
+      const f = factsOf(save, at);
+      draw(f.plates || f.stars);
+      focusOn(bench, '.mdgo');
+    },
+    '.mdtile': (b) => {
+      at = b.dataset.id as CardId;
+      draw();
+      focusOn(shelf, `[data-id="${at}"]`);
+      // the bench is over the tiles on a phone: bring it back into view
+      bench.scrollIntoView({ block: 'start' });
+    },
+  });
   draw();
-  el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
   if (gear) return;
   // the newest weapons' names and the knacks are the rivals' words (src/view/talk.ts), a chunk of their own
   // and the licence classes' rides are late words (G17)

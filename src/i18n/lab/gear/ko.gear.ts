@@ -32,7 +32,6 @@ export const WORDS: Record<GearKey, string> = {
   slotLevel: '부위 레벨 {n}',
   keeps: '장비를 바꿔도 레벨은 그대로.',
   classTop: '{c}의 최고 레벨',
-  noCash: '돈이 부족하다',
   empty: '아직 착용한 장비가 없습니다.',
   bag: '배낭',
   waiting: '{n}개 자리 대기 중',
@@ -52,4 +51,6 @@ export const WORDS: Record<GearKey, string> = {
   data: '충돌 데이터',
   idle: '후원 수입 누적 시간',
   step: '{name}: 부위 레벨 {n}',
+  // S217
+  dearer: '이 장비는 다시 뽑을 때마다 값이 {n}% 오릅니다.',
 };

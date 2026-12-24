@@ -32,7 +32,6 @@ export const WORDS: Record<GearKey, string> = {
   slotLevel: 'Emplacement niveau {n}',
   keeps: 'Le niveau reste quand tu changes d’équipement.',
   classTop: 'Niveau max pour {c}',
-  noCash: 'Pas assez d’argent',
   empty: 'Rien de porté ici.',
   bag: 'Sac à dos',
   waiting: '{n} en attente de place',
@@ -52,4 +51,6 @@ export const WORDS: Record<GearKey, string> = {
   data: 'Données de crash',
   idle: 'Argent des sponsors, heures',
   step: '{name} : emplacement niveau {n}',
+  // S217
+  dearer: 'Chaque nouveau tirage sur cette pièce coûte {n} % de plus que le précédent.',
 };

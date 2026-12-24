@@ -24,7 +24,6 @@ export const WORDS: Record<ResearchKey, string> = {
   needLevels: 'Warstwa {t}: jeszcze {n} {n|poziom|poziomy|poziomów} w warstwie {u}',
   needClass: 'Warstwa {t} otwiera się od: {c}',
   topMax: 'Prędkość jest na limicie twojej klasy. Przyspieszenie i prowadzenie nadal rosną.',
-  done: 'Wszystkie piętnaście warstw gotowe',
   // G22
   basic: 'Badania podstawowe',
   basicAt: 'poziom {n}',

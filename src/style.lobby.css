@@ -26,6 +26,9 @@
 .morebody .grp.depts { margin-bottom: 4px; }
 /* room between the plates and at the edges for the ring of a new one and the dot in its corner */
 .overlay.morepage .card .morebody .depts .tiles { gap: 12px 11px; padding: 2px 5px 4px; }
+/* the next door of all, still shut: the last plate, flat and dashed, as there is nothing to press */
+.labdoor { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 4px 6px; border: 2px dashed var(--ink); border-radius: 12px; font-size: 13px; font-weight: 800; line-height: 1.15; text-align: center; }
+.labdoor .ic { flex: none; width: 14px; height: 14px; }
 .labsign { text-align: center; }
 .labsign p { margin: 8px 0; font-size: 14px; font-weight: 700; line-height: 1.35; }
 /* the first thing to do: a white plate, not yellow -- it is no state */

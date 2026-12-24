@@ -39,4 +39,6 @@ export const WORDS = {
   open: 'Abrir',
   // S11 (§3.3.211)
   skipFar: 'Só na divisão mais alta que você alcançou.',
+  // S217
+  ifFail: 'Reprovar não custa mais nada: sem taxa, e você pode tentar de novo na hora.',
 };

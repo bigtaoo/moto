@@ -39,4 +39,6 @@ export const WORDS = {
   open: 'Otwórz',
   // S11 (§3.3.211)
   skipFar: 'Tylko w najwyższej lidze, do której dotarłeś.',
+  // S217
+  ifFail: 'Oblanie nic więcej nie kosztuje: bez opłat i od razu możesz podejść znowu.',
 };

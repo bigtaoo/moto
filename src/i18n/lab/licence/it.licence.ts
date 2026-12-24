@@ -39,4 +39,6 @@ export const WORDS = {
   open: 'Apri',
   // S11 (§3.3.211)
   skipFar: 'Solo nella divisione più alta raggiunta.',
+  // S217
+  ifFail: 'Essere bocciati non costa altro: nessuna tassa, e puoi riprovare subito.',
 };

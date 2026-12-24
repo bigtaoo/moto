@@ -42,7 +42,6 @@ export const WORDS: Record<CrewKey, string> = {
   vs: 'Par rapport aux rivaux de la saison.',
   raise: 'Entraîner à l’étoile {n}',
   lack: 'Encore {n} {n|carte|cartes}',
-  full: 'Six étoiles',
   twin: 'Les jours de course, {name} roule toujours contre toi. Lui, c’est son frère jumeau.',
   cardsHow:
     'Fais tomber un rival signé en coupe et la coupe te donne une de ses cartes, {n} au plus par coupe. L’ailier en gagne une par coupe courue.',
@@ -55,4 +54,6 @@ export const WORDS: Record<CrewKey, string> = {
   rowCards: 'Cartes de l’équipe',
   stepSign: 'Signer {name}',
   stepStar: '{name} : étoile {n}',
+  // S217
+  makeRoom: 'Les deux postes de soutien sont pris : {name} laisse sa place.',
 };

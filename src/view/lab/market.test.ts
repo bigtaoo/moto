@@ -68,6 +68,10 @@ function make(html: string): El {
   } as unknown as El;
   return el;
 }
+let asked = 0;
+/** Its own test is ./sure.test.ts: here the second tap is the one that does it. */
+vi.mock('./sure', () => ({ sure: () => ++asked % 2 === 0 }));
+vi.mock('../patch', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: (_: unknown, title: string, html: string) => {
     const page = { title, body: make(html) };
@@ -190,7 +194,12 @@ describe('the flea market page', () => {
     await p.tap('.mkbuy[data-i="1"]');
     expect(p.body.html()).toMatch(/mkgone just">Sold/);
     expect(s.cash).toBeLessThan(1e6);
+    const cash = s.cash;
+    await p.tap('.mkdraw'); // asks
+    expect(s.cash).toBe(cash);
+    expect(h.sent).toHaveLength(2);
     await p.tap('.mkdraw');
+    expect(s.cash).toBeLessThan(cash);
     expect(p.body.all('.mkbuy')).toHaveLength(5);
     expect(h.sounds).toEqual(['coin', 'coin', 'coin']);
     expect(h.sent).toEqual(['market_buy', 'market_buy', 'market_draw']);

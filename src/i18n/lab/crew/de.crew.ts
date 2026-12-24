@@ -42,7 +42,6 @@ export const WORDS: Record<CrewKey, string> = {
   vs: 'Verglichen mit den Rivalen dieser Saison.',
   raise: 'Auf Stern {n} trainieren',
   lack: 'Noch {n} {n|Karte|Karten}',
-  full: 'Alle sechs Sterne',
   twin: 'An Renntagen fährt {name} weiter gegen dich. Das hier ist sein Zwillingsbruder.',
   cardsHow:
     'Hau einen Rivalen unter Vertrag im Cup um, und der Cup zahlt eine Karte von ihm, höchstens {n} pro Cup. Der Flügelmann bekommt eine für jeden Cup, den er fährt.',
@@ -55,4 +54,6 @@ export const WORDS: Record<CrewKey, string> = {
   rowCards: 'Crew-Karten',
   stepSign: '{name} verpflichten',
   stepStar: '{name}: Stern {n}',
+  // S217
+  makeRoom: 'Beide Plätze im Support sind besetzt: {name} macht Platz.',
 };

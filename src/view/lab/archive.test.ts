@@ -6,6 +6,7 @@ import { totalTo } from '../../lab/archive/road';
 import { parseSave, type Save } from '../../meta';
 
 const h = vi.hoisted(() => ({ body: null as unknown, button: null as unknown, named: false }));
+vi.mock('../patch', () => import('../patch.fake'));
 vi.mock('../../funnel', () => ({ event: () => {} }));
 vi.mock('../lookArt', () => ({
   lookArt: () => '<img alt="">',

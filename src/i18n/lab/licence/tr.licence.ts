@@ -39,4 +39,6 @@ export const WORDS = {
   open: 'Aç',
   // S11 (§3.3.211)
   skipFar: 'Yalnızca ulaştığın en üst ligde açık.',
+  // S217
+  ifFail: 'Kalmanın başka bedeli yok: ücret yok, hemen tekrar girebilirsin.',
 };

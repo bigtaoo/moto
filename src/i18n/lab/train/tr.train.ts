@@ -15,7 +15,6 @@ export const WORDS: Record<TrainKey, string> = {
   left: 'Puan: {n}',
   need: 'Önce bu dala {n} puan daha',
   next: 'Sonraki puan {n}. seviyede',
-  full: 'Dolu',
   train: 'Çalış',
   fill: 'Doldur ({n})',
   wash: 'Bütün puanları geri al',

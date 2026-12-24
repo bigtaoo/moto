@@ -18,8 +18,10 @@ interface Btn {
 interface Body {
   innerHTML: string;
   buttons: Btn[];
+  querySelector(sel: string): unknown;
   focused: string[];
 }
+vi.mock('../patch', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: () => {
     let html = '';
@@ -39,7 +41,13 @@ vi.mock('../subpage', () => ({
       querySelectorAll: () => h.body.buttons,
       querySelector: (sel: string) => ({ focus: () => h.body.focused.push(sel) }),
     } as unknown as Body;
-    return { el: { classList: { add: () => {} }, querySelector: () => h.body }, close: () => {} };
+    return {
+      el: {
+        classList: { add: () => {} },
+        querySelector: (s: string) => (s === '.pbody' ? h.body : h.body.querySelector(s)),
+      },
+      close: () => {},
+    };
   },
 }));
 
@@ -78,7 +86,7 @@ describe('the page', () => {
     expect(bodyHtml(fresh(done))).toContain('Layer 4 opens at: Class C');
     const s = fresh({ structure: Array(15).fill(5) });
     s.reborn = 6;
-    expect(bodyHtml(s)).toContain('All fifteen layers done');
+    expect(bodyHtml(s)).toContain('Fully upgraded');
   });
 
   it('sells basic research under a finished line, and never stops (G22)', () => {

@@ -39,4 +39,6 @@ export const WORDS = {
   open: 'Mở',
   // S11 (§3.3.211)
   skipFar: 'Chỉ mở ở hạng đấu cao nhất bạn đã tới.',
+  // S217
+  ifFail: 'Trượt không mất gì thêm: không tốn phí và có thể thi lại ngay.',
 };

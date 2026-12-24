@@ -15,7 +15,7 @@ import { idleMore, take } from '../../lab/sponsor/rules';
 import { idlePay } from '../../lab/sponsor/terms';
 import { icon } from '../icons';
 import { deptIcon } from './deptIcons';
-import { adOpen, offer, watch } from './labAd';
+import { adOpen, noAd, offer, watch } from './labAd';
 
 const w = wordsOf<SponsorKey>('sponsor');
 
@@ -45,7 +45,7 @@ export function purseHtml(save: LabSave): string {
             : ''
         }</div>`
       : '') +
-    '</div>'
+    `</div>${noAd('idle_double')}`
   );
 }
 

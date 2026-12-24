@@ -32,7 +32,6 @@ export const WORDS: Record<GearKey, string> = {
   slotLevel: 'Nivel del hueco: {n}',
   keeps: 'El nivel se queda aunque cambies de equipo.',
   classTop: 'Nivel máximo para {c}',
-  noCash: 'No tienes suficiente dinero',
   empty: 'Aquí no llevas nada todavía.',
   bag: 'Mochila',
   waiting: '{n} {n|espera|esperan} sitio',
@@ -52,4 +51,6 @@ export const WORDS: Record<GearKey, string> = {
   data: 'Datos de choque',
   idle: 'Dinero de sponsors, horas',
   step: '{name}: hueco a nivel {n}',
+  // S217
+  dearer: 'Cada cambio en esta pieza cuesta un {n} % más que el anterior.',
 };

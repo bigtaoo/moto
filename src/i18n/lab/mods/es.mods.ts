@@ -15,7 +15,6 @@ export const WORDS: Record<ModsKey, string> = {
   lack: '{n|Falta|Faltan} {n} {n|carta|cartas}',
   noCash: 'No tienes suficiente dinero',
   garageFirst: 'Primero cómpralo en el garaje',
-  full: 'Seis estrellas puestas',
   more_magnet: 'Alcance al recoger +{n}%.',
   more_two: 'Empiezas con una sartén de repuesto.',
   more_swivel: 'Alcance del golpe +{n}%.',

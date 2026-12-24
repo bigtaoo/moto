@@ -8,6 +8,10 @@ import { parseSave, type Save } from '../../meta';
 import type { World } from '../../sim/world';
 
 const h = vi.hoisted(() => ({ body: null as unknown, ad: true, ready: true, offers: [] as string[] }));
+let asked = 0;
+/** Its own test is ./sure.test.ts: here the second tap is the one that does it. */
+vi.mock('./sure', () => ({ sure: () => ++asked % 2 === 0 }));
+vi.mock('../patch', () => import('../patch.fake'));
 vi.mock('../../funnel', () => ({
   event: (name: string, data: { placement?: string }) => {
     if (name === 'ad_offer') h.offers.push(data.placement ?? '');
@@ -55,7 +59,8 @@ class Box {
   }
   querySelectorAll(sel = ''): Button[] {
     if (sel === 'button') return [...this.buttons.values()];
-    return [...this.#html.matchAll(/data-(swap|free)="(\w+)"/g)].map(([, a, k]) => this.#button(a + k, { [a]: k }));
+    const all = [...this.#html.matchAll(/data-(swap|free)="(\w+)"/g)];
+    return all.filter(([, a]) => !sel || sel === `[data-${a}]`).map(([, a, k]) => this.#button(a + k, { [a]: k }));
   }
 }
 vi.stubGlobal('document', { createElement: () => new Box() });
@@ -188,10 +193,15 @@ describe('the page', () => {
   it('swaps for money, or for one ad a day', async () => {
     const s = saved({}, { cash: 1e6 });
     let box = page(s);
-    box
-      .querySelectorAll()
-      .find((b) => b.dataset.swap === 'kos')
-      ?.onclick?.();
+    const swap = () =>
+      box
+        .querySelectorAll()
+        .find((b) => b.dataset.swap === 'kos')
+        ?.onclick?.();
+    swap(); // asks
+    expect(s.cash).toBe(1e6);
+    expect(dealsOf(s, 3).some((d) => d.k === 'kos')).toBe(true);
+    swap();
     expect(s.cash).toBeLessThan(1e6);
     expect(dealsOf(s, 3).some((d) => d.k === 'kos')).toBe(false);
     expect(changed).toBe(1);

@@ -54,7 +54,7 @@ export const LAB_AD_CAP: Record<LabAd, number> = {
   idle_double: 3,
   /** One a day (design §5.9); after it a redraw costs money. */
   market_draw: 1,
-  deal_swap: 3,
+  deal_swap: 1,
   /** One a rally at most, which the rally itself counts. */
   rally_card: 3,
 };

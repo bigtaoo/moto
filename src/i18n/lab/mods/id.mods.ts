@@ -15,7 +15,6 @@ export const WORDS: Record<ModsKey, string> = {
   lack: 'Kurang {n} kartu',
   noCash: 'Uang tidak cukup',
   garageFirst: 'Beli dulu di garasi',
-  full: 'Enam bintang terpasang',
   more_magnet: 'Jangkauan ambil senjata +{n}%.',
   more_two: 'Kamu mulai dengan wajan cadangan.',
   more_swivel: 'Jangkauan pukulan +{n}%.',

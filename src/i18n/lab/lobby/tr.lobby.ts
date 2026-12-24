@@ -23,4 +23,6 @@ export const WORDS: Record<LobbyKey, string> = {
   // §3.3.210
   tour: 'Buradan başla: {dept}',
   spend: 'Parayı önce buraya harca:',
+  // S217
+  nextDoor: 'Sonraki kapı: {n}. yarış',
 };

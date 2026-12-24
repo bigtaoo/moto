@@ -13,6 +13,7 @@ import type { Adds, DeptId, Finish, RaceKind, Rules, Shell, Step } from './dept'
 import { gameNow } from '../../clock';
 import type { LabBlock, RaceIn } from '../../raceOpts';
 import { blockOf, total, type Total } from './build';
+import { doorsOf } from './doors';
 import { fieldsOf, FieldsSaid } from './fields';
 import { SHELLS } from './registry';
 import { coreOf, hasPart, part } from './state';
@@ -205,11 +206,17 @@ export class Lab {
     redraw();
   }
 
-  /** Whether anything waits behind any door: the dot on the way into the lobby (src/view/titleCard.ts). Fetches
-   *  the rules first. */
-  async waiting(save: Save, now: number): Promise<boolean> {
+  /** The marks of the way into the lobby (src/view/titleCard.ts), which are those of the plates in it (`marks`,
+   *  src/view/lab/lobbyNext.ts): a ring for a door not been through yet, a dot for something behind a known one.
+   *  Fetches the rules first. */
+  async waiting(save: Save, now: number): Promise<('fresh' | 'has')[]> {
     await this.preload();
-    return this.doors(save, now).some((s) => this.dot(save, s.id, now) > 0);
+    const { seen } = doorsOf(save);
+    const open = this.doors(save, now).map((s) => s.id);
+    const all: ('fresh' | 'has')[] = [];
+    if (open.some((id) => !seen.includes(id))) all.push('fresh');
+    if (open.some((id) => seen.includes(id) && this.dot(save, id, now) > 0)) all.push('has');
+    return all;
   }
 }
 

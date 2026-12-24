@@ -24,7 +24,6 @@ export const WORDS: Record<ResearchKey, string> = {
   needLevels: 'Tầng {t}: cần thêm {n} cấp ở tầng {u}',
   needClass: 'Tầng {t} mở khi đạt: {c}',
   topMax: 'Tốc độ tối đa đã chạm giới hạn của hạng. Tăng tốc và độ bẻ lái vẫn tăng.',
-  done: 'Đã xong cả mười lăm tầng',
   // G22
   basic: 'Nghiên cứu cơ bản',
   basicAt: 'cấp {n}',
