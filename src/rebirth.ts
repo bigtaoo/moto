@@ -10,6 +10,7 @@ import { newCup } from './cup';
 import { newFeud } from './feud';
 import { rebornPay } from './career';
 import { PAINTS } from './shop';
+import { keepPrize } from './lab/sponsor/record';
 
 /** The paint class number `n` comes with (index into PAINTS), or -1 past the last one. */
 export const rebirthPaint = (n: number): number => PAINTS.findIndex((p) => p.reborn === n);
@@ -31,6 +32,7 @@ export interface Promoted {
 export function promote(save: Save): Promoted | null {
   if (!examDue(save)) return null;
   const was = rebornPay(save.reborn);
+  keepPrize(save);
   save.up = { top: 0, steer: 0, hp: 0 };
   save.tune = { top: 0, steer: 0, hp: 0 };
   save.wear = 0;

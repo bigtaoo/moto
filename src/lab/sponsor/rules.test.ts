@@ -4,6 +4,7 @@ import { resetClock } from '../../clock';
 import { dayOf } from '../../metrics';
 import { parseSave, type Save } from '../../meta';
 import { rebornPay } from '../../career';
+import { promote } from '../../rebirth';
 import { PRIZE } from '../../sim/config';
 import { stage } from '../../sim/ladder';
 import { World } from '../../sim/world';
@@ -139,6 +140,29 @@ describe('the day of a promotion', () => {
       if (r < 6) expect(last).toBeGreaterThan(before);
       else expect(last).toBe(before); // Legend again
     }
+  });
+  it('or where the titles past the last season had it: the exam is only asked for after one (§3.3.215)', () => {
+    for (const plus of [1, 3, 8]) {
+      const s = at(0, 2, 4);
+      for (let r = 0; r < 6; r++) {
+        Object.assign(s, { tier: 2, div: 4, reach: 4, endless: plus });
+        const before = firstPrize(s);
+        expect(promote(s)?.n).toBe(r + 1);
+        expect([firstPrize(s), s.endless], `class ${r + 1} from +${plus}`).toEqual([before, 0]);
+        const back = parseSave(JSON.stringify(s)); // and after a reload
+        expect(firstPrize(back)).toBe(before);
+      }
+    }
+  });
+  it('starts no record for a career whose sponsors have not come yet, and reads a broken floor as none', () => {
+    const s = at(0, 2, 4);
+    delete s.lab.sponsor;
+    s.endless = 1;
+    promote(s);
+    expect(s.lab.sponsor).toBeUndefined();
+    const plain = firstPrize(at(1, 0, 0));
+    for (const keep of [NaN, -5, 'x', null, 1e300, {}])
+      expect(firstPrize(Object.assign(saved({ keep }), { reborn: 1 }))).toBe(plain);
   });
   it('still goes by the division, in the first class and past where the last one ended', () => {
     const pays = (r: number) => [0, 1, 2].flatMap((t) => [0, 1, 2, 3, 4].map((d) => firstPrize(at(r, t, d))));
