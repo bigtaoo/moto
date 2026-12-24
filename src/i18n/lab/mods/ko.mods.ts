@@ -50,4 +50,9 @@ export const WORDS: Record<ModsKey, string> = {
   does_hammer: '별로 안 아프지만 멀리 날려요.',
   does_mop: '길고, 젖은 자국을 남겨요.',
   does_sign: '느리고 무거워요. 한 번에 둘을 쳐요.',
+  // G22
+  plate: '장갑 {n} 달기',
+  plates: '장갑 {n}',
+  plateIs: '별 여섯 개 다음은 장갑이다. 한 겹마다 +{n}%, 끝이 없다.',
+  plateStep: '{name}: 장갑 {n}',
 };

@@ -50,4 +50,9 @@ export const WORDS: Record<ModsKey, string> = {
   does_hammer: 'Tak seberapa sakit, tapi bikin terpental.',
   does_mop: 'Jangkauan jauh, meninggalkan genangan.',
   does_sign: 'Lambat dan berat. Kena dua sekaligus.',
+  // G22
+  plate: 'Pasang pelat {n}',
+  plates: 'Pelat {n}',
+  plateIs: 'Setelah enam bintang, giliran pelat: +{n}% per lapis, tanpa batas.',
+  plateStep: '{name}: pelat {n}',
 };

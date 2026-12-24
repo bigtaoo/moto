@@ -50,4 +50,9 @@ export const WORDS: Record<ModsKey, string> = {
   does_hammer: 'Fa appena male, ma li fa volare.',
   does_mop: 'Lunga portata, e lascia il bagnato.',
   does_sign: 'Lento e pesante. Ne colpisce due insieme.',
+  // G22
+  plate: 'Monta la corazza {n}',
+  plates: 'Corazza {n}',
+  plateIs: 'Dopo sei stelle arriva la corazza: +{n}% a strato, senza fine.',
+  plateStep: '{name}: corazza {n}',
 };

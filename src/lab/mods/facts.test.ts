@@ -6,9 +6,9 @@ import { through } from '../../sim/build';
 import { felt, toBuild, total } from '../core/build';
 import type { CardId } from '../core/state';
 import { factsOf, firstOf, type Line } from './facts';
-import { costOf, raise, rules } from './rules';
+import { costOf, plate, plateCash, raise, rules } from './rules';
 import { MOST_STARS, STAR_CARDS, starsOf } from './stars';
-import { isRide, ITEMS, numberOf, RIDES, WEAPONS } from './table';
+import { isRide, ITEMS, numberOf, PLATE, RIDES, WEAPONS } from './table';
 
 const make = (id: CardId, n: number, more: object = {}): Save =>
   parseSave(
@@ -37,23 +37,27 @@ describe('the page’s numbers', () => {
     for (let n = 1; n <= MOST_STARS; n++) {
       const s = make(id, n);
       const f = factsOf(s, id);
-      expect(f).toMatchObject({ stars: n, used: true, owned: true, can: n < MOST_STARS });
+      expect(f).toMatchObject({ stars: n, used: true, owned: true, plates: 0, can: true });
       expect(f.lines.length).toBeGreaterThan(0);
       const was = block(s);
       for (const l of f.lines) {
         const [is, said] = inBlock(was, l.key, l.now, id);
         expect(is, `${l.key} ${n}`).toBe(said);
       }
-      if (n === MOST_STARS) {
-        expect(f.lines.every((l) => l.after === null)).toBe(true);
-        expect([f.need, f.cash]).toEqual([0, 0]);
-        continue;
-      }
-      expect([f.need, f.cash, f.have]).toEqual([STAR_CARDS[n - 1], costOf(id, n + 1).cash, 999]);
-      raise(s, id);
+      const last = n === MOST_STARS;
+      expect([f.need, f.cash, f.have]).toEqual(
+        last ? [PLATE.cards, plateCash(s, 1), 999] : [STAR_CARDS[n - 1], costOf(id, n + 1).cash, 999],
+      );
+      expect(last ? plate(s, id) : raise(s, id)).toBe(true);
       const now = block(s);
+      // a plate is one number, a star all of them
+      expect(f.lines.filter((l) => l.after !== null)).toHaveLength(last ? 1 : f.lines.length);
       for (const l of f.lines) {
-        const [is, said] = inBlock(now, l.key, l.after as number, id);
+        if (l.after === null) {
+          expect(inBlock(now, l.key, l.now, id)[0]).toBe(inBlock(was, l.key, l.now, id)[0]);
+          continue;
+        }
+        const [is, said] = inBlock(now, l.key, l.after, id);
         expect(is, `${l.key} ${n} then`).toBe(said);
         expect(l.after).toBeGreaterThan(l.now);
       }
@@ -83,6 +87,13 @@ describe('the page’s numbers', () => {
       }
     },
   );
+
+  it('has nothing more to sell at the last plate a save may hold (G22)', () => {
+    const s = make('w2', 6, { lab: { core: { cards: { w2: 999 } }, mods: { stars: { w2: 6 }, plates: { w2: 150 } } } });
+    const f = factsOf(s, 'w2');
+    expect(f).toMatchObject({ plates: 150, need: 0, cash: 0, can: false });
+    expect(f.lines).toEqual([{ key: 'packed', now: 1750, after: null }]);
+  });
 
   it('a thing not in use says so', () => {
     const s = make('w2', 5, { garage: { owned: [0, 1], cur: 0 } });

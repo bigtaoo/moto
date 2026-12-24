@@ -50,4 +50,9 @@ export const WORDS: Record<ModsKey, string> = {
   does_hammer: 'Pek acıtmaz ama rakibi uçurur.',
   does_mop: 'Uzun menzilli, yeri ıslak bırakır.',
   does_sign: 'Yavaş ve ağır. Aynı anda iki kişiye vurur.',
+  // G22
+  plate: '{n}. zırhı tak',
+  plates: 'Zırh {n}',
+  plateIs: 'Altı yıldızdan sonra sıra zırhta: kat başına +%{n}, sonu yok.',
+  plateStep: '{name}: {n}. zırh',
 };

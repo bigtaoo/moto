@@ -90,14 +90,65 @@ export const lineAdd = (line: Line, l: Levels): Add =>
 /** What the whole tree adds. */
 export const treeAdd = (tree: Tree): Add => LINES.reduce<Add>((sum, k) => plus(sum, lineAdd(k, tree[k])), {});
 
+/**
+ * G22, basic research: past a line's last layer, one node without an end. A level of layer t is worth half a percent
+ * times t, and so the node goes on from there: its first five levels are a sixteenth layer (whose fifth would cost
+ * 15 x 16 x 5 = 1200 data by the tree's own rule), the next five a seventeenth. Only the cash grows, and hardly:
+ * data and cash alike come in at much the same rate from here on, and at 6 % a level (§5.4's first number) the node
+ * stood still by the 180th hour. At these the player is a tenth stronger every fifty hours to the 300th (§3.3.201).
+ */
+export const BASIC = { cash: 18000, data: 1200, grows: 1.002, step: 5, purse: 5 };
+/** Past any level a player gets to (a hundred by hour 300, 140 by hour 600): a save that says more is broken. */
+export const MOST_BASIC = 1000;
+/** Levels bought in each line's last node. */
+export type Basics = Readonly<Record<Line, number>>;
+
+/** Level `n` (from 1) of a line's last node, in cash and data. */
+export const basicCost = (n: number): { cash: number; data: number } => ({
+  cash: Math.round(priceAt(BASIC.cash, LAYER_CLASS[LAYERS - 1]) * BASIC.grows ** (Math.min(MOST_BASIC, n) - 1)),
+  data: BASIC.data,
+});
+
+/** Permille of attack or defence in `n` levels. */
+function past(n: number): number {
+  const whole = Math.floor(n / LEVELS);
+  const layers = LEVELS * ((LAYERS + 1) * whole + (whole * (whole - 1)) / 2);
+  return BASIC.step * (layers + (n % LEVELS) * (LAYERS + 1 + whole));
+}
+
+/** What `n` levels of a line's last node add. Attack, defence and what a race pays are all that may grow without
+ *  an end (§4.2): the drive line's own numbers stand at the licence's caps, so its node is the push behind the
+ *  blow and the frame that takes one, half of each. The business one is plain points, or it would pay for itself. */
+export function basicAdd(line: Line, n: number): Add {
+  if (n <= 0) return {};
+  const power = past(Math.min(MOST_BASIC, n));
+  if (line === 'structure') return { defence: power, wingDefence: power };
+  if (line === 'strike') return { attack: power };
+  if (line === 'business') return { cash: BASIC.purse * n, data: BASIC.purse * n };
+  return { attack: Math.floor(power / 2), defence: Math.ceil(power / 2) };
+}
+
+/** Whether every level of a line's fifteen layers is bought, and its last node open. */
+export const finished = (l: Levels): boolean =>
+  Array.from({ length: LAYERS }, (_, i) => levelsIn(l, i + 1)).every((n) => n >= LEVELS);
+
+/** What the tree adds with its last nodes. */
+export const allAdd = (tree: Tree, basic: Basics): Add =>
+  LINES.reduce<Add>((sum, k) => plus(sum, finished(tree[k]) ? basicAdd(k, basic[k]) : {}), treeAdd(tree));
+
 /** `l` with one level more in layer `t`. */
 export const withLevel = (l: Levels, t: number): number[] =>
   Array.from({ length: Math.max(l.length, t) }, (_, i) => (l[i] ?? 0) + (i === t - 1 ? 1 : 0));
 
 /** What the next level of layer `t` adds by itself. */
-export function stepAdd(line: Line, l: Levels, t: number): Add {
-  const before = lineAdd(line, l);
-  const after = lineAdd(line, withLevel(l, t)) as Record<Num, number>;
+export const stepAdd = (line: Line, l: Levels, t: number): Add =>
+  over(lineAdd(line, l), lineAdd(line, withLevel(l, t)));
+
+/** What level `n` of a line's last node adds by itself. */
+export const basicStep = (line: Line, n: number): Add => over(basicAdd(line, n - 1), basicAdd(line, n));
+
+/** What `after` has over `before`. */
+function over(before: Add, after: Add): Add {
   const out: Add = {};
   for (const [k, v] of Object.entries(after) as [Num, number][]) {
     const d = v - (before[k] ?? 0);

@@ -9,14 +9,11 @@ import { PRIZE } from '../../sim/config';
 import * as L from '../../sim/ladder';
 import { weekOf } from '../../weekly';
 import { rideCard } from '../box/draw';
-import { SPARE } from '../box/table';
 import type { LabSave, Rules } from '../core/dept';
-import { price } from '../core/price';
 import type { BoxKind, CardId } from '../core/state';
 import { give, type Source } from '../core/wallet';
 import { grant } from '../gear/grant';
 import type { Piece, Rng } from '../gear/piece';
-import { room } from '../mods/stars';
 import { type Floor, floorOf } from './floors';
 import { judge, type Tally, type Verdict } from './judge';
 import { bits, cleared, starsOf, type Tower, towerOf, weekly } from './run';
@@ -88,8 +85,6 @@ export interface Done {
   now: number;
   data: number;
   cards: { id: CardId; n: number } | null;
-  /** The money for cards that have nowhere to go. */
-  spare: number;
   gear: Piece[];
   boxes: Partial<Record<BoxKind, number>>;
   /** Star crates that came due. */
@@ -126,7 +121,6 @@ export function finish(
     now,
     data: 0,
     cards: null,
-    spare: 0,
     gear: [],
     boxes: {},
     crates: [],
@@ -150,20 +144,11 @@ export function finish(
 function reward(save: Save, done: Done, rng: Rng): void {
   const src: Source = 'tower.clear';
   const p = prizeOf(done.f.no);
-  if (p.cards) {
-    // for the ride in use; what its last star does not need is money, as in a crate (src/lab/box/draw.ts)
-    const id = rideCard(save);
-    const n = Math.min(p.cards, room(save, id));
-    if (n) done.cards = { id, n };
-    done.spare = price(save, SPARE) * (p.cards - n);
-  }
+  // for the ride in use, whose plates take them once its stars have all they need (G22)
+  if (p.cards) done.cards = { id: rideCard(save), n: p.cards };
   done.data = p.data;
   done.boxes = p.boxes;
-  give(
-    save,
-    { cash: done.spare, data: p.data, cards: done.cards ? { [done.cards.id]: done.cards.n } : {}, boxes: p.boxes },
-    src,
-  );
+  give(save, { data: p.data, cards: done.cards ? { [done.cards.id]: done.cards.n } : {}, boxes: p.boxes }, src);
   if (p.gear) done.gear = grant(save, p.gear, done.f.cls, src, rng);
 }
 

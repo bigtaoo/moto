@@ -26,4 +26,8 @@ export const WORDS: Record<ResearchKey, string> = {
   later: 'Les étages {a}–{b} arrivent avec les prochaines licences',
   topMax: 'La vitesse est au maximum de ta classe. L’accélération et la maniabilité montent encore.',
   done: 'Les quinze étages sont finis',
+  // G22
+  basic: 'Recherche fondamentale',
+  basicAt: 'niveau {n}',
+  basicStep: '{line} : recherche fondamentale {n}',
 };

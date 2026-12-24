@@ -10,6 +10,11 @@ import type { Add } from '../core/dept';
 import { foeOf, toBuild, total } from '../core/build';
 import { recommended } from '../core/power';
 import {
+  allAdd,
+  BASIC,
+  basicAdd,
+  basicCost,
+  basicStep,
   costOf,
   counted,
   dataFor,
@@ -18,8 +23,10 @@ import {
   LAYERS,
   LEVELS,
   LINES,
+  finished,
   lineAdd,
   MOST,
+  MOST_BASIC,
   nextShut,
   openLayers,
   shut,
@@ -148,5 +155,55 @@ describe('a layer', () => {
       if (cls) expect(shut(full, t, cls - 1)).toEqual({ cls });
     }
     expect(nextShut(full, 6)).toBeNull();
+  });
+});
+
+describe('basic research (G22)', () => {
+  const levels = Array.from({ length: MOST_BASIC }, (_, i) => i + 1);
+
+  it('costs what the last level of the tree does in data, and a little more cash each time', () => {
+    expect(basicCost(1).data).toBe(costOf(LAYERS, LEVELS).data + 75);
+    for (const n of levels) {
+      const { cash, data } = basicCost(n);
+      expect(Number.isSafeInteger(cash), String(n)).toBe(true);
+      expect(data).toBe(BASIC.data);
+      if (n > 1) expect(cash / basicCost(n - 1).cash).toBeCloseTo(BASIC.grows, 3);
+    }
+    for (const n of [MOST_BASIC + 1, 1e9]) expect(basicCost(n)).toEqual(basicCost(MOST_BASIC));
+  });
+
+  it('goes on where layer 15 stopped: half a percent a level, times the layer it would be', () => {
+    // the sum the short way is the sum level by level
+    let sum = 0;
+    for (const n of levels) {
+      sum += BASIC.step * (LAYERS + 1 + Math.floor((n - 1) / LEVELS));
+      expect(basicAdd('strike', n)).toEqual({ attack: sum });
+      expect(basicAdd('structure', n)).toEqual({ defence: sum, wingDefence: sum });
+      const { attack = 0, defence = 0 } = basicAdd('drive', n);
+      expect(attack + defence).toBe(sum);
+      expect(Math.abs(attack - defence)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('is only attack, defence and what a race pays, that by plain points; no level is for nothing', () => {
+    const may = new Set(['attack', 'defence', 'wingDefence', 'cash', 'data']);
+    for (const line of LINES)
+      for (const n of levels) {
+        const step = basicStep(line, n);
+        expect(Object.values(step).length).toBeGreaterThan(0);
+        for (const [k, v] of Object.entries(step)) {
+          expect(may.has(k), k).toBe(true);
+          expect(v as number).toBeGreaterThan(0);
+        }
+        if (line === 'business') expect(step).toEqual({ cash: BASIC.purse, data: BASIC.purse });
+      }
+  });
+
+  it('counts for a finished line only', () => {
+    expect([full, full.slice(1), [...full.slice(1), 4], []].map(finished)).toEqual([true, false, false, false]);
+    const tree = { structure: full, drive: [], strike: full, business: [] };
+    const basics = { structure: 2, drive: 5, strike: 0, business: 7 };
+    const [was, is] = [treeAdd(tree), allAdd(tree, basics)];
+    expect(is).toEqual({ ...was, defence: (was.defence ?? 0) + 160, wingDefence: (was.wingDefence ?? 0) + 160 });
   });
 });

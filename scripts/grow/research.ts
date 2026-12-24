@@ -1,10 +1,14 @@
 // Research (docs/养成系统方案.md §5.4): crash data and four lines of fifteen layers, by the game's own rules
-// (src/lab/research/tree.ts). Basic research, past the tree, is still first numbers: G22 builds it.
+// (src/lab/research/tree.ts), and each line's last node past them.
 
 import { DEPT_AT } from '../../src/opens';
 import {
+  allAdd,
+  BASIC as LAST,
+  basicCost,
   costOf,
   dataFor,
+  finished,
   LAYER_CLASS,
   LAYERS,
   LEVELS,
@@ -13,10 +17,9 @@ import {
   type Line,
   lineAdd,
   openLayers,
-  treeAdd,
   withLevel,
 } from '../../src/lab/research/tree';
-import { addData, bonus, type Buy, type Dept, news, own, PRICE, type State } from './model';
+import { addData, bonus, type Buy, type Dept, news, own, type State } from './model';
 
 /** The table's unit numbers, read off the rules (docs/tools/growTables.ts prints them). */
 export { LAYER_CLASS };
@@ -24,7 +27,8 @@ export const { data: DATA, cash: CASH } = costOf(1, 1);
 export const GAIN = (lineAdd('strike', [1]).attack ?? 0) / 1000;
 export const TOP_PER_LAYER = (lineAdd('drive', [LEVELS]).top ?? 0) / 1000;
 /** Basic research past the tree (G22). */
-export const BASIC = { gain: 0.005, cash: 6000, data: 1200, grow: 1.06 };
+export const PURSE = LAST.purse / 1000;
+export const BASIC = { gain: (LAST.step / 1000) * (LAYERS + 1), cash: LAST.cash, data: LAST.data, grow: LAST.grows };
 
 const OPENS = DEPT_AT.research ?? 6;
 const RANK: Record<Line, number> = { structure: 0, strike: 0, drive: 0.5, business: 0.5 };
@@ -32,8 +36,10 @@ const RANK: Record<Line, number> = { structure: 0, strike: 0, drive: 0.5, busine
 interface Mine {
   /** Levels bought in each line, layer by layer, as the save has them. */
   at: Record<Line, number[]>;
-  basic: number;
+  /** Levels of each line's last node. */
+  basic: Record<Line, number>;
 }
+const NONE: Record<Line, number> = { structure: 0, drive: 0, strike: 0, business: 0 };
 export const research = (s: State): Mine => own<Mine>(s, 'research');
 
 /** The class the layers go by: without the licence hall nobody leaves class D. */
@@ -50,7 +56,7 @@ function whole(t: number, what: 'cash' | 'data', from = 0): number {
 export const researchDept: Dept = {
   dir: 'research',
   start(s) {
-    s.at.research = { at: { structure: [], drive: [], strike: [], business: [] }, basic: 0 } satisfies Mine;
+    s.at.research = { at: { structure: [], drive: [], strike: [], business: [] }, basic: { ...NONE } } satisfies Mine;
   },
   open: (s) => s.runs >= OPENS,
   race(s, r) {
@@ -61,12 +67,12 @@ export const researchDept: Dept = {
   },
   power(s) {
     const m = research(s);
-    const b = m.basic * BASIC.gain;
-    const { attack = 0, defence = 0, top = 0 } = treeAdd(m.at);
-    return { atk: attack / 1000 + b, def: defence / 1000 + b, top: top / 1000 };
+    const { attack = 0, defence = 0, top = 0 } = allAdd(m.at, m.basic);
+    return { atk: attack / 1000, def: defence / 1000, top: top / 1000 };
   },
   bonus(s) {
-    const { cash = 0, data = 0, idle = 0, boxCards = 0 } = treeAdd(research(s).at);
+    const m = research(s);
+    const { cash = 0, data = 0, idle = 0, boxCards = 0 } = allAdd(m.at, m.basic);
     return { cash: cash / 1000, data: data / 1000, idleH: idle, cards: boxCards };
   },
   buys(s) {
@@ -84,17 +90,19 @@ export const researchDept: Dept = {
             news(s, `研究第 ${t} 层`);
           },
         });
-    if (!out.length && s.has.has('plating') && s.cls === 6)
-      out.push({
-        sink: '基础研究',
-        cash: BASIC.cash * PRICE[6] * BASIC.grow ** m.basic,
-        data: BASIC.data,
-        power: true,
-        rank: 2,
-        take: () => {
-          m.basic++;
-        },
-      });
+    if (s.has.has('plating'))
+      for (const line of LINES.filter((k) => finished(m.at[k])))
+        out.push({
+          sink: '基础研究',
+          ...basicCost(m.basic[line] + 1),
+          power: line !== 'business',
+          // the only thing left to grow by is put money by for, as a ride is
+          goal: line !== 'business',
+          rank: RANK[line],
+          take: () => {
+            m.basic[line]++;
+          },
+        });
     return out;
   },
   room(s, at) {

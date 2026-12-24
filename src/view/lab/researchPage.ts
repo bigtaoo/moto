@@ -13,15 +13,20 @@ import { power } from '../../lab/core/power';
 import { lab } from '../../lab/core/run';
 import { coreOf } from '../../lab/core/state';
 import { can } from '../../lab/core/wallet';
-import { buy, classNow, treeOf } from '../../lab/research/rules';
+import { basicsOf, buy, buyBasic, classNow, treeOf } from '../../lab/research/rules';
 import {
+  basicAdd,
+  basicCost,
+  basicStep,
   costOf,
+  finished,
   LAYERS,
   LEVELS,
   levelsIn,
   LINES,
   type Line,
   lineAdd,
+  MOST_BASIC,
   nextShut,
   openLayers,
   shut,
@@ -56,10 +61,9 @@ const SAYS: readonly [Exclude<keyof Add, 'knack' | 'perk2'>, () => string, (n: n
   ['boxCards', () => w('boxCards'), (n) => `+${num(n)}`, () => ''],
 ];
 
-/** "Defence +1% → +1.5%", one line a number; `capped`: top speed has no more to give in this class. */
-function gains(line: Line, tree: Tree, layer: number, capped: boolean): string {
-  const now = lineAdd(line, tree[line]);
-  const more = stepAdd(line, tree[line], layer);
+/** "Defence +1% → +1.5%", one line a number: what the line adds by now, and with `more`. `capped`: top speed has
+ *  no more to give in this class. */
+function gains(now: Add, more: Add, capped: boolean): string {
   return SAYS.filter(([k]) => more[k] && !(capped && k === 'top'))
     .map(([k, name, say, unit]) => {
       const n = now[k] ?? 0;
@@ -81,16 +85,39 @@ function short(save: Save, cost: { cash: number; data: number }): string {
     .join('');
 }
 
-function layerRow(save: Save, line: Line, tree: Tree, layer: number, capped: boolean): string {
-  const r = levelsIn(tree[line], layer) + 1;
-  const cost = costOf(layer, r);
+/** One thing to buy: its name, how far it is, what the next level does, and its price on the button. */
+function buyRow(
+  save: Save,
+  line: Line,
+  layer: number,
+  name: string,
+  at: string,
+  fx: string,
+  cost: { cash: number; data: number },
+): string {
   const ok = can(save, cost);
   return (
-    `<div class="rsrow${ok ? ' can' : ''}"><div class="rswhat"><b>${w('layer', { t: layer })} <small>${r - 1}/${LEVELS}</small></b>` +
-    `<div class="rsfx">${gains(line, tree, layer, capped)}</div>${ok ? '' : `<div class="rsshort">${short(save, cost)}</div>`}</div>` +
+    `<div class="rsrow${ok ? ' can' : ''}"><div class="rswhat"><b>${name} <small>${at}</small></b>` +
+    `<div class="rsfx">${fx}</div>${ok ? '' : `<div class="rsshort">${short(save, cost)}</div>`}</div>` +
     `<button class="rsbuy" data-line="${line}" data-layer="${layer}"${ok ? '' : ' disabled'}>` +
     `<span>${money(cost.cash)}</span><span>${deptIcon('research')} ${num(cost.data)}</span></button></div>`
   );
+}
+
+function layerRow(save: Save, line: Line, tree: Tree, layer: number, capped: boolean): string {
+  const r = levelsIn(tree[line], layer);
+  const fx = gains(lineAdd(line, tree[line]), stepAdd(line, tree[line], layer), capped);
+  return buyRow(save, line, layer, w('layer', { t: layer }), `${r}/${LEVELS}`, fx, costOf(layer, r + 1));
+}
+
+/** The line's last node (G22), once its fifteen layers are done: the same row, and it never fills up. */
+function basicRow(save: Save, line: Line, tree: Tree): string {
+  const n = basicsOf(save)[line];
+  const at = w('basicAt', { n: num(n) });
+  if (n >= MOST_BASIC) return `<p class="rslock">${w('basic')}: ${at}</p>`;
+  const now: Add = { ...lineAdd(line, tree[line]) };
+  for (const [k] of SAYS) now[k] = (now[k] ?? 0) + (basicAdd(line, n)[k] ?? 0);
+  return buyRow(save, line, LAYERS + 1, w('basic'), at, gains(now, basicStep(line, n + 1), false), basicCost(n + 1));
 }
 
 /** What the next locked layer waits for: levels in the one under it, a class, or a hall that is not built. */
@@ -120,7 +147,7 @@ function lineCard(save: Save, line: Line, tree: Tree, cls: number, capped: boole
   return (
     `<section class="rsline" data-line="${line}"><h3>${icon(ICON[line])} ${w(line)}</h3>` +
     `<p class="rsis">${w(`${line}Is`)}</p><div class="rscells" aria-hidden="true">${cells}</div>` +
-    `${line === 'drive' && capped ? `<p class="rsis">${w('topMax')}</p>` : ''}${rows}${lockLine(line, tree, cls)}</section>`
+    `${line === 'drive' && capped ? `<p class="rsis">${w('topMax')}</p>` : ''}${rows}${lockLine(line, tree, cls)}${finished(tree[line]) ? basicRow(save, line, tree) : ''}</section>`
   );
 }
 
@@ -152,7 +179,8 @@ export function open(host: Host): void {
     for (const b of body.querySelectorAll<HTMLButtonElement>('.rsbuy'))
       b.onclick = () => {
         const { line, layer } = b.dataset;
-        if (!buy(save, line as Line, Number(layer))) return;
+        const at = line as Line;
+        if (!(Number(layer) > LAYERS ? buyBasic(save, at) : buy(save, at, Number(layer)))) return;
         host.changed();
         draw();
         // the same button again, for a keyboard; the layer may have been finished with this level

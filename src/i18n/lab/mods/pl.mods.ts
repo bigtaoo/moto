@@ -50,4 +50,9 @@ export const WORDS: Record<ModsKey, string> = {
   does_hammer: 'Prawie nie boli, za to wyrzuca w górę.',
   does_mop: 'Daleki zasięg i mokry ślad.',
   does_sign: 'Wolny i ciężki. Trafia dwóch naraz.',
+  // G22
+  plate: 'Załóż pancerz {n}',
+  plates: 'Pancerz {n}',
+  plateIs: 'Po sześciu gwiazdkach czas na pancerz: +{n}% za warstwę, bez końca.',
+  plateStep: '{name}: pancerz {n}',
 };

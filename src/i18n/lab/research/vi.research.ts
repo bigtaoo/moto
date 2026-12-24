@@ -26,4 +26,8 @@ export const WORDS: Record<ResearchKey, string> = {
   later: 'Tầng {a}–{b} sẽ có cùng các bằng lái tiếp theo',
   topMax: 'Tốc độ tối đa đã chạm giới hạn của hạng. Tăng tốc và độ bẻ lái vẫn tăng.',
   done: 'Đã xong cả mười lăm tầng',
+  // G22
+  basic: 'Nghiên cứu cơ bản',
+  basicAt: 'cấp {n}',
+  basicStep: '{line}: nghiên cứu cơ bản {n}',
 };

@@ -26,4 +26,8 @@ export const WORDS: Record<ResearchKey, string> = {
   later: 'Katman {a}–{b} sonraki lisanslarla gelir',
   topMax: 'Hız, sınıfının sınırında. Hızlanma ve kontrol hâlâ artıyor.',
   done: 'On beş katmanın hepsi tamam',
+  // G22
+  basic: 'Temel araştırma',
+  basicAt: 'seviye {n}',
+  basicStep: '{line}: temel araştırma {n}',
 };

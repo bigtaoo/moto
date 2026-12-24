@@ -53,6 +53,11 @@ export const WORDS = {
   does_hammer: 'Barely hurts, but sends riders flying.',
   does_mop: 'Long reach, and it leaves a wet patch.',
   does_sign: 'Slow and heavy. Hits two riders at once.',
+  // G22
+  plate: 'Add plate {n}',
+  plates: 'Plating {n}',
+  plateIs: 'Past six stars it takes plates: +{n}% each, and there is no last one.',
+  plateStep: '{name}: plate {n}',
 };
 
 export type ModsKey = keyof typeof WORDS;

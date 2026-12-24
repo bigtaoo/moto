@@ -5,12 +5,13 @@ import type { World } from '../../sim/world';
 import type { Finish, Shell } from '../core/dept';
 import { lab } from '../core/run';
 import { coreOf } from '../core/state';
-import { give } from '../core/wallet';
+import { give, spend } from '../core/wallet';
 
 const events = vi.hoisted(() => [] as unknown[]);
 vi.mock('../../funnel', () => ({ event: (name: string, more: object) => events.push([name, more]) }));
 
-const { buy, classNow, rules, treeOf } = await import('./rules');
+const { basicOpen, basicsOf, buy, buyBasic, classNow, rules, treeOf } = await import('./rules');
+const { basicCost, basicStep, LINES, lineAdd, MOST_BASIC } = await import('./tree');
 
 const fresh = (record?: unknown): Save => {
   const s = parseSave(null);
@@ -151,5 +152,66 @@ describe('a record that came in broken', () => {
     expect(t.business).toHaveLength(15);
     expect(treeOf(fresh([1, 2]))).toEqual({ structure: [], drive: [], strike: [], business: [] });
     expect(rules.add?.(fresh(), 1)).toMatchObject({ attack: 0, defence: 0, top: 0 });
+  });
+});
+
+describe('basic research (G22)', () => {
+  const DONE = Array(15).fill(5);
+  const all = Object.fromEntries(LINES.map((k) => [k, DONE]));
+  const far = (record: object): Save => {
+    const s = rich({ ...all, ...record });
+    give(s, { cash: 1e9, data: 1e6 }, 'core.bonus');
+    s.reborn = 6;
+    vi.spyOn(lab, 'shell').mockReturnValue({ id: 'licence', ready: true } as Shell);
+    return s;
+  };
+
+  it('opens on its own line, when the last level of its fifteen layers is bought', () => {
+    const s = far({ drive: [...Array(14).fill(5), 4] });
+    expect(LINES.map((k) => basicOpen(s, k))).toEqual([true, false, true, true]);
+    expect(buyBasic(s, 'drive')).toBe(false);
+    expect(buy(s, 'drive', 15)).toBe(true);
+    expect(buyBasic(s, 'drive')).toBe(true);
+    expect(basicsOf(s)).toEqual({ structure: 0, drive: 1, strike: 0, business: 0 });
+  });
+
+  it('takes the price, adds the level and says so, and leaves the layers alone', () => {
+    const s = far({});
+    const [cash, data, was] = [s.cash, coreOf(s).data, rules.add?.(s, 1)];
+    expect(buyBasic(s, 'strike')).toBe(true);
+    const cost = basicCost(1);
+    expect([s.cash, coreOf(s).data]).toEqual([cash - cost.cash, data - cost.data]);
+    expect(events).toContainEqual(['res_buy', { line: 'strike', layer: 16, level: 1, ...cost }]);
+    expect(treeOf(s)).toEqual(all);
+    expect(rules.add?.(s, 1)).toEqual({ ...was, attack: (was?.attack ?? 0) + 80 });
+    expect(basicsOf(parseSave(JSON.stringify(s))).strike).toBe(1);
+  });
+
+  it('takes nothing from a player who is short of either', () => {
+    const s = far({});
+    spend(s, { data: coreOf(s).data - 1199 }, 'research');
+    const was = JSON.stringify(s);
+    expect(buyBasic(s, 'strike')).toBe(false);
+    expect(JSON.stringify(s)).toBe(was);
+  });
+
+  it('is the next step of every finished line, and there is always one more', () => {
+    const steps = rules.next?.(far({ basic: { strike: 40 } }), 1) ?? [];
+    expect(steps.map((x) => x.key).sort()).toEqual(LINES.map((k) => `${k}.basic`).sort());
+    const strike = steps.find((x) => x.key === 'strike.basic');
+    expect(strike).toMatchObject({ cost: basicCost(41), add: basicStep('strike', 41), open: true });
+    expect(steps.every((x) => typeof x.name() === 'string')).toBe(true);
+    expect(rules.dot?.(far({}), 1)).toBe(4);
+  });
+
+  it('counts only what a save can have bought', () => {
+    const zero = { structure: 0, drive: 0, strike: 0, business: 0 };
+    for (const basic of [undefined, null, 7, 'x', [], { strike: -3 }, { strike: 'x' }, { strike: MOST_BASIC + 1 }])
+      expect(basicsOf(fresh({ ...all, basic })), JSON.stringify(basic)).toEqual(zero);
+    expect(basicsOf(fresh('x'))).toEqual(zero);
+    // a line that has lost its layers has lost what stood on them
+    const s = fresh({ strike: [5], basic: { strike: 9 } });
+    expect(rules.add?.(s, 1)?.attack).toBe(lineAdd('strike', [5]).attack);
+    expect(basicOpen(far({ basic: { strike: MOST_BASIC } }), 'strike')).toBe(false);
   });
 });

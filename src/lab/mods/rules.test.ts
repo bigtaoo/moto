@@ -18,10 +18,11 @@ const h = vi.hoisted(() => ({ events: [] as [string, object][] }));
 vi.mock('../../funnel', () => ({ event: (name: string, more: object) => h.events.push([name, more]) }));
 
 const { loadWords } = await import('../../i18n/lab');
-const { addOf, costOf, inUse, raisable, raise, rules, starOf } = await import('./rules');
-const { MOST_STARS, STAR_CARDS, starsOf } = await import('./stars');
+const { addOf, canPlate, costOf, inUse, plate, plateAdd, plateCash, plateCost, raisable, raise, rules, starOf } =
+  await import('./rules');
+const { MOST_PLATES, MOST_STARS, platesOf, STAR_CARDS, starsOf } = await import('./stars');
 const { fxOf } = await import('./arms');
-const { isRide, ITEMS, numberOf, RIDES, STAR_CASH, WEAPONS } = await import('./table');
+const { isRide, ITEMS, numberOf, PLATE, RIDES, STAR_CASH, WEAPONS } = await import('./table');
 
 const STARS = Array.from({ length: MOST_STARS - 1 }, (_, i) => i + 2);
 const LOTS = Object.fromEntries(ITEMS.map((id) => [id, 999]));
@@ -29,6 +30,7 @@ interface Has {
   cash?: number;
   cards?: object;
   stars?: unknown;
+  plates?: unknown;
   carry?: string | null;
   cur?: number;
   owned?: number[];
@@ -38,6 +40,7 @@ const make = ({
   cash = 1e6,
   cards = LOTS,
   stars,
+  plates,
   carry = null,
   cur = 0,
   owned = RIDES.map((_, i) => i),
@@ -51,7 +54,7 @@ const make = ({
       carry,
       reborn,
       garage: { owned, cur },
-      lab: { core: { cards }, ...(stars === undefined ? {} : { mods: { stars } }) },
+      lab: { core: { cards }, ...(stars === undefined ? {} : { mods: { stars, plates } }) },
     }),
   );
 /** The save with `id` in use at `n` stars. */
@@ -222,7 +225,11 @@ describe('what the lab is told', () => {
     expect(rules.dot?.(make({ owned: [0, 1], reborn: 0 }), 0)).toBe(9);
     expect(rules.dot?.(make({ cards: { r0: 4, r1: 3, w2: 19 }, stars: { w2: 2 } }), 0)).toBe(1);
     expect(rules.dot?.(make({ cash: 399 }), 0)).toBe(0);
-    expect(rules.dot?.(make({ stars: Object.fromEntries(ITEMS.map((id) => [id, 6])) }), 0)).toBe(0);
+    const all = Object.fromEntries(ITEMS.map((id) => [id, 6]));
+    // G22: plates have a dot too, but of what is in use alone: the rest would hold it lit for ever
+    expect(rules.dot?.(make({ stars: all }), 0)).toBe(1);
+    expect(rules.dot?.(make({ stars: all, carry: 'pan' }), 0)).toBe(2);
+    expect(rules.dot?.(make({ stars: all, cards: { r0: PLATE.cards - 1, r1: 999 } }), 0)).toBe(0);
   });
 
   it('the steps are the next stars of what is in use, the cheaper first', async () => {
@@ -231,7 +238,11 @@ describe('what the lab is told', () => {
     expect(steps.map((s) => s.key)).toEqual(['w0.2', 'r1.4']);
     expect(steps.map((s) => s.name())).toEqual(['Packed weapon: star 2', 'Shopping Cart: star 4']);
     expect(steps[1]).toMatchObject({ cost: costOf('r1', 4), add: starOf('r1', 4), open: true });
-    expect(rules.next?.(make({ stars: { r0: 6 } }), 0)).toEqual([]);
+    const s = make({ stars: { r0: 6 }, plates: { r0: 3 } });
+    const [p, none] = rules.next?.(s, 0) ?? [];
+    expect(p).toMatchObject({ key: 'r0.p4', cost: plateCost(s, 'r0', 4), add: plateAdd('r0'), open: true });
+    expect(p.name()).toMatch(/: plate 4$/);
+    expect(none).toBeUndefined();
   });
 
   it('a save with anything in the stars’ place is a save with one star each', () => {
@@ -241,5 +252,85 @@ describe('what the lab is told', () => {
       expect(raise(s, 'r0')).toBe(true);
       expect(starsOf(s, 'r0')).toBe(2);
     }
+  });
+});
+
+describe('plates (G22)', () => {
+  const full = { r1: 6, w0: 6, m1: 6 };
+
+  it('cost forty cards and four thousand in class D, by the player’s own class, a seventh more each time', () => {
+    const s = make({ reborn: 0 });
+    expect([1, 2, 3].map((n) => plateCash(s, n))).toEqual([4000, 4600, 5290]);
+    expect(plateCost(s, 'r1', 1)).toEqual({ cash: 4000, cards: { r1: 40 } });
+    CLASS_PRICE.forEach((x, reborn) => {
+      expect(plateCash(make({ reborn }), 1) / 4000 / x).toBeCloseTo(1, 1);
+    });
+  });
+
+  it('have a price that is a whole number a save can hold, dearer each time, up to the last', () => {
+    const s = make();
+    let was = 0;
+    for (let n = 1; n <= MOST_PLATES; n++) {
+      const cash = plateCash(s, n);
+      expect(Number.isSafeInteger(cash), String(n)).toBe(true);
+      expect(cash).toBeGreaterThan(was);
+      was = cash;
+    }
+    for (const n of [MOST_PLATES + 1, 1e9, Number.MAX_VALUE]) expect(Number.isSafeInteger(plateCash(s, n))).toBe(true);
+  });
+
+  it('go on what has six stars, paid whole, and are in the save', () => {
+    const s = make({ cash: 100_000, cards: { r1: 85 }, stars: full, reborn: 0 });
+    expect(plate(s, 'r1')).toBe(true);
+    expect([s.cash, coreOf(s).cards.r1, platesOf(s, 'r1')]).toEqual([96_000, 45, 1]);
+    expect(h.events).toContainEqual(['plate_up', { id: 'r1', to: 1, cash: 4000, cards: 40 }]);
+    expect(plate(s, 'r1')).toBe(true);
+    expect(platesOf(parseSave(JSON.stringify(s)), 'r1')).toBe(2);
+    expect(plate(s, 'r1')).toBe(false); // five cards left
+    expect([s.cash, coreOf(s).cards.r1, platesOf(s, 'r1')]).toEqual([91_400, 5, 2]);
+  });
+
+  it.each([
+    ['five stars', { stars: { r1: 5 } }, 'r1'],
+    ['a dollar short', { stars: full, cash: 3999, reborn: 0 }, 'r1'],
+    ['a card short', { stars: full, cards: { r1: 39 } }, 'r1'],
+    ['a crew mate', { stars: full, cards: { m1: 999 } }, 'm1'],
+    ['the last one on', { stars: full, plates: { r1: MOST_PLATES }, cash: 1e15 }, 'r1'],
+  ] as const)('are not sold: %s', (_, has, id) => {
+    const s = make(has);
+    expect(canPlate(s, id)).toBe(false);
+    const was = JSON.stringify(s);
+    expect(plate(s, id)).toBe(false);
+    expect(JSON.stringify(s)).toBe(was);
+  });
+
+  it('are one percent each of that thing’s own number, with no end to it', () => {
+    expect([addOf('r1', 6, 3).defence, addOf('w0', 6, 50).packed]).toEqual([(addOf('r1', 6).defence ?? 0) + 30, 750]);
+    for (const id of ITEMS) expect(total([addOf(id, 6, 6), plateAdd(id)])).toEqual(total([addOf(id, 6, 7)]));
+    // against rivals of about its own height: far enough from them a blow is as big, or as small, as it gets
+    const at = (n: number, foe: number): Build =>
+      toBuild(
+        total([rules.add?.(make({ stars: full, plates: { r1: n, w0: n }, cur: 1, carry: 'pan' }), 0) as Adds]),
+        0,
+        foe,
+      );
+    for (const n of [1, 10, 100]) {
+      const [was, is] = [at(n - 1, 1200 + 10 * n), at(n, 1200 + 10 * n)];
+      expect(is.taken).toBeLessThan(was.taken);
+      expect(dealtBy(is, 'w0')).toBeGreaterThan(dealtBy(was, 'w0'));
+      expect(is.top).toBe(was.top);
+    }
+  });
+
+  it('a save with anything in the plates’ place is a save with none', () => {
+    const bad = [undefined, null, 7, 'x', [], { r1: -3 }, { r1: 'x' }, { r1: null }, { r1: 1e300 }, { r1: 2.5e9 }];
+    for (const plates of bad) {
+      const s = make({ stars: full, plates, cur: 1 });
+      expect(platesOf(s, 'r1'), JSON.stringify(plates)).toBe(0);
+      expect(plate(s, 'r1')).toBe(true);
+      expect(platesOf(s, 'r1')).toBe(1);
+    }
+    // nor does one that has lost its stars keep them
+    expect(platesOf(make({ stars: { r1: 5 }, plates: { r1: 4 } }), 'r1')).toBe(0);
   });
 });

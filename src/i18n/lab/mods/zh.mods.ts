@@ -50,4 +50,9 @@ export const WORDS: Record<ModsKey, string> = {
   does_hammer: '不怎么疼，但能把人打飞。',
   does_mop: '够得远，还会留下一滩水。',
   does_sign: '又慢又重，一下打两个。',
+  // G22
+  plate: '镀上第 {n} 层',
+  plates: '镀层 {n}',
+  plateIs: '六颗星之后是镀层：每层 +{n}%，没有尽头。',
+  plateStep: '{name}：第 {n} 层镀层',
 };

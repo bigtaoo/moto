@@ -50,4 +50,9 @@ export const WORDS: Record<ModsKey, string> = {
   does_hammer: 'Apenas duele, pero los manda a volar.',
   does_mop: 'Largo alcance, y deja el suelo mojado.',
   does_sign: 'Lenta y pesada. Golpea a dos a la vez.',
+  // G22
+  plate: 'Poner blindaje {n}',
+  plates: 'Blindaje {n}',
+  plateIs: 'Tras las seis estrellas viene el blindaje: +{n}% por capa, sin límite.',
+  plateStep: '{name}: blindaje {n}',
 };

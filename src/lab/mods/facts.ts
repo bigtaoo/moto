@@ -5,15 +5,15 @@ import type { Save } from '../../meta';
 import type { ArmFx } from '../../sim/arms';
 import type { Perk } from '../../sim/ladder';
 import { type CardId, coreOf } from '../core/state';
-import { addOf, costOf, inUse, owned, raisable } from './rules';
-import { MOST_STARS, STAR_CARDS, starsOf } from './stars';
+import { addOf, canPlate, costOf, inUse, owned, plateCash, raisable } from './rules';
+import { MOST_PLATES, MOST_STARS, platesOf, STAR_CARDS, starsOf } from './stars';
 import { ARM_STARS } from './arms';
-import { isRide, numberOf, RIDES, SECOND, TRAIT, WEAPONS } from './table';
+import { isRide, numberOf, PLATE, RIDES, SECOND, TRAIT, WEAPONS } from './table';
 
 export const LINES = ['packed', 'defence', 'top', 'steer', 'accel'] as const;
 export type LineKey = (typeof LINES)[number];
 
-/** One number: `now`, and `after` with the next star (null: there is none). Top speed in thousandths of a m/s, the
+/** One number: `now`, and `after` with the next star or plate (null: it does nothing for this one). Top speed in thousandths of a m/s, the
  *  rest permille over the bare ride. */
 export interface Line {
   key: LineKey;
@@ -64,35 +64,41 @@ function extrasOf(id: CardId, stars: number): Extra[] {
 export interface Facts {
   id: CardId;
   stars: number;
+  /** Plates past the sixth star (G22). */
+  plates: number;
   owned: boolean;
   /** The next race takes it. */
   used: boolean;
   lines: Line[];
   traits: Trait[];
   extras: Extra[];
-  /** Cards in hand, and what the next star asks for (0: six stars). */
+  /** Cards in hand, and what the next star or plate asks for (0: there is none). */
   have: number;
   need: number;
-  /** Cash of the next star, 0 with six. */
+  /** Cash of it. */
   cash: number;
-  /** It can be raised now. */
+  /** It can be bought now. */
   can: boolean;
 }
 
 export function factsOf(save: Save, id: CardId): Facts {
   const stars = starsOf(save, id);
   const more = stars < MOST_STARS;
-  const [now, after] = [addOf(id, stars), addOf(id, stars + 1)];
+  const plates = platesOf(save, id);
+  const plate = !more && plates < MOST_PLATES;
+  // a number the next star raises is a number to show with six, though a plate leaves it alone
+  const [now, after] = [addOf(id, stars, plates), more ? addOf(id, stars + 1) : addOf(id, stars, plates + 1)];
   const r = isRide(id) ? RIDES[numberOf(id)] : undefined;
   return {
     id,
     stars,
+    plates,
     owned: owned(save, id),
     used: inUse(save).includes(id),
     lines: LINES.filter((k) => after[k]).map((key) => ({
       key,
       now: now[key] ?? 0,
-      after: more ? (after[key] ?? 0) : null,
+      after: (after[key] ?? 0) > (now[key] ?? 0) && (more || plate) ? (after[key] ?? 0) : null,
     })),
     traits: r
       ? [
@@ -102,15 +108,15 @@ export function factsOf(save: Save, id: CardId): Facts {
       : [],
     extras: extrasOf(id, stars),
     have: coreOf(save).cards[id] ?? 0,
-    need: more ? STAR_CARDS[stars - 1] : 0,
-    cash: more ? (costOf(id, stars + 1).cash ?? 0) : 0,
-    can: raisable(save, id),
+    need: more ? STAR_CARDS[stars - 1] : plate ? PLATE.cards : 0,
+    cash: more ? (costOf(id, stars + 1).cash ?? 0) : plate ? plateCash(save, plates + 1) : 0,
+    can: raisable(save, id) || canPlate(save, id),
   };
 }
 
 /** What the page opens on: something that can be raised, what is in use first; else the ride in use. */
 export function firstOf(save: Save, ids: readonly CardId[]): CardId {
   const use = inUse(save);
-  const first = [...use, ...ids].find((id) => raisable(save, id)) ?? use[0];
+  const first = [...use, ...ids].find((id) => raisable(save, id) || canPlate(save, id)) ?? use[0];
   return ids.includes(first) ? first : ids[0];
 }

@@ -68,9 +68,9 @@ describe('a floor finished', () => {
     const pay = Math.round(PRIZE[0] * stage(floorOf(1).div, floorOf(1).tier).prize * T.PAY);
     const one = run(s, 1);
     expect(one).toMatchObject({ first: true, was: 0, now: 7, data: T.DATA, cash: pay });
-    expect((one?.cards?.n ?? 0) + (one?.spare ? 1 : 0)).toBeGreaterThan(0);
+    expect(one?.cards?.n).toBeGreaterThan(0);
     expect(coreOf(s).data).toBe(T.DATA);
-    expect(s.cash).toBe(1000 + pay + (one?.spare ?? 0));
+    expect(s.cash).toBe(1000 + pay);
     const cash = s.cash;
     const two = run(s, 1);
     expect(two).toMatchObject({ first: false, was: 7, now: 7, data: 0, cards: null, gear: [], boxes: {} });
@@ -124,13 +124,14 @@ describe('a floor finished', () => {
     expect(R.nextCrate(towerOf(end))).toBeNull();
   });
 
-  it('is money for cards the ride has no use for', () => {
+  it('keeps cards past the ride’s sixth star, for its plates (G22)', () => {
     const id = rideCard(make());
     const s = make({}, { lab: { tower: {}, core: { cards: { [id]: 1e6 } } } });
     const d = run(s, 1);
-    expect(d?.cards).toBeNull();
-    expect(d?.spare).toBeGreaterThan(0);
-    expect(s.cash).toBe(1000 + (d?.cash ?? 0) + (d?.spare ?? 0));
+    const n = d?.cards?.n ?? 0;
+    expect(n).toBeGreaterThan(0);
+    expect(coreOf(s).cards[id]).toBe(1e6 + n);
+    expect(s.cash).toBe(1000 + (d?.cash ?? 0));
   });
 });
 

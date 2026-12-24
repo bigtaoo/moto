@@ -62,15 +62,30 @@ describe('the three things', () => {
     ]);
   });
 
-  it('are money for the cards when every ride and weapon has all its stars', () => {
-    const s = at(1);
-    fill(s, pool(s));
-    const [a, b, c] = draw(s, bayOf(s), 'paper', { cards: true, extra: 1 });
-    expect([a, b, c]).toEqual([
-      { is: 'cash', cash: SPARE * 7, data: 0 },
-      { is: 'data', cash: 0, data: 30 },
-      { is: 'mix', cash: 525, data: 15 },
-    ]);
+  it('are cards for plates (G22) when every ride and weapon has all its stars: the ride in use, or the weapon', () => {
+    const got = new Set<CardId | undefined>();
+    for (let seed = 0; seed < 60; seed++) {
+      const s = at(seed);
+      fill(s, pool(s));
+      bayOf(s).arm = 'cone';
+      const things = draw(s, bayOf(s), 'paper', { cards: true, extra: 1 });
+      expect(things.map((t) => t.is)).toEqual(['cards', 'cash', 'data']);
+      expect(things[0].n).toBe(CARDS.paper + 1);
+      got.add(things[0].id);
+    }
+    expect(got).toEqual(new Set([rideCard(at(1)), `w${WEAPONS.indexOf('cone')}`]));
+  });
+
+  it('are never cards for a plate while anything has a star to go to', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const s = at(seed);
+      fill(
+        s,
+        pool(s).filter((id) => id !== 'w4'),
+      );
+      part(s, 'mods').plates = { r0: 3 };
+      expect(cards(draw(s, bayOf(s), 'paper', OPEN))).toBe('w4');
+    }
   });
 
   it('are the same for the same seed and number, and others for another', () => {
@@ -186,15 +201,23 @@ describe('the crew in a crate (R11)', () => {
 });
 
 describe('taking cards', () => {
-  it('turns those past the last star into money, at the moment they are taken', () => {
+  const all = STAR_CARDS.reduce((a, b) => a + b);
+
+  it('turns a crew mate’s past the last star into money, at the moment they are taken', () => {
     const s = at(1);
-    const all = STAR_CARDS.reduce((a, b) => a + b);
-    hold(s, { w0: all - 2 });
-    expect(room(s, 'w0')).toBe(2);
-    const t: Thing = { is: 'cards', cash: 0, data: 0, id: 'w0', n: 6 };
-    expect(worth(s, t)).toEqual({ cash: SPARE * 4, data: 0, cards: { w0: 2 } });
-    hold(s, { w0: all });
+    hold(s, { m0: all - 2 });
+    expect(room(s, 'm0')).toBe(2);
+    const t: Thing = { is: 'cards', cash: 0, data: 0, id: 'm0', n: 6 };
+    expect(worth(s, t)).toEqual({ cash: SPARE * 4, data: 0, cards: { m0: 2 } });
+    hold(s, { m0: all });
     expect(worth(s, t)).toEqual({ cash: SPARE * 6, data: 0, cards: {} });
+  });
+
+  it('keeps every card of a ride or a weapon: past the stars they are for plates (G22)', () => {
+    const s = at(1);
+    hold(s, { w0: all - 2, r0: 5000 });
+    for (const id of ['w0', 'r0'] as const)
+      expect(worth(s, { is: 'cards', cash: 0, data: 0, id, n: 6 })).toEqual({ cash: 0, data: 0, cards: { [id]: 6 } });
   });
 });
 

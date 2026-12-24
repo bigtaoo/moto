@@ -122,7 +122,7 @@ export function overHtml(d: R.Done, next: number | null): string {
   ];
   const rules = f.no > FLOORS ? [ruleOf(f)] : starRules(f);
   const got = [
-    d.cash + d.spare ? chip(`+${money(d.cash + d.spare)}`) : '',
+    d.cash ? chip(`+${money(d.cash)}`) : '',
     d.data ? chip(`+${num(d.data)} ${coreWord('data')}`) : '',
     d.cards ? chip(`+${num(d.cards.n)} ${coreWord('cards')}`) : '',
     ...d.gear.map((p) => pieceTile(p.slot, p)),

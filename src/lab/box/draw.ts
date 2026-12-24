@@ -1,6 +1,7 @@
 // G05: what is in a crate. The save's seed and the crate's number decide it, so a page left and opened again, or
 // a tab reloaded, shows the same three things. Cards come only for what can take them: the rides owned and the
 // next one to unlock, the weapons, and whoever is in the crew, each until it has all the cards its sixth star needs.
+// Once every one of them has, the cards are for the ride or the weapon in use, to be plated with (G22).
 
 import { armsShown, rideShown } from '../../garageRules';
 import type { Save } from '../../meta';
@@ -12,7 +13,7 @@ import type { Purse } from '../core/wallet';
 import { memberOf } from '../crew/record';
 import { cardOf, CREW } from '../crew/table';
 import { pack, roll } from '../gear/piece';
-import { room } from '../mods/stars';
+import { plated, room } from '../mods/stars';
 import { type Bay, type Thing, WEAPONS } from './bay';
 import { CARDS, CASH, DATA, GEAR, MINE, PITY, SPARE } from './table';
 
@@ -58,22 +59,20 @@ export function pool(save: Save): CardId[] {
   return [...rides, ...WEAPONS.slice(0, armsShown(save)).map((_, i): CardId => `w${i}`)];
 }
 
-/** Whose cards crate `b.no` has, or null: everything is full. */
-function whose(save: Save, b: Bay, kind: BoxKind, crew: readonly CardId[]): CardId | null {
+/** Whose cards crate `b.no` has. What has a star to go to comes first, all of it: a plate waits until nothing has. */
+function whose(save: Save, b: Bay, kind: BoxKind, crew: readonly CardId[]): CardId {
   const roll = rolls(b.seed, b.no);
   const [chance, half, any] = [roll(), roll(), roll()]; // all three each time, so none shifts another
   const takes = (id: CardId): boolean => room(save, id) > 0;
   const ride = rideCard(save);
   // owed until the ride in use can take them
   if (kind === 'paper' && b.dry >= PITY - 1 && takes(ride)) return ride;
-  if (chance < MINE) {
-    const arm = save.carry ?? b.arm;
-    const w = arm ? WEAPONS.indexOf(arm) : -1;
-    const mine: CardId = w >= 0 && half < 0.5 ? `w${w}` : ride;
-    if (takes(mine)) return mine;
-  }
+  const arm = save.carry ?? b.arm;
+  const w = arm ? WEAPONS.indexOf(arm) : -1;
+  const mine: CardId = w >= 0 && half < 0.5 ? `w${w}` : ride;
+  if (chance < MINE && takes(mine)) return mine;
   const open = [...pool(save), ...crew].filter(takes);
-  return open.length ? open[Math.floor(any * open.length)] : null;
+  return open.length ? open[Math.floor(any * open.length)] : mine;
 }
 
 /** The gear in crate `b.no`, and which of the cash (1) and the data (2) makes room for it. Its own numbers, so what
@@ -100,18 +99,14 @@ function base(save: Save, b: Bay, kind: BoxKind, env: Env): Thing[] {
   if (!env.cards) return [cash, data, half(cash.cash)];
   const n = CARDS[kind] + env.extra;
   const id = whose(save, b, kind, env.crew ?? []);
-  // nothing takes a card any more: what they are worth, and that is the cash
-  if (!id) {
-    const worth = price(save, SPARE) * n;
-    return [{ is: 'cash', cash: worth, data: 0 }, data, half(worth)];
-  }
   return [{ is: 'cards', cash: 0, data: 0, id, n }, cash, data];
 }
 
-/** What taking `t` pays now, the gear packed: cards past the last star are cash (another crate, or a star, may have come first). */
+/** What taking `t` pays now, the gear packed. A crew mate's cards past the last star are cash (another crate, or a
+ *  star, may have come first); a ride's or a weapon's are kept for its plates. */
 export function worth(save: Save, t: Thing): Purse {
   if (t.g !== undefined) return { gear: Array.from({ length: t.n ?? 1 }, () => t.g as number) };
   if (!t.id || !t.n) return { cash: t.cash, data: t.data };
-  const n = Math.min(t.n, room(save, t.id));
+  const n = plated(t.id) ? t.n : Math.min(t.n, room(save, t.id));
   return { cash: t.cash + price(save, SPARE) * (t.n - n), data: t.data, cards: n ? { [t.id]: n } : {} };
 }

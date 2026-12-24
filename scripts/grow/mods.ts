@@ -1,9 +1,9 @@
 // The mod shop: stars on rides, weapons and crew, and plating past them (docs/养成系统方案.md §5.3). The stars are the
-// game's own numbers (G06, src/lab/mods); plating (G22) and the later rides and weapons (G17) are first ones.
+// game's own numbers (src/lab/mods).
 
 import { cardOf } from '../../src/lab/crew/table';
 import { STAR_CARDS } from '../../src/lab/mods/stars';
-import { RIDES, STAR_CASH, WEAPON_STAR } from '../../src/lab/mods/table';
+import { PLATE as PLATES, RIDES, STAR_CASH, WEAPON_STAR } from '../../src/lab/mods/table';
 import { garage, NEW_RIDES, NEW_WEAPONS } from './garage';
 import { type Buy, type Dept, earn, news, own, PRICE, type State } from './model';
 
@@ -16,8 +16,8 @@ const MEAN = {
 /** For the tables in the docs (docs/tools/growTables.ts): a weapon's attack and a ride's defence, and its m/s. */
 export const PER_STAR = WEAPON_STAR / 1000;
 export const TOP_PER_STAR = MEAN.top / 1000;
-/** Plating (G22): cards a layer, its price in class D, and what each layer adds to the price. */
-export const PLATE = { cards: 40, cash: 4000, grow: 1.15, gain: 0.01 };
+/** Plating (G22): cards a layer, its price in class D, what each layer puts on the price, and what one is worth. */
+export const PLATE = { cards: PLATES.cards, cash: PLATES.cash, grow: PLATES.grows, gain: PLATES.adds / 1000 };
 /** Cards with nowhere left to go, each. */
 const SPARE = 150;
 /** Share of the cards that are for the ride or the weapon in use. */
@@ -75,14 +75,14 @@ const top = (of: Record<string, number>, kind: string, least: number): number =>
   return n;
 };
 
-/** The ride and the weapon the player favours: the furthest along that still takes cards. */
+/** The ride and the weapon the player favours: the furthest along that still takes cards, plates and all. */
 function current(s: State, open: [string, number][], kind: string): string | undefined {
   const m = mods(s);
   let best: string | undefined;
   let far = -1;
   for (const [id] of open) {
     if (id[0] !== kind) continue;
-    const at = (m.stars[id] ?? 1) * 1e6 + (m.cards[id] ?? 0);
+    const at = (m.stars[id] ?? 1) * 1e6 + (m.plates[id] ?? 0) * PLATE.cards + (m.cards[id] ?? 0);
     if (at > far) {
       far = at;
       best = id;
@@ -154,11 +154,14 @@ export const modsDept: Dept = {
         });
       } else if (s.has.has('plating') && (m.cards[id] ?? 0) >= PLATE.cards) {
         const n = m.plates[id] ?? 0;
+        // a plate counts on the ride and the weapon in use alone
+        const used = id === current(s, items(s), id[0]);
         out.push({
           sink: '镀层',
           cash: PLATE.cash * PRICE[s.cls] * PLATE.grow ** n,
-          power: true,
-          rank: 2,
+          power: used,
+          goal: used,
+          rank: used ? 0 : 3,
           take: () => {
             m.cards[id] -= PLATE.cards;
             m.plates[id] = n + 1;

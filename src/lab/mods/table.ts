@@ -9,6 +9,10 @@ import type { CardId } from '../core/state';
 /** Cash of the second to the sixth star, for a thing that unlocked in class D. */
 export const STAR_CASH: readonly number[] = [400, 1500, 5000, 15000, 40000];
 
+/** G22, a plate past the sixth star: its cards, its cash in class D, what every plate puts on the price of the next,
+ *  and what it is worth in permille -- a ride's defence, a weapon's attack. */
+export const PLATE = { cards: 40, cash: 4000, grows: 1.15, adds: 10 };
+
 /** What a weapon's star is worth: attack, permille. */
 export const WEAPON_STAR = 50;
 

@@ -200,9 +200,15 @@ function shop(s: State, open: Dept[], pay: number): { power: boolean; cheapest: 
   };
 }
 
-export function play(who: Player, has: ReadonlySet<string>, seed = 1, outcomes = new Outcomes()): State {
+export function play(
+  who: Player,
+  has: ReadonlySet<string>,
+  seed = 1,
+  outcomes = new Outcomes(),
+  at: readonly number[] = SHOTS,
+): State {
   const s = start(who, has, outcomes, seed);
-  const shots = SHOTS.filter((x) => x <= who.races);
+  const shots = at.filter((x) => x <= who.races);
   while (s.races < who.races) {
     const open = s.depts.filter((d) => d.open(s));
     const day = Math.floor(s.races / who.perDay);

@@ -15,9 +15,9 @@ import { classOf } from '../../lab/core/price';
 import { lab } from '../../lab/core/run';
 import type { CardId } from '../../lab/core/state';
 import { type Extra, type Facts, factsOf, firstOf, type Line, type LineKey, type Trait } from '../../lab/mods/facts';
-import { raise, starOf } from '../../lab/mods/rules';
+import { plate, plateAdd, raise, starOf } from '../../lab/mods/rules';
 import { MOST_STARS } from '../../lab/mods/stars';
-import { isRide, ITEMS, numberOf, WEAPONS } from '../../lab/mods/table';
+import { isRide, ITEMS, numberOf, PLATE, WEAPONS } from '../../lab/mods/table';
 import { armsShown, rideShown } from '../../garageRules';
 import type { Save } from '../../meta';
 import { PAINTS } from '../../shop';
@@ -85,9 +85,12 @@ const own = (id: CardId): string => {
   return does ? `<p class="mdnote">${w(`does_${does}`)}</p>` : '';
 };
 
-/** Why the next star cannot be had, or null. */
+/** Whether what comes next for it is a plate (G22), not a star. */
+const plating = (f: Facts): boolean => f.stars >= MOST_STARS && f.need > 0;
+
+/** Why the next star or plate cannot be had, or null. */
 export function lacking(f: Facts, cash: number): string | null {
-  if (f.stars >= MOST_STARS) return w('full');
+  if (!f.need) return w('full');
   if (!f.owned) return isRide(f.id) ? w('garageFirst') : w('classFirst', { c: className(WEAPONS[numberOf(f.id)].cls) });
   if (f.have < f.need) return w('lack', { n: f.need - f.have });
   return cash < f.cash ? w('noCash') : null;
@@ -97,7 +100,7 @@ export function lacking(f: Facts, cash: number): string | null {
 function counts(save: Save, f: Facts): string {
   if (!f.used) return `<p class="mdnote">${w(isRide(f.id) ? 'whenRidden' : 'whenPacked')}</p>`;
   const now = gameNow();
-  const add = f.stars < MOST_STARS ? starOf(f.id, f.stars + 1) : {};
+  const add = plating(f) ? plateAdd(f.id) : f.need ? starOf(f.id, f.stars + 1) : {};
   const [was, will] = [power(lab, save, now), power(lab, save, now, add)];
   const cls = classOf(save);
   const capped = isRide(f.id) && lab.sum(save, now).top + (add.top ?? 0) > LAB_TOP[cls];
@@ -107,7 +110,7 @@ function counts(save: Save, f: Facts): string {
   );
 }
 
-/** The thing on the bench. */
+/** The thing on the bench; `fresh` is the star just fitted, or the plate. */
 export function benchHtml(save: Save, f: Facts, gear: Gear | null, fresh = 0): string {
   const why = lacking(f, save.cash);
   const tag = f.used ? (isRide(f.id) ? t('riding') : tl('packed')) : '';
@@ -116,16 +119,21 @@ export function benchHtml(save: Save, f: Facts, gear: Gear | null, fresh = 0): s
     : '';
   const go = why
     ? `<button class="primary mdgo" disabled>${why}</button>`
-    : `<button class="primary mdgo">${icon('star')} ${w('raise', { n: f.stars + 1 })}</button>`;
-  return `<div class="mdhead">${picture(save, f.id)}<div><b>${nameOf(f.id, gear)}</b>${stars(f.stars, fresh)}${tag ? `<em>${tag}</em>` : ''}</div></div>
-    <div class="mdwhat"><ul class="mdnums${fresh ? ' fresh' : ''}">${f.lines.map(line).join('')}</ul>${own(f.id)}${counts(save, f)}
+    : `<button class="primary mdgo">${plating(f) ? w('plate', { n: f.plates + 1 }) : `${icon('star')} ${w('raise', { n: f.stars + 1 })}`}</button>`;
+  const lit = f.plates ? 0 : fresh;
+  const plates = f.plates ? `<em class="mdplates${fresh ? ' fresh' : ''}">${w('plates', { n: f.plates })}</em>` : '';
+  const is = plating(f) ? `<p class="mdnote">${w('plateIs', { n: one(PLATE.adds / 10) })}</p>` : '';
+  return `<div class="mdhead">${picture(save, f.id)}<div><b>${nameOf(f.id, gear)}</b>${stars(f.stars, lit)}${plates}${tag ? `<em>${tag}</em>` : ''}</div></div>
+    <div class="mdwhat"><ul class="mdnums${fresh ? ' fresh' : ''}">${f.lines.map(line).join('')}</ul>${is}${own(f.id)}${counts(save, f)}
     <ul class="mdtraits">${f.traits.map((x) => trait(x, gear)).join('')}${f.extras.map(extra).join('')}</ul></div>${cards}${go}`;
 }
 
 function tile(save: Save, f: Facts, gear: Gear | null, on: boolean): string {
   const cls = `mdtile${on ? ' on' : ''}${f.can ? ' has' : ''}${f.owned ? '' : ' no'}`;
-  const cards = f.need ? `${num(f.have)}/${num(f.need)}` : t('max');
-  return `<button class="${cls}" data-id="${f.id}" aria-pressed="${on}">${picture(save, f.id)}<b>${shy(nameOf(f.id, gear))}</b><small><span>${f.owned ? '' : icon('lock')}${f.stars}${icon('star')}</span><span>${cards}</span></small></button>`;
+  // past the stars it is always forty cards: the tile has no room for that and the plates too
+  const cards = f.plates ? num(f.have) : f.need ? `${num(f.have)}/${num(f.need)}` : t('max');
+  const has = f.plates ? `${icon('star')}+${num(f.plates)}` : `${f.stars}${icon('star')}`;
+  return `<button class="${cls}" data-id="${f.id}" aria-pressed="${on}">${picture(save, f.id)}<b>${shy(nameOf(f.id, gear))}</b><small><span>${f.owned ? '' : icon('lock')}${has}</span><span>${cards}</span></small></button>`;
 }
 
 /** The tiles, the thing `at` marked. */
@@ -163,9 +171,10 @@ export function open(host: Host): void {
     const go = bench.querySelector<HTMLButtonElement>('.mdgo');
     if (go)
       go.onclick = () => {
-        if (!raise(save, at)) return;
+        if (!raise(save, at) && !plate(save, at)) return;
         host.changed();
-        draw(factsOf(save, at).stars);
+        const f = factsOf(save, at);
+        draw(f.plates || f.stars);
         bench.querySelector<HTMLButtonElement>('.mdgo')?.focus({ preventScroll: true });
       };
     for (const b of shelf.querySelectorAll<HTMLButtonElement>('.mdtile'))

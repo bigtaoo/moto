@@ -7,21 +7,36 @@
 import { openPage } from './subpage';
 import { icon } from './icons';
 import { lookArt, lookName } from './lookArt';
-import { t, money } from '../i18n';
+import { t, money, num } from '../i18n';
+import { coreWord, loadWords, wordsOf } from '../i18n/lab';
+import type { BoxKey } from '../i18n/lab/box/en.box';
 import { tl } from '../i18n/late';
 import { liveOf } from '../live';
 import { TIERS, TIER_PTS, PTS, claimable, reached, rewardAt, seasonEnd, type Reward } from '../season';
 import { liveMult, takeTrack } from '../liveTake';
+import { labAt } from '../trackLab';
+import { crate } from './lab/boxArt';
+import { shy } from './lab/shy';
 import type { Save } from '../meta';
 import { cue } from '../cues';
 import { gameNow } from '../clock';
+import '../style.box.css';
 import '../style.collect.css';
 import '../style.live.css';
 
 function prize(r: Reward): string {
   if (r.kind === 'cash') return `<b>+${money(r.n)}</b>`;
   if (r.kind === 'show') return `<b>+${money(r.n)}</b><small>${tl('showCash')}</small>`;
-  return `${lookArt(r.look)}<b>${lookName(r.look.k, r.look.i)}</b>`;
+  return `${lookArt(r.look)}<b>${shy(lookName(r.look.k, r.look.i))}</b>`;
+}
+
+const boxWord = wordsOf<BoxKey>('box');
+
+/** G22: what a tier gives for the lab, beside its prize. */
+function labPrize(n: number): string {
+  const r = labAt(n);
+  if (r.kind === 'crate') return `${crate(r.box, 'shut')}<small>${boxWord(r.box)}</small>`;
+  return `<b>+${num(r.n)}</b><small>${coreWord(r.kind)}</small>`;
 }
 
 /** The page's body. */
@@ -43,7 +58,9 @@ export function trackHtml(save: Save, now = gameNow()): string {
     // not `top` / `show`: src/style.css has a global `.top` (the race HUD's bar, fixed to the screen's top)
     const big = r.kind === 'look' ? ' tlook' : r.kind === 'show' ? ' tshow' : '';
     const mark = i <= tk.got ? icon('star') : i <= at ? icon('bang') : `${i * TIER_PTS}`;
-    rows.push(`<div class="trow${cls}${big}"><em>${i}</em><span>${prize(r)}</span><small>${mark}</small></div>`);
+    rows.push(
+      `<div class="trow${cls}${big}"><em>${i}</em><span>${prize(r)}</span><span class="tlab">${labPrize(i)}</span><small>${mark}</small></div>`,
+    );
   }
   const how = `<p class="ptip">${tl('trkHow', { race: PTS.race, daily: PTS.daily, week: PTS.week, event: PTS.event })}</p>`;
   return `${head}${take}<div class="cuphead">${tl('trkTiers')}<small>${tl('trkEnds', { d: Math.floor(hours / 24), h: hours % 24 })}</small></div><div class="trows">${rows.join('')}</div>${how}<p class="ptip">${tl('trkFree')}</p>`;
@@ -71,5 +88,6 @@ export function openTrack(app: HTMLElement, save: Save, paid: () => void): void 
         draw();
       };
   };
-  draw();
+  // the names of what the lab's part is: English at worst, and the page opens all the same
+  void Promise.all([loadWords('core'), loadWords('box')]).then(draw);
 }

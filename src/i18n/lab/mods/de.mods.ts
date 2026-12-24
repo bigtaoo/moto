@@ -50,4 +50,9 @@ export const WORDS: Record<ModsKey, string> = {
   does_hammer: 'Tut kaum weh, lässt Fahrer aber fliegen.',
   does_mop: 'Große Reichweite und eine nasse Spur.',
   does_sign: 'Langsam und schwer. Trifft zwei auf einmal.',
+  // G22
+  plate: 'Panzerung {n} anbringen',
+  plates: 'Panzerung {n}',
+  plateIs: 'Nach sechs Sternen kommt Panzerung: je +{n}%, und ein Ende gibt es nicht.',
+  plateStep: '{name}: Panzerung {n}',
 };

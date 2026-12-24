@@ -28,8 +28,14 @@ const without = <T>(o: Record<string, T>, ok: (v: T) => boolean): Record<string,
 /** Each department's part of the save. */
 const PARTS: Partial<Record<string, (s: State) => Rec>> = {
   archive: (s) => ({ xp: Math.floor(own<{ xp: number }>(s, 'archive').xp), got: own<Rec>(s, 'archive').level }),
-  mods: (s) => ({ stars: without(own<{ stars: Record<string, number> }>(s, 'mods').stars, (n) => n > 1) }),
-  research: (s) => own<{ at: Rec }>(s, 'research').at,
+  mods: (s) => {
+    const { stars, plates } = own<Record<'stars' | 'plates', Record<string, number>>>(s, 'mods');
+    return { stars: without(stars, (n) => n > 1), plates: without(plates, (n) => n > 0) };
+  },
+  research: (s) => {
+    const { at, basic } = own<{ at: Rec; basic: Record<string, number> }>(s, 'research');
+    return { ...at, basic: without(basic, (n) => n > 0) };
+  },
   sponsor: (s) => {
     const m = own<{ done: number[]; deals: Deal[] }>(s, 'sponsor');
     return { done: m.done, deals: m.deals };
@@ -124,7 +130,8 @@ export function saveOf(s: State): Rec {
   };
 }
 
-const has = new Set<string>(BUILT);
+// the endless nodes are in the game wherever their department is (G22)
+const has = new Set<string>([...BUILT, 'plating']);
 console.log(
   JSON.stringify(
     Object.fromEntries(process.argv.slice(2).map((h) => [h, saveOf(play(player(1, Number(h) * PER_HOUR), has))])),

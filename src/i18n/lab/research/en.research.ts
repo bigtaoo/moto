@@ -26,6 +26,10 @@ export const WORDS = {
   later: 'Layers {a}–{b} come with the next licences',
   topMax: 'Top speed is at the limit of your class. Pick-up and handling still grow.',
   done: 'All fifteen layers done',
+  // G22
+  basic: 'Basic research',
+  basicAt: 'level {n}',
+  basicStep: '{line}: basic research {n}',
 };
 
 export type ResearchKey = keyof typeof WORDS;

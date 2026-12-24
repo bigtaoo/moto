@@ -50,4 +50,9 @@ export const WORDS: Record<ModsKey, string> = {
   does_hammer: '痛くないが、相手は吹っ飛ぶ。',
   does_mop: 'リーチが長く、路面をぬらす。',
   does_sign: '遅くて重い。2人まとめて当たる。',
+  // G22
+  plate: '装甲{n}枚目をつける',
+  plates: '装甲{n}',
+  plateIs: '星6つのあとは装甲。1枚ごとに+{n}%、上限なし。',
+  plateStep: '{name}：装甲{n}',
 };

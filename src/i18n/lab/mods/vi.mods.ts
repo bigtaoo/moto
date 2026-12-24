@@ -50,4 +50,9 @@ export const WORDS: Record<ModsKey, string> = {
   does_hammer: 'Không đau mấy, nhưng hất văng đối thủ.',
   does_mop: 'Tầm với dài, để lại vũng nước.',
   does_sign: 'Chậm và nặng. Trúng hai người một lúc.',
+  // G22
+  plate: 'Gắn giáp {n}',
+  plates: 'Giáp {n}',
+  plateIs: 'Đủ sáu sao thì gắn giáp: mỗi lớp +{n}%, không giới hạn.',
+  plateStep: '{name}: giáp {n}',
 };

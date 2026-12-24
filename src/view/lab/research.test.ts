@@ -4,6 +4,7 @@ import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
 import type { Finish, Host, RowCtx, Shell } from '../../lab/core/dept';
 import { lab } from '../../lab/core/run';
+import { MOST_BASIC } from '../../lab/research/tree';
 import { give } from '../../lab/core/wallet';
 import { parseSave, type Save } from '../../meta';
 
@@ -81,6 +82,24 @@ describe('the page', () => {
     const s = fresh({ structure: Array(15).fill(5) });
     s.reborn = 6;
     expect(bodyHtml(s)).toContain('All fifteen layers done');
+  });
+
+  it('sells basic research under a finished line, and never stops (G22)', () => {
+    vi.spyOn(lab, 'shell').mockReturnValue({ id: 'licence', ready: true } as Shell);
+    const s = fresh({ strike: Array(15).fill(5), basic: { strike: 5 } }, { cash: 1e9, data: 1e5 });
+    s.reborn = 6;
+    open({ app: {} as HTMLElement, save: s, changed: () => {}, go: () => {} } as Host);
+    expect(h.body.innerHTML.match(/Basic research/g)).toHaveLength(1);
+    expect(h.body.innerHTML).toContain('Basic research <small>level 5</small>');
+    expect(h.body.innerHTML).toContain('Attack <b>+340% → +348.5%</b>');
+    const buttons = () => h.body.buttons.filter((b) => b.dataset.layer === '16');
+    expect(buttons()).toHaveLength(1);
+    buttons()[0].onclick();
+    expect(s.lab.research).toMatchObject({ basic: { strike: 6 } });
+    expect(h.body.innerHTML).toContain('level 6');
+    s.lab.research = { strike: Array(15).fill(5), basic: { strike: MOST_BASIC } };
+    expect(bodyHtml(s)).toContain('Basic research: level 1,000');
+    expect(bodyHtml(s)).not.toContain('data-layer="16"');
   });
 
   it('drops top speed from a level that cannot add any, and says so', () => {

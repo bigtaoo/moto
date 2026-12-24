@@ -12,24 +12,24 @@ import type { ModsKey } from '../../i18n/lab/mods/en.mods';
 import type { Save } from '../../meta';
 import type { RaceIn } from '../../raceOpts';
 import type { Adds, ArmAdds, Rules, Step } from '../core/dept';
-import { classOf, priceAt } from '../core/price';
+import { classOf, price, priceAt } from '../core/price';
 import { type CardId, isRec, part } from '../core/state';
 import { can, type Purse, spend } from '../core/wallet';
 import { fxOf } from './arms';
-import { MOST_STARS, STAR_CARDS, starsOf } from './stars';
-import { isRide, ITEMS, numberOf, RIDES, SECOND, STAR_CASH, TRAIT, WEAPON_STAR, WEAPONS } from './table';
+import { MOST_PLATES, MOST_STARS, platesOf, STAR_CARDS, starsOf } from './stars';
+import { isRide, ITEMS, numberOf, PLATE, RIDES, SECOND, STAR_CASH, TRAIT, WEAPON_STAR, WEAPONS } from './table';
 
 const w = wordsOf<ModsKey>('mods');
 
-/** What `id` adds with `stars` stars, when it is the one in use. A thing not in the table adds nothing. */
-export function addOf(id: CardId, stars: number): Adds {
+/** What `id` adds with `stars` stars and `plates` plates, when it is the one in use. A thing not in the table adds nothing. */
+export function addOf(id: CardId, stars: number, plates = 0): Adds {
   const n = Math.min(MOST_STARS, stars) - 1;
   if (n <= 0) return {};
-  if (!isRide(id)) return WEAPONS[numberOf(id)] ? { packed: WEAPON_STAR * n } : {};
+  if (!isRide(id)) return WEAPONS[numberOf(id)] ? { packed: WEAPON_STAR * n + PLATE.adds * plates } : {};
   const r = RIDES[numberOf(id)];
   if (!r) return {};
   return {
-    defence: r.defence * n,
+    defence: r.defence * n + PLATE.adds * plates,
     top: r.top * n,
     ...(r.steer ? { steer: r.steer * n } : {}),
     ...(r.accel ? { accel: r.accel * n } : {}),
@@ -59,7 +59,7 @@ export function armsOf(save: Save): ArmAdds | null {
   const out: ArmAdds = {};
   WEAPONS.forEach(({ kind }, i) => {
     const n = Math.min(MOST_STARS, starsOf(save, `w${i}`));
-    if (n > 1) out[kind] = { attack: WEAPON_STAR * (n - 1), fx: fxOf(kind, n) };
+    if (n > 1) out[kind] = { attack: addOf(`w${i}`, n, platesOf(save, `w${i}`)).packed ?? 0, fx: fxOf(kind, n) };
   });
   return Object.keys(out).length ? out : null;
 }
@@ -68,6 +68,19 @@ export function armsOf(save: Save): ArmAdds | null {
 export function costOf(id: CardId, to: number, cls = classFor(id)): Purse {
   return { cash: priceAt(STAR_CASH[to - 2], cls), cards: { [id]: STAR_CARDS[to - 2] } };
 }
+
+/** What plate `to` of any ride or weapon costs in cash, at the player's own class. */
+export const plateCash = (save: Save, to: number): number =>
+  Math.round(price(save, PLATE.cash) * PLATE.grows ** (Math.min(MOST_PLATES, to) - 1));
+
+/** What plate `to` of `id` costs: its own cards, and the cash. */
+export const plateCost = (save: Save, id: CardId, to: number): Purse => ({
+  cash: plateCash(save, to),
+  cards: { [id]: PLATE.cards },
+});
+
+/** What one more plate on `id` adds. */
+export const plateAdd = (id: CardId): Adds => (isRide(id) ? { defence: PLATE.adds } : { packed: PLATE.adds });
 
 /** Whether `id` can take stars: a ride has to be in the garage, a weapon's class reached (G17). */
 export const owned = (save: Save, id: CardId): boolean =>
@@ -102,16 +115,50 @@ export function raise(save: Save, id: CardId): boolean {
   return true;
 }
 
-/** The next star of what the next race takes: only those raise the player's power today. */
+/** Whether `id` has its six stars, and so can be plated for a price. */
+export const plateable = (save: Save, id: CardId): boolean =>
+  ITEMS.includes(id) && owned(save, id) && starsOf(save, id) >= MOST_STARS && platesOf(save, id) < MOST_PLATES;
+
+/** Whether `id` can have a plate right now. */
+export const canPlate = (save: Save, id: CardId): boolean =>
+  plateable(save, id) && can(save, plateCost(save, id, platesOf(save, id) + 1));
+
+/** Put one more plate on `id`: all of the price, or nothing and false. The caller stores the save. */
+export function plate(save: Save, id: CardId): boolean {
+  if (!canPlate(save, id)) return false;
+  const to = platesOf(save, id) + 1;
+  const cost = plateCost(save, id, to);
+  if (!spend(save, cost, 'mods.plate')) return false;
+  const mine = part(save, 'mods');
+  const plates = isRec(mine.plates) ? mine.plates : {};
+  plates[id] = to;
+  mine.plates = plates;
+  event('plate_up', { id, to, cash: cost.cash ?? 0, cards: PLATE.cards });
+  return true;
+}
+
+/** A weapon's name is in the talk table, which the results card does not wait for. */
+const called = (id: CardId): string => (isRide(id) ? rideName(numberOf(id)) : w('packedOne'));
+
+/** The next star or plate of what the next race takes: only those raise the player's power today. */
 function steps(save: Save): Step[] {
   return inUse(save)
-    .filter((id) => next(save, id))
-    .map((id) => {
+    .filter((id) => next(save, id) || plateable(save, id))
+    .map((id): Step => {
+      if (plateable(save, id)) {
+        const n = platesOf(save, id) + 1;
+        return {
+          key: `${id}.p${n}`,
+          name: () => w('plateStep', { name: called(id), n }),
+          cost: plateCost(save, id, n),
+          add: plateAdd(id),
+          open: true,
+        };
+      }
       const to = starsOf(save, id) + 1;
       return {
         key: `${id}.${to}`,
-        // a weapon's name is in the talk table, which the results card does not wait for
-        name: () => w('step', { name: isRide(id) ? rideName(numberOf(id)) : w('packedOne'), n: to }),
+        name: () => w('step', { name: called(id), n: to }),
         cost: costOf(id, to),
         add: starOf(id, to),
         open: true,
@@ -123,9 +170,12 @@ function steps(save: Save): Step[] {
 export const rules: Rules = {
   add: (save, _now, race) => {
     const arms = armsOf(save as Save);
-    const all = inUse(save as Save, race).map((id) => addOf(id, starsOf(save as Save, id)));
+    const all = inUse(save as Save, race).map((id) => addOf(id, starsOf(save as Save, id), platesOf(save as Save, id)));
     return Object.assign({}, ...all, arms ? { arms } : null) as Adds;
   },
   next: (save) => steps(save as Save),
-  dot: (save) => ITEMS.filter((id) => raisable(save as Save, id)).length,
+  // a plate counts on what is in use alone: on the rest it is worth nothing until they are
+  dot: (save) =>
+    ITEMS.filter((id) => raisable(save as Save, id)).length +
+    inUse(save as Save).filter((id) => canPlate(save as Save, id)).length,
 };

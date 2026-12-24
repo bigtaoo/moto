@@ -26,4 +26,8 @@ export const WORDS: Record<ResearchKey, string> = {
   later: '第{a}～{b}層は次のライセンスとともに開放',
   topMax: '最高速はこの級の上限に到達。加速とハンドリングはまだ伸びる。',
   done: '全15層コンプリート',
+  // G22
+  basic: '基礎研究',
+  basicAt: 'レベル{n}',
+  basicStep: '{line}：基礎研究{n}',
 };

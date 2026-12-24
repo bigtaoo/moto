@@ -26,4 +26,8 @@ export const WORDS: Record<ResearchKey, string> = {
   later: 'Lapis {a}–{b} menyusul bersama lisensi berikutnya',
   topMax: 'Kecepatan sudah di batas kelasmu. Akselerasi dan kemudi masih naik.',
   done: 'Kelima belas lapis selesai',
+  // G22
+  basic: 'Riset dasar',
+  basicAt: 'level {n}',
+  basicStep: '{line}: riset dasar {n}',
 };

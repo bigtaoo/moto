@@ -26,4 +26,8 @@ export const WORDS: Record<ResearchKey, string> = {
   later: '第 {a}–{b} 层随后面的执照开放',
   topMax: '极速已到本级上限，加速和操控还能继续涨。',
   done: '十五层全部完成',
+  // G22
+  basic: '基础研究',
+  basicAt: '{n} 级',
+  basicStep: '{line}：基础研究 {n} 级',
 };

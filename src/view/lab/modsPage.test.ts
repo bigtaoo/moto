@@ -14,7 +14,7 @@ vi.mock('../subpage', () => ({ openPage: () => ({}) }));
 
 const { benchHtml, lacking, shelfHtml, shown } = await import('./modsPage');
 
-const make = (stars: object, cards: object, cash = 1e6, owned = [0, 1, 2]): Save =>
+const make = (stars: object, cards: object, cash = 1e6, owned = [0, 1, 2], plates = {}): Save =>
   parseSave(
     JSON.stringify({
       v: 7,
@@ -23,7 +23,7 @@ const make = (stars: object, cards: object, cash = 1e6, owned = [0, 1, 2]): Save
       reborn: 6,
       garage: { owned, cur: 1 },
       carry: 'bat',
-      lab: { core: { cards }, mods: { stars } },
+      lab: { core: { cards }, mods: { stars, plates } },
     }),
   );
 const bench = (s: Save, id: CardId, fresh = 0): string => benchHtml(s, factsOf(s, id), null, fresh);
@@ -43,9 +43,9 @@ describe('the mod bay’s page', () => {
         if (l.after !== null) expect(html).toContain(`<u>${shown(l.key, l.after)}</u>`);
       }
       expect(html.match(/<i class="on">/g)).toHaveLength(n);
-      if (n === MOST_STARS) expect(html).not.toContain('mdcards');
-      else expect(html).toContain(`$${f.cash.toLocaleString('en')}</span>`);
-      expect(html.includes('disabled')).toBe(n === MOST_STARS);
+      expect(html).toContain(`$${f.cash.toLocaleString('en')}</span>`);
+      expect(html).not.toContain('disabled');
+      expect(html.includes('Add plate 1')).toBe(n === MOST_STARS);
     }
   });
 
@@ -59,7 +59,8 @@ describe('the mod bay’s page', () => {
     expect(why(make({}, { r1: 3 }), 'r1')).toBe('1 more card');
     expect(why(make({}, { r1: 4 }, 0), 'r1')).toBeTruthy();
     expect(why(make({}, { r5: 4 }), 'r5')).toBeTruthy();
-    expect(why(make({ r1: 6 }, { r1: 4 }), 'r1')).toBeTruthy();
+    expect(why(make({ r1: 6 }, { r1: 4 }), 'r1')).toBe('36 more cards');
+    expect(why(make({ r1: 6 }, { r1: 999 }, 1e6, [0, 1], { r1: 150 }), 'r1')).toBe('All six stars fitted');
     expect(why(make({}, { r1: 4 }), 'r1')).toBeNull();
   });
 
@@ -71,6 +72,18 @@ describe('the mod bay’s page', () => {
     expect([dots(), rules.dot?.(s, 0)]).toEqual([1, 1]);
     s.cash = 0;
     expect([dots(), rules.dot?.(s, 0)]).toEqual([0, 0]);
+  });
+
+  it('says how many plates are on, on the bench and the tile, and what the next one adds (G22)', () => {
+    const s = make({ r1: 6 }, { r1: 999 }, 1e6, [0, 1], { r1: 3 });
+    const html = bench(s, 'r1');
+    for (const part of ['Plating 3', 'Add plate 4', '+1% each', 'mdpower']) expect(html).toContain(part);
+    expect(html.match(/<u>/g)).toHaveLength(2); // the one number and the power
+    expect(shelfHtml(s, 'r1', null)).toContain('</svg>+3</span>');
+    expect(bench(s, 'r1', 3)).toContain('mdplates fresh');
+    expect(bench(s, 'r1', 3)).not.toContain('on fresh');
+    // the sixth star is lit as every star is
+    expect(bench(make({ r1: 6 }, {}), 'r1', 6)).toContain('class="on fresh"');
   });
 
   it('lights the star just fitted, and power only for what the next race takes', () => {
