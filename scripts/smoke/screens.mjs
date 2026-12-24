@@ -1,6 +1,6 @@
 // T03 (§3.3.119): the screens S11–S17 added (T11: and the progress track and the events page), from a save in today's format with all their fields in use --
 // the profile, the streak's calendar, the week page and a race on its theme, the book's pages, the second
-// page of the settings, the garage's looks and pit tabs, the rebuild, the free picker's ghost and its
+// page of the settings, the garage's looks and pit tabs, the licence office (G10), the free picker's ghost and its
 // dare box; and the store, which is only on the card where the host sells something.
 
 import { CURRENT } from './shim.mjs';
@@ -85,7 +85,7 @@ export async function screens(b, c) {
     await c.reach('settings closed', `${TITLE} && !(${SHOWN('#paused')})`);
   }
 
-  // the garage: the looks, the pit, and the rebuild off its head
+  // the garage: the looks, the pit, and the licence office off its head
   if ((await c.press('garage', '#titleinfo .garagego')) && (await c.reach('garage open', GARAGE))) {
     if (await c.press('garage: looks', '#garage button.tab[data-tab=looks]'))
       await c.reach('garage: looks tab', `!!document.querySelector('#garage button.tab.on[data-tab=looks]')`);
@@ -94,11 +94,14 @@ export async function screens(b, c) {
         'garage: pit tab',
         `!!document.querySelector('#garage button.tab.on[data-tab=pit]') && !!document.querySelector('#garage .up.pit')`,
       );
-    if (await c.press('garage: rebuild', '#garage .rbopen')) {
-      const RB = '.overlay.subpage.rebirth';
-      if (await c.reach('rebuild: page', `!!document.querySelector('${RB} .rbgo, ${RB} .rbneed')`)) {
-        await c.press('rebuild: back', `${RB} .back`);
-        await c.reach('rebuild: closed', `!document.querySelector('${RB}') && ${GARAGE}`);
+    if (await c.press('garage: licence', '#garage .rbopen')) {
+      const RB = '.overlay.subpage.licpage';
+      // the first visit: the department's sign stands in front of its page
+      if (await c.reach('licence: sign', `!!document.querySelector('.overlay.signpage .primary')`))
+        await c.press('licence: past the sign', '.overlay.signpage .primary');
+      if (await c.reach('licence: page', `!!document.querySelector('${RB} .lccard')`)) {
+        await c.press('licence: back', `${RB} .back`);
+        await c.reach('licence: closed', `!document.querySelector('${RB}') && ${GARAGE}`);
       }
     }
     await c.press('garage: back', '#garage .gback');

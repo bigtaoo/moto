@@ -1,5 +1,5 @@
 // The U07b pages' own ruler (§3.3.159): the event, the week, the streak calendar, the pass track, the profile,
-// the book (every tab), the rebuild off the garage, and the online page's room list and a room of our own (on a
+// the book (every tab), the licence office off the garage, and the online page's room list and a room of our own (on a
 // local relay). Each is read at the asked page sizes on the audit's returning player, and asked what the U07
 // card asks (docs/界面审計/落地方案.md §6):
 //  - `out`: buttons that cannot be brought whole into view -- none;
@@ -170,18 +170,21 @@ try {
         }
       } else fail(`${at}_book`, 'the book opened no page');
       await c.closePage('book', TITLE);
-      // the rebuild off the garage's head
-      const RB = '.overlay.subpage.rebirth';
+      // the licence office off the garage's head
+      const RB = '.overlay.subpage.licpage';
+      const SIGN = '.overlay.signpage .primary'; // in front of the page on the first visit
       if (
         (await c.press('garage', '#titleinfo .garagego')) &&
         (await c.until(GARAGE, { tries: 300 })) &&
         (await c.click('#garage .rbopen')) &&
-        (await c.until(`!!document.querySelector('${RB} .rbgo, ${RB} .rbneed')`))
+        (await c.until(`!!document.querySelector('${SIGN}, ${RB} .lccard')`)) &&
+        ((await c.click(SIGN)) || true) &&
+        (await c.until(`!!document.querySelector('${RB} .lccard')`))
       ) {
-        await take(`${at}_rebuild`, 'rebuild');
+        await take(`${at}_licence`, 'licence');
         await c.click(`${RB} .back`);
         await c.until(`!document.querySelector('${RB}')`);
-      } else fail(`${at}_rebuild`, 'no rebuild page');
+      } else fail(`${at}_licence`, 'no licence page');
       await c.click('#garage .gback');
       await c.until(TITLE, { tries: 200 });
       // online: the room list, then a room of our own (left by the next page load)

@@ -10,7 +10,7 @@ import { CURRENT } from '../smoke/shim.mjs';
 import { SCREENS, ShotBrowser, VIEWS } from './session.mjs';
 
 // The saves. The smoke test's save in today's format (past race 24: every door open, the garage's four
-// tabs, a rebuild behind it), mid-cup with a table that has been ridden for; the same before the cup's
+// tabs, a promotion behind it), mid-cup with a table that has been ridden for; the same before the cup's
 // last race; one that left a gift yesterday (src/tomorrow.ts); one last seen five days ago (src/welcome.ts).
 const TODAY = Math.floor(Date.now() / 86_400_000);
 const save = (more) => JSON.stringify({ ...JSON.parse(CURRENT), ...more });
@@ -65,12 +65,12 @@ async function bootRace(s) {
   await s.clean('clean_results');
 }
 
-/** The garage off the title card: its tabs, and the rebuild's page off its head. */
+/** The garage off the title card: its tabs, and the licence office off its head. */
 async function garage(s) {
   const { c } = s;
   const tabs = { garage_upgrades: 'up', garage_rides: 'rides', garage_looks: 'looks', garage_pit: 'pit' };
   if (!((await c.press('garage', '#titleinfo .garagego')) && (await c.until(GARAGE))))
-    return [...Object.keys(tabs), 'rebuild'].forEach((n) => s.skip(n, 'the garage did not open'));
+    return [...Object.keys(tabs), 'licence'].forEach((n) => s.skip(n, 'the garage did not open'));
   // the show stand behind the card comes in its own chunk
   await c.until(`!!document.querySelector('#garage.showcase')`, { tries: 100 });
   for (const [screen, tab] of Object.entries(tabs)) {
@@ -80,12 +80,19 @@ async function garage(s) {
       await s.shot(screen);
     } else s.skip(screen, `the garage has no ${tab} tab`);
   }
-  const RB = '.overlay.subpage.rebirth';
-  if ((await c.click('#garage .rbopen')) && (await c.until(`!!document.querySelector('${RB} .rbgo, ${RB} .rbneed')`))) {
-    await s.shot('rebuild');
+  const RB = '.overlay.subpage.licpage';
+  // the first visit: the department's sign stands in front of its page
+  const SIGN = '.overlay.signpage .primary';
+  if (
+    (await c.click('#garage .rbopen')) &&
+    (await c.until(`!!document.querySelector('${SIGN}, ${RB} .lccard')`)) &&
+    ((await c.click(SIGN)) || true) &&
+    (await c.until(`!!document.querySelector('${RB} .lccard')`))
+  ) {
+    await s.shot('licence');
     await c.click(`${RB} .back`);
     await c.until(`!document.querySelector('${RB}')`);
-  } else s.skip('rebuild', 'the garage has no rebuild button');
+  } else s.skip('licence', 'the garage has no licence button');
   await c.click('#garage .gback');
   await c.until(TITLE);
 }

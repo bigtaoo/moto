@@ -32,7 +32,7 @@ export const SCREENS = [
   'clean_results',
   // not on the audit's list, but passed on the way to the ones that are
   'garage_rides',
-  'rebuild',
+  'licence',
   'settings_more',
   'podium',
   'mp_rooms',
