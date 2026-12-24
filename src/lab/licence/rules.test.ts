@@ -222,10 +222,12 @@ describe('a career rebuilt before the licences', () => {
       return raceClass(lab, s);
     };
     expect(at(1000)).toBeUndefined();
-    expect(at(Math.ceil(foeOf(0, 1) * MET))).toBe(0);
-    expect(at(Math.ceil(foeOf(2, 1) * MET))).toBe(2);
-    expect(heldPower(s, lab)).toBe(recommended(4, 1));
-    expect(at(Math.ceil(foeOf(4, 1) * MET))).toBe(4);
+    // §3.3.207: up to them as they are, the licence's harder rivals and not the table's
+    const asks = (cls: number) => Math.ceil(foeOf(cls, 1) * hard(cls, 1) * MET);
+    expect(at(asks(0))).toBe(0);
+    expect(at(asks(2))).toBe(2);
+    expect(heldPower(s, lab)).toBe(asks(4));
+    expect(at(asks(4))).toBe(4);
     expect(heldPower(s, lab)).toBe(0);
     expect(heldPower(earned(4), lab)).toBe(0);
   });

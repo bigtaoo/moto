@@ -86,10 +86,25 @@ export const plateAdd = (id: CardId): Adds => (isRide(id) ? { defence: PLATE.add
 export const owned = (save: Save, id: CardId): boolean =>
   isRide(id) ? save.garage.owned.includes(numberOf(id)) : classFor(id) <= classOf(save);
 
-/** The ride and the weapon the next race takes, or the race given (G17): a lent ride has no stars of the one in
- *  the garage, and a shift packs no weapon. */
+/** The weapon the player is measured by with none packed (§3.3.207): the best of the stars, since every race uses up
+ *  the packed one and the player is no weaker for having ridden. The one last ridden with settles a tie and no
+ *  more: it may have been picked up on the road. */
+function bestArm(save: Save): number {
+  const { arm } = (save.lab.box ?? {}) as { arm?: unknown };
+  const worth = WEAPONS.map(({ kind }, i) => {
+    const id: CardId = `w${i}`;
+    const last = kind === arm ? 0.5 : 0;
+    return owned(save, id) ? (addOf(id, starsOf(save, id), platesOf(save, id)).packed ?? 0) + last : 0;
+  });
+  const most = Math.max(...worth);
+  return most > 0 ? worth.indexOf(most) : -1;
+}
+
+/** The ride and the weapon the player is measured by, or those the race given takes (G17): a lent ride has no stars
+ *  of the one in the garage, and a shift packs no weapon. */
 export const inUse = (save: Save, race?: RaceIn): CardId[] => {
-  const weapon = race?.chase ? -1 : WEAPONS.findIndex((x) => x.kind === save.carry);
+  const packed = race?.chase ? -1 : WEAPONS.findIndex((x) => x.kind === save.carry);
+  const weapon = packed < 0 && !race ? bestArm(save) : packed;
   return [`r${race?.ride ?? save.garage.cur}`, ...(weapon < 0 ? [] : [`w${weapon}` as const])];
 };
 

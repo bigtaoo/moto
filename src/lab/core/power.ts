@@ -7,7 +7,7 @@ import { CAPS } from '../../sim/build';
 import { LAB_TOP } from '../../sim/classes';
 import type { Adds } from './dept';
 import { LAB_FROM } from '../../raceOpts';
-import { climb, foeOf, raceClass, total, type Total } from './build';
+import { climb, eased, foeOf, raceClass, total, type Total } from './build';
 import { classOf } from './price';
 import type { Lab } from './run';
 
@@ -34,10 +34,11 @@ export const recommended = (cls: number, tier: number): number => Math.round(foe
 
 /**
  * What the career's next cup asks for, or null while power counts for nothing. The licence's harder rivals
- * (`HARD`) are not in it: they are what makes the recommended power a race every other time. The endless levels are.
+ * (`HARD`) are not in it: they are what makes the recommended power a race every other time. The endless levels are,
+ * and so is what a career older than the lab is let off (`eased`).
  */
 export function asked(lab: Lab, save: Save): number | null {
   const cls = raceClass(lab, save);
   if (save.races < LAB_FROM || cls === undefined || !lab.whole) return null;
-  return Math.round(recommended(cls, save.tier) * climb(save, cls, save.tier));
+  return Math.round(recommended(cls, save.tier) * climb(save, cls, save.tier) * eased(save, cls, save.tier));
 }

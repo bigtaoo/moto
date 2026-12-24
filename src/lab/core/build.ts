@@ -128,6 +128,12 @@ export function toBuild(t: Total, cls: number, foe: number): Build {
 export const SETTLING = 12;
 
 /**
+ * §3.3.207: and the races the new rivals take to grow to their full strength after those. In one step it was the
+ * same cliff twelve races later: the race the present ran out was the race the game stopped being winnable.
+ */
+export const EASING = 24;
+
+/**
  * The licence class the career races in, as the race is to know it. Undefined until a department that raises
  * the player's power is built: the later seasons of class D are only harder (x1.13, x1.27) once there is
  * something to meet them with (research, G07), and the classes above come with the licence hall (G10).
@@ -154,18 +160,27 @@ export const heldBack = (save: Save): boolean =>
  *  measured by it) gets the licence's own: what it adds by that is no part of the player's power. */
 let asking = false;
 
+/** What a career held back is measured by: its attack and defence alone, not what `power` shows on top. */
+export function bare(lab: Lab, save: Save): number {
+  const was = asking;
+  asking = true;
+  try {
+    const t = total(lab.adds(save, gameNow()).map((a) => a.add));
+    return Math.sqrt((1000 + t.attack) * (1000 + t.defence));
+  } finally {
+    asking = was;
+  }
+}
+
+/** What a career held back must come to for the rivals of class `cls`: a share of what they are really worth
+ *  (§3.3.207: by the table alone, buying the last bit was a step up to rivals half as strong again). */
+export const metAt = (save: Save, cls: number): number => MET * full(save, cls, save.tier);
+
 /** The class a career held back rides in: undefined, the rivals it always had, while it is not up to class D's. */
 function metClass(lab: Lab, save: Save): number | undefined {
   if (asking) return classOf(save);
-  asking = true;
-  let t: Total;
-  try {
-    t = total(lab.adds(save, gameNow()).map((a) => a.add));
-  } finally {
-    asking = false;
-  }
-  const mine = Math.sqrt((1000 + t.attack) * (1000 + t.defence));
-  for (let cls = classOf(save); cls >= 0; cls--) if (mine >= MET * foeOf(cls, save.tier)) return cls;
+  const mine = bare(lab, save);
+  for (let cls = classOf(save); cls >= 0; cls--) if (mine >= metAt(save, cls)) return cls;
   return undefined;
 }
 
@@ -173,23 +188,36 @@ function metClass(lab: Lab, save: Save): number | undefined {
 export const climb = (save: Save, cls: number, tier: number): number =>
   cls === TOP_CLASS && tier === save.tier ? ENDLESS ** save.endless : 1;
 
-/**
- * What the rivals of the next career race are worth. The sim's own table is the start of it: the classes above D
- * are harder than it (`HARD`), and so is every endless level. The examiner is the next class's first season as
- * the table has it.
- */
+/** What the rivals of a class are worth at last. The sim's own table is the start of it: the classes above D are
+ *  harder than it (`HARD`), and so is every endless level. */
+const full = (save: Save, cls: number, tier: number): number =>
+  foeOf(cls, tier) * hard(cls, tier) * climb(save, cls, tier);
+
+/** How much of that a career older than the lab meets yet: 1, but for the `EASING` races after `SETTLING`, each of
+ *  which makes them stronger by the same part. */
+export function eased(save: Save, cls: number, tier: number): number {
+  const { played } = coreOf(save);
+  const n = Math.max(0, save.races - played - SETTLING) + 1;
+  if (played < LAB_FROM || n >= EASING) return 1;
+  return (full(save, cls, tier) / 1000) ** (n / EASING - 1);
+}
+
+/** What the rivals of the next career race are worth. The examiner is the next class's first season as the table
+ *  has it. */
 export function foeNow(save: Save, cls: number | undefined, tier: number): number {
   if (sitting(save)) return foeOf(classOf(save) + 1, 0);
-  const foe = foeOf(cls, tier);
-  if (!cls) return foe;
-  return foe * hard(cls, tier) * climb(save, cls, tier);
+  return cls === undefined ? 1000 : full(save, cls, tier) * eased(save, cls, tier);
 }
 
 /** The player's numbers against rivals `k` times as strong as those the sim will put on the road. */
 const against = (t: Total, k: number): Total => {
   const cut = (n: number) => (1000 + n) / k - 1000;
+  // a weapon's own share is added to an attack already cut, and has to be cut with it (§3.3.207)
+  const arms: ArmAdds = {};
+  for (const [kind, a] of Object.entries(t.arms ?? {})) arms[kind as keyof ArmAdds] = { ...a, attack: a.attack / k };
   return {
     ...t,
+    ...(t.arms ? { arms } : null),
     attack: cut(t.attack),
     defence: cut(t.defence),
     wingAttack: cut(t.wingAttack),
