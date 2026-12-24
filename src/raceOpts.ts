@@ -35,11 +35,12 @@ export interface RaceIn {
  * Filled in by the crash lab once its chunk and its departments' rules are here (src/app/overScreens.ts `lab`).
  * Until then, and while there is nothing to put in, a race is the one without a lab. `tier`: the season raced.
  * `go`: what a page of the lab leaves its place with (G10): the title card of the career as it now is, or the
- * career's next race.
+ * career's next race. `fields`: what every telemetry event says of it (§3.3.209).
  */
 export const labHook: {
   block?: (save: Save, tier: number, race: RaceIn) => LabBlock | null;
   go?: (ride: boolean) => void;
+  fields?: (save: Save) => { lab_power?: number; lab_held?: number };
 } = {};
 
 /** `n`: which shift or free race of this session it is, so each gets a seed of its own. */
@@ -93,6 +94,14 @@ function classTwists(save: Save, cls: number, chase: boolean, n: number): Partia
   };
 }
 
+/**
+ * §3.3.209: a race of the career built without the lab's rules, which should have had them (src/app/overScreens.ts
+ * `rules` waited, and they did not come). It is a class-D road ridden on nothing the lab has built, so it is paid
+ * at class D too (src/career.ts) and is nobody's exam.
+ */
+export const bare = (save: Save, m: RaceMode): boolean =>
+  !m.free && !m.daily && save.races >= LAB_FROM && !labHook.block;
+
 export function raceOpts(save: Save, m: RaceMode): WorldOpts {
   // the day's race is built from the day and nothing else: the same race for everyone who rides it
   if (m.daily) return { ...dailyOpts(today()), length: m.length };
@@ -126,7 +135,8 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
     vehicle: ride,
     nemesis: nem?.id,
     weapon: side ? undefined : (save.carry ?? undefined),
-    boss: !side && isFinale(save.cup),
+    // the licence office marks a race of its own by its examiner: a bare one has none, and is not marked
+    boss: !side && isFinale(save.cup) && !(cupRaces(save.cup) === 1 && bare(save, m)),
     mutator: m.free?.mut ?? (side ? undefined : raceMutator(save.cup.race, save.races, gameNow())),
     // the pit's bribe and teammate (src/pit.ts) are bought for the cup's next race, and only it
     heatCap: !side && save.pit.bribe ? PIT_HEAT : undefined,

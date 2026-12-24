@@ -38,6 +38,8 @@ vi.mock('./view/audio', () => ({ loadErrors: { n: 0 }, sfx: {} }));
 
 const tele = await import('./telemetry');
 const errs = await import('./errorReport');
+const funnel = await import('./funnel');
+const { labHook } = await import('./raceOpts');
 
 const canvas = { width: 1280, height: 720, addEventListener: () => {} } as unknown as HTMLCanvasElement;
 const named = (name: string) => host.sent.filter((e) => e.name === name);
@@ -101,6 +103,14 @@ describe('the session the analytics see', () => {
       focus: true,
     });
     expect(f.rung).toBe(L.rung(s.div, s.tier));
+
+    // §3.3.209: the class is the save's own; the rest of the lab's comes once its rules are in
+    expect(f.lab_cls).toBe(0);
+    expect(f).not.toHaveProperty('lab_power');
+    s.reborn = 3;
+    labHook.fields = (of) => ({ lab_power: of === s ? 4200 : 0, lab_held: 1 });
+    expect(host.common!()).toMatchObject({ lab_cls: 3, lab_power: 4200, lab_held: 1 });
+    labHook.fields = undefined;
 
     s.sessions = 40; // the field is capped, so the bucket stays a bucket
     expect(host.common!()).toMatchObject({ new_player: false, session_n: 20 });
@@ -187,6 +197,51 @@ describe('a race, start to finish', () => {
     host.sent.length = 0;
     tele.raceStart(raced(6));
     expect(one('progression_started').buys).toBe(2);
+  });
+
+  it('counts the lab pages opened over the results apart from the results (§3.3.209)', async () => {
+    const { setPage } = await import('./lab/core/pages');
+    let t = 1000;
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => t);
+    const run = (s: number) => {
+      for (let i = 0; i < s; i++) {
+        t += 1000;
+        tele.frame(1000, false, true);
+      }
+    };
+    try {
+      const w = raced();
+      tele.raceStart(w);
+      tele.raceEnd(settled(save, w));
+      funnel.setScreen('results');
+      run(5);
+      let up = true;
+      setPage('lab_box', () => up);
+      run(30);
+      up = false;
+      run(7);
+      host.sent.length = 0;
+      tele.raceStart(raced(6));
+      expect(one('progression_started')).toMatchObject({ results_sec: 12, lab_sec: 30 });
+      // and the next stop starts from nothing
+      tele.raceEnd(settled(save, w));
+      run(3);
+      host.sent.length = 0;
+      tele.raceStart(raced(7));
+      expect(one('progression_started').results_sec).toBe(3);
+      expect(one('progression_started')).not.toHaveProperty('lab_sec');
+    } finally {
+      clock.mockRestore();
+      funnel.setScreen('title');
+    }
+  });
+
+  it('says when the lab counted for a race and its rules had not come (§3.3.209)', () => {
+    tele.raceStart(raced());
+    expect(one('progression_started')).not.toHaveProperty('bare');
+    host.sent.length = 0;
+    tele.raceStart(raced(6), true);
+    expect(one('progression_started').bare).toBe(true);
   });
 });
 

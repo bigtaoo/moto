@@ -338,4 +338,22 @@ describe('RaceRun', () => {
     // the daily has the day's twist and nobody's boss
     expect(pill(6, 3, (f) => f.pick('daily'))).not.toContain(head('ruleTwin'));
   });
+
+  // §3.3.209: a race built before the lab's rules were in is on a class-D road, and says so until it is built again
+  it('is a bare race without the lab rules, and stale the moment they are there', () => {
+    const save = parseSave(JSON.stringify({ v: 7, races: 60, tier: 1, reborn: 3 }));
+    const { run } = make(save);
+    expect(run.bare).toBe(true);
+    expect(run.stale(save)).toBe(false); // nothing better to build it from yet
+    try {
+      labHook.block = () => null; // even rules that change nothing in it: it would be paid as a bare one
+      expect(run.stale(save)).toBe(true);
+      run.build(save);
+      expect(run.bare).toBe(false);
+      expect(run.stale(save)).toBe(false);
+    } finally {
+      labHook.block = undefined;
+    }
+    expect(make(parseSave(null)).run.bare).toBe(false); // a new player's is simply a race
+  });
 });

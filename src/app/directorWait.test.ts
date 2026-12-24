@@ -1,0 +1,235 @@
+// §3.3.209 (audit item 16): the lab's rules are a chunk of their own. A race started before they were in was
+// ridden in a class-D world and paid at the licence's class. The start waits for them behind the cover, whoever
+// they count for, and never for anyone else.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { GameFlow } from '../gameFlow';
+import type { Free } from '../free';
+import { parseSave } from '../meta';
+
+const h = vi.hoisted(() => ({
+  log: [] as string[],
+  rules: null as null | Promise<void>,
+  old: false,
+  broken: false,
+}));
+
+vi.mock('../saveStore', async (orig) => {
+  const m = await orig<typeof import('../saveStore')>();
+  const store = new m.SaveStore();
+  store.write = () => {};
+  return { ...m, store };
+});
+vi.mock('./race', () => ({
+  ghostHook: {},
+  RaceRun: class {
+    world = { div: { name: 'dirt' }, chase: false, countdown: 3 };
+    moments = { score: 0 };
+    falls = 0;
+    build() {
+      h.log.push('build');
+      if (h.broken) throw new Error('no road');
+    }
+    intro() {}
+    stale() {
+      return h.old;
+    }
+  },
+}));
+vi.mock('./overScreens', () => ({
+  OverScreens: class {
+    prefetch() {}
+    lazy() {}
+    lab() {}
+    rules() {
+      return h.rules;
+    }
+    onTitle = () => true;
+  },
+}));
+vi.mock('../raceEnd', () => ({}));
+vi.mock('../sideRaces', () => ({}));
+vi.mock('../shopping', () => ({ shopActions: () => ({}) }));
+vi.mock('../view/titleCard', () => ({ drawTitle: () => h.log.push('title') }));
+vi.mock('../view/garageOpen', () => ({ garageStop: () => false }));
+vi.mock('../view/wiring', () => ({ menuSettings: () => ({}) }));
+vi.mock('../view/input', () => ({ controlKind: () => 'touch', keysReach: () => true }));
+vi.mock('../view/engineBed', () => ({
+  EngineBed: class {
+    get() {}
+    stop() {}
+    race() {}
+  },
+}));
+vi.mock('../view/audio', () => ({
+  sfx: {},
+  unlockAudio: () => undefined,
+  hold: () => undefined,
+  music: () => undefined,
+  raceTrack: () => 'race',
+  shiftTrack: () => 'shift',
+  TITLE_TRACK: 'title',
+}));
+vi.mock('../platform', () => ({ interstitial: () => undefined, lifecycle: () => undefined }));
+vi.mock('../telemetry', () => ({
+  raceStart: () => h.log.push('start'),
+  raceRestart: () => undefined,
+  paused: () => undefined,
+}));
+vi.mock('../funnel', () => ({ setScreen: () => undefined, event: () => undefined, playing: () => undefined }));
+vi.stubGlobal('document', { hidden: false });
+
+const { Director } = await import('./director');
+
+class Classes extends Set<string> {
+  contains = (c: string) => this.has(c);
+  remove = (c: string) => this.delete(c);
+  toggle = (c: string, on: boolean) => (on ? this.add(c) : this.delete(c));
+}
+
+function make() {
+  const app = { classList: new Classes(), inert: false };
+  const d = new Director({
+    app,
+    titleEl: { classList: new Classes() },
+    hud: { results: { hide: () => undefined }, menu: { show: () => undefined }, garage: null },
+    controls: { grab: () => undefined },
+    coach: { stop: () => undefined },
+    startCoach: {},
+    keys: {},
+    bot: false,
+  } as never);
+  d.save = parseSave(JSON.stringify({ v: 7, races: 60, reborn: 3 }));
+  d.stage = { raceStart: () => undefined } as never;
+  return { d, app, covered: () => app.classList.has('cut') };
+}
+
+/** The rules on their way, and the word that they are in (or have been given up on). */
+function coming() {
+  let here = () => {};
+  h.rules = new Promise<void>((r) => {
+    here = r;
+  });
+  return () => {
+    h.rules = null;
+    here();
+  };
+}
+const time = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+
+beforeEach(() => {
+  h.log.length = 0;
+  h.rules = null;
+  h.old = false;
+  h.broken = false;
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  vi.stubGlobal('requestAnimationFrame', (f: () => void) => setTimeout(f, 16));
+});
+
+describe('a start before the lab rules are in', () => {
+  it('waits for them behind the cover, then builds the race again and goes', async () => {
+    const { d, app, covered } = make();
+    const here = coming();
+    d.startRace();
+    await time(1000);
+    expect(h.log).toEqual([]);
+    expect(d.flow.screen).toBe('title');
+    expect(covered()).toBe(true);
+    expect(app.inert).toBe(true); // the cover lets taps through (style.css), so the page under it is shut
+    here();
+    await time(0);
+    expect(h.log).toEqual(['build', 'start']);
+    expect(d.flow.screen).toBe('race');
+    expect(covered()).toBe(false);
+    expect(app.inert).toBe(false);
+  });
+
+  it('a shift waits too, a race on a road of its own does not', async () => {
+    const a = make();
+    const here = coming();
+    a.d.flow.pick('shift');
+    a.d.startRace();
+    await time(500);
+    expect(a.d.flow.screen).toBe('title');
+    here();
+    await time(0);
+    expect(a.d.flow.screen).toBe('race');
+
+    coming();
+    const b = make();
+    b.d.flow.pick('daily');
+    b.d.startRace();
+    expect(b.d.flow.screen).toBe('race');
+    const c = make();
+    c.d.flow.free = { div: 0, tier: 0, stake: 0 } as Free;
+    c.d.startRace();
+    expect(c.d.flow.screen).toBe('race');
+  });
+
+  it('with nothing to wait for it goes inside the tap, as it always has', () => {
+    const { d, covered } = make();
+    d.startRace();
+    expect(d.flow.screen).toBe('race');
+    expect(covered()).toBe(false);
+    expect(h.log).toEqual(['start']);
+  });
+
+  it('taps while it waits start one race', async () => {
+    const { d } = make();
+    const here = coming();
+    for (let i = 0; i < 5; i++) {
+      d.startRace();
+      await time(50);
+    }
+    here();
+    await time(1000);
+    expect(h.log).toEqual(['build', 'start']);
+  });
+
+  it('the next race and a restart wait as well', async () => {
+    const { d } = make();
+    d.startRace();
+    h.log.length = 0;
+    const here = coming();
+    d.restart();
+    await time(1000);
+    expect(h.log).toEqual([]);
+    here();
+    await time(0);
+    expect(h.log).toEqual(['build', 'start']);
+  });
+
+  it('a race that ended or a page left while it waited is not started over', async () => {
+    const { d, covered, app } = make();
+    d.startRace();
+    h.log.length = 0;
+    const here = coming();
+    d.restart();
+    await time(300);
+    d.flow.home();
+    d.flow.go('title');
+    here();
+    await time(0);
+    expect(h.log).toEqual([]);
+    expect(d.flow.screen).toBe('title');
+    expect(covered()).toBe(false);
+    expect(app.inert).toBe(false);
+  });
+
+  it('a build that throws does not leave the cover over the game', async () => {
+    const { d, covered } = make();
+    d.startRace();
+    h.broken = true;
+    d.restart();
+    expect(() => vi.runAllTimers()).toThrow('no road');
+    expect(covered()).toBe(false);
+  });
+});
+
+it('the flow says which races the lab counts in', () => {
+  const f = new GameFlow();
+  expect(f.lab).toBe(true);
+  f.pick('shift');
+  expect(f.lab).toBe(true);
+  f.pick('daily');
+  expect(f.lab).toBe(false);
+});

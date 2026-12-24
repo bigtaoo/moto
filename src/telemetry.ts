@@ -26,6 +26,7 @@ import { track, setCommonFields, flushEarly, deviceType, interstitialOpen } from
 import { identify } from './collect';
 import * as funnel from './funnel';
 import { getLang } from './i18n';
+import { labHook } from './raceOpts';
 import { report, glLost, countLongTasks, takeWindow, bootStage, on } from './errorReport';
 import {
   PerfSampler,
@@ -74,6 +75,8 @@ export function begin(s: Save, c: HTMLCanvasElement, gfx: () => number): void {
     days: Math.max(0, Math.min(30, today - s.firstDay)),
     focus: document.hasFocus(),
     gfx: gfx(),
+    lab_cls: Math.min(6, s.reborn),
+    ...labHook.fields?.(s), // once its rules are in (§3.3.209)
   }));
   c.addEventListener('webglcontextlost', glLost);
   // The id our own collector joins a returning player's sessions on; the batches sent before this
@@ -117,8 +120,8 @@ function stepOf(div: number, tier: number, cupRace: number, ride: number): Props
   };
 }
 
-/** A race starts (the first, or the next from the results). */
-export function raceStart(w: World): void {
+/** A race starts (the first, or the next from the results); `bare`: without the lab's rules (src/raceOpts.ts). */
+export function raceStart(w: World, bare?: boolean): void {
   if (!save) return;
   const step = stepOf(save.div, save.tier, save.cup.race + 1, save.garage.cur);
   race = {
@@ -133,7 +136,12 @@ export function raceStart(w: World): void {
     hides: 0,
   };
   stutter.reset();
-  const between: Props = resultsAt ? { results_sec: Math.round((now() - resultsAt) / 1000), buys } : {};
+  const between: Props = resultsAt
+    ? { results_sec: Math.round((now() - resultsAt - funnel.over.ms) / 1000), buys }
+    : {};
+  // the lab's pages over the results are not the results (§3.3.209)
+  if (resultsAt && funnel.over.ms) between.lab_sec = Math.round(funnel.over.ms / 1000);
+  if (bare) between.bare = true;
   resultsAt = 0;
   buys = 0;
   track('progression_started', {
@@ -222,6 +230,7 @@ export function raceEnd(s: Settlement): void {
   });
   milestones(s);
   resultsAt = now();
+  funnel.over.ms = 0;
 }
 
 function milestones(s: Settlement): void {
@@ -350,7 +359,7 @@ function idle(player: boolean): void {
     lastInput = now();
     idleWas = false;
   }
-  const limit = IDLE_S[scr];
+  const limit = IDLE_S[scr.startsWith('lab_') ? 'results' : scr];
   if (!player || !limit || idleWas || idleSent >= 5 || document.hidden) return;
   if (now() - lastInput < limit * 1000) return;
   idleWas = true;

@@ -68,6 +68,10 @@ export class GameFlow {
   get daily(): boolean {
     return this.kind === 'daily';
   }
+  /** A race the crash lab counts in (src/raceOpts.ts): the cup's, and a shift. */
+  get lab(): boolean {
+    return !this.free && !this.daily;
+  }
   /** A race beside the cup: it moves nothing in the career and tells the platform of no level. */
   get side(): boolean {
     return this.kind !== 'cup';

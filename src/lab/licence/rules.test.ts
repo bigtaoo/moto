@@ -10,6 +10,7 @@ import { examDue, sitting } from '../../rebirthRule';
 import { ROSTER } from '../../sim/config';
 import { DIVISIONS } from '../../sim/ladder';
 import type { World } from '../../sim/world';
+import { fieldsOf } from '../core/fields';
 import { blockOf, foeNow, foeOf, heldBack, raceClass, SETTLING } from '../core/build';
 import type { RaceKind, Shell } from '../core/dept';
 import { asked, recommended } from '../core/power';
@@ -224,9 +225,11 @@ describe('a career rebuilt before the licences', () => {
     expect(at(1000)).toBeUndefined();
     expect(at(Math.ceil(foeOf(0, 1) * MET))).toBe(0);
     expect(at(Math.ceil(foeOf(2, 1) * MET))).toBe(2);
+    expect(fieldsOf(lab, s, 1)).toEqual({ lab_power: Math.ceil(foeOf(2, 1) * MET), lab_held: 1 });
     expect(heldPower(s, lab)).toBe(recommended(4, 1));
     expect(at(Math.ceil(foeOf(4, 1) * MET))).toBe(4);
     expect(heldPower(s, lab)).toBe(0);
+    expect(fieldsOf(lab, s, 1).lab_held).toBe(0);
     expect(heldPower(earned(4), lab)).toBe(0);
   });
 
@@ -245,6 +248,7 @@ describe('a career rebuilt before the licences', () => {
     officeOf(s).passed = true;
     takeLicence(s, 1);
     expect([s.reborn, heldBack(s), raceClass(lab, s)]).toEqual([3, false, 3]);
+    expect(fieldsOf(lab, s, 1).lab_held).toBe(0);
   });
 });
 

@@ -37,12 +37,26 @@ const highlight = () =>
   );
 
 /** G01: the crash lab's rules, there by the flag (src/raceEnd.ts `labEnd`). */
-const lab = async () => {
+const fetchLab = async () => {
   const m = await load('lab', () => import('../lab/core/run'), { loud: false });
   if (!m) return;
   await m.lab.preload();
-  labHook.block = m.block; // G03: and the race takes the player's numbers from it from now on
+  // G03: and the race takes the player's numbers from it from now on. §3.3.209: once all of them are in, so
+  // the hook being there is the same as the rules being in; a department that failed is asked for next time
+  if (m.lab.whole) Object.assign(labHook, { block: m.block, fields: m.fields });
 };
+/** The one fetch under way, whoever asked for it first. */
+let coming: Promise<void> | null = null;
+const lab = (): Promise<void> => {
+  coming ??= fetchLab().finally(() => {
+    coming = null;
+  });
+  return coming;
+};
+/** §3.3.209: how long a race start waits for them, ms. Past it the race is a bare one (src/raceOpts.ts). */
+const RULES_WAIT = 4000;
+/** The fetch a start has already waited its fill for: a stalled one is not waited for at every race. */
+let stalled: Promise<void> | null = null;
 
 /** What the over-screens need from the Director. */
 export interface OverCtx {
@@ -96,6 +110,20 @@ export class OverScreens {
    *  they count in. After the first load's `game_ready` (src/app/boot.ts), which a chunk must not hold up. */
   lab(): void {
     if (this.c.save().races >= LAB_FROM) setTimeout(() => void lab(), 200);
+  }
+
+  /** §3.3.209: what a race the lab counts in has to wait for before it is built; null when there is nothing. */
+  rules(): Promise<void> | null {
+    if (labHook.block || this.c.save().races < LAB_FROM) return null;
+    const p = lab();
+    if (p === stalled) return null;
+    const late = new Promise<void>((done) => {
+      setTimeout(() => {
+        stalled = p;
+        done();
+      }, RULES_WAIT);
+    });
+    return Promise.race([p, late]);
   }
 
   private put(o: Over, up: { frame(dt: number): void } | null): boolean {

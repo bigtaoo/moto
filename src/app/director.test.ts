@@ -75,6 +75,9 @@ vi.mock('./overScreens', () => ({
     }
     lazy() {}
     lab() {}
+    rules() {
+      return null;
+    }
     onTitle = () => true;
     openLaunch() {}
     frame() {

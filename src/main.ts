@@ -14,6 +14,7 @@ import { installIconCss } from './view/icons';
 import { blocker } from './view/blocker';
 import { Director } from './app/director';
 import { boot } from './app/boot';
+import { debugParams } from './debugParams';
 import * as funnel from './funnel';
 import * as errs from './errorReport';
 import { guardFrames } from './frameGuard';
@@ -39,7 +40,8 @@ onLazyFail((what, loud, retry) => {
 // no long-press menu, text selection callout or drag ghost on a phone (Playgama 1.4.5)
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 const BOT = params.has('bot');
-const LEN = Number(params.get('len')) || undefined;
+const debug = debugParams(params, import.meta.env.DEV);
+const LEN = Number(debug.get('len')) || undefined;
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 const app = need(document, '#app');
@@ -145,8 +147,8 @@ const mp = (mode?: string, relay?: string, goAt = 0) =>
 // a boot that fails before its localize() still puts words on the title (the page holds only blanks)
 boot(d, { canvas, params, localize, frame, bot: BOT })
   .then(() => {
-    const mode = params.get('mp');
-    if (mode) void mp(mode, params.get('relay') ?? undefined, Number(params.get('go')) || 0);
+    const mode = debug.get('mp');
+    if (mode) void mp(mode, debug.get('relay') ?? undefined, Number(debug.get('go')) || 0);
   })
   .catch((e) => {
     console.error(e);

@@ -7,12 +7,16 @@ import { parseSave, type Save } from '../../meta';
 import type { World } from '../../sim/world';
 import type { Finish, Host, Rules, Shell } from './dept';
 
-const h = vi.hoisted(() => ({ saved: 0, events: [] as string[] }));
+const h = vi.hoisted(() => ({ saved: 0, events: [] as string[], pages: [] as [string, () => boolean][] }));
 vi.mock('../../meta', async (orig) => ({
   ...(await orig<typeof import('../../meta')>()),
   storeSave: () => h.saved++,
 }));
-vi.mock('../../funnel', () => ({ event: (name: string) => h.events.push(name), onLeave: () => {} }));
+vi.mock('../../funnel', () => ({
+  event: (name: string) => h.events.push(name),
+  onLeave: () => {},
+}));
+vi.mock('./pages', () => ({ setPage: (name: string, up: () => boolean) => h.pages.push([name, up]) }));
 
 const { Lab, shareOf } = await import('./run');
 const { openDept, readyLab } = await import('./open');
@@ -23,7 +27,9 @@ const { onLazyFail } = await import('../../lazy');
 
 /** The one thing a page looks for in the screen behind it: the cash on a results card. */
 const cashline = { textContent: '' };
-const app = { querySelector: () => cashline } as unknown as HTMLElement;
+/** The pages laid over it: what `getElementsByClassName` finds, live. */
+const pages: unknown[] = [];
+const app = { querySelector: () => cashline, getElementsByClassName: () => pages } as unknown as HTMLElement;
 const old = (played: number): Save => parseSave(JSON.stringify({ v: 7, races: 99, played, lab: { core: { played } } }));
 const make = (id: Shell['id'], rules: Rules, more: Partial<Shell> = {}): Shell => ({
   id,
@@ -37,6 +43,8 @@ let failed: [string, boolean][] = [];
 beforeEach(() => {
   h.saved = 0;
   h.events.length = 0;
+  h.pages.length = 0;
+  pages.length = 0;
   failed = [];
   onLazyFail((what, loud) => failed.push([what, loud]));
 });
@@ -262,6 +270,20 @@ describe('a page', () => {
     await openDept('box', parseSave(JSON.stringify(s)), app, undefined, lab);
     expect([sign.mock.calls.length, open.mock.calls.length]).toEqual([1, 2]);
     expect(h.events).toEqual(['lab_open', 'lab_open']);
+  });
+
+  it('is the screen the player is on until as many pages are up as before it (§3.3.209)', async () => {
+    pages.push('the lobby');
+    const lab = new Lab([make('box', {}, { page: () => Promise.resolve({ open: () => pages.push('the box') }) })]);
+    await openDept('box', old(8), app, undefined, lab);
+    const [[name, up]] = h.pages;
+    expect([name, up()]).toEqual(['lab_box', true]);
+    pages.push('a sheet over it');
+    expect(up()).toBe(true);
+    pages.length = 2;
+    expect(up()).toBe(true);
+    pages.length = 1; // however it went: its Back, the backdrop, or the race it started
+    expect(up()).toBe(false);
   });
 
   it('opens without its sign when that does not come', async () => {

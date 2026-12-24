@@ -29,6 +29,7 @@ import {
   unfocused,
   type Session,
 } from './telemetry-read.ts';
+import { labLine, labMark, labReport } from './telemetry-lab.ts';
 
 const DIR = 'telemetry-archive/self';
 
@@ -63,6 +64,7 @@ const HEAD = [
   'events'.padEnd(7),
   'lost'.padEnd(8),
   'machine'.padEnd(38),
+  'lab'.padEnd(13),
   'ended',
 ].join('  ');
 
@@ -76,13 +78,18 @@ function line(s: Session): string {
     `${String(s.evs.length).padStart(4)} ev`,
     gap ? `-${gap} batch` : '        ',
     `${machine(s)}${unfocused(s) ? ' unfocused' : ''}`.padEnd(38).slice(0, 38),
+    labMark(s).padEnd(13),
     ending(s),
   ].join('  ');
 }
 
 function trace(s: Session): void {
-  console.log(`
-=== ${s.sid}  ${s.v}  ${s.uid ?? '(no save)'}  ${machine(s)}`);
+  console.log(
+    `
+=== ${s.sid}  ${s.v}  ${s.uid ?? '(no save)'}  ${machine(s)}  ${labMark(s)}`.trimEnd(),
+  );
+  const lab = labLine(s);
+  if (lab) console.log(`  lab: ${lab}`);
   for (const e of s.evs) {
     // The common fields are on every event and say the same thing every time: show the event's own.
     const d = own(e);
@@ -155,3 +162,5 @@ const out = [
 ].filter(Boolean);
 if (out.length) console.log(`(left out: ${out.join(', ')})`);
 funnel(shown);
+const lab = labReport(shown);
+if (lab.length) console.log(`\n${lab.join('\n')}`);

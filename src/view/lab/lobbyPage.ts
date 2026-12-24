@@ -16,7 +16,7 @@ import { coreWord, wordsOf } from '../../i18n/lab';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { Host, Shell, StripModule } from '../../lab/core/dept';
 import { doorsOf } from '../../lab/core/doors';
-import { openDept, readyLab } from '../../lab/core/open';
+import { onPage, openDept, readyLab } from '../../lab/core/open';
 import { power } from '../../lab/core/power';
 import type { Lab } from '../../lab/core/run';
 import { coreOf } from '../../lab/core/state';
@@ -190,6 +190,7 @@ export async function openLobby(save: Save, on: TitleCardActions, redraw: () => 
   await Promise.all([loadLate(), fetchLab(save)]);
   if (!on.onTitle()) return;
   closeLobby();
+  if (lab) onPage('lobby', on.app);
   open = openPage(on.app, lab ? t('lab') : t('more'), '');
   open.el.classList.add('morepage');
   if (lab) event('lab_open', { dept: 'lobby', new: 0 });
