@@ -65,6 +65,9 @@ function pay(save: Save, p: League, rng: Rng): Last {
   return { w, g, place, pts, move, gear: gear.map(pack), paint, seen: false };
 }
 
+/** Stand in week `w`, with no race ridden. */
+const enter = (p: League, w: number): void => void Object.assign(p, { w, top: [], n: 0 });
+
 /** Bring the league to the week of `now`. A week raced in and not paid yet is paid, once; those slept through are
  *  only passed. Returns the week's result, or null when there is none new. */
 export function turn(save: Save, now: number, rng: Rng = Math.random): Last | null {
@@ -74,7 +77,7 @@ export function turn(save: Save, now: number, rng: Rng = Math.random): Last | nu
   // a clock put back never closes a week that is still to come
   const over = p.w < w && p.top.length > 0 && !p.paid.includes(p.w);
   if (over) p.last = pay(save, p, rng);
-  Object.assign(p, { w, top: [], n: 0 });
+  enter(p, w);
   return over ? p.last : null;
 }
 
@@ -96,18 +99,28 @@ export interface Done {
   is: number;
 }
 
-/** Count a race. It counts for the week it ends in. */
-export function finish(save: Save, e: { div: number; place: number; pts: number; now: number }): Done {
-  turn(save, e.now);
+/**
+ * Count a race. It counts for the week `w` it set out in, as a rally run and a hunt do (§3.3.205): that is the week
+ * its field and its group are of. Over the turn it is counted first and the week is paid after. A week paid
+ * meanwhile (another tab) stays as it was paid: the race has its money and no more.
+ */
+export function finish(save: Save, e: { w: number; div: number; place: number; pts: number; now: number }): Done {
   const p = leagueOf(save);
+  if (p.w < e.w) turn(save, e.now);
+  if (p.w < e.w) enter(p, e.w);
   const cash = racePay(p.g, e.div, e.place);
   if (cash) give(save, { cash }, 'league.race');
   const pts = Math.max(0, Math.round(e.pts) || 0);
   const was = placeOf(p, e.now);
-  const counts = p.top.length < KEEP || pts > p.top[KEEP - 1];
-  p.top = [...p.top, pts].sort((a, b) => b - a).slice(0, KEEP);
-  p.n++;
-  return { place: e.place, cash, pts, counts, was, is: placeOf(p, e.now) };
+  const mine = p.w === e.w;
+  const counts = mine && (p.top.length < KEEP || pts > p.top[KEEP - 1]);
+  if (mine) {
+    p.top = [...p.top, pts].sort((a, b) => b - a).slice(0, KEEP);
+    p.n++;
+  }
+  const is = placeOf(p, e.now);
+  if (p.w < weekOf(e.now)) turn(save, e.now);
+  return { place: e.place, cash, pts, counts, was, is };
 }
 
 /** The last week's result, while nobody has looked at it. */

@@ -3,6 +3,7 @@
 
 import { countAd, labAdLeft } from '../../adCap';
 import { rebornPay } from '../../career';
+import { gameNow } from '../../clock';
 import { stakes } from '../../free';
 import { event } from '../../funnel';
 import type { Save } from '../../meta';
@@ -10,6 +11,8 @@ import { PRIZE } from '../../sim/config';
 import * as L from '../../sim/ladder';
 import { weekOf } from '../../weekly';
 import type { Add, LabSave, Rules } from '../core/dept';
+import { power } from '../core/power';
+import { lab } from '../core/run';
 import { hasPart } from '../core/state';
 import { give, spend } from '../core/wallet';
 import { grant } from '../gear/grant';
@@ -33,8 +36,10 @@ export function start(save: Save, lv: number, stake: number, now: number, rng: R
   const p = rallyOf(save);
   if (p.run || lv < 1 || lv > Math.min(T.LEVELS, p.clear + 1)) return false;
   // a level cleared before is sure money for whoever has outgrown it
-  if (stake && (lv <= p.clear || !stakes(save.cash).includes(stake))) return false;
+  if (stake && (lv <= p.clear || !stakes(save.cash).includes(stake) || stake > T.STAKE_TOP)) return false;
   if (stake && !spend(save, { cash: stake }, 'rally.stake')) return false;
+  // bests of a week still to come (a clock put back) would keep this run out
+  if (p.best.w > weekOf(now)) p.best = { w: 0, top: [] };
   p.run = {
     lv,
     w: weekOf(now),
@@ -85,11 +90,20 @@ export function pick(save: Save, i: number): boolean {
   return true;
 }
 
+/** How many times over the run's stake is paid, set off now: by the strongest the player has been on the way, so gear
+ *  left at home for the start, or strength bought half way, does not make it sure money (§3.3.205). */
+const backOf = (save: Save, r: Run, now: number): number =>
+  Math.min(r.back ?? T.BACK, T.backFor(power(lab, save, now), r.lv));
+
+/** What the run's stake comes back as, if the level is cleared. */
+export const payOf = (save: Save, r: Run, now: number): number => Math.round(r.stake * backOf(save, r, now));
+
 /** The stage is under way: from here on, not coming back for it is leaving it. */
-export function setOff(save: Save): boolean {
+export function setOff(save: Save, now = gameNow()): boolean {
   const { run } = rallyOf(save);
   if (!run || run.at >= T.STAGES || dry(run) || picking(run)) return false;
   run.on = true;
+  run.back = backOf(save, run, now);
   return true;
 }
 
@@ -138,9 +152,9 @@ export function finish(
   if (!ok) r.slips--;
   const at = r.at++;
   r.on = false;
-  const gear = T.GEAR_AT.includes(r.at)
-    ? grant(save, cursed ? T.CURSED : 1, T.cellOf(r.lv).cls, 'rally.stage', rng)
-    : [];
+  // a stage in the top three only, as the page says (§3.3.205): not for one left, crashed or trailed in
+  const gear =
+    ok && T.GEAR_AT.includes(r.at) ? grant(save, cursed ? T.CURSED : 1, T.cellOf(r.lv).cls, 'rally.stage', rng) : [];
   return { at, div, lv: r.lv, place: e.place, ok, cash, gear, cursed };
 }
 
@@ -176,27 +190,27 @@ export interface Over {
   safe: number;
 }
 
-/** The run in the week's best five. Its place there, or 0: another week's, or not good enough. */
-function record(p: Rally, r: Run, now: number): number {
-  const w = weekOf(now);
-  if (p.best.w !== w) p.best = { w, top: [] };
-  if (r.w !== w || !r.pts) return 0;
+/** The run in the best five of the week it set out in (its route is that week's). Its place there, or 0: a newer
+ *  week has runs by now, or not good enough. */
+function record(p: Rally, r: Run): number {
+  if (!r.pts || p.best.w > r.w) return 0;
+  if (p.best.w < r.w) p.best = { w: r.w, top: [] };
   const mine = { pts: r.pts, lv: r.lv, n: r.at };
   p.best.top = [...p.best.top, mine].sort((a, b) => b.pts - a.pts).slice(0, T.KEEP);
   return p.best.top.indexOf(mine) + 1;
 }
 
 /** End the run: all eight stages behind it with a slip left, or no slip left, or the player has had enough. */
-export function end(save: Save, now: number): Over | null {
+export function end(save: Save): Over | null {
   const p = rallyOf(save);
   const r = p.run;
   if (!r) return null;
   const won = r.at === T.STAGES && r.slips > 0;
   const first = won && r.lv > p.clear;
-  const back = won ? Math.round(r.stake * T.BACK) : 0;
+  const back = won ? Math.round(r.stake * (r.back ?? T.BACK)) : 0;
   if (won) give(save, { cash: back, boxes: { iron: 1, safe: first ? 1 : 0 } }, first ? 'rally.clear' : 'rally.run');
   if (first) p.clear = r.lv;
-  const rank = record(p, r, now);
+  const rank = record(p, r);
   p.run = null;
   event('rally_end', {
     lv: r.lv,
@@ -209,6 +223,7 @@ export function end(save: Save, now: number): Over | null {
     wear: Math.round(r.wear * 100),
     cash: r.cash,
     stake: r.stake,
+    back,
     pts: r.pts,
   });
   return {

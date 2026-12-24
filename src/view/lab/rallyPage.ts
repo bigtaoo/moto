@@ -24,7 +24,7 @@ import { MODS } from '../../lab/rally/mods';
 import { routeOf } from '../../lab/rally/route';
 import * as R from '../../lab/rally/rules';
 import { dry, picking, rallyOf, type Run } from '../../lab/rally/run';
-import { BACK, cellOf, askedFor, GEAR_AT, LEVELS, STAGES } from '../../lab/rally/table';
+import { askedFor, backFor, cellOf, GEAR_AT, LEVELS, STAGES } from '../../lab/rally/table';
 import type { Save } from '../../meta';
 import { classRoad } from '../../names';
 import { rewardedReady, showRewarded } from '../../platform';
@@ -86,7 +86,7 @@ export function levelHtml(save: Save, lv: number, bet: number): string {
       ${
         bets.length > 1
           ? `<div class="bets">${bets.map((b) => `<button class="bet${b === bet ? ' on' : ''}" data-b="${b}">${b ? money(b) : tl('freeNoStake')}</button>`).join('')}</div>
-      <div class="ranote rabet">${bet ? w('pays', { n: money(Math.round(bet * BACK)) }) : w('stake')}</div>`
+      <div class="ranote rabet">${bet ? w('pays', { n: money(Math.round(bet * backFor(mine, lv))) }) : w('stake')}</div>`
           : ''
       }
       <button class="primary rago">${w('go')}</button>
@@ -119,7 +119,7 @@ export function runHtml(save: Save, r: Run, after: R.Done | null, note: string):
       ${head}<div class="rastate">${slipsHtml(r.slips)}<span class="rawear"><span>${w('damage')}</span><i><i style="width:${wear}%"></i></i><b>${wear}%</b></span></div>${what}</div>
     <div class="rainfo"><div class="cuphead">${w('level', { n: r.lv })}</div>${routeHtml(route, cell, r.at)}
       ${picks ? `<div class="cuphead">${w('have')}</div><div class="rachips">${picks}</div>` : ''}
-      <div class="rarows"></div>${dry(r) ? '' : `<button class="raquit">${w('quit')}</button>`}</div>`;
+      <div class="rarows"></div>${r.stake ? `<div class="ranote">${w('pays', { n: money(R.payOf(save, r, gameNow())) })}</div>` : ''}${dry(r) ? '' : `<button class="raquit">${w('quit')}</button>`}</div>`;
 }
 
 /** The run is over. */
@@ -206,7 +206,7 @@ function show(host: Host, after: After | null): void {
   };
 
   const finish = (): void => {
-    over = R.end(save, gameNow());
+    over = R.end(save);
     host.changed();
     if (over?.won) cue('coin');
     draw();

@@ -16,7 +16,7 @@ export const WORDS = {
   leave: 'Leave a stage and you ride it again. The first time is free, then it costs a slip.',
   slips: 'Repair slips',
   damage: 'Damage',
-  atStages: 'A piece of gear after stages {a} and {b}',
+  atStages: 'Top three on stage {a} or {b}: a piece of gear each time',
   atEnd: 'An iron crate for finishing the run',
   atFirst: 'A safe for the first clear',
   best: 'Your best runs this week',

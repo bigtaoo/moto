@@ -16,7 +16,7 @@ export const WORDS: Record<RallyKey, string> = {
   leave: '途中でやめた区間は走り直し。1回目は無料、次からは修理券1枚。',
   slips: '修理券',
   damage: 'ダメージ',
-  atStages: '区間{a}と区間{b}のあとに装備を1つ',
+  atStages: '区間{a}と区間{b}は3位以内で装備を1つずつ',
   atEnd: '完走で鉄の箱',
   atFirst: '初クリアで金庫',
   best: '今週のベスト',

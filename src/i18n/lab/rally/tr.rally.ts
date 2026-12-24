@@ -16,7 +16,7 @@ export const WORDS: Record<RallyKey, string> = {
   leave: 'Yarıda bıraktığın etabı yeniden koşarsın. İlki bedava, sonrası bir fiş.',
   slips: 'Tamir fişleri',
   damage: 'Hasar',
-  atStages: '{a}. ve {b}. etaptan sonra birer ekipman',
+  atStages: '{a}. ve {b}. etapta ilk üçe girersen birer ekipman',
   atEnd: 'Sonuna varana demir kutu',
   atFirst: 'İlk geçişte kasa',
   best: 'Haftanın en iyi rallilerin',

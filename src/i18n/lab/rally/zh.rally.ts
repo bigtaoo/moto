@@ -16,7 +16,7 @@ export const WORDS: Record<RallyKey, string> = {
   leave: '中途退出要重跑这一段。第一次不算，之后每次扣一张保修单。',
   slips: '保修单',
   damage: '车损',
-  atStages: '第 {a} 段和第 {b} 段跑完各得一件装备',
+  atStages: '第 {a} 段和第 {b} 段跑进前三，各得一件装备',
   atEnd: '跑完全程得一个铁箱',
   atFirst: '第一次通关得一个保险箱',
   best: '本周最好的几趟',

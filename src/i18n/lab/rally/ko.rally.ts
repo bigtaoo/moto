@@ -16,7 +16,7 @@ export const WORDS: Record<RallyKey, string> = {
   leave: '중간에 나간 구간은 다시 달립니다. 첫 번째는 무료, 그다음부터 수리권 한 장.',
   slips: '수리권',
   damage: '손상',
-  atStages: '{a}구간과 {b}구간 뒤에 장비 하나',
+  atStages: '{a}구간과 {b}구간에서 3위 안에 들면 장비 하나씩',
   atEnd: '완주하면 철제 상자',
   atFirst: '첫 클리어에 금고',
   best: '이번 주 최고 기록',

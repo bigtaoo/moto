@@ -8,8 +8,9 @@
 //
 // Either is a cup of a single race (src/rebirthRule.ts), whose last race, the boss race, is its first.
 
-import { newCup } from '../../cup';
+import { GATE_AT, newCup } from '../../cup';
 import { event } from '../../funnel';
+import { reached } from '../../garageRules';
 import type { Save } from '../../meta';
 import { examDue, LAST_CLASS, oneRace, sitting } from '../../rebirthRule';
 import { promote, type Promoted } from '../../rebirth';
@@ -34,8 +35,9 @@ export interface Office {
   earned: number;
   /** The exam is passed and the new licence not taken yet. */
   passed: boolean;
-  /** The single race that is on: which, and the races run when it was asked for. */
-  on: { paper: Paper; races: number } | null;
+  /** The single race that is on: which, and the races run when it was asked for. An exam also keeps the division
+   *  and the near miss it took the career from, for `callOff`; missing or broken, there is nothing to put back. */
+  on: { paper: Paper; races: number; div?: number; gate?: number } | null;
 }
 
 export function officeOf(save: Save): Office {
@@ -55,7 +57,9 @@ export const skipPower = (save: Save): number => Math.ceil(recommended(classOf(s
 
 /**
  * Whether the next cup can be settled in one race. Not in class D, not with a cup begun or a near miss banked
- * (`save.gate`: a podium is enough for that one), not when the exam is next or past the last title.
+ * (`save.gate`: a podium is enough for that one), not when the exam is next or past the last title. And only at
+ * the furthest division reached: back down, one race would win the same promotion and its crate over and over
+ * (§3.3.205).
  */
 export const skipDue = (save: Save, now: number, l: Lab = lab): boolean =>
   classOf(save) > 0 &&
@@ -63,6 +67,7 @@ export const skipDue = (save: Save, now: number, l: Lab = lab): boolean =>
   !oneRace(save) &&
   !save.gate &&
   !save.endless &&
+  save.div >= reached(save) &&
   raceClass(l, save) === classOf(save) &&
   power(l, save, now) >= skipPower(save);
 
@@ -72,19 +77,29 @@ export const paperOf = (save: Save): Paper | null => (sitting(save) ? 'exam' : o
 /** Ask for the exam or the skip: the career's next cup race is that one. The caller stores the save. */
 export function sit(save: Save, paper: Paper, now: number, l: Lab = lab): boolean {
   if (paper === 'exam' ? !examDue(save) || officeOf(save).passed : !skipDue(save, now, l)) return false;
+  const o = officeOf(save);
+  const { races, div, gate } = save;
   if (paper === 'exam') {
+    // asked for again after a reload dropped the race: what the first asking put away still stands
+    o.on = o.on?.paper === paper && o.on.races === races ? o.on : { paper, races, div, gate };
     save.div = DIVISIONS.length - 1;
     save.gate = 0; // a near miss of the endless cup this breaks off
-  }
+  } else o.on = { paper, races };
   save.cup = newCup(1);
-  officeOf(save).on = { paper, races: save.races };
   return true;
 }
 
-/** Call it off: the ordinary cup again, from its first race. */
+/** Call it off: the ordinary cup again, from its first race, where the exam found it. */
 export function callOff(save: Save): void {
+  const o = officeOf(save);
   if (oneRace(save)) save.cup = newCup();
-  officeOf(save).on = null;
+  if (o.on?.paper === 'exam') {
+    const div = count(o.on.div);
+    const gate = count(o.on.gate);
+    if (div !== null && div <= reached(save)) save.div = div;
+    if (gate !== null && gate < GATE_AT) save.gate = gate;
+  }
+  o.on = null;
 }
 
 /** What the results card's row says about the race. */
