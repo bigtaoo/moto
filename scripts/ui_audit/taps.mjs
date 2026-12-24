@@ -68,7 +68,12 @@ async function round(sel, n, first) {
     if (b.isConnected && b.classList.contains('sure')) {
       await new Promise((r) => setTimeout(r, 450));
       t = clock();
+      // the shim's clock stands still meanwhile, and a second tap this soon would pass for a slip (src/view/lab/sure.ts)
+      const now = performance.now;
+      const say = (value) => Object.defineProperty(performance, 'now', { value, configurable: true });
+      say(() => now.call(performance) + 1000);
       b.click();
+      say(now);
       took += clock() - t;
     }
     script.push(took);
@@ -95,8 +100,8 @@ const lives = ['--import', 'tsx', 'scripts/ui_audit/lives.ts', hours];
 const [save] = Object.values(JSON.parse(execFileSync(process.execPath, lives, { maxBuffer: 1e8 })));
 save.cash = 1e9;
 save.lab.core.data = 1e7;
-// something left to raise: the slots half way, and every training point back in hand
-save.lab.gear.lv = save.lab.gear.lv.map((n) => n >> 1);
+// something left to raise: the slots near the start, and every training point back in hand
+save.lab.gear.lv = save.lab.gear.lv.map((n) => Math.min(n, 5));
 delete save.lab.train;
 const only = flag('only') ? flag('only').split(',') : Object.keys(TAPS);
 

@@ -29,6 +29,7 @@ import { lookArt, lookName } from '../lookArt';
 import { loadRivals } from '../rivalsLoad';
 import { keepFocus, patch, taps } from '../patch';
 import { openPage } from '../subpage';
+import { fill } from '../thumbsLater';
 import { crate, thingHtml, wantsRivals } from './boxArt';
 import { portrait } from './crewArt';
 import { pieceTile } from './gearArt';
@@ -59,7 +60,7 @@ export function goodHtml(save: Save, g: Good): string {
     const what = `${gearWord(`q${p.q}` as GearKey)} · ${gearWord(SETS[p.set])}`;
     return plate(pieceTile(p.slot, p), `<span>${gearWord(SLOTS[p.slot])}</span><em>${what}</em>`);
   }
-  if (g.id[0] !== 'm') return thingHtml(save, { cards: { [g.id]: g.n } });
+  if (g.id[0] !== 'm') return thingHtml(save, { cards: { [g.id]: g.n } }, true);
   const id = Number(g.id[1]);
   const s = starsOf(save, g.id);
   const far = `${icon('star')}${s + 1} · ${num(coreOf(save).cards[g.id] ?? 0)} / ${num(STAR_CARDS[s - 1])}`;
@@ -130,6 +131,7 @@ export function open(host: Host): void {
     if (ad) offer('market_draw');
     seen = stock;
     patch(body, marketHtml(save, stock, now, ad, just));
+    fill(body, 0xf2c230);
     fetchFor(stock);
   }
   const done = (ok: boolean, i = -1): void => {

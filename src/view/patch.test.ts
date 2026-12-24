@@ -17,6 +17,8 @@ class N {
   hasAttribute = (k: string): boolean => this.at.has(k);
   setAttribute = (k: string, v: string): void => void this.at.set(k, v);
   removeAttribute = (k: string): void => void this.at.delete(k);
+  isEqualNode = (n: N): boolean => said(this) === said(n);
+  querySelector = (): N | null => find(this);
   appendChild = (n: N): void => void this.childNodes.push(n);
   removeChild = (n: N): void => void this.childNodes.splice(this.childNodes.indexOf(n), 1);
   replaceChild = (n: N, old: N): void => void this.childNodes.splice(this.childNodes.indexOf(old), 1, n);
@@ -28,6 +30,12 @@ const el = (name: string, at: Record<string, string>, ...kids: (N | string)[]): 
   n.childNodes = kids.map((k) => (typeof k === 'string' ? text(k) : k));
   return n;
 };
+/** The one question the module asks: a `fresh` or `just` anywhere below. */
+const find = (n: N): N | null =>
+  n.childNodes.reduce<N | null>(
+    (got, k) => got ?? (/\b(fresh|just)\b/.test(k.at.get('class') ?? '') ? k : find(k)),
+    null,
+  );
 const said = (n: N): string =>
   n.nodeType === 3
     ? (n.nodeValue as string)

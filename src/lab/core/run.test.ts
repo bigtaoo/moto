@@ -22,7 +22,7 @@ const { Lab, shareOf } = await import('./run');
 const { openDept, readyLab } = await import('./open');
 const { SHELLS } = await import('./registry');
 const { doorsOf } = await import('./doors');
-const { part } = await import('./state');
+const { hasPart, part } = await import('./state');
 const { give } = await import('./wallet');
 const { onLazyFail } = await import('../../lazy');
 
@@ -239,6 +239,17 @@ describe('the lobby', () => {
     expect([lab.dot(s, 'box', 1), lab.dot(s, 'hunt', 1)]).toEqual([2, 0]);
     n = 0;
     expect(await lab.waiting(s, 1)).toEqual([]);
+  });
+
+  it('looks for the marks without making a part of the save: the first pay is still to come (§3.3.217)', async () => {
+    const first = vi.fn();
+    const dot = (s: Save): number => (part(s, 'box').n as number) ?? 1;
+    const lab = new Lab([make('box', { first, dot }, { page: () => Promise.resolve({ open: () => undefined }) })]);
+    const s = old(8);
+    s.races = 8;
+    expect(await lab.waiting(s, 1)).toEqual(['fresh']);
+    expect([hasPart(s, 'box'), hasPart(s, 'lobby')]).toEqual([false, false]);
+    expect([lab.enter(s, 1), first.mock.calls.length]).toEqual([true, 1]);
   });
 
   it('stores the save before it draws what a department changed', () => {

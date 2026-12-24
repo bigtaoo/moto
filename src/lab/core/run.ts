@@ -211,7 +211,9 @@ export class Lab {
    *  Fetches the rules first. */
   async waiting(save: Save, now: number): Promise<('fresh' | 'has')[]> {
     await this.preload();
-    const { seen } = doorsOf(save);
+    // looking must not make a part of the save: `enter` takes one that is there for a department already paid its first,
+    // and a career from before the lab lost its back pay to this dot
+    const seen = hasPart(save, 'lobby') ? doorsOf(save).seen : [];
     const open = this.doors(save, now).map((s) => s.id);
     const all: ('fresh' | 'has')[] = [];
     if (open.some((id) => !seen.includes(id))) all.push('fresh');

@@ -4,7 +4,7 @@
 /* ---------- the card ---------- */
 /* what the last race opened: a ring round More, and round its tile inside, until the player has been in.
    Not a dot: a dot means something to collect, and nothing here is (the card's rule, docs/设计.md). */
-.tiles .shift.fresh { box-shadow: var(--rim), 0 0 0 3px var(--yellow), 0 3px 0 var(--ink); }
+.tiles .shift.fresh, #titleinfo .morego.fresh { box-shadow: var(--rim), 0 0 0 3px var(--yellow), 0 3px 0 var(--ink); }
 /* the licence exam, once it is due: pink, the one plate of that colour */
 #titleinfo .plates .shift.examgo { background: var(--pink); color: var(--paper); }
 #titleinfo .plates .shift.examgo small { color: inherit; opacity: 0.9; }

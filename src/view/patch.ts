@@ -27,6 +27,8 @@ export function match(live: Node, next: Node): void {
     else if (to.nodeType !== 1) {
       if (is.nodeValue !== to.nodeValue) is.nodeValue = to.nodeValue;
     } else if (plays(to as Element)) live.replaceChild(to, is);
+    // most of a page after a tap: the browser finds that out by itself quicker than the walk below
+    else if (is.isEqualNode(to) && !(to as Element).querySelector('.fresh, .just')) return;
     else {
       // a place for a picture (./thumbsLater.ts) that asks for the same one keeps it
       const art = (to as Element).getAttribute('data-art');

@@ -71,6 +71,7 @@ function make(html: string): El {
 let asked = 0;
 /** Its own test is ./sure.test.ts: here the second tap is the one that does it. */
 vi.mock('./sure', () => ({ sure: () => ++asked % 2 === 0 }));
+vi.mock('../thumbsLater', () => ({ fill: () => {} }));
 vi.mock('../patch', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: (_: unknown, title: string, html: string) => {

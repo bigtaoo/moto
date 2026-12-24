@@ -112,6 +112,9 @@ function glowMaterial(): THREE.MeshBasicMaterial {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
+    // light added to light comes to the same in any order: the two passes three.js gives a see-through thing with two
+    // sides only cost it the shader's look-up four times a frame (§3.3.218)
+    forceSinglePass: true,
   });
   m.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace(

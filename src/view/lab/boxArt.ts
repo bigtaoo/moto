@@ -36,14 +36,20 @@ type Newer = Exclude<WeaponKind, 'pan' | 'bat' | 'oil'>;
 export const wantsRivals = (id: CardId): boolean =>
   id[0] === 'w' && !NAMED[WEAPONS[Number(id.slice(1))]] && !rivals()?.gear;
 
-function face(id: CardId): { pic: string; name: string } {
+/** The picture's name for ../thumbsLater.ts, or none: a crew mate is a drawing, and costs nothing. */
+const artOf = (id: CardId): string => {
   const i = Number(id.slice(1));
-  if (id[0] === 'r') return { pic: rideThumb(i, 0xf2c230) || icon('wrench'), name: rideName(i) };
+  return id[0] === 'm' ? '' : id[0] === 'r' ? `r${i}` : `w${WEAPONS[i]}`;
+};
+
+function face(id: CardId, later: boolean): { pic: string; name: string } {
+  const i = Number(id.slice(1));
+  if (id[0] === 'r') return { pic: later ? '' : rideThumb(i, 0xf2c230) || icon('wrench'), name: rideName(i) };
   if (id[0] === 'm') return { pic: portrait(i, true), name: nameOf(i) };
   const kind = WEAPONS[i];
   const known = NAMED[kind];
   return {
-    pic: (wantsRivals(id) ? '' : weaponThumb(kind)) || icon('bang'),
+    pic: later ? '' : (wantsRivals(id) ? '' : weaponThumb(kind)) || icon('bang'),
     name: known ? tl(known) : (rivals()?.talk.gearText()?.weapon[kind as Newer][0] ?? coreWord('cards')),
   };
 }
@@ -70,15 +76,17 @@ function gearHtml(gear: readonly number[]): string {
   return `<span class="boxart">${pieceTile(p.slot, p)}</span><span class="boxsay">${n}<b>${g(SLOTS[p.slot])}</b><span>${g(`q${p.q}` as GearKey)}</span><em>${g(SETS[p.set])}</em></span>`;
 }
 
-/** What a purse holds, as the inside of a plate. */
-export function thingHtml(save: Save, p: Purse): string {
+/** What a purse holds, as the inside of a plate. `later`: a card's picture is only given its place, for `fill`
+ *  (../thumbsLater.ts) to put it in. */
+export function thingHtml(save: Save, p: Purse, later = false): string {
   const id = Object.keys(p.cards ?? {})[0] as CardId | undefined;
   if (p.gear?.length) return gearHtml(p.gear);
   const cash = p.cash ? `<b>${money(p.cash)}</b>` : '';
   const data = p.data ? `<b>+${num(p.data)}</b><span>${coreWord('data')}</span>` : '';
   if (id) {
-    const { pic, name } = face(id);
-    return `<span class="boxart">${pic}</span><span class="boxsay"><b>+${num(p.cards?.[id] ?? 0)}</b><span>${name}</span>${star(save, id)}${cash}</span>${tag(save, id)}`;
+    const { pic, name } = face(id, later);
+    const art = later && artOf(id);
+    return `<span class="boxart"${art ? ` data-art="${art}"` : ''}>${pic}</span><span class="boxsay"><b>+${num(p.cards?.[id] ?? 0)}</b><span>${name}</span>${star(save, id)}${cash}</span>${tag(save, id)}`;
   }
   return `<span class="boxart">${cash ? NOTE : ''}${data ? DATA : ''}</span><span class="boxsay">${cash}${data}</span>`;
 }

@@ -46,6 +46,11 @@ function read(sel) {
     font: Math.min(...seen.map((e) => Number.parseFloat(getComputedStyle(e).fontSize))),
     small: taps.filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className}`),
     green: page.querySelectorAll('button.primary').length,
+    // something runs on below: the pill says so (§3.3.217). A sign has none to say
+    said:
+      !page.matches('.morepage') ||
+      [page, page.querySelector('.pbody')].every((e) => e.scrollHeight - e.clientHeight < 9) ||
+      !!page.querySelector('.scrollhint')?.getClientRects().length,
     doors: page.querySelectorAll('.dept').length,
   };
   dots.remove();
@@ -71,11 +76,11 @@ async function take(tag, sel, green) {
   const p = await b.evaluate(`(${read})(${JSON.stringify(sel)})`);
   const { data } = await b.cdp('Page.captureScreenshot', { format: 'png', fromSurface: true });
   writeFileSync(join(OUT, `${tag}.png`), Buffer.from(data, 'base64'));
-  const wrong = p.over.length > 0 || p.font < 11 || p.small.length > 0 || p.green !== green;
+  const wrong = p.over.length > 0 || p.font < 11 || p.small.length > 0 || p.green !== green || !p.said;
   n++;
   if (wrong) bad++;
   console.log(
-    `${wrong ? 'BAD ' : 'ok  '} ${tag.padEnd(18)} doors ${p.doors}  green ${p.green}  font ${p.font}  <44 ${p.small}  over ${p.over.join(' | ')}`,
+    `${wrong ? 'BAD ' : 'ok  '} ${tag.padEnd(18)} doors ${p.doors}  green ${p.green}  font ${p.font}  <44 ${p.small}  ${p.said ? '' : 'NO PILL  '}over ${p.over.join(' | ')}`,
   );
 }
 

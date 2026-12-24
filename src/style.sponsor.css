@@ -15,7 +15,7 @@
 .spgo { flex: none; display: flex; gap: 6px; }
 .spgo > .x2 { min-width: 56px; min-height: 44px; font-size: 14px; font-weight: 900; }
 .spgo .ic, .spswaps .ic { width: 12px; height: 12px; vertical-align: -1px; }
-@media (max-width: 420px) and (orientation: portrait) {
+@media (max-width: 420px) and (orientation: portrait), (max-height: 420px) {
   .spgo { flex-direction: column; gap: 4px; }
 }
 

@@ -4,15 +4,20 @@
 import { tl } from '../i18n/late';
 import { icon } from './icons';
 
-/** Hang it on `page`, which scrolls. It looks again by itself when what is on the page grows. */
+/** Hang it on `page`: on a phone held upright its body scrolls, on its side the page as a whole. It looks again by
+ *  itself when what is on the page changes. */
 export function scrollHint(page: HTMLElement): void {
   const pill = document.createElement('div');
   pill.className = 'scrollhint';
   pill.innerHTML = `${icon('up')} ${tl('moreBelow')}`;
   page.append(pill);
+  const body = page.querySelector('.pbody') as HTMLElement;
   const look = (): void => {
-    page.classList.toggle('more-below', page.scrollHeight - page.clientHeight - page.scrollTop > 8);
+    const more = [page, body].some((e) => e.scrollHeight - e.clientHeight - e.scrollTop > 8);
+    page.classList.toggle('more-below', more);
   };
-  page.addEventListener('scroll', look, { passive: true });
+  // a scroll does not bubble, but it can be caught on its way down
+  page.addEventListener('scroll', look, { passive: true, capture: true });
   new ResizeObserver(look).observe(page.firstElementChild as Element);
+  new MutationObserver(look).observe(body, { childList: true, subtree: true });
 }
