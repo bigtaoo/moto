@@ -1,6 +1,7 @@
 // The mod shop: stars on rides, weapons and crew, and plating past them (docs/养成系统方案.md §5.3). The stars are the
 // game's own numbers (G06, src/lab/mods); plating (G22) and the later rides and weapons (G17) are first ones.
 
+import { cardOf } from '../../src/lab/crew/table';
 import { STAR_CARDS } from '../../src/lab/mods/stars';
 import { RIDES, STAR_CASH, WEAPON_STAR } from '../../src/lab/mods/table';
 import { garage, NEW_RIDES, NEW_WEAPONS } from './garage';
@@ -32,12 +33,11 @@ interface Mine {
 export const mods = (s: State): Mine => own<Mine>(s, 'mods');
 export const starsOf = (s: State, id: string): number => (s.has.has('mods') ? (mods(s).stars[id] ?? 1) : 1);
 
-/** What can take cards now, with the class it unlocked in. The first of each kind is the one in use. */
+/** The rides and weapons there are now, with the class each unlocked in. */
 function items(s: State): [string, number][] {
   const g = garage(s);
-  const signed = s.has.has('crew') ? (s.at.crew as { signed: string[] }).signed : [];
   const m = mods(s);
-  const key = g.rides + 10 * g.newRides + 1e5 * g.weapons + 100 * signed.length + 1000 * s.cls;
+  const key = g.rides + 10 * g.newRides + 1e5 * g.weapons + 1000 * s.cls;
   const kept = lists.get(m);
   if (kept?.key === key) return kept.list;
   const out: [string, number][] = [];
@@ -51,10 +51,14 @@ function items(s: State): [string, number][] {
       if (7 + i < g.weapons) out.push([`w${7 + i}`, c]);
     });
   }
-  for (const id of signed) out.push([id, 0]);
   lists.set(m, { key, list: out });
   return out;
 }
+/** What a box can have cards of: those, and whoever is in the crew. Their stars are ./crew.ts's to sell. */
+const takers = (s: State): [string, number][] => {
+  const { ids } = s.has.has('crew') ? (s.at.crew as { ids: number[] }) : { ids: [] };
+  return ids.length ? [...items(s), ...ids.map((id): [string, number] => [cardOf(id), 0])] : items(s);
+};
 /** The list above as it was last built: it changes a few dozen times in a life and is read at every step. */
 const lists = new WeakMap<Mine, { key: number; list: [string, number][] }>();
 
@@ -105,7 +109,7 @@ export const modsDept: Dept = {
     const lots = Math.max(1, Math.round(g.cards / 13));
     for (let i = 0; i < lots; i++) {
       const n = Math.floor(g.cards / lots) + (i < g.cards % lots ? 1 : 0);
-      const open = items(s).filter(([id]) => !full(m, id));
+      const open = takers(s).filter(([id]) => !full(m, id));
       if (!open.length) {
         if (s.has.has('plating')) {
           const id = current(s, items(s), s.rng() < 0.5 ? 'r' : 'w');

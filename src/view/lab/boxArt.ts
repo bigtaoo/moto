@@ -10,6 +10,7 @@ import { WEAPONS } from '../../lab/box/bay';
 import { rideCard } from '../../lab/box/draw';
 import { type BoxKind, type CardId, coreOf } from '../../lab/core/state';
 import type { Purse } from '../../lab/core/wallet';
+import { nameOf } from '../../lab/crew/rules';
 import { unpack } from '../../lab/gear/piece';
 import { SETS, SLOTS } from '../../lab/gear/table';
 import { MOST_STARS, STAR_CARDS, starsOf } from '../../lab/mods/stars';
@@ -18,6 +19,7 @@ import type { WeaponKind } from '../../sim/config';
 import { rideName } from '../garage';
 import { icon } from '../icons';
 import { rivals } from '../rivalsLoad';
+import { portrait } from './crewArt';
 import { pieceTile } from './gearArt';
 import { rideThumb, weaponThumb } from '../thumbs';
 
@@ -37,6 +39,7 @@ export const wantsRivals = (id: CardId): boolean =>
 function face(id: CardId): { pic: string; name: string } {
   const i = Number(id.slice(1));
   if (id[0] === 'r') return { pic: rideThumb(i, 0xf2c230) || icon('wrench'), name: rideName(i) };
+  if (id[0] === 'm') return { pic: portrait(i, true), name: nameOf(i) };
   const kind = WEAPONS[i];
   const known = NAMED[kind];
   return {

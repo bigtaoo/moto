@@ -5,7 +5,9 @@ import { parseSave, type Save } from '../../meta';
 import { type CardId, coreOf, part } from '../core/state';
 import { MOST_STARS, room, STAR_CARDS } from '../mods/stars';
 import { bayOf, type Thing, WEAPONS } from './bay';
-import { draw, type Env, pool, rideCard, worth } from './draw';
+import { write } from '../crew/record';
+import type { Lab } from '../core/run';
+import { draw, type Env, mates, pool, rideCard, worth } from './draw';
 import { bench, take } from './rules';
 import { unpack } from '../gear/piece';
 import { CARDS, CASH, DATA, GEAR, MINE, PITY, SPARE } from './table';
@@ -137,6 +139,43 @@ describe('whose cards', () => {
     }
     const want = MINE / 2 + (1 - MINE) / 13;
     for (const got of [ride, arm]) expect(Math.abs(got / n - want)).toBeLessThan(0.02);
+  });
+});
+
+describe('the crew in a crate (R11)', () => {
+  const only = (...depts: string[]): Lab => ({ open: (_: Save, d: string) => depts.includes(d) }) as unknown as Lab;
+
+  it('is whoever has signed, once the crew is open', () => {
+    const s = at(4);
+    expect(mates(s, 0, only('crew'))).toEqual([]);
+    write(s, { signed: [7, 2], mate: true });
+    expect(mates(s, 0, only('crew'))).toEqual(['m0', 'm2', 'm7']);
+    expect(mates(s, 0, only('mods'))).toEqual([]);
+  });
+
+  it('gets cards like a ride or a weapon, until it has all it can use', () => {
+    const crew: CardId[] = ['m0', 'm2'];
+    const s = at(4, 400);
+    stars(s, { m0: MOST_STARS });
+    const got = run(s, 400, { ...OPEN, crew });
+    expect(got).toContain('m2');
+    expect(got).not.toContain('m0');
+    // nobody in: the very crates there were before
+    expect(run(at(4, 60), 60, { ...OPEN, crew: [] })).toEqual(run(at(4, 60), 60));
+  });
+
+  it('is the same after a reload, and a card for nobody is drawn again', () => {
+    const env: Env = { ...OPEN, crew: ['m2'] };
+    const s = at(1);
+    fill(s, pool(s)); // only the crew is left to want any
+    const things = bench(s, env)?.out.things ?? [];
+    expect(things[0].id).toBe('m2');
+    expect(bayOf(parseSave(JSON.stringify(s))).out?.things).toEqual(things);
+    for (const id of ['m8', 'm02', 'w7', 'r6', 'x1', 2]) {
+      const raw = JSON.parse(JSON.stringify(s));
+      raw.lab.box.out.things[0].id = id;
+      expect(bayOf(parseSave(JSON.stringify(raw))).out, String(id)).toBeNull();
+    }
   });
 });
 

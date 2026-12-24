@@ -31,13 +31,10 @@ const CUP = 4;
 const HIRES = 1 / 3;
 
 interface Mine {
-  /** Who is in, by rider id, 0 for Mate. */
+  /** Who is in, by rider id, 0 for Mate: ./mods.ts deals the boxes' cards out to them as well. */
   ids: number[];
   feuds: number[];
   cups: number;
-  /** For ./mods.ts, which deals the boxes' cards out to everyone on this list: the game's boxes have none of
-   *  the crew's (src/lab/box), so nobody is. */
-  signed: string[];
 }
 const crewAt = (s: State): Mine => own<Mine>(s, 'crew');
 const worth = (a: Add): number => (a.attack ?? 0) + (a.defence ?? 0) + (a.top ?? 0) + (a.push ?? 0);
@@ -58,7 +55,7 @@ const nextSign = (m: Mine): number => SIGN_CASH[Math.min(SIGN_CASH.length - 1, m
 export const crew: Dept = {
   dir: 'crew',
   start(s) {
-    s.at.crew = { ids: [], feuds: CREW.map(() => 0), cups: 0, signed: [] } satisfies Mine;
+    s.at.crew = { ids: [], feuds: CREW.map(() => 0), cups: 0 } satisfies Mine;
   },
   open: (s) => s.runs >= OPENS && s.has.has('mods'),
   race(s, r) {

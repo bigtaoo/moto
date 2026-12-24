@@ -1,6 +1,6 @@
 // G05: what is in a crate. The save's seed and the crate's number decide it, so a page left and opened again, or
 // a tab reloaded, shows the same three things. Cards come only for what can take them: the rides owned and the
-// next one to unlock, and the weapons, each until it has all the cards its sixth star needs.
+// next one to unlock, the weapons, and whoever is in the crew, each until it has all the cards its sixth star needs.
 
 import type { Save } from '../../meta';
 import { VEHICLES } from '../../sim/ladder';
@@ -8,6 +8,8 @@ import { type Lab, lab } from '../core/run';
 import { classOf, price } from '../core/price';
 import type { BoxKind, CardId } from '../core/state';
 import type { Purse } from '../core/wallet';
+import { memberOf } from '../crew/record';
+import { cardOf, CREW } from '../crew/table';
 import { pack, roll } from '../gear/piece';
 import { room } from '../mods/stars';
 import { type Bay, type Thing, WEAPONS } from './bay';
@@ -21,11 +23,17 @@ export interface Env {
   extra: number;
   /** G12: the gear store is open: an iron crate or a safe has gear in it. */
   gear?: boolean;
+  /** R11: the cards of those in the crew, once it is open. */
+  crew?: readonly CardId[];
 }
+/** The cards of everyone in the crew; none while the crew is shut. */
+export const mates = (save: Save, now: number, l: Lab = lab): CardId[] =>
+  l.open(save, 'crew', now) ? CREW.filter((id) => memberOf(save, id)).map(cardOf) : [];
 export const envOf = (save: Save, now: number, l: Lab = lab): Env => ({
   cards: l.open(save, 'mods', now),
   extra: Math.max(0, Math.round(l.sum(save, now).boxCards)),
   gear: l.open(save, 'gear', now),
+  crew: mates(save, now, l),
 });
 
 /** Numbers in [0, 1) for crate `no` (mulberry32). */
@@ -41,7 +49,7 @@ function rolls(seed: number, no: number): () => number {
 
 export const rideCard = (save: Save): CardId => `r${save.garage.cur}`;
 
-/** Everything cards can be for now, full or not. */
+/** Every ride and weapon cards can be for now, full or not. */
 export function pool(save: Save): CardId[] {
   const next = VEHICLES.findIndex((_, v) => !save.garage.owned.includes(v));
   const rides = VEHICLES.flatMap((_, v): CardId[] => (v === next || save.garage.owned.includes(v) ? [`r${v}`] : []));
@@ -49,7 +57,7 @@ export function pool(save: Save): CardId[] {
 }
 
 /** Whose cards crate `b.no` has, or null: everything is full. */
-function whose(save: Save, b: Bay, kind: BoxKind): CardId | null {
+function whose(save: Save, b: Bay, kind: BoxKind, crew: readonly CardId[]): CardId | null {
   const roll = rolls(b.seed, b.no);
   const [chance, half, any] = [roll(), roll(), roll()]; // all three each time, so none shifts another
   const takes = (id: CardId): boolean => room(save, id) > 0;
@@ -62,7 +70,7 @@ function whose(save: Save, b: Bay, kind: BoxKind): CardId | null {
     const mine: CardId = w >= 0 && half < 0.5 ? `w${w}` : ride;
     if (takes(mine)) return mine;
   }
-  const open = pool(save).filter(takes);
+  const open = [...pool(save), ...crew].filter(takes);
   return open.length ? open[Math.floor(any * open.length)] : null;
 }
 
@@ -89,7 +97,7 @@ function base(save: Save, b: Bay, kind: BoxKind, env: Env): Thing[] {
   const half = (of: number): Thing => ({ is: 'mix', cash: Math.round(of / 2), data: Math.round(data.data / 2) });
   if (!env.cards) return [cash, data, half(cash.cash)];
   const n = CARDS[kind] + env.extra;
-  const id = whose(save, b, kind);
+  const id = whose(save, b, kind, env.crew ?? []);
   // nothing takes a card any more: what they are worth, and that is the cash
   if (!id) {
     const worth = price(save, SPARE) * n;

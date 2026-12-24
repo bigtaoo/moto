@@ -7,12 +7,10 @@ import type { Save } from '../../meta';
 import { dayOf } from '../../metrics';
 import { wearTier } from '../../shop';
 import { count as looks, owns, source, type Look } from '../../wardrobe';
-import { pool } from '../box/draw';
+import { mates, pool } from '../box/draw';
 import { classOf } from '../core/price';
 import { type Lab, lab } from '../core/run';
 import { type CardId, count, isRec } from '../core/state';
-import { memberOf } from '../crew/record';
-import { cardOf, CREW } from '../crew/table';
 import { pack, roll, unpack } from '../gear/piece';
 import { room } from '../mods/stars';
 import { FREE, FREE_AT, LOT, SPARE_DAYS, type Stall, STALLS } from './table';
@@ -57,8 +55,7 @@ const KINDS: readonly Look['k'][] = ['paint', 'hat', 'back'];
 /** Whose cards can be sold now, `n` of them at once: everything the crates hold cards of, and the crew. */
 function cardsFor(save: Save, n: number, now: number, l: Lab): CardId[] {
   if (!l.open(save, 'mods', now)) return [];
-  const crew = l.open(save, 'crew', now) ? CREW.filter((id) => memberOf(save, id)).map(cardOf) : [];
-  return [...pool(save), ...crew].filter((id) => room(save, id) >= n);
+  return [...pool(save), ...mates(save, now, l)].filter((id) => room(save, id) >= n);
 }
 
 /** The looks the garage would sell by now and the player has not got. */

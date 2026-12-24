@@ -3,7 +3,9 @@
 
 import type { Save } from '../../meta';
 import { WEAPON, type WeaponKind } from '../../sim/config';
+import { VEHICLES } from '../../sim/ladder';
 import { BOX_KINDS, type BoxKind, type CardId, count, isRec, part } from '../core/state';
+import { CREW } from '../crew/table';
 import { unpack } from '../gear/piece';
 import { EVERY, GEAR } from './table';
 
@@ -49,14 +51,17 @@ export interface Bay {
   out: Out | null;
 }
 
-const CARD = /^[rw]\d$/;
+/** How many there are of what a card can be for. */
+const OF: Record<string, number> = { r: VEHICLES.length, w: WEAPONS.length, m: CREW.length };
+const isCard = (v: unknown): v is CardId =>
+  typeof v === 'string' && /^[rwm](0|[1-9]\d?)$/.test(v) && Number(v.slice(1)) < OF[v[0]];
 const MOST_ALIKE = Math.max(...Object.values(GEAR));
 
 function thing(v: unknown): Thing | null {
   if (!isRec(v)) return null;
   const [cash, data, n] = [count(v.cash), count(v.data), count(v.n)];
   if (cash === null || data === null) return null;
-  if (v.is === 'cards') return n && CARD.test(String(v.id)) ? { is: 'cards', cash, data, id: v.id as CardId, n } : null;
+  if (v.is === 'cards') return n && isCard(v.id) ? { is: 'cards', cash, data, id: v.id, n } : null;
   if (v.is === 'gear')
     return n && n <= MOST_ALIKE && unpack(v.g) ? { is: 'gear', cash, data, g: v.g as number, n } : null;
   return v.is === 'cash' || v.is === 'data' || v.is === 'mix' ? { is: v.is, cash, data } : null;
