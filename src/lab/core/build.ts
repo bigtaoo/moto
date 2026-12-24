@@ -12,6 +12,7 @@ import type { Perk } from '../../sim/ladder';
 import type { Add } from './dept';
 import { classOf } from './price';
 import type { Lab } from './run';
+import { coreOf } from './state';
 
 const NUMBERS = [
   'attack',
@@ -95,11 +96,21 @@ export function toBuild(t: Total, cls: number, foe: number): Build {
 }
 
 /**
+ * R10: races a career begun before the lab still meets the old rivals in. The season's harder ones at once, with
+ * nothing bought against them yet, took the bot from the podium in 68 races of a hundred to 28 (legend season):
+ * the update that brings a present would have been the day the game stopped being winnable.
+ */
+export const SETTLING = 12;
+
+/**
  * The licence class the career races in, as the race is to know it. Undefined until a department that raises
  * the player's power is built: the later seasons of class D are only harder (x1.13, x1.27) once there is
  * something to meet them with (research, G07), and the classes above come with the licence hall (G10).
+ * Undefined too for the first races of a career that is older than the lab: see `SETTLING`.
  */
 export function raceClass(lab: Lab, save: Save): number | undefined {
+  const { played } = coreOf(save);
+  if (played >= LAB_FROM && save.races - played < SETTLING) return undefined;
   if (lab.shell('licence')) return classOf(save);
   return lab.shell('research') ? 0 : undefined;
 }

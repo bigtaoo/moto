@@ -6,6 +6,7 @@
 // size go to <out>; the exit code is the number of failed steps.
 //   npm run build && node scripts/phone_pass.mjs dist <out> [portrait|short]
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { sleep } from './smoke/browser.mjs';
 import { BOOTED, Checks, MORE, RACING, RESULTS, SHOWN, TITLE } from './smoke/checks.mjs';
 import { CURRENT } from './smoke/shim.mjs';
@@ -18,7 +19,7 @@ const FINISH = `document.getAnimations().forEach((a) => { try { a.finish(); } ca
 
 async function pass(dist, out, which) {
   const view = VIEWS[which];
-  const b = new ShotBrowser(dist, view.w, view.h);
+  const b = new ShotBrowser(resolve(dist), view.w, view.h);
   b.dsf = 2;
   const c = new Checks(b, '');
   const log = [];

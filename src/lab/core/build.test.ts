@@ -9,7 +9,7 @@ vi.mock('../../funnel', () => ({ event: () => {} }));
 const { capped, PLAIN } = await import('../../sim/build');
 const { CLASSES } = await import('../../sim/classes');
 const { LAB_FROM, labHook, raceOpts } = await import('../../raceOpts');
-const { blockOf, felt, foeOf, steep, toBuild, total } = await import('./build');
+const { blockOf, felt, foeOf, SETTLING, steep, toBuild, total } = await import('./build');
 const { asked, power, powerOf, recommended } = await import('./power');
 const { gapOf, shortOf } = await import('./gap');
 const { block, lab: game, Lab } = await import('./run');
@@ -93,6 +93,25 @@ describe('what a race is given', () => {
   });
 });
 
+describe('a career older than the lab', () => {
+  it('meets the old rivals for its first races, with what it has bought by then', async () => {
+    const l = await labOf(make('research', { add: () => ({ attack: 100, defence: 0 }) }));
+    const at = (races: number) => old(races, { tier: 2, lab: { core: { played: 45 } } });
+    const first = blockOf(l, at(45), 2, 1);
+    expect(first).not.toHaveProperty('cls');
+    expect(first?.build?.dealt).toBe(felt(1100, 1000));
+    expect(asked(l, at(45 + SETTLING - 1))).toBeNull();
+    expect(blockOf(l, at(45 + SETTLING), 2, 1)?.cls).toBe(0);
+    expect(asked(l, at(45 + SETTLING))).toBe(recommended(0, 2));
+  });
+
+  it('is not a new one, nor one that had hardly begun', async () => {
+    const l = await labOf(make('research', {}));
+    for (const played of [0, LAB_FROM - 1])
+      expect(blockOf(l, old(LAB_FROM, { lab: { core: { played } } }), 0, 1)?.cls).toBe(0);
+  });
+});
+
 describe('power', () => {
   it('is 1000 without the lab, and the root of attack times defence with it', () => {
     expect([powerOf(total([]), 0), powerOf(total([{ attack: 440 }]), 0)]).toEqual([1000, 1200]);
@@ -154,7 +173,7 @@ describe('the gap after a race', () => {
       const x = await labOf(make('licence', {}), make('mods', { add, next: () => steps }));
       return [power(x, save(), 1), gapOf(x, save(), 'cup', 1) !== null];
     };
-    const edge = Math.ceil(need * 0.8);
+    const edge = Math.ceil(need * 0.85);
     expect(await at(edge)).toEqual([edge, false]);
     expect(await at(edge - 2)).toEqual([edge - 2, true]);
   });

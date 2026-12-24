@@ -80,7 +80,9 @@ export const CHECKS: readonly Check[] = [
   {
     id: 2,
     name: '任何连续 6 场里有买得起的战力，也有一份奖励',
-    needs: ['box', 'mods', 'research', 'sponsor'],
+    // The licence as well: it is what opens research past the third layer, and those three are bought out by about
+    // race 90. Without it the answer is only ever "the first wave has run out" (§3.3.187).
+    needs: ['box', 'mods', 'research', 'sponsor', 'licence'],
     run(l) {
       const found: string[] = [];
       let ok = true;

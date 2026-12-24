@@ -24,9 +24,9 @@ export interface Gap {
   ways: Way[];
 }
 
-/** Behind by a fifth, a rival takes the player down in one hit or two (docs/养成系统方案.md §4.3): from there on
- *  it is worth a line on the card. */
-const BEHIND = 0.8;
+/** Behind by a fifth, a rival takes the player down in one hit or two (docs/养成系统方案.md §4.3). The line is there
+ *  a little before that: a legend season met with nothing bought is at 0.83 (R10), and it is who it is for. */
+const BEHIND = 0.85;
 const WAYS = 3;
 /** The career's races; in the others power counts for nothing and is not spoken of. */
 const CAREER: readonly RaceKind[] = ['cup', 'shift'];

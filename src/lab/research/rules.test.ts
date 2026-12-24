@@ -59,10 +59,10 @@ describe('a race', () => {
 });
 
 describe('a career older than the lab', () => {
-  it('is paid half a race’s data for each race it ran', () => {
+  it('is paid most of a race’s data for each race it ran', () => {
     const s = fresh();
     rules.first?.(s, 100);
-    expect(coreOf(s).data).toBe(2200);
+    expect(coreOf(s).data).toBe(4000);
     const young = fresh();
     rules.first?.(young, 0);
     expect(coreOf(young).data).toBe(0);
@@ -74,9 +74,9 @@ describe('a career older than the lab', () => {
     const doors = vi.spyOn(lab as unknown as { in: () => unknown }, 'in');
     doors.mockImplementation(() => [['research', rules]]);
     expect(lab.enter(s, 1)).toBe(true);
-    expect(coreOf(s).data).toBe(2200);
+    expect(coreOf(s).data).toBe(4000);
     expect(lab.enter(s, 2)).toBe(false);
-    expect(coreOf(s).data).toBe(2200);
+    expect(coreOf(s).data).toBe(4000);
   });
 });
 

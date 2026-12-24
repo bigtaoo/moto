@@ -31,8 +31,13 @@
 /* a price in reach is green, as in the garage */
 .labgap li.can > em { color: var(--green); }
 
-/* G09: a door that this race opened (src/view/lab/lobbyRow.ts) */
-.labnew { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; margin: 0; font-size: 13px; font-weight: 700; }
+/* G09: a door that this race opened (src/view/lab/lobbyRow.ts), on a plate of its own: the cup card has no paper
+   behind its rows, and `.card p` would leave this one at three quarters of its ink */
+.labrows .labnew {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px;
+  margin: 0; padding: 6px 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px;
+  color: var(--ink); font-size: 13px; font-weight: 700; opacity: 1;
+}
 .labnew b { display: inline-flex; align-items: center; gap: 4px; font-weight: 900; color: var(--blue); }
 
 /* the cup card on a phone on its side is a grid (style.road.css): the rows go under its small buttons */

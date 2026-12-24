@@ -5,7 +5,9 @@
 //  - `over`: something in the rows runs out of its box;
 //  - `font`: text in the rows under 11 px;
 //  - `<44`: what is tapped to open a row is under 44 px.
-// The save is well behind its cup, so the gap row is there as soon as a department has something to sell.
+// The save is well behind its cup and past the races an old career is let settle in (`SETTLING`), so the gap
+// row is there as soon as a department has something to sell.
+//  - `gap`: it is not there.
 //
 //   npm run build
 //   node scripts/ui_audit/labrow.mjs dist <outdir> [--lang de,zh] [--view 748x241]
@@ -20,8 +22,11 @@ import { ShotBrowser, VIEWS } from './session.mjs';
 
 const SAVE = JSON.stringify({
   ...JSON.parse(CURRENT),
+  v: 7,
   tier: 2,
   reborn: 2,
+  races: 40,
+  lab: { core: { played: 0 } },
   cup: { race: 1, pts: [8, 10, 6, 5, 4, 3, 2, 1] },
 });
 const ROWS = `document.querySelector('#results .labrows')`;
@@ -42,6 +47,7 @@ function read(reach) {
     return e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 ? true : q.right > b.right + 1 || q.left < b.left - 1;
   });
   return {
+    gap: !!box.querySelector('.labgap'),
     next: inView && next.contains(hit),
     over: over.map((e) => `${e.tagName}:${e.textContent.slice(0, 40)}`),
     font: Math.min(...seen.map((e) => Number.parseFloat(getComputedStyle(e).fontSize))),
@@ -69,11 +75,11 @@ async function take(tag, reach) {
   await sleep(150);
   const p = await b.evaluate(`(${read})(${reach})`);
   await picture(tag);
-  const wrong = !p.next || p.over.length > 0 || p.font < 11 || p.small > 0;
+  const wrong = !p.gap || !p.next || p.over.length > 0 || p.font < 11 || p.small > 0;
   n++;
   if (wrong) bad++;
   console.log(
-    `${wrong ? 'BAD ' : 'ok  '} ${tag.padEnd(18)} next ${p.next}  font ${p.font}  <44 ${p.small}  over ${p.over}`,
+    `${wrong ? 'BAD ' : 'ok  '} ${tag.padEnd(18)} gap ${p.gap}  next ${p.next}  font ${p.font}  <44 ${p.small}  over ${p.over}`,
   );
 }
 

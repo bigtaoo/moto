@@ -33,8 +33,9 @@ export function dataFor(d: Deeds, share: number, more: number): number {
   return Math.floor((n * share * (1000 + more)) / 1000);
 }
 
-/** What a race from before the lab is paid: half of an ordinary one's 45. */
-export const PAST_PAY = 22;
+/** What a race from before the lab is paid, an ordinary one's 45 less a little. It was half (22), and an old career
+ *  with cash to spare then ran out of data at half the power its season asks for (R10). */
+export const PAST_PAY = 40;
 
 export const LINES = ['structure', 'drive', 'strike', 'business'] as const;
 export type Line = (typeof LINES)[number];
