@@ -61,6 +61,8 @@ import { RaceRun, ghostHook } from './race';
 import { netOpts } from '../net/opts';
 import { seatRider } from '../sim/seats';
 import { me } from '../view/me';
+import { labHook } from '../raceOpts';
+import { t } from '../i18n';
 
 function hud() {
   const log: string[] = [];
@@ -300,5 +302,40 @@ describe('RaceRun', () => {
     expect(made).toEqual([true]);
     expect(run.ghost).not.toBeNull();
     expect(h.loads).toContain('ghostRun');
+  });
+
+  // G18b: what the pill over the countdown says of a licence class's rules (src/names.ts ruleLine cuts it short)
+  it('names the class rules before the race they change, and the prize only where it is paid', () => {
+    /** The rules' half of the pill, for race `race` of a four-race cup in class `cls`. */
+    const pill = (cls: number, race: number, lineUp?: (f: GameFlow) => void): string => {
+      labHook.block = () => ({ cls });
+      try {
+        const save = parseSave(JSON.stringify({ v: 7, races: 60, tier: 1, reborn: cls, cash: 9999 }));
+        save.cup.race = race;
+        save.cup.of = 4;
+        const { run, flow, hud } = make(save);
+        if (lineUp) {
+          lineUp(flow);
+          run.build(save);
+        }
+        const last = hud.log.filter((l) => l.startsWith('league:')).pop() ?? '';
+        return last.slice(last.indexOf('|') + 1);
+      } finally {
+        labHook.block = undefined;
+      }
+    };
+    const head = (key: 'ruleTwin' | 'ruleWrong' | 'ruleNight' | 'ruleRain') => t(key).split(':')[0];
+    expect(pill(0, 0)).toBe(''); // class D has no rule
+    expect(pill(0, 3)).toContain('·'); // one boss, and the double points
+    expect(pill(3, 0)).toBe('');
+    expect(pill(3, 3)).toContain(head('ruleTwin'));
+    expect(pill(4, 0)).toContain(t('ruleHouse', { name: '' }).trim());
+    expect(pill(4, 1)).not.toContain(t('ruleHouse', { name: '' }).trim()); // the week's own race, which pays
+    expect(pill(4, 1)).toContain('1.25');
+    expect(pill(5, 0)).toBe(t('ruleWrong'));
+    const all = pill(6, 3);
+    for (const k of ['ruleTwin', 'ruleWrong', 'ruleNight', 'ruleRain'] as const) expect(all).toContain(head(k));
+    // the daily has the day's twist and nobody's boss
+    expect(pill(6, 3, (f) => f.pick('daily'))).not.toContain(head('ruleTwin'));
   });
 });

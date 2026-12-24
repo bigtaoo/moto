@@ -6,14 +6,14 @@ import type { Build } from '../../sim/build';
 import { careerGear, DIVISIONS, VEHICLES } from '../../sim/ladder';
 import type { Upgrades, WorldOpts } from '../../sim/types';
 import { foeOf, toBuild, total } from '../core/build';
-import type { Add } from '../core/dept';
+import type { Adds } from '../core/dept';
 import { type Fit, fitOf, modAt } from './mods';
 import { routeOf } from './route';
 import type { Run } from './run';
 import { BITE, cellOf, lengthOf, rivalsAt } from './table';
 
 /** The lab's sum (`adds`) and the run's mods as the sim's block at level `lv`. */
-export function blockAt(adds: readonly Add[], f: Fit, lv: number): Build {
+export function blockAt(adds: readonly Adds[], f: Fit, lv: number): Build {
   const { cls, tier } = cellOf(lv);
   const t = total([...adds, ...f.add]);
   const foe = foeOf(cls, tier);
@@ -36,10 +36,11 @@ export function fittedFor(save: Pick<Save, 'up'>, r: Pick<Run, 'lv' | 'wear'>): 
 export const curseOf = (r: Pick<Run, 'at' | 'picks'>) => (r.at > 0 ? modAt(r.picks[r.at - 1])?.curse : undefined);
 
 /** The run's next stage. `length`: the page's own (`?len=`), for the tests. */
-export function stageOpts(save: Save, r: Run, adds: readonly Add[], length?: number): WorldOpts {
+export function stageOpts(save: Save, r: Run, adds: readonly Adds[], length?: number): WorldOpts {
   const { cls, tier } = cellOf(r.lv);
   const s = routeOf(r.w, r.lv)[r.at];
   const f = fitOf(r.picks);
+  const { mate } = total(adds);
   return {
     seed: s.seed,
     upgrades: fittedFor(save, r),
@@ -53,6 +54,7 @@ export function stageOpts(save: Save, r: Run, adds: readonly Add[], length?: num
     weapon: f.weapon,
     mutator: curseOf(r),
     wingman: f.mate,
+    ...(f.mate && mate ? { mate } : {}),
     build: blockAt(adds, f, r.lv),
     cls,
   };
@@ -60,7 +62,7 @@ export function stageOpts(save: Save, r: Run, adds: readonly Add[], length?: num
 
 /** Whether mod `i` would do anything for this run: a cap already reached, a weapon already in hand and a knack the
  *  ride has make an offer of nothing. */
-export function useful(save: Pick<Save, 'garage'>, r: Run, adds: readonly Add[], i: number): boolean {
+export function useful(save: Pick<Save, 'garage'>, r: Run, adds: readonly Adds[], i: number): boolean {
   const m = modAt(i);
   if (!m) return false;
   const was = fitOf(r.picks);

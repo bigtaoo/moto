@@ -143,7 +143,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   // the first race waits for the sky a little, never for good: a stalled request would otherwise leave the
   // game on its title card. Late, the sky goes up when it lands and the landmarks start with the next race.
   await Promise.race([
-    Promise.all([sceneryReady, fxReady, rivalsReady, loadRoads(save.reborn)]),
+    Promise.all([sceneryReady, fxReady, rivalsReady, loadRoads(save.reborn, save.races)]),
     new Promise((ok) => setTimeout(ok, SCENERY_WAIT)),
   ]);
   platform.loadProgress(65);

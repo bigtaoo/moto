@@ -280,4 +280,18 @@ export const PT: Table = {
   cartHit: 'CARRINHOS!',
   intoLift: 'NA EMPILHADEIRA! +${n}',
   intoPuddle: 'NA POÇA! +${n}',
+  // G18b
+  div7: 'Pista Nove',
+  div8: 'Parque Tontura',
+  div9: 'Campo de provas',
+  ruleWrong: 'Contramão: carros vermelhos de frente',
+  ruleTwin: 'Dois chefes: ${n} por cada um',
+  ruleHouse: 'Regra da casa: {name}',
+  crashTug: 'TREM DE BAGAGEM!',
+  crashSled: 'TRENÓ DE TESTE!',
+  crashWrong: 'DE FRENTE!',
+  cupHit: 'XÍCARA MALUCA!',
+  intoTug: 'NA BAGAGEM! +${n}',
+  intoSled: 'NO TRENÓ! +${n}',
+  intoWrong: 'DE FRENTE! +${n}',
 };

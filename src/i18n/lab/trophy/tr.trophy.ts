@@ -13,7 +13,7 @@ export const WORDS: Record<TrophyKey, string> = {
   take: '{n} al',
   took: 'Geçmişten kalan: {n}',
   rideHow: 'Her yarış aracın hanesine yazılır. Her seviye {n} öder.',
-  weaponHow: 'Bitişte elindeki silah o yarışın bütün nakavtlarını alır. Her seviye {n} öder.',
+  weaponHow: 'Nakavt, hangi silahla yapıldıysa ona yazılır. Her seviye {n} öder.',
   roads: 'Kupa madalyaları',
   m1: 'Kupada ilk 3',
   m2: 'Kupa kazanıldı',

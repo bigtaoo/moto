@@ -89,7 +89,7 @@ function hurt(kind: C.WeaponKind | null, arms?: Arms): number {
 }
 const stars = (kind: C.WeaponKind, fx: ArmBuild['fx'], dealt = 1000): Arms => ({ [kind]: { dealt, fx } });
 
-// hash after 60 s of a bot race with the weapon in hand from the start, at SIM_VERSION 56
+// hash after 60 s of a bot race with the weapon in hand from the start, at SIM_VERSION 56 (57 moved none)
 const GOLDEN: Record<NewArm, string> = {
   plunger: '54314b47',
   baguette: '9141497b',
@@ -101,7 +101,10 @@ const GOLDEN: Record<NewArm, string> = {
 describe('the classes’ weapons', () => {
   it.each(KINDS)('%s: runs the same race every time, and replays to it', (kind) => {
     const cls = NEW_ARMS[kind].cls ?? 0;
-    const opts = { seed: 9, cls, arms: cls, div: 1, weapon: kind, build: { ...PLAIN, arms: stars(kind, { stun: 9 }) } };
+    // from class A on by the road it was on at the time (G18b gave those classes roads and rules of their own)
+    const road = cls >= 3 ? { road: 5 } : {};
+    const build = { ...PLAIN, arms: stars(kind, { stun: 9 }) };
+    const opts = { seed: 9, cls, arms: cls, div: 1, weapon: kind, build, ...road };
     const w = new World(opts);
     const rec = new Recorder(opts);
     while (!w.over && w.tick < 60 * C.TICK_HZ) {

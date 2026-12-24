@@ -281,4 +281,18 @@ export const KO: Table = {
   cartHit: '카트 행렬!',
   intoLift: '지게차에 쾅! +${n}',
   intoPuddle: '물웅덩이에 풍덩! +${n}',
+  // G18b
+  div7: '9번 활주로',
+  div8: '빙글 놀이공원',
+  div9: '충돌 시험장',
+  ruleWrong: '역주행: 빨간 차가 정면으로',
+  ruleTwin: '보스 둘: 현상금 각 ${n}',
+  ruleHouse: '특별 규칙: {name}',
+  crashTug: '수하물 열차!',
+  crashSled: '시험 썰매!',
+  crashWrong: '정면충돌!',
+  cupHit: '찻잔에 빙글!',
+  intoTug: '수하물 열차로! +${n}',
+  intoSled: '시험 썰매로! +${n}',
+  intoWrong: '정면충돌! +${n}',
 };

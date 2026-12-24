@@ -478,4 +478,8 @@ export const LATE: LateTable = {
   hz_lift: 'รถยก',
   hz_cart: 'รถเข็นหลุด',
   hz_puddle: 'แอ่งน้ำฝน',
+  // G18b
+  hz_tug: 'รถลากกระเป๋า',
+  hz_cup: 'ถ้วยชายักษ์',
+  hz_sled: 'เลื่อนทดสอบ',
 };

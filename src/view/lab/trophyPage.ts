@@ -24,7 +24,7 @@ import {
 } from '../../lab/trophy/table';
 import { load } from '../../lazy';
 import type { Save } from '../../meta';
-import { stageName } from '../../names';
+import { classRoad } from '../../names';
 import type { WeaponKind } from '../../sim/config';
 import { rideName } from '../../rideText';
 import { icon } from '../icons';
@@ -87,7 +87,7 @@ function roads(save: LabSave, r: Room, cls: number): string {
   );
   const line = (div: number): string => {
     const got = r.medals[medalAt(cls, div)] ?? 0;
-    return `<li><b>${stageName(div, 0, 0, cls)}</b><span>${Array.from({ length: MEDALS }, (_, i) => medal(i + 1, i < got)).join('')}</span></li>`;
+    return `<li><b>${classRoad(div, cls)}</b><span>${Array.from({ length: MEDALS }, (_, i) => medal(i + 1, i < got)).join('')}</span></li>`;
   };
   return (
     (now ? `<div class="trtabs">${tabs.join('')}</div>` : '') +

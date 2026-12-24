@@ -13,7 +13,7 @@ export const WORDS: Record<TrophyKey, string> = {
   take: '{n} 받기',
   took: '소급 보상 {n}',
   rideHow: '한 경기마다 탈것 숙련도가 1 오른다. 레벨마다 {n}.',
-  weaponHow: '결승선에서 들고 있는 무기가 그 경기의 KO를 모두 가져간다. 레벨마다 {n}.',
+  weaponHow: 'KO는 그때 쓴 무기에 쌓인다. 레벨마다 {n}.',
   roads: '컵 메달',
   m1: '컵 3위 안',
   m2: '컵 우승',

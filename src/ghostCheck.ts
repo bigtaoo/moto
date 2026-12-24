@@ -50,6 +50,9 @@ const OPTS: { [K in keyof WorldOpts]-?: (v: unknown) => boolean } = {
   rookie: (v) => int(v, -1, 1e6),
   chase: (v) => typeof v === 'boolean',
   boss: (v) => typeof v === 'boolean',
+  // G18b: a second boss and a mate's way of riding are the career's own
+  twin: () => false,
+  mate: () => false,
   mutator: (v) => (MUTATORS as readonly unknown[]).includes(v),
   heatCap: (v) => num(v, 0, 1000),
   wingman: (v) => typeof v === 'boolean',

@@ -37,7 +37,7 @@ export const HAZARDS: readonly string[] = [
 
 /** G18a: the hazards that come with a licence class. In the book once met, and not asked for before: nobody in class
  *  D can meet them, and the page's prize is within everyone's reach. */
-const LATER: readonly string[] = ['lift', 'cart', 'puddle'];
+const LATER: readonly string[] = ['lift', 'cart', 'puddle', 'tug', 'cup', 'sled'];
 
 /** What finishing a page gives: a legendary look, or show money. */
 export const PAGE_PRIZE: Record<Page, Look | number> = {

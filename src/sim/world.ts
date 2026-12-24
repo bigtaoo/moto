@@ -27,13 +27,14 @@ import {
 import { targetFor, tryAttack, resolveAttack, updatePickups } from './combat';
 import { chaseSetup, chaseEnd } from './chase';
 import { contacts } from './contacts';
-import { crownBoss } from './stunts';
+import { crownBoss, crownTwin, type Twin } from './stunts';
 import { updateBoss } from './bossMove';
 import { placeHazards, updateHazards } from './hazards';
 import { placePuddles } from './puddles';
 import { CLASS_RULES } from './roads';
 import { MUTATOR, type Mutator } from './fun';
 import { updateTraffic } from './traffic';
+import { openWrongWay, type WrongWay } from './wrongWay';
 import { updatePatrol } from './patrol';
 import { leaderThreats } from './threats';
 import { openerScuffle, type Scuffle } from './opener';
@@ -112,6 +113,11 @@ export class World {
   overT = -1;
   finished = 0;
   kos = 0;
+  /**
+   * Riders put down with each weapon in the player's hands (G18b): its blows, and its oil or its wet patch ridden
+   * into. A tally for afterwards (the trophy room's mastery): nothing in the race reads it and hashState skips it.
+   */
+  readonly kosBy: Partial<Record<C.WeaponKind, number>> = {};
   /** Riders the player knocked into traffic or the barrier. */
   shoves = 0;
   grudgeKos = 0;
@@ -176,6 +182,11 @@ export class World {
   /** The licence class's rules (G18a, roads.ts). Set only when they hold, for the same reason. */
   declare readonly rain?: true;
   declare readonly night?: true;
+  /** Cars coming the wrong way (G18b, wrongWay.ts), and a cup finale's second boss (stunts.ts). */
+  declare readonly wrong?: WrongWay;
+  declare readonly twin?: Twin;
+  /** Which of the crew the hired teammate is (WorldOpts.mate): how he rides (wingman.ts). */
+  declare readonly mate?: number;
   /** What each side's last blow left over (build.ts `land`): the player's, the field's. */
   declare due?: [number, number];
 
@@ -198,6 +209,8 @@ export class World {
     const rules = lab && opts.cls && opts.road === undefined ? CLASS_RULES[opts.cls] : {};
     if (rules.rain) (this as { rain?: true }).rain = true;
     if (rules.night) (this as { night?: true }).night = true;
+    if (rules.wrong) (this as { wrong?: WrongWay }).wrong = openWrongWay(this);
+    if (opts.wingman && opts.mate && !multi) (this as { mate?: number }).mate = opts.mate;
     if (lab && opts.build) (this as { build?: Build }).build = opts.build;
     this.rookie = multi ? -1 : Math.floor(opts.rookie ?? -1);
     const rk = this.chase ? -1 : this.rookie;
@@ -235,9 +248,16 @@ export class World {
     fitKnacks(this);
     if (this.chase) chaseSetup(this);
     if (opts.boss && !this.chase) crownBoss(this);
+    const twin = opts.boss && opts.twin && !multi ? crownTwin(this) : undefined;
+    if (twin) (this as { twin?: Twin }).twin = twin;
     openRoad(this, rk, bats, (lab && opts.arms) || 0);
     placeHazards(this);
     if (this.rain) placePuddles(this);
+  }
+
+  /** The player put someone down with `k`. */
+  countArm(k: C.WeaponKind): void {
+    this.kosBy[k] = (this.kosBy[k] ?? 0) + 1;
   }
 
   /** Seat 0's rider: the player, in single player. */

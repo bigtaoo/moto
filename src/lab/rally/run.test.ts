@@ -142,6 +142,13 @@ describe('a stage as the race is given it', () => {
     expect(stageOpts(save, run(), [], 300).length).toBe(300);
   });
 
+  it('says which teammate it is only on a run that hired one', () => {
+    const add = [{ mate: 5 }];
+    expect(stageOpts(save, run({ picks: [id('mate')] }), add)).toMatchObject({ wingman: true, mate: 5 });
+    expect(stageOpts(save, run(), add)).not.toHaveProperty('mate');
+    expect(stageOpts(save, run({ picks: [id('mate')] }), [])).not.toHaveProperty('mate');
+  });
+
   it('has the mods in its own block and nowhere else', () => {
     const before = JSON.stringify(save);
     const bare = stageOpts(save, run(), []);

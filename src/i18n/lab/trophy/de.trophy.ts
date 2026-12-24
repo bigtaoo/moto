@@ -13,7 +13,7 @@ export const WORDS: Record<TrophyKey, string> = {
   take: '{n} nehmen',
   took: 'Nachzahlung: {n}',
   rideHow: 'Jedes Rennen zählt für das Fahrzeug. Pro Level gibt es {n}.',
-  weaponHow: 'Die Waffe in der Hand im Ziel bekommt alle KOs des Rennens. Pro Level gibt es {n}.',
+  weaponHow: 'Jede Waffe behält die KOs, die du mit ihr geholt hast. Pro Level gibt es {n}.',
   roads: 'Pokalmedaillen',
   m1: 'Top 3 im Pokal',
   m2: 'Pokal gewonnen',

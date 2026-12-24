@@ -13,7 +13,7 @@ export const WORDS: Record<TrophyKey, string> = {
   take: '领取 {n}',
   took: '补发 {n}',
   rideHow: '每跑一场，这辆车记一场。每升一级奖 {n}。',
-  weaponHow: '冲线时手里的武器，拿走这一场的全部击倒。每升一级奖 {n}。',
+  weaponHow: '用哪件武器击倒的，就算在哪件头上。每升一级奖 {n}。',
   roads: '杯赛奖章',
   m1: '杯赛前三',
   m2: '杯赛夺冠',

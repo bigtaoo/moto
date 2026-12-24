@@ -481,4 +481,8 @@ export const LATE: LateTable = {
   hz_lift: 'Wózek widłowy',
   hz_cart: 'Zbiegłe wózki',
   hz_puddle: 'Kałuża',
+  // G18b
+  hz_tug: 'Wózki bagażowe',
+  hz_cup: 'Wielka filiżanka',
+  hz_sled: 'Sanie testowe',
 };

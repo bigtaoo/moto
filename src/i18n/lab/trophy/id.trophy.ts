@@ -13,7 +13,7 @@ export const WORDS: Record<TrophyKey, string> = {
   take: 'Ambil {n}',
   took: 'Bayaran susulan: {n}',
   rideHow: 'Tiap balapan dihitung untuk kendaraannya. Tiap level dibayar {n}.',
-  weaponHow: 'Senjata di tangan saat finis mendapat semua KO balapan itu. Tiap level dibayar {n}.',
+  weaponHow: 'Tiap senjata menyimpan KO yang kamu buat dengannya. Tiap level dibayar {n}.',
   roads: 'Medali piala',
   m1: '3 besar di piala',
   m2: 'Juara piala',

@@ -477,4 +477,8 @@ export const LATE: LateTable = {
   hz_lift: '叉车',
   hz_cart: '失控购物车',
   hz_puddle: '雨天积水',
+  // G18b
+  hz_tug: '行李拖车',
+  hz_cup: '大茶杯',
+  hz_sled: '试验滑车',
 };

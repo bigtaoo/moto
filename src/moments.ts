@@ -20,7 +20,7 @@ export class Moments {
     else if (e.type === 'land' && e.rider === 0 && e.stomp >= 0) s = 5;
     else if (e.type === 'bowl') s = 4;
     else if (e.type === 'boss') s = 6;
-    else if (e.type === 'shove' && e.from === 0) s = e.into === 'car' ? 4 : 3;
+    else if (e.type === 'shove' && e.from === 0) s = e.into === 'car' || e.into === 'wrong' ? 4 : 3;
     else if (e.type === 'crash' && e.rider === 0 && e.cause !== 'ko') s = 3; // a good wipeout is a highlight too
     // the later of two equal moments: the race's end is fresher
     if (s >= this.score && s > 0) {

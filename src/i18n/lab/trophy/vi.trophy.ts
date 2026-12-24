@@ -13,7 +13,7 @@ export const WORDS: Record<TrophyKey, string> = {
   take: 'Nhận {n}',
   took: 'Trả bù: {n}',
   rideHow: 'Mỗi chặng tính một lần cho xe đó. Mỗi cấp trả {n}.',
-  weaponHow: 'Vũ khí trên tay lúc về đích nhận hết số KO của chặng. Mỗi cấp trả {n}.',
+  weaponHow: 'Hạ bằng vũ khí nào, tính cho vũ khí đó. Mỗi cấp trả {n}.',
   roads: 'Huy chương cúp',
   m1: 'Top 3 của cúp',
   m2: 'Thắng cúp',

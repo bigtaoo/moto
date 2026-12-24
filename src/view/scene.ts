@@ -8,8 +8,7 @@ import { SEASON_RIDES, VEHICLES, rung } from '../sim/ladder';
 import { Track } from './track';
 import { place, rampLift, RAMP_LOOK } from './road';
 import { raceEnv } from './daytime';
-import { NightGlow } from './nightGlow';
-
+import type { NightGlow } from './nightGlow';
 import { RiderView } from './rider';
 import type { Hat, Paint } from '../shop';
 import { makeHat } from './hats';
@@ -72,7 +71,7 @@ export class RaceView {
   private readonly patrol = new PatrolView();
   private readonly pickups = new Pickups();
   private readonly shadows = new Shadows();
-  /** Night's lamps (nightGlow.ts), null by day. */
+  /** Night's lamps (nightGlow.ts), null by day and until their chunk (roadLate.ts) is here. */
   private readonly glow: NightGlow | null;
   /** The landmarks (scenery chunk), whose moving parts are posed each frame; null until that chunk is here. */
   private readonly marks: {
@@ -83,6 +82,8 @@ export class RaceView {
   private readonly hazards: HazardView;
   /** The puddles of a rainy race (G18a, a chunk of its own); null in the dry. */
   private readonly water: import('./zones/wet').Water | null;
+  /** The lights and horns of cars coming the wrong way (G18b, a chunk of its own). */
+  private readonly against: import('./zones/wrong').WrongLook | null;
   /** Each rider's bowling slide already applied to its ragdoll. */
   private readonly slid: number[] = [];
   private readonly cam: RaceCamera;
@@ -136,9 +137,8 @@ export class RaceView {
     this.sight = new Sight(stage, (i, h, out) => this.projectRider(i, h, out));
     // the course's bends and hills, as the sim rides them (S17 pushes riders out by the full bend). Reduced
     // motion used to draw them half as strong (3.3.99), which put the road and the push out of step; since
-    // §3.3.120 it calms the camera instead (raceCamera.ts: no roll, no shake, half the lean into a bend).
-    // The landmarks (S07) are laid out first, so no tree grows inside one, and built after, on the course
-    // the Track has put in use.
+    // §3.3.120 it calms the camera instead (raceCamera.ts: no roll or shake, half the lean into a bend).
+    // The landmarks (S07) are laid out first, so no tree grows inside one, and built once the Track is in use.
     const marks = scenery()?.landmarks(w.div.env, env, seed, w.length, w.road, stage.tier) ?? null;
     // what a licence class's own road and its rain bring (G18a), if their chunks are here
     const pack = scenery()?.roads?.pack(w.div.env);
@@ -147,7 +147,8 @@ export class RaceView {
     this.track = new Track(w.length, seed, env, w.road, w.bend, true, marks?.keepOut);
     if (marks) this.group.add(marks.build());
     this.marks = marks;
-    this.glow = env.time === 'night' ? new NightGlow(w.length, w.road, marks?.keepOut) : null;
+    const late = scenery()?.late ?? null;
+    this.glow = env.time === 'night' && late ? new late.NightGlow(w.length, w.road, marks?.keepOut) : null;
     if (this.glow) this.group.add(this.glow.group);
     const my = me();
     this.riders = w.riders.map((r, i) => {
@@ -180,9 +181,12 @@ export class RaceView {
       for (let i = 1; i <= 7 && i < w.riders.length; i++)
         if (!w.riders[i].thug && i !== my && !others.has(i))
           looks.dressRival(this.riders[i], this.ragdolls[i], i, w.riders[i].boss, head);
-    this.hazards = new HazardView(w, pack?.hazard, !!wet);
+    this.hazards = new HazardView(w, pack?.hazard, !!wet, late);
     this.water = wet ? new wet.Water(env, w) : null;
     if (this.water) this.group.add(this.water.group);
+    const wrong = w.wrong ? scenery()?.roads?.wrong() : null;
+    this.against = wrong ? new wrong.WrongLook() : null;
+    if (this.against) this.group.add(this.against.group);
     const gear = rivals()?.gear;
     this.gear = gear
       ? new gear.GearFx(w, this.riders, {
@@ -423,6 +427,7 @@ export class RaceView {
     this.pickups.update(w, dt);
     this.hazards.update(w, dt, alpha);
     this.water?.update(w, dt, this.fx);
+    this.against?.update(w, dt, alpha);
     this.gear?.update(dt, alpha);
     if (!this.rideFx && w.vehicle >= SEASON_RIDES) {
       this.rideFx = ridePack()?.rideFx(w, this.fx) ?? null;

@@ -280,4 +280,18 @@ export const PL: Table = {
   cartHit: 'WÓZKI SKLEPOWE!',
   intoLift: 'W WÓZEK WIDŁOWY! +${n}',
   intoPuddle: 'W KAŁUŻĘ! +${n}',
+  // G18b
+  div7: 'Pas Dziewiąty',
+  div8: 'Lunapark Karuzela',
+  div9: 'Tor prób',
+  ruleWrong: 'Pod prąd: czerwone auta z naprzeciwka',
+  ruleTwin: 'Dwóch bossów: po ${n} za każdego',
+  ruleHouse: 'Zasada specjalna: {name}',
+  crashTug: 'WÓZEK Z BAGAŻEM!',
+  crashSled: 'SANIE TESTOWE!',
+  crashWrong: 'CZOŁÓWKA!',
+  cupHit: 'WIRUJĄCA FILIŻANKA!',
+  intoTug: 'W BAGAŻE! +${n}',
+  intoSled: 'W SANIE! +${n}',
+  intoWrong: 'CZOŁÓWKA! +${n}',
 };

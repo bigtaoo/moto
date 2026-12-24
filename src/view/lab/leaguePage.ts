@@ -23,7 +23,7 @@ import { type Last, leagueOf } from '../../lab/league/state';
 import { askedFor, cellOf, DOWN, DOWN_FROM, FIELD, GROUPS, KEEP, PRIZES, prizeOf, UP } from '../../lab/league/table';
 import { load } from '../../lazy';
 import type { Save } from '../../meta';
-import { stageName } from '../../names';
+import { classRoad } from '../../names';
 import { LEAGUE_PAINTS } from '../../wardrobe';
 import { weekEnd } from '../../weekly';
 import { icon } from '../icons';
@@ -108,7 +108,7 @@ function doneHtml(d: R.Done): string {
 export function leagueHtml(save: Save, last: Last | null, done: R.Done | null, all: boolean): string {
   const p = leagueOf(save);
   const now = gameNow();
-  const { cls } = cellOf(p.g);
+  const { cls, tier } = cellOf(p.g);
   const meet = meetOf(p.w, p.g, p.n);
   const at = R.placeOf(p, now);
   const mine = power(lab, save, now);
@@ -118,7 +118,7 @@ export function leagueHtml(save: Save, last: Last | null, done: R.Done | null, a
       <div class="lghead">${badge(p.g)}<div><b>${groupName(p.g)}</b><span>${at ? `${place(at)} / ${FIELD}` : w('none')}</span><small>${tl('wkEnds', { d: Math.floor(hours / 24), h: hours % 24 })}</small></div></div>
       <div class="lgpower ${mine >= asks ? 'ok' : 'short'}"><span>${w('asks')} <b>${num(asks)}</b></span><span>${w('yours')} <b>${num(mine)}</b></span></div>
       <button class="primary lggo">${w('go', { n: p.n + 1 })}</button>
-      <div class="lgroad"><span>${stageName(meet.div, 0, 0, cls)} · ${className(cls)}</span><b>${w('win', { n: money(R.racePay(p.g, meet.div, 1)) })}</b></div>
+      <div class="lgroad"><span>${classRoad(meet.div, cls, tier)} · ${className(cls)}</span><b>${w('win', { n: money(R.racePay(p.g, meet.div, 1)) })}</b></div>
       <div class="lgnote">${w('keep', { n: p.n, m: KEEP })}</div>
       <div class="lgnote lgai">${icon('user')}<span>${w('ai')}</span></div></div>
     <div class="lginfo"><div class="cuphead">${w('board')}<small>${w('since')}</small></div>${boardHtml(R.board(p, now), p.g, all)}

@@ -280,4 +280,18 @@ export const FR: Table = {
   cartHit: 'LES CADDIES !',
   intoLift: 'DANS LE CHARIOT ! +${n}',
   intoPuddle: 'DANS LA FLAQUE ! +${n}',
+  // G18b
+  div7: 'Piste Neuf',
+  div8: 'Foire Tournis',
+  div9: "Piste d'essais",
+  ruleWrong: 'Contresens : voitures rouges en face',
+  ruleTwin: 'Deux boss : prime ${n} chacun',
+  ruleHouse: 'Règle maison : {name}',
+  crashTug: 'TRAIN DE BAGAGES !',
+  crashSled: "CHARIOT D'ESSAI !",
+  crashWrong: 'CHOC FRONTAL !',
+  cupHit: 'TASSE FOLLE !',
+  intoTug: 'DANS LES BAGAGES ! +${n}',
+  intoSled: 'DANS LE CHARIOT ! +${n}',
+  intoWrong: 'CHOC FRONTAL ! +${n}',
 };

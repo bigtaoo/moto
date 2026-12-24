@@ -4,6 +4,8 @@
 
 import * as C from './sim/config';
 import * as L from './sim/ladder';
+import { MUTATOR } from './sim/fun';
+import type { World } from './sim/world';
 import { t } from './i18n';
 import { riderLabel } from './names';
 
@@ -49,6 +51,11 @@ export const FINALE_PTS = 2;
 
 /** Is the cup's next race the double-points finale? */
 export const isFinale = (cup: Cup) => cup.race === cupRaces(cup) - 1;
+
+/** Whether the race pays the week's bigger prize. In a class with a mutator in every race (G18b) the week's own race is
+ *  still the only one that does: the rest are the class's rule, not a treat. Ask before the cup moves on. */
+export const purseUp = (cup: Cup, w: Pick<World, 'mutator' | 'chase'>): boolean =>
+  w.mutator !== null && !w.chase && cup.race === MUTATOR.race;
 
 /** Add one race's finishing places (per rider id; 0 or missing: did not race) to the cup. */
 export function scoreRace(cup: Cup, places: number[]): void {

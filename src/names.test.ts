@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { loadLang, setLang } from './i18n';
 import * as C from './sim/config';
 import * as L from './sim/ladder';
-import { riderLabel, stageLabel, stageName, tierName } from './names';
+import { classRoad, riderLabel, ruleLine, stageLabel, stageName, tierName } from './names';
 import { World } from './sim/world';
 import { nameOf, setMe } from './view/me';
 
@@ -37,9 +37,25 @@ describe('names (S05)', () => {
     expect(stageName(0, 0, 0, 2)).toBe('Trolley Park');
     expect(stageName(1, 0, 0, 2)).toBe('Crane Harbour');
     expect(stageName(2, 0, 0, 0, 6)).toBe('Trolley Park');
+    expect([3, 4, 5].map((cls) => stageName(0, 0, 0, cls))).toEqual(['Runway Nine', 'Dizzy Funfair', 'Proving Ground']);
     // a save past the last class, and a stage off the ladder, still have a name
-    expect(stageName(0, 0, 0, 99)).toBe('Trolley Park');
+    expect(stageName(0, 0, 0, 99)).toBe('Proving Ground');
     expect(stageName(-3, 9)).toBe(stageName(0, 2));
+  });
+
+  it('names a slot’s road without its season, and in Legend every road it has (G18b)', () => {
+    expect(classRoad(0, 3)).toBe('Runway Nine');
+    expect(classRoad(0, 6, 0)).toBe('Proving Ground');
+    const all = classRoad(0, 6).split(' / ');
+    expect(all).toHaveLength(3);
+    expect(all[0]).toBe('Proving Ground');
+  });
+
+  it('writes a race’s rules out while there are two, and only their names past that (G18b)', () => {
+    expect(ruleLine('', [])).toBe('');
+    expect(ruleLine('', [false, 'Rain: puddles', undefined])).toBe('Rain: puddles');
+    expect(ruleLine('This week: Rush hour', ['Rain: puddles'])).toBe('This week: Rush hour · Rain: puddles');
+    expect(ruleLine('House rule: X', ['Rain: puddles', '夜战：混混成对'])).toBe('House rule: X · Rain · 夜战');
   });
 
   it('shows no English zone or season name in Chinese', async () => {

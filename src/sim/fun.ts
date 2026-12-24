@@ -46,7 +46,12 @@ export const BOSS_MOVE = {
     dusk: 'foam',
     harbour: 'oil',
     lot: 'cones',
+    airport: 'buggy',
+    park: 'foam',
+    track: 'ice',
   } as const,
+  /** What a second boss does beside a first who does that (G18b): something else. */
+  twin: { cones: 'oil', oil: 'cones', buggy: 'cones', ice: 'oil', foam: 'cones' } as const,
   back: [3, 16],
   side: 2.5,
   wind: 36,
@@ -89,6 +94,17 @@ export const MUTATOR = { race: 1, prize: 1.25, air: 2, traffic: 1.6, patrol: 2 }
 export function weeklyMutator(now: number): Mutator {
   const week = Math.floor((now / 86_400_000 + 3) / 7);
   return MUTATORS[((week % MUTATORS.length) + MUTATORS.length) % MUTATORS.length];
+}
+
+/**
+ * The mutator a class with one in every race rides under (G18b, roads.ts `twist`), in race `n` of its cup or of
+ * its evening of shifts: the week's own where the week's race is, the rest in turn round it, so the four races of a
+ * cup are four different ones. A shift has no use for 'police' (it is the security firm's own evening).
+ */
+export function standing(n: number, now: number, shift: boolean): Mutator {
+  const all = shift ? MUTATORS.filter((m) => m !== 'police') : MUTATORS;
+  const week = MUTATORS.indexOf(weeklyMutator(now));
+  return all[(week + n - MUTATOR.race + all.length) % all.length];
 }
 
 /** The mutator of a career race: `cupRace` 0-based in its cup, `races` finished before it. */

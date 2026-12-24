@@ -479,6 +479,10 @@ export const LATE_EN = {
   hz_lift: 'Forklift',
   hz_cart: 'Runaway trolleys',
   hz_puddle: 'Rain puddle',
+  // G18b
+  hz_tug: 'Baggage train',
+  hz_cup: 'Giant teacup',
+  hz_sled: 'Test sled',
 };
 
 export type LateKey = keyof typeof LATE_EN;

@@ -25,6 +25,9 @@ export const TIMES: Record<Zone, Daytime[]> = {
   dusk: ['dusk', 'night', 'morning'],
   harbour: ['noon', 'morning', 'dusk', 'night'],
   lot: ['noon', 'morning', 'dusk', 'night'],
+  airport: ['noon', 'morning', 'dusk', 'night'],
+  park: ['noon', 'morning', 'dusk', 'night'],
+  track: ['noon', 'morning', 'dusk', 'night'],
 };
 
 /** A colour pulled `t` of the way to `to` (0: as it is). */

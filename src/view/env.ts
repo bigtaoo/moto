@@ -9,7 +9,30 @@ export type Skyline = 'hills' | 'mesas' | 'woods' | 'peaks' | 'sea' | 'town';
 /** A tree's shape (treeModels.ts, T09 3.3.128). */
 export type Tree = 'oak' | 'poplar' | 'acacia' | 'shrub' | 'maple' | 'birch' | 'fir' | 'pine' | 'cypress' | 'bush';
 /** A landmark of a road that comes with a licence class (G18a): its model and its rule are in that road's pack (zones/). */
-export type PackMark = 'crane' | 'ship' | 'shed' | 'mart' | 'pylon' | 'lamp' | 'shelter' | 'dancer';
+export type PackMark =
+  | 'crane'
+  | 'ship'
+  | 'shed'
+  | 'mart'
+  | 'pylon'
+  | 'lamp'
+  | 'shelter'
+  | 'dancer'
+  // G18b
+  | 'jet'
+  | 'tower'
+  | 'hangar'
+  | 'sock'
+  | 'wheel'
+  | 'coaster'
+  | 'tent'
+  | 'carousel'
+  | 'stall'
+  | 'hall'
+  | 'drop'
+  | 'swing'
+  | 'wreck'
+  | 'flood';
 /** A landmark by the road (landmarks.ts). */
 export type Mark = CoreMark | PackMark;
 export type CoreMark =
@@ -259,5 +282,86 @@ export const ENVS: Record<Division['env'], Env> = {
     clouds: 1.1,
     marks: ['mart', 'pylon', 'lamp', 'shelter', 'dancer'],
     weather: null,
+  },
+  // G18b: an airfield, taxiways both sides (zones/airport.ts)
+  airport: {
+    sky: 0xd6e9f2,
+    fogNear: 115,
+    fogFar: 340,
+    hemiSky: 0xffffff,
+    hemiGround: 0x7c8a68,
+    hemi: 1.25,
+    sun: 0xfff2dc,
+    sunI: 1.5,
+    ground: [0x9db561, 0x88a553],
+    dirt: 0xb0a78f,
+    trunk: 0x6e4c34,
+    grove: ['bush', 'shrub'],
+    leaves: [0x5c9a48, 0x72ac50, 0x4d8850],
+    trees: 0.14,
+    rise: 0.012,
+    zenith: 0x4fa4e4,
+    skyline: 'hills',
+    far: 0x86a88c,
+    sunDisc: 0xfff8dc,
+    sunAt: [20, 8, 1.7],
+    cloud: 0xffffff,
+    clouds: 1.3,
+    marks: ['jet', 'tower', 'hangar', 'sock'],
+    weather: null,
+  },
+  // G18b: a funfair (zones/park.ts)
+  park: {
+    sky: 0xfbe3e4,
+    fogNear: 100,
+    fogFar: 300,
+    hemiSky: 0xffffff,
+    hemiGround: 0x9a8478,
+    hemi: 1.25,
+    sun: 0xfff0d0,
+    sunI: 1.5,
+    ground: [0xdcc49c, 0xcdb288],
+    dirt: 0xc09a68,
+    trunk: 0x6e4c34,
+    grove: ['oak', 'bush'],
+    leaves: [0x58ae52, 0x74bc4c, 0xf08ab0],
+    trees: 0.22,
+    rise: 0.012,
+    zenith: 0x6cb8ee,
+    skyline: 'town',
+    far: 0xb79ab4,
+    sunDisc: 0xfff4d0,
+    sunAt: [-20, 8, 1.8],
+    cloud: 0xffffff,
+    clouds: 1.2,
+    marks: ['wheel', 'coaster', 'tent', 'carousel', 'stall'],
+    weather: null,
+  },
+  // G18b: the proving ground the dummies come from (zones/track.ts)
+  track: {
+    sky: 0xf0e2cc,
+    fogNear: 100,
+    fogFar: 300,
+    hemiSky: 0xffffff,
+    hemiGround: 0x7a7470,
+    hemi: 1.25,
+    sun: 0xffecc8,
+    sunI: 1.5,
+    ground: [0x757983, 0x696d78],
+    dirt: 0xa79a86,
+    trunk: 0x6a4e38,
+    grove: ['shrub', 'bush'],
+    leaves: [0x7f9454, 0x94a05a, 0x6c8450],
+    trees: 0.1,
+    rise: 0.01,
+    zenith: 0x74aad4,
+    skyline: 'mesas',
+    far: 0xa88a78,
+    sunDisc: 0xfff0cc,
+    sunAt: [18, 7, 1.8],
+    cloud: 0xfffaf0,
+    clouds: 0.8,
+    marks: ['hall', 'drop', 'swing', 'wreck', 'flood'],
+    weather: 'dust',
   },
 };

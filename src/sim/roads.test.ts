@@ -43,6 +43,9 @@ describe('the roads of the licence classes (G18a)', () => {
     expect(env(0)).toEqual(['meadow', 'desert', 'autumn', 'snow', 'dusk']);
     expect(env(1)).toEqual(['harbour', 'desert', 'autumn', 'snow', 'dusk']);
     expect(env(2)).toEqual(['lot', 'harbour', 'autumn', 'snow', 'dusk']);
+    expect(env(3)).toEqual(['airport', 'lot', 'harbour', 'snow', 'dusk']);
+    expect(env(4)).toEqual(['park', 'airport', 'lot', 'harbour', 'dusk']);
+    expect(env(5)).toEqual(['track', 'park', 'airport', 'lot', 'harbour']);
     for (const five of CLASS_ROADS) expect(new Set(five).size).toBe(5);
     expect(CLASS_ROADS.length).toBe(CLASSES.length);
     expect(CLASS_RULES.length).toBe(CLASSES.length);

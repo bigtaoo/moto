@@ -17,7 +17,19 @@ export const tierName = (tier: number): string => t(`tier${Math.max(0, Math.min(
  *  `+n`. `cls`: the licence class (a save's `reborn`), whose roads may be others (G18a). */
 export function stageName(div: number, tier: number, plus = 0, cls = 0, road?: number): string {
   const slot = Math.max(0, Math.min(L.DIVISIONS.length - 1, div));
-  return named(roadId(slot, Math.min(CLASS_ROADS.length - 1, cls), road), tier, plus);
+  const ti = Math.max(0, Math.min(L.TIERS.length - 1, tier));
+  return named(
+    roadId(slot, Math.min(CLASS_ROADS.length - 1, cls), road, ti, ti === L.TIERS.length - 1 ? plus : 0),
+    tier,
+    plus,
+  );
+}
+
+/** Just the road of a class's division, for a page that has no use for the season. Legend's roads go by the season
+ *  (G18b), so it has to be told; without one it is all the roads that division has over a career. */
+export function classRoad(div: number, cls: number, tier?: number): string {
+  const of = (ti: number) => roadName(roadId(div, cls, undefined, ti));
+  return tier !== undefined ? of(tier) : [...new Set(L.TIERS.map((_, ti) => of(ti)))].join(' / ');
 }
 
 function named(road: number, tier: number, plus: number): string {
@@ -38,6 +50,14 @@ export function stageLabel(st: L.Stage, div: number): string {
   const own = L.DIVISIONS.findIndex(isIt);
   const road = own < 0 ? OLD_ROADS + NEW_ROADS.findIndex(isIt) : own;
   return named(road < OLD_ROADS && own < 0 ? div : road, st.tier, plus ? Number(plus[1]) : 0);
+}
+
+/** The line under the division's pill before a race: `extra`, then the hints of what this race adds. Legend adds
+ *  everything at once (G18b), and then each says only its name, what comes before its colon. */
+export function ruleLine(extra: string, hints: readonly (string | false | undefined)[]): string {
+  const all = hints.filter((h): h is string => !!h);
+  const short = all.length + (extra ? 1 : 0) > 2;
+  return [extra, ...all.map((h) => (short ? h.split(/[:：]/)[0].trim() : h))].filter(Boolean).join(' · ');
 }
 
 /** G13: what tonight's hired teammate goes by when he is not plain Mate (src/view/looks.ts `crewOn`). */

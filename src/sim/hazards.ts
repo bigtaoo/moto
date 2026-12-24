@@ -21,6 +21,9 @@ const KIND = {
   dusk: 'hydrant',
   harbour: 'lift',
   lot: 'cart',
+  airport: 'tug',
+  park: 'cup',
+  track: 'sled',
 } as const;
 const OUT = C.ROAD_HALF + 2;
 
@@ -30,15 +33,36 @@ function tri(t: number, period: number): number {
   return u < 0.5 ? 4 * u - 1 : 3 - 4 * u;
 }
 
-/** Ticks a tumbleweed (or a train of trolleys) takes to cross the road and roll back in again. */
-const across = (kind: 'weed' | 'cart') => Math.round(((2 * OUT) / H[kind].speed) * C.TICK_HZ);
-const rollPeriod = { weed: across('weed'), cart: across('cart') };
-/** Ticks a cow (or a forklift) takes to go from one end of its beat to the other and back. */
-const beat = (kind: 'cow' | 'lift') => Math.round(((4 * H[kind].roam) / H[kind].speed) * C.TICK_HZ);
-const walkPeriod = { cow: beat('cow'), lift: beat('lift') };
+/** Ticks a tumbleweed (a train of trolleys, a baggage train) takes to cross the road and roll back in again. */
+const across = (kind: 'weed' | 'cart' | 'tug') => Math.round(((2 * OUT) / H[kind].speed) * C.TICK_HZ);
+const rollPeriod = { weed: across('weed'), cart: across('cart'), tug: across('tug') };
+/** Ticks a cow (a forklift, a teacup) takes to go from one end of its beat to the other and back. */
+const beat = (kind: 'cow' | 'lift' | 'cup') => Math.round(((4 * H[kind].roam) / H[kind].speed) * C.TICK_HZ);
+const walkPeriod = { cow: beat('cow'), lift: beat('lift'), cup: beat('cup') };
+
+/** The test sled: where it stands clear of the road, the ticks it waits there, and the ticks its run across takes. */
+const SLED_X = C.ROAD_HALF + H.sled.clear;
+const SLED_WAIT = Math.round(H.sled.wait * C.TICK_HZ);
+const SLED_RUN = Math.round(((2 * SLED_X) / H.sled.speed) * C.TICK_HZ);
+/** Ticks until the sled's next run, 0 while it runs, and how far across it is (-1..1 of the way), at `tick`. */
+export function sledAt(tick: number, phase: number): { wait: number; at: number; side: Side } {
+  const u = (tick + phase) % (2 * (SLED_WAIT + SLED_RUN));
+  const back = u >= SLED_WAIT + SLED_RUN;
+  const v = back ? u - SLED_WAIT - SLED_RUN : u;
+  const side: Side = back ? -1 : 1;
+  if (v < SLED_WAIT) return { wait: SLED_WAIT - v, at: -side, side };
+  return { wait: 0, at: side * (-1 + (2 * (v - SLED_WAIT)) / SLED_RUN), side };
+}
 
 /** Ticks between two trolleys of a train: about a trolley's length at their pace. */
 const CART_GAP = Math.round((1.35 / H.cart.speed) * C.TICK_HZ);
+/** ...and between two carts of a baggage train. */
+const TUG_GAP = Math.round((H.tug.apart / H.tug.speed) * C.TICK_HZ);
+
+/** The ones that are solid: ridden into, they are a crash, and the riders who see them coming steer round. */
+const SOLID = { cow: true, lift: true, tug: true, sled: true };
+type Solid = keyof typeof SOLID;
+const solid = (kind: Hazard['kind']): kind is Solid => kind in SOLID;
 
 export function placeHazards(w: World): void {
   const kind = KIND[w.div.env];
@@ -53,12 +77,14 @@ export function placeHazards(w: World): void {
     const h = (o: Partial<Hazard>) =>
       w.hazards.push({ id: w.nextId++, kind, x: 0, px: 0, z, cx: 0, w: 0, side, phase, t: 0, ...o });
     if (kind === 'cow') h({ cx: (rng.float() - 0.5) * 3 });
-    else if (kind === 'lift') h({});
+    else if (kind === 'lift' || kind === 'cup' || kind === 'sled') h({});
     else if (kind === 'weed')
       for (let j = 0; j < H.weed.n; j++)
         h({ z: z + j * 7, phase: phase + Math.round((j * rollPeriod.weed) / H.weed.n) });
     // a train of trolleys: nose to tail across the road, not one after another down it
     else if (kind === 'cart') for (let j = 0; j < H.cart.n; j++) h({ z: z + j * 0.3, phase: phase + j * CART_GAP });
+    // a baggage train: the tug (its last phase, so the furthest across) and the carts behind it
+    else if (kind === 'tug') for (let j = 0; j < H.tug.n; j++) h({ phase: phase + (H.tug.n - 1 - j) * TUG_GAP, w: j });
     else if (kind === 'hydrant') h({ x: side * (C.ROAD_HALF + 0.3) });
     else h({ cx: [-3.5, 0, 3.5][rng.int(3)], w: 7 });
   }
@@ -69,11 +95,16 @@ export function placeHazards(w: World): void {
 function moveHazards(w: World): void {
   for (const h of w.hazards) {
     h.px = h.x;
-    if (h.kind === 'cow' || h.kind === 'lift') {
+    if (h.kind === 'cow' || h.kind === 'lift' || h.kind === 'cup') {
+      if (h.kind === 'cup' && h.t > 0) h.t--;
       const x = h.cx + H[h.kind].roam * tri(w.tick + h.phase, walkPeriod[h.kind]);
       if (x !== h.x) h.side = x > h.x ? 1 : -1;
       h.x = x;
-    } else if (h.kind === 'weed' || h.kind === 'cart') {
+    } else if (h.kind === 'sled') {
+      const s = sledAt(w.tick, h.phase);
+      h.x = s.at * SLED_X;
+      h.side = s.side;
+    } else if (h.kind === 'weed' || h.kind === 'cart' || h.kind === 'tug') {
       if (h.t > 0) h.t--;
       const period = rollPeriod[h.kind];
       const u = ((w.tick + h.phase) % period) / period;
@@ -109,11 +140,11 @@ export function puddleAt(w: World, x: number, z: number): Hazard | null {
   return null;
 }
 
-/** Metres along lane x from z to the next cow or forklift, for the AI's look ahead (Infinity: none). */
+/** Metres along lane x from z to the next cow or other solid thing, for the AI's look ahead (Infinity: none). */
 export function cowAhead(w: World, x: number, z: number): number {
   let best = Infinity;
   for (const h of w.hazards) {
-    if ((h.kind !== 'cow' && h.kind !== 'lift') || Math.abs(h.x - x) > H[h.kind].halfW + 1.1) continue;
+    if (!solid(h.kind) || Math.abs(h.x - x) > H[h.kind].halfW + 1.1) continue;
     const d = h.z - z - H[h.kind].halfL;
     if (d > -H[h.kind].halfL && d < best) best = Math.max(0, d);
   }
@@ -170,6 +201,7 @@ export function updateHazards(w: World): void {
       }
       w.slicks.splice(i, 1);
       const side = r.x >= s.x ? 1 : -1;
+      if (s.by === 0 && !own && !s.bag && !s.cone) w.countArm(s.wet ? 'mop' : 'oil');
       if (s.bag) crash(w, r, 'bag', side * OIL.kick);
       else if (!s.cone) crash(w, r, s.wet ? 'puddle' : 'oil', side * OIL.kick);
       else {
@@ -183,7 +215,7 @@ export function updateHazards(w: World): void {
     }
   }
   for (const h of w.hazards) {
-    if (h.kind === 'cow' || h.kind === 'lift') {
+    if (solid(h.kind)) {
       const K = H[h.kind];
       for (const r of w.riders) {
         if (r.state !== 'ride' || r.airT > 0 || r.invT > 0) continue;
@@ -199,6 +231,19 @@ export function updateHazards(w: World): void {
         r.latV = 0;
         r.stagT = Math.max(r.stagT, h.kind === 'cart' ? H.cart.stag : 8);
         r.speed *= h.kind === 'cart' ? H.cart.slow : 0.93;
+        h.t = K.regrow;
+        w.events.push({ type: 'weed', hazard: h.id, rider: r.id });
+        break;
+      }
+    } else if (h.kind === 'cup' && h.t === 0) {
+      const K = H.cup;
+      for (const r of w.riders) {
+        if (r.state !== 'ride' || r.airT > 0) continue;
+        if (Math.abs(r.x - h.x) > K.r + 0.4 || Math.abs(r.z - h.z) > K.r + 0.5) continue;
+        r.vx += (r.x >= h.x ? 1 : -1) * K.push;
+        r.latV = 0;
+        r.stagT = Math.max(r.stagT, K.stag);
+        r.speed *= K.slow;
         h.t = K.regrow;
         w.events.push({ type: 'weed', hazard: h.id, rider: r.id });
         break;

@@ -480,4 +480,8 @@ export const LATE: LateTable = {
   hz_lift: 'Xe nâng',
   hz_cart: 'Xe đẩy sổng',
   hz_puddle: 'Vũng nước mưa',
+  // G18b
+  hz_tug: 'Xe kéo hành lý',
+  hz_cup: 'Tách trà khổng lồ',
+  hz_sled: 'Xe trượt thử nghiệm',
 };

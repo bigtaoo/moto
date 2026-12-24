@@ -122,6 +122,8 @@ export interface Adds extends Add {
   packed?: number;
   /** Weapons with stars, by kind: attack on top of the player's while it is in hand, and its extras. */
   arms?: ArmAdds;
+  /** Which of the crew rides as the hired teammate (G18b, sim/wingman.ts HABITS): a roster number, not a sum. */
+  mate?: number;
 }
 
 /** An upgrade the player could buy next, for the results card's "three cheapest" row (G03). */

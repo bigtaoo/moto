@@ -280,4 +280,18 @@ export const ZH: Table = {
   cartHit: '撞上购物车！',
   intoLift: '撞上叉车！+${n}',
   intoPuddle: '滑进积水！+${n}',
+  // G18b
+  div7: '九号跑道',
+  div8: '转转游乐园',
+  div9: '碰撞试验场',
+  ruleWrong: '逆行：红车迎面来',
+  ruleTwin: '双头目：每个赏金 ${n}',
+  ruleHouse: '本场规则：{name}',
+  crashTug: '撞上行李车！',
+  crashSled: '被试验滑车撞飞！',
+  crashWrong: '迎面相撞！',
+  cupHit: '被茶杯转晕！',
+  intoTug: '撞上行李车！+${n}',
+  intoSled: '撞上滑车！+${n}',
+  intoWrong: '迎面相撞！+${n}',
 };

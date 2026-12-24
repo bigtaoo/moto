@@ -481,4 +481,8 @@ export const LATE: LateTable = {
   hz_lift: 'Chariot élévateur',
   hz_cart: 'Caddies en fuite',
   hz_puddle: 'Flaque de pluie',
+  // G18b
+  hz_tug: 'Train de bagages',
+  hz_cup: 'Tasse géante',
+  hz_sled: "Chariot d'essai",
 };

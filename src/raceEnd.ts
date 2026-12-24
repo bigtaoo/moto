@@ -6,7 +6,7 @@ import { stuntPay } from './sim/flair';
 import type { Save } from './meta';
 import { storeSave } from './meta';
 import type { ProfCount } from './raceTally';
-import { cupGoal, goalText, riderName } from './cup';
+import { cupGoal, goalText, purseUp, riderName } from './cup';
 import { settleRace } from './career';
 import { riderLabel, stageLabel, stageName, tierName } from './names';
 import { dailyFor, scoreDaily, today } from './daily';
@@ -54,6 +54,7 @@ export async function labEnd(save: Save, kind: RaceKind, e: Ended): Promise<LabE
 export function settleWorld(save: Save, w: World, falls: number): RaceResult {
   const place = w.player.place;
   const before = shelf(save);
+  const extra = purseUp(save.cup, w);
   // the teammate (Rider.ally) needs no zeroing: it never places and never trades blows with the player
   const of = (f: (r: (typeof w.riders)[number]) => number) => w.riders.map((r) => (r.thug ? 0 : f(r)));
   const s = settleRace(save, {
@@ -64,7 +65,7 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
     nearPay: w.flair.nearPay,
     chainPay: w.flair.chainPay,
     stuntPay: stuntPay(w.flair),
-    mutator: w.mutator !== null,
+    mutator: extra,
     fines: w.fines,
     grudges: [...w.grudges],
     places: of((r) => r.place),
@@ -129,7 +130,7 @@ export function settleWorld(save: Save, w: World, falls: number): RaceResult {
     daily,
     ach,
     news: newsOf(save, before),
-    mutator: w.mutator,
+    mutator: extra ? w.mutator : null,
     pit: s.pit,
     // T13: and only while today's cap on it is not spent (src/adCap.ts)
     double: s.earned > 0 && platform.rewardedReady() && doubleLeft(save, 'double_cash') ? s.earned : 0,

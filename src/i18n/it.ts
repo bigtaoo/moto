@@ -280,4 +280,18 @@ export const IT: Table = {
   cartHit: 'CARRELLI!',
   intoLift: 'CONTRO IL MULETTO! +${n}',
   intoPuddle: 'NELLA POZZA! +${n}',
+  // G18b
+  div7: 'Pista Nove',
+  div8: 'Luna Park Capogiro',
+  div9: 'Pista di prova',
+  ruleWrong: 'Contromano: auto rosse in arrivo',
+  ruleTwin: 'Due boss: taglia ${n} ciascuno',
+  ruleHouse: 'Regola della casa: {name}',
+  crashTug: 'TRENINO BAGAGLI!',
+  crashSled: 'SLITTA DI PROVA!',
+  crashWrong: 'FRONTALE!',
+  cupHit: 'TAZZA GIREVOLE!',
+  intoTug: 'NEI BAGAGLI! +${n}',
+  intoSled: 'SULLA SLITTA! +${n}',
+  intoWrong: 'FRONTALE! +${n}',
 };

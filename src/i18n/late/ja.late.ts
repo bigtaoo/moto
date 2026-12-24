@@ -479,4 +479,8 @@ export const LATE: LateTable = {
   hz_lift: 'フォークリフト',
   hz_cart: '暴走カート',
   hz_puddle: '水たまり',
+  // G18b
+  hz_tug: '手荷物カー',
+  hz_cup: '巨大ティーカップ',
+  hz_sled: '実験ソリ',
 };

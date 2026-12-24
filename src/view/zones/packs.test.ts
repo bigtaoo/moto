@@ -13,27 +13,34 @@ import { ENVS, type Mark, type PackMark } from '../env';
 import { Landmarks, PROPS, RULES, type Rule, plan } from '../landmarks';
 import { useBend } from '../road';
 import { KINDS, MAX, WeatherPool } from '../weather';
+import { airport } from './airport';
 import { harbour } from './harbour';
 import { lot } from './lot';
 import type { ZonePack } from './pack';
-import { admit, dressing, loadPacks, pack, wet } from './packs';
+import { admit, dressing, loadPacks, pack, wet, wrong } from './packs';
+import { park } from './park';
+import { track } from './track';
 
-// G18a: the two roads the licence classes bring. How they look is judged by eye; these hold what the eye can miss
+// G18a, G18b: the roads the licence classes bring. How they look is judged by eye; these hold what the eye can miss
 // on one course and not another: nothing stands on the road or a trail, the same race is dressed the same, and
 // the models stay inside what the old roads' cost.
 
-const PACKS: ['harbour' | 'lot', number, ZonePack][] = [
+type Zone = 'harbour' | 'lot' | 'airport' | 'park' | 'track';
+const PACKS: [Zone, number, ZonePack][] = [
   ['harbour', 5, harbour],
   ['lot', 6, lot],
+  ['airport', 7, airport],
+  ['park', 8, park],
+  ['track', 9, track],
 ];
 
-function course(zone: 'harbour' | 'lot', road: number, seed: number) {
+function course(zone: Zone, road: number, seed: number) {
   const st = stage(0, 0, 0, 0, road);
   const r = new Road(RACE_LEN, st, new Prng(seed * 23 + 7));
   return { env: ENVS[zone], road: r, bend: new Bend(SHAPES[zone], seed, RACE_LEN) };
 }
 
-const dressed = (p: ZonePack, zone: 'harbour' | 'lot', road: number, seed: number) => {
+const dressed = (p: ZonePack, zone: Zone, road: number, seed: number) => {
   const c = course(zone, road, seed);
   const all = plan(c.env, seed, RACE_LEN, c.road, p);
   const C = new Chunks();
@@ -58,17 +65,17 @@ function boxes(C: Chunks): THREE.Box3[] {
 }
 
 beforeAll(async () => {
-  await loadPacks(2);
+  await loadPacks(5);
 });
 afterEach(() => useBend(Bend.STRAIGHT));
 
 describe('the roads of the licence classes (G18a)', () => {
-  it('are fetched by class: none in D, the harbour and the rain from C, the car park from B', () => {
-    expect(NEW_ROADS.map((r) => r.env)).toEqual(['harbour', 'lot']);
-    expect(pack('harbour')).toBe(harbour);
-    expect(pack('lot')).toBe(lot);
+  it('are fetched by class: none in D, the harbour and the rain from C, the car park from B, the rest from A up', () => {
+    expect(NEW_ROADS.map((r) => r.env)).toEqual(PACKS.map(([zone]) => zone));
+    for (const [zone, , p] of PACKS) expect(pack(zone), zone).toBe(p);
     expect(pack('meadow')).toBeUndefined();
     expect(wet()?.Water).toBeTypeOf('function');
+    expect(wrong()?.WrongLook).toBeTypeOf('function');
   });
 
   it.each(PACKS)(
@@ -146,7 +153,8 @@ describe('the roads of the licence classes (G18a)', () => {
     const g = p.hazard();
     g.computeBoundingBox();
     const b = g.boundingBox as THREE.Box3;
-    const h = zone === 'harbour' ? ROAD_HAZARD.lift.halfW : ROAD_HAZARD.cart.r;
+    const { lift, cart, tug, cup, sled } = ROAD_HAZARD;
+    const h = { harbour: lift.halfW, lot: cart.r, airport: tug.halfL, park: cup.r, track: sled.halfL }[zone];
     expect(b.min.y).toBeGreaterThan(-0.2);
     expect(b.min.y).toBeLessThan(0.2);
     expect(b.max.x).toBeGreaterThan(h * 0.5);

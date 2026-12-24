@@ -48,6 +48,9 @@ const INTO = {
   cow: 'intoCow',
   lift: 'intoLift',
   puddle: 'intoPuddle',
+  tug: 'intoTug',
+  sled: 'intoSled',
+  wrong: 'intoWrong',
 } as const;
 /** What a rival was made to fall over; G17's suitcase is in the late words. */
 const into = (c: ShoveInto): string =>
@@ -62,6 +65,9 @@ const FELL = {
   lift: 'crashLift',
   puddle: 'crashPuddle',
   bag: 'slipped',
+  tug: 'crashTug',
+  sled: 'crashSled',
+  wrong: 'crashWrong',
 } as const;
 
 /** T10: real seconds of slow motion as the player crosses the line (§3.3.126: about 0.65 s on the clock). */
@@ -69,7 +75,7 @@ const FINISH_SLOW = 1;
 
 /** T10: how hard a fall throws the player, 0..1: a car always all the way, a hit or a wall by the speed. */
 function knockPower(cause: keyof typeof FELL, speed: number): number {
-  if (cause === 'car') return 1;
+  if (cause === 'car' || cause === 'wrong') return 1;
   if (cause === 'oil' || cause === 'cones' || cause === 'puddle' || cause === 'bag') return 0;
   return Math.max(0, Math.min(1, (speed - 18) / 14));
 }
@@ -169,7 +175,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         e.speed,
         e.vx,
         Math.random,
-        e.cause === 'car' ? 1.45 : e.cause === 'wall' || e.cause === 'cones' ? 1.2 : 1,
+        e.cause === 'car' || e.cause === 'wrong' ? 1.45 : e.cause === 'wall' || e.cause === 'cones' ? 1.2 : 1,
       );
       if (e.cause === 'cones') view.scatterCones(r.x, r.z);
       if (e.cause === 'puddle') view.fx.spray(r.x, r.z, e.speed, 24, Math.random, w.night === true);
@@ -201,7 +207,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         if (e.cause === 'cow') sfx.moo(1);
         else if (e.cause === 'oil' || e.cause === 'bag') sfx.slip();
         else if (e.cause === 'puddle') sfx.ui('splash', 0.8, 0.8);
-        else if (e.cause === 'lift') sfx.ui('clang', 0.6, 0.8);
+        else if (e.cause === 'lift' || e.cause === 'tug' || e.cause === 'sled') sfx.ui('clang', 0.6, 0.8);
       }
       break;
     }
@@ -289,16 +295,16 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
     case 'weed': {
       const r = w.riders[e.rider];
       view.fx.dust(r.x, r.z, 10, Math.random);
-      // the car park's trolleys come in as this event too (G18a)
-      const cart = w.hazards.some((h) => h.id === e.hazard && h.kind === 'cart');
+      // the car park's trolleys and the funfair's teacups come in as this event too (G18a, G18b)
+      const kind = w.hazards.find((h) => h.id === e.hazard)?.kind;
       if (near(e.rider)) {
-        if (cart) sfx.ui('clang', 0.6, 1.5);
+        if (kind === 'cart' || kind === 'cup') sfx.ui('clang', 0.6, kind === 'cup' ? 1.9 : 1.5);
         else sfx.rustle();
       }
       if (e.rider === me()) {
         view.shake(0.25);
         buzz(20);
-        hud.flash(t(cart ? 'cartHit' : 'tumbleweed'), 'bad');
+        hud.flash(t(kind === 'cart' ? 'cartHit' : kind === 'cup' ? 'cupHit' : 'tumbleweed'), 'bad');
       }
       break;
     }

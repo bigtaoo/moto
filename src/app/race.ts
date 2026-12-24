@@ -29,12 +29,12 @@ import { Moments } from '../moments';
 import { Loop, newFeel, type Feel } from '../loop';
 import { labHook, raceOpts, rideOf } from '../raceOpts';
 import { PAINTS, HATS, BACKS } from '../shop';
-import { cupRaces, isFinale, riderName } from '../cup';
+import { cupRaces, isFinale, purseUp, riderName } from '../cup';
 import { sitting } from '../rebirthRule';
 import { REVENGE_PAY } from '../feud';
 import { usedControl, type SlapCoach, type StartCoach } from '../coach';
 import { t, money } from '../i18n';
-import { stageLabel } from '../names';
+import { ruleLine, stageLabel } from '../names';
 import * as funnel from '../funnel';
 import type { GameFlow } from '../gameFlow';
 import type { Save } from '../meta';
@@ -264,12 +264,24 @@ export class RaceRun {
           ? t('dRaceMut', { name: t(`mut_${w.mutator}`) })
           : ''
         : w.mutator
-          ? t('mutPill', { name: t(`mut_${w.mutator}`) })
-          : w.boss >= 0
-            ? `${t('bossPill', { n: Math.round(BOSS.pay * w.div.prize) })}${cupRaces(save.cup) > 1 ? ` · ${t('x2pts')}` : ''}`
-            : '';
-    // G18a: and the licence class's rule, before the race it changes
-    const rules = [extra, w.rain ? t('ruleRain') : '', w.night ? t('ruleNight') : ''].filter(Boolean).join(' · ');
+          ? // G18b: class S has a twist in every race, and only the week's own pays
+            t(purseUp(save.cup, w) ? 'mutPill' : 'ruleHouse', { name: t(`mut_${w.mutator}`) })
+          : '';
+    // the boss of the cup's last race
+    const n = Math.round(BOSS.pay * w.div.prize);
+    const boss =
+      ev || daily || w.boss < 0
+        ? ''
+        : w.twin
+          ? t('ruleTwin', { n })
+          : `${t('bossPill', { n })}${cupRaces(save.cup) > 1 ? ` · ${t('x2pts')}` : ''}`;
+    // G18a: and the licence class's rules, before the race they change
+    const rules = ruleLine(extra, [
+      boss,
+      w.rain && t('ruleRain'),
+      w.night && t('ruleNight'),
+      w.wrong && t('ruleWrong'),
+    ]);
     // a free race is nobody's cup: the stage's name and the stake, not "race 1 of 4" (3.3.69)
     const league = w.chase
       ? t('shiftPill')

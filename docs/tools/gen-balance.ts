@@ -146,7 +146,19 @@ const fullSteer = C.PLAYER_BASE.steer + L.UPGRADE_STEP.steer * L.UPGRADE_MAX.ste
 const push = (k: number, steer: number) =>
   Math.min(C.BEND.max, C.BEND.push * C.PLAYER_BASE.top ** 2 * k * (C.PLAYER_BASE.steer / steer));
 p(...head('路形', '弯的曲率（1/m）', '峰值上限', `基础车速 ${n(C.PLAYER_BASE.top)} m/s 的峰值推力`, '操控满级'));
-for (const z of ['rookie', 'meadow', 'desert', 'autumn', 'snow', 'dusk', 'harbour', 'lot'] as const) {
+for (const z of [
+  'rookie',
+  'meadow',
+  'desert',
+  'autumn',
+  'snow',
+  'dusk',
+  'harbour',
+  'lot',
+  'airport',
+  'park',
+  'track',
+] as const) {
   const sh = SHAPES[z];
   const top = Math.min(sh.k[1], K_CAP, sh.kCap ?? K_CAP);
   p(

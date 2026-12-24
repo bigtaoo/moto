@@ -14,7 +14,7 @@ export const WORDS = {
   take: 'Take {n}',
   took: 'Back pay: {n}',
   rideHow: 'Each race counts for the ride you raced on. Each level pays {n}.',
-  weaponHow: 'The weapon in your hand at the finish gets all the knockdowns of that race. Each level pays {n}.',
+  weaponHow: 'Each weapon keeps the knockdowns you made with it. Each level pays {n}.',
   roads: 'Cup medals',
   m1: 'Top 3 in the cup',
   m2: 'Cup won',

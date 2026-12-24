@@ -280,4 +280,18 @@ export const ID: Table = {
   cartHit: 'TROLI!',
   intoLift: 'MENABRAK FORKLIFT! +${n}',
   intoPuddle: 'MASUK GENANGAN! +${n}',
+  // G18b
+  div7: 'Landasan Sembilan',
+  div8: 'Pasar Malam Pusing',
+  div9: 'Lapangan Uji',
+  ruleWrong: 'Lawan arah: mobil merah dari depan',
+  ruleTwin: 'Dua bos: hadiah ${n} per bos',
+  ruleHouse: 'Aturan khusus: {name}',
+  crashTug: 'KERETA BAGASI!',
+  crashSled: 'KERETA UJI!',
+  crashWrong: 'ADU BANTENG!',
+  cupHit: 'CANGKIR BERPUTAR!',
+  intoTug: 'KE KERETA BAGASI! +${n}',
+  intoSled: 'KE KERETA UJI! +${n}',
+  intoWrong: 'ADU BANTENG! +${n}',
 };

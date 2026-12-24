@@ -74,8 +74,8 @@ function raise(save: LabSave, r: Room): Note['feats'] {
   return up;
 }
 
-/** One race on its ride, and its knockdowns to the weapon the player crossed the line with: a race knows how many
- *  there were and not what each was made with. The profile's count (`rode`) comes in on its own time: it may have been
+/** One race on its ride, and its knockdowns each to the weapon it was made with (G18b: until then the race did not
+ *  know, and all of them went to the one in hand at the line). The profile's count (`rode`) comes in on its own time: it may have been
  *  a race short when the old one was carried over, and is caught up with here. */
 function count(r: Room, w: NonNullable<Finish['w']>, rode: number): Master[] {
   const up: Master[] = [];
@@ -86,10 +86,10 @@ function count(r: Room, w: NonNullable<Finish['w']>, rode: number): Master[] {
     const now = reached(RIDE_AT, r.rides[ride]);
     if (now > lv) up.push({ ride, lv: now });
   }
-  const weapon = w.player.weapon;
-  if (weapon) {
+  for (const [k, n] of Object.entries(w.kosBy)) {
+    const weapon = k as WeaponKind;
     const lv = reached(WEAPON_AT, r.weapons[weapon]);
-    r.weapons[weapon] += w.kos;
+    r.weapons[weapon] += n;
     const now = reached(WEAPON_AT, r.weapons[weapon]);
     if (now > lv) up.push({ weapon, lv: now });
   }

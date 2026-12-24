@@ -1,5 +1,5 @@
 // What each division's roadside hazard looks like (cows, tumbleweeds, leaves, ice, a burst hydrant), what a licence
-// class's road sends across (G18a: its look comes from that road's own chunk, zones/pack.ts), and the
+// class's road sends across (G18a, G18b: its look comes from that road's own chunk, zones/pack.ts), and the
 // oil slicks poured from the oil can. Built from parts like everything else; the sim decides where they are.
 
 import * as THREE from 'three';
@@ -7,8 +7,9 @@ import type { World } from '../sim/world';
 import type { Hazard } from '../sim/types';
 import { ARM } from '../sim/armKnacks';
 import { HAZARD as H, OIL } from '../sim/fun';
-import { spraying } from '../sim/hazards';
-import { ROAD_HALF } from '../sim/config';
+import { ROAD_HAZARD } from '../sim/roads';
+import { sledAt, spraying } from '../sim/hazards';
+import { ROAD_HALF, TICK_HZ } from '../sim/config';
 import { place } from './road';
 import { rbox, ball } from './rider';
 import { Kit, cached, kitMaterial, toonMaterial } from './toon';
@@ -47,103 +48,6 @@ function cowGeo(): THREE.BufferGeometry {
     });
     return k.build();
   });
-}
-
-const T = (1 + Math.sqrt(5)) / 2;
-const ICO_V = [
-  -1,
-  T,
-  0,
-  1,
-  T,
-  0,
-  -1,
-  -T,
-  0,
-  1,
-  -T,
-  0,
-  0,
-  -1,
-  T,
-  0,
-  1,
-  T,
-  0,
-  -1,
-  -T,
-  0,
-  1,
-  -T,
-  T,
-  0,
-  -1,
-  T,
-  0,
-  1,
-  -T,
-  0,
-  -1,
-  -T,
-  0,
-  1,
-];
-const ICO_F = [
-  0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3,
-  2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1,
-];
-/**
- * A flat-shaded icosahedron of radius `r`. T02 (3.3.118): built by hand because three's IcosahedronGeometry
- * brings PolyhedronGeometry with it, about 1 kB of the first screen for this one tumbleweed core.
- */
-function ico(r: number): THREE.BufferGeometry {
-  const k = r / Math.sqrt(1 + T * T);
-  const pos = new Float32Array(ICO_F.length * 3);
-  ICO_F.forEach((v, i) => {
-    for (let a = 0; a < 3; a++) pos[i * 3 + a] = ICO_V[v * 3 + a] * k;
-  });
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.computeVertexNormals();
-  return g;
-}
-
-/** A tumbleweed: a loose ball of twigs, on y = 0. */
-function weedGeo(): THREE.BufferGeometry {
-  return cached('weed', () => {
-    const k = new Kit(0.02);
-    const r = H.weed.r;
-    k.add(ico(r * 0.8), 0xb08a52, { at: [0, 0, 0] });
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * Math.PI * 2;
-      k.add(new THREE.TorusGeometry(r * 0.85, 0.025, 4, 10), i % 2 ? 0x9a7444 : 0xc49a5c, {
-        rot: [a, a * 1.7, 0],
-        ink: false,
-      });
-    }
-    return k.build();
-  });
-}
-
-/** A red fire hydrant, on y = 0. */
-function hydrantGeo(): THREE.BufferGeometry {
-  return cached('hydrant', () =>
-    new Kit(0.025)
-      .add(new THREE.CylinderGeometry(0.2, 0.24, 0.7, 12), 0xd8322a, { at: [0, 0.35, 0] })
-      .add(ball(0.2, 12), 0xd8322a, { at: [0, 0.72, 0] })
-      .add(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 8).rotateZ(Math.PI / 2), 0xb0241e, { at: [0, 0.52, 0] })
-      .add(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 12), 0xb0241e, { at: [0, 0.04, 0] })
-      .build(),
-  );
-}
-
-/** The spray: a cone from the hydrant's nozzle out across the road, +x along it. */
-function sprayGeo(): THREE.BufferGeometry {
-  return cached('spray', () =>
-    new THREE.ConeGeometry(0.9, H.hydrant.reach, 10, 1, true)
-      .translate(0, -H.hydrant.reach / 2, 0)
-      .rotateZ(Math.PI / 2),
-  );
 }
 
 /** What a slick is poured from: its puddle, then the three bands of its sheen. */
@@ -189,6 +93,8 @@ interface View {
   root: THREE.Object3D;
   spin?: THREE.Object3D;
   spray?: THREE.Mesh;
+  /** G18b: the lamps by a sled's rails, lit while it is about to run. */
+  lit?: THREE.Object3D;
   heard?: boolean;
 }
 /** How far ahead or behind the player a cow or hydrant is heard, m. */
@@ -215,35 +121,57 @@ export class HazardView {
   private readonly own: THREE.Material[] = [];
 
   /**
-   * `cross`: what the road's own chunk sends across it (forklifts, trolleys); without it the cow and the tumbleweed
+   * `cross`: what the road's own chunk sends across it (forklifts, trolleys, baggage trains, teacups, sleds); without it the cow and the tumbleweed
    * stand in. `wet`: the rain's chunk draws the puddles; without it they lie there plain, never unseen.
+   * `late`: the second road's looks and after (roadLate.ts); without it a cow stands in there too.
    */
-  constructor(w: World, cross?: () => THREE.BufferGeometry, wet = false) {
+  constructor(
+    w: World,
+    cross?: (part?: number) => THREE.BufferGeometry,
+    wet = false,
+    late: typeof import('./roadLate') | null = null,
+  ) {
     const patches = w.hazards.filter((h) => h.kind === 'leaves' || h.kind === 'ice');
     if (patches.length) this.group.add(this.patchMesh(patches));
     for (const h of w.hazards) {
       if (h.kind === 'cow') this.add(h, { root: new THREE.Mesh(cowGeo(), kitMaterial()) });
       else if (h.kind === 'lift' || h.kind === 'cart')
         this.add(h, { root: new THREE.Mesh((cross ?? cowGeo)(), kitMaterial()) });
-      else if (h.kind === 'puddle' && !wet) {
+      else if (h.kind === 'tug') this.add(h, { root: new THREE.Mesh((cross ?? cowGeo)(h.w && 1), kitMaterial()) });
+      else if (h.kind === 'sled') {
+        const v: View = { root: new THREE.Mesh((cross ?? cowGeo)(), kitMaterial()) };
+        if (cross) {
+          const rails = new THREE.Mesh(cross(1), kitMaterial());
+          const mat = new THREE.MeshBasicMaterial({ vertexColors: true });
+          this.own.push(mat);
+          v.lit = new THREE.Mesh(cross(2), mat);
+          for (const m of [rails, v.lit]) place(m, 0, 0, h.z, -Math.PI / 2);
+          this.group.add(rails, v.lit);
+        }
+        this.add(h, v);
+      } else if (h.kind === 'puddle' && !wet) {
         const root = new THREE.Mesh(slickGeo(), kitMaterial());
         const len = h.len ?? 0;
         place(root, h.cx, 0.03, h.z + len / 2);
         root.scale.set(h.w / 2, 1, len / 2);
         this.add(h, { root });
-      } else if (h.kind === 'weed') {
-        const spin = new THREE.Mesh(weedGeo(), kitMaterial());
+      } else if (h.kind === 'weed' || h.kind === 'cup') {
+        if (cross) {
+          this.add(h, { root: new THREE.Mesh(cross(), kitMaterial()) });
+          continue;
+        }
+        const spin = new THREE.Mesh((late?.weedGeo ?? cowGeo)(), kitMaterial());
         spin.position.y = H.weed.r;
         const root = new THREE.Group();
         root.add(spin);
         this.add(h, { root, spin });
       } else if (h.kind === 'hydrant') {
         const root = new THREE.Group();
-        const spray = new THREE.Mesh(sprayGeo(), this.sprayMat);
+        const spray = new THREE.Mesh(late?.sprayGeo(), this.sprayMat);
         spray.position.y = 0.52;
         // +x of the cone is sim -side (towards the road): world x is sim -x
         spray.rotation.y = h.side > 0 ? 0 : Math.PI;
-        root.add(new THREE.Mesh(hydrantGeo(), kitMaterial()), spray);
+        root.add(new THREE.Mesh((late?.hydrantGeo ?? cowGeo)(), kitMaterial()), spray);
         place(root, h.x, 0, h.z);
         this.add(h, { root, spray });
       }
@@ -311,6 +239,27 @@ export class HazardView {
           sfx.ui('toot', 0.7 * (1 - dz / EAR) + 0.2);
         }
         place(v.root, lerp(h.px, h.x, alpha), 0, h.z, (-h.side * Math.PI) / 2);
+      } else if (h.kind === 'tug') {
+        // the tug toots for the train; both go from one side straight back to the other, out of sight
+        if (!h.w && !v.heard && dz < EAR) {
+          v.heard = true;
+          sfx.ui('toot', 0.7 * (1 - dz / EAR) + 0.2, 0.8);
+        }
+        const x = Math.abs(h.x - h.px) > 2 ? h.x : lerp(h.px, h.x, alpha);
+        v.root.visible = Math.abs(x) < ROAD_HALF + 2.6;
+        place(v.root, x, 0, h.z, (-h.side * Math.PI) / 2);
+      } else if (h.kind === 'cup') {
+        // round and round, and faster for a while once somebody has given it a push
+        v.root.userData.a = (v.root.userData.a ?? h.id) + dt * (h.t > 0 ? 9 : 2.6);
+        place(v.root, lerp(h.px, h.x, alpha), 0, h.z, v.root.userData.a);
+      } else if (h.kind === 'sled') {
+        const { wait } = sledAt(w.tick, h.phase);
+        if (v.lit)
+          v.lit.visible = wait < ROAD_HAZARD.sled.warn * TICK_HZ && (wait === 0 || Math.floor(this.t * 9) % 2 === 0);
+        // it goes off with a clang, every time
+        if (!wait && !v.heard && dz < EAR * 1.5) sfx.ui('clang', 0.5 * (1 - dz / EAR / 1.5) + 0.1, 0.7);
+        v.heard = !wait;
+        place(v.root, lerp(h.px, h.x, alpha), 0, h.z, -Math.PI / 2);
       } else if (h.kind === 'cart') {
         const x = Math.abs(h.x - h.px) > 2 ? h.x : lerp(h.px, h.x, alpha);
         v.root.visible = h.t === 0 && Math.abs(x) < ROAD_HALF + 1.8;

@@ -78,6 +78,7 @@ function walk(h: Hasher, v: unknown): void {
   for (const k of Object.keys(v as object)) {
     if (k === 'events') continue; // the caller's queue, drained at its own pace
     if (k === 'bend') continue; // World.bend: the course, built once from the seed and never changed
+    if (k === 'kosBy') continue; // World.kosBy: a tally for afterwards, which nothing in the race reads
     h.str(k);
     walk(h, (v as Record<string, unknown>)[k]);
   }

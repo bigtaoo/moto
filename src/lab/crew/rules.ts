@@ -3,8 +3,8 @@
 // player is his twin brother, and wears the crew's bib to prove it.
 //
 // The wingman himself is the sim's own (src/sim/wingman.ts), hired by the race in the pit as he always was
-// (src/pit.ts). What a mate brings is his toughness and his blow, as numbers in the race's block; how he rides
-// is the sim's to know, and it has one way for all of them.
+// (src/pit.ts). What a mate brings is his toughness and his blow, as numbers in the race's block, and his number:
+// each of them rides as he does as a rival, and that is the sim's to know (HABITS there, G18b).
 
 import { event } from '../../funnel';
 import { t } from '../../i18n';
@@ -15,7 +15,7 @@ import { riderLabel } from '../../names';
 import { ROSTER } from '../../sim/config';
 import { VEHICLES } from '../../sim/ladder';
 import { foeOf, raceClass } from '../core/build';
-import type { Add, Finish, LabSave, Rules, Step } from '../core/dept';
+import type { Add, Adds, Finish, LabSave, Rules, Step } from '../core/dept';
 import { price } from '../core/price';
 import { lab } from '../core/run';
 import { type CardId, isRec, part } from '../core/state';
@@ -127,7 +127,7 @@ export function supportOf(save: LabSave, id: number, stars: number): Add {
   return has === 'taken' ? out : { ...out, knack: { two: 100 }, ...(has === 'free' ? { perk2: 'two' } : {}) };
 }
 
-function add(save: LabSave): Add {
+function add(save: LabSave): Adds {
   const { wing, sup } = crewOf(save);
   const [a, b] = sup.map((id) => (id ? supportOf(save, id, starsAt(save, id)) : {}));
   const foe = foeOf(raceClass(lab, save as Save), save.tier);
@@ -137,6 +137,7 @@ function add(save: LabSave): Add {
     ...b,
     wingAttack: Math.round(foe * hit) - 1000,
     wingDefence: Math.round(foe * tough) - 1000,
+    ...(wing ? { mate: wing } : {}),
   };
 }
 

@@ -21,6 +21,11 @@ export async function loadPacks(cls: number): Promise<void> {
   await roads?.loadPacks(cls);
 }
 
+/** The later roads' looks and night's lamps (roadLate.ts), fetched as soon as the sky is up. */
+export let late: typeof import('./roadLate') | null = null;
+/** That fetch: a race built before it lands has no lamps all race long, so an old save's boot waits for it. */
+export let lateReady: Promise<void> = Promise.resolve();
+
 /** Puts the sky and the weather up on the stage, for every race and the launch from now on. */
 export function install(stage: Stage): void {
   const sky = new Sky();
@@ -29,6 +34,9 @@ export function install(stage: Stage): void {
   stage.sky = sky;
   stage.weather = weather;
   festive();
+  lateReady = load('roadLate', () => import('./roadLate'), { loud: false }).then((m) => {
+    late = m;
+  });
 }
 
 /** One race's landmarks and crash-test props, laid out (not yet built: see Landmarks.build). */

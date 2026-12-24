@@ -18,6 +18,7 @@
 // it keeps to + - * /: the bends ease in and out along a polynomial (smootherstep) and the hills are
 // polynomial bumps, where 3.3.99 used sin and cos, which are not bit-identical across engines.
 
+import type { Division } from './ladder';
 import { Prng } from './rng';
 
 type Range = readonly [number, number];
@@ -63,7 +64,7 @@ export const START = 140;
 const BEFORE = 400;
 const AFTER = 1000;
 
-export type Zone = 'meadow' | 'desert' | 'autumn' | 'snow' | 'dusk' | 'harbour' | 'lot';
+export type Zone = Division['env'];
 
 /**
  * The race's road: the zone's own, except in the rookie cup (a new player's first races, the same span as
@@ -145,6 +146,42 @@ export const SHAPES: Record<Zone | 'gentle' | 'rookie', BendShape> = {
     hillL: [90, 130],
     gap: [30, 110],
     crest: 0.85,
+  },
+  // G18b. The airfield: a runway's length dead straight, then one long wide turn onto the next; as flat as roads get
+  airport: {
+    k: [0.0042, 0.0058],
+    bend: [150, 240],
+    straight: [180, 320],
+    sMax: 0.42,
+    flip: 0.45,
+    hillA: [0.4, 1],
+    hillL: [200, 300],
+    gap: [180, 360],
+    crest: 0.5,
+  },
+  // G18b. The funfair: round and round between the rides, one bend straight into the next, up and down with it
+  park: {
+    k: [0.0062, 0.0082],
+    bend: [70, 120],
+    straight: [0, 40],
+    sMax: 0.55,
+    flip: 0.75,
+    hillA: [2, 4],
+    hillL: [130, 190],
+    gap: [10, 80],
+    crest: 0.8,
+  },
+  // G18b. The proving ground: hard corners between short straights, and the hump test in between
+  track: {
+    k: [0.007, 0.0082],
+    bend: [100, 170],
+    straight: [40, 130],
+    sMax: 0.5,
+    flip: 0.6,
+    hillA: [1.4, 2.6],
+    hillL: [100, 140],
+    gap: [40, 160],
+    crest: 0.75,
   },
   // the coast road: long sweepers, nearly flat
   dusk: {

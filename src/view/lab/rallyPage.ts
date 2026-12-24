@@ -26,7 +26,7 @@ import * as R from '../../lab/rally/rules';
 import { dry, picking, rallyOf, type Run } from '../../lab/rally/run';
 import { BACK, cellOf, askedFor, GEAR_AT, LEVELS, STAGES } from '../../lab/rally/table';
 import type { Save } from '../../meta';
-import { stageName } from '../../names';
+import { classRoad } from '../../names';
 import { rewardedReady, showRewarded } from '../../platform';
 import { weekEnd, weekOf } from '../../weekly';
 import { icon } from '../icons';
@@ -91,7 +91,7 @@ export function levelHtml(save: Save, lv: number, bet: number): string {
       }
       <button class="primary rago">${w('go')}</button>
     </div>
-    <div class="rainfo"><div class="cuphead">${w('route')}<small>${tl('wkEnds', { d: Math.floor(hours / 24), h: hours % 24 })}</small></div>${routeHtml(routeOf(weekOf(now), lv), cellOf(lv).cls, -1)}
+    <div class="rainfo"><div class="cuphead">${w('route')}<small>${tl('wkEnds', { d: Math.floor(hours / 24), h: hours % 24 })}</small></div>${routeHtml(routeOf(weekOf(now), lv), cellOf(lv), -1)}
       ${prizes(lv > clear)}<div class="ranote">${w('rule')}</div><div class="ranote">${w('leave')}</div>${bests(save)}</div>`;
 }
 
@@ -107,7 +107,8 @@ export function runHtml(save: Save, r: Run, after: R.Done | null, note: string):
   const offer = R.offerOf(save, addsNow(save));
   const route = routeOf(r.w, r.lv);
   const wear = Math.round(r.wear * 100);
-  const head = `<div class="rahead"><b>${dry(r) ? w('dry') : w('stage', { n: r.at + 1, m: STAGES })}</b><small>${dry(r) ? '' : stageName(route[r.at]?.div ?? 0, 0, 0, cellOf(r.lv).cls)}</small></div>`;
+  const cell = cellOf(r.lv);
+  const head = `<div class="rahead"><b>${dry(r) ? w('dry') : w('stage', { n: r.at + 1, m: STAGES })}</b><small>${dry(r) ? '' : classRoad(route[r.at]?.div ?? 0, cell.cls, cell.tier)}</small></div>`;
   const what = dry(r)
     ? `<button class="primary raad">${icon('play')} ${w('ad')}</button><button class="raend">${w('end')}</button>`
     : offer
@@ -116,7 +117,7 @@ export function runHtml(save: Save, r: Run, after: R.Done | null, note: string):
   const picks = r.picks.map((i, k) => chipHtml(MODS[i], !!MODS[i].curse && k !== r.at - 1)).join('');
   return `<div class="ralead">${after ? doneHtml(after) : ''}${note ? `<div class="ranote warn">${note}</div>` : ''}
       ${head}<div class="rastate">${slipsHtml(r.slips)}<span class="rawear"><span>${w('damage')}</span><i><i style="width:${wear}%"></i></i><b>${wear}%</b></span></div>${what}</div>
-    <div class="rainfo"><div class="cuphead">${w('level', { n: r.lv })}</div>${routeHtml(route, cellOf(r.lv).cls, r.at)}
+    <div class="rainfo"><div class="cuphead">${w('level', { n: r.lv })}</div>${routeHtml(route, cell, r.at)}
       ${picks ? `<div class="cuphead">${w('have')}</div><div class="rachips">${picks}</div>` : ''}
       <div class="rarows"></div>${dry(r) ? '' : `<button class="raquit">${w('quit')}</button>`}</div>`;
 }

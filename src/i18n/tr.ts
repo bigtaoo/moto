@@ -280,4 +280,18 @@ export const TR: Table = {
   cartHit: 'ALIŞVERİŞ ARABALARI!',
   intoLift: 'FORKLİFTE ÇARPTI! +${n}',
   intoPuddle: 'SU BİRİKİNTİSİNE! +${n}',
+  // G18b
+  div7: 'Dokuzuncu Pist',
+  div8: 'Dönme Lunaparkı',
+  div9: 'Test Sahası',
+  ruleWrong: 'Ters yön: kırmızı arabalar karşıdan',
+  ruleTwin: 'İki boss: her biri ${n} ödül',
+  ruleHouse: 'Özel kural: {name}',
+  crashTug: 'BAGAJ TRENİ!',
+  crashSled: 'TEST KIZAĞI!',
+  crashWrong: 'KAFA KAFAYA!',
+  cupHit: 'DÖNEN FİNCAN!',
+  intoTug: 'BAGAJLARA! +${n}',
+  intoSled: 'KIZAĞA! +${n}',
+  intoWrong: 'KAFA KAFAYA! +${n}',
 };

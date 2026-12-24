@@ -59,7 +59,7 @@ describe('which tracks are open', () => {
     expect(roads().map((s) => s.road)).toEqual([5, 6, 5, 6]);
     expect(roads().map((s) => s.name)).toEqual(expect.arrayContaining(['Crane Harbour', 'Trolley Park']));
     save.reborn = 7; // no more roads than there are
-    expect(roads()).toHaveLength(4);
+    expect(roads().map((s) => s.road)).toEqual([5, 6, 7, 8, 9, 5, 6, 7, 8, 9]);
     expect(scenes(save).filter((s) => s.road === undefined)).toEqual(old);
     expect(scenes(save).filter((s) => s.here)).toHaveLength(1);
   });

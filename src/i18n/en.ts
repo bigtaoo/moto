@@ -286,6 +286,20 @@ export const EN = {
   cartHit: 'TROLLEYS!',
   intoLift: 'INTO THE FORKLIFT! +${n}',
   intoPuddle: 'INTO THE PUDDLE! +${n}',
+  // G18b
+  div7: 'Runway Nine',
+  div8: 'Dizzy Funfair',
+  div9: 'Proving Ground',
+  ruleWrong: 'Wrong way: red cars head-on',
+  ruleTwin: 'Two bosses: ${n} bounty each',
+  ruleHouse: 'House rule: {name}',
+  crashTug: 'BAGGAGE TRAIN!',
+  crashSled: 'TEST SLED!',
+  crashWrong: 'HEAD-ON!',
+  cupHit: 'TEACUP SPIN!',
+  intoTug: 'INTO THE BAGGAGE! +${n}',
+  intoSled: 'INTO THE SLED! +${n}',
+  intoWrong: 'HEAD-ON! +${n}',
 };
 
 export type Key = keyof typeof EN;

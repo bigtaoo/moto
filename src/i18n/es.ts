@@ -280,4 +280,18 @@ export const ES: Table = {
   cartHit: '¡CARRITOS!',
   intoLift: '¡CONTRA LA CARRETILLA! +${n}',
   intoPuddle: '¡AL CHARCO! +${n}',
+  // G18b
+  div7: 'Pista Nueve',
+  div8: 'Feria Mareo',
+  div9: 'Campo de pruebas',
+  ruleWrong: 'Contramano: coches rojos de frente',
+  ruleTwin: 'Dos jefes: ${n} por cada uno',
+  ruleHouse: 'Regla de la casa: {name}',
+  crashTug: '¡TREN DE MALETAS!',
+  crashSled: '¡TRINEO DE PRUEBAS!',
+  crashWrong: '¡DE FRENTE!',
+  cupHit: '¡TAZA LOCA!',
+  intoTug: '¡A LAS MALETAS! +${n}',
+  intoSled: '¡AL TRINEO! +${n}',
+  intoWrong: '¡DE FRENTE! +${n}',
 };

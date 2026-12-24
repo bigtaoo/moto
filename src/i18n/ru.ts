@@ -280,4 +280,18 @@ export const RU: Table = {
   cartHit: 'ТЕЛЕЖКИ!',
   intoLift: 'В ПОГРУЗЧИК! +${n}',
   intoPuddle: 'В ЛУЖУ! +${n}',
+  // G18b
+  div7: 'Девятая полоса',
+  div8: 'Парк «Карусель»',
+  div9: 'Испытательный полигон',
+  ruleWrong: 'Встречка: красные машины в лоб',
+  ruleTwin: 'Два босса: по ${n} за каждого',
+  ruleHouse: 'Особое правило: {name}',
+  crashTug: 'БАГАЖНЫЙ ПОЕЗД!',
+  crashSled: 'ТЕСТОВЫЕ САНИ!',
+  crashWrong: 'ЛОБОВОЕ!',
+  cupHit: 'ЗАКРУЖИЛА ЧАШКА!',
+  intoTug: 'В БАГАЖ! +${n}',
+  intoSled: 'ПОД САНИ! +${n}',
+  intoWrong: 'ЛОБОВОЕ! +${n}',
 };

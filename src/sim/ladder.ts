@@ -32,8 +32,8 @@ export const UPGRADE_CAP: readonly { top: number; steer: number; hp: number }[] 
  */
 export interface Division {
   name: string;
-  /** The last two are the licence classes' (roads.ts): no division has them in class D. */
-  env: 'meadow' | 'desert' | 'autumn' | 'snow' | 'dusk' | 'harbour' | 'lot';
+  /** The last five are the licence classes' (roads.ts): no division has them in class D. */
+  env: 'meadow' | 'desert' | 'autumn' | 'snow' | 'dusk' | 'harbour' | 'lot' | 'airport' | 'park' | 'track';
   mind: number;
   traffic: number;
   patrol: number;
@@ -171,14 +171,14 @@ export const ENDLESS = { top: 0.45, mind: 0.02, mindMax: 0.16, hpEvery: 3, traff
  */
 export function stage(div: number, tier: number, plus = 0, cls = 0, road?: number): Stage {
   const slot = Math.max(0, Math.min(DIVISIONS.length - 1, div));
-  const on = roadId(slot, cls, road);
+  const ti = Math.max(0, Math.min(TIERS.length - 1, tier));
+  const n = ti === TIERS.length - 1 ? Math.max(0, Math.floor(plus)) : 0;
+  const on = roadId(slot, cls, road, ti, n);
   const at = DIVISIONS[slot];
   const { name, env, ramps, works, cuts } = on < OLD_ROADS ? DIVISIONS[on] : NEW_ROADS[on - OLD_ROADS];
   // the road under the slot's own numbers; key for key what the division is when it is its own road
   const d = on === slot ? at : { ...at, name, env, ramps, works, cuts };
-  const ti = Math.max(0, Math.min(TIERS.length - 1, tier));
   const t = TIERS[ti];
-  const n = ti === TIERS.length - 1 ? Math.max(0, Math.floor(plus)) : 0;
   const E = ENDLESS;
   return {
     ...d,

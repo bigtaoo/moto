@@ -8,9 +8,9 @@ import type { RallyKey } from '../../i18n/lab/rally/en.rally';
 import { tl } from '../../i18n/late';
 import type { Add } from '../../lab/core/dept';
 import type { Mod } from '../../lab/rally/mods';
-import { GEAR_AT, SLIPS } from '../../lab/rally/table';
+import { type cellOf, GEAR_AT, SLIPS } from '../../lab/rally/table';
 import type { Stage } from '../../lab/rally/route';
-import { stageName } from '../../names';
+import { classRoad } from '../../names';
 import { knackText } from '../../rideText';
 import type { WeaponKind } from '../../sim/config';
 import { icon } from '../icons';
@@ -95,13 +95,13 @@ export function offerHtml(m: Mod, i: number): string {
 export const chipHtml = (m: Mod, spent: boolean): string =>
   `<span class="rachip ${m.curse ? 'curse' : m.kind}${spent ? ' spent' : ''}">${face(m).name}</span>`;
 
-/** The eight stages of a level of licence class `cls`, `at` of them behind the run (-1: none under way). */
-export function routeHtml(route: readonly Stage[], cls: number, at: number): string {
+/** The eight stages of a level (its licence class and season), `at` of them behind the run (-1: none under way). */
+export function routeHtml(route: readonly Stage[], { cls, tier }: ReturnType<typeof cellOf>, at: number): string {
   return `<ol class="raroute">${route
     .map((s, i) => {
       const now = i < at ? 'done' : i === at ? 'here' : '';
       const mark = i < at ? icon('star') : GEAR_AT.includes(i + 1) ? icon('bag') : '';
-      return `<li class="${now}"${i === at ? ' aria-current="step"' : ''}><b>${i + 1}${mark}</b><span>${stageName(s.div, 0, 0, cls)}</span></li>`;
+      return `<li class="${now}"${i === at ? ' aria-current="step"' : ''}><b>${i + 1}${mark}</b><span>${classRoad(s.div, cls, tier)}</span></li>`;
     })
     .join('')}</ol>`;
 }

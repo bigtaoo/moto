@@ -21,26 +21,35 @@ const marks = (w: World, b: Rider, move: BossMove): Rider[] =>
       Math.abs(o.x - b.x) < M.side,
   );
 
+/** The two clocks of one boss: the World's own for the first, World.twin's for a second. */
+type Clocks = Pick<World, 'bossT' | 'bossCd'>;
+
 /** Each tick, after the hazards. */
 export function updateBoss(w: World): void {
   if (w.boss < 0) return;
-  const b = w.riders[w.boss];
   const move = M.by[w.div.env];
-  if (w.bossCd > 0) w.bossCd--;
+  tick(w, w, w.riders[w.boss], move);
+  if (w.twin) tick(w, w.twin, w.riders[w.twin.id], M.twin[move]);
+}
+
+function tick(w: World, k: Clocks, b: Rider, move: BossMove): void {
+  if (k.bossCd > 0) k.bossCd--;
   if (b.state !== 'ride' || b.finished) {
-    w.bossT = 0; // knocked off mid wind-up: the move is lost
+    k.bossT = 0; // knocked off mid wind-up: the move is lost
     return;
   }
-  if (w.bossT > 0) {
-    if (--w.bossT === 0) act(w, b, move);
-  } else if (w.bossCd === 0 && w.tick % 6 === 0 && marks(w, b, move).length) {
-    w.bossT = M.wind;
+  if (k.bossT > 0) {
+    if (--k.bossT === 0) {
+      k.bossCd = M.cd * C.TICK_HZ;
+      act(w, b, move);
+    }
+  } else if (k.bossCd === 0 && w.tick % 6 === 0 && marks(w, b, move).length) {
+    k.bossT = M.wind;
     w.events.push({ type: 'bossWind', rider: b.id, move });
   }
 }
 
 function act(w: World, b: Rider, move: BossMove): void {
-  w.bossCd = M.cd * C.TICK_HZ;
   const z = b.z - M.drop;
   const put = (x: number, cone: boolean) =>
     w.slicks.push({ id: w.nextId++, x: w.road.clampX(x, z), z, by: b.id, t: OIL.life, cone });

@@ -6,7 +6,7 @@ import { className } from '../../i18n/lab';
 import type { RowCtx } from '../../lab/core/dept';
 import type { Master, Note } from '../../lab/trophy/rules';
 import { CLEAN, TROPHY_AT } from '../../lab/trophy/table';
-import { stageName } from '../../names';
+import { classRoad } from '../../names';
 import { rideName } from '../../rideText';
 import { icon } from '../icons';
 import { cup, featText, medal, w, weaponName } from './trophyArt';
@@ -29,7 +29,7 @@ export function row(c: RowCtx): HTMLElement | null {
       ? [
           line(
             medal(m.n, true),
-            `${m.cls ? `${className(m.cls)} · ` : ''}${stageName(m.div, 0, 0, m.cls)}: ${w(`m${m.n}` as 'm3', { n: CLEAN })}`,
+            `${m.cls ? `${className(m.cls)} · ` : ''}${classRoad(m.div, m.cls)}: ${w(`m${m.n}` as 'm3', { n: CLEAN })}`,
           ),
         ]
       : []),

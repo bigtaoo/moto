@@ -4,7 +4,8 @@
 
 import { cupRaces, isFinale } from './cup';
 import { fitted } from './tune';
-import { raceMutator } from './sim/fun';
+import { raceMutator, standing } from './sim/fun';
+import { CLASS_RULES } from './sim/roads';
 import { dailyOpts } from './dailyDay';
 import { VEHICLES } from './sim/ladder';
 import { today } from './daily';
@@ -20,7 +21,7 @@ export const PIT_HEAT = 0;
 export const LAB_FROM = 4;
 
 /** What the crash lab puts into a race of the career (G03): the player's numbers and the rivals' class. */
-export type LabBlock = Pick<WorldOpts, 'build' | 'cls' | 'arms'>;
+export type LabBlock = Pick<WorldOpts, 'build' | 'cls' | 'arms' | 'mate'>;
 
 /** G17: what the lab is told of the race it is asked about. */
 export interface RaceIn {
@@ -79,6 +80,19 @@ export function rideOf(save: Save): number {
   return typeof trial === 'number' && VEHICLES[trial] ? trial : save.garage.cur;
 }
 
+/**
+ * G18b: the licence class's rules that are a race's options rather than the sim's own to turn on (roads.ts
+ * CLASS_RULES): a second boss in a cup's last race, though not in a cup of one -- the exam and the skip have one
+ * examiner -- and a mutator in every race. `n`: which shift of the evening it is.
+ */
+function classTwists(save: Save, cls: number, chase: boolean, n: number): Partial<WorldOpts> {
+  const { two, twist } = CLASS_RULES[cls];
+  return {
+    ...(two && !chase && isFinale(save.cup) && cupRaces(save.cup) > 1 ? { twin: true } : null),
+    ...(twist ? { mutator: standing(chase ? n : save.cup.race, gameNow(), chase) } : null),
+  };
+}
+
 export function raceOpts(save: Save, m: RaceMode): WorldOpts {
   // the day's race is built from the day and nothing else: the same race for everyone who rides it
   if (m.daily) return { ...dailyOpts(today()), length: m.length };
@@ -93,6 +107,9 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
   const ev = m.free?.ev;
   if (ev) return eventOpts(save, m, ev);
   const ride = side ? save.garage.cur : rideOf(save);
+  // G03: the cup and the shift ride on what the lab has built. A free race does not: friends dare each other
+  // on its road (src/dare.ts), so it is the same for everyone, as the daily and the event board are
+  const block = m.free ? null : labHook.block?.(save, save.tier, { chase: m.chase, ride });
   return {
     seed: m.chase ? seed + 5003 * m.n : m.free ? seed + 7919 * m.n : seed,
     chase: m.chase,
@@ -114,8 +131,7 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
     // the pit's bribe and teammate (src/pit.ts) are bought for the cup's next race, and only it
     heatCap: !side && save.pit.bribe ? PIT_HEAT : undefined,
     wingman: !side && save.pit.mate === true,
-    // G03: the cup and the shift ride on what the lab has built. A free race does not: friends dare each other
-    // on its road (src/dare.ts), so it is the same for everyone, as the daily and the event board are
-    ...(m.free ? null : labHook.block?.(save, save.tier, { chase: m.chase, ride })),
+    ...block,
+    ...(block?.cls ? classTwists(save, block.cls, m.chase, m.n) : null),
   };
 }

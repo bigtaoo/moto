@@ -44,6 +44,7 @@ export type Total = Record<Key, number> & {
   knack: Record<OldPerk, number> & Partial<Record<RidePerk, number>>;
   perk2: Perk | null;
   arms?: ArmAdds;
+  mate?: number;
 };
 
 const num = (n: number | undefined): number => (Number.isFinite(n) ? (n as number) : 0);
@@ -54,6 +55,7 @@ export function total(adds: readonly Adds[]): Total {
   for (const k of KNACKS) t.knack[k] = adds.reduce((n, a) => n + num(a.knack?.[k]), 0);
   for (const a of adds) {
     if (a.perk2) t.perk2 = a.perk2;
+    if (a.mate) t.mate = a.mate;
     if (a.arms) t.arms = { ...t.arms, ...a.arms };
     for (const k of RIDE_PERKS) if (a.knack?.[k]) t.knack[k] = (t.knack[k] ?? 0) + num(a.knack[k]);
   }
@@ -203,9 +205,11 @@ export function blockOf(lab: Lab, save: Save, tier: number, now: number, race?: 
   const adds = lab.adds(save, now, race).map((a) => a.add);
   if (cls === undefined && !adds.length) return null;
   const foe = foeOf(cls, tier);
+  const sum = total(adds);
   return {
-    build: toBuild(against(total(adds), foeNow(save, cls, tier) / foe), cls ?? 0, foe),
+    build: toBuild(against(sum, foeNow(save, cls, tier) / foe), cls ?? 0, foe),
     ...(cls === undefined ? {} : { cls }),
     ...(cls ? { arms: cls } : {}), // the class's weapons on the road (G17)
+    ...(sum.mate ? { mate: sum.mate } : {}), // the sim reads it when he is hired
   };
 }

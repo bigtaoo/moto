@@ -119,6 +119,63 @@ const STRIP = 7;
 const STRIP_COLOR = { cones: 0xff8a2a, oil: 0x6a4ad0, buggy: 0x3a78ff, ice: 0x8ad8ff, foam: 0xffffff } as const;
 const o = new THREE.Object3D();
 
+/** One boss' wind-up: the strip of road behind it that its move threatens, and what it holds up. */
+class Windup {
+  readonly group = new THREE.Group();
+  private readonly mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
+  private readonly strip = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    this.mat,
+    STRIP,
+  );
+  private prop: THREE.Mesh | null = null;
+  private t = 0;
+
+  constructor() {
+    this.strip.frustumCulled = false;
+    this.group.visible = false;
+    this.group.add(this.strip);
+  }
+
+  /** `left`: the ticks until rider `id` lets `move` go, 0 when it isn't winding up. */
+  update(
+    w: World,
+    M: typeof BOSS_MOVE,
+    id: number,
+    left: number,
+    move: BossMove,
+    dt: number,
+    alpha: number,
+    heads: readonly { readonly root: THREE.Object3D }[],
+  ): void {
+    this.t += dt;
+    const b = w.riders[id];
+    this.group.visible = !!b && left > 0;
+    if (!b || left <= 0) return;
+    const k = 1 - left / M.wind;
+    this.mat.color.setHex(STRIP_COLOR[move]);
+    this.mat.opacity = 0.18 + 0.22 * k + 0.12 * Math.sin(this.t * 18);
+    const bz = b.pz + (b.z - b.pz) * alpha;
+    const len = (M.back[1] - M.back[0]) / STRIP;
+    for (let i = 0; i < STRIP; i++) {
+      place(o, b.x, 0.05, bz - M.back[0] - (i + 0.5) * len);
+      o.scale.set(M.side * 2, 1, len * 0.9);
+      o.updateMatrix();
+      this.strip.setMatrixAt(i, o.matrix);
+    }
+    this.strip.instanceMatrix.needsUpdate = true;
+    const geo = propGeo(move);
+    if (!this.prop) this.group.add((this.prop = new THREE.Mesh(geo, kitMaterial())));
+    this.prop.geometry = geo;
+    const head = heads[id]?.root;
+    if (!head) return;
+    this.prop.position.copy(head.position);
+    this.prop.position.y += 2.5 + 0.15 * Math.sin(this.t * 10);
+    this.prop.rotation.y = this.t * 3;
+    this.prop.scale.setScalar(0.8 + 0.4 * k);
+  }
+}
+
 /** One race's §3.3.110 effects. note() every event; update() every frame. */
 export class GearFx {
   readonly group = new THREE.Group();
@@ -126,12 +183,10 @@ export class GearFx {
   private readonly ice = new Set<number>();
   /** The ids on the road this frame, kept between frames (§3.3.120: no new Set a frame). */
   private readonly seen = new Set<number>();
-  private readonly strip: THREE.InstancedMesh;
-  private readonly stripMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
-  private prop: THREE.Mesh | null = null;
+  private readonly wind = new Windup();
+  private wind2: Windup | null = null;
   private flights: { mesh: THREE.Mesh; from: [number, number]; to: number; t: number; miss: boolean }[] = [];
   private readonly foam: HTMLDivElement;
-  private t = 0;
   /** G17: the licence classes' weapons at work, once their chunk is here. */
   private arms: ArmFx | null = null;
 
@@ -140,10 +195,7 @@ export class GearFx {
     private readonly heads: readonly { readonly root: THREE.Object3D }[],
     private readonly k: Tables,
   ) {
-    this.strip = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), this.stripMat, STRIP);
-    this.strip.frustumCulled = false;
-    this.strip.visible = false;
-    this.group.add(this.strip);
+    this.group.add(this.wind.group);
     const f = (this.foam = document.createElement('div'));
     f.style.cssText =
       'position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;' +
@@ -192,7 +244,7 @@ export class GearFx {
     const n = Math.ceil(this.k.iceLen / 2);
     const m = new THREE.InstancedMesh(
       cached('gear:ice', () => new THREE.BoxGeometry(this.k.M.iceW, 0.03, 2.02)),
-      this.stripMat.clone(),
+      new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }),
       n,
     );
     (m.material as THREE.MeshBasicMaterial).opacity = 0.8;
@@ -210,7 +262,6 @@ export class GearFx {
   update(dt: number, alpha: number): void {
     const w = this.w;
     const M = this.k.M;
-    this.t += dt;
     if (!this.arms && armsHere()) {
       this.arms = armsHere()?.armFx(w, this.k) ?? null;
       if (this.arms) this.group.add(this.arms.group);
@@ -235,36 +286,12 @@ export class GearFx {
         this.cones.delete(id);
       }
     // the wind-up: the road it threatens lights up behind the boss, and the boss holds up what is coming
-    const b = w.boss >= 0 ? w.riders[w.boss] : null;
-    const winding = !!b && w.bossT > 0;
-    this.strip.visible = winding;
-    if (this.prop) this.prop.visible = winding;
-    if (b && winding) {
-      const move = M.by[w.div.env];
-      const k = 1 - w.bossT / M.wind;
-      this.stripMat.color.setHex(STRIP_COLOR[move]);
-      this.stripMat.opacity = 0.18 + 0.22 * k + 0.12 * Math.sin(this.t * 18);
-      const bz = b.pz + (b.z - b.pz) * alpha;
-      const len = (M.back[1] - M.back[0]) / STRIP;
-      for (let i = 0; i < STRIP; i++) {
-        place(o, b.x, 0.05, bz - M.back[0] - (i + 0.5) * len);
-        o.scale.set(M.side * 2, 1, len * 0.9);
-        o.updateMatrix();
-        this.strip.setMatrixAt(i, o.matrix);
-      }
-      this.strip.instanceMatrix.needsUpdate = true;
-      if (!this.prop || this.prop.geometry !== propGeo(move)) {
-        this.prop?.removeFromParent();
-        this.prop = new THREE.Mesh(propGeo(move), kitMaterial());
-        this.group.add(this.prop);
-      }
-      const head = this.heads[b.id]?.root;
-      if (head) {
-        this.prop.position.copy(head.position);
-        this.prop.position.y += 2.5 + 0.15 * Math.sin(this.t * 10);
-        this.prop.rotation.y = this.t * 3;
-        this.prop.scale.setScalar(0.8 + 0.4 * k);
-      }
+    const move = M.by[w.div.env];
+    this.wind.update(w, M, w.boss, w.bossT, move, dt, alpha, this.heads);
+    // G18b: of two bosses the second has a move of its own
+    if (w.twin) {
+      if (!this.wind2) this.group.add((this.wind2 = new Windup()).group);
+      this.wind2.update(w, M, w.twin.id, w.twin.bossT, M.twin[move], dt, alpha, this.heads);
     }
     // thrown cones in flight
     this.flights = this.flights.filter((f) => {

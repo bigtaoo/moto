@@ -126,12 +126,12 @@ describe('challenge codes', () => {
   });
 
   it('carries a licence class’s road, and no road past the last (G18a)', () => {
-    for (const road of [5, 6]) {
+    for (const road of [5, 6, 7, 8, 9]) {
       const d = { daily: false, seed: 4242, div: trackOf({ div: 0, road }), tier: 2, val: 900 };
       expect(d.div).toBe(road);
       expect(readDare(dareCode(d))).toEqual(d);
     }
-    expect(readDare(dareCode({ daily: false, seed: 4242, div: 7, tier: 2, val: 900 }))).toBeNull();
+    expect(readDare(dareCode({ daily: false, seed: 4242, div: 10, tier: 2, val: 900 }))).toBeNull();
   });
 
   it('keeps and plays back a ghost of a licence class’s road (G18a)', () => {

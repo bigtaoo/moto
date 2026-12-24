@@ -280,4 +280,18 @@ export const JA: Table = {
   cartHit: 'カートの列！',
   intoLift: 'フォークリフトへドン！ +${n}',
   intoPuddle: '水たまりへドン！ +${n}',
+  // G18b
+  div7: '9番滑走路',
+  div8: 'ぐるぐる遊園地',
+  div9: '衝突実験場',
+  ruleWrong: '逆走：赤い車が正面から',
+  ruleTwin: 'ボス2人：賞金は各${n}',
+  ruleHouse: '特別ルール：{name}',
+  crashTug: '手荷物カーに激突！',
+  crashSled: '実験ソリに激突！',
+  crashWrong: '正面衝突！',
+  cupHit: 'ティーカップでくるくる！',
+  intoTug: '手荷物カーへ！+${n}',
+  intoSled: '実験ソリへ！+${n}',
+  intoWrong: '正面衝突！+${n}',
 };

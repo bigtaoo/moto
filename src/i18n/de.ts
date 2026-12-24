@@ -280,4 +280,18 @@ export const DE: Table = {
   cartHit: 'EINKAUFSWAGEN!',
   intoLift: 'GEGEN DEN STAPLER! +${n}',
   intoPuddle: 'IN DIE PFÜTZE! +${n}',
+  // G18b
+  div7: 'Startbahn Neun',
+  div8: 'Drehwurm-Kirmes',
+  div9: 'Crashtest-Gelände',
+  ruleWrong: 'Falschfahrer: rote Autos frontal',
+  ruleTwin: 'Zwei Bosse: je ${n} Kopfgeld',
+  ruleHouse: 'Hausregel: {name}',
+  crashTug: 'GEPÄCKZUG!',
+  crashSled: 'TESTSCHLITTEN!',
+  crashWrong: 'FRONTAL!',
+  cupHit: 'TASSENKARUSSELL!',
+  intoTug: 'INS GEPÄCK! +${n}',
+  intoSled: 'IN DEN SCHLITTEN! +${n}',
+  intoWrong: 'FRONTAL! +${n}',
 };

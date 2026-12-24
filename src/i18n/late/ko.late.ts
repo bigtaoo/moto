@@ -478,4 +478,8 @@ export const LATE: LateTable = {
   hz_lift: '지게차',
   hz_cart: '폭주 카트',
   hz_puddle: '빗물 웅덩이',
+  // G18b
+  hz_tug: '수하물 열차',
+  hz_cup: '거대 찻잔',
+  hz_sled: '시험 썰매',
 };

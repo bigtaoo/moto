@@ -95,7 +95,7 @@ export const careerPrize = (save: Save): number => L.stage(save.div, save.tier, 
 export const freeEdge = (prize: number, at: number): number => Math.round(Math.min(1, prize / at) * 10) / 10;
 
 /** Every track open to the player: all of an earlier season, and this one as far as they have got; and in each of
- *  those seasons the roads the licence has brought so far (G18a), the harbour from class C and the car park from B. */
+ *  those seasons the roads the licence has brought so far (G18a), from the harbour in class C to the proving ground in SS (G18b). */
 export function scenes(save: Save): Scene[] {
   const at = careerPrize(save);
   const out: Scene[] = [];

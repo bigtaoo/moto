@@ -39,6 +39,8 @@ interface Race {
   kos?: number;
   ride?: number;
   weapon?: WeaponKind | null;
+  /** What each weapon put down; all of `kos` with `weapon` unless told. */
+  kosBy?: Partial<Record<WeaponKind, number>>;
 }
 /** A race at the flag, as much of it as the room reads. Rider 0 is the player; the rest take the places left. */
 function finish(r: Race): Finish {
@@ -50,6 +52,7 @@ function finish(r: Race): Finish {
     player: { place: places[0], weapon: r.weapon ?? null },
     vehicle: r.ride ?? 0,
     kos: r.kos ?? 0,
+    kosBy: r.kosBy ?? (r.weapon ? { [r.weapon]: r.kos ?? 0 } : {}),
   } as unknown as Finish['w'];
   const base = { kind: r.kind ?? 'cup', share: 1, w, place: places[0], falls: r.falls ?? 5 } as const;
   return { ...base, paid: 0, extra: 0, data: 0, now: 0 };
@@ -170,7 +173,7 @@ describe('the lists', () => {
 });
 
 describe('a race', () => {
-  it('counts one on its ride and gives its knockdowns to the weapon in hand', () => {
+  it('counts one on its ride and gives its knockdowns to the weapon they were made with', () => {
     const s = open(save());
     const cash = s.cash;
     for (let i = 0; i < 3; i++) run(s, { ride: 2, kos: 4, weapon: 'bat' });
@@ -181,6 +184,14 @@ describe('a race', () => {
     expect(s.cash - cash).toBe(3 * T.MASTER_CASH);
     expect(run(s, { ride: 2, kos: 30 })).toMatchObject({ master: [], cash: 0 });
     expect(read(s).weapons.bat).toBe(12);
+  });
+
+  it('shares its knockdowns out among the weapons that made them, whatever is in hand at the line (G18b)', () => {
+    const s = open(save());
+    const n = run(s, { kos: 9, weapon: 'mop', kosBy: { bat: 5, pan: 2 } });
+    const r = read(s);
+    expect([r.weapons.bat, r.weapons.pan, r.weapons.mop]).toEqual([5, 2, 0]);
+    expect(n.master).toEqual([{ weapon: 'bat', lv: 1 }]);
   });
 
   it('says every level it brought, and pays by the class', () => {

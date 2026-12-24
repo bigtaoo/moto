@@ -280,4 +280,18 @@ export const VI: Table = {
   cartHit: 'XE ĐẨY!',
   intoLift: 'ĐÂM VÀO XE NÂNG! +${n}',
   intoPuddle: 'LAO VÀO VŨNG NƯỚC! +${n}',
+  // G18b
+  div7: 'Đường băng Số Chín',
+  div8: 'Hội Chợ Quay Cuồng',
+  div9: 'Bãi thử va chạm',
+  ruleWrong: 'Ngược chiều: xe đỏ lao tới',
+  ruleTwin: 'Hai trùm: thưởng ${n} mỗi trùm',
+  ruleHouse: 'Luật riêng: {name}',
+  crashTug: 'XE KÉO HÀNH LÝ!',
+  crashSled: 'XE TRƯỢT THỬ NGHIỆM!',
+  crashWrong: 'ĐỐI ĐẦU!',
+  cupHit: 'TÁCH TRÀ XOAY!',
+  intoTug: 'VÀO XE HÀNH LÝ! +${n}',
+  intoSled: 'VÀO XE TRƯỢT! +${n}',
+  intoWrong: 'ĐỐI ĐẦU! +${n}',
 };

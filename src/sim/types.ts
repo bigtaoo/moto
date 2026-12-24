@@ -6,7 +6,19 @@ import type { Mutator } from './fun';
 import type { OwnKnack } from './rideKnacks';
 
 export type Side = -1 | 1;
-export type CrashCause = 'ko' | 'car' | 'wall' | 'cones' | 'oil' | 'cow' | 'lift' | 'puddle' | 'bag';
+export type CrashCause =
+  | 'ko'
+  | 'car'
+  | 'wall'
+  | 'cones'
+  | 'oil'
+  | 'cow'
+  | 'lift'
+  | 'puddle'
+  | 'bag'
+  | 'tug'
+  | 'sled'
+  | 'wrong';
 /** What a shove can put a rider into. */
 export type ShoveInto = Exclude<CrashCause, 'ko'>;
 /** A rival's habit (src/sim/traits.ts); 'none' for the player and the thugs. */
@@ -162,11 +174,11 @@ export interface Rider {
  */
 export interface Hazard {
   id: number;
-  kind: 'cow' | 'weed' | 'leaves' | 'ice' | 'hydrant' | 'lift' | 'cart' | 'puddle';
+  kind: 'cow' | 'weed' | 'leaves' | 'ice' | 'hydrant' | 'lift' | 'cart' | 'puddle' | 'tug' | 'cup' | 'sled';
   x: number;
   px: number;
   z: number;
-  /** Where a cow wanders about, and a patch's width. */
+  /** Where a cow wanders about, and a patch's width (in a baggage train: which of it this is, 0 the tug). */
   cx: number;
   w: number;
   side: Side;
@@ -216,6 +228,8 @@ export interface Car {
   color: number;
   /** The player already passed it close (a near miss counts once a car). */
   brushed: boolean;
+  /** Coming the wrong way up the riders' own lanes (wrongWay.ts); absent on every other car. */
+  wrong?: true;
 }
 
 export interface Pickup {
@@ -412,12 +426,16 @@ export interface WorldOpts {
   chase?: boolean;
   /** The cup's last race: one rival is the boss. */
   boss?: boolean;
-  /** This week's twist (src/sim/fun.ts). */
+  /** ...and a second one beside it: a cup's last race from licence class A up (roads.ts CLASS_RULES `two`). */
+  twin?: boolean;
+  /** This week's twist (src/sim/fun.ts), or the one a class rides under in every race. */
   mutator?: Mutator;
   /** Security was bribed (src/pit.ts): the heat never climbs past this (LAW.HEAT.max when absent). */
   heatCap?: number;
   /** A teammate hired at the pit rides with the player and blocks for them (src/sim/wingman.ts). */
   wingman?: boolean;
+  /** Which of the crew that is, by roster number: he rides his own way (wingman.ts HABITS). Absent: plain Mate. */
+  mate?: number;
   /**
    * Multiplayer (§3.3.138): the human seats past seat 0 (whose ride is `vehicle`, `weapon` and `upgrades`),
    * 1-7 of them; the AI rivals fill the rest of the grid. Absent or empty: single player. A multiplayer race

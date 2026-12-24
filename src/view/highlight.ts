@@ -111,7 +111,7 @@ export class Highlight {
           e.speed,
           e.vx,
           Math.random,
-          e.cause === 'car' ? 1.45 : e.cause === 'wall' || e.cause === 'cones' ? 1.2 : 1,
+          e.cause === 'car' || e.cause === 'wrong' ? 1.45 : e.cause === 'wall' || e.cause === 'cones' ? 1.2 : 1,
         );
         if (e.arm) v.note(e); // G17: a weapon's own fall
         if (e.cause === 'cones') v.scatterCones(r.x, r.z);

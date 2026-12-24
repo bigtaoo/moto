@@ -129,6 +129,12 @@ describe('the record', () => {
     expect(crewOf(make({ crew: { signed: [1, 2], wing: 0, sup: [2, 2] } })).sup).toEqual([2, 0]);
   });
 
+  it('sends the race his number when somebody signed rides beside the player, and nothing for Mate', () => {
+    const crew = { signed: [4, 7], mate: true, wing: 7, sup: [0, 0] };
+    expect(rules.add?.(make({ crew }), 0)).toMatchObject({ mate: 7 });
+    expect(rules.add?.(make({ crew: { ...crew, wing: 0 } }), 0)).not.toHaveProperty('mate');
+  });
+
   it('outlives a promotion: the members, their stars and the scores', () => {
     const s = make({
       crew: { signed: [1, 7], mate: true, wing: 7, sup: [1, 0], feuds: [0, 3, 2, 0, 0, 0, 0, 4] },

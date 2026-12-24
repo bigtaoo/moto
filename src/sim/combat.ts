@@ -13,6 +13,7 @@ import { PERK } from './ladder';
 import { land } from './build';
 import { bagTakes } from './rideKnacks';
 import { ARM, armFx, armReach, loaded, spend, strikeExtra, swung } from './armKnacks';
+import { HABITS } from './wingman';
 import { knack, seatOf, type Seat } from './seats';
 
 /** The player and the teammate they hired never land a blow on each other (src/sim/wingman.ts). */
@@ -212,7 +213,10 @@ function strike(w: World, r: Rider, victim: Rider, counter: boolean): void {
     power: r.power,
   });
   if (r.isPlayer && patrolSees(w, r)) addHeat(w, ko ? LAW.HEAT.hit + LAW.HEAT.down : LAW.HEAT.hit);
-  if (ko) return knockOff(w, victim, r);
+  if (ko) {
+    if (r.id === 0 && r.weapon) w.countArm(r.weapon);
+    return knockOff(w, victim, r);
+  }
   // the blow can knock their weapon loose: an empty hand takes it, an armed one knocks it to the road
   const loose = counter ? 1 : r.isPlayer ? C.STEAL.player + armFx(w, r, 'steal') * 1e-3 : C.STEAL.ai;
   if (victim.weapon && !armFx(w, victim, 'keep') && w.combatRng.float() < loose) {
@@ -345,7 +349,8 @@ export function updatePickups(w: World): void {
   for (let i = w.pickups.length - 1; i >= 0; i--) {
     const k = w.pickups[i];
     for (const r of w.riders) {
-      if (r.state !== 'ride' || r.finished || r.thug || r.ally) continue;
+      // a teammate leaves them for the player, but for the one who lives off them (wingman.ts)
+      if (r.state !== 'ride' || r.finished || r.thug || (r.ally && !HABITS[w.mate ?? 0]?.forage)) continue;
       // the test scooter's knack: it picks things up from further off (src/sim/ladder.ts PERK)
       const m = knack(w, r, 'magnet') * PERK.magnet || 1;
       if (Math.abs(r.x - k.x) < 1.2 * m && Math.abs(r.z - k.z) < 1.6 * m) {
