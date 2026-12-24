@@ -23,6 +23,7 @@ import { tl, type LateKey } from '../i18n/late';
 import { money } from '../i18n';
 import { today } from '../daily';
 import { icon, type IconName } from './icons';
+import { twinName, wingOf } from '../lab/crew/record';
 import type { GarageActions } from './garage';
 
 const DEALS: DealKind[] = ['podium', 'kos', 'clean'];
@@ -62,7 +63,12 @@ function row(save: Save, k: Service, name: LateKey, tip?: LateKey): string {
   const on = k === 'plate' ? plateOn(save) : p[k] === true;
   const label =
     on && k !== 'plate' ? tl('booked') : `${money(price(save, k))}${fromShow(k) ? '<em class="sh"></em>' : ''}`;
-  const left = k === 'plate' && on ? ` <em class="rec">${tl('plateLeft', { n: (p.plate ?? 0) - today() })}</em>` : '';
+  // G13: the hire is whoever has the wingman's post in the crew
+  const who = k === 'mate' ? twinName(wingOf(save)) : '';
+  const left =
+    k === 'plate' && on
+      ? ` <em class="rec">${tl('plateLeft', { n: (p.plate ?? 0) - today() })}</em>`
+      : who && ` <em class="rec">${who}</em>`;
   return `<div class="up pit${on ? ' on' : ''}">${pic(k)}${words(tl(name) + left, tip ? tl(tip) : '')}
     <button data-pit="${k}"${can(save, k) ? '' : ' disabled'}>${label}</button></div>`;
 }

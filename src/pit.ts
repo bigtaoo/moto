@@ -39,6 +39,8 @@ export interface Pit {
   deal?: Deal;
   bribe?: boolean;
   mate?: boolean;
+  /** G13: a teammate was hired once; the crew has him from then on (src/lab/crew/record.ts `mateIn`). */
+  hired?: boolean;
   /** Knockdowns per race, in tenths: a running mean the knockdown deal sets its target from. */
   pace?: number;
 }
@@ -120,7 +122,7 @@ export const stakeOf = (save: Save): number => ten(PIT.stake * paysAt(save));
 /** The save's pit, with anything a bad save put there cleared away. */
 export function pitOf(save: Save): Pit {
   const p = save.pit;
-  for (const k of ['insure', 'fx', 'intro', 'bribe', 'mate'] as const) if (p[k] !== true) delete p[k];
+  for (const k of ['insure', 'fx', 'intro', 'bribe', 'mate', 'hired'] as const) if (p[k] !== true) delete p[k];
   if (!Number.isInteger(p.plate) || (p.plate as number) <= 0) delete p.plate;
   if (!Number.isInteger(p.pace) || (p.pace as number) < 0) delete p.pace;
   const d = p.deal;
@@ -159,6 +161,7 @@ export function buy(save: Save, k: Service): boolean {
   const p = pitOf(save);
   if (k === 'plate') p.plate = Math.max(p.plate ?? 0, today()) + PIT.plateDays;
   else p[k] = true;
+  if (k === 'mate') p.hired = true;
   return true;
 }
 

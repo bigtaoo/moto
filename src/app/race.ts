@@ -166,8 +166,9 @@ export class RaceRun {
     this.ghost = side ? (ghostHook.make?.(this, opts, !!flow.daily) ?? null) : null;
     if (dailyRaceOpen(save)) void load('ghostRun', () => import('./ghostRun'), { loud: false }); // there for the first free or daily race
     setMe(0);
-    hud.setup(this.world);
     const lazy = rivals();
+    lazy?.looks.crewOn(this.view, this.world, save); // G13: before the tags, which take his name
+    hud.setup(this.world);
     this.talk = lazy ? new lazy.talk.Talk(hud.tags, this.world) : null;
     hud.results.hide();
     this.intro(save);

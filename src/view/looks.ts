@@ -10,6 +10,11 @@
 import * as THREE from 'three';
 import { rbox, ball } from './rider';
 import type { RiderView } from './rider';
+import type { RaceView } from './scene';
+import type { World } from '../sim/world';
+import type { Save } from '../meta';
+import { hired } from '../names';
+import { twinName, wingOf } from '../lab/crew/record';
 import type { Ragdoll } from './ragdoll';
 import { Kit, cached, kitMaterial } from './toon';
 
@@ -178,4 +183,60 @@ export function dressRival(rv: RiderView, rag: Ragdoll, i: number, boss: boolean
   if (head.spring) rv.dress(mesh(look));
   else wear(rv, mesh(look), true, scale);
   rag.dress(mesh(look));
+}
+
+/** The strokes of the bib's 2 on a board of 1 by 1: [x, y, wide, high], as someone behind it reads them. */
+const TWO: readonly (readonly [number, number, number, number])[] = [
+  [0, 0.4, 0.62, 0.18],
+  [0.24, 0.2, 0.18, 0.42],
+  [0, 0, 0.62, 0.18],
+  [-0.24, -0.2, 0.18, 0.42],
+  [0, -0.4, 0.62, 0.18],
+];
+
+/** The crew's bib: a white board on the back, over whatever is worn there, and one on the chest. `two`: with a
+ *  big 2 on it, for a rival's twin. */
+function bib(z: number, two: boolean): THREE.BufferGeometry {
+  const k = new Kit(0.016);
+  for (const [at, side, size] of [
+    [z, -1, 0.34],
+    [0.17, 1, 0.24],
+  ] as const) {
+    k.add(rbox(size, size, 0.03, 0.02), 0xfbfaf4, { at: [0, 0.38, at] });
+    // seen from behind, the reader's right is the rider's own right: -x
+    if (two)
+      for (const [x, y, wide, high] of TWO)
+        k.add(rbox(wide * size * 0.8, high * size * 0.8, 0.012, 0.004), 0x1c5c56, {
+          at: [x * size * 0.8 * side, 0.38 + y * size * 0.8, at + side * 0.018],
+          ink: false,
+        });
+    // a stripe of the crew's teal under the number, or across Mate's empty board
+    else k.add(rbox(size * 0.8, size * 0.2, 0.012, 0.004), 0x2f8f83, { at: [0, 0.38, at + side * 0.018], ink: false });
+  }
+  return k.build();
+}
+
+/** How far back a look's own pack or pipes reach, for the board to hang behind it. */
+const BACK: Partial<Record<Look, number>> = { backpack: -0.43, pipes: -0.34 };
+
+/**
+ * G13: the hired teammate as the crew has him (`save.lab.crew.wing`): in Mate's teal and the crew's bib, and if
+ * he is a rival's twin, with that rival's own piece on and a name that is not the rival's. Call before the
+ * name tags are made; every race resets the name, whoever rides in it.
+ */
+export function crewOn(view: RaceView, w: World, save: Save): void {
+  const id = wingOf(save);
+  hired.name = twinName(id);
+  const i = w.riders.findIndex((r) => r.ally);
+  if (i < 0) return;
+  const rv = view.riders[i];
+  if (id) dressRival(rv, view.ragdolls[i], id, false, w.mutator === 'bigheads' ? 1.8 : 1);
+  const z = (id && BACK[LOOK_OF[id - 1]]) || -0.17;
+  wear(
+    rv,
+    new THREE.Mesh(
+      cached(`bib:${z}:${id > 0}`, () => bib(z, id > 0)),
+      kitMaterial(),
+    ),
+  );
 }

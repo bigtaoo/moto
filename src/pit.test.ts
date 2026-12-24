@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parseSave } from './meta';
 import { settleRace, type RaceSummary } from './career';
-import { buy, can, cleanCap, insureCap, kosNeed, PIT, plateOn, price, sign, stakeOf, SIM_READY } from './pit';
+import { buy, can, cleanCap, insureCap, kosNeed, PIT, pitOf, plateOn, price, sign, stakeOf, SIM_READY } from './pit';
 import { today } from './daily';
 import * as C from './sim/config';
 
@@ -142,6 +142,19 @@ describe('the pit', () => {
     expect(can(s, 'bribe')).toBe(SIM_READY);
     expect(can(s, 'mate')).toBe(SIM_READY);
     expect(price(s, 'mate')).toBeGreaterThan(0);
+  });
+
+  it('G13: remembers that a teammate was hired once, after his race and past a bad save', () => {
+    const s = rich();
+    expect(s.pit.hired).toBeUndefined();
+    buy(s, 'insure');
+    expect(s.pit.hired).toBeUndefined();
+    buy(s, 'mate');
+    settleRace(s, race(3));
+    expect(s.pit.mate).toBeUndefined();
+    expect(parseSave(JSON.stringify(s)).pit.hired).toBe(true);
+    s.pit.hired = 'yes' as unknown as boolean;
+    expect(pitOf(s).hired).toBeUndefined();
   });
 
   it('clears what a bad save put in the pit', () => {

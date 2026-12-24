@@ -29,11 +29,14 @@ export function stageLabel(st: L.Stage, div: number): string {
   return stageName(div, st.tier, plus ? Number(plus[1]) : 0);
 }
 
+/** G13: what tonight's hired teammate goes by when he is not plain Mate (src/view/looks.ts `crewOn`). */
+export const hired = { name: '' };
+
 /** A rider's name as the sim has it ('You', a rival from the roster, the gang's 'Thug', the hired 'Mate'), for the screen. */
 export function riderLabel(name: string): string {
   if (name === 'You') return t('you');
   if (name === C.GANG.name) return t('thugName');
-  if (name === C.WING.name) return t('mateName');
+  if (name === C.WING.name) return hired.name || t('mateName');
   const i = C.ROSTER.findIndex((r) => r.name === name);
   return i < 0 ? name : t(`rival${i}` as Key);
 }
