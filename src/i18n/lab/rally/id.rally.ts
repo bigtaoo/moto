@@ -16,7 +16,7 @@ export const WORDS: Record<RallyKey, string> = {
   leave: 'Etape yang ditinggal harus diulang. Pertama kali gratis, setelah itu satu kupon.',
   slips: 'Kupon servis',
   damage: 'Kerusakan',
-  atStages: 'Satu perlengkapan setelah etape {a} dan {b}',
+  atStages: 'Tiga besar di etape {a} dan {b}: masing-masing satu perlengkapan',
   atEnd: 'Peti besi kalau sampai akhir',
   atFirst: 'Brankas untuk tamat pertama',
   best: 'Reli terbaikmu minggu ini',

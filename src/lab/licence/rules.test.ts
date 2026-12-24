@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { rebornPay, type RaceSummary, settleRace, SKIP_PAY } from '../../career';
 import { cupRaces, newCup } from '../../cup';
 import { gameNow } from '../../clock';
+import { pickDiv } from '../../garageRules';
 import { parseSave, type Save } from '../../meta';
 import { labHook, raceOpts } from '../../raceOpts';
 import { examDue, sitting } from '../../rebirthRule';
@@ -122,6 +123,51 @@ describe('the exam', () => {
     expect(officeOf(s).on).not.toBeNull();
     expect((await race(s, 1)).note).toBeNull();
     expect([officeOf(s).on, officeOf(s).passed]).toEqual([null, false]);
+  });
+});
+
+describe('no way round the ladder (§3.3.205)', () => {
+  it('skips a cup at the furthest division only, and moves nowhere once asked for', async () => {
+    const s = earned(1, { div: 2, reach: 2 });
+    mine = skipPower(s);
+    expect(pickDiv(s, 0)).toBe(true);
+    expect([skipDue(s, 1, lab), sit(s, 'skip', 1, lab)]).toEqual([false, false]);
+    expect(pickDiv(s, 2)).toBe(true);
+    expect(sit(s, 'skip', 1, lab)).toBe(true);
+    // asked for first, then back down: the same crate every race
+    expect([pickDiv(s, 0), s.div]).toEqual([false, 2]);
+    const iron = coreOf(s).boxes.iron ?? 0;
+    await race(s, 1);
+    expect([s.div, paperOf(s)]).toEqual([3, null]);
+    expect((coreOf(s).boxes.iron ?? 0) - iron).toBeLessThanOrEqual(1);
+    expect(skipDue(s, 1, lab)).toBe(true);
+  });
+
+  it('gives back the division and the near miss when the exam is called off', () => {
+    const s = again(champion(0, { div: 1, gate: 1 }));
+    expect([s.div, s.gate]).toEqual([1, 1]);
+    sit(s, 'exam', 1, lab);
+    expect([s.div, s.gate]).toEqual([DIVISIONS.length - 1, 0]);
+    expect(pickDiv(s, 0)).toBe(false);
+    callOff(s);
+    expect([s.div, s.gate, paperOf(s), cupRaces(s.cup)]).toEqual([1, 1, null, 4]);
+    // a reload drops the single race and not what it is owed: asked for again, still the same to give back
+    sit(s, 'exam', 1, lab);
+    const back = again(s);
+    expect(paperOf(back)).toBeNull();
+    sit(back, 'exam', 1, lab);
+    callOff(back);
+    expect([back.div, back.gate]).toEqual([1, 1]);
+  });
+
+  it('leaves the save as it is when what to give back is missing or broken', () => {
+    for (const bad of [{}, { div: -1, gate: 'x' }, { div: 99, gate: 99 }, { div: null, gate: Number.NaN }]) {
+      const s = champion(0);
+      sit(s, 'exam', 1, lab);
+      Object.assign(s.lab.licence as object, { on: { paper: 'exam', races: s.races, ...bad } });
+      expect(() => callOff(s)).not.toThrow();
+      expect([s.div, s.gate]).toEqual([DIVISIONS.length - 1, 0]);
+    }
   });
 });
 

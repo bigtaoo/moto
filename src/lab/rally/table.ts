@@ -27,8 +27,12 @@ export const BITE = 2;
 export const FREE_LEAVES = 1;
 /** A stage ridden under a curse pays this many times. */
 export const CURSED = 2;
-/** What a stake pays when the level is cleared. */
+/** What a stake pays when the level is cleared, to who is no stronger than it asks for; see `backFor`. */
 export const BACK = 1.8;
+/** From this many times the power a level asks for, the stake comes back as it was. */
+export const OUTGROWN = 1.3;
+/** The most a stake can be: a quarter of far more cash than a career earns. */
+export const STAKE_TOP = 100_000_000;
 /** A level's score next to the one below it. */
 export const PER_LEVEL = 0.1;
 /** Runs of a week kept. */
@@ -49,6 +53,16 @@ export function askedFor(lv: number): number {
   const to = last ? foe[foe.length - 1] : CLASSES[cls + 1].foe[0];
   const step = (lv - 1 - cls * PER_CLASS) / (last ? LEVELS - cls * PER_CLASS - 1 : PER_CLASS);
   return Math.round(foe[0] * (to / foe[0]) ** step * HARDER);
+}
+
+/**
+ * How many times over a stake on level `lv` is paid at the power `mine` (§3.3.205). A level held back until it is
+ * easy would be sure money at `BACK`: the bot clears one at 1.3 times its power nine times in ten, and with the ad's
+ * slip nearly always. In tenths, so that what little is bought during a run seldom moves it.
+ */
+export function backFor(mine: number, lv: number): number {
+  const over = Math.max(0, Math.min(1, (mine / askedFor(lv) - 1) / (OUTGROWN - 1)));
+  return Math.round((BACK - (BACK - 1) * over) * 10) / 10;
 }
 
 /** The rivals next to the power asked for, permille, by class and season. A season's races are not equally hard at

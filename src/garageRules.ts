@@ -1,6 +1,7 @@
 // The garage's rules: upgrade prices and the season's caps, the rides, and which division the next cup is
 // run at. Split out of src/career.ts in 3.3.109.
 
+import { cupRaces } from './cup';
 import * as C from './sim/config';
 import * as L from './sim/ladder';
 import type { Save } from './meta';
@@ -51,10 +52,11 @@ export const reached = (save: Save): number => Math.max(save.div, save.reach);
 /**
  * Run the next cup at another division of this season. Only between cups, and only somewhere already
  * reached: the ladder is still climbed in order, but a division once won stays open, so a player who
- * likes the Dust Bowl is not sent away from it for good by winning there (3.3.69).
+ * likes the Dust Bowl is not sent away from it for good by winning there (3.3.69). Nor with an exam or a skipped
+ * cup asked for (a cup of one race): it is ridden where it was asked for, or called off (§3.3.205).
  */
 export function pickDiv(save: Save, div: number): boolean {
-  if (save.cup.race > 0 || div < 0 || div > reached(save) || div === save.div) return false;
+  if (save.cup.race > 0 || cupRaces(save.cup) === 1 || div < 0 || div > reached(save) || div === save.div) return false;
   save.div = div;
   return true;
 }

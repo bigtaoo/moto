@@ -25,10 +25,10 @@ export type Show = (done: Done, end: Promise<LabEnd | null>, home: () => void) =
 /** What the departments give the player now, without the names. */
 const addsNow = (save: Save): Add[] => lab.adds(save, gameNow()).map((a) => a.add);
 
-function over(c: SideCtx, w: World, falls: number, show: Show): void {
+function over(c: SideCtx, w: World, falls: number, week: number, show: Show): void {
   const { save } = c;
   const now = gameNow();
-  const done = finish(save, { div: w.divIndex, place: w.player.place, pts: dailyScore(w, falls).total, now });
+  const done = finish(save, { w: week, div: w.divIndex, place: w.player.place, pts: dailyScore(w, falls).total, now });
   raceDay(save, dayOf(now), 'event');
   storeSave(save);
   tallyLater(save, w, falls);
@@ -40,7 +40,8 @@ function over(c: SideCtx, w: World, falls: number, show: Show): void {
 /** Ride the week's next race. `name` is what the race's pill says, `who` a dummy's name for its tag. False: the game is elsewhere. */
 export function ride(save: Save, on: { name: string; who: (d: Dummy) => string; show: Show }): boolean {
   const p = leagueOf(save);
-  const meet = meetOf(p.w, p.g, p.n);
+  const week = p.w; // it counts for this one, whenever it ends
+  const meet = meetOf(week, p.g, p.n);
   const all = fieldOf(p.w, p.g);
   const f: Free = {
     div: meet.div,
@@ -50,7 +51,7 @@ export function ride(save: Save, on: { name: string; who: (d: Dummy) => string; 
       name: on.name,
       foes: meet.foes.map((i) => on.who(all[i])),
       opts: (s, length) => leagueOpts(s, leagueOf(s), addsNow(s), length),
-      done: (c, w, falls) => over(c, w, falls, on.show),
+      done: (c, w, falls) => over(c, w, falls, week, on.show),
       // the same race over: one that was not finished has not been ridden
       again: (c) => c.next('restart'),
     },

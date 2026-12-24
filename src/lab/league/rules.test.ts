@@ -23,7 +23,8 @@ const W = weekOf(NOW);
 const make = (league: unknown = {}): Save =>
   parseSave(JSON.stringify({ v: 7, races: 60, cash: 1000, lab: { league } }));
 const again = (s: Save): Save => parseSave(JSON.stringify(s));
-const race = (s: Save, pts: number, now = NOW, place = 1) => R.finish(s, { div: 0, place, pts, now });
+const race = (s: Save, pts: number, now = NOW, place = 1, w = weekOf(now)) =>
+  R.finish(s, { w, div: 0, place, pts, now });
 /** What a save holds that a prize could add to. */
 const holds = (s: Save) => JSON.stringify([s.cash, coreOf(s).boxes, coreOf(s).gear, leagueOf(s).g]);
 const week = (s: Save, pts: number, now = NOW): void => {
@@ -167,12 +168,25 @@ describe('a week turned over', () => {
     expect(R.turn(s, weekEnd(W + 1))).toMatchObject({ paint: false });
   });
 
-  it('closes at a race that ends after midnight, and the race counts for the new week', () => {
+  it('closes at a race that ends after midnight, and the race counts for the week it set out in (§3.3.205)', () => {
+    const s = make();
+    race(s, 500);
+    const done = race(s, 90_000, weekEnd(W) + 1000, 1, W);
+    expect(done).toMatchObject({ counts: true });
+    expect(done.is).toBeGreaterThan(0);
+    expect(leagueOf(s)).toMatchObject({ w: W + 1, top: [], n: 0, last: { w: W, pts: 90_500 } });
+    expect(events).toHaveLength(1);
+  });
+
+  it('pays a race of a week settled behind its back, and counts it for neither week', () => {
     const s = make();
     week(s, 90_000);
     race(s, 500, weekEnd(W) + 1000);
-    expect(leagueOf(s)).toMatchObject({ w: W + 1, g: 1, top: [500], n: 1 });
-    expect(events).toHaveLength(1);
+    const { cash } = s;
+    const done = race(s, 800, weekEnd(W) + 2000, 1, W);
+    expect(done).toMatchObject({ counts: false });
+    expect(s.cash).toBe(cash + done.cash);
+    expect(leagueOf(s)).toMatchObject({ w: W + 1, top: [500], n: 1 });
   });
 });
 

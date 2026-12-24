@@ -16,7 +16,7 @@ export const WORDS: Record<RallyKey, string> = {
   leave: 'Porzucony etap jedziesz od nowa. Pierwszy raz gratis, potem kosztuje talon.',
   slips: 'Talony naprawcze',
   damage: 'Uszkodzenia',
-  atStages: 'Część sprzętu po etapach {a} i {b}',
+  atStages: 'Pierwsza trójka na etapach {a} i {b}: za każdym razem część sprzętu',
   atEnd: 'Żelazna skrzynia za dojechanie',
   atFirst: 'Sejf za pierwsze zaliczenie',
   best: 'Twoje najlepsze rajdy tygodnia',

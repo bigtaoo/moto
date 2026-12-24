@@ -16,7 +16,7 @@ export const WORDS: Record<RallyKey, string> = {
   leave: 'Bỏ chặng giữa chừng thì chạy lại. Lần đầu miễn phí, sau đó mất một phiếu.',
   slips: 'Phiếu sửa xe',
   damage: 'Hư hại',
-  atStages: 'Một trang bị sau chặng {a} và chặng {b}',
+  atStages: 'Vào tốp ba ở chặng {a} và chặng {b}: mỗi chặng một trang bị',
   atEnd: 'Thùng sắt khi về đích',
   atFirst: 'Két sắt cho lần qua đầu tiên',
   best: 'Thành tích tốt nhất tuần này',

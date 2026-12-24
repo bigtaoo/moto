@@ -16,7 +16,7 @@ export const WORDS: Record<RallyKey, string> = {
   leave: 'Se largar uma etapa, corre de novo. A primeira vez é grátis, depois custa um vale.',
   slips: 'Vales-reparo',
   damage: 'Dano',
-  atStages: 'Uma peça de equipamento depois das etapas {a} e {b}',
+  atStages: 'Entre os três primeiros nas etapas {a} e {b}: uma peça de equipamento em cada',
   atEnd: 'Uma caixa de ferro por terminar',
   atFirst: 'Um cofre na primeira vez',
   best: 'Seus melhores ralis da semana',

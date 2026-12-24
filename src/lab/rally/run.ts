@@ -5,7 +5,7 @@ import type { Save } from '../../meta';
 import { count, isRec, part } from '../core/state';
 import type { LabSave } from '../core/dept';
 import { MODS } from './mods';
-import { KEEP, LEVELS, SLIPS, STAGES } from './table';
+import { BACK, KEEP, LEVELS, SLIPS, STAKE_TOP, STAGES } from './table';
 
 export interface Run {
   lv: number;
@@ -30,6 +30,8 @@ export interface Run {
   ad: boolean;
   /** Staked on clearing the level. */
   stake: number;
+  /** How many times over the stake is paid: the least any stage was set off at (`backFor`); none yet, `BACK`. */
+  back?: number;
   /** Prize money so far, for the last card. */
   cash: number;
   pts: number;
@@ -81,7 +83,8 @@ function runOf(v: unknown, clear: number): Run | null {
     on: v.on === true && at < STAGES,
     left: count(v.left) ?? 0,
     ad: v.ad === true,
-    stake: count(v.stake) ?? 0,
+    stake: Math.min(STAKE_TOP, count(v.stake) ?? 0),
+    back: typeof v.back === 'number' && v.back >= 1 && v.back <= BACK ? v.back : undefined,
     cash: count(v.cash) ?? 0,
     pts: count(v.pts) ?? 0,
   });
