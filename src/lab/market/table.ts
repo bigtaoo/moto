@@ -20,7 +20,3 @@ export const REDRAW = 700;
 export const REDRAW_GROWS = 1.2;
 /** Past this many times the price stays: far beyond any purse, and still a number. */
 export const REDRAW_TOP = 90;
-
-/** Days of new goods a save may have beyond the races run since the market opened: a clock pushed on day after
- *  day runs out of them, a player who looks in without racing for a week does not. The clock's own number. */
-export { SPARE_DAYS } from '../../clock';

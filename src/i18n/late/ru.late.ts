@@ -487,4 +487,6 @@ export const LATE: LateTable = {
   hz_cup: 'Чашка-карусель',
   hz_sled: 'Тестовые сани',
   ...CAREER,
+  // S215: a free race's odds against the ride
+  freeEase: 'Чем сильнее машина для этой трассы, тем меньше она платит.',
 };

@@ -100,7 +100,8 @@ describe('the ledger', () => {
     const s = parseSave(null);
     const cash = s.cash;
     give(s, { cash: Number.NaN, data: -5, cards: { r1: Number.POSITIVE_INFINITY }, gear: [-1, 0.5] }, 'market');
-    expect(spend(s, { cash: -100, data: -100 }, 'market')).toBe(true);
+    // §3.3.215: refused; it used to pass as a price of nothing
+    expect(spend(s, { cash: -100, data: -100 }, 'market')).toBe(false);
     expect([s.cash, coreOf(s)]).toEqual([cash, { played: 0, data: 0, cards: {}, gear: [], boxes: {} }]);
     await Promise.resolve();
     expect(sent).toEqual([]);

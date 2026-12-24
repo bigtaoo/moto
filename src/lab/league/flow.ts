@@ -12,7 +12,7 @@ import { depart } from '../core/depart';
 import { addsNow, type Show, sideOver } from '../core/sideEnd';
 import { type Dummy, fieldOf, meetOf } from './field';
 import { leagueOpts } from './ride';
-import { type Done, finish } from './rules';
+import { type Done, finish, turn } from './rules';
 import { leagueOf } from './state';
 
 function over(c: SideCtx, w: World, falls: number, week: number, show: Show<Done>): void {
@@ -24,6 +24,7 @@ function over(c: SideCtx, w: World, falls: number, week: number, show: Show<Done
 
 /** Ride the week's next race. `name` is what the race's pill says, `who` a dummy's name for its tag. False: the game is elsewhere. */
 export function ride(save: Save, on: { name: string; who: (d: Dummy) => string; show: Show<Done> }): boolean {
+  turn(save, gameNow()); // the page may have stood open over the turn of the week (§3.3.215)
   const p = leagueOf(save);
   const week = p.w; // it counts for this one, whenever it ends
   const meet = meetOf(week, p.g, p.n);

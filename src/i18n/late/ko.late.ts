@@ -484,4 +484,6 @@ export const LATE: LateTable = {
   hz_cup: '거대 찻잔',
   hz_sled: '시험 썰매',
   ...CAREER,
+  // S215: a free race's odds against the ride
+  freeEase: '탈것이 코스에 비해 좋을수록 배당이 낮아진다.',
 };

@@ -12,7 +12,7 @@ import { DESKTOP } from '../device';
 import { CAN_BUZZ } from '../haptics';
 import type { QualityMode } from './quality';
 import { CUP_RACES } from '../cup';
-import { t, NATIVE, CODES, isLang, type Lang } from '../i18n';
+import { t, money, NATIVE, CODES, isLang, type Lang } from '../i18n';
 import { tl, type LateKey } from '../i18n/late';
 
 export interface MenuSettings {
@@ -24,6 +24,8 @@ export interface MenuSettings {
   lang: Lang | null;
   auto: Lang /** Races in the cup being run (career.ts cupRaces): the first is shorter. */;
   cupOf: number;
+  /** What beginning the race again costs, on a free race with a stake (§3.3.215), and whether there is the cash. */
+  again?: { stake: number; ok: boolean };
 }
 
 export interface MenuActions {
@@ -223,7 +225,7 @@ export class Menu {
       ${
         race
           ? `<div class="opts">
-        <button class="opt" data-a="restart"><span>${icon('left')} ${t('restart')}</span></button>
+        <button class="opt" data-a="restart"${s.again?.ok === false ? ' disabled' : ''}><span>${icon('left')} ${t('restart')}</span>${s.again ? `<b>−${money(s.again.stake)}</b>` : ''}</button>
         <button class="opt" data-a="home"><span>${icon('left')} ${tl('toMenu')}</span></button>
       </div>`
           : ''

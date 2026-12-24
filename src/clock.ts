@@ -6,12 +6,14 @@
 // - The clock behind that day by up to HEAL_DAYS: the game holds at the latest day seen (the same time of
 //   day, on that day) until the real one catches up. Nothing is paid twice.
 // - Further behind than that: the day it had seen was the odd one out -- a clock pushed far ahead, then set
-//   right -- so the device is believed again, and a week's tasks frozen on a week years away start over.
-//   The price: a clock put back more than HEAL_DAYS does reopen the days in between.
-// - Pushed forward (§3.3.206): each new day the game comes to, whether the next one or one a year on, uses up
-//   one of SPARE_DAYS, and a race run gives one back. With none left it holds at the latest day seen until a
-//   race is run. So being away costs a day however long it was, a race a day is never held, and a clock
-//   pushed on day after day gives no more than the races behind it. Nothing is taken away for it.
+//   right -- so the device is believed again, and a week's tasks frozen on a week years away start over. That
+//   too uses up one of SPARE_DAYS (§3.3.215): it reopens days gone by, so it cannot be had for nothing.
+// - Pushed forward (§3.3.206): the days skipped are taken off SPARE_DAYS, and a race run gives one back. Never
+//   more than there are, nor more than SPARE_DAYS: who was away stands on the real day at once. A jump past
+//   HEAL_DAYS leaves the last one, to set a wrong clock right with (§3.3.215).
+// - With none left it holds at the latest day seen, both ways, until a race is run. So a race a day is never
+//   held, a clock moved about gives no more days than the races behind it, and nothing is taken away for it.
+//   The price: who looks in after days away, day upon day without a race, waits for one race.
 //
 // Telemetry keeps the device's own clock (src/telemetry.ts, src/collect.ts): it reports what happened.
 
@@ -21,14 +23,14 @@ const DAY_MS = 86_400_000;
 /** The furthest back the clock is held, in days; past it the device is believed. */
 export const HEAL_DAYS = 7;
 
-/** New days there may be beyond the races run. The flea market counts its days of goods by the same number. */
+/** Days there may be beyond the races run. */
 export const SPARE_DAYS = 7;
 /** No more are saved up than this, a year's: nobody looks in for a year without a race. */
 export const MOST_DAYS = 366;
 
 /** The latest UTC day the game has seen (days since 1970), 0 before any. */
 let seen = 0;
-/** New days it may still come to before a race is run. */
+/** Days it may still go on by before a race is run. */
 let left = SPARE_DAYS;
 
 /** Whether a save's day has been read this session. */
@@ -64,11 +66,15 @@ export function resetClock(): void {
 /** Now, in ms since 1970, as the game counts it: `ms` (the device's clock), held at the latest day seen. */
 export function gameNow(ms = Date.now()): number {
   const d = dayOf(ms);
-  // set right from far ahead it is believed with no days left too, or it would hold there for years
-  if (d === seen || seen - d > HEAL_DAYS || (d > seen && left > 0)) {
-    if (seen && d !== seen) left = Math.max(0, left - 1); // the first day there is costs nothing
-    seen = d;
-    return ms;
+  const on = d - seen;
+  // the first day there is costs nothing
+  if (seen && on) {
+    if (!left || (on < 0 && -on <= HEAL_DAYS)) return ms - on * DAY_MS;
+    left -= on < 0 ? 1 : on > HEAL_DAYS ? Math.min(SPARE_DAYS, Math.max(1, left - 1)) : Math.min(on, left);
   }
-  return ms + (seen - d) * DAY_MS;
+  seen = d;
+  return ms;
 }
+
+/** Whether the device is on a later day than the game, which waits for a race. */
+export const holding = (ms = Date.now()): boolean => !left && dayOf(ms) > seen;

@@ -166,6 +166,7 @@ export class Director {
       if (this.save.races > FIRST_CUP && this.save.mon.noAds !== true) platform.interstitial(placement);
       this.setPaused(false); // the pause menu's restart: the race behind the cover stays still until it goes
       this.flow.again(shift);
+      if (placement === 'restart' && this.staked()) this.flow.stake(this.save, this.flow.free as Free);
       this.race.build(this.save);
       this.stage.raceStart();
       this.flow.go('race');
@@ -199,10 +200,17 @@ export class Director {
     if (this.flow.screen !== 'title') this.cover.cut(this.goHome);
   };
 
+  /** A free race's stake is gone once it is begun: begun again it takes another (§3.3.215), if there is the cash. */
+  private readonly staked = (): { stake: number; ok: boolean } | undefined => {
+    const f = this.flow.free;
+    return f?.stake && !f.rally ? { stake: f.stake, ok: this.save.cash >= f.stake } : undefined;
+  };
+
   /** The pause menu's restart: the same kind of race again, from its countdown. */
   readonly restart = (): void => {
     if (this.flow.screen !== 'race') return;
     if (this.flow.free?.rally) return this.flow.free.rally.again(this.side()); // G12
+    if (this.staked()?.ok === false) return;
     const w = this.race.world;
     if (!w.chase && !this.flow.free && !this.flow.daily) {
       tele.raceRestart();
@@ -221,7 +229,7 @@ export class Director {
     // back: let go of the loops now rather than keep them in a suspended context the whole time away
     if (on) this.engine.value?.stop();
     if (on && !document.hidden) tele.paused();
-    this.parts.hud.menu.show(on, menuSettings(this.save));
+    this.parts.hud.menu.show(on, { ...menuSettings(this.save), again: this.staked() });
     hold('pause', on);
   };
 

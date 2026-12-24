@@ -92,8 +92,7 @@ export function redraw(save: Save, shown: Stock, ad = false, now = gameNow(), l:
 
 export const rules: Rules = {
   first(save) {
-    const s = save as Save;
-    Object.assign(part(s, 'market'), { seed: newSeed(), from: s.races });
+    Object.assign(part(save, 'market'), { seed: newSeed() });
   },
   /** The free stall, until it is taken. */
   dot: (save, now) => (stockAt(save as Save, now).sold.includes(FREE_AT) ? 0 : 1),

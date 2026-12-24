@@ -5,6 +5,7 @@ import { type Free, freeHook } from '../../free';
 import { fill } from '../../i18n';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
+import { resetClock } from '../../clock';
 import { huntOf } from '../../lab/hunt/state';
 import { BOSSES, bossIn, EXAMINER, LINES } from '../../lab/hunt/table';
 import { parseSave, type Save } from '../../meta';
@@ -118,6 +119,7 @@ async function whistle(s: Save, score: number): Promise<void> {
 const greens = (): number => body.innerHTML.split('class="primary').length - 1;
 
 beforeEach(() => {
+  resetClock();
   Object.assign(h, { closed: 0, lobby: 0, stored: 0, cues: 0, rows: {}, roads: [], bars: [] });
   changed = 0;
   Object.assign(went, { f: null, home: 0, next: 0 });
@@ -165,6 +167,7 @@ describe('the hunt’s page', () => {
   it('fetches the examiner’s road in the examiner’s week', async () => {
     for (let i = 0; i < BOSSES.length; i++) {
       vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + i * 7 * 86_400_000 });
+      resetClock(); // a week on is seven days, all a clock has (§3.3.215)
       h.roads = [];
       await show(make({ w: W + i, lv: 1 }));
       vi.useRealTimers();

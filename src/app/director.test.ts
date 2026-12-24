@@ -19,6 +19,7 @@ const h = vi.hoisted(() => ({
   },
   result: null as null | { place: number; league: { race: number }; earned: number; doubled: boolean; ach: unknown[] },
   shown: null as null | Record<string, () => void>,
+  menu: null as unknown,
   rewarded: true,
   stop: false,
 }));
@@ -158,7 +159,7 @@ function make(save: Save = parseSave(null)) {
     },
     hide: () => undefined,
   };
-  const hud = { results, menu: { show: () => undefined }, garage: null };
+  const hud = { results, menu: { show: (_on: boolean, s: unknown) => (h.menu = s) }, garage: null };
   const parts = {
     app,
     titleEl,
@@ -282,6 +283,43 @@ describe('director', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(save.cash).toBe(150);
+  });
+
+  it('a free race begun again takes its stake again, and is not begun without the cash (§3.3.215)', () => {
+    const { d, app, save } = make();
+    save.cash = 1200;
+    d.flow.stake(save, { div: 0, tier: 0, stake: 500 });
+    d.startRace();
+    expect(save.cash).toBe(700);
+    d.setPaused(true);
+    d.restart();
+    d.restart(); // a double tap is one restart
+    painted(app);
+    expect([save.cash, d.flow.screen, d.flow.paused]).toEqual([200, 'race', false]);
+    d.setPaused(true);
+    h.log.length = 0;
+    d.restart();
+    vi.runAllTimers();
+    expect([save.cash, d.flow.paused]).toEqual([200, true]);
+    expect(h.log).toEqual([]);
+    // the menu says what it takes, and that there is not enough
+    expect(h.menu).toMatchObject({ again: { stake: 500, ok: false } });
+  });
+
+  it('a free race with nothing on it, and the cup, begin again for nothing', () => {
+    for (const free of [true, false]) {
+      const { d, app, save } = make();
+      save.cash = 0;
+      if (free) d.flow.stake(save, { div: 0, tier: 0, stake: 0 });
+      d.startRace();
+      d.setPaused(true);
+      expect(h.menu).toMatchObject({ again: undefined });
+      h.log.length = 0;
+      d.restart();
+      painted(app);
+      expect(h.log).toContain('build');
+      expect(save.cash).toBe(0);
+    }
   });
 
   it('hands side races to their own settling', () => {

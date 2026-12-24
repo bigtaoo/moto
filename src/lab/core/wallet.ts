@@ -8,7 +8,7 @@
 //
 // Nothing here stores the save: whoever settles or answers the tap does, once.
 
-import type { Save } from '../../meta';
+import { MOST_CASH, type Save } from '../../meta';
 import { event } from '../../funnel';
 import type { DeptId } from './dept';
 import { BOX_KINDS, coreForWallet, type BoxKind, type CardId } from './state';
@@ -59,6 +59,10 @@ function note(src: Source, d: Partial<Moved>): void {
 /** An amount as it is paid: whole, never below 0 (a NaN from a broken field is 0, not a broken purse). */
 const whole = (n: number | undefined): number => (n !== undefined && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
 
+/** Whether a price can be asked at all: one that came out NaN, endless or below 0 buys nothing, rather than being
+ *  free (§3.3.215). */
+const sound = (n: number | undefined): boolean => n === undefined || (Number.isFinite(n) && n >= 0);
+
 const cardList = (p: Purse): [CardId, number][] =>
   (Object.entries(p.cards ?? {}) as [CardId, number][]).map(([id, n]): [CardId, number] => [id, whole(n)]);
 
@@ -66,7 +70,7 @@ const cardList = (p: Purse): [CardId, number][] =>
 export function give(save: Save, p: Purse, src: Source): void {
   const c = coreForWallet(save);
   const [cash, data] = [whole(p.cash), whole(p.data)];
-  save.cash += cash;
+  save.cash = Math.min(MOST_CASH, save.cash + cash);
   c.data += data;
   let cards = 0;
   for (const [id, n] of cardList(p)) {
@@ -91,6 +95,7 @@ export function give(save: Save, p: Purse, src: Source): void {
 export function can(save: Save, p: Purse): boolean {
   const c = coreForWallet(save);
   return (
+    [p.cash, p.data, ...Object.values(p.cards ?? {})].every(sound) &&
     save.cash >= whole(p.cash) &&
     c.data >= whole(p.data) &&
     cardList(p).every(([id, n]) => (c.cards[id] ?? 0) >= n) &&

@@ -161,6 +161,47 @@ describe('no way round the ladder (§3.3.205)', () => {
     expect([back.div, back.gate]).toEqual([1, 1]);
   });
 
+  it('gives back the cup begun when the exam is called off, and when a reload drops it (§3.3.215)', async () => {
+    const begun = (): Save => {
+      const s = again(champion(0, { div: 1, gate: 1 }));
+      s.cup.race = 3;
+      s.cup.pts[0] = 2;
+      s.cup.pts[4] = 19;
+      return s;
+    };
+    const was = begun();
+    const s = begun();
+    sit(s, 'exam', 1, lab);
+    expect(sit(s, 'exam', 1, lab)).toBe(true); // asked for twice: still the cup it broke off
+    const back = again(s);
+    callOff(s);
+    expect([s.cup, s.div, s.gate, officeOf(s).on]).toEqual([was.cup, 1, 1, null]);
+    // a reload is the exam called off: the cup, where it was run, and nothing left for the next race to be
+    expect([back.cup, back.div, back.gate, officeOf(back).on]).toEqual([was.cup, 1, 1, null]);
+    expect((await race(back, 1)).note).toBeNull(); // the cup's own boss race
+    // ridden, the cup is gone, as the page says
+    const lost = begun();
+    sit(lost, 'exam', 1, lab);
+    await race(lost, 3, 2);
+    expect([lost.cup, officeOf(lost).on]).toEqual([newCup(), null]);
+  });
+
+  it('takes no broken cup back', () => {
+    for (const cup of [undefined, null, 'x', {}, { race: 9, pts: ['a', -3] }, { race: 'z', pts: [0.5], of: 1 }]) {
+      const s = champion(0);
+      sit(s, 'exam', 1, lab);
+      Object.assign(s.lab.licence as object, { on: { paper: 'exam', races: s.races, div: 1, gate: 0, cup } });
+      const back = again(s);
+      callOff(s);
+      for (const x of [s, back]) {
+        expect(cupRaces(x.cup)).toBe(4);
+        expect(x.cup.race).toBeGreaterThanOrEqual(0);
+        expect(x.cup.race).toBeLessThanOrEqual(4);
+        expect(x.cup.pts.every((p) => Number.isInteger(p) && p >= 0)).toBe(true);
+      }
+    }
+  });
+
   it('leaves the save as it is when what to give back is missing or broken', () => {
     for (const bad of [{}, { div: -1, gate: 'x' }, { div: 99, gate: 99 }, { div: null, gate: Number.NaN }]) {
       const s = champion(0);

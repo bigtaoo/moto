@@ -1,9 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { OPEN_AT } from './opens';
-import { DIVISIONS, stage } from './sim/ladder';
+import { PRIZE } from './sim/config';
+import { careerGear, DIVISIONS, stage, TIERS, VEHICLES } from './sim/ladder';
 import { parseSave } from './meta';
 import { pickDiv, reached } from './garageRules';
-import { freeEdge, freeOpen, freePay, scenes, stakes, STAKE_MIN, FREE_BACK, type Scene } from './free';
+import {
+  easeOf,
+  freeEdge,
+  freeOdds,
+  freeOpen,
+  freePay,
+  freeStakes,
+  purseOf,
+  scenes,
+  settleFree,
+  stakes,
+  STAKE_MIN,
+  STAKE_TOP,
+  FREE_BACK,
+  type Scene,
+} from './free';
 import { raceOpts } from './raceOpts';
 import { World } from './sim/world';
 
@@ -15,6 +31,15 @@ function at(div: number, tier: number, reach = div, cash = 10000) {
   save.reach = reach;
   save.cash = cash;
   save.races = 20;
+  return save;
+}
+
+/** The same in the gear the career is expected in there. */
+function geared(div: number, tier: number, cash = 10000) {
+  const save = at(div, tier, div, cash);
+  const g = careerGear(div, tier);
+  save.garage = { cur: g.vehicle, owned: [0, g.vehicle] };
+  save.up = { ...g.up };
   return save;
 }
 
@@ -95,9 +120,38 @@ describe('the odds of a track', () => {
   });
 
   it('is on every tile, and is 1 only where the cup stands', () => {
+    // §3.3.215: and only in gear short of what the stage asks, as a new save's is there
     const list = scenes(at(2, 0));
     expect(list.find((s) => s.here)?.edge).toBe(1);
     expect(list[0].edge).toBeLessThan(1);
+  });
+
+  it('goes by the furthest division reached, not the one picked in the garage (§3.3.215)', () => {
+    const far = geared(4, 1);
+    const back = geared(4, 1);
+    expect(pickDiv(back, 0)).toBe(true);
+    expect(scenes(back).map((s) => s.edge)).toEqual(scenes(far).map((s) => s.edge));
+    const w = { div: stage(0, 0), divIndex: 0, player: { place: 1 }, kos: 0, time: 60 } as unknown as World;
+    const free = { div: 0, tier: 0, stake: 1000 };
+    expect(settleFree(back, w, free).paid).toBe(settleFree(far, w, free).paid);
+    expect(settleFree(back, w, free).paid).toBeLessThan(1000);
+  });
+
+  it('falls as the ride outgrows the track, to the stake alone from three tenths over (§3.3.215)', () => {
+    expect(easeOf(0.5)).toBe(1);
+    expect(easeOf(1)).toBeLessThan(0.8);
+    expect(easeOf(1)).toBeGreaterThan(0.7);
+    for (const r of [1.3, 1.5, 4]) expect(FREE_BACK[0] * easeOf(r)).toBeCloseTo(1, 9);
+    for (let r = 0.5; r < 1.5; r += 0.05) expect(easeOf(r + 0.05)).toBeLessThanOrEqual(easeOf(r));
+    // the garage of the last season on this season's track: a win is the stake again
+    const over = at(0, 0);
+    over.garage.cur = VEHICLES.length - 1;
+    over.up.top = 10;
+    expect(freePay(1000, 1, freeOdds(over, { div: 0, tier: 0 }))).toBe(1000);
+    // and just the gear a stage asks pays the same everywhere
+    for (let tier = 0; tier < TIERS.length; tier++)
+      for (let div = 0; div < DIVISIONS.length; div++)
+        expect(freeOdds(geared(div, tier), { div, tier })).toBeCloseTo(easeOf(1), 9);
   });
 });
 
@@ -143,6 +197,24 @@ describe('the stakes on offer', () => {
     for (const cash of [120, 300, 450, 800]) {
       expect(new Set(stakes(cash)).size).toBe(stakes(cash).length);
     }
+  });
+});
+
+describe('the most a free race takes (§3.3.215)', () => {
+  const top = (save: ReturnType<typeof at>): number => Math.max(...freeStakes(save));
+
+  it('is so many first prizes of the furthest division, however much is in the bank', () => {
+    const save = at(1, 0, 3, 1e9);
+    expect(purseOf(save)).toBe(Math.round(PRIZE[0] * stage(3, 0).prize));
+    expect(top(save)).toBeLessThanOrEqual(STAKE_TOP * purseOf(save) + 50); // a stake is in whole hundreds
+    expect(top(save)).toBeGreaterThan(STAKE_TOP * purseOf(save) * 0.9);
+    save.reborn = 6;
+    expect(top(save)).toBeGreaterThan(STAKE_TOP * PRIZE[0] * stage(3, 0).prize * 10);
+  });
+
+  it('changes nothing for a purse it does not reach', () => {
+    expect(freeStakes(at(1, 0, 1, 3000))).toEqual(stakes(3000));
+    expect(freeStakes(at(0, 0, 0, 99))).toEqual([]);
   });
 });
 

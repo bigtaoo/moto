@@ -9,7 +9,7 @@
 // Either is a cup of a single race (src/rebirthRule.ts), whose last race, the boss race, is its first.
 
 import { gameNow } from '../../clock';
-import { GATE_AT, newCup } from '../../cup';
+import { type Cup, GATE_AT, newCup, readCup } from '../../cup';
 import { event } from '../../funnel';
 import { reached } from '../../garageRules';
 import type { Save } from '../../meta';
@@ -36,9 +36,10 @@ export interface Office {
   earned: number;
   /** The exam is passed and the new licence not taken yet. */
   passed: boolean;
-  /** The single race that is on: which, and the races run when it was asked for. An exam also keeps the division
-   *  and the near miss it took the career from, for `callOff`; missing or broken, there is nothing to put back. */
-  on: { paper: Paper; races: number; div?: number; gate?: number } | null;
+  /** The single race that is on: which, and the races run when it was asked for. An exam also keeps the division,
+   *  the near miss and the cup it took the career from, for `callOff` and for a reload (src/meta.ts); missing or
+   *  broken, there is nothing to put back. Ridden, they are gone: the page says so before. */
+  on: { paper: Paper; races: number; div?: number; gate?: number; cup?: Cup } | null;
   /** The races run when the last single race was settled: the crew pays no cards for it (§3.3.207). */
   done?: number;
 }
@@ -81,10 +82,10 @@ export const paperOf = (save: Save): Paper | null => (sitting(save) ? 'exam' : o
 export function sit(save: Save, paper: Paper, now: number, l: Lab = lab): boolean {
   if (paper === 'exam' ? !examDue(save) || officeOf(save).passed : !skipDue(save, now, l)) return false;
   const o = officeOf(save);
-  const { races, div, gate } = save;
+  const { races, div, gate, cup } = save;
   if (paper === 'exam') {
     // asked for again after a reload dropped the race: what the first asking put away still stands
-    o.on = o.on?.paper === paper && o.on.races === races ? o.on : { paper, races, div, gate };
+    o.on = o.on?.paper === paper && o.on.races === races ? o.on : { paper, races, div, gate, cup };
     save.div = DIVISIONS.length - 1;
     save.gate = 0; // a near miss of the endless cup this breaks off
   } else o.on = { paper, races };
@@ -92,10 +93,10 @@ export function sit(save: Save, paper: Paper, now: number, l: Lab = lab): boolea
   return true;
 }
 
-/** Call it off: the ordinary cup again, from its first race, where the exam found it. */
+/** Call it off: the ordinary cup again, where the exam found it. */
 export function callOff(save: Save): void {
   const o = officeOf(save);
-  if (oneRace(save)) save.cup = newCup();
+  if (oneRace(save)) save.cup = readCup(o.on?.cup);
   if (o.on?.paper === 'exam') {
     const div = count(o.on.div);
     const gate = count(o.on.gate);

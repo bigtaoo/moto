@@ -485,4 +485,6 @@ export const LATE: LateTable = {
   hz_cup: '巨大ティーカップ',
   hz_sled: '実験ソリ',
   ...CAREER,
+  // S215: a free race's odds against the ride
+  freeEase: 'マシンがコースに対して強いほど、配当は下がる。',
 };
