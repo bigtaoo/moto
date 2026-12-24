@@ -96,9 +96,15 @@ function main(argv: string[]): void {
     console.log(`${v.ok ? '绿' : '红'}  ${v.id}. ${v.name}`);
     for (const f of v.found) console.log(`      ${f}`);
   }
+  for (const v of skipped) {
+    console.log(`先不算  ${v.id}. ${v.name}（部门没到齐；按现在开着的，${v.ok ? '绿' : '红'}）`);
+    if (!v.ok) for (const f of v.found) console.log(`      ${f}`);
+  }
   for (const w of wrong) console.log(`红  ${w}`);
   const red = asked.filter((v) => !v.ok).length;
-  const later = skipped.length ? `，${skipped.length} 条等部门做出来再查（${skipped.join('、')}）` : '';
+  const later = skipped.length
+    ? `，${skipped.length} 条等部门做出来再查（${skipped.map((v) => v.id).join('、')}）`
+    : '';
   console.log(`check:grow：${has.size} 个部门，${asked.length} 条查了，${red} 条红${later}；三种玩家都跑完，两遍一样`);
   if (wrong.length || (red && !full)) process.exit(1);
 }

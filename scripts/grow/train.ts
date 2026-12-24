@@ -31,7 +31,7 @@ interface Mine {
 export const points = (s: State): number => Math.min(POINTS, Math.max(0, level(s) - POINTS_FROM + 1));
 
 /** The trees with `n` points in them. */
-function filled(n: number): Trained {
+export function filled(n: number): Trained {
   let left = n;
   const fill = (): Levels => {
     let l: number[] = [];

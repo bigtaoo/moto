@@ -39,7 +39,7 @@ interface Mine {
 const crewAt = (s: State): Mine => own<Mine>(s, 'crew');
 const worth = (a: Add): number => (a.attack ?? 0) + (a.defence ?? 0) + (a.top ?? 0) + (a.push ?? 0);
 /** The two in support: whoever adds the most to what wins races. */
-const support = (m: Mine): number[] =>
+export const support = (m: { ids: number[] }): number[] =>
   m.ids
     .filter((id) => id !== MATE)
     .sort((a, b) => worth(SUPPORT[b]) - worth(SUPPORT[a]))

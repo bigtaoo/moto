@@ -226,12 +226,11 @@ export const CHECKS: readonly Check[] = [
   },
 ];
 
-export function judge(l: Lives, has: ReadonlySet<string>): { asked: Verdict[]; skipped: number[] } {
+/** `skipped` are not judged, but answered all the same: a wall that is there while a department is shut is a wall (R11). */
+export function judge(l: Lives, has: ReadonlySet<string>): { asked: Verdict[]; skipped: Verdict[] } {
   const asked: Verdict[] = [];
-  const skipped: number[] = [];
-  for (const c of CHECKS) {
-    if (c.needs.some((n) => !has.has(n))) skipped.push(c.id);
-    else asked.push({ id: c.id, name: c.name, ...c.run(l) });
-  }
+  const skipped: Verdict[] = [];
+  for (const c of CHECKS)
+    (c.needs.some((n) => !has.has(n)) ? skipped : asked).push({ id: c.id, name: c.name, ...c.run(l) });
   return { asked, skipped };
 }

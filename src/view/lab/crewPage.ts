@@ -21,6 +21,7 @@ import { icon } from '../icons';
 import { openPage } from '../subpage';
 import { cardWord, portrait, starRow, supportLines, w, wingLines } from './crewArt';
 import { loadLines, openContract } from './crewSign';
+import { shy } from './shy';
 
 const JOB = { wing: 'wing', sup0: 'sup', sup1: 'sup' } as const;
 
@@ -30,7 +31,7 @@ export function postsHtml(save: Save, at: number): string {
   const post = (id: number, job: 'wing' | 'sup'): string =>
     job === 'sup' && !id
       ? `<div class="crpost none"><small>${w('sup')}</small><b>${w('free')}</b></div>`
-      : `<button class="crpost${id === at ? ' on' : ''}" data-id="${id}"><small>${w(job)}</small>${portrait(id, true)}<b>${nameOf(id)}</b></button>`;
+      : `<button class="crpost${id === at ? ' on' : ''}" data-id="${id}"><small>${w(job)}</small>${portrait(id, true)}<b>${shy(nameOf(id))}</b></button>`;
   const booked = pitOf(save).mate === true;
   const hire = booked
     ? `<div class="crhired">${icon('user')} ${tl('booked')}</div>`
@@ -133,7 +134,7 @@ export function tilesHtml(save: Save, at: number): string {
       : id
         ? `${num(Math.min(SETTLED, c.feuds[id]))} / ${num(SETTLED)}`
         : icon('lock');
-    return `<button class="crtile${id === at ? ' on' : ''}${has ? ' has' : ''}${ours ? '' : ' no'}${waits(save, id) ? ' wait' : ''}" data-id="${id}" aria-pressed="${id === at}">${portrait(id, ours)}<b>${nameOf(id)}</b><small>${under}</small></button>`;
+    return `<button class="crtile${id === at ? ' on' : ''}${has ? ' has' : ''}${ours ? '' : ' no'}${waits(save, id) ? ' wait' : ''}" data-id="${id}" aria-pressed="${id === at}">${portrait(id, ours)}<b>${shy(nameOf(id))}</b><small>${under}</small></button>`;
   };
   return (
     `<div class="cuphead">${w('members')}</div><div class="crtiles">${CREW.map(tile).join('')}</div>` +

@@ -141,7 +141,7 @@ function see(save: Save, v: View, at: Trained, left: number): string {
   const tell = isBig(k) ? (`${k}Is` as TrainKey) : TELL[k];
   const capped = !!GAIN[k].top && lab.sum(save, gameNow()).top >= LAB_TOP[classNow(save)];
   return (
-    `<section class="trsee"><div class="trhead"><h3>${nameOf(k)}</h3><b>${n}/${LEVELS}</b></div>` +
+    `<section class="trsee"><div class="tnhead"><h3>${nameOf(k)}</h3><b>${n}/${LEVELS}</b></div>` +
     `${tell ? `<div class="tris">${w(tell)}</div>` : ''}<ul>${gains(save, at, k, n >= LEVELS)}</ul>` +
     `${capped ? `<div class="tris">${w('topMax')}</div>` : ''}${act(save, v, at, left)}</section>`
   );
@@ -162,8 +162,8 @@ export function bodyHtml(save: Save, v: View): string {
   const at = trained(save);
   const left = free(save);
   return (
-    `<div class="trtabs">${tabs(v, at)}</div>` +
-    `<div class="trbar"><b>${w('left', { n: num(left) })}</b><span>${w(`${v.tree}Is`)}</span></div>` +
+    `<div class="tntabs">${tabs(v, at)}</div>` +
+    `<div class="tnbar"><b>${w('left', { n: num(left) })}</b><span>${w(`${v.tree}Is`)}</span></div>` +
     `<div class="trmap">${map(v, at, left)}</div>${see(save, v, at, left)}${washing(save, v, at)}`
   );
 }

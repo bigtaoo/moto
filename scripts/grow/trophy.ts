@@ -58,16 +58,18 @@ function guess(s: State, id: string): number {
   }
 }
 
-const tiers = (s: State): number =>
-  FEATS.reduce(
-    (n, f) =>
-      n +
+/** Tiers of each feat, by its id. */
+export const feats = (s: State): Record<string, number> =>
+  Object.fromEntries(
+    FEATS.map((f) => [
+      f.id,
       reached(
         f.steps.map((x) => x || BOOK.all),
         guess(s, f.id),
       ),
-    0,
+    ]),
   );
+const tiers = (s: State): number => Object.values(feats(s)).reduce((a, n) => a + n, 0);
 
 export const trophyLevel = (s: State): number =>
   levelOf(POINTS.master * own<Mine>(s, 'trophy').mastered + POINTS.medal * medals(s) + POINTS.feat * tiers(s)).lv;

@@ -1,42 +1,24 @@
-// Every department's page as a player five hours in meets it (R10, §3.3.187): the save is the growth model's
-// one-hour-a-day life at race 60. The page is opened from the lobby, its long list scrolled to the end for a
-// second picture. A screen is bad when
+// Every department's page as a player five, twenty and fifty hours in meets it (R10, §3.3.187; R11, §3.3.196): the
+// saves are the growth model's one-hour-a-day life (./lives.ts). The page is opened from the lobby, its long list
+// scrolled to the end for a second picture. A screen is bad when
 //  - `over`: something on the page runs out of its box or off the card;
 //  - `font`: text under 11 px;
 //  - `<44`: a button is under 44 px high;
+//  - `split`: a word is broken over two lines in its middle (not asked of the languages written without spaces);
 //  - it never opened.
 //
 //   npm run build
-//   node scripts/ui_audit/depts.mjs dist <outdir> [--lang de,zh] [--view 748x241]
+//   node scripts/ui_audit/depts.mjs dist <outdir> [--lang de,zh] [--view 748x241] [--hours 5,20,50]
 
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { sleep } from '../smoke/browser.mjs';
 import { Checks, MORE } from '../smoke/checks.mjs';
-import { VETERAN } from '../smoke/shim.mjs';
 import { toTitle } from '../smoke/veteran.mjs';
 import { auditArgs } from './flow.mjs';
 import { ShotBrowser, VIEWS } from './session.mjs';
 
-const LAB = {
-  core: {
-    played: 0,
-    data: 1240,
-    cards: { r0: 22, w3: 11, w4: 32, r2: 8, r1: 17, w5: 17, w6: 16, w1: 2, r3: 4, w0: 9 },
-  },
-  archive: { xp: 8311, got: 22 },
-  mods: { stars: { r0: 4, w3: 2, w4: 3, r2: 2, r1: 2, w2: 3, w5: 2, w6: 2, w1: 2, r3: 3, w0: 2 } },
-  research: { structure: [5, 5, 4], drive: [5, 5, 4], strike: [5, 5, 4], business: [5, 5, 3] },
-  sponsor: {
-    done: [10, 13, 0, 0, 0, 0],
-    deals: [
-      { k: 'chain', s: 0, z: 2, p: 1, x: 'iron' },
-      { k: 'races', s: 1, z: 1, p: 3, x: 'cards' },
-      { k: 'pan', s: 1, z: 2, p: 1, x: 'data' },
-    ],
-  },
-};
-const SAVE = JSON.stringify({ ...JSON.parse(VETERAN), v: 7, races: 60, cash: 14876, lab: LAB });
 const REST = `document.getAnimations().forEach((a) => { try { a.finish(); } catch {} })`;
 const PAGE = `[...document.querySelectorAll('.overlay')].at(-1)`;
 
@@ -51,7 +33,15 @@ function read() {
   const seen = [...page.querySelectorAll('.card *')].filter((e) => e.getClientRects().length);
   const over = seen.filter((e) => {
     const q = e.getBoundingClientRect();
-    if (e.closest('svg')) return false;
+    if (e.closest('svg, .crate')) return false; // a crate's lid is drawn wider than its box
+    // squashed: words in a box that hides what does not fit
+    if (
+      e.scrollHeight > e.clientHeight + 3 &&
+      e.clientHeight > 0 &&
+      getComputedStyle(e).overflowY === 'hidden' &&
+      e.innerText
+    )
+      return true;
     return (
       (e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) || q.right > card.right + 1 || q.left < card.left - 1
     );
@@ -59,7 +49,22 @@ function read() {
   const taps = [...page.querySelectorAll('button, [role=button]')].filter(
     (e) => e.getClientRects().length && !e.matches('[role=button] button'),
   );
+  const split = [];
+  const texts = document.createTreeWalker(page.querySelector('.card'), NodeFilter.SHOW_TEXT);
+  if (!/^(zh|ja|ko|th)/.test(document.documentElement.lang))
+    for (let t = texts.nextNode(); t; t = texts.nextNode())
+      for (const m of t.data.matchAll(/[\p{L}\p{M}]{3,}/gu)) {
+        // the line a letter stands on: after a soft hyphen its range starts with a box on the line before
+        const line = (i) => {
+          const r = document.createRange();
+          r.setStart(t, i);
+          r.setEnd(t, i + 1);
+          return Math.round([...r.getClientRects()].at(-1)?.top ?? 0);
+        };
+        if (line(m.index) !== line(m.index + m[0].length - 1)) split.push(m[0]);
+      }
   const found = {
+    split,
     over: over.map((e) => `${e.tagName}.${e.className}:${e.textContent.slice(0, 40)}`),
     font: Math.min(...seen.map((e) => Number.parseFloat(getComputedStyle(e).fontSize))),
     small: taps.filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className}`),
@@ -68,10 +73,12 @@ function read() {
   return found;
 }
 
-const { dist, out, langs, sizes } = auditArgs(
+const { dist, out, langs, sizes, flag } = auditArgs(
   process.argv.slice(2),
-  'usage: node scripts/ui_audit/depts.mjs <dist> <outdir> [--lang de,zh] [--view 748x241]',
+  'usage: node scripts/ui_audit/depts.mjs <dist> <outdir> [--lang de,zh] [--view 748x241] [--hours 5,20,50]',
 );
+const lives = ['--import', 'tsx', 'scripts/ui_audit/lives.ts', ...(flag('hours') || '5,20,50').split(',')];
+const SAVES = Object.entries(JSON.parse(execFileSync(process.execPath, lives, { maxBuffer: 1e8 })));
 const OUT = resolve(out);
 mkdirSync(OUT, { recursive: true });
 const b = new ShotBrowser(resolve(dist), 1280, 720);
@@ -85,7 +92,7 @@ const shot = async (tag) => {
 };
 async function take(tag) {
   await b.evaluate('document.fonts.ready.then(() => true)');
-  await c.beats(10);
+  await c.beats(60); // the trophies are still coming down on their shelf before that
   await b.evaluate(REST);
   await sleep(150);
   const p = await b.evaluate(`(${read})()`);
@@ -99,8 +106,8 @@ async function take(tag) {
   }
   say(
     tag,
-    p.over.length > 0 || p.font < 11 || p.small.length > 0,
-    `font ${p.font}  <44 ${p.small}  over ${p.over.join(' | ')}`,
+    p.over.length > 0 || p.font < 11 || p.small.length > 0 || p.split.length > 0,
+    `font ${p.font}  <44 ${p.small}  split ${p.split}  over ${p.over.join(' | ')}`,
   );
 }
 function say(tag, wrong, what) {
@@ -109,18 +116,20 @@ function say(tag, wrong, what) {
   console.log(`${wrong ? 'BAD ' : 'ok  '} ${tag.padEnd(24)} ${what}`);
 }
 
-async function one(lang, view) {
-  const at = `${lang}_${view.w}x${view.h}`;
+async function one(lang, view, hours, save) {
+  const at = `${lang}_${view.w}x${view.h}_${hours}h`;
   b.dsf = view.dsf;
   const lobby = async () =>
-    (await toTitle(b, c, at, SAVE, `bot&lang=${lang}&len=500&fakeads`, view)) &&
+    (await toTitle(b, c, at, JSON.stringify(save), `bot&lang=${lang}&len=500&fakeads`, view)) &&
     (await c.click('#titleinfo .morego')) &&
     (await c.until(`!!(${MORE})`));
   if (!(await lobby())) return say(at, true, 'the lobby never opened');
   const ids = await b.evaluate(`[...${MORE}.querySelectorAll('.dept')].map((e) => e.dataset.dept)`);
   if (!ids.length) say(at, true, 'no departments in the lobby');
   for (const [i, id] of ids.entries()) {
-    if (i && !(await lobby())) return say(at, true, 'the lobby never opened again');
+    // the page's own way back to the lobby; a page without one gets the game loaded again
+    const back = i && (await c.click('.back', PAGE)) && (await c.until(`${PAGE}.matches('.morepage')`, { tries: 40 }));
+    if (i && !back && !(await lobby())) return say(at, true, 'the lobby never opened again');
     // the first visit meets the sign in front of the department (G09): through it, to the page itself
     const through =
       (await c.click(`.dept[data-dept="${id}"]`, MORE)) &&
@@ -134,7 +143,9 @@ async function one(lang, view) {
 
 try {
   await b.start();
-  for (const lang of langs) for (const v of VIEWS.filter((x) => sizes.includes(`${x.w}x${x.h}`))) await one(lang, v);
+  for (const lang of langs)
+    for (const v of VIEWS.filter((x) => sizes.includes(`${x.w}x${x.h}`)))
+      for (const [hours, save] of SAVES) await one(lang, v, hours, save);
 } finally {
   await b.quit();
 }

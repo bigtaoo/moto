@@ -151,7 +151,8 @@
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 24px; max-width: 760px; align-items: center;
   }
   /* style.landscape.css deals every child of the results card into the left half: these two take a half each */
-  #results.road .card > .head { grid-column: 1; grid-row: 1; }
+  /* at the top: in the middle of a long column of rows the money was under the fold (R11) */
+  #results.road .card > .head { grid-column: 1; grid-row: 1; align-self: start; }
   #results.road .card > .side { grid-column: 2; grid-row: 1; }
   #results.road .head { flex-direction: column; flex-wrap: nowrap; }
   #results.road .post { --w: 190px; }

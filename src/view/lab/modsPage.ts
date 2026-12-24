@@ -23,6 +23,7 @@ import { PAINTS } from '../../shop';
 import { LAB_TOP } from '../../sim/classes';
 import { rideName } from '../garage';
 import { icon } from '../icons';
+import { shy } from './shy';
 import { loadRivals, rivals } from '../rivalsLoad';
 import { openPage } from '../subpage';
 import { rideThumb, weaponThumb } from '../thumbs';
@@ -112,7 +113,7 @@ export function benchHtml(save: Save, f: Facts, gear: Gear | null, fresh = 0): s
 function tile(save: Save, f: Facts, gear: Gear | null, on: boolean): string {
   const cls = `mdtile${on ? ' on' : ''}${f.can ? ' has' : ''}${f.owned ? '' : ' no'}`;
   const cards = f.need ? `${num(f.have)}/${num(f.need)}` : t('max');
-  return `<button class="${cls}" data-id="${f.id}" aria-pressed="${on}">${picture(save, f.id)}<b>${nameOf(f.id, gear)}</b><small><span>${f.owned ? '' : icon('lock')}${f.stars}${icon('star')}</span><span>${cards}</span></small></button>`;
+  return `<button class="${cls}" data-id="${f.id}" aria-pressed="${on}">${picture(save, f.id)}<b>${shy(nameOf(f.id, gear))}</b><small><span>${f.owned ? '' : icon('lock')}${f.stars}${icon('star')}</span><span>${cards}</span></small></button>`;
 }
 
 /** The tiles, the thing `at` marked. */
