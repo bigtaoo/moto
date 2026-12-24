@@ -1,5 +1,10 @@
-// The mod bay: stars for rides, weapons and crew (G06). An empty shell until its card is built (src/lab/core/dept.ts).
+// The mod bay: stars for rides and weapons (G06; the crew's come with G12, plating with G22).
 
 import type { Shell } from '../core/dept';
 
-export const shell: Shell = { id: 'mods', ready: false };
+export const shell: Shell = {
+  id: 'mods',
+  ready: true,
+  rules: () => import('./rules'),
+  page: () => import('../../view/lab/modsPage'),
+};

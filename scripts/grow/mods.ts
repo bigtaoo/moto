@@ -1,14 +1,20 @@
-// The mod shop: stars on rides, weapons and crew, and plating past them (docs/养成系统方案.md §5.3). First numbers.
+// The mod shop: stars on rides, weapons and crew, and plating past them (docs/养成系统方案.md §5.3). The stars are the
+// game's own numbers (G06, src/lab/mods); plating (G22) and the later rides and weapons (G17) are first ones.
 
+import { STAR_CARDS } from '../../src/lab/mods/stars';
+import { RIDES, STAR_CASH, WEAPON_STAR } from '../../src/lab/mods/table';
 import { garage, NEW_RIDES, NEW_WEAPONS } from './garage';
 import { type Buy, type Dept, earn, news, own, PRICE, type State } from './model';
 
-/** Cards and cash of the second to the sixth star. The cash is one of the three knobs of M4. */
-export const STAR_CARDS = [4, 20, 50, 110, 240];
-export const STAR_CASH = [400, 1500, 5000, 15000, 40000];
-/** A weapon's star is worth this much attack, a ride's as much defence. */
-export const PER_STAR = 0.05;
-export const TOP_PER_STAR = 0.2;
+export { STAR_CARDS, STAR_CASH };
+/** What a star is worth on the average ride, permille and thousandths of a m/s: the later rides are taken at it. */
+const MEAN = {
+  defence: RIDES.reduce((n, r) => n + r.defence, 0) / RIDES.length,
+  top: RIDES.reduce((n, r) => n + r.top, 0) / RIDES.length,
+};
+/** For the tables in the docs (docs/tools/growTables.ts): a weapon's attack and a ride's defence, and its m/s. */
+export const PER_STAR = WEAPON_STAR / 1000;
+export const TOP_PER_STAR = MEAN.top / 1000;
 /** Plating (G22): cards a layer, its price in class D, and what each layer adds to the price. */
 export const PLATE = { cards: 40, cash: 4000, grow: 1.15, gain: 0.01 };
 /** Cards with nowhere left to go, each. */
@@ -51,6 +57,13 @@ function items(s: State): [string, number][] {
 }
 /** The list above as it was last built: it changes a few dozen times in a life and is read at every step. */
 const lists = new WeakMap<Mine, { key: number; list: [string, number][] }>();
+
+/** The stars past the first of the ride furthest along, and what one of them is worth. */
+function best(of: Record<string, number>): { n: number; defence: number; top: number } {
+  let at = '';
+  for (const id in of) if (id[0] === 'r' && of[id] > (of[at] ?? 1)) at = id;
+  return { ...(RIDES[Number(at.slice(1) || -1)] ?? MEAN), n: (of[at] ?? 1) - 1 };
+}
 
 const top = (of: Record<string, number>, kind: string, least: number): number => {
   let n = least;
@@ -107,12 +120,12 @@ export const modsDept: Dept = {
   },
   power(s) {
     const m = mods(s);
-    const r = top(m.stars, 'r', 1) - 1;
+    const r = best(m.stars);
     const w = top(m.stars, 'w', 1) - 1;
     return {
       atk: PER_STAR * w + PLATE.gain * top(m.plates, 'w', 0),
-      def: PER_STAR * r + PLATE.gain * top(m.plates, 'r', 0),
-      top: TOP_PER_STAR * r,
+      def: (r.defence / 1000) * r.n + PLATE.gain * top(m.plates, 'r', 0),
+      top: (r.top / 1000) * r.n,
     };
   },
   buys(s) {

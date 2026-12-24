@@ -1,0 +1,178 @@
+// G06: the mod bay's page. One thing on the bench -- its stars, every number now and with the next star, what its
+// third and fifth stars do, what the next one costs -- and everything that takes stars as tiles beside it. The
+// numbers are src/lab/mods/facts.ts's, the same the race is given; the buying is `raise`. A tile wears a dot
+// when it can be raised now, and only then, as the lobby's plate does.
+
+import '../../style.mods.css';
+import { gameNow } from '../../clock';
+import { getLang, money, num, t } from '../../i18n';
+import { className, coreWord, wordsOf } from '../../i18n/lab';
+import { tl } from '../../i18n/late';
+import type { ModsKey } from '../../i18n/lab/mods/en.mods';
+import type { Host } from '../../lab/core/dept';
+import { power } from '../../lab/core/power';
+import { classOf } from '../../lab/core/price';
+import { lab } from '../../lab/core/run';
+import type { CardId } from '../../lab/core/state';
+import { type Facts, factsOf, firstOf, type Line, type LineKey, type Trait } from '../../lab/mods/facts';
+import { raise, starOf } from '../../lab/mods/rules';
+import { MOST_STARS } from '../../lab/mods/stars';
+import { isRide, ITEMS, numberOf, WEAPONS } from '../../lab/mods/table';
+import type { Save } from '../../meta';
+import { PAINTS } from '../../shop';
+import { LAB_TOP } from '../../sim/classes';
+import { rideName } from '../garage';
+import { icon } from '../icons';
+import { loadRivals, rivals } from '../rivalsLoad';
+import { openPage } from '../subpage';
+import { rideThumb, weaponThumb } from '../thumbs';
+
+const w = wordsOf<ModsKey>('mods');
+type Gear = NonNullable<ReturnType<NonNullable<ReturnType<typeof rivals>>['talk']['gearText']>>;
+
+const CARRY = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' } as const;
+
+/** What a thing is called; the four newest weapons once their table is in. */
+function nameOf(id: CardId, gear: Gear | null): string {
+  if (isRide(id)) return rideName(numberOf(id));
+  const { kind } = WEAPONS[numberOf(id)];
+  if (kind === 'pan' || kind === 'bat' || kind === 'oil') return tl(CARRY[kind]);
+  return gear?.weapon[kind][0] ?? '';
+}
+
+const picture = (save: Save, id: CardId): string =>
+  isRide(id) ? rideThumb(numberOf(id), PAINTS[save.paint.cur].ride) : weaponThumb(WEAPONS[numberOf(id)].kind);
+
+const one = (n: number): string => new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1 }).format(n);
+/** A line's number as the player reads it: permille as percent, thousandths of a m/s as km/h. */
+export const shown = (key: LineKey, n: number): string =>
+  key === 'top' ? `+${one(n * 0.0036)} ${t('kmh')}` : `+${one(n / 10)}%`;
+
+const LABEL: Record<LineKey, () => string> = {
+  attack: () => w('attack'),
+  defence: () => w('defence'),
+  top: () => t('upTop'),
+  steer: () => t('upSteer'),
+  accel: () => w('accel'),
+};
+
+const line = ({ key, now, after }: Line): string =>
+  `<li><span>${LABEL[key]()}</span><b>${shown(key, now)}${after === null ? '' : ` <i>→</i> <u>${shown(key, after)}</u>`}</b></li>`;
+
+/** The six stars; `fresh` is the one just fitted. */
+const stars = (n: number, fresh = 0): string =>
+  `<span class="mdstars" role="img" aria-label="${n}/${MOST_STARS}">${Array.from(
+    { length: MOST_STARS },
+    (_, i) => `<i class="${i < n ? 'on' : ''}${i + 1 === fresh ? ' fresh' : ''}">${icon('star')}</i>`,
+  ).join('')}</span>`;
+
+function trait(x: Trait, gear: Gear | null): string {
+  const [name, does] = gear?.perk[x.perk] ?? ['', ''];
+  const what = x.more ? w(`more_${x.perk}`, { n: one(x.more / 10) }) : does;
+  return `<li class="${x.has ? 'on' : ''}"><em>${x.star}${icon('star')}</em><span><b>${name}</b> ${what}</span></li>`;
+}
+
+/** Why the next star cannot be had, or null. */
+export function lacking(f: Facts, cash: number): string | null {
+  if (f.stars >= MOST_STARS) return w('full');
+  if (!f.owned) return w('garageFirst');
+  if (f.have < f.need) return w('lack', { n: f.need - f.have });
+  return cash < f.cash ? w('noCash') : null;
+}
+
+/** The line under the numbers: power when the next race takes the thing, else when its stars count. */
+function counts(save: Save, f: Facts): string {
+  if (!f.used) return `<p class="mdnote">${w(isRide(f.id) ? 'whenRidden' : 'whenPacked')}</p>`;
+  const now = gameNow();
+  const add = f.stars < MOST_STARS ? starOf(f.id, f.stars + 1) : {};
+  const [was, will] = [power(lab, save, now), power(lab, save, now, add)];
+  const cls = classOf(save);
+  const capped = isRide(f.id) && lab.sum(save, now).top + (add.top ?? 0) > LAB_TOP[cls];
+  return (
+    `<p class="mdpower"><span>${coreWord('power')}</span><b>${num(was)}${will > was ? ` <i>→</i> <u>${num(will)}</u>` : ''}</b></p>` +
+    (capped ? `<p class="mdnote">${w('topFull', { c: className(cls) })}</p>` : '')
+  );
+}
+
+/** The thing on the bench. */
+export function benchHtml(save: Save, f: Facts, gear: Gear | null, fresh = 0): string {
+  const why = lacking(f, save.cash);
+  const tag = f.used ? (isRide(f.id) ? t('riding') : tl('packed')) : '';
+  const cards = f.need
+    ? `<div class="mdcards"><span>${coreWord('cards')} <b>${num(f.have)} / ${num(f.need)}</b></span><span class="mdcash${save.cash < f.cash ? ' no' : ''}">${money(f.cash)}</span><i style="--p:${Math.min(1, f.have / f.need)}"></i></div>`
+    : '';
+  const go = why
+    ? `<button class="primary mdgo" disabled>${why}</button>`
+    : `<button class="primary mdgo">${icon('star')} ${w('raise', { n: f.stars + 1 })}</button>`;
+  return `<div class="mdhead">${picture(save, f.id)}<div><b>${nameOf(f.id, gear)}</b>${stars(f.stars, fresh)}${tag ? `<em>${tag}</em>` : ''}</div></div>
+    <div class="mdwhat"><ul class="mdnums${fresh ? ' fresh' : ''}">${f.lines.map(line).join('')}</ul>${counts(save, f)}
+    ${f.traits.length ? `<ul class="mdtraits">${f.traits.map((x) => trait(x, gear)).join('')}</ul>` : ''}</div>${cards}${go}`;
+}
+
+function tile(save: Save, f: Facts, gear: Gear | null, on: boolean): string {
+  const cls = `mdtile${on ? ' on' : ''}${f.can ? ' has' : ''}${f.owned ? '' : ' no'}`;
+  const cards = f.need ? `${num(f.have)}/${num(f.need)}` : t('max');
+  return `<button class="${cls}" data-id="${f.id}" aria-pressed="${on}">${picture(save, f.id)}<b>${nameOf(f.id, gear)}</b><small><span>${f.owned ? '' : icon('lock')}${f.stars}${icon('star')}</span><span>${cards}</span></small></button>`;
+}
+
+/** The tiles, the thing `at` marked. */
+export function shelfHtml(save: Save, at: CardId, gear: Gear | null): string {
+  const group = (name: string, ids: readonly CardId[]): string =>
+    `<div class="cuphead">${name}</div><div class="mdtiles">${ids.map((id) => tile(save, factsOf(save, id), gear, id === at)).join('')}</div>`;
+  return (
+    group(
+      t('rides'),
+      ITEMS.filter((id) => isRide(id)),
+    ) +
+    group(
+      w('weapons'),
+      ITEMS.filter((id) => !isRide(id)),
+    )
+  );
+}
+
+export function open(host: Host): void {
+  const save = host.save as Save;
+  let at = firstOf(save, ITEMS);
+  let gear = rivals()?.talk.gearText() ?? null;
+  const { el } = openPage(
+    host.app,
+    wordsOf<'mods'>('lobby')('mods'),
+    '<div class="mdbench"></div><div class="mdshelf"></div>',
+  );
+  el.classList.add('modspage');
+  const body = el.querySelector('.pbody') as HTMLElement;
+  const [bench, shelf] = [...body.children] as HTMLElement[];
+
+  const draw = (fresh = 0): void => {
+    bench.innerHTML = benchHtml(save, factsOf(save, at), gear, fresh);
+    shelf.innerHTML = shelfHtml(save, at, gear);
+    const go = bench.querySelector<HTMLButtonElement>('.mdgo');
+    if (go)
+      go.onclick = () => {
+        if (!raise(save, at)) return;
+        host.changed();
+        draw(factsOf(save, at).stars);
+        bench.querySelector<HTMLButtonElement>('.mdgo')?.focus({ preventScroll: true });
+      };
+    for (const b of shelf.querySelectorAll<HTMLButtonElement>('.mdtile'))
+      b.onclick = () => {
+        at = b.dataset.id as CardId;
+        draw();
+        shelf.querySelector<HTMLButtonElement>(`[data-id="${at}"]`)?.focus({ preventScroll: true });
+        // the bench is over the tiles on a phone: bring it back into view
+        bench.scrollIntoView({ block: 'start' });
+      };
+  };
+  draw();
+  el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
+  if (gear) return;
+  // the newest weapons' names and the knacks are the rivals' words (src/view/talk.ts), a chunk of their own
+  void loadRivals()
+    .then(() => rivals()?.talk.gearLoad())
+    .then((g) => {
+      if (!g || !el.isConnected) return;
+      gear = g;
+      draw();
+    });
+}

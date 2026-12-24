@@ -1,0 +1,215 @@
+// G06: the mod bay's rules. Every star of every ride and weapon has to be a change in the block the race is
+// given; the prices go up by the class; a star is paid for whole or not at all.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Save } from '../../meta';
+import { parseSave } from '../../meta';
+import { botInput } from '../../sim/bot';
+import { type Build, CAPS, PLAIN } from '../../sim/build';
+import { LAB_TOP } from '../../sim/classes';
+import { TICK_HZ, WEAPON } from '../../sim/config';
+import { VEHICLES } from '../../sim/ladder';
+import { World } from '../../sim/world';
+import { toBuild, total } from '../core/build';
+import type { Add } from '../core/dept';
+import { CLASS_PRICE } from '../core/price';
+import { type CardId, coreOf } from '../core/state';
+
+const h = vi.hoisted(() => ({ events: [] as [string, object][] }));
+vi.mock('../../funnel', () => ({ event: (name: string, more: object) => h.events.push([name, more]) }));
+
+const { loadWords } = await import('../../i18n/lab');
+const { addOf, costOf, inUse, raisable, raise, rules, starOf } = await import('./rules');
+const { MOST_STARS, STAR_CARDS, starsOf } = await import('./stars');
+const { isRide, ITEMS, numberOf, RIDES, STAR_CASH, WEAPONS } = await import('./table');
+
+const STARS = Array.from({ length: MOST_STARS - 1 }, (_, i) => i + 2);
+const LOTS = Object.fromEntries(ITEMS.map((id) => [id, 999]));
+interface Has {
+  cash?: number;
+  cards?: object;
+  stars?: unknown;
+  carry?: string | null;
+  cur?: number;
+  owned?: number[];
+}
+const make = ({ cash = 1e6, cards = LOTS, stars, carry = null, cur = 0, owned = [0, 1, 2, 3, 4, 5] }: Has = {}): Save =>
+  parseSave(
+    JSON.stringify({
+      v: 7,
+      races: 30,
+      cash,
+      carry,
+      garage: { owned, cur },
+      lab: { core: { cards }, ...(stars === undefined ? {} : { mods: { stars } }) },
+    }),
+  );
+/** The save with `id` in use at `n` stars. */
+const using = (id: CardId, n: number): Save =>
+  make({ stars: { [id]: n }, ...(isRide(id) ? { cur: numberOf(id) } : { carry: WEAPONS[numberOf(id)].kind }) });
+const block = (save: Save) => toBuild(total([rules.add?.(save, 0) as Add]), 0, 1000);
+
+/** Whether a race with `build` goes another way for the player than one with the plain block, in a few seeds, on every division's road (ice and leaves are not on the first). */
+const tells = (vehicle: number, build: Build): boolean =>
+  [1, 2, 3, 4, 5, 6].some((seed) => {
+    const [a, b] = [PLAIN, build].map((x) => new World({ seed, div: seed % 5, vehicle, build: x }));
+    while (!a.over && a.tick < 90 * TICK_HZ) {
+      for (const w of [a, b]) {
+        botInput(w, 1, true);
+        // the bot only swings at who is well in reach, and never winds up: some of a player's blows are neither
+        w.input.charge = w.tick % 90 < 30;
+        if (w.tick % 90 === 60) w.input.attack = true;
+        w.step();
+        w.events.length = 0;
+      }
+      const [p, q] = [a.player, b.player];
+      if (p.x !== q.x || p.z !== q.z || p.weapon !== q.weapon || p.spare !== q.spare) return true;
+      if (a.riders.some((r, i) => r.x !== b.riders[i].x)) return true;
+    }
+    return false;
+  });
+
+beforeEach(() => {
+  h.events.length = 0;
+});
+
+describe('the table', () => {
+  it('is of the rides and the weapons there are, each with the knack it was sold with', () => {
+    expect(RIDES.map((r) => r.perk)).toEqual(VEHICLES.map((v) => v.perk));
+    expect(WEAPONS.map((x) => x.kind).sort()).toEqual(Object.keys(WEAPON).sort());
+    expect(ITEMS).toHaveLength(13);
+    for (const r of RIDES) expect(r.second).not.toBe(r.perk);
+  });
+
+  it('is a quarter more defence on the average ride, a quarter more attack, and 1.0 m/s at most', () => {
+    const six = ITEMS.map((id) => addOf(id, MOST_STARS));
+    const rides = six.slice(0, RIDES.length);
+    expect(rides.reduce((n, a) => n + (a.defence ?? 0), 0) / rides.length).toBe(250);
+    for (const a of six.slice(RIDES.length)) expect(a).toEqual({ attack: 250 });
+    expect(Math.max(...rides.map((a) => a.top ?? 0))).toBe(LAB_TOP[0]);
+  });
+
+  it('leaves room under the caps of steering, getting up to speed and the knack', () => {
+    for (const r of RIDES.map((_, i) => addOf(`r${i}`, MOST_STARS))) {
+      expect(r.steer ?? 0).toBeLessThan(CAPS.steer - 1000);
+      expect(r.accel ?? 0).toBeLessThan(CAPS.accel - 1000);
+      for (const k of Object.values(r.knack ?? {})) expect(k).toBeLessThan(CAPS.knack - 1000);
+    }
+  });
+});
+
+describe('what a star does', () => {
+  it.each(ITEMS)('%s: every star is another block in the race', (id) => {
+    for (const to of STARS) {
+      const [was, is] = [block(using(id, to - 1)), block(using(id, to))];
+      if (isRide(id)) {
+        expect(is.taken, `${to}`).toBeLessThan(was.taken);
+        expect(is.top, `${to}`).toBeGreaterThan(was.top);
+        expect(is.knack[RIDES[numberOf(id)].perk] > 1000).toBe(to >= 3);
+        expect(is.perk2).toBe(to >= 5 ? RIDES[numberOf(id)].second : null);
+      } else expect(is.dealt, `${to}`).toBeGreaterThan(was.dealt);
+    }
+  });
+
+  it('adds up: the steps come to the whole', () => {
+    for (const id of ITEMS) {
+      const [sum, whole] = [total(STARS.map((n) => starOf(id, n))), total([addOf(id, MOST_STARS)])];
+      expect(sum, id).toEqual(whole);
+    }
+  });
+
+  it.each(RIDES.map((r, i) => [r.perk, i] as const))('%s: the third and the fifth star show on the road', (_, i) => {
+    const { knack } = toBuild(total([addOf(`r${i}`, 3)]), 0, 1000);
+    expect(tells(i, { ...PLAIN, knack }), 'third').toBe(true);
+    expect(tells(i, { ...PLAIN, perk2: RIDES[i].second }), 'fifth').toBe(true);
+  });
+
+  it('counts for the ride ridden and the weapon packed, nothing else', () => {
+    const stars = { r1: 6, r2: 3, w0: 6, w1: 2 };
+    expect(rules.add?.(make({ stars }), 0)).toEqual({});
+    expect(rules.add?.(make({ stars, cur: 2, carry: 'bat' }), 0)).toEqual({ ...addOf('r2', 3), attack: 50 });
+    expect(inUse(make({ cur: 4, carry: 'foam' }))).toEqual(['r4', 'w6']);
+  });
+
+  it('is nothing for a thing the table does not have', () => {
+    expect(addOf('r9', 4)).toEqual({});
+    expect(addOf('w9', 4)).toEqual({});
+  });
+});
+
+describe('the price', () => {
+  it('goes up by the class the thing unlocked in, and by the star', () => {
+    for (const id of ITEMS)
+      for (const to of STARS)
+        CLASS_PRICE.forEach((x, cls) => {
+          const { cash = 0, cards } = costOf(id, to, cls);
+          expect(Math.abs(cash / (STAR_CASH[to - 2] * x) - 1), `${id} ${to} ${cls}`).toBeLessThan(0.05);
+          expect(cards).toEqual({ [id]: STAR_CARDS[to - 2] });
+          if (to > 2) expect(cash).toBeGreaterThan(costOf(id, to - 1, cls).cash as number);
+        });
+    expect(STARS.map((to) => costOf('r1', to).cash)).toEqual([400, 1500, 5000, 15000, 40000]);
+  });
+
+  it('is taken whole, and the star is in the save', () => {
+    const s = make({ cash: 500, cards: { r1: 5 } });
+    expect(raise(s, 'r1')).toBe(true);
+    expect([s.cash, coreOf(s).cards.r1, starsOf(s, 'r1')]).toEqual([100, 1, 2]);
+    expect(h.events).toContainEqual(['star_up', { id: 'r1', to: 2, cash: 400, cards: 4 }]);
+    expect(starsOf(parseSave(JSON.stringify(s)), 'r1')).toBe(2);
+    // one card and a hundred dollars are not another
+    expect(raise(s, 'r1')).toBe(false);
+    expect([s.cash, coreOf(s).cards.r1, starsOf(s, 'r1')]).toEqual([100, 1, 2]);
+  });
+
+  it.each([
+    ['a card short', { cash: 400, cards: { r1: 3 } }],
+    ['a dollar short', { cash: 399, cards: { r1: 4 } }],
+    ['not in the garage', { cash: 400, cards: { r1: 4 }, owned: [0] }],
+    ['at six stars', { stars: { r1: 6 } }],
+  ])('is not taken %s', (_, has) => {
+    const s = make(has);
+    expect(raisable(s, 'r1')).toBe(false); // looking at it fills the ledger's empty places in
+    const was = JSON.stringify(s);
+    expect(raise(s, 'r1')).toBe(false);
+    expect(JSON.stringify(s)).toBe(was);
+    expect(h.events).toEqual([]);
+  });
+
+  it('takes one thing all the way up', () => {
+    const s = make({ cash: 61_900, cards: { w3: 424 } });
+    for (const to of STARS) {
+      expect(raise(s, 'w3')).toBe(true);
+      expect(starsOf(s, 'w3')).toBe(to);
+    }
+    expect(raise(s, 'w3')).toBe(false);
+    expect(s.cash).toBe(0);
+    expect(coreOf(s).cards.w3 ?? 0).toBe(0);
+  });
+});
+
+describe('what the lab is told', () => {
+  it('the dot is how many things can be raised now', () => {
+    expect(rules.dot?.(make(), 0)).toBe(13);
+    expect(rules.dot?.(make({ owned: [0, 1] }), 0)).toBe(9);
+    expect(rules.dot?.(make({ cards: { r0: 4, r1: 3, w2: 19 }, stars: { w2: 2 } }), 0)).toBe(1);
+    expect(rules.dot?.(make({ cash: 399 }), 0)).toBe(0);
+    expect(rules.dot?.(make({ stars: Object.fromEntries(ITEMS.map((id) => [id, 6])) }), 0)).toBe(0);
+  });
+
+  it('the steps are the next stars of what is in use, the cheaper first', async () => {
+    await loadWords('mods', 'en');
+    const steps = rules.next?.(make({ cur: 1, carry: 'pan', stars: { r1: 3 }, cards: {} }), 0) ?? [];
+    expect(steps.map((s) => s.key)).toEqual(['w0.2', 'r1.4']);
+    expect(steps.map((s) => s.name())).toEqual(['Packed weapon: star 2', 'Shopping Cart: star 4']);
+    expect(steps[1]).toMatchObject({ cost: costOf('r1', 4), add: starOf('r1', 4), open: true });
+    expect(rules.next?.(make({ stars: { r0: 6 } }), 0)).toEqual([]);
+  });
+
+  it('a save with anything in the stars’ place is a save with one star each', () => {
+    for (const stars of [undefined, null, 7, 'x', [], { r0: 'x', r1: -3, w0: null, zz: 9 }]) {
+      const s = make({ stars, carry: 'pan' });
+      expect(rules.add?.(s, 0)).toEqual({});
+      expect(raise(s, 'r0')).toBe(true);
+      expect(starsOf(s, 'r0')).toBe(2);
+    }
+  });
+});
