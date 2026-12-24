@@ -35,10 +35,13 @@
    behind its rows, and `.card p` would leave this one at three quarters of its ink */
 .labrows .labnew {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px;
-  margin: 0; padding: 6px 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px;
+  margin: 0; padding: 0 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px;
   color: var(--ink); font-size: 13px; font-weight: 700; opacity: 1;
 }
-.labnew b { display: inline-flex; align-items: center; gap: 4px; font-weight: 900; color: var(--blue); }
+.labnew button {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 4px; background: none; border: 0;
+  font-size: 13px; font-weight: 900; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
 
 /* the cup card's own gap is above them already */
 #results.road .card .labrows { margin: 0; }

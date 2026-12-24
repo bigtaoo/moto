@@ -32,6 +32,7 @@ import { weekOf } from '../../weekly';
 import { icon } from '../icons';
 import { loadRivals } from '../rivalsLoad';
 import { loadRoads } from '../sceneryLoad';
+import { armer } from '../arm';
 import { openPage } from '../subpage';
 import { crate } from './boxArt';
 import { pieceTile } from './gearArt';
@@ -159,6 +160,7 @@ function show(host: Host, after: After | null): void {
   let note = '';
   let over: R.Over | null = null;
   let lv = Math.min(LEVELS, rallyOf(save).clear + 1);
+  const arm = armer(after !== null);
   let rows: HTMLElement | null = null;
 
   if (after) {
@@ -235,7 +237,7 @@ function show(host: Host, after: After | null): void {
     } else body.innerHTML = levelHtml(save, lv, bet);
     if (rows) body.querySelector('.rarows')?.replaceChildren(rows);
     wire(r);
-    body.querySelector<HTMLElement>('button.primary')?.focus({ preventScroll: true });
+    arm(body.querySelector<HTMLButtonElement>('button.primary'));
   }
 
   function wire(r: Run | null): void {

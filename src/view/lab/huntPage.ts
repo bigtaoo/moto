@@ -36,6 +36,7 @@ import { classRoad, riderLabel, stageName } from '../../names';
 import { ROSTER } from '../../sim/config';
 import { icon } from '../icons';
 import { loadRoads } from '../sceneryLoad';
+import { armer } from '../arm';
 import { openPage } from '../subpage';
 import { pieceTile } from './gearArt';
 import { poster, rail } from './huntArt';
@@ -137,6 +138,7 @@ function show(host: Host, after: After | null): void {
   page.el.classList.add('huntpage');
   const body = page.el.querySelector<HTMLElement>('.hupage');
   if (!body) return;
+  const arm = armer(after !== null);
   let rows: HTMLElement | null = null;
 
   if (after) {
@@ -188,7 +190,7 @@ function show(host: Host, after: After | null): void {
       page.close();
       m?.[2].closeLobby();
     };
-    go.focus({ preventScroll: true });
+    arm(go);
   }
   draw();
 }

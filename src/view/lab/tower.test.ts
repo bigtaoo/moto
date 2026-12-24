@@ -35,6 +35,14 @@ vi.mock('../thumbs', () => ({ rideThumb: () => '', weaponThumb: () => '' }));
 vi.mock('../sceneryLoad', () => ({ loadRoads: () => Promise.resolve() }));
 vi.mock('./lobbyPage', () => ({ closeLobby: () => {} }));
 vi.mock('./rows', () => ({ makeRows: () => ({}) }));
+// §3.3.217: whether the page came by itself, at the end of a race; the wait is src/view/arm.test.ts's
+const late = vi.hoisted(() => [] as boolean[]);
+vi.mock('../arm', () => ({
+  armer: (l: boolean) => {
+    late.push(l);
+    return () => {};
+  },
+}));
 vi.mock('../subpage', () => ({ openPage: () => h.page }));
 
 interface Button {
@@ -266,6 +274,7 @@ describe('a floor', () => {
     await ride();
     await flag(s, [], 8);
     expect(towerOf(s).s).toBe('');
+    expect(late.slice(-2)).toEqual([false, true]);
     expect([has('primary'), has('togo')]).toEqual([1, 1]);
     went.f = null;
     await ride();

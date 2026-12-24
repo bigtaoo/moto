@@ -25,6 +25,7 @@ import type { Save } from '../../meta';
 import { weekOf } from '../../weekly';
 import { icon } from '../icons';
 import { loadRoads } from '../sceneryLoad';
+import { armer } from '../arm';
 import { openPage } from '../subpage';
 import { crate } from './boxArt';
 import { pieceTile } from './gearArt';
@@ -160,6 +161,7 @@ function show(host: Host, after: After | null): void {
   let done = after?.done ?? null;
   let no = done?.f.no ?? upNext();
   let block = blockOf(no);
+  const arm = armer(after !== null);
   let rows: HTMLElement | null = null;
 
   if (after) {
@@ -219,7 +221,7 @@ function show(host: Host, after: After | null): void {
     });
     on<HTMLButtonElement>('.togo', (b) => void go(b));
     on('.toon', () => look(upNext()));
-    body.querySelector<HTMLElement>('button.primary')?.focus({ preventScroll: true });
+    arm(body.querySelector<HTMLButtonElement>('button.primary'));
   }
 
   draw();

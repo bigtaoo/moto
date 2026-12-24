@@ -28,6 +28,7 @@ import { LEAGUE_PAINTS } from '../../wardrobe';
 import { icon } from '../icons';
 import { lookName, swatch } from '../lookArt';
 import { loadRoads } from '../sceneryLoad';
+import { armer } from '../arm';
 import { openPage } from '../subpage';
 import { crate } from './boxArt';
 import { pieceTile } from './gearArt';
@@ -148,6 +149,7 @@ function show(host: Host, after: After | null): void {
   page.el.classList.add('leaguepage');
   const body = page.el.querySelector<HTMLElement>('.lgpage');
   if (!body) return;
+  const arm = armer(after !== null);
   let all = false;
   let rows: HTMLElement | null = null;
 
@@ -198,7 +200,7 @@ function show(host: Host, after: After | null): void {
         page.close();
         m?.[1].closeLobby();
       };
-      go.focus({ preventScroll: true });
+      arm(go);
     }
     const more = body.querySelector<HTMLButtonElement>('.lgall');
     if (more)

@@ -37,6 +37,14 @@ vi.mock('../thumbs', () => ({ rideThumb: () => '', weaponThumb: () => '' }));
 vi.mock('../rivalsLoad', () => ({ rivals: () => null, loadRivals: () => Promise.resolve() }));
 vi.mock('./lobbyPage', () => ({ closeLobby: () => {} }));
 vi.mock('./rows', () => ({ makeRows: () => ({}) }));
+// §3.3.217: whether the page came by itself, at the end of a race; the wait is src/view/arm.test.ts's
+const late = vi.hoisted(() => [] as boolean[]);
+vi.mock('../arm', () => ({
+  armer: (l: boolean) => {
+    late.push(l);
+    return () => {};
+  },
+}));
 vi.mock('../subpage', () => ({ openPage: () => h.page }));
 
 interface Button {
@@ -223,6 +231,7 @@ describe('a stage', () => {
       expect(h.stored.length).toBeGreaterThan(stored);
     }
     expect(rallyOf(s)).toMatchObject({ clear: 1, run: null });
+    expect(late.slice(-2)).toEqual([true, true]);
     expect(body.innerHTML).toContain('Level 2');
     expect(greens()).toBe(1);
     back.onclick?.();
