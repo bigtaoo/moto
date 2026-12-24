@@ -40,6 +40,8 @@ export interface ClassRow {
   /** Hours at which the class is entered, and how many of the lives got to it. */
   at: number;
   lives: number;
+  /** Hours at which those that finished it did. */
+  done: number;
   /** At the end of the class: the foe's multiplier, the power ratio, metres a second over the garage's best. */
   foe: number;
   ratio: number;
@@ -71,6 +73,7 @@ export function classRows(lives: State[]): ClassRow[] {
       cls,
       at: mean(in_.map((s) => s.book.reached[cls] / PER_HOUR)),
       lives: ends.length,
+      done: mean(ends.map((e) => e.at / PER_HOUR)),
       foe: mean(ends.map((e) => e.foe)),
       ratio: mean(ends.map((e) => e.ratio)),
       top: mean(ends.map((e) => e.power.top)),

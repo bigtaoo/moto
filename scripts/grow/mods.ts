@@ -2,8 +2,10 @@
 // game's own numbers (src/lab/mods).
 
 import { cardOf } from '../../src/lab/crew/table';
-import { STAR_CARDS } from '../../src/lab/mods/stars';
+import { SPARE } from '../../src/lab/box/table';
+import { MOST_PLATES, STAR_CARDS } from '../../src/lab/mods/stars';
 import { PLATE as PLATES, RIDES, STAR_CASH, WEAPON_STAR } from '../../src/lab/mods/table';
+import { DEPT_AT } from '../../src/opens';
 import { garage, NEW_RIDES, NEW_WEAPONS } from './garage';
 import { type Buy, type Dept, earn, news, own, PRICE, type State } from './model';
 
@@ -18,8 +20,6 @@ export const PER_STAR = WEAPON_STAR / 1000;
 export const TOP_PER_STAR = MEAN.top / 1000;
 /** Plating (G22): cards a layer, its price in class D, what each layer puts on the price, and what one is worth. */
 export const PLATE = { cards: PLATES.cards, cash: PLATES.cash, grow: PLATES.grows, gain: PLATES.adds / 1000 };
-/** Cards with nowhere left to go, each. */
-const SPARE = 150;
 /** Share of the cards that are for the ride or the weapon in use. */
 export const FOR_CURRENT = 0.12;
 
@@ -100,7 +100,7 @@ export const modsDept: Dept = {
   start(s) {
     s.at.mods = { stars: {}, cards: {}, plates: {}, total: 0 } satisfies Mine;
   },
-  open: (s) => s.runs >= 6,
+  open: (s) => s.cups >= (DEPT_AT.mods ?? 0),
   take(s, g) {
     if (!g.cards) return;
     const m = mods(s);
@@ -152,7 +152,7 @@ export const modsDept: Dept = {
             else news(s, `第一次 ${at + 2} 星`);
           },
         });
-      } else if (s.has.has('plating') && (m.cards[id] ?? 0) >= PLATE.cards) {
+      } else if (s.has.has('plating') && (m.plates[id] ?? 0) < MOST_PLATES && (m.cards[id] ?? 0) >= PLATE.cards) {
         const n = m.plates[id] ?? 0;
         // a plate counts on the ride and the weapon in use alone
         const used = id === current(s, items(s), id[0]);

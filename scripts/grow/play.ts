@@ -4,10 +4,9 @@
 import { steep } from '../../src/lab/core/build';
 import { LAB_TOP } from '../../src/sim/classes';
 import { DIVISIONS } from '../../src/sim/ladder';
-import { KO_BONUS, PRIZE as PLACES, SHOVE_BONUS } from '../../src/sim/config';
 import { BASE, DEPTS } from './depts';
 import { dressed } from './garage';
-import { cellPrize, FAIR, mainRace, next, watch } from './licence';
+import { FAIR, mainRace, next, watch } from './licence';
 import {
   bonus,
   type Buy,
@@ -27,13 +26,12 @@ import {
   stream,
 } from './model';
 import { Outcomes } from './outcome';
+import { cellPrize, cupPay, dailyPay, freePay, newToday } from './pay';
 
 /** Share of the play that goes to the career's cups, class by class (§6.1); the modes split the rest. */
 const MAIN = [0.97, 0.75, 0.44, 0.3, 0.22, 0.18, 0.2];
-/** Daily, launcher, night shift, old cups again: hours of the hundred (§6.7), and their pay next to a cup race. */
-const FREE = { share: 27, pay: 0.7 };
-/** A side mode's pay next to a cup race of its length (§3.1). */
-const SIDE_PAY = 0.6;
+/** Daily race, launcher, night shift, old cups again: hours of the hundred (§6.7), and how much of it is old cups. */
+const FREE = { share: 27, again: 0.5 };
 /** Races it takes to ride like the bot the ladder was tuned with, and where a player starts and ends. */
 const SKILL = { from: 0.4, to: 0.9, over: 220 };
 /** Share of a race's pay put by while there is a ride to buy or a crew member to sign. */
@@ -51,8 +49,10 @@ function start(who: Player, has: ReadonlySet<string>, outcomes: Outcomes, seed: 
     has,
     at: {},
     runs: 0,
+    cups: 0,
     races: 0,
     day: 0,
+    today: newToday(0),
     cash: 0,
     jar: 0,
     data: 0,
@@ -90,7 +90,7 @@ function pick(s: State, open: Dept[]): Pick {
   const main: Pick = {
     kind: 'main',
     one: n.one,
-    offer: { weight: 1, cls: n.cls, tier: n.tier, div: n.div, foe: n.foe },
+    offer: { weight: 1, cls: n.cls, tier: n.tier, div: n.div, foe: n.road },
   };
   const rally = s.at.rally as { playing: number } | undefined;
   const modes = open.flatMap((d) => (d.mode ? [d.mode] : []));
@@ -144,12 +144,18 @@ function ride(s: State, p: Pick): Race {
   const place = Outcomes.place(m, s.rng());
   const kos = some(m.kos);
   const shoves = some(m.shoves);
-  const show = m.show * weight;
-  const pay =
-    (PLACES[place - 1] * weight * cellPrize(div, tier) + kos * KO_BONUS + shoves * SHOVE_BONUS + show) *
-    PRIZE[cls] *
-    (p.kind === 'main' ? 1 : p.kind === 'free' ? FREE.pay : SIDE_PAY) *
-    (1 + bonus(s).cash);
+  // The probe table has neither: a chain comes with a race full of knockdowns, and one in ten is a grudge.
+  const chain = s.rng() < kos / 20 ? 3 : 0;
+  const grudge = Math.round(kos / 10);
+  const near = some(m.near);
+  const { plus } = s;
+  const cup = p.kind === 'main' || (p.kind === 'free' && s.today.raced && s.rng() < FREE.again);
+  const paid = p.mode
+    ? p.mode.pay(s, p.offer, place, ratio)
+    : cup
+      ? cupPay({ cls, tier, div, plus, place, kos, shoves, grudge }) +
+        dailyPay(s.today, { tier, div, plus, place, kos, shoves, near, chain, grudge })
+      : freePay(s.today, cellPrize(div, tier, plus), s.rng);
   return {
     kind: p.kind,
     weight,
@@ -160,10 +166,12 @@ function ride(s: State, p: Pick): Race {
     place,
     kos,
     falls: some(m.downs + m.crashes),
-    near: some(m.near),
+    near,
     shoves,
-    show,
-    pay,
+    cup,
+    chain,
+    grudge,
+    pay: paid * (1 + bonus(s).cash),
   };
 }
 
@@ -214,12 +222,14 @@ export function play(
     const day = Math.floor(s.races / who.perDay);
     while (s.day < day) {
       s.day++;
+      s.today = newToday(s.day);
       for (const d of open) d.day?.(s);
     }
     const gifts = s.book.gifts;
     const p = pick(s, open);
     const r = ride(s, p);
     s.runs++;
+    if (r.cup) s.cups++;
     s.races = Math.round((s.races + r.weight) * 10) / 10;
     earn(s, r.kind, r.pay);
     if (p.mode) p.mode.done(s, r);

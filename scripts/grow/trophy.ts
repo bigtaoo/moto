@@ -17,12 +17,13 @@ import {
   reached,
   WEAPON_AT,
 } from '../../src/lab/trophy/table';
+import { DEPT_AT } from '../../src/opens';
 import { garage } from './garage';
 import { ladder } from './licence';
 import { type Dept, give, own, PRICE, type Race, type State } from './model';
 
 /** The race that opens it (`DEPT_AT`, src/opens.ts). */
-const FROM = 18;
+const FROM = DEPT_AT.trophy ?? 0;
 /** Share of the races on the favourite ride; the rest go round. */
 const FAVOURITE = 0.5;
 /** Races for each week's task done, nemesis broken and thing found for the book, and what the book holds. */
@@ -84,7 +85,7 @@ export const trophy: Dept = {
   start(s) {
     s.at.trophy = { rides: [], weapons: [], mastered: 0, n: {} } satisfies Mine;
   },
-  open: (s) => s.runs >= FROM,
+  open: (s) => s.cups >= FROM,
   race(s, r) {
     const m = own<Mine>(s, 'trophy');
     const g = garage(s);

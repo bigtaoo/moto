@@ -1,6 +1,7 @@
 // The weekly boss hunt: the best three runs of ninety seconds, three lines (docs/养成系统方案.md §6.5), by the game's
 // own numbers (src/lab/hunt/table.ts). What a run knocks off is the bot's (./huntProbe.ts).
 
+import { runPay } from '../../src/lab/hunt/rules';
 import {
   askedFor,
   BOSSES,
@@ -46,7 +47,7 @@ export const hunt: Dept = {
   start(s) {
     s.at.hunt = { lv: 0, runs: [], got: 0 } satisfies Mine;
   },
-  open: (s) => s.races >= (DEPT_AT.hunt ?? 0),
+  open: (s) => s.cups >= (DEPT_AT.hunt ?? 0),
   day(s) {
     if (s.day % 7) return;
     const m = own<Mine>(s, 'hunt');
@@ -64,6 +65,7 @@ export const hunt: Dept = {
       const { div } = BOSSES[bossIn(Math.floor(s.day / 7))];
       return { weight: 1, ...cellOf(m.lv), div, foe: askedFor(m.lv) / 1000 };
     },
+    pay: (s, o, _, ratio) => runPay(own<Mine>(s, 'hunt').lv, o.div, worth(ratio)),
     done(s, r) {
       const m = own<Mine>(s, 'hunt');
       m.runs.push(worth(r.ratio));

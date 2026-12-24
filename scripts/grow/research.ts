@@ -58,7 +58,7 @@ export const researchDept: Dept = {
   start(s) {
     s.at.research = { at: { structure: [], drive: [], strike: [], business: [] }, basic: { ...NONE } } satisfies Mine;
   },
-  open: (s) => s.runs >= OPENS,
+  open: (s) => s.cups >= OPENS,
   race(s, r) {
     // the model's counts are already cut to the length of the race; the game's are not
     const whole = (n: number) => n / r.weight;

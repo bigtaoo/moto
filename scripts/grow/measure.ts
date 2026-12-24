@@ -3,10 +3,10 @@
 // them, which is what lets `npm run check:grow` finish in seconds. Rerun it when the sim's races change
 // (a new SIM_VERSION), not on every commit:
 //
-//   npx tsx scripts/grow/measure.ts [--jobs 10] [--all]
+//   npx tsx scripts/grow/measure.ts [--jobs 10] [--all] [--out FILE]
 //
 // Rows the file already has for this SIM_VERSION are kept, so adding a ratio measures only that; --all does every
-// one again.
+// one again. --out writes the table somewhere else, to compare it before it replaces this one.
 //
 // Two kinds of row. `race`: what a race is like at a power ratio, in three divisions, for two riders. `part`:
 // one attribute moved on its own, everything else level with the field, at three power ratios.
@@ -131,7 +131,10 @@ async function main(argv: string[]): Promise<void> {
     ),
   );
   const head = ['kind', 'name', 'step', 'div', 'skill', 'ratio', 'races', ...COLUMNS].join('\t');
-  writeFileSync(TABLE, `# npx tsx scripts/grow/measure.ts, SIM_VERSION ${SIM_VERSION}\n${head}\n${rows.join('\n')}\n`);
+  writeFileSync(
+    at('--out') || TABLE,
+    `# npx tsx scripts/grow/measure.ts, SIM_VERSION ${SIM_VERSION}\n${head}\n${rows.join('\n')}\n`,
+  );
   console.log(`${todo.length} of ${all.length} rows in ${Math.round((Date.now() - began) / 1000)} s`);
 }
 

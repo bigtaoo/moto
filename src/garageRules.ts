@@ -6,6 +6,7 @@ import * as C from './sim/config';
 import * as L from './sim/ladder';
 import type { Save } from './meta';
 import { tierName } from './names';
+import { price } from './lab/core/price';
 
 export type UpKey = 'top' | 'steer' | 'hp';
 
@@ -27,9 +28,12 @@ const hpCost = (save: Save): number =>
       10,
   ) * 10;
 
-/** Price of the next level of an upgrade; null at the top, or at this season's cap (see `upgradeLock`). */
+/**
+ * Price of the next level of an upgrade; null at the top, or at this season's cap (see `upgradeLock`). All three
+ * lines are bought again in every licence class and go up with it (§3.3.208): class D is what it always was.
+ */
 export const upgradePrice = (save: Save, k: UpKey): number | null =>
-  save.up[k] >= L.UPGRADE_CAP[save.tier][k] ? null : k === 'hp' ? hpCost(save) : C.upgradeCost(save.up[k]);
+  save.up[k] >= L.UPGRADE_CAP[save.tier][k] ? null : price(save, k === 'hp' ? hpCost(save) : C.upgradeCost(save.up[k]));
 
 /** The season that opens the next level, when this one has it capped; null if open or maxed. */
 export function upgradeLock(save: Save, k: UpKey): string | null {

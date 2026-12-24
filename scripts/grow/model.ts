@@ -2,14 +2,17 @@
 // ladder, and a list of departments that each keep their own books. No race is run here: ./outcome.ts draws
 // them from the probe table. Same seed, same player, same departments: the same life, to the digit.
 
+import type { Today } from './pay';
+import { rebornPay } from '../../src/career';
+import { CLASS_PRICE } from '../../src/lab/core/price';
 import type { Outcomes } from './outcome';
 
 /** Races an hour, menus and all (docs/养成系统方案.md §3.1). Every clock here counts races, not seconds. */
 export const PER_HOUR = 18;
 export const CLASS_NAMES = ['D', 'C', 'B', 'A', 'S', 'SS', '传奇'];
-/** Prize and price multipliers of the seven licence classes (§6.1). */
-export const PRIZE = [1, 1.6, 2.5, 4, 6.5, 10, 16];
-export const PRICE = [1, 1.8, 3, 5, 8.5, 14, 23];
+/** Prize and price multipliers of the seven licence classes (§6.1), the game's own. */
+export const PRIZE = CLASS_NAMES.map((_, k) => rebornPay(k));
+export const PRICE = CLASS_PRICE;
 
 export type Kind = 'main' | 'rally' | 'tower' | 'league' | 'hunt' | 'free';
 
@@ -34,8 +37,11 @@ export interface Race {
   falls: number;
   near: number;
   shoves: number;
-  /** Cash for near misses, chains and stunts, before the class's multiplier. */
-  show: number;
+  /** A race of the career's cups, an old cup ridden again too. */
+  cup: boolean;
+  /** The longest chain of knockdowns, and grudges settled. */
+  chain: number;
+  grudge: number;
   /** Cash it paid, everything counted. */
   pay: number;
 }
@@ -110,6 +116,8 @@ export interface Mode {
   length: number;
   /** The next run, or nothing: no week's race left, or a wall. */
   offer(s: State): Offer | undefined;
+  /** What the run on offer pays: the game's own function. */
+  pay(s: State, o: Offer, place: number, ratio: number): number;
   done(s: State, r: Race): void;
 }
 
@@ -143,8 +151,11 @@ export interface State {
   at: Record<string, unknown>;
   /** Runs finished, and the same in full races. */
   runs: number;
+  /** Cup races finished: what every door opens by (src/opens.ts). */
+  cups: number;
   races: number;
   day: number;
+  today: Today;
   cash: number;
   /** Of that cash, what is put by for a big thing. */
   jar: number;

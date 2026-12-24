@@ -3,6 +3,7 @@
 
 import { bestSum, fieldOf, ptsAt } from '../../src/lab/league/field';
 import { askedFor, cellOf, KEEP, moveOf, PAR, prizeOf, TOP_GROUP } from '../../src/lab/league/table';
+import { racePay } from '../../src/lab/league/rules';
 import { DEPT_AT } from '../../src/opens';
 import { weekEnd } from '../../src/weekly';
 import { type Box, type Dept, give, news, own, power, strength } from './model';
@@ -36,7 +37,7 @@ export const league: Dept = {
   start(s) {
     s.at.league = { group: 0, top: 0, pts: [] } satisfies Mine;
   },
-  open: (s) => s.races >= (DEPT_AT.league ?? 0),
+  open: (s) => s.cups >= (DEPT_AT.league ?? 0),
   day(s) {
     if (s.day % 7) return;
     const m = own<Mine>(s, 'league');
@@ -65,6 +66,7 @@ export const league: Dept = {
       if (m.pts.length >= KEEP) return undefined;
       return { weight: 1, ...cellOf(m.group), div: s.runs % 5, foe: askedFor(m.group) / 1000 };
     },
+    pay: (s, o, place) => racePay(own<Mine>(s, 'league').group, o.div, place),
     done(s, r) {
       const m = own<Mine>(s, 'league');
       m.pts.push(PAR[m.group] * worth(r.place, (1000 * strength(power(s))) / askedFor(m.group)));

@@ -1,7 +1,7 @@
 // The growth simulator (G00, docs/养成系统方案.md §3.4): three players, 1,800 races each, one of them on to 300
 // hours, without a picture and without a race. Reads scripts/grow/probe.tsv; no race is run here.
 //
-//   npx tsx scripts/grow-sim.ts            the ten checks, 8 seeds (npm run check:grow)
+//   npx tsx scripts/grow-sim.ts            the nine checks, 8 seeds (npm run check:grow)
 //   npx tsx scripts/grow-sim.ts --full     the same with 32 seeds, the timetable and the money; red is allowed
 //   npx tsx scripts/grow-sim.ts --wave 1   the first wave as it ships, or the second (2); red is allowed
 
@@ -12,6 +12,8 @@ import { lives, player, SEEDS_FULL } from './grow/lives';
 import { CLASS_NAMES, PER_HOUR, type State } from './grow/model';
 import { play } from './grow/play';
 import { classRows, lineRows, perHour } from './grow/rows';
+import { tableVersion } from './grow/table';
+import { SIM_VERSION } from '../src/sim/config';
 
 /** What must hold whatever is built: everyone gets to the end, no wallet goes below zero, no number is lost. */
 function sane(s: State): string[] {
@@ -55,6 +57,10 @@ function classTables(many: State[]): void {
       .join('  ');
   console.log(`\n每天 1 小时，${many.length} 个种子的平均：`);
   console.log(`  到达各档（小时）：${rows.map((r) => `${CLASS_NAMES[r.cls]} ${r.at.toFixed(1)}`).join('  ')}`);
+  const top = rows[rows.length - 1];
+  console.log(
+    `  ${CLASS_NAMES[top.cls]}档打完：${top.done.toFixed(1)} 小时（${many.length} 个里 ${top.lives} 个打完）`,
+  );
   console.log(
     `  每小时：卡 ${perHour(many, 'cards').toFixed(0)}，装备 ${perHour(many, 'gear').toFixed(1)}，数据 ${perHour(many, 'data').toFixed(0)}`,
   );
@@ -87,6 +93,11 @@ function main(argv: string[]): void {
     sane(s).map((w) => `${s.who.name}（${s.who.races} 场）：${w}`),
   );
   if (print(play(player(1, 1800), has)) !== print(l.hour)) wrong.push('同一个种子跑两遍，结果不一样');
+
+  if (tableVersion() !== SIM_VERSION)
+    wrong.push(
+      `探针表是 SIM_VERSION ${tableVersion()} 量的，游戏现在是 ${SIM_VERSION}：重跑 npx tsx scripts/grow/measure.ts --all`,
+    );
 
   if (full) {
     for (const s of [l.short, l.hour, l.long, l.endless]) timetable(s);

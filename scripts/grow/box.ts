@@ -2,6 +2,7 @@
 // game's own (src/lab/box/table.ts); how a player picks is a guess of this file's.
 
 import { CARDS, CASH, DATA, EVERY, GEAR, PITY } from '../../src/lab/box/table';
+import { DEPT_AT } from '../../src/opens';
 import { bonus, type Box, type Dept, give, type Gift, news, own, PRICE, type State } from './model';
 
 /** How often this player takes the cards. Of the rest, gear if there is any, else cash and data in turn. */
@@ -29,7 +30,7 @@ export const box: Dept = {
       seed: s.who.perDay,
     } satisfies Mine;
   },
-  open: (s) => s.runs >= 2,
+  open: (s) => s.cups >= (DEPT_AT.box ?? 0),
   race(s, r) {
     const m = own<Mine>(s, 'box');
     m.toward += r.kind === 'free' ? 0.5 : r.weight;

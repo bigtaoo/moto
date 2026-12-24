@@ -3,16 +3,25 @@
 
 import { rebornPay } from '../../career';
 import { PRIZE } from '../../sim/config';
-import { stage } from '../../sim/ladder';
+import { DIVISIONS, stage, TIERS } from '../../sim/ladder';
 import type { LabSave } from '../core/dept';
 import { count, isRec, part } from '../core/state';
 import { DEAL_KINDS, type Deal, type DealKind, goalOf, repAt, SPONSORS } from './terms';
 
 export const rec = (save: LabSave): Record<string, unknown> => part(save, 'sponsor');
 
-/** What the division the player is in pays the winner of a cup race: every sum here is a share of it. */
-export const firstPrize = (save: LabSave): number =>
-  Math.round(PRIZE[0] * stage(save.div, save.tier, save.endless).prize * rebornPay(save.reborn));
+/** The last division of the last season, where a licence class ends. */
+const TITLE = stage(DIVISIONS.length - 1, TIERS.length - 1).prize;
+
+/**
+ * What the division the player is in pays the winner of a cup race: every sum here is a share of it. A promotion
+ * starts the seasons over, which would leave a sixth of it on the very day everything gets dearer, so it stays
+ * where the class before ended until this one pays more (§3.3.208).
+ */
+export const firstPrize = (save: LabSave): number => {
+  const now = stage(save.div, save.tier, save.endless).prize * rebornPay(save.reborn);
+  return Math.round(PRIZE[0] * (save.reborn > 0 ? Math.max(now, TITLE * rebornPay(save.reborn - 1)) : now));
+};
 
 /** Contracts done so far, one number a sponsor. */
 export function doneBy(save: LabSave): number[] {

@@ -1,5 +1,5 @@
-// The ten questions of docs/养成系统方案.md §3.4, asked of finished lives (G00). A check needs some departments
-// to mean anything: with those not built it does not run, so a wave is judged on what is in it (question 10).
+// The nine questions of docs/养成系统方案.md §3.4, asked of finished lives (G00). A check needs some departments
+// to mean anything: with those not built it does not run, so a wave is judged on what is in it.
 
 import { CLASS_NAMES, PER_HOUR, type State } from './model';
 import { classRows, longestWalls, walls } from './rows';
@@ -178,7 +178,7 @@ export const CHECKS: readonly Check[] = [
     run({ many }) {
       const rows = classRows(many).filter((r) => r.lives);
       return {
-        ok: rows.every((r) => r.share >= 0.995 && r.share <= 1.255 && r.ratio >= 0.95 && r.ratio <= 1.15),
+        ok: rows.every((r) => r.share >= 1 && r.share <= 1.25 && r.ratio >= 0.95 && r.ratio <= 1.15),
         found: rows.map(
           (r) => `${CLASS_NAMES[r.cls]}：花钱口 ${(r.share * 100).toFixed(1)}%，档末 ${r.ratio.toFixed(2)}`,
         ),

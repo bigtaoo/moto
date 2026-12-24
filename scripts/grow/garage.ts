@@ -1,17 +1,16 @@
 // The game as it is today, which every wave of the lab stands on: rides, the three upgrade lines, what a race
 // costs to run (G00). Prices come from the game's own tables; the classes' five new rides are G17's.
 
-import { upgradeCost } from '../../src/sim/config';
+import { upgradePrice } from '../../src/garageRules';
+import type { Save } from '../../src/meta';
 import { careerGear, SEASON_RIDES, UPGRADE_CAP, VEHICLES } from '../../src/sim/ladder';
-import { type Buy, type Dept, news, own, PRICE, spend, type State } from './model';
+import { type Buy, type Dept, news, own, spend, type State } from './model';
 
-const HP_COST = [250, 1200, 2400]; // src/garageRules.ts, at the first division
 /** The class each new ride and weapon unlocks in (§5.3). */
 export const NEW_RIDES = VEHICLES.slice(SEASON_RIDES).map((v) => v.cls ?? 0);
 export const NEW_WEAPONS = [1, 2, 3, 4, 5];
 /** Two roads with the second wave, three with the third (G18a, G18b). */
 const NEW_ROADS = [1, 2, 3, 4, 5];
-const NEW_RIDE = 30_000;
 /** Weapons brought, repairs and the pit: a share of what the race paid (§3.6). */
 const UPKEEP = 0.12;
 
@@ -24,9 +23,19 @@ interface Mine {
 const since = (s: State, cls: number, tier: number): boolean => s.cls > cls || (s.cls === cls && s.tier >= tier);
 export const garage = (s: State): Mine => own<Mine>(s, 'garage');
 
-/** Price of the next level of an upgrade line, before the class. */
-const upPrice = (k: 'top' | 'steer' | 'hp', at: number): number => (k === 'hp' ? HP_COST[at] : upgradeCost(at));
 const KEYS = ['top', 'steer', 'hp'] as const;
+/** Prices asked for so far: the game lays the whole road out for one, and a life asks a million times. */
+const asked = new Map<string, number>();
+/** Price of the level after `at` of an upgrade line in a cell of the ladder: the game's own, class and all. */
+function upPrice(k: (typeof KEYS)[number], at: number, reborn: number, tier: number, div: number, endless = 0): number {
+  const key = `${k},${at},${reborn},${tier},${div},${endless}`;
+  const was = asked.get(key);
+  if (was !== undefined) return was;
+  const save = { div, tier, endless, reborn, up: { top: 0, steer: 0, hp: 0, [k]: at } } as unknown as Save;
+  const now = upgradePrice(save, k) ?? 0;
+  asked.set(key, now);
+  return now;
+}
 
 /** Podiums a ride loses with none of a line on it that the ladder counts on: the `part` rows of the probe table. */
 const WITHOUT = { top: 0.75, steer: 0.09, hp: 0.06 };
@@ -43,17 +52,22 @@ export function classUp(s: State): void {
   garage(s).up = { top: 0, steer: 0, hp: 0 };
 }
 
-const allLines = (cls: number): number => {
-  const cap = UPGRADE_CAP[UPGRADE_CAP.length - 1];
-  return (
-    KEYS.reduce((n, k) => {
-      for (let i = 0; i < cap[k]; i++) n += upPrice(k, i);
-      return n;
-    }, 0) * PRICE[cls]
-  );
-};
+/** Every level of the three lines, each at the start of the season that opens it. */
+const allLines = (cls: number): number =>
+  KEYS.reduce((n, k) => {
+    for (let i = 0; i < UPGRADE_CAP[UPGRADE_CAP.length - 1][k]; i++)
+      n += upPrice(
+        k,
+        i,
+        cls,
+        UPGRADE_CAP.findIndex((c) => i < c[k]),
+        0,
+      );
+    return n;
+  }, 0);
 
 const newRides = (s: State): number[] => (s.has.has('rides') ? NEW_RIDES : []);
+const newRide = (i: number): number => VEHICLES[SEASON_RIDES + i].price;
 
 export const GARAGE: Dept = {
   dir: 'garage',
@@ -81,7 +95,7 @@ export const GARAGE: Dept = {
       if (g.up[k] < UPGRADE_CAP[s.tier][k])
         out.push({
           sink: '升级线',
-          cash: upPrice(k, g.up[k]) * PRICE[s.cls],
+          cash: upPrice(k, g.up[k], s.cls, s.tier, s.div, s.plus),
           power: true,
           rank: 0,
           take: () => {
@@ -104,7 +118,7 @@ export const GARAGE: Dept = {
     if (next !== undefined && next <= s.cls)
       out.push({
         sink: '买车',
-        cash: NEW_RIDE * PRICE[next],
+        cash: newRide(g.newRides),
         power: true,
         rank: 1,
         goal: true,
@@ -118,16 +132,19 @@ export const GARAGE: Dept = {
   room(s, cls) {
     const old = cls ? 0 : VEHICLES.slice(0, SEASON_RIDES).reduce((n, v) => n + v.price, 0);
     return {
-      买车: old + newRides(s).filter((c) => c === cls).length * NEW_RIDE * PRICE[cls],
+      买车: old + newRides(s).reduce((n, c, i) => n + (c === cls ? newRide(i) : 0), 0),
       升级线: allLines(cls),
     };
   },
   left(s) {
     const g = garage(s);
     let n = 0;
-    for (const k of KEYS) for (let i = g.up[k]; i < UPGRADE_CAP[s.tier][k]; i++) n += upPrice(k, i) * PRICE[s.cls];
+    for (const k of KEYS)
+      for (let i = g.up[k]; i < UPGRADE_CAP[s.tier][k]; i++) n += upPrice(k, i, s.cls, s.tier, s.div, s.plus);
     for (let i = g.rides; i < SEASON_RIDES; i++) n += VEHICLES[i].price;
-    for (const c of newRides(s).slice(g.newRides)) if (c <= s.cls) n += NEW_RIDE * PRICE[c];
+    newRides(s).forEach((c, i) => {
+      if (i >= g.newRides && c <= s.cls) n += newRide(i);
+    });
     return n;
   },
 };
