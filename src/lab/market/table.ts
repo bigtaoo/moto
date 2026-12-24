@@ -13,13 +13,13 @@ export const FREE_CASH = 150;
 export const LOT = 6;
 
 /** A lot of cards, a piece of gear, an iron crate, a look. */
-export const PRICE = { cards: 1500, gear: 3000, iron: 4000, look: 2500 } as const;
+export const PRICE = { cards: 550, gear: 2000, iron: 2700, look: 1200 } as const;
 
 /** New goods for money: the day's first time, and how much dearer every time after it is. */
-export const REDRAW = 1500;
-export const REDRAW_GROWS = 1.5;
+export const REDRAW = 700;
+export const REDRAW_GROWS = 1.2;
 /** Past this many times the price stays: far beyond any purse, and still a number. */
-export const REDRAW_TOP = 40;
+export const REDRAW_TOP = 90;
 
 /** Days of new goods a save may have beyond the races run since the market opened: a clock pushed on day after
  *  day runs out of them, a player who looks in without racing for a week does not. The clock's own number. */

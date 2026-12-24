@@ -1,5 +1,5 @@
 // G15: the flea market (docs/养成系统方案.md §5.9): six stalls a day, the first one free, the others for cash at the
-// price of the player's class, and new goods for money that costs half as much again each time, or once a day for
+// price of the player's class, and new goods for money that costs a fifth more each time, or once a day for
 // an ad. What it sells it makes itself, like every department. It only ever takes cash: it buys nothing back, takes
 // no cards, gear or crash data for anything, and sells no crash data (docs/不做清单.md).
 

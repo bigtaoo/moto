@@ -12,7 +12,7 @@ vi.mock('../../funnel', () => ({ event: (n: string, m: Record<string, unknown>) 
 
 const { Lab } = await import('../core/run');
 const { grant, grantPieces } = await import('./grant');
-const { fused, levelPrice, pack, roll, unpack, worth } = await import('./piece');
+const { fused, levelPrice, mainOf, pack, roll, unpack, worth } = await import('./piece');
 const R = await import('./rules');
 const { charmOf, outfitAdd, setAdd } = await import('./stats');
 const { collect, roomOf, storeOf, waitingOf, wornOf } = await import('./store');
@@ -181,7 +181,7 @@ describe('the backpack', () => {
         }
       }
       s.reborn = 6;
-      for (let i = 0; i < 6; i++) storeOf(s).lv[i] = 100;
+      for (let i = 0; i < 6; i++) storeOf(s).lv[i] = T.TOP_LEVEL;
       const size = JSON.stringify(s.lab.gear).length + JSON.stringify(coreOf(s).gear).length;
       expect(size, `tidy ${tidy}`).toBeLessThan(6000);
     }
@@ -203,7 +203,7 @@ describe('the backpack', () => {
     });
     const t = parseSave(JSON.stringify({ v: 7, lab: { gear: { worn: 4, bag: {}, lv: [-1, 1e9, 2.5, 7] } } }));
     expect(storeOf(t).bag).toEqual([]);
-    expect(storeOf(t).lv.every((n) => Number.isInteger(n) && n >= 0 && n <= 100)).toBe(true);
+    expect(storeOf(t).lv.every((n) => Number.isInteger(n) && n >= 0 && n <= T.LEVELS[0])).toBe(true);
     expect(() => R.rules.next?.(t, 60)).not.toThrow();
   });
 });
@@ -213,7 +213,7 @@ describe('what it does in a race', () => {
   const outfit = (set: number, lines: number[]) =>
     outfitAdd(
       T.SLOTS.map((_, i) => piece(i, 6, set, lines)),
-      Array(6).fill(100),
+      Array(6).fill(T.TOP_LEVEL),
     );
   const id = (x: string): number => T.LINES.findIndex((l) => l.id === x);
 
@@ -239,7 +239,7 @@ describe('what it does in a race', () => {
   it('has a side number for the levels of the capped slots', () => {
     const at = (lv: number) => outfitAdd([null, null, null, null, piece(4), piece(5, 0, 1)], Array(6).fill(lv));
     expect(at(0)).toEqual({ top: 200, accel: 10, steer: 5 });
-    expect(at(100)).toEqual({ top: 200, attack: 100, accel: 10, steer: 5, defence: 100 });
+    expect(at(T.TOP_LEVEL)).toEqual({ top: 200, attack: 100, accel: 10, steer: 5, defence: 100 });
   });
 
   it('counts sets at two, four and six, and hangs the charm at four', () => {
@@ -280,10 +280,18 @@ describe('levels', () => {
     return s;
   };
 
-  it('come to about 4.93 million a slot, the class in it', () => {
+  it('come to about 4.87 million a slot, the class in it, and open cheap in every class', () => {
     let sum = 0;
-    for (let n = 1; n <= 100; n++) sum += levelPrice(n);
-    expect(sum / 1e6).toBeCloseTo(4.93, 1);
+    for (let n = 1; n <= T.TOP_LEVEL; n++) sum += levelPrice(n);
+    expect(sum / 1e6).toBeCloseTo(4.87, 1);
+    // §3.3.212: the first one a new licence brings is never dearer than the last one before it
+    for (const top of T.LEVELS.slice(0, -1)) expect(levelPrice(top + 1)).toBeLessThan(levelPrice(top));
+  });
+
+  it('each add something to see, on the commonest piece too (§3.3.212)', () => {
+    for (const slot of T.SLOTS.keys())
+      for (let lv = 1; lv <= T.TOP_LEVEL; lv++)
+        expect(JSON.stringify(mainOf(slot, 0, lv)), `${slot} ${lv}`).not.toBe(JSON.stringify(mainOf(slot, 0, lv - 1)));
   });
 
   it('are bought all together or not at all, and stop at the class', () => {
@@ -293,15 +301,15 @@ describe('levels', () => {
     expect(R.enhance(s, 0, 3)).toBe(true);
     expect([storeOf(s).lv[0], s.cash]).toEqual([3, 1e6 - cash]);
     expect(last()).toEqual(['gear_up', { slot: 'helmet', to: 3, n: 3, cash }]);
-    expect(R.levelsAhead(s, 0, 10).n).toBe(R.topLevel(s) - 3);
-    R.enhance(s, 0, 10);
+    expect(R.levelsAhead(s, 0, 100).n).toBe(R.topLevel(s) - 3);
+    R.enhance(s, 0, 100);
     expect([storeOf(s).lv[0], R.enhance(s, 0)]).toEqual([R.topLevel(s), false]);
     expect(R.enhance(s, 1)).toBe(false); // nothing worn there
   });
 
   it('cost nothing when there is not the cash', () => {
-    const s = dressed(10);
-    expect([R.enhance(s, 0), s.cash, storeOf(s).lv[0]]).toEqual([false, 10, 0]);
+    const s = dressed(0);
+    expect([R.enhance(s, 0), s.cash, storeOf(s).lv[0]]).toEqual([false, 0, 0]);
   });
 });
 
@@ -317,8 +325,8 @@ describe('a line', () => {
       const p = R.pieceAt(storeOf(s), 'b0') as P;
       expect([new Set(p.lines).size, p.lines[0], p.lines[2], p.washes]).toEqual([3, 0, 2, i + 1]);
     }
-    expect(paid[0]).toBe(2500);
-    for (let i = 1; i < 5; i++) expect(paid[i] / paid[i - 1]).toBeCloseTo(1.3, 1);
+    expect(paid[0]).toBe(T.REROLL);
+    for (let i = 1; i < 5; i++) expect(paid[i] / paid[i - 1]).toBeCloseTo(T.REROLL_GROWS, 1);
     expect([R.reroll(s, 'b0', 3), R.reroll(s, 'b7', 0)]).toEqual([false, false]);
     expect(last()?.[0]).toBe('gear_line');
   });
@@ -348,10 +356,10 @@ describe('through the lab', () => {
     R.wearBest(s);
     expect(R.rules.dot?.(s, 25)).toBe(0);
     const steps = R.rules.next?.(s, 25) ?? [];
-    expect(steps.map((x) => x.key)).toEqual(['helmet.1', 'gloves.1']);
-    expect(steps[0].cost.cash).toBe(levelPrice(1));
-    expect(steps[0].add).toEqual({ defence: 2 });
-    expect(R.rules.add?.(s, 25)).toEqual({ attack: 120, defence: 120 });
+    expect(steps.map((x) => x.key)).toEqual(['helmet.10', 'gloves.10']);
+    expect(steps[0].cost.cash).toBe(R.levelsAhead(s, 0, 10).cash);
+    expect(steps[0].add).toEqual({ defence: 3.5 });
+    expect(R.rules.add?.(s, 25)).toEqual({ attack: 110, defence: 110 });
   });
 
   it('brings in what a race gave', () => {
@@ -364,12 +372,23 @@ describe('through the lab', () => {
 
 describe('what the save may say (§3.3.206)', () => {
   const read = (reborn: number, lv: unknown[], gear: number[] = []): Save =>
-    parseSave(JSON.stringify({ v: 7, reborn, races: 60, lab: { gear: { lv }, core: { played: 60, gear } } }));
+    parseSave(
+      JSON.stringify({ v: 7, reborn, races: 60, lab: { gear: { lv, top: T.TOP_LEVEL }, core: { played: 60, gear } } }),
+    );
 
   it('a slot stands no higher than the licence lets it', () => {
     T.LEVELS.forEach((top, reborn) => {
-      expect(storeOf(read(reborn, [100, 1e6, top, top - 1, 0, 3])).lv).toEqual([top, top, top, top - 1, 0, 3]);
+      expect(storeOf(read(reborn, [T.TOP_LEVEL, 1e6, top, top - 1, 0, 3])).lv).toEqual([top, top, top, top - 1, 0, 3]);
     });
+  });
+
+  it('levels bought when there were a hundred are four each now, once (§3.3.212)', () => {
+    const s = parseSave(JSON.stringify({ v: 7, reborn: 6, races: 60, lab: { gear: { lv: [7, 0, 100, 55] } } }));
+    expect(storeOf(s).lv).toEqual([28, 0, 400, 220, 0, 0]);
+    expect(storeOf(again(s)).lv).toEqual([28, 0, 400, 220, 0, 0]);
+    // and never past the licence
+    const d = parseSave(JSON.stringify({ v: 7, races: 60, lab: { gear: { lv: [10, 25] } } }));
+    expect(storeOf(d).lv).toEqual([40, 40, 0, 0, 0, 0]);
   });
 
   it('gear that waited in the ledger all comes in, however much of it', () => {

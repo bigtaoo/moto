@@ -15,7 +15,7 @@ export const WORDS: Record<BoxKey, string> = {
   ready: '未開封の箱：{n}',
   left: '次の箱まであと{n}レース',
   how: '箱の手に入れ方',
-  byRaces: '{n}レースごと。カップ以外は半分で計算。',
+  byRaces: '{n}レースごと。カップ以外は少なめに計算。',
   byCup: 'カップで3位以内',
   byTitle: 'シーズン優勝',
   mine: '使用中',

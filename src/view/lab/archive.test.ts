@@ -54,7 +54,7 @@ describe('the row', () => {
   it('shows the level and the xp of the race, and moves its bar once however often it is drawn', () => {
     const { el, again } = drawn(at(20, 20));
     expect(el?.innerHTML).toContain('Level 20');
-    expect(el?.innerHTML).toContain('+100 XP');
+    expect(el?.innerHTML).toContain('+110 XP');
     expect(el?.className).toBe('lablv go');
     expect(again?.className).toBe('lablv');
     expect(again?.innerHTML.replace(/<ul>.*<\/ul>/, '')).toBe(el?.innerHTML.replace('lvbar go', 'lvbar'));

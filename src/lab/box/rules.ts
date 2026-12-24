@@ -9,11 +9,12 @@ import type { Finish, Rules } from '../core/dept';
 import { BOX_KINDS, type BoxKind, coreOf, hasPart } from '../core/state';
 import { give, type Purse, takeBoxes } from '../core/wallet';
 import { classOf } from '../core/price';
-import { grant, grantPieces } from '../gear/grant';
-import { type Piece, unpack } from '../gear/piece';
+import { grantPieces } from '../gear/grant';
+import { type Piece, roll, unpack } from '../gear/piece';
+import { barestSlot } from '../gear/store';
 import { type Bay, bayOf, newSeed, type Out } from './bay';
 import { draw, type Env, rideCard, worth } from './draw';
-import { BEST_FIRST, EVERY, TITLE_GEAR } from './table';
+import { BEST_FIRST, EVERY, SIDE_RACE, titleQuality } from './table';
 
 export type Boxes = Partial<Record<BoxKind, number>>;
 
@@ -38,6 +39,12 @@ function cupBoxes(save: Save, f: Finish, b: Bay): Boxes {
   const moved = save.div !== f.w.divIndex;
   const title = save.titles > b.titles || (moved && f.w.divIndex === DIVISIONS.length - 1);
   return title ? { iron: 1, safe: 1 } : moved || save.gate > 0 ? { iron: 1 } : {};
+}
+
+/** The piece of gear a title brings. Before the gear store opens nothing says which slot it should be for. */
+function titlePiece(save: Save): Piece {
+  const cls = classOf(save);
+  return roll(cls, Math.random, { q: titleQuality(cls), slot: cls ? barestSlot(save) : undefined });
 }
 
 /** The crate on the bench, the best of those waiting first; null: there is none. True in `fresh`: it was opened
@@ -108,14 +115,15 @@ export const rules: Rules = {
     const b = bayOf(save);
     b.arm = f.w?.player.weapon ?? b.arm;
     const won = cupBoxes(save, f, b);
-    // thousandths: a rally stage counts 0.6, and five of them are three
-    if (b.since !== save.played) b.toward = Math.round((b.toward + Math.max(0, f.share)) * 1000) / 1000;
+    // thousandths: a race outside the cup counts 0.6, as a rally stage does, and five of them are three
+    const share = f.share === 0.5 ? SIDE_RACE : Math.max(0, f.share);
+    if (b.since !== save.played) b.toward = Math.round((b.toward + share) * 1000) / 1000;
     b.since = -1;
     b.titles = save.titles;
     const paper = Math.floor(b.toward / EVERY);
     b.toward -= paper * EVERY;
     if (paper || won.iron) give(save, { boxes: { ...won, paper } }, 'box');
-    if (won.safe) grant(save, TITLE_GEAR, classOf(save), 'box.title');
+    if (won.safe) grantPieces(save, [titlePiece(save)], 'box.title');
     collect(save);
   },
   dot: (s) => waiting(s as Save),

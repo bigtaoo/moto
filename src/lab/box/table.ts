@@ -6,13 +6,17 @@ import type { BoxKind } from '../core/state';
 export const CARDS: Record<BoxKind, number> = { paper: 6, iron: 15, safe: 40 };
 /** G12: pieces of gear in one, all alike, in the place of the cash or the data: three make a better one at once. */
 export const GEAR: Record<BoxKind, number> = { paper: 0, iron: 1, safe: 3 };
-/** ... and what a title won brings by itself. */
-export const TITLE_GEAR = 1;
+/** ... and what a title won brings by itself: one, from class C on for the slot that needs it most and of a quality
+ *  as high as the class, up to mythic (§3.3.212). A season's end is always a step up. */
+export const titleQuality = (cls: number): number => Math.min(5, cls);
 /** The cash and the crash data in a cardboard one. */
 export const CASH = 500;
 export const DATA = 30;
 /** Full races a cardboard one takes. The first comes with the second race of a career. */
 export const EVERY = 3;
+/** What a race counts for that is half a race to everything else (`shareOf`, src/lab/core/run.ts). At a half, a player with an
+ *  hour or more a day went longer than six races without a present (§3.3.212). */
+export const SIDE_RACE = 0.6;
 /** How often the cards are for the ride in use or the weapon carried, half each. */
 export const MINE = 0.12;
 /** One in every so many cardboard ones has cards for the ride in use. */

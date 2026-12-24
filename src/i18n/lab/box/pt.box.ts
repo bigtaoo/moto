@@ -15,7 +15,7 @@ export const WORDS: Record<BoxKey, string> = {
   ready: 'Caixas para abrir: {n}',
   left: 'Corridas até a próxima caixa: {n}',
   how: 'De onde vêm as caixas',
-  byRaces: 'A cada {n} corridas. Fora da copa, valem metade.',
+  byRaces: 'A cada {n} corridas. Fora da copa, valem menos.',
   byCup: 'Uma copa no top 3',
   byTitle: 'Um título da temporada',
   mine: 'Em uso',

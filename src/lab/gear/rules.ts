@@ -186,6 +186,9 @@ export function mergeAll(save: Save, rng: Rng = Math.random): Merged | null {
 /** How far the player's class lets a slot go. */
 export const topLevel = (save: Save): number => LEVELS[classOf(save)];
 
+/** Levels one step of the results card's ways up is, and the page's second button: one alone would not move the power. */
+export const AT_ONCE = 10;
+
 /** What the next `n` levels of `slot` cost together, fewer where the class stops it. */
 export function levelsAhead(save: Save, slot: number, n: number): { n: number; cash: number } {
   const lv = storeOf(save).lv[slot];
@@ -239,14 +242,15 @@ function steps(save: Save): Step[] {
   const worn = wornOf(s);
   return SLOTS.flatMap((id, i): Step[] => {
     const p = worn[i];
-    const to = s.lv[i] + 1;
-    if (!p || to > topLevel(save)) return [];
+    const ahead = levelsAhead(save, i, AT_ONCE);
+    const to = s.lv[i] + ahead.n;
+    if (!p || !ahead.n) return [];
     return [
       {
         key: `${id}.${to}`,
         name: () => w('step', { name: w(id), n: to }),
-        cost: { cash: levelPrice(to) },
-        add: less(mainOf(i, p.q, to), mainOf(i, p.q, to - 1)),
+        cost: { cash: ahead.cash },
+        add: less(mainOf(i, p.q, to), mainOf(i, p.q, s.lv[i])),
         open: true,
       },
     ];

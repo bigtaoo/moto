@@ -66,7 +66,7 @@ describe('the shop', () => {
     expect(new World({ seed: 3 }).player.weapon).toBeNull();
     settleRace(save, summary(4));
     expect(save.carry).toBeNull();
-    const back = parseSave(JSON.stringify({ ...save, carry: 'pan', paint: { cur: 9, owned: [1, 1, 99] } }));
+    const back = parseSave(JSON.stringify({ ...save, carry: 'pan', paint: { cur: 9, owned: [1, 1, 199] } }));
     expect(back.carry).toBe('pan');
     expect(back.paint).toEqual({ cur: 0, owned: [0, 1] });
     expect(parseSave(JSON.stringify({ carry: 'toString' })).carry).toBeNull();

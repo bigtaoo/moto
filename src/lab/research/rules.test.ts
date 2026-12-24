@@ -86,8 +86,8 @@ describe('buying', () => {
     const s = rich();
     expect(buy(s, 'strike', 1)).toBe(true);
     expect(treeOf(s).strike).toEqual([1]);
-    expect([s.cash, coreOf(s).data]).toEqual([1e6 - 220, 1e5 - 15]);
-    expect(events).toContainEqual(['res_buy', { line: 'strike', layer: 1, level: 1, cash: 220, data: 15 }]);
+    expect([s.cash, coreOf(s).data]).toEqual([1e6 - 180, 1e5 - 15]);
+    expect(events).toContainEqual(['res_buy', { line: 'strike', layer: 1, level: 1, cash: 180, data: 15 }]);
     expect(rules.add?.(s, 1)).toMatchObject({ attack: 5, defence: 0 });
   });
 
@@ -129,7 +129,7 @@ describe('what it says of itself', () => {
     const s = fresh({ strike: [3] });
     const steps = rules.next?.(s, 1) ?? [];
     expect(steps.map((x) => x.key)).toEqual(['structure.1', 'drive.1', 'business.1', 'strike.2', 'strike.1']);
-    expect(steps[3]).toMatchObject({ cost: { cash: 440, data: 30 }, add: { attack: 10, bowl: 4 }, open: true });
+    expect(steps[3]).toMatchObject({ cost: { cash: 360, data: 30 }, add: { attack: 10, bowl: 4 }, open: true });
     expect(steps.every((x) => typeof x.name() === 'string')).toBe(true);
   });
 

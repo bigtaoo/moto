@@ -6,6 +6,9 @@
 // them (docs/养成系统方案.md §8.4): at most one of the systems a race, and at most two departments. A career
 // that had a system open under an older table keeps it (`keptAt`, src/saveVersions.ts).
 //
+// §3.3.212: the day's tasks come with race 1 (nothing else did) and the flea market with race 21, between the
+// ramp-up's last systems and the gear store: something new in each of the first twelve races, within the hour after.
+//
 // The races counted are cup races finished (`save.races`), which a rebuild keeps.
 
 import type { Save } from './meta';
@@ -13,7 +16,7 @@ import type { DeptId } from './lab/core/dept';
 
 /** Cup races finished before each system opens. */
 export const OPEN_AT = {
-  daily: 2,
+  daily: 1,
   rides: 3,
   shift: 7,
   looks: 9,
@@ -46,7 +49,7 @@ export const DEPT_AT: Partial<Record<DeptId, number>> = {
   trophy: 18,
   gear: 25,
   rally: 25,
-  market: 30,
+  market: 21,
   tower: 35,
   league: 45,
   hunt: 60,

@@ -1,7 +1,7 @@
 // The test crates (docs/养成系统方案.md §5.2): three things in each, the player keeps one. The numbers are the
 // game's own (src/lab/box/table.ts); how a player picks is a guess of this file's.
 
-import { CARDS, CASH, DATA, EVERY, GEAR, PITY } from '../../src/lab/box/table';
+import { CARDS, CASH, DATA, EVERY, GEAR, PITY, SIDE_RACE } from '../../src/lab/box/table';
 import { DEPT_AT } from '../../src/opens';
 import { bonus, type Box, type Dept, give, type Gift, news, own, PRICE, type State } from './model';
 
@@ -33,7 +33,7 @@ export const box: Dept = {
   open: (s) => s.cups >= (DEPT_AT.box ?? 0),
   race(s, r) {
     const m = own<Mine>(s, 'box');
-    m.toward += r.kind === 'free' ? 0.5 : r.weight;
+    m.toward += r.kind === 'free' ? SIDE_RACE : r.weight;
     if (m.toward < EVERY) return;
     m.toward -= EVERY;
     give(s, '箱子', { box: 'paper' });

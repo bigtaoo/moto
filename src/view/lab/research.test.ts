@@ -66,9 +66,9 @@ describe('the page', () => {
     const html = bodyHtml(s);
     expect(html).toContain('Defence <b>+0.5% → +1%</b>');
     expect(html).toContain('Top speed <b>+0 → +0.1</b> km/h');
-    expect(html).toContain('$440');
+    expect(html).toContain('$360');
     expect(html).toContain('Crash data: 20 short');
-    expect(html).toContain('$340 short');
+    expect(html).toContain('$260 short');
     expect(html).toContain('Layer 2: 2 more levels in layer 1 first');
     expect(html).not.toContain('rsrow can');
   });

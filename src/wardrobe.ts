@@ -68,8 +68,9 @@ const BACKS: Extra[] = [
   given('wings', 3, 'book'),
   given('jetpack', 3, 'ach'),
 ];
-/** Paints 10..69: 15..20 are the progress track's, one a period (T11, src/season.ts); 21 and 22 a level's, 23..28
- *  the sponsors', 29..36 the league's, a group each; 37..69 the level's again, from the twenty-fifth on (§3.3.203). */
+/** Paints 10..108: 15..20 are the progress track's, one a period (T11, src/season.ts); 21 and 22 a level's, 23..28
+ *  the sponsors', 29..36 the league's, a group each; 37..108 the level's again, from the twenty-fifth on (§3.3.203,
+ *  §3.3.212). */
 const PAINTS: (S.Paint & { tier: number; rare: Rarity; src: Source })[] = [
   { body: 0x3a6fd8, ride: 0xf2c230, mark: 0xffffff, price: 2400, tier: 0, rare: 0, src: 'shop' },
   { body: 0x101418, ride: 0x39ff88, mark: 0x39ff88, price: 9000, tier: 1, rare: 1, src: 'shop' },
@@ -98,47 +99,38 @@ const PAINTS: (S.Paint & { tier: number; rare: Rarity; src: Source })[] = [
   { body: 0x7f93a6, ride: 0x2f3c4a, mark: 0xffb03a, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'league' },
   { body: 0x8f86b8, ride: 0x3a2f5c, mark: 0x7cf0e0, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'league' },
   { body: 0xbff3ff, ride: 0x1f56c4, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'league' },
-  { body: 0xfff04d, ride: 0x8fe0ff, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
-  { body: 0xb5482f, ride: 0x8d8f8c, mark: 0xf3e3d3, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
-  { body: 0xd3171e, ride: 0xf7c52b, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
-  { body: 0x2fc4e8, ride: 0xffffff, mark: 0xff5a4e, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
-  { body: 0x5c7f2b, ride: 0xd8e08a, mark: 0x6b3f1d, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
-  { body: 0xe3262d, ride: 0x2ecc55, mark: 0xffc21a, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
-  { body: 0x4a6896, ride: 0xc98b3c, mark: 0xf2f2f2, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
-  { body: 0x2e8b3d, ride: 0xff4f62, mark: 0x151515, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
-  { body: 0x8a8d8c, ride: 0xff7a1a, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
-  { body: 0x6a4228, ride: 0xf1e6d2, mark: 0xc6884a, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'level' },
-  { body: 0xc2185b, ride: 0x1a1a1a, mark: 0xffc1d9, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
-  { body: 0xd6f23c, ride: 0x2b6b3f, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
-  { body: 0x27453a, ride: 0xf5f5ee, mark: 0xffd34d, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
-  { body: 0x4b1f4f, ride: 0xc77fd6, mark: 0xffe08a, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
-  { body: 0xff9f1c, ride: 0x0f5e9c, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
-  { body: 0x141414, ride: 0xf5f5f5, mark: 0xe10600, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
-  { body: 0xff8a70, ride: 0xfdf6ee, mark: 0x1c2b22, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
-  { body: 0x3a4353, ride: 0xffe94a, mark: 0xb8c8dc, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
-  { body: 0x006d77, ride: 0x3f2fa3, mark: 0x4fe3a3, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
-  { body: 0x5a0d16, ride: 0xe8e8ec, mark: 0xff3355, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
-  { body: 0xe8452c, ride: 0xb8e04a, mark: 0x101010, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0xd9f3f7, ride: 0x4a7c9b, mark: 0xe5383b, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0x7a1fa2, ride: 0xff6f00, mark: 0xffd54f, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0xb8642e, ride: 0x2f7d6b, mark: 0xf3d9b1, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0x0d2137, ride: 0x2bf0a6, mark: 0xb45cff, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0x1f9d55, ride: 0xffffff, mark: 0xd90429, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0x5f8ea0, ride: 0xd7e9ee, mark: 0x1b2a33, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0xe6007e, ride: 0xf3f3f3, mark: 0x59c13a, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0x8c3b1f, ride: 0xf3a6b3, mark: 0x3b1f14, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0x0b0b14, ride: 0x35d0ff, mark: 0xff5ec7, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0x0a2a6c, ride: 0xd4af37, mark: 0xd62828, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0xededed, ride: 0xbdbdbd, mark: 0x202020, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
-  { body: 0x2a1536, ride: 0xff7b54, mark: 0xffd56b, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
 ];
+/** Paints 37..108, all the level's: body, ride and mark in hex and the rarity, a paint a word. Written this way because
+ *  the first screen carries them (§3.3.212). */
+const LEVEL = `
+  fff04d8fe0ffffffff1 b5482f8d8f8cf3e3d31 d3171ef7c52bffffff1 2fc4e8ffffffff5a4e1 5c7f2bd8e08a6b3f1d1
+  e3262d2ecc55ffc21a1 4a6896c98b3cf2f2f21 2e8b3dff4f621515151 8a8d8cff7a1affffff1 6a4228f1e6d2c6884a1
+  c2185b1a1a1affc1d92 d6f23c2b6b3fffffff2 27453af5f5eeffd34d2 4b1f4fc77fd6ffe08a2 ff9f1c0f5e9cffffff2
+  141414f5f5f5e106002 ff8a70fdf6ee1c2b222 3a4353ffe94ab8c8dc2 006d773f2fa34fe3a32 5a0d16e8e8ecff33552
+  e8452cb8e04a1010103 d9f3f74a7c9be5383b3 7a1fa2ff6f00ffd54f3 b8642e2f7d6bf3d9b13 0d21372bf0a6b45cff3
+  1f9d55ffffffd904293 5f8ea0d7e9ee1b2a333 e6007ef3f3f359c13a3 8c3b1ff3a6b33b1f143 0b0b1435d0ffff5ec73
+  0a2a6cd4af37d628283 edededbdbdbd2020203 2a1536ff7b54ffd56b3 f36f212f6b2effefb01 4a55b0e0b070ffffff1
+  a8e6c15a2d18ffffff1 e9c9a0ff4a4a3a7d2c1 6d0f2ef7d9a03fa34d1 cfd8e83d5af1ff8a001 f2a0a06e2f33fff5df1
+  3b2314ffc857fff8e11 1fbf8f24305effe8a32 ffc4e17a5cffffffff2 7d6b57a5d8c8ff7a002 2747e8ff2f6dffee322
+  f7f7e83fa34de8b04a2 9c89ff203a43fff07c2 d94f8a9be15d3a0f282 4c5b5cff2e2ed6ff382 ffb38a46b5d1ffffff2
+  0e4d2fc0162cffe9a82 8ad4fff5a62331456a2 a3231a2a2a35f0f0f02 e2d62a6a1b9a1010102 355070eaac8be56b6f2
+  b7e000f4f4f4ff2d952 5e3aa835e0c0ffffff2 8a7f4ee4572efff1d02 c9184affd60a0035662 00a5a5f7d6bf9d02082
+  d8c3ff222831ff57222 4d908ef94144f9c74f2 ff9fb0d63a5afffbe82 37b5ff101820fee7153 8b000000b4a0ffcf563
+  16302bb7ff4aff9b713 ffd6a5b5179e3a0ca33 3d0066ffe60000e5ff3 1f2d2be85d8affba083 c7f9cc22577aff006e3
+  b08d2e7a1420fff6d52 708d23ff9ebbfffbe82
+`;
+for (const p of LEVEL.trim().split(/\s+/)) {
+  const [body, ride, mark] = [0, 6, 12].map((at) => Number.parseInt(p.slice(at, at + 6), 16));
+  PAINTS.push({ body, ride, mark, price: 0, tier: S.NOT_SOLD, rare: Number(p[18]) as Rarity, src: 'level' });
+}
 /** The progress track's paints, in the order the periods give them out. */
 export const TRACK_PAINTS: readonly number[] = [15, 16, 17, 18, 19, 20];
 /** G04: the looks only the dummy's level gives, lowest level first. */
 export const LEVEL_HATS: readonly number[] = [20, 21, 22];
 export const LEVEL_PAINTS: readonly number[] = [
-  21, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 22, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63,
-  64, 65, 66, 67, 68, 69,
+  21, 37, 70, 71, 38, 72, 39, 73, 40, 74, 41, 75, 42, 76, 43, 44, 77, 45, 78, 46, 79, 47, 80, 48, 22, 49, 50, 51, 52,
+  53, 81, 54, 55, 56, 107, 94, 82, 108, 83, 84, 85, 86, 87, 88, 95, 89, 96, 90, 97, 91, 98, 92, 99, 93, 100, 57, 101,
+  58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 102, 103, 104, 105, 106,
 ];
 /** G08: the looks only a sponsor's reputation gives, in the sponsors' order (src/lab/sponsor/terms.ts). */
 export const SPONSOR_HATS: readonly number[] = [23, 24, 25, 26, 27, 28];

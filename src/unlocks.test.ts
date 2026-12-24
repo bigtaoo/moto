@@ -18,7 +18,7 @@ const after = (races: number) => {
 
 describe('what a race opened', () => {
   it('opens nothing on most races', () => {
-    const s = after(1);
+    const s = after(5);
     expect(newsOf(s, shelf(s))).toEqual([]);
     const late = after(40);
     expect(newsOf(late, shelf(late))).toEqual([]);

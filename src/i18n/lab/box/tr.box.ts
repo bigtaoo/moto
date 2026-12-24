@@ -15,7 +15,7 @@ export const WORDS: Record<BoxKey, string> = {
   ready: 'Bekleyen kutu: {n}',
   left: 'Sıradaki kutuya kalan yarış: {n}',
   how: 'Kutular nereden gelir',
-  byRaces: 'Her {n} yarışta bir. Kupa dışı yarışlar yarım sayılır.',
+  byRaces: 'Her {n} yarışta bir. Kupa dışı yarışlar daha az sayılır.',
   byCup: 'Kupada ilk 3',
   byTitle: 'Sezon şampiyonluğu',
   mine: 'Kullanımda',

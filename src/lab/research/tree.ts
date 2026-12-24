@@ -52,9 +52,12 @@ export type Tree = Readonly<Record<Line, Levels>>;
 
 export const levelsIn = (l: Levels, layer: number): number => l[layer - 1] ?? 0;
 
+/** Cash of the first level of layer 1, before the class's price. */
+const CASH = 180;
+
 /** Level `r` (1 to 5) of layer `t`. */
 export const costOf = (t: number, r: number): { cash: number; data: number } => ({
-  cash: priceAt(220 * t * r, LAYER_CLASS[t - 1]),
+  cash: priceAt(CASH * t * r, LAYER_CLASS[t - 1]),
   data: 15 * t * r,
 });
 
@@ -94,10 +97,10 @@ export const treeAdd = (tree: Tree): Add => LINES.reduce<Add>((sum, k) => plus(s
  * G22, basic research: past a line's last layer, one node without an end. A level of layer t is worth half a percent
  * times t, and so the node goes on from there: its first five levels are a sixteenth layer (whose fifth would cost
  * 15 x 16 x 5 = 1200 data by the tree's own rule), the next five a seventeenth. Only the cash grows, and hardly:
- * data and cash alike come in at much the same rate from here on, and at 6 % a level (§5.4's first number) the node
- * stood still by the 180th hour. At these the player is a tenth stronger every fifty hours to the 300th (§3.3.201).
+ * at 6 % a level (§5.4's first number) the node stood still by the 180th hour. It starts at what the tree's last
+ * level costs, and the player is a tenth stronger every fifty hours to the 300th (§3.3.201, §3.3.212).
  */
-export const BASIC = { cash: 18000, data: 1200, grows: 1.002, step: 5, purse: 5 };
+export const BASIC = { cash: CASH * LAYERS * LEVELS, data: 1200, grows: 1.002, step: 5, purse: 5 };
 /** Past any level a player gets to (a hundred by hour 300, 140 by hour 600): a save that says more is broken. */
 export const MOST_BASIC = 1000;
 /** Levels bought in each line's last node. */

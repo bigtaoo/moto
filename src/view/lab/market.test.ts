@@ -151,7 +151,7 @@ describe('the flea market page', () => {
   });
 
   it('has one green button, and greys out what the money does not reach', () => {
-    const s = career({ cash: 3500 });
+    const s = career({ cash: 2500 });
     const iron: Good = { k: 'iron' };
     const html = marketHtml(
       s,

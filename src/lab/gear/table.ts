@@ -14,7 +14,7 @@ export const BEST = QUALITIES - 1;
 export const MERGE = 3;
 
 /** What the first four slots have by quality: attack or defence. */
-export const MAIN = [20, 80, 200, 380, 680, 1200, 2000];
+export const MAIN = [20, 70, 145, 290, 540, 820, 1240];
 /** The motor's top speed. Past the class's own limit it counts for nothing. */
 export const MOTOR = [200, 400, 700, 1100, 1600, 2200, 3000];
 /** The tyres'. Capped with everybody else's (src/sim/build.ts), so these stay small. */
@@ -30,13 +30,17 @@ export const TYRES: readonly { accel: number; steer: number }[] = [
 
 // ---- levels, a slot's and not a piece's
 
-export const TOP_LEVEL = 100;
+/** Four times as many as there were until §3.3.212, each worth a quarter: there is nearly always one to be had. */
+export const TOP_LEVEL = 400;
+/** ... and how many there were. Saves from then are read four levels for one (./store.ts). */
+export const TOP_LEVEL_WAS = 100;
 /** How far each licence class lets a slot go. */
-export const LEVELS = [10, 25, 40, 55, 70, 85, TOP_LEVEL];
-/** Level n costs this times n, up to 1.4 times that at the top, at the price of the class the level is in. */
-export const ENHANCE = 60;
+export const LEVELS = [40, 100, 175, 240, 310, 380, TOP_LEVEL];
+/** Level n costs a sixteenth of this times n, up to 1.4 times that at the top, at the price of the class the level is
+ *  in; and a quarter of it at the first of a class's levels, 1.75 times at its last (./piece.ts `levelPrice`). */
+export const ENHANCE = 66;
 /** What a level adds to the main number of the first four slots, permille of it. */
-export const PER_LEVEL = 20;
+export const PER_LEVEL = 5;
 /** The motor's and the tyres' main numbers are capped: their levels go to attack and defence, this much in all. */
 export const SIDE = 100;
 
@@ -91,13 +95,13 @@ export const LINES = [
 export type LineId = (typeof LINES)[number]['id'];
 
 /** Rolling one line again, at the player's class price; each time on the same piece it costs this much more. */
-export const REROLL = 2500;
-export const REROLL_GROWS = 1.3;
+export const REROLL = 800;
+export const REROLL_GROWS = 1.25;
 
 // ---- where it comes from and where it goes
 
 /** What falls, by the class of the content: 1.4 is a quality 1, or a 2 four times in ten. */
-export const DROPS = [0, 0, 0.7, 1.4, 1.55, 2.05, 2.9];
+export const DROPS = [0, 0, 0.6, 1.2, 1.4, 1.75, 2.8];
 /** Pieces the backpack holds, before the dummy's level adds to it (src/lab/archive/levels.ts). */
 export const BAG = 40;
 /** Pieces that may wait outside it; past that they are merged where they lie, and nothing is lost by it. */

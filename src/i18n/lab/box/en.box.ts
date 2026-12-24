@@ -15,7 +15,7 @@ export const WORDS = {
   ready: 'Crates waiting: {n}',
   left: 'Races to the next crate: {n}',
   how: 'Where crates come from',
-  byRaces: 'Every {n} races. Races outside the cup count half.',
+  byRaces: 'Every {n} races. Races outside the cup count for less.',
   byCup: 'A cup finished in the top 3',
   byTitle: 'A season title',
   mine: 'In use',

@@ -17,7 +17,7 @@ vi.mock('../../funnel', () => ({
 const { rules, claim, ON_CARD } = await import('./rules');
 const { contractSlots, gearSlots, levelOf, standOf, trainPoints } = await import('./levels');
 const { lend, waiting } = await import('./pay');
-const { totalTo } = await import('./road');
+const { giftAt, totalTo } = await import('./road');
 type Note = import('./rules').Note;
 
 const saved = (more: object = {}): Save => parseSave(JSON.stringify({ v: 7, races: 30, played: 30, ...more }));
@@ -47,19 +47,19 @@ describe('a race', () => {
   it('adds its xp, and says where the bar was and is', () => {
     const s = at(20);
     const n = run(s, race({ kos: 2, falls: 1 }));
-    expect(n).toMatchObject({ xp: 113, was: 0, up: 0, loot: null, held: 0, now: { lv: 20, have: 113, cost: 720 } });
-    expect(run(s).was).toBeCloseTo(113 / 720);
+    expect(n).toMatchObject({ xp: 123, was: 0, up: 0, loot: null, held: 0, now: { lv: 20, have: 123, cost: 720 } });
+    expect(run(s).was).toBeCloseTo(123 / 720);
     expect(ups()).toEqual([]);
   });
 
   it('is worth half in a side mode, and the launch has no place and no world', () => {
-    expect(run(at(20), race({ kind: 'free', share: 0.5, kos: 2 })).xp).toBe(55);
+    expect(run(at(20), race({ kind: 'free', share: 0.5, kos: 2 })).xp).toBe(60);
     // a rally stage is 0.6 of a race long and still a side mode: half of its length
     const stage = run(at(20), race({ kind: 'rally', share: 0.6, kos: 2 })).xp;
     expect(stage).toBe(run(at(20), race({ kind: 'free', share: 0.3, kos: 2 })).xp);
-    expect(run(at(20), race({ kind: 'launch', share: 0.1, w: null, place: 0 })).xp).toBe(4);
+    expect(run(at(20), race({ kind: 'launch', share: 0.1, w: null, place: 0 })).xp).toBe(5);
     // the newcomer's floor is for the cup only
-    expect(run(at(12, { races: 6 }), race({ kind: 'free', share: 0.5 })).xp).toBe(50);
+    expect(run(at(12, { races: 6 }), race({ kind: 'free', share: 0.5 })).xp).toBe(55);
     expect(run(at(12, { races: 6 })).xp).toBe(200);
   });
 
@@ -101,6 +101,22 @@ describe('an old career', () => {
     expect(run(s).up).toBeGreaterThan(0);
     const again = parseSave(JSON.stringify(s));
     expect([levelOf(again), waiting(again)]).toEqual([levelOf(s), 0]);
+  });
+});
+
+describe('a look put on a level that is paid already (§3.3.212)', () => {
+  it('comes with the next race, without a word and once', () => {
+    const s = at(60, { paint: { cur: 21, owned: [0, 21] } });
+    expect(run(s, race({ place: 8 })).loot).toBeNull();
+    const till60 = [];
+    for (let lv = 2; lv <= 60; lv++) till60.push(giftAt(lv, 0).look);
+    const paints = till60.flatMap((l) => (l?.k === 'paint' ? [l.i] : []));
+    expect(paints.length).toBeGreaterThan(30);
+    for (const i of paints) expect(owns(s, { k: 'paint', i }), `${i}`).toBe(true);
+    expect(s.paint.cur).toBe(21);
+    const had = s.paint.owned.length;
+    run(s, race({ place: 8 }));
+    expect(s.paint.owned).toHaveLength(had);
   });
 });
 

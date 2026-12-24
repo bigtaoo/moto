@@ -23,11 +23,13 @@ import { pieceTile, setArt } from './gearArt';
 const w = wordsOf<GearKey>('gear');
 type Key = Exclude<keyof Add, 'knack' | 'perk2'>;
 
-const one = (n: number): string => new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1 }).format(n);
+const most = (n: number, digits: number): string =>
+  new Intl.NumberFormat(getLang(), { maximumFractionDigits: digits }).format(n);
+const one = (n: number): string => most(n, 1);
 /** A number as the player reads it: permille as percent, thousandths of a m/s as km/h, hours as they are. */
 export function shown(key: string, n: number): string {
   if (key === 'top') return `+${one(n * 0.0036)} ${t('kmh')}`;
-  return key === 'idle' ? `+${one(n)}` : `+${one(n / 10)}%`;
+  return key === 'idle' ? `+${one(n)}` : `+${most(n / 10, 2)}%`;
 }
 const label = (key: string): string =>
   key === 'top' ? t('upTop') : key === 'steer' ? t('upSteer') : w(key as Exclude<Key, 'top' | 'steer' | 'boxCards'>);
@@ -136,7 +138,7 @@ function levels(save: Save, s: Store, slot: number): string {
     return `${head}<button class="${main}" disabled>${w('classTop', { c: className(classOf(save)) })}</button>`;
   const button = (n: number, cash: number, cls: string): string =>
     `<button class="${cls}" data-n="${n}"${save.cash < cash ? ' disabled' : ''}>${n === 1 ? w('up') : `+${n}`}<small>${money(cash)}</small></button>`;
-  const ten = R.levelsAhead(save, slot, 10);
+  const ten = R.levelsAhead(save, slot, R.AT_ONCE);
   const poor = save.cash < next.cash ? `<p class="genote">${w('noCash')}</p>` : '';
   return `${head}${poor}<div class="gebuttons">${button(1, next.cash, main)}${ten.n > 1 ? button(ten.n, ten.cash, 'geup') : ''}</div>`;
 }

@@ -58,6 +58,8 @@ export interface Gift {
   /** The cards are for the ride in use. */
   mine?: boolean;
   gear?: number;
+  /** The first of them is of this quality at least, for the slot that needs it most (a champion's, src/lab/box/rules.ts). */
+  sure?: number;
   /** The gear's class; the player's own if left out. */
   cls?: number;
   box?: Box;

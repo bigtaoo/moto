@@ -10,7 +10,9 @@ import type { RaceKind, Shell } from '../core/dept';
 import { coreOf, hasPart } from '../core/state';
 import { price } from '../core/price';
 import { give } from '../core/wallet';
-import { pack, roll } from '../gear/piece';
+import { pack, type Piece, roll, unpack } from '../gear/piece';
+import { storeOf } from '../gear/store';
+import { LINES_AT } from '../gear/table';
 
 const h = vi.hoisted(() => ({ events: [] as [string, Record<string, unknown>][] }));
 vi.mock('../../funnel', () => ({ event: (n: string, m: Record<string, unknown>) => h.events.push([n, m]) }));
@@ -68,11 +70,11 @@ describe('cardboard crates', () => {
     }
   });
 
-  it('take twice as many races outside the cup', async () => {
+  it('take five races outside the cup where three of its own do (§3.3.212)', async () => {
     const s = parseSave(null);
     await race(await race(s));
-    for (let i = 0; i < 5; i++) await race(s, 'free');
-    expect([waiting(s), progress(s)]).toEqual([1, { left: 1, done: 2.5 }]);
+    for (let i = 0; i < 4; i++) await race(s, 'free');
+    expect([waiting(s), progress(s)]).toEqual([1, { left: 1, done: 2.4 }]);
     await race(s, 'free');
     expect([waiting(s), progress(s)]).toEqual([2, { left: 3, done: 0 }]);
   });
@@ -117,6 +119,39 @@ describe('the crates a cup brings', () => {
           seen += `${iron}${safe} `;
         }
     for (const kind of ['00', '10', '11']) expect(seen).toContain(kind);
+  });
+});
+
+describe('the piece a title brings (§3.3.212)', () => {
+  /** A title won in licence class `cls`, with `lv` and `worn` in the gear store; the pieces it brought. */
+  const won = async (cls: number, worn: (number | null)[] | null): Promise<Piece[]> => {
+    const s = parseSave(JSON.stringify({ v: 7, reborn: cls, races: 60, played: 60, div: DIVISIONS.length - 1 }));
+    lab.open(s, 'box', 1);
+    if (worn) {
+      const on = (q: number, slot: number): number =>
+        pack({ slot, set: 0, q, lines: Array.from({ length: LINES_AT[q] }, (_, i) => i), washes: 0 });
+      storeOf(s).worn = worn.map((q, slot) => (q === null ? null : on(q, slot)));
+    }
+    s.cup = { ...s.cup, race: 3, pts: s.cup.pts.map((_, i) => (i ? 0 : 900)), of: undefined };
+    await race(s, 'cup', 1);
+    return (worn ? storeOf(s).bag : coreOf(s).gear).map(unpack) as Piece[];
+  };
+
+  it('is as good as the class, up to mythic, and for the slot that needs it most', async () => {
+    for (const cls of [1, 2, 3, 4, 5, 6]) {
+      const [p, ...more] = await won(cls, [3, 3, 1, 3, 0, 3]);
+      expect(more).toEqual([]);
+      expect(p.slot, `${cls}`).toBe(4);
+      expect(p.q, `${cls}`).toBeGreaterThanOrEqual(Math.min(5, cls));
+      expect(p.lines).toHaveLength(LINES_AT[p.q]);
+    }
+    // an empty slot before a poor piece
+    expect((await won(2, [0, 0, 0, null, 0, 0]))[0].slot).toBe(3);
+  });
+
+  it('is any piece in class D, and one at least of its class before the gear store opens', async () => {
+    expect((await won(0, null))[0].q).toBe(0);
+    expect((await won(3, null))[0].q).toBeGreaterThanOrEqual(3);
   });
 });
 

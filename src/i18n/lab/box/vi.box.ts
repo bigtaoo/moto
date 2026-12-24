@@ -15,7 +15,7 @@ export const WORDS: Record<BoxKey, string> = {
   ready: 'Thùng đang chờ: {n}',
   left: 'Số chặng tới thùng tiếp theo: {n}',
   how: 'Thùng đến từ đâu',
-  byRaces: 'Cứ {n} chặng một thùng. Chặng ngoài cúp tính một nửa.',
+  byRaces: 'Cứ {n} chặng một thùng. Chặng ngoài cúp tính ít hơn.',
   byCup: 'Cúp trong top 3',
   byTitle: 'Chức vô địch mùa giải',
   mine: 'Đang dùng',

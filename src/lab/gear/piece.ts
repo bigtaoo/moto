@@ -67,11 +67,13 @@ function filled(lines: readonly number[], q: number, rng: Rng): number[] {
   return out;
 }
 
-/** A piece as content of licence class `cls` (0 to 6) drops it: any slot, any set. */
-export function roll(cls: number, rng: Rng = Math.random): Piece {
+/** A piece as content of licence class `cls` (0 to 6) drops it: any slot, any set. `sure`: of this quality at least,
+ *  and for this slot. */
+export function roll(cls: number, rng: Rng = Math.random, sure?: { q: number; slot?: number }): Piece {
   const at = DROPS[Math.min(DROPS.length - 1, Math.max(0, Math.floor(cls) || 0))];
-  const q = Math.min(BEST, Math.floor(at + rng()));
-  return { slot: pick(rng, SLOTS.length), set: pick(rng, SETS.length), q, lines: filled([], q, rng), washes: 0 };
+  const q = Math.min(BEST, Math.max(sure?.q ?? 0, Math.floor(at + rng())));
+  const slot = sure?.slot ?? pick(rng, SLOTS.length);
+  return { slot, set: pick(rng, SETS.length), q, lines: filled([], q, rng), washes: 0 };
 }
 
 /** Three alike become the next quality: the set and the lines are the first one's. It never fails. */
@@ -87,10 +89,13 @@ export const worth = (p: Piece): number => 3 ** p.q;
 
 // ---- what a piece adds
 
+/** To a tenth of a permille: a level of a common piece is that much, and has to be seen to do something. */
+const tenth = (n: number): number => Math.round(n * 10) / 10;
+
 /** The main number of quality `q` in `slot`, the slot at level `lv`. */
 export function mainOf(slot: number, q: number, lv: number): Add {
-  const main = Math.round((MAIN[q] * (1000 + PER_LEVEL * lv)) / 1000);
-  const side = Math.round((SIDE * lv) / TOP_LEVEL);
+  const main = tenth((MAIN[q] * (1000 + PER_LEVEL * lv)) / 1000);
+  const side = tenth((SIDE * lv) / TOP_LEVEL);
   switch (SLOTS[slot]) {
     case 'helmet':
     case 'pads':
@@ -118,5 +123,14 @@ export const lineOf = (line: number, q: number): Add =>
 
 /** The class level `n` belongs to, which sets its price and who may buy it. */
 export const levelClass = (n: number): number => LEVELS.findIndex((top) => n <= top);
-/** What level `n` costs. */
-export const levelPrice = (n: number): number => priceAt(ENHANCE * n * (1 + n / 250), levelClass(n));
+
+/**
+ * What level `n` costs. Within a class it climbs from a quarter of its share to one and three quarters, so a new
+ * licence always brings levels within reach, and the class's total stays what it was (§3.3.212).
+ */
+export function levelPrice(n: number): number {
+  const cls = levelClass(n);
+  const from = cls ? LEVELS[cls - 1] : 0;
+  const share = 0.25 + (1.5 * (n - from)) / (LEVELS[cls] - from);
+  return priceAt(((ENHANCE * n * (1 + n / 1000)) / 16) * share, cls);
+}

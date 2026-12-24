@@ -13,7 +13,7 @@ import { BOX_KINDS, type BoxKind, type CardId, count, isRec, part } from '../cor
 import { give } from '../core/wallet';
 import { deal } from '../mods/deal';
 import { levelOf } from './levels';
-import { type Gift, giftAt, TRIES } from './road';
+import { type Gift, giftAt, LAST_LOOK, TRIES } from './road';
 
 /** What was paid, added up over the levels. */
 export interface Loot {
@@ -133,6 +133,11 @@ export function payAll(save: LabSave): Loot | null {
  *  taken already (a ride lent for an ad, a teammate paid for, a weapon bought) it waits for the race after. */
 export function lend(save: LabSave): void {
   const r = rec(save);
+  // a look put on a level that was paid already (§3.3.212) is the player's too, without a word: it is in the garage
+  for (let lv = Math.min(paidTo(save), LAST_LOOK); lv > 1; lv--) {
+    const { look } = giftAt(lv, 0);
+    if (look) own(save, look);
+  }
   if (count(r.cart)) {
     if (!wantsCart(save)) {
       // bought in the meantime: its cards instead, and nothing to say about it

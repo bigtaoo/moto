@@ -6,10 +6,10 @@
 import type { Save } from '../../meta';
 import { gearSlots } from '../archive/levels';
 import { classOf } from '../core/price';
-import { count, part } from '../core/state';
+import { count, hasPart, part } from '../core/state';
 import { takeGear } from '../core/wallet';
 import { fused, pack, type Piece, type Rng, unpack } from './piece';
-import { BAG, BEST, LEVELS, MERGE, SLOTS, WAITING } from './table';
+import { BAG, BEST, LEVELS, MERGE, SLOTS, TOP_LEVEL, TOP_LEVEL_WAS, WAITING } from './table';
 
 export interface Store {
   /** By slot; not counted in the backpack. */
@@ -18,6 +18,8 @@ export interface Store {
   bag: number[];
   /** By slot; no higher than the licence class lets a slot go (`LEVELS`). */
   lv: number[];
+  /** How many levels a slot had when `lv` was written: none said, a hundred (§3.3.212). */
+  top: number;
 }
 
 const pieces = (v: unknown): number[] => (Array.isArray(v) ? v.filter((n) => unpack(n) !== null) : []);
@@ -28,12 +30,22 @@ export function storeOf(save: Save): Store {
   const [worn, lv] = [p.worn, p.lv].map((v) => (Array.isArray(v) ? (v as unknown[]) : []));
   p.worn = SLOTS.map((_, i) => (unpack(worn[i])?.slot === i ? worn[i] : null));
   p.bag = pieces(p.bag);
-  p.lv = SLOTS.map((_, i) => Math.min(LEVELS[classOf(save)], count(lv[i]) ?? 0));
+  const times = p.top === TOP_LEVEL ? 1 : TOP_LEVEL / TOP_LEVEL_WAS;
+  p.lv = SLOTS.map((_, i) => Math.min(LEVELS[classOf(save)], (count(lv[i]) ?? 0) * times));
+  p.top = TOP_LEVEL;
   return p as unknown as Store;
 }
 
 /** What is worn, by slot. */
 export const wornOf = (s: Store): (Piece | null)[] => s.worn.map(unpack);
+
+/** The slot with the least worn on it, an empty one before a common piece; the first of several. Undefined while the
+ *  gear store is not open. */
+export function barestSlot(save: Save): number | undefined {
+  if (!hasPart(save, 'gear')) return undefined;
+  const has = wornOf(storeOf(save)).map((p) => p?.q ?? -1);
+  return has.indexOf(Math.min(...has));
+}
 
 /** Pieces the backpack takes. */
 export const roomOf = (save: Save): number => BAG + gearSlots(save);

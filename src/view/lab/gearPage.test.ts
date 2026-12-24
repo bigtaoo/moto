@@ -4,7 +4,7 @@ import { loadWords } from '../../i18n/lab';
 import { type Piece, pack } from '../../lab/gear/piece';
 import * as R from '../../lab/gear/rules';
 import { storeOf, wornOf } from '../../lab/gear/store';
-import { SETS, SLOTS } from '../../lab/gear/table';
+import { SETS, SLOTS, TOP_LEVEL } from '../../lab/gear/table';
 import { parseSave, type Save } from '../../meta';
 import { VEHICLES } from '../../sim/ladder';
 
@@ -22,7 +22,12 @@ function make(worn: Piece[], bag: Piece[] = [], cash = 1e6, lv = [0, 0, 0, 0, 0,
     return p ? pack(p) : null;
   });
   return parseSave(
-    JSON.stringify({ v: 7, races: 60, cash, lab: { gear: { worn: on, bag: bag.map((p) => pack(p)), lv } } }),
+    JSON.stringify({
+      v: 7,
+      races: 60,
+      cash,
+      lab: { gear: { worn: on, bag: bag.map((p) => pack(p)), lv, top: TOP_LEVEL } },
+    }),
   );
 }
 const page = (s: Save, at: R.At): string => barHtml(s) + railHtml(s, at) + benchHtml(s, at) + bagHtml(s, at);
@@ -44,7 +49,7 @@ describe('the gear store’s page', () => {
       [make([helmet]), 'w0', 'Upgrade'],
       [make([helmet], [], 0), 'w0', 'Upgrade'],
       [make([helmet], [piece(0, 0)]), 'b0', 'Wear it'],
-      [make([helmet], [], 1e9, [100, 0, 0, 0, 0, 0]), 'w0', 'Top level'],
+      [make([helmet], [], 1e9, [TOP_LEVEL, 0, 0, 0, 0, 0]), 'w0', 'Top level'],
     ];
     for (const [s, at, words] of cases) {
       const html = page(s, at);
@@ -101,6 +106,8 @@ describe('the gear store’s page', () => {
 
   it('writes numbers the way the race menu does', () => {
     expect(shown('attack', 125)).toBe('+12.5%');
+    // one level of a common piece, so a tap is never for nothing (§3.3.212)
+    expect(shown('attack', 20.1)).toBe('+2.01%');
     expect(shown('idle', 2)).toBe('+2');
     expect(shown('top', 1000)).toContain('+3.6 ');
     expect(parts({ attack: 5, defence: 5, cash: 3 }).map((x) => x.key)).toEqual(['both', 'cash']);

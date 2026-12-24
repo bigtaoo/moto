@@ -15,7 +15,7 @@ export const WORDS: Record<BoxKey, string> = {
   ready: '待开的箱子：{n}',
   left: '再跑 {n} 场得下一个箱子',
   how: '箱子从哪来',
-  byRaces: '每 {n} 场一个，杯赛以外的比赛算半场',
+  byRaces: '每 {n} 场一个，杯赛以外的比赛算得少一些',
   byCup: '杯赛前三',
   byTitle: '赛季冠军',
   mine: '在用',

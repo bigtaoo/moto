@@ -81,8 +81,8 @@ describe('the four lines', () => {
     for (let t = 1; t <= LAYERS; t++) for (let r = 1; r <= LEVELS; r++) data += costOf(t, r).data;
     expect(LINES.length * LAYERS * LEVELS).toBe(300);
     expect(LINES.length * data).toBe(108_000);
-    expect(costOf(2, 3)).toEqual({ cash: 1320, data: 90 });
-    expect(costOf(4, 1)).toEqual({ cash: 1584, data: 60 }); // class C's price
+    expect(costOf(2, 3)).toEqual({ cash: 1080, data: 90 });
+    expect(costOf(4, 1)).toEqual({ cash: 1296, data: 60 }); // class C's price
   });
 
   it('add up to what the design says', () => {
@@ -161,8 +161,10 @@ describe('a layer', () => {
 describe('basic research (G22)', () => {
   const levels = Array.from({ length: MOST_BASIC }, (_, i) => i + 1);
 
-  it('costs what the last level of the tree does in data, and a little more cash each time', () => {
+  it('costs what the last level of the tree does, and a little more cash each time', () => {
     expect(basicCost(1).data).toBe(costOf(LAYERS, LEVELS).data + 75);
+    // dearer than that, and the hours past the hundredth stand still (§3.3.212)
+    expect(basicCost(1).cash).toBe(costOf(LAYERS, LEVELS).cash);
     for (const n of levels) {
       const { cash, data } = basicCost(n);
       expect(Number.isSafeInteger(cash), String(n)).toBe(true);

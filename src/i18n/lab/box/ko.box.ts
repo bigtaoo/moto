@@ -15,7 +15,7 @@ export const WORDS: Record<BoxKey, string> = {
   ready: '열 수 있는 상자: {n}',
   left: '다음 상자까지 {n}경기',
   how: '상자를 얻는 방법',
-  byRaces: '{n}경기마다 하나. 컵 밖의 경기는 절반만 쳐요.',
+  byRaces: '{n}경기마다 하나. 컵 밖의 경기는 조금 덜 쳐요.',
   byCup: '컵 3위 이내',
   byTitle: '시즌 우승',
   mine: '사용 중',

@@ -15,7 +15,7 @@ export const WORDS: Record<BoxKey, string> = {
   ready: 'Skrzynie do otwarcia: {n}',
   left: 'Wyścigi do następnej skrzyni: {n}',
   how: 'Skąd się biorą skrzynie',
-  byRaces: 'Co {n} wyścigi. Wyścigi poza pucharem liczą się za pół.',
+  byRaces: 'Co {n} wyścigi. Wyścigi poza pucharem liczą się mniej.',
   byCup: 'Puchar w pierwszej trójce',
   byTitle: 'Tytuł mistrza sezonu',
   mine: 'W użyciu',

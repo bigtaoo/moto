@@ -84,6 +84,9 @@ export const researchDept: Dept = {
           sink: '研究',
           ...costOf(t, levelsIn(m.at[line], t) + 1),
           power: line !== 'business',
+          // a line's last level is put money by for: by the cheapest-first rule alone the market's small prices eat
+          // that money day after day, and what comes after the tree never opens
+          goal: t === LAYERS && levelsIn(m.at[line], t) === LEVELS - 1 && line !== 'business',
           rank: RANK[line],
           take: () => {
             m.at[line] = withLevel(m.at[line], t);

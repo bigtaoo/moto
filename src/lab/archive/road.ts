@@ -6,7 +6,7 @@ import type { WeaponKind } from '../../sim/config';
 import type { BoxKind } from '../core/state';
 
 /** Xp of a race: for finishing, for the place, for each rider knocked down and for each fall of one's own. */
-export const XP = { finish: 40, place: [60, 45, 35, 25, 20, 15, 10, 5], ko: 5, kos: 10, fall: 3, falls: 8 } as const;
+export const XP = { finish: 50, place: [60, 45, 35, 25, 20, 15, 10, 5], ko: 5, kos: 10, fall: 3, falls: 8 } as const;
 
 /** `place` 0: a race without one (the launch). `share` is 1 for a cup race and a half for the side modes. */
 export const xpOf = (r: { place: number; kos: number; falls: number }, share: number): number =>
@@ -153,13 +153,17 @@ const ROAD: Readonly<Record<number, Gift>> = {
 /** Past them, ten levels over and over. */
 const LOOP = ['cash', 'cards', 'data', 'cash', 'iron', 'cards', 'data', 'cash', 'cards', 'both'] as const;
 
-/** §3.3.203: the levels that give a paint on top of theirs, and the first one's index in src/wardrobe.ts. They stand
- *  where nothing else is new within the hour: closely up to the sixtieth, then on the way from S to Legend. */
+/** §3.3.203, §3.3.212: the levels that give a paint on top of theirs, and the first one's index in src/wardrobe.ts. They stand
+ *  where nothing else is new within the hour; the second lot fills in what the first left bare. A level added goes at
+ *  the end, whatever its number: the paints before it keep their places. */
 const PAINT_FROM = 37;
 const PAINT_AT = [
   25, 28, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 52, 53, 54, 55, 57, 58, 59, 99, 102, 105, 108, 111, 114, 117, 120,
-  123, 126, 129, 132, 135,
+  123, 126, 129, 132, 135, 26, 27, 29, 32, 34, 36, 38, 42, 44, 46, 48, 56, 63, 65, 67, 69, 71, 73, 75, 79, 83, 87, 91,
+  95, 62, 77, 81, 85, 89, 93, 97, 101, 138, 141, 144, 147, 150, 61, 64,
 ];
+/** No look stands past this level. */
+export const LAST_LOOK = Math.max(...PAINT_AT);
 
 /** What reaching level `n` gives, at licence class `cls` (cash goes by the class anyway). */
 export function giftAt(n: number, cls: number): Gift {

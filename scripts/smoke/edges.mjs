@@ -9,7 +9,7 @@ import { QUERY, toTitle } from './veteran.mjs';
  *  tab in the garage and the looks and the pit are the garage's too, so they are not here. */
 const SYS_DOORS = ['dailygo', 'shiftgo', 'launchgo', 'freego', 'wkgo', 'achsgo', 'trkgo', 'evgo'];
 /** The race after which each first shows (OPEN_AT in src/opens.ts). */
-const OPENS_AFTER = { dailygo: 2, shiftgo: 7, launchgo: 11, freego: 16, wkgo: 12, achsgo: 18, trkgo: 20, evgo: 22 };
+const OPENS_AFTER = { dailygo: 1, shiftgo: 7, launchgo: 11, freego: 16, wkgo: 12, achsgo: 18, trkgo: 20, evgo: 22 };
 /** The doors (their `…go` class) on the card, and on the More page while it is open. */
 const ON_CARD = `[...document.querySelectorAll('#title button, #titleinfo button, #titleinfo [role=button]')]
   .map((e) => [...e.classList].find((k) => k.endsWith('go'))).filter(Boolean)`;
@@ -36,6 +36,12 @@ export async function fresh(b, c) {
   await c.fact(
     'new player 1: the day on the card',
     `['.tmrgift', '.day3'].every((s) => [...document.querySelectorAll('#results ' + s)].some((e) => e.offsetParent))`,
+  );
+  // §3.3.212: race 1 opens something too, the day's challenges, and its card says so (in real time, like all the beats)
+  await c.reach(
+    'new player 1: the challenges open on its card',
+    `(() => { const e = document.querySelector('#results .beat.on'); return !!e?.offsetParent && /Daily challenges/.test(e.textContent); })()`,
+    { n: 4, tries: 200, real: 25 },
   );
   // a short landscape phone (the A16's Chrome leaves 748x241): U03, the place and its money on the left, the
   // route, the main button and one row of plates under it on the right -- the double, the garage, the gift

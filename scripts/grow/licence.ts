@@ -3,6 +3,7 @@
 
 import { SKIP_PAY } from '../../src/career';
 import { CUP_BONUS, CUP_RACES, FIRST_CUP, GATE_AT, POINTS } from '../../src/cup';
+import { titleQuality } from '../../src/lab/box/table';
 import { ENDLESS, hard, SKIP_AT } from '../../src/lab/licence/numbers';
 import { rules } from '../../src/lab/licence/rules';
 import type { LabSave } from '../../src/lab/core/dept';
@@ -84,7 +85,7 @@ function forward(s: State, m: Mine, champion: boolean): void {
     return;
   }
   if (!champion) return;
-  give(s, '赛季冠军', { box: 'safe', gear: 1 });
+  give(s, '赛季冠军', { box: 'safe', gear: 1, sure: titleQuality(s.cls) });
   s.div = 0;
   if (s.tier < TIERS.length - 1) {
     s.tier++;

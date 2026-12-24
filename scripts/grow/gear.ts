@@ -53,6 +53,11 @@ const worn = (m: Mine, i: number): number => {
   for (let q = QUALITY.length - 1; q >= 0; q--) if (m.bag[i][q]) return q;
   return -1;
 };
+/** The slot with the least on it, the first of several. */
+const barest = (m: Mine): number => {
+  const has = SLOTS.map((_, i) => worn(m, i));
+  return has.indexOf(Math.min(...has));
+};
 /** The quality all six slots have at least. */
 export const allAt = (s: State): number => Math.min(...SLOTS.map((_, i) => worn(gear(s), i)));
 /** Pieces of the set the player collects: one piece in five is of it, and a merge keeps the first one's set. */
@@ -75,11 +80,12 @@ export const gearDept: Dept = {
     if (!g.gear) return;
     const m = gear(s);
     for (let k = 0; k < g.gear; k++) {
-      const q = Math.floor(DROPS[Math.min(s.cls, g.cls ?? s.cls)] + s.rng());
+      const sure = k === 0 ? (g.sure ?? 0) : 0;
+      const q = Math.max(sure, Math.floor(DROPS[Math.min(s.cls, g.cls ?? s.cls)] + s.rng()));
       m.fell++;
       m.worth += 3 ** q;
-      if (s.rng() >= USEFUL) continue;
-      const i = Math.floor(s.rng() * SLOTS.length);
+      if (!sure && s.rng() >= USEFUL) continue;
+      const i = sure ? barest(m) : Math.floor(s.rng() * SLOTS.length);
       const before = worn(m, i);
       m.bag[i][q]++;
       for (let at = q; at < QUALITY.length - 1 && m.bag[i][at] >= 3; at++) {

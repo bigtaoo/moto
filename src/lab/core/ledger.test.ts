@@ -119,7 +119,7 @@ describe('the ledger', () => {
 
 describe('the class price', () => {
   it('goes up with the class and stops at Legend', () => {
-    expect(CLASS_PRICE).toEqual([1, 1.8, 3, 5, 8.5, 14, 23]);
+    expect(CLASS_PRICE).toEqual([1, 1.8, 3.25, 5.7, 9.4, 14.8, 25]);
     const s = parseSave(null);
     const at = (reborn: number) => {
       s.reborn = reborn;
@@ -128,9 +128,9 @@ describe('the class price', () => {
     expect([0, 1, 4, 6, 9].map(at)).toEqual([
       [0, 1000],
       [1, 1800],
-      [4, 8500],
-      [6, 23000],
-      [6, 23000],
+      [4, 9400],
+      [6, 25000],
+      [6, 25000],
     ]);
   });
 
@@ -140,7 +140,7 @@ describe('the class price', () => {
       s.reborn = reborn;
       return price(s, 1000);
     };
-    expect([0, 1, 4].map(at)).toEqual([1000, 1800, 8500]);
+    expect([0, 1, 4].map(at)).toEqual([1000, 1800, 9400]);
   });
 
   it('is whole dollars, and class D for a class that is not a number', () => {

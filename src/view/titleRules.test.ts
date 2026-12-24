@@ -16,7 +16,7 @@ const at = (races: number) => {
 
 describe('the title card', () => {
   it('offers nothing for today before the challenges open', () => {
-    expect(todayPick(at(1))).toBe(null);
+    expect(todayPick(at(OPEN_AT.daily - 1))).toBe(null);
   });
 
   it("offers the day's challenges, then today's race once it is open, then the week", () => {

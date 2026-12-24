@@ -8,10 +8,10 @@ const cards = (g: Gift): number => g.cards ?? 0;
 
 describe('xp', () => {
   it('counts the finish, the place, knockdowns up to ten and falls up to eight', () => {
-    expect(xpOf({ place: 1, kos: 0, falls: 0 }, 1)).toBe(100);
-    expect(xpOf({ place: 8, kos: 3, falls: 2 }, 1)).toBe(40 + 5 + 15 + 6);
-    expect(xpOf({ place: 1, kos: 99, falls: 99 }, 1)).toBe(40 + 60 + 50 + 24);
-    expect(xpOf({ place: 0, kos: 0, falls: 1 }, 1)).toBe(43); // the launch has no place
+    expect(xpOf({ place: 1, kos: 0, falls: 0 }, 1)).toBe(110);
+    expect(xpOf({ place: 8, kos: 3, falls: 2 }, 1)).toBe(50 + 5 + 15 + 6);
+    expect(xpOf({ place: 1, kos: 99, falls: 99 }, 1)).toBe(50 + 60 + 50 + 24);
+    expect(xpOf({ place: 0, kos: 0, falls: 1 }, 1)).toBe(53); // the launch has no place
   });
 
   it('is half for the side modes', () => {
@@ -77,10 +77,12 @@ describe('the road', () => {
   });
 
   it('grows with the class past the sixtieth', () => {
-    const at = (cls: number) => Array.from({ length: 10 }, (_, i) => giftAt(61 + i, cls));
+    // a look is on top of what the ten levels give over and over
+    const plain = (n: number, cls: number): Gift => ({ ...giftAt(n, cls), look: undefined });
+    const at = (cls: number) => Array.from({ length: 10 }, (_, i) => plain(61 + i, cls));
     const sum = (gs: Gift[], f: (g: Gift) => number) => gs.reduce((a, g) => a + f(g), 0);
     expect(sum(at(3), cards)).toBeGreaterThan(sum(at(0), cards));
     expect(sum(at(3), (g) => g.data ?? 0)).toBeGreaterThan(sum(at(0), (g) => g.data ?? 0));
-    expect(at(2)).toEqual(Array.from({ length: 10 }, (_, i) => giftAt(71 + i, 2)));
+    expect(at(2)).toEqual(Array.from({ length: 10 }, (_, i) => plain(71 + i, 2)));
   });
 });
