@@ -1,5 +1,16 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { daysLeft, gameNow, HEAL_DAYS, MOST_DAYS, primeClock, raced, resetClock, seenDay, SPARE_DAYS } from './clock';
+import {
+  daysLeft,
+  gameNow,
+  HEAL_DAYS,
+  holding,
+  MOST_DAYS,
+  primeClock,
+  raced,
+  resetClock,
+  seenDay,
+  SPARE_DAYS,
+} from './clock';
 import { dayOf } from './metrics';
 import { dailyFor, newDaily } from './daily';
 import { visit, newStreak } from './rewards';
@@ -84,14 +95,87 @@ describe('a clock pushed on (§3.3.206)', () => {
     expect(news(9, T + 60 * DAY)).toBe(0);
   });
 
-  it('counts a time away as one day, however long, and the day of coming back is the real one', () => {
-    let at = T;
-    gameNow(at);
-    for (const away of [1, 3, 30, 400]) {
-      at += away * DAY;
-      expect(gameNow(at)).toBe(at);
+  it('charges a time away by the days skipped, and the day of coming back is the real one (§3.3.215)', () => {
+    // a day is a day; a long time away takes most of what there is and leaves one, to be set right with
+    for (const [had, away, then] of [
+      [7, 1, 6],
+      [7, 3, 4],
+      [7, 7, 0],
+      [7, 8, 1],
+      [7, 400, 1],
+      [2, 400, 1],
+      [1, 400, 0], // never less than one, or a jump of eight days would be free for ever
+      [1, 5, 0], // and fewer than were skipped are enough: whoever comes back stands on the real day
+      [100, 30, 100 - SPARE_DAYS],
+    ]) {
+      resetClock();
+      primeClock(dayOf(T), had);
+      expect(gameNow(T + away * DAY)).toBe(T + away * DAY);
+      expect(daysLeft(), `${had} left, ${away} away`).toBe(then);
     }
-    expect(daysLeft()).toBe(SPARE_DAYS - 4);
+  });
+
+  it('gives no more days than it has left, whatever the steps', () => {
+    for (const step of [1, 2, 7, 8, 70]) {
+      resetClock();
+      gameNow(T);
+      let got = 0;
+      for (let i = 1; i <= 100; i++) {
+        const was = seenDay();
+        gameNow(T + i * step * DAY);
+        if (seenDay() !== was) got++;
+      }
+      expect(got, `steps of ${step}`).toBeLessThanOrEqual(SPARE_DAYS);
+      if (step <= HEAL_DAYS) expect(got * step).toBeLessThanOrEqual(SPARE_DAYS + step - 1);
+    }
+  });
+
+  it('put back eight days again and again, it goes no further than its days either (§3.3.215)', () => {
+    for (const had of [0, 1, SPARE_DAYS]) {
+      resetClock();
+      primeClock(dayOf(T), had);
+      let got = 0;
+      for (let i = 1; i <= 50; i++) {
+        const was = seenDay();
+        gameNow(T - i * 8 * DAY);
+        if (seenDay() !== was) got++;
+      }
+      expect(got).toBe(had);
+    }
+  });
+
+  it('a clock really wrong is right again once set right, on the spot or after one race', () => {
+    for (const wrong of [4000, 30, 8]) {
+      resetClock();
+      gameNow(T);
+      gameNow(T + wrong * DAY);
+      expect(gameNow(T)).toBe(T);
+      // out of days when it went wrong: it holds, and a race sets it right
+      resetClock();
+      primeClock(dayOf(T), 1);
+      gameNow(T + wrong * DAY);
+      expect(dayOf(gameNow(T))).toBe(dayOf(T) + wrong);
+      raced();
+      expect(gameNow(T)).toBe(T);
+      expect(seenDay()).toBe(dayOf(T));
+    }
+    // and one years behind, a flat battery's: back to today, and tomorrow is there after a race
+    resetClock();
+    gameNow(T);
+    gameNow(T - 4000 * DAY);
+    expect(gameNow(T)).toBe(T);
+    raced();
+    expect(gameNow(T + DAY)).toBe(T + DAY);
+  });
+
+  it('says when it holds for want of a race', () => {
+    gameNow(T);
+    expect(holding(T + DAY)).toBe(false);
+    primeClock(dayOf(T) + 1, 0);
+    expect(holding(T + DAY)).toBe(false);
+    expect(holding(T + 2 * DAY)).toBe(true);
+    raced();
+    expect(holding(T + 2 * DAY)).toBe(false);
   });
 
   it('never stops who runs a race a day, and saves up no more than a year', () => {
@@ -113,7 +197,8 @@ describe('a clock pushed on (§3.3.206)', () => {
       if (seenDay() > was) got++;
     }
     expect(got).toBeLessThanOrEqual(SPARE_DAYS);
-    // out of days on a day years ahead: the clock set right is believed all the same
+    // out of days on a day years ahead: the clock set right is believed after a race
+    raced();
     expect(gameNow(T)).toBe(T);
   });
 

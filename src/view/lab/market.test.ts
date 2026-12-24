@@ -1,6 +1,7 @@
 // G15: what the flea market's page shows, and what a tap on it does.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetClock } from '../../clock';
+import { gameNow, primeClock, raced, resetClock } from '../../clock';
+import { dayOf } from '../../metrics';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
 import type { Host } from '../../lab/core/dept';
@@ -129,8 +130,6 @@ const stock = (goods: Good[], more: Partial<Stock> = {}): Stock => ({
   sold: [],
   draws: 0,
   paid: 0,
-  days: 1,
-  from: 60,
   ...more,
 });
 
@@ -168,7 +167,12 @@ describe('the flea market page', () => {
   it('says when the next goods wait for a race', () => {
     const s = career();
     const { stock: now } = visit(s, T);
-    expect(marketHtml(s, now, T + DAY, false)).toContain('after your next race');
+    primeClock(dayOf(T), 0);
+    expect(marketHtml(s, now, T, false)).toContain('New goods in 14 h'); // the day itself is not over yet
+    vi.setSystemTime(T + DAY);
+    expect(marketHtml(s, now, gameNow(), false)).toContain('after your next race');
+    raced();
+    expect(marketHtml(s, visit(s).stock, gameNow(), false)).toContain('New goods in 14 h');
     // a clock put back: the day itself still has to go by
     expect(marketHtml(s, now, T - DAY, false)).toContain('New goods in 38 h');
   });

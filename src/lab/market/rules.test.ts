@@ -1,7 +1,8 @@
 // G15: the six stalls: what lies on them, for how long, and what taking it or drawing again does to the save.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetClock } from '../../clock';
+import { gameNow, raced, resetClock, SPARE_DAYS } from '../../clock';
 import { parseSave, type Save } from '../../meta';
+import { labEnd } from '../../raceEnd';
 import { dayOf } from '../../metrics';
 import { wearTier } from '../../shop';
 import { owns, source } from '../../wardrobe';
@@ -14,13 +15,13 @@ import { pool } from '../box/draw';
 import { room } from '../mods/stars';
 
 const sent = vi.hoisted(() => [] as { name: string; data: Record<string, unknown> }[]);
-vi.mock('../../funnel', () => ({
+vi.mock('../../funnel', async (real) => ({
+  ...(await real<typeof import('../../funnel')>()),
   event: (name: string, data: Record<string, unknown>) => sent.push({ name, data }),
 }));
 
 const { buy, costOf, freeCash, redraw, redrawCost, rules, visit } = await import('./rules');
-const { held, stockAt } = await import('./stock');
-const { FREE, FREE_AT, LOT, PRICE, REDRAW, SPARE_DAYS, STALLS } = await import('./table');
+const { FREE, FREE_AT, LOT, PRICE, REDRAW, STALLS } = await import('./table');
 type Good = import('./stock').Good;
 
 const DAY = 86_400_000;
@@ -172,16 +173,31 @@ describe('the day', () => {
     let days = 0;
     let free = 0;
     for (let d = 0; d < 60; d++) {
-      const { stock, fresh } = visit(s, T + d * DAY, ALL);
+      const now = gameNow(T + d * DAY);
+      const { stock, fresh } = visit(s, now, ALL);
       if (fresh) days++;
-      if (buy(s, FREE_AT, stock.goods[FREE_AT], T + d * DAY, ALL)) free++;
+      if (buy(s, FREE_AT, stock.goods[FREE_AT], now, ALL)) free++;
     }
-    expect(days).toBe(SPARE_DAYS);
-    expect(free).toBe(SPARE_DAYS);
-    const last = stockAt(s, T + 60 * DAY, ALL);
-    expect(held(last, T + 60 * DAY)).toBe(true);
-    s.races++;
-    expect(held(visit(s, T + 60 * DAY, ALL).stock, T + 60 * DAY)).toBe(false);
+    expect(days).toBe(SPARE_DAYS + 1); // the day it began, and those the clock had
+    expect(free).toBe(SPARE_DAYS + 1);
+    raced();
+    expect(visit(s, gameNow(T + 60 * DAY), ALL).stock.day).toBe(dayOf(T + 60 * DAY));
+  });
+
+  it('has new goods every day for who runs side races only (§3.3.215)', async () => {
+    const s = saved();
+    const days = new Set<number>();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    for (let d = 0; d < 40; d++) {
+      vi.setSystemTime(T + d * DAY);
+      days.add(visit(s, gameNow(), ALL).stock.day);
+      await labEnd(s, (['free', 'tower', 'hunt', 'online'] as const)[d % 4], { w: null, falls: 0, paid: 0 });
+    }
+    vi.useRealTimers();
+    expect(days.size).toBe(40);
+    // and a save from before it, its own count of days used up
+    const old = saved({ seed: 7, from: 60, days: 67, day: dayOf(T) - 1, goods: [] });
+    expect(visit(old, T, ALL).stock.day).toBe(dayOf(T));
   });
 
   it('a clock put back shows the same goods, and gives nothing twice', () => {
@@ -194,10 +210,11 @@ describe('the day', () => {
     // a year back: the day on record was the wrong one, and it counts as a new day like any other
     const far = visit(s, T - 365 * DAY, ALL).stock;
     expect(far.day).toBe(dayOf(T - 365 * DAY));
-    expect(far.days).toBe(2);
-    // swinging back and forth is no way round the limit
+    // swinging back and forth is no way round the clock's limit
+    resetClock();
+    gameNow(T - 365 * DAY);
     let fresh = 0;
-    for (let i = 0; i < 40; i++) if (visit(s, i % 2 ? T : T - 365 * DAY, ALL).fresh) fresh++;
+    for (let i = 0; i < 40; i++) if (visit(s, gameNow(i % 2 ? T - 365 * DAY : T), ALL).fresh) fresh++;
     expect(fresh).toBeLessThanOrEqual(SPARE_DAYS);
   });
 });
@@ -329,7 +346,7 @@ describe('a save', () => {
   it('starts with a seed of its own, and a dot until the free one is taken', () => {
     const s = saved({});
     rules.first?.(s, 60);
-    expect(s.lab.market).toMatchObject({ from: 60, seed: expect.any(Number) });
+    expect(s.lab.market).toMatchObject({ seed: expect.any(Number) });
     expect(rules.dot?.(s, T)).toBe(1);
     const { stock } = visit(s, T);
     buy(s, FREE_AT, stock.goods[FREE_AT], T);

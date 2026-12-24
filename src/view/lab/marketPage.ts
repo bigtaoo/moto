@@ -4,7 +4,7 @@
 
 import '../../style.box.css';
 import '../../style.market.css';
-import { gameNow } from '../../clock';
+import { gameNow, holding } from '../../clock';
 import { cue } from '../../cues';
 import { money, num, t } from '../../i18n';
 import { loadWords, wordsOf } from '../../i18n/lab';
@@ -19,11 +19,10 @@ import { nameOf } from '../../lab/crew/rules';
 import { unpack } from '../../lab/gear/piece';
 import { SETS, SLOTS } from '../../lab/gear/table';
 import { buy, costOf, freeCash, redraw, redrawCost, visit } from '../../lab/market/rules';
-import { type Good, held, type Stock } from '../../lab/market/stock';
+import type { Good, Stock } from '../../lab/market/stock';
 import { FREE_AT } from '../../lab/market/table';
 import { MOST_STARS, STAR_CARDS, starsOf } from '../../lab/mods/stars';
 import type { Save } from '../../meta';
-import { dayOf } from '../../metrics';
 import { icon } from '../icons';
 import { lookArt, lookName } from '../lookArt';
 import { loadRivals } from '../rivalsLoad';
@@ -78,10 +77,9 @@ function stallHtml(save: Save, s: Stock, i: number, just: boolean): string {
 
 /** The whole page's inside; `just` is the stall something was taken from a moment ago. */
 export function marketHtml(save: Save, s: Stock, now: number, ad: boolean, just = -1): string {
-  const wait =
-    held(s, now) && s.day < dayOf(now)
-      ? w('held')
-      : w('fresh', { n: num(Math.max(1, Math.ceil(((s.day + 1) * DAY - now) / 3_600_000))) });
+  const wait = holding()
+    ? w('held')
+    : w('fresh', { n: num(Math.max(1, Math.ceil(((s.day + 1) * DAY - now) / 3_600_000))) });
   const cost = redrawCost(save, s);
   return (
     `<div class="mktop"><span class="cashline"><b>${money(save.cash)}</b></span><span>${wait}</span></div>` +

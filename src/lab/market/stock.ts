@@ -16,7 +16,7 @@ import { type Lab, lab } from '../core/run';
 import { type CardId, count, isRec } from '../core/state';
 import { pack, roll, unpack } from '../gear/piece';
 import { plated, room } from '../mods/stars';
-import { FREE, FREE_AT, LOT, SPARE_DAYS, type Stall, STALLS } from './table';
+import { FREE, FREE_AT, LOT, type Stall, STALLS } from './table';
 
 /** What lies on a stall. `cash` is only ever on the free one. */
 export type Good =
@@ -37,9 +37,6 @@ export interface Stock {
   /** Times they were drawn again today, and how many of those were paid for with money. */
   draws: number;
   paid: number;
-  /** Days of new goods so far, and the races on record when the first came: what `SPARE_DAYS` counts. */
-  days: number;
-  from: number;
 }
 
 const KINDS: readonly Look['k'][] = ['paint', 'hat', 'back'];
@@ -142,18 +139,18 @@ function sells(save: Save, g: Good, others: readonly CardId[], now: number, l: L
 /** Which draw this is: its own for every day and every time that day. */
 const drawNo = (s: Pick<Stock, 'day' | 'draws'>): number => s.day * 64 + (s.draws % 64);
 
-/** The market now: today's goods, new ones if the last were another day's. Pure; `visit` writes it down. */
+/** The market now: today's goods, new ones if the last were another day's. How many new days there can be is the
+ *  clock's to say, by races of every kind (§3.3.215; it had a count of its own, of cup races). Pure; `visit` writes
+ *  it down. */
 export function stockAt(save: Save, now = gameNow(), l: Lab = lab): Stock {
   const r = isRec(save.lab.market) ? save.lab.market : {};
   const seed = count(r.seed) ?? 0;
-  const from = Math.min(count(r.from) ?? save.races, save.races);
-  const days = count(r.days) ?? 0;
   const was = count(r.day);
   const today = dayOf(now);
   // the day's own, or a day the clock was put back from; past HEAL_DAYS the day seen was the wrong one (clock.ts)
   const same = was !== null && was >= today && was - today <= HEAL_DAYS;
-  if (was === null || (!same && days < SPARE_DAYS + save.races - from)) {
-    const s: Stock = { seed, day: today, goods: [], sold: [], draws: 0, paid: 0, days: days + 1, from };
+  if (was === null || !same) {
+    const s: Stock = { seed, day: today, goods: [], sold: [], draws: 0, paid: 0 };
     return { ...s, goods: draw(save, seed, drawNo(s), [], now, l) };
   }
   const sold = Array.isArray(r.sold) ? STALLS.map((_, i) => i).filter((i) => (r.sold as unknown[]).includes(i)) : [];
@@ -164,8 +161,6 @@ export function stockAt(save: Save, now = gameNow(), l: Lab = lab): Stock {
     sold,
     draws: count(r.draws) ?? 0,
     paid: count(r.paid) ?? 0,
-    days,
-    from,
   };
   const had = Array.isArray(r.goods) ? r.goods : [];
   const read = STALLS.map((_, i) => goodOf(had[i], i));
@@ -175,9 +170,6 @@ export function stockAt(save: Save, now = gameNow(), l: Lab = lab): Stock {
   });
   return { ...s, goods: draw(save, seed, drawNo(s), kept, now, l) };
 }
-
-/** Whether the goods stay past their day: no new ones until a race is run (`SPARE_DAYS`). */
-export const held = (s: Stock, now = gameNow()): boolean => s.day !== dayOf(now);
 
 /** The five that cost money drawn again, sold or not. What was free stays as it is. */
 export function redrawn(save: Save, s: Stock, now: number, l: Lab): Stock {
