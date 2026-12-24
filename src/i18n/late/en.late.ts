@@ -485,6 +485,13 @@ export const LATE_EN = {
   grpMine: 'You',
   // U07b (§3.3.159): an online lobby seat nobody sits in
   mpAiSeat: 'AI',
+  // G04: the looks only the dummy's level gives
+  src_level: 'Level reward',
+  hat20: 'Hard hat',
+  hat21: 'Warning beacon',
+  hat22: 'Laurel wreath',
+  paint21: 'Blueprint',
+  paint22: 'Heat Map',
 };
 
 export type LateKey = keyof typeof LATE_EN;

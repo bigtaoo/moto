@@ -123,6 +123,14 @@ export const CARRY: Record<C.WeaponKind, number> = {
   foam: 90,
 };
 
+/** G04: times `k` may still be brought along for nothing, as the dummy's level gives them (src/lab/archive/):
+ *  a weapon is hired by the race, so a level pays the hire and never makes it the player's. Read straight off
+ *  the save, whatever it holds, because the archive's own chunk is not on the first screen. */
+export function freeCarry(save: Save, k: C.WeaponKind): number {
+  const free = (save.lab?.archive as { free?: Record<string, unknown> } | undefined)?.free?.[k];
+  return typeof free === 'number' && free >= 1 && free < 1e6 ? Math.floor(free) : 0;
+}
+
 /**
  * 3.3.45: the price used to be the full purse multiplier, so a bat went from $100 to $1080 across the
  * career. What a race actually pays does not follow the purse -- the field gets harder at the same rate it
@@ -135,7 +143,8 @@ export const CARRY: Record<C.WeaponKind, number> = {
  */
 export const CARRY_CURVE = 0.45;
 
-export const carryPrice = (save: Save, k: C.WeaponKind): number =>
+export const carryPrice = (save: Save, k: C.WeaponKind): number => (freeCarry(save, k) > 0 ? 0 : fullPrice(save, k));
+const fullPrice = (save: Save, k: C.WeaponKind): number =>
   Math.round(
     (CARRY[k] * L.stage(save.div, save.tier, save.endless).prize ** CARRY_CURVE * rebornPay(save.reborn)) / 10,
   ) * 10;
@@ -145,6 +154,8 @@ export function buyCarry(save: Save, k: C.WeaponKind): boolean {
   const p = carryPrice(save, k);
   if (save.carry !== null || save.cash < p) return false;
   save.cash -= p;
+  const left = freeCarry(save, k);
+  if (left > 0) (save.lab.archive as { free: Record<string, number> }).free[k] = left - 1;
   save.carry = k;
   return true;
 }

@@ -127,6 +127,36 @@ const HAT_PARTS: Record<string, (k: Kit) => void> = {
       .add(cyl(0.012, 0.012, 0.14, 6), 0xc8ccd4, { at: [0.12, 0.13, -0.05], rot: [0, 0, -0.3], ink: false })
       .add(ball(0.025), 0xe23b3b, { at: [0.15, 0.2, -0.05], ink: false });
   },
+  // G04: the three the dummy's level gives (LEVEL_HATS in src/wardrobe.ts)
+  hardhat: (k) => {
+    k.add(ball(0.27, 16).scale(1, 0.72, 1.08), 0xffc21a, { at: [0, -0.09, 0] })
+      .add(cyl(0.29, 0.31, 0.03, 18), 0xffc21a, { at: [0, -0.12, 0.03] })
+      .add(rbox(0.07, 0.05, 0.44, 0.02), 0xe09a00, { at: [0, 0.1, 0], ink: false })
+      .add(rbox(0.13, 0.09, 0.03, 0.01), 0xffffff, { at: [0, 0.01, 0.275], rot: [-0.3, 0, 0], ink: false });
+  },
+  beacon: (k) => {
+    k.add(cyl(0.21, 0.24, 0.08, 16), 0x23272e, { at: [0, 0, 0] })
+      .add(cyl(0.14, 0.16, 0.2, 14), 0xff8a00, { at: [0, 0.13, 0] })
+      .add(ball(0.14, 12).scale(1, 0.6, 1), 0xffa733, { at: [0, 0.23, 0] })
+      .add(rbox(0.17, 0.12, 0.02, 0.008), 0xfff3c4, { at: [0, 0.14, 0.145], ink: false })
+      .add(rbox(0.17, 0.12, 0.02, 0.008), 0xfff3c4, { at: [0, 0.14, -0.145], ink: false });
+  },
+  laurel: (k) => {
+    // open at the brow, the leaves in pairs from the back of the head round to the front
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        const a = side * (Math.PI - 0.12 - i * 0.44);
+        const [x, z] = [Math.sin(a) * 0.27, Math.cos(a) * 0.27];
+        k.add(ball(0.085, 8).scale(0.42, 0.95, 0.3), i % 2 ? 0xffd84a : 0xf2b705, {
+          at: [x, -0.08 + i * 0.014, z],
+          rot: [0, a, side * -0.55],
+        });
+      }
+    }
+    k.add(ring(0.25, 0.018), 0xc98f00, { at: [0, -0.12, 0], ink: false }).add(ball(0.04, 8), 0xe23b3b, {
+      at: [0, -0.1, -0.29],
+    });
+  },
 };
 for (const [kind, parts] of Object.entries(HAT_PARTS)) MORE_HATS.set(kind, parts);
 

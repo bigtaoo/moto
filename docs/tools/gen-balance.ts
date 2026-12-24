@@ -319,7 +319,15 @@ p(
   '',
 );
 const RARITY = ['普通', '稀有', '史诗', '传说'];
-const SOURCE = { shop: '商店', week: '周任务', book: '图鉴', ach: '成就', reborn: '重造', track: '进度轨' } as const;
+const SOURCE = {
+  shop: '商店',
+  week: '周任务',
+  book: '图鉴',
+  ach: '成就',
+  reborn: '重造',
+  track: '进度轨',
+  level: '假人等级',
+} as const;
 const sale = (tier: number) => (tier === S.NOT_SOLD ? '不卖' : L.TIERS[tier].name);
 const from = (k: S.Wardrobe, i: number) => {
   const r = S.PAINTS[i]?.reborn;

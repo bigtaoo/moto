@@ -138,7 +138,7 @@ const num = (v: unknown): number => {
 const whole = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 
 /** T01: how many paints, hats and back items there are with src/wardrobe.ts in (a test holds these to it). */
-export const LOOKS = { paint: 21, hat: 20, back: 8 } as const;
+export const LOOKS = { paint: 23, hat: 23, back: 8 } as const;
 
 /** T01: `mon`, field by field -- what a lazy chunk reads from it is the right type; anything else is left. */
 function readMon(m: Record<string, unknown>): Record<string, unknown> {

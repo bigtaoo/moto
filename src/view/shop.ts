@@ -3,7 +3,18 @@
 // only the HTML.
 
 import type { Save } from '../meta';
-import { PAINTS, HATS, BACKS, NOT_SOLD, wearState, wearPrice, wearTier, carryPrice, type Wardrobe } from '../shop';
+import {
+  PAINTS,
+  HATS,
+  BACKS,
+  NOT_SOLD,
+  wearState,
+  wearPrice,
+  wearTier,
+  carryPrice,
+  freeCarry,
+  type Wardrobe,
+} from '../shop';
 import { rarity, source } from '../wardrobe';
 import { weaponThumb } from './thumbs';
 import { lookArt, lookName } from './lookArt';
@@ -102,7 +113,7 @@ export function shopHtml(save: Save): string {
         weaponThumb(k),
         k === 'pan' || k === 'bat' || k === 'oil' ? tl(CARRY_KEY[k]) : (g?.weapon[k][0] ?? k),
         mine ? 'on' : 'buy',
-        mine ? tl('packed') : money(price),
+        mine ? tl('packed') : price ? money(price) : `${money(0)} ×${freeCarry(save, k)}`,
       );
     })
     .join('');

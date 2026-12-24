@@ -1,68 +1,61 @@
-// The archive: the dummy's level (docs/养成系统方案.md §5.1). First numbers; the card that builds the department
-// swaps them for its own settlement functions.
+// The archive: the dummy's level (docs/养成系统方案.md §5.1), on the game's own road (src/lab/archive/road.ts, G04).
 
+import { BACK, costOf, type Gift, giftAt, newXp, standAt, xpOf as xpOfRace } from '../../src/lab/archive/road';
 import { type Dept, give, news, own, PRICE, type Race, type State } from './model';
 
-const FINISH = 40;
-const PLACE = [60, 45, 35, 25, 20, 15, 10, 5];
-const KO = 5;
-const FALL = 3;
-const COST = [40, 60, 80, 100, 130, 160, 200, 240];
-
 /** From level `n` to the next. */
-export const levelCost = (n: number): number => COST[n - 1] ?? Math.min(1200, 240 + (n - COST.length) * 40);
+export const levelCost = costOf;
 
 interface Mine {
-  level: number;
   xp: number;
+  level: number;
 }
 export const level = (s: State): number => (s.has.has('archive') ? own<Mine>(s, 'archive').level : 1);
 
-const FIRST = [
-  '',
-  '',
-  '免费橡皮鸡',
-  '帽子',
-  '4 级的卡',
-  '购物车试驾',
-  '免费路锥',
-  '涂装',
-  '僚机 Mate',
-  '9 级的卡',
-  '免费平底锅',
-];
+/** The cup race that opens it (`DEPT_AT`, src/opens.ts), and what the races before it are worth. */
+const FROM = 4;
+
+/** What is lent, worn or opens something elsewhere: new to the player, and nothing the wallet counts. */
+const named = (g: Gift): string | undefined =>
+  g.free
+    ? `免费带 ${g.free}`
+    : g.cart
+      ? '购物车试驾'
+      : g.mate
+        ? '僚机 Mate'
+        : g.mark
+          ? { slot: '第四个合同栏', gear: '装备栏 +10', title: '称号' }[g.mark]
+          : g.look
+            ? `${g.look.k === 'hat' ? '帽子' : '涂装'} ${g.look.i}`
+            : undefined;
 
 function reward(s: State, n: number): void {
-  if (n <= 10) news(s, `等级路：${FIRST[n]}`);
-  if (n === 4) give(s, '等级', { cards: 3, mine: true });
-  else if (n === 9) give(s, '等级', { cards: 6, mine: true });
-  else if (n <= 10) give(s, '等级', {});
-  else if (n % 10 === 0) {
-    give(s, '等级', { box: 'safe' });
-    news(s, `等级路：${n} 级才有的`);
-  } else if (n % 5 === 0) give(s, '等级', { box: 'iron' });
-  else if (n % 3 === 0) give(s, '等级', { cash: 900 * PRICE[s.cls] });
-  else if (n % 3 === 1) give(s, '等级', { cards: 4 });
-  else give(s, '等级', { data: 40 });
+  const g = giftAt(n, s.cls);
+  const what = named(g);
+  if (what) news(s, `等级路：${n} 级，${what}`);
+  give(s, '等级', {
+    cash: g.cash && g.cash * PRICE[s.cls],
+    data: g.data,
+    cards: g.cards,
+    mine: n < 10,
+    box: g.boxes?.iron ? 'iron' : undefined,
+  });
+  if (g.boxes?.safe) give(s, '等级', { box: 'safe' });
 }
 
-export const xpOf = (r: Race): number =>
-  (FINISH + PLACE[r.place - 1] + KO * Math.min(10, r.kos) + FALL * Math.min(8, r.falls)) *
-  (r.kind === 'main' || r.kind === 'free' ? 1 : 0.5 * r.weight);
+/** A cup race is a whole one, everything else a half of its length (`Finish.share`; docs/养成系统方案.md §3.1). */
+export const xpOf = (r: Race): number => xpOfRace(r, r.kind === 'main' ? 1 : 0.5 * r.weight);
 
 export const archive: Dept = {
   dir: 'archive',
   start(s) {
-    s.at.archive = { level: 1, xp: 0 } satisfies Mine;
+    s.at.archive = { level: 1, xp: (FROM - 1) * BACK.before } satisfies Mine;
   },
-  open: (s) => s.runs >= 1,
+  open: (s) => s.runs >= FROM,
   race(s, r) {
     const m = own<Mine>(s, 'archive');
-    m.xp += xpOf(r);
-    while (m.xp >= levelCost(m.level)) {
-      m.xp -= levelCost(m.level);
-      m.level++;
-      reward(s, m.level);
-    }
+    const xp = xpOf(r);
+    m.xp += r.kind === 'main' ? newXp(xp, standAt(m.xp).lv, s.runs) : xp;
+    for (const to = standAt(m.xp).lv; m.level < to; ) reward(s, ++m.level);
   },
 };

@@ -12,7 +12,7 @@ import { ROSTER, WEAPON } from './sim/config';
 import { VEHICLES } from './sim/ladder';
 import { MUTATORS } from './sim/fun';
 import { BACKS, HATS, PAINTS } from './shop';
-import { BOOK_PAINT, HALO, WINGS, TRACK_PAINTS, give, type Look } from './wardrobe';
+import { BOOK_PAINT, HALO, WINGS, LEVEL_HATS, TRACK_PAINTS, give, type Look } from './wardrobe';
 
 export type Page = 'ach' | 'r' | 'ride' | 'w' | 'h' | 't' | 'hat' | 'paint' | 'back';
 export const PAGES: readonly Page[] = ['ach', 'r', 'ride', 'w', 'h', 't', 'hat', 'paint', 'back'];
@@ -75,7 +75,8 @@ export function entries(save: Save, c: Col, p: Page): Entry[] {
     case 't':
       return seenPage(c, 't', MUTATORS);
     case 'hat':
-      return ownPage(HATS.length, save.hat.owned);
+      // G04: the hats a level gives are last in the list and take fifty levels, so the page stops before them
+      return ownPage(Math.min(HATS.length, LEVEL_HATS[0]), save.hat.owned);
     case 'paint':
       // T11: the progress track's paints come one a period and never come back on demand, so the page that
       // has to be completed stops before them

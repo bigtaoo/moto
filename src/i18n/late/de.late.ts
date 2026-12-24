@@ -487,4 +487,11 @@ export const LATE: LateTable = {
   grpMine: 'Du',
   // U07b (§3.3.159): an online lobby seat nobody sits in
   mpAiSeat: 'KI',
+  // G04: the looks only the dummy's level gives
+  src_level: 'Level-Belohnung',
+  hat20: 'Bauhelm',
+  hat21: 'Warnleuchte',
+  hat22: 'Lorbeerkranz',
+  paint21: 'Blaupause',
+  paint22: 'Wärmebild',
 };

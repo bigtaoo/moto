@@ -5,7 +5,21 @@ import { colOf, see } from './col';
 import { PAGES, PAGE_PRIZE, RIVALS, HAZARDS, WEAPONS, entries, bookCount, pageDone, claimPage } from './book';
 import { TRACKS, ACH2_IDS, unlock2, target, achTotal } from './ach2';
 import { ACH_ALL, ACH_IDS } from './rewards';
-import { EPIC, HALO, ASTRO, JETPACK, OLD, rarity, source, count, give, owns, extend } from './wardrobe';
+import {
+  EPIC,
+  HALO,
+  ASTRO,
+  JETPACK,
+  LEVEL_HATS,
+  LEVEL_PAINTS,
+  OLD,
+  rarity,
+  source,
+  count,
+  give,
+  owns,
+  extend,
+} from './wardrobe';
 import { PAINTS, HATS, BACKS, NOT_SOLD, wearTier, wear } from './shop';
 import { parseSave, type Save } from './meta';
 import { World } from './sim/world';
@@ -52,25 +66,25 @@ describe('the save keeps the collection safely', () => {
 });
 
 describe('the wardrobe', () => {
-  it('has about 20 hats, 15 paints and 8 back items, old indices first', () => {
-    expect(HATS.length).toBe(20);
-    expect(PAINTS.length).toBe(21);
+  it('has 23 hats, 23 paints and 8 back items, old indices first', () => {
+    expect(HATS.length).toBe(23);
+    expect(PAINTS.length).toBe(23);
     expect(BACKS.length).toBe(8);
-    expect(count('hat')).toBe(20);
+    expect(count('hat')).toBe(23);
     expect(HATS[0]).toBe('none');
     expect(BACKS[0]).toBe('none');
     expect(OLD).toEqual({ paint: 10, hat: 7, back: 1 });
     extend(); // a second call adds nothing
-    expect(HATS.length).toBe(20);
+    expect(HATS.length).toBe(23);
   });
 
-  it('keeps the top tiers out of the shop: epic only from the weeks, legendary from the book, an achievement or a rebuild', () => {
+  it('keeps the top tiers out of the shop: epic only from the weeks or a level, legendary from the book, an achievement, a rebuild or a level', () => {
     for (const k of ['paint', 'hat', 'back'] as const) {
       for (let i = 0; i < count(k); i++) {
         const r = rarity(k, i);
         const src = source(k, i);
-        if (r === 2) expect(['week', 'track'], `${k}${i}`).toContain(src);
-        if (r === 3) expect(['book', 'ach', 'reborn'], `${k}${i}`).toContain(src);
+        if (r === 2) expect(['week', 'track', 'level'], `${k}${i}`).toContain(src);
+        if (r === 3) expect(['book', 'ach', 'reborn', 'level'], `${k}${i}`).toContain(src);
         if (src !== 'shop') expect(wearTier(k, i) === NOT_SOLD || src === 'reborn', `${k}${i}`).toBe(true);
       }
     }
@@ -136,6 +150,24 @@ describe('the book', () => {
     const show = s.show;
     expect(claimPage(s, c, 'w')).toBe(true);
     expect(s.show).toBe(show + (PAGE_PRIZE.w as number));
+  });
+
+  it('asks for no look that only a level gives, and a page finished before those came stays finished and paid (G04)', () => {
+    const s = fresh();
+    const c = colOf(s);
+    s.hat.owned = Array.from({ length: LEVEL_HATS[0] }, (_, i) => i);
+    expect(pageDone(s, c, 'hat')).toBe(true);
+    const { n, all } = bookCount(s, c);
+    expect(claimPage(s, c, 'hat')).toBe(true);
+    const paid = JSON.stringify(s);
+    s.hat.owned.push(...LEVEL_HATS);
+    s.paint.owned.push(...LEVEL_PAINTS);
+    expect(bookCount(s, c)).toEqual({ n, all });
+    expect(pageDone(s, c, 'hat')).toBe(true);
+    expect(claimPage(s, c, 'hat')).toBe(false);
+    s.hat.owned.length = LEVEL_HATS[0];
+    s.paint.owned.length = 1;
+    expect(JSON.stringify(s)).toBe(paid);
   });
 });
 

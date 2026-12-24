@@ -1,4 +1,4 @@
-// S14: the rest of the wardrobe -- 13 more hats, 5 more paints and the back items -- and where each one
+// S14: the rest of the wardrobe -- more hats, more paints and the back items -- and where each one
 // comes from. Lazy: importing this pushes the new things onto src/shop.ts' first-screen lists, once, so
 // every rule there (wear, wearState, the prices) covers them. The race (through src/view/rivalsLoad.ts),
 // the title's dummy and the garage all wait for it before they draw a look. Old indices never move: a save
@@ -6,11 +6,12 @@
 //
 // Rarity: common and rare are sold for show money; epic only comes from the weekly tasks (src/weekly.ts);
 // legendary only from the book (src/book.ts), an achievement (src/ach2.ts) or a rebuild (src/rebirth.ts).
+// G04: a few of every rarity come from the dummy's level instead (src/lab/archive/road.ts), and are never sold.
 
 import * as S from './shop';
 
 export type Rarity = 0 | 1 | 2 | 3;
-export type Source = 'shop' | 'week' | 'book' | 'ach' | 'reborn' | 'track';
+export type Source = 'shop' | 'week' | 'book' | 'ach' | 'reborn' | 'track' | 'level';
 export interface Look {
   k: S.Wardrobe;
   i: number;
@@ -32,7 +33,7 @@ const sold = (name: string, price: number, tier: number, rare: Rarity): Extra =>
 });
 const given = (name: string, rare: Rarity, src: Source): Extra => ({ name, price: 0, tier: S.NOT_SOLD, rare, src });
 
-/** Hats 7..19, in index order. */
+/** Hats 7..22, in index order. */
 const HATS: Extra[] = [
   sold('beanie', 450, 0, 0),
   sold('chef', 800, 0, 0),
@@ -47,6 +48,9 @@ const HATS: Extra[] = [
   given('plunger', 2, 'week'),
   given('halo', 3, 'book'),
   given('astro', 3, 'ach'),
+  given('hardhat', 1, 'level'),
+  given('beacon', 2, 'level'),
+  given('laurel', 3, 'level'),
 ];
 /** Back items 1..7 (0 is none). */
 const BACKS: Extra[] = [
@@ -58,7 +62,7 @@ const BACKS: Extra[] = [
   given('wings', 3, 'book'),
   given('jetpack', 3, 'ach'),
 ];
-/** Paints 10..20: 15..20 are the progress track's, one a period (T11, src/season.ts). */
+/** Paints 10..22: 15..20 are the progress track's, one a period (T11, src/season.ts); 21 and 22 a level's. */
 const PAINTS: (S.Paint & { tier: number; rare: Rarity; src: Source })[] = [
   { body: 0x3a6fd8, ride: 0xf2c230, mark: 0xffffff, price: 2400, tier: 0, rare: 0, src: 'shop' },
   { body: 0x101418, ride: 0x39ff88, mark: 0x39ff88, price: 9000, tier: 1, rare: 1, src: 'shop' },
@@ -71,9 +75,14 @@ const PAINTS: (S.Paint & { tier: number; rare: Rarity; src: Source })[] = [
   { body: 0x5b2a86, ride: 0xc6ff3a, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'track' },
   { body: 0x1d2b53, ride: 0xffb000, mark: 0xff4d6d, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'track' },
   { body: 0x9be564, ride: 0x2e1a47, mark: 0xff8a00, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'track' },
+  { body: 0x1f5fbf, ride: 0xeaf2ff, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
+  { body: 0xff3d00, ride: 0x2a0a5e, mark: 0xffe600, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
 ];
 /** The progress track's paints, in the order the periods give them out. */
 export const TRACK_PAINTS: readonly number[] = [15, 16, 17, 18, 19, 20];
+/** G04: the looks only the dummy's level gives, lowest level first. */
+export const LEVEL_HATS: readonly number[] = [20, 21, 22];
+export const LEVEL_PAINTS: readonly number[] = [21, 22];
 
 /** The first screen's lengths: where the new things start. */
 export const OLD = { paint: 10, hat: 7, back: 1 } as const;
