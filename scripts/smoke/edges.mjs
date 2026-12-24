@@ -9,7 +9,7 @@ import { QUERY, toTitle } from './veteran.mjs';
  *  tab in the garage and the looks and the pit are the garage's too, so they are not here. */
 const SYS_DOORS = ['dailygo', 'shiftgo', 'launchgo', 'freego', 'wkgo', 'achsgo', 'trkgo', 'evgo'];
 /** The race after which each first shows (OPEN_AT in src/opens.ts). */
-const OPENS_AFTER = { dailygo: 2, shiftgo: 4, launchgo: 5, freego: 6, wkgo: 7, achsgo: 10, trkgo: 11, evgo: 12 };
+const OPENS_AFTER = { dailygo: 2, shiftgo: 7, launchgo: 11, freego: 16, wkgo: 12, achsgo: 18, trkgo: 20, evgo: 22 };
 /** The doors (their `…go` class) on the card, and on the More page while it is open. */
 const ON_CARD = `[...document.querySelectorAll('#title button, #titleinfo button, #titleinfo [role=button]')]
   .map((e) => [...e.classList].find((k) => k.endsWith('go'))).filter(Boolean)`;

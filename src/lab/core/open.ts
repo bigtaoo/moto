@@ -1,14 +1,17 @@
 // G01: opening a department's page: its code, its rules, its words and its part of the save first, then the
 // page. A page asked for by a tap: if a chunk does not come the player is told so and stays where they are,
-// and the same button can be tapped again (src/lazy.ts). The way in is the lobby's (G09); until it is built,
-// `__game.lab(id)` in a dev or bot build.
+// and the same button can be tapped again (src/lazy.ts). The way in is a plate in the lobby (G09,
+// src/view/lab/lobbyPage.ts), or `__game.lab(id)` in a dev or bot build. The first time, a sign stands in front.
 
 import type { Save } from '../../meta';
 import { storeSave } from '../../meta';
 import { load } from '../../lazy';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
+import { gameNow } from '../../clock';
+import { event } from '../../funnel';
 import type { DeptId } from './dept';
+import { doorsOf } from './doors';
 import { lab as game, type Lab } from './run';
 
 /** Open the page of `id` over `app`; `redraw` when it has changed the save. False: not built, or a chunk did
@@ -23,22 +26,49 @@ export async function openDept(
   const page = lab.shell(id)?.page;
   if (!page) return false;
   const all = async () => {
-    const [m] = await Promise.all([page(), loadWords('core'), loadWords(id), loadLate(), lab.preload()]);
+    const [m] = await Promise.all([
+      page(),
+      loadWords('core'),
+      loadWords('lobby'),
+      loadWords(id),
+      loadLate(),
+      lab.preload(),
+    ]);
     if (!lab.has(id)) throw new Error(`lab.${id}`); // `preload` is quiet, and this page cannot do without
     return m;
   };
   const m = await load(`lab.${id}.page`, all);
   if (!m) return false;
+  if (!lab.open(save, id, gameNow())) return false;
   // a page opened before the first race with the lab in: the departments' first pay comes first
-  if (lab.enter(save)) storeSave(save);
-  m.open({
-    app,
-    save,
-    changed() {
-      storeSave(save);
-      redraw();
-    },
-    go: (to) => void openDept(to, save, app, redraw, lab),
-  });
+  const paid = lab.enter(save, gameNow());
+  const first = !doorsOf(save).seen.includes(id); // after `enter`: reading it makes the lobby's part
+  const lobby = lab.shell('lobby')?.sign;
+  // the page opens without its sign if that did not come
+  const s = first && lobby ? await load('lab.sign', lobby, { loud: false }) : null;
+  if (first) doorsOf(save).seen.push(id);
+  if (paid || first) storeSave(save);
+  event('lab_open', { dept: id, new: first ? 1 : 0 });
+  const enter = (): void =>
+    m.open({
+      app,
+      save,
+      changed() {
+        storeSave(save);
+        redraw();
+      },
+      go: (to) => void openDept(to, save, app, redraw, lab),
+    });
+  if (s) s.sign(app, id, enter);
+  else enter();
+  if (first) redraw(); // its ring goes
   return true;
+}
+
+/** The lab as the lobby needs it: every department's rules in, and those that open here for the first time
+ *  given their part of the save. */
+export async function readyLab(save: Save, lab: Lab = game): Promise<Lab> {
+  await Promise.all([lab.preload(), loadWords('core'), loadWords('lobby')]);
+  if (lab.enter(save, gameNow())) storeSave(save);
+  return lab;
 }

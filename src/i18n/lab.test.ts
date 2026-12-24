@@ -31,6 +31,21 @@ describe('the lab’s words', () => {
     });
 });
 
+// G09: the lobby has every department's name, and each built one its own sign (src/view/lab/signPage.ts)
+describe('the lobby’s words', () => {
+  it('name every department, and each one with a page says on its sign what it is and where to start', () => {
+    for (const s of SHELLS) {
+      if (s.id === 'core' || s.id === 'lobby') continue;
+      expect(files['./lab/lobby/en.lobby.ts'][s.id], s.id).toBeTruthy();
+      if (!s.ready || !s.page) continue;
+      expect(files[`./lab/${s.id}/en.${s.id}.ts`], s.id).toMatchObject({
+        what: expect.any(String),
+        first: expect.any(String),
+      });
+    }
+  });
+});
+
 describe('reading them', () => {
   afterEach(() => setLang('en'));
 

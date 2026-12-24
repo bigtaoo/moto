@@ -268,4 +268,6 @@ export const TH: Table = {
   // T11
   nmTrack: 'พาส',
   nmEvents: 'อีเวนต์',
+  // G09
+  lab: 'แล็บทดสอบชน',
 };

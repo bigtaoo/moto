@@ -58,7 +58,6 @@ export const LATE_EN = {
   wkTheme: 'Theme of the week',
   wkRide: 'Ride the theme',
   wkRideTip: 'A free race at your stage, no stake',
-  wkLocked: 'Free races open after your first cup: then you can ride the theme any time.',
   wkTasks: 'Weekly tasks',
   wkEnds: 'New week in {d}d {h}h',
   wkPrize: 'Finish all six to win',

@@ -268,4 +268,6 @@ export const ID: Table = {
   // T11
   nmTrack: 'Pass',
   nmEvents: 'Event',
+  // G09
+  lab: 'Lab Tabrak',
 };

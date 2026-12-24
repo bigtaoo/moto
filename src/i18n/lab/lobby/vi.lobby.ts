@@ -1,0 +1,23 @@
+import type { LobbyKey } from './en.lobby';
+
+export const WORDS: Record<LobbyKey, string> = {
+  // G09: the departments' names, all of them here so that the lobby fetches one table
+  archive: 'Lưu trữ',
+  box: 'Thùng thử',
+  mods: 'Xưởng độ',
+  research: 'Nghiên cứu',
+  sponsor: 'Tài trợ',
+  licence: 'Bằng lái',
+  gear: 'Kho đồ',
+  rally: 'Rally',
+  crew: 'Đội xe',
+  trophy: 'Phòng cúp',
+  market: 'Chợ trời',
+  train: 'Tập luyện',
+  tower: 'Tháp va chạm',
+  league: 'Giải đấu',
+  hunt: 'Truy nã',
+  depts: 'Phòng ban',
+  enter: 'Vào',
+  opened: 'Mới ở viện:',
+};

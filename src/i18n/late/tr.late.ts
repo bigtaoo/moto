@@ -58,7 +58,6 @@ export const LATE: LateTable = {
   wkTheme: 'Haftanın teması',
   wkRide: 'Temayı sür',
   wkRideTip: 'Aşamanda ücretsiz bir yarış, bahis yok',
-  wkLocked: 'Ücretsiz yarışlar ilk kupadan sonra açılır: sonra temayı istediğin zaman sürebilirsin.',
   wkTasks: 'Haftalık görevler',
   wkEnds: 'Yeni hafta {d}g {h}sa sonra',
   wkPrize: 'Altısını bitir, kazan',

@@ -1,26 +1,20 @@
 // The title card's live parts: where the player stands, the streak's double-up ad, the security shift,
 // the dummy launch and the leaderboard. Drawn again whenever one of them changes something.
-// T06 (§3.3.123): the card keeps the garage, today's one thing and the More button; the rest is on the
-// More page (src/view/title.ts `moreInfo`), wired by the same `wire` and drawn again with the card.
+// T06 (§3.3.123): the card keeps the garage, today's one thing and the More button; the rest is on the page
+// behind that (G09: the lab's lobby, src/view/lab/lobbyPage.ts), drawn again with the card.
 
-import { moreInfo, titleInfo } from './title';
-import { wireBoard } from './board';
-import { openPage } from './subpage';
-import { streakDouble } from '../shopping';
+import { titleInfo } from './title';
 import { cupRaces } from '../cup';
-import { today } from '../daily';
-import * as platform from '../platform';
-import * as tele from '../telemetry';
 import { t } from '../i18n';
-import { loadLate } from '../i18n/late';
+import { gameNow } from '../clock';
+import { labOpen } from '../opens';
 import { load, withLate } from '../lazy';
 import { onSelling, recheck } from '../storeShelf';
 import { stageName } from '../names';
 import type { Save } from '../meta';
 import type { Unlocked } from '../rewards';
 import type { Free } from '../free';
-import { fillLive, welcomeCheck, giftCheck } from './liveSlot';
-import { fillMp } from './mpSlot';
+import { welcomeCheck, giftCheck } from './liveSlot';
 
 export interface TitleCardActions {
   /** Achievements the boot found won (an older save, a long streak): marked new on the card. */
@@ -46,49 +40,33 @@ export interface TitleCardActions {
   online: () => void;
 }
 
-/** The More page while it is open: drawn again with the card, closed when the player leaves the title. */
-let more: { el: HTMLElement; close: () => void } | null = null;
-
-const closeMore = (): void => {
-  more?.close();
-  more = null;
+/** The lobby's code, once it has come (src/view/lab/lobbyPage.ts): the page behind the More button. */
+let lobby: typeof import('./lab/lobbyPage') | null = null;
+const lobbyCode = async (loud: boolean): Promise<typeof lobby> => {
+  lobby ??= await load('lobby', () => import('./lab/lobbyPage'), { loud });
+  return lobby;
 };
 
-/** The streak's double-up ad is on offer today. */
-const adUp = (save: Save): boolean =>
-  !save.streak.doubled && save.streak.pay > 0 && save.streak.day === today() && platform.rewardedReady();
-
-/** Wire every button `root` holds (the card, or the More page's body) to `on`. */
-function wire(root: HTMLElement, save: Save, on: TitleCardActions, redraw: () => void): void {
+/** Wire the buttons the card has, wherever `root` holds one (the lobby has two of them too) to `on`. */
+export function wireCard(root: HTMLElement, save: Save, on: TitleCardActions, redraw: () => void): void {
   const btn = (sel: string, fn: () => void): void => {
     const b = root.querySelector<HTMLElement>(sel);
     if (b) b.onclick = () => on.onTitle() && fn();
   };
-  /** An action that leaves the title: the More page goes first, so it isn't left over the race. */
+  /** An action that leaves the title: the lobby goes first, so it isn't left over the race. */
   const away =
     (fn: () => void): (() => void) =>
     () => {
-      closeMore();
+      lobby?.closeLobby();
       fn();
     };
-  const x2 = root.querySelector<HTMLButtonElement>('.x2');
-  if (x2) streakDouble(save, x2, redraw);
-  btn('.shiftgo', away(on.shift));
-  btn(
-    '.freego',
-    away(() => on.free()),
-  );
-  btn('.stopgo', away(on.stop));
-  btn('.launchgo', away(on.launch));
   btn('.garagego', away(on.garage));
   btn('.rebuildgo', away(on.rebuild));
   btn('.optsgo', on.opts);
-  btn('.morego', () => openMore(save, on, redraw));
-  // S11: the profile, in its own chunk
-  btn('.profgo', () => {
-    void load('profile', () => Promise.all([import('./profilePage'), loadLate()])).then(
-      (r) => r && on.onTitle() && r[0].openProfile(on.app, save),
-    );
+  btn('.morego', () => {
+    void lobbyCode(true).then((m) => {
+      if (m && on.onTitle()) void m.openLobby(save, on, redraw);
+    });
   });
   // S16: the store, in its own chunk; the button is only there where the host sells anything
   btn('.storego', () => {
@@ -109,65 +87,18 @@ function wire(root: HTMLElement, save: Save, on: TitleCardActions, redraw: () =>
       ),
     );
   });
-  // S14: the achievements are the first page of the book (src/view/bookPage.ts), in its own chunk
-  btn('.achsgo', () => {
-    void load('book', () => import('./bookPage')).then((m) => m?.openBook(on.app, save, on.ach));
-  });
   btn('.wkgo', () => {
     void load('week', () => import('./weekPage')).then((m) =>
       m?.openWeek(on.app, save, (f) => on.onTitle() && away(() => on.free(f))()),
     );
   });
-  const cal = root.querySelector<HTMLElement>('.calgo');
-  if (cal) {
-    cal.onclick = (e) => {
-      // the double-up ad sits in the row: its tap is its own
-      if (on.onTitle() && !(e.target as HTMLElement).closest('.x2'))
-        void load('week', () => import('./weekPage')).then((m) => m?.openCalendar(on.app, save));
-    };
-    cal.onkeydown = (e) => {
-      if (e.target === cal && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        cal.click();
-      }
-    };
-  }
-  wireBoard(root, on.app);
 }
 
-/** Fill the More page's body (again, when the card is drawn again under it). */
-function fillMore(save: Save, on: TitleCardActions, redraw: () => void): void {
-  const body = more?.el.querySelector<HTMLElement>('.pbody');
-  if (!body) return;
-  const ad = adUp(save);
-  body.innerHTML = moreInfo(save, ad);
-  if (ad) tele.adOffer('streak_double');
-  wire(body, save, on, redraw);
-  fillLive(body, save, {
-    app: on.app,
-    onTitle: on.onTitle,
-    ride: (f) => {
-      closeMore();
-      on.free(f);
-    },
-    redraw,
-  });
-  fillMp(body, () => {
-    closeMore();
-    on.online();
-  });
-}
-
-/** T06: the More page, a screen of its own over the title (its Back, or the backdrop, closes it). */
-function openMore(save: Save, on: TitleCardActions, redraw: () => void): void {
-  // U07a (§3.3.158): its groups' names are late words, almost always in by now (src/i18n/late.ts)
-  void loadLate().then(() => {
-    closeMore();
-    more = openPage(on.app, t('more'), '');
-    more.el.classList.add('morepage');
-    fillMore(save, on, redraw);
-    more.el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
-  });
+/** G09: the dot on the lab's button when something waits behind one of its doors: the departments' own rules
+ *  say so, and those come in after the card is up. */
+async function labDot(save: Save, info: HTMLElement): Promise<void> {
+  const m = await load('lab', () => import('../lab/core/run'), { loud: false });
+  if (await m?.lab.waiting(save, gameNow())) info.querySelector('.morego')?.classList.add('has');
 }
 
 /** The title card for a returning player: where they stand, and what to go for. */
@@ -191,11 +122,12 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
     if (on.onTitle()) drawTitle(save, on);
   };
   info.innerHTML = titleInfo(save);
-  wire(info, save, on, redraw);
+  wireCard(info, save, on, redraw);
   onSelling(redraw); // T13: the bag appears when the launch's catalog read finds something to sell
   void recheck(performance.now()); // §3.3.135: and a read that failed is tried again here, now and then
-  if (more?.el.isConnected) fillMore(save, on, redraw);
-  else more = null;
+  lobby?.refillLobby(save, on, redraw);
+  if (save.races > 0) void lobbyCode(false); // quietly, so the tap finds it there
+  if (labOpen(save)) void labDot(save, info);
   welcomeCheck(save, on.app, redraw);
   giftCheck(save, on.app, redraw); // S19: tomorrow's gift, on the day it is good
 }

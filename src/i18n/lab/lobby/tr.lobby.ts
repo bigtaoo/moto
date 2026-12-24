@@ -1,0 +1,23 @@
+import type { LobbyKey } from './en.lobby';
+
+export const WORDS: Record<LobbyKey, string> = {
+  // G09: the departments' names, all of them here so that the lobby fetches one table
+  archive: 'Arşiv',
+  box: 'Test kutuları',
+  mods: 'Atölye',
+  research: 'Araştırma',
+  sponsor: 'Sponsorlar',
+  licence: 'Lisans',
+  gear: 'Depo',
+  rally: 'Ralli',
+  crew: 'Ekip',
+  trophy: 'Kupa odası',
+  market: 'Bit pazarı',
+  train: 'Antrenman',
+  tower: 'Çarpma kulesi',
+  league: 'Lig',
+  hunt: 'Ödüller',
+  depts: 'Bölümler',
+  enter: 'Gir',
+  opened: 'Laboratuvarda yeni:',
+};

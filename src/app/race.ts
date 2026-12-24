@@ -36,7 +36,7 @@ import type { GameFlow } from '../gameFlow';
 import type { Save } from '../meta';
 import type { Input, WorldOpts } from '../sim/types';
 import { load } from '../lazy';
-import { isOpen } from '../opens';
+import { dailyRaceOpen } from '../dailyRace';
 import { setMe, me } from '../view/me';
 import { seatRider } from '../sim/seats';
 import type { Look } from '../../server/mpProtocol';
@@ -162,7 +162,7 @@ export class RaceRun {
     this.view.entrance = !flow.chase && !flow.free && !flow.daily && save.pit.intro === true;
     this.view.rookie = save.races === 0; // T10: the short opener
     this.ghost = side ? (ghostHook.make?.(this, opts, !!flow.daily) ?? null) : null;
-    if (isOpen(save, 'free')) void load('ghostRun', () => import('./ghostRun'), { loud: false }); // there for the first free or daily race
+    if (dailyRaceOpen(save)) void load('ghostRun', () => import('./ghostRun'), { loud: false }); // there for the first free or daily race
     setMe(0);
     hud.setup(this.world);
     const lazy = rivals();

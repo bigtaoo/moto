@@ -5,7 +5,7 @@
 // (§3.3.146) adds `giftCheck`: yesterday's race left tomorrow's gift for today (src/view/giftPage.ts).
 
 import { load, withLate } from '../lazy';
-import { isOpen } from '../opens';
+import { welcomeOpen } from '../opens';
 import { dayOf } from '../metrics';
 import { gameNow } from '../clock';
 import type { Save } from '../meta';
@@ -34,7 +34,7 @@ export function fillLive(body: HTMLElement, save: Save, on: LiveActs): void {
 
 /** The title is up: once a day, see whether a welcome back is due. */
 export function welcomeCheck(save: Save, app: HTMLElement, redraw: () => void): void {
-  if (!isOpen(save, 'week') || save.live.vis === dayOf(gameNow())) return;
+  if (!welcomeOpen(save) || save.live.vis === dayOf(gameNow())) return;
   void load(
     'welcome',
     withLate(() => import('./welcomePage')),

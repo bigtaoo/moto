@@ -268,4 +268,6 @@ export const DE: Table = {
   // T11
   nmTrack: 'Pass',
   nmEvents: 'Events',
+  // G09
+  lab: 'Crashlabor',
 };

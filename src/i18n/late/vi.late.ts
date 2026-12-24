@@ -57,7 +57,6 @@ export const LATE: LateTable = {
   wkTheme: 'Chủ đề tuần',
   wkRide: 'Chơi chủ đề',
   wkRideTip: 'Chặng tự do ở giai đoạn của bạn, không cược',
-  wkLocked: 'Chặng tự do mở sau cúp đầu tiên: khi đó bạn chơi chủ đề lúc nào cũng được.',
   wkTasks: 'Nhiệm vụ tuần',
   wkEnds: 'Tuần mới sau {d}n {h}g',
   wkPrize: 'Xong cả sáu để nhận thưởng',

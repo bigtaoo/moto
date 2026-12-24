@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseSave } from '../meta';
+import { DAILY_RACE_AT } from '../dailyRace';
 import { OPEN_AT } from '../opens';
 import { bookHas, freshSys, todayPick } from './titleRules';
 import { colOf } from '../col';
@@ -21,7 +22,7 @@ describe('the title card', () => {
   it("offers the day's challenges, then today's race once it is open, then the week", () => {
     const s = at(OPEN_AT.daily);
     expect(todayPick(s)).toBe('daily');
-    const r = at(OPEN_AT.free);
+    const r = at(DAILY_RACE_AT);
     expect(todayPick(r)).toBe('race');
     r.drace.runs = 1;
     expect(todayPick(r)).toBe('daily');

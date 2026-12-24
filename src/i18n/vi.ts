@@ -268,4 +268,6 @@ export const VI: Table = {
   // T11
   nmTrack: 'Vé mùa',
   nmEvents: 'Sự kiện',
+  // G09
+  lab: 'Viện va chạm',
 };

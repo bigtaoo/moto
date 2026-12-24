@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { newsOf, shelf } from './unlocks';
 import { parseSave } from './meta';
-import { isOpen, OPEN_AT, SYSTEMS, keptAt } from './opens';
+import { DEPT_AT, isOpen, keptAt, LAB_READY, labOpen, LOBBY_AT, OLD_AT, OPEN_AT, SYSTEMS, T06_AT } from './opens';
+import { SHELLS } from './lab/core/registry';
 import { shiftOpen } from './shift';
 import { freeOpen } from './free';
 import { dailyRaceOpen } from './dailyRace';
@@ -26,7 +27,7 @@ describe('what a race opened', () => {
 
   it('opens at most one system a race, each on its own race, in the order of the table', () => {
     const seen: string[] = [];
-    for (let n = 0; n <= 12; n++) {
+    for (let n = 0; n <= 60; n++) {
       const s = after(n);
       const news = newsOf(s, shelf(s));
       expect(news.length).toBeLessThanOrEqual(1);
@@ -36,11 +37,11 @@ describe('what a race opened', () => {
       'daily',
       'rides',
       'shift',
-      'launch',
-      'free',
-      'week',
       'looks',
       'pit',
+      'launch',
+      'week',
+      'free',
       'book',
       'track',
       'events',
@@ -61,7 +62,7 @@ describe('what a race opened', () => {
   });
 
   it('names a ride the career has just reached, once', () => {
-    const s = after(20);
+    const s = after(40);
     const before = shelf(s);
     expect(before).toEqual([0]);
     s.div = VEHICLES[1].rung;
@@ -87,13 +88,42 @@ describe('an older save keeps what it had open (save v6)', () => {
     expect(newsOf(s, shelf(s))).toEqual([]);
   });
 
-  it('keeps nothing for a career that had not raced, and nothing extra past the tenth race', () => {
-    expect(keptAt(0)).toEqual([]);
-    expect(keptAt(10)).toEqual([]);
+  it('keeps nothing for a career that had not raced, and nothing extra once today’s table has it all', () => {
+    expect(keptAt(0, OLD_AT)).toEqual([]);
+    expect(keptAt(18, OLD_AT)).toEqual([]);
+    expect(keptAt(22, T06_AT)).toEqual([]);
     expect(parseSave(JSON.stringify({ v: 5, races: 0 })).open).toEqual([]);
+  });
+
+  // G09 (§3.3.181): every save the first two tables can have written, at every length of career
+  it('loses nothing a v5 or a v6 save had open, whatever its races', () => {
+    for (let races = 0; races <= 60; races++) {
+      const five = parseSave(JSON.stringify({ v: 5, races }));
+      const six = parseSave(JSON.stringify({ v: 6, races }));
+      const both = parseSave(JSON.stringify({ v: 6, races, open: keptAt(races, OLD_AT) }));
+      for (const sys of SYSTEMS) {
+        if (races >= OLD_AT[sys]) expect(isOpen(five, sys) && isOpen(both, sys), `v5 ${races} ${sys}`).toBe(true);
+        if (races >= T06_AT[sys]) expect(isOpen(six, sys) && isOpen(both, sys), `v6 ${races} ${sys}`).toBe(true);
+      }
+      expect(new Set(both.open).size).toBe(both.open.length);
+    }
   });
 
   it('drops junk in `open`', () => {
     expect(parseSave(JSON.stringify({ v: 6, races: 1, open: ['shift', 'nope', 3] })).open).toEqual(['shift']);
+  });
+});
+
+describe('the lab’s doors (G09)', () => {
+  it('open at most two a race, from the box on race 2 to the hunt on race 60', () => {
+    const at = Object.values(DEPT_AT);
+    for (const n of at) expect(at.filter((x) => x === n).length).toBeLessThanOrEqual(n === LOBBY_AT ? 3 : 2);
+    expect([Math.min(...at), Math.max(...at)]).toEqual([2, 60]);
+  });
+
+  it('stand behind the More button only once a department is built', () => {
+    expect(LAB_READY).toBe(SHELLS.some((s) => s.ready && s.id !== 'core' && s.id !== 'lobby'));
+    expect(labOpen({ races: LOBBY_AT - 1 })).toBe(false);
+    expect(labOpen({ races: LOBBY_AT })).toBe(LAB_READY);
   });
 });

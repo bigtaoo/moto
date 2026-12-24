@@ -268,4 +268,6 @@ export const TR: Table = {
   // T11
   nmTrack: 'Bilet',
   nmEvents: 'Etkinlikler',
+  // G09
+  lab: 'Çarpma Lab.',
 };

@@ -1,0 +1,23 @@
+import type { LobbyKey } from './en.lobby';
+
+export const WORDS: Record<LobbyKey, string> = {
+  // G09: the departments' names, all of them here so that the lobby fetches one table
+  archive: '기록실',
+  box: '실험 상자',
+  mods: '개조실',
+  research: '연구부',
+  sponsor: '후원부',
+  licence: '면허',
+  gear: '장비고',
+  rally: '랠리',
+  crew: '크루',
+  trophy: '전시실',
+  market: '벼룩시장',
+  train: '훈련장',
+  tower: '충돌 타워',
+  league: '리그',
+  hunt: '현상금',
+  depts: '부서',
+  enter: '들어가기',
+  opened: '연구소 새 소식:',
+};

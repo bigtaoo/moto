@@ -4,7 +4,7 @@
 // (src/live.ts), so it can neither give a second one nor reopen a goal.
 
 import { dayOf } from './metrics';
-import { isOpen } from './opens';
+import { welcomeOpen } from './opens';
 import { liveOf, type Back } from './live';
 import { addPts } from './season';
 import type { Save } from './meta';
@@ -43,7 +43,7 @@ export function visit(save: Save, now: number, mult: number): Gift | null {
   // a first visit since this came in has nothing to measure from; nor does a day not later than the last
   if (was === 0 || day <= was) return null;
   const away = day - was;
-  if (away < AWAY_DAYS || !isOpen(save, 'week')) return null;
+  if (away < AWAY_DAYS || !welcomeOpen(save)) return null;
   if (l.wbAt > 0 && day - l.wbAt < WB_EVERY) return null;
   l.wbAt = day;
   l.wb = { day, n: 0, paid: false };

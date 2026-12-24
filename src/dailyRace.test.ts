@@ -1,11 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { OPEN_AT } from './opens';
 import * as L from './sim/ladder';
 import { MUTATORS } from './sim/fun';
 import { World } from './sim/world';
 import { parseSave } from './meta';
 import { dailyOpts, dailyStage, dailyMutator, dailyScore, SCORE } from './dailyDay';
-import { settleDailyRace, readDailyRace, dailyRaceOpen, newDailyRace, DAILY_PAY } from './dailyRace';
+import { settleDailyRace, readDailyRace, dailyRaceOpen, newDailyRace, DAILY_PAY, DAILY_RACE_AT } from './dailyRace';
 
 const DAY = 20780;
 
@@ -184,11 +183,14 @@ describe('the save', () => {
     expect(readDailyRace({ day: DAY, best: 900, runs: 2 }, DAY)).toEqual({ day: DAY, best: 900, runs: 2 });
   });
 
-  it('opens with the free race (T06: src/opens.ts)', () => {
+  it('opens on race 6, before the free race it used to open with (G09), and never closes on a save that has that', () => {
     const save = parseSave(null);
-    save.races = OPEN_AT.free - 1;
+    save.races = DAILY_RACE_AT - 1;
     expect(dailyRaceOpen(save)).toBe(false);
-    save.races = OPEN_AT.free;
+    save.open = ['free'];
+    expect(dailyRaceOpen(save)).toBe(true);
+    save.open = [];
+    save.races = DAILY_RACE_AT;
     expect(dailyRaceOpen(save)).toBe(true);
   });
 });

@@ -11,7 +11,7 @@ import { weekRows, prizeFor, weekEnd, WEEK_PAY, PRIZE_SHOW, type WKind } from '.
 import { weeklyMutator } from '../sim/fun';
 import { stage } from '../sim/ladder';
 import { dayMult, STREAK_PAY } from '../rewards';
-import { freeOpen, type Free } from '../free';
+import type { Free } from '../free';
 import { t, money, type Key } from '../i18n';
 import { tl, loadLate, type LateKey } from '../i18n/late';
 import type { Save } from '../meta';
@@ -48,9 +48,8 @@ export function weekHtml(save: Save, now = gameNow()): string {
   const c = colOf(save, now);
   const m = weeklyMutator(now);
   const pay = Math.round(WEEK_PAY * dayMult(stage(save.div, save.tier, save.endless).prize));
-  const ride = freeOpen(save)
-    ? `<button class="shift themego"><span>${icon('play')} ${tl('wkRide')}</span><small>${tl('wkRideTip')}</small></button>`
-    : `<small class="tip">${tl('wkLocked')}</small>`;
+  // G09: whoever sees this page can ride the theme, though the free race of their own choosing opens later
+  const ride = `<button class="shift themego"><span>${icon('play')} ${tl('wkRide')}</span><small>${tl('wkRideTip')}</small></button>`;
   const head = `<div class="wkban"><span>${icon('flag')} ${tl('wkTheme')}</span><b>${t(`mut_${m}` as Key)}</b><small>${tl(`wt_${m}` as LateKey)}</small>${ride}</div>`;
   const rows = weekRows(c.wk)
     .map((r, i) => {

@@ -57,7 +57,6 @@ export const LATE: LateTable = {
   wkTheme: '이번 주 테마',
   wkRide: '테마 달리기',
   wkRideTip: '현재 단계에서 달리는 무료 경기, 판돈 없음',
-  wkLocked: '첫 컵 경기를 마치면 무료 경기가 열립니다. 그 뒤로 언제든 테마로 달릴 수 있어요.',
   wkTasks: '주간 과제',
   wkEnds: '{d}일 {h}시간 뒤 새 주',
   wkPrize: '여섯 개 모두 끝내면 획득',

@@ -8,7 +8,7 @@
 import { upgradeCost } from './sim/config';
 import { UPGRADE_MAX } from './sim/ladder';
 import { FIRST_CUP } from './cup';
-import { keptAt } from './opens';
+import { keptAt, OLD_AT, T06_AT } from './opens';
 
 /** A save as JSON.parse gave it: nothing in it is trusted yet. */
 export type RawSave = Record<string, unknown>;
@@ -76,14 +76,17 @@ const STEPS: ((s: RawSave) => void)[] = [
   // v5 -> v6 (T06, §3.3.123): one system a race, in a new order (src/opens.ts). A career that had something
   // open under the old table keeps it, though the new one would open it a few races later.
   (s) => {
-    s.open = keptAt(Math.max(0, Math.floor(num(s.races))));
+    s.open = keptAt(Math.max(0, Math.floor(num(s.races))), OLD_AT);
   },
   // v6 -> v7 (G01): the crash lab's record. Only the shared part is made here, with the races run up to this
   // moment: a department that finds no record of its own yet pays for those races (src/lab/core/run.ts).
   // Later departments add their own part under `lab`, so the progression plan needs no further step.
+  // G09, before v7 was ever live: the opening order was laid out again, and what v6's had open stays open.
   (s) => {
     const played = Math.max(0, Math.floor(num(s.played)), Math.floor(num(s.races)));
     s.lab = { ...obj(s.lab), core: { ...obj(obj(s.lab)?.core), played } };
+    const open = Array.isArray(s.open) ? s.open : [];
+    s.open = [...new Set([...open, ...keptAt(Math.max(0, Math.floor(num(s.races))), T06_AT)])];
   },
 ];
 

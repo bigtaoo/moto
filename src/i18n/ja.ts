@@ -268,4 +268,6 @@ export const JA: Table = {
   // T11
   nmTrack: 'パス',
   nmEvents: 'イベント',
+  // G09
+  lab: '衝突研究所',
 };

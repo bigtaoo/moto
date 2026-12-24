@@ -57,7 +57,6 @@ export const LATE: LateTable = {
   wkTheme: '今週のテーマ',
   wkRide: 'テーマで走る',
   wkRideTip: '今のステージで走れる無料レース。賭けなし',
-  wkLocked: '最初のカップ戦を終えるとフリーレースが解放。そうすればいつでもテーマで走れます。',
   wkTasks: '週間タスク',
   wkEnds: '{d}日{h}時間で新しい週',
   wkPrize: '6つ全部クリアで獲得',

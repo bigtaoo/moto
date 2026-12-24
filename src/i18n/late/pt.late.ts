@@ -58,7 +58,6 @@ export const LATE: LateTable = {
   wkTheme: 'Tema da semana',
   wkRide: 'Pilotar o tema',
   wkRideTip: 'Corrida livre na sua fase, sem aposta',
-  wkLocked: 'As corridas livres abrem depois da primeira copa: aí você pode pilotar o tema quando quiser.',
   wkTasks: 'Tarefas da semana',
   wkEnds: 'Semana nova em {d} d {h} h',
   wkPrize: 'Cumpra as seis e ganhe',

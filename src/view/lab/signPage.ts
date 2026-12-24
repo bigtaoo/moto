@@ -1,0 +1,30 @@
+// G09: the sign in front of a department the first time: its icon, what it is, and the first thing to do there.
+// The department's own words say so (`what` and `first` in its table, src/i18n/lab.test.ts holds every built one
+// to it). The green button goes in; Back leaves, and the next tap on the plate opens the department itself.
+
+import '../../style.lobby.css';
+import { wordsOf } from '../../i18n/lab';
+import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
+import type { DeptId } from '../../lab/core/dept';
+import { openPage } from '../subpage';
+import { deptIcon } from './deptIcons';
+
+const w = wordsOf<LobbyKey>('lobby');
+
+export function sign(app: HTMLElement, id: DeptId, enter: () => void): void {
+  const own = wordsOf<'what' | 'first'>(id);
+  const page = openPage(
+    app,
+    w(id as LobbyKey),
+    `<div class="labsign"><i class="signart">${deptIcon(id)}</i><p>${own('what')}</p><p class="todo">${own('first')}</p></div>
+    <button class="primary signgo">${w('enter')}</button>`,
+  );
+  page.el.classList.add('signpage');
+  const b = page.el.querySelector<HTMLButtonElement>('.signgo');
+  if (!b) return;
+  b.onclick = () => {
+    page.close();
+    enter();
+  };
+  b.focus({ preventScroll: true });
+}

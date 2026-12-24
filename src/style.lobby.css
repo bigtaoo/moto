@@ -1,0 +1,29 @@
+/* G09: the crash lab's lobby (src/view/lab/lobbyPage.ts) and the sign in front of a department. */
+.labhave { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 0 2px 6px; font-size: 13px; font-weight: 700; }
+.labhave b { font-weight: 900; }
+.labstrips:empty { display: none; }
+.labstrips { display: grid; gap: 6px; margin-bottom: 8px; }
+.morebody .grp.depts { margin-bottom: 4px; }
+/* room between the plates and at the edges for the ring of a new one and the dot in its corner */
+.overlay.morepage .card .morebody .depts .tiles { gap: 12px 11px; padding: 2px 5px 4px; }
+.labsign { text-align: center; }
+.labsign p { margin: 8px 0; font-size: 14px; font-weight: 700; line-height: 1.35; }
+/* the first thing to do: a white plate, not yellow -- it is no state */
+.labsign .todo { padding: 8px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); font-weight: 900; opacity: 1; }
+.signart { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto; border-radius: 16px; border: 3px solid var(--ink); background: var(--blue); color: var(--paper); }
+.signart .ic { width: 40px; height: 40px; }
+.signgo { width: 100%; margin-top: 8px; }
+
+@media (orientation: landscape) and (min-width: 560px) {
+  /* the departments across the top, four plates to a row; the three groups under them as before */
+  .morepage .morebody .grp.depts { grid-column: 1 / -1; grid-row: auto; }
+  .overlay.morepage .card .morebody .depts .tiles { grid-template-columns: repeat(4, 1fr); }
+  .overlay.subpage .morebody .depts .tiles > .shift:only-child { grid-column: auto; }
+  .morebody .grp.depts + .grp { grid-row: span 2; }
+  .morebody .grp.depts + .grp > .cuphead { margin-top: 10px; }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  .labsign { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; text-align: left; align-items: center; }
+  .labsign p { margin: 2px 0; }
+  .signart { grid-row: span 2; width: 56px; height: 56px; }
+}

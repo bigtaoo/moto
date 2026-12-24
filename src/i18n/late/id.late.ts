@@ -58,7 +58,6 @@ export const LATE: LateTable = {
   wkTheme: 'Tema mingguan',
   wkRide: 'Ikuti tema',
   wkRideTip: 'Satu balapan bebas di tahapmu, tanpa taruhan',
-  wkLocked: 'Balapan bebas terbuka setelah piala pertamamu: lalu kamu bisa ikut tema kapan saja.',
   wkTasks: 'Tugas mingguan',
   wkEnds: 'Minggu baru dalam {d}h {h}j',
   wkPrize: 'Selesaikan keenamnya untuk menang',

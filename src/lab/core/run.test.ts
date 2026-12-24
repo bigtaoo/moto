@@ -15,14 +15,14 @@ vi.mock('../../meta', async (orig) => ({
 vi.mock('../../funnel', () => ({ event: (name: string) => h.events.push(name) }));
 
 const { Lab, shareOf } = await import('./run');
-const { openDept } = await import('./open');
+const { openDept, readyLab } = await import('./open');
 const { SHELLS } = await import('./registry');
 const { part } = await import('./state');
 const { give } = await import('./wallet');
 const { onLazyFail } = await import('../../lazy');
 
 const app = {} as HTMLElement;
-const old = (played: number): Save => parseSave(JSON.stringify({ v: 7, played, lab: { core: { played } } }));
+const old = (played: number): Save => parseSave(JSON.stringify({ v: 7, races: 99, played, lab: { core: { played } } }));
 const make = (id: Shell['id'], rules: Rules, more: Partial<Shell> = {}): Shell => ({
   id,
   ready: true,
@@ -52,6 +52,15 @@ describe('the registry', () => {
 
   it('has something behind each shell that says it is ready', () => {
     for (const s of SHELLS) if (s.ready) expect(s.rules ?? s.page ?? s.row, s.id).toBeTypeOf('function');
+  });
+
+  it('gets what each ready shell promises from its chunks', async () => {
+    for (const s of SHELLS.filter((x) => x.ready)) {
+      if (s.rules) expect((await s.rules()).rules, s.id).toBeTypeOf('object');
+      if (s.page) expect((await s.page()).open, s.id).toBeTypeOf('function');
+      if (s.row) expect((await s.row()).row, s.id).toBeTypeOf('function');
+      if (s.sign) expect((await s.sign()).sign, s.id).toBeTypeOf('function');
+    }
   });
 });
 
@@ -117,7 +126,7 @@ describe('settling', () => {
     await new Lab([make('box', { first })]).settle(s, 'cup', race, 1);
     await new Lab([make('box', { first })]).settle(s, 'cup', race, 2);
     const back = parseSave(JSON.stringify(s));
-    expect(new Lab([make('box', { first })]).enter(back)).toBe(false);
+    expect(new Lab([make('box', { first })]).enter(back, 3)).toBe(false);
     expect([paid, back.lab.box]).toEqual([[120], { got: 120 }]);
   });
 
@@ -171,6 +180,39 @@ describe('settling', () => {
   });
 });
 
+describe('the lobby', () => {
+  it('has the rules in and the first pays made before it draws, and stores the save only for those', async () => {
+    const first = vi.fn();
+    const lab = new Lab([make('box', { first })]);
+    const s = old(8);
+    expect(await readyLab(s, lab)).toBe(lab);
+    expect([lab.whole, first.mock.calls.length, h.saved]).toEqual([true, 1, 1]);
+    await readyLab(s, lab);
+    expect([first.mock.calls.length, h.saved]).toEqual([1, 1]);
+  });
+
+  it('has a dot on the way in when something waits behind an open door, and only then', async () => {
+    let n = 0;
+    const page = () => Promise.resolve({ open: () => {} });
+    const lab = new Lab([
+      make('box', { dot: () => n }, { page }),
+      make('hunt', { dot: () => 5 }, { page }), // from race 60
+    ]);
+    const s = old(8);
+    s.races = 8;
+    expect(await lab.waiting(s, 1)).toBe(false);
+    n = 2;
+    expect(await lab.waiting(s, 1)).toBe(true);
+    expect([lab.dot(s, 'box', 1), lab.dot(s, 'hunt', 1)]).toEqual([2, 0]);
+  });
+
+  it('stores the save before it draws what a department changed', () => {
+    let at = -1;
+    new Lab([make('box', {})]).stored(old(8), () => (at = h.saved));
+    expect(at).toBe(1);
+  });
+});
+
 describe('a page', () => {
   it('opens with its rules in and the first pay made, and stores what it changes', async () => {
     let host: Host | null = null;
@@ -181,7 +223,43 @@ describe('a page', () => {
     expect(await openDept('box', s, app, redraw, lab)).toBe(true);
     expect([first.mock.calls[0][1], h.saved]).toEqual([8, 1]);
     (host as unknown as Host).changed();
-    expect([h.saved, redraw.mock.calls.length]).toEqual([2, 1]);
+    // drawn once for the plate's ring that went, and once for the change
+    expect([h.saved, redraw.mock.calls.length]).toEqual([2, 2]);
+  });
+
+  it('puts the sign in front the first time only, and says which it was', async () => {
+    const open = vi.fn();
+    const sign = vi.fn((_app: HTMLElement, _id: string, enter: () => void) => enter());
+    const lab = new Lab([
+      make('lobby', {}, { sign: () => Promise.resolve({ sign }) }),
+      make('box', {}, { page: () => Promise.resolve({ open }) }),
+    ]);
+    const s = old(8);
+    await openDept('box', s, app, undefined, lab);
+    await openDept('box', parseSave(JSON.stringify(s)), app, undefined, lab);
+    expect([sign.mock.calls.length, open.mock.calls.length]).toEqual([1, 2]);
+    expect(h.events).toEqual(['lab_open', 'lab_open']);
+  });
+
+  it('opens without its sign when that does not come', async () => {
+    const open = vi.fn();
+    const page = () => Promise.resolve({ open });
+    const lab = new Lab([make('lobby', {}, { sign: gone }), make('box', {}, { page })]);
+    expect(await openDept('box', old(8), app, undefined, lab)).toBe(true);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('of a department that is not open to this save stays shut, and nothing is settled for it', async () => {
+    const open = vi.fn();
+    const settle = vi.fn(() => 1);
+    const lab = new Lab([make('hunt', { settle }, { page: () => Promise.resolve({ open }) })]);
+    const s = old(8);
+    s.races = 59;
+    expect(await openDept('hunt', s, app, undefined, lab)).toBe(false);
+    await lab.settle(s, 'cup', race, 1);
+    expect([open.mock.calls.length, settle.mock.calls.length, lab.doors(s, 1)]).toEqual([0, 0, []]);
+    s.races = 60;
+    expect(await openDept('hunt', s, app, undefined, lab)).toBe(true);
   });
 
   it('that is not built does not open, and says nothing', async () => {

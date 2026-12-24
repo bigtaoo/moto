@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { keptAt } from './opens';
+import { keptAt, OLD_AT, T06_AT } from './opens';
 import { parseSave, readSave } from './meta';
 import { migrate, SAVE_V } from './saveVersions';
 import { rebuild } from './rebirth';
@@ -37,7 +37,9 @@ function comparable(raw: unknown, keepUid: boolean): Record<string, unknown> {
   expect(s.clock).toBe(0);
   delete s.clock;
   // T06 (v5 -> v6): the systems the old unlock table had already opened stay open (src/opens.ts)
-  expect(s.open).toEqual(keptAt(s.races as number));
+  // G09: and what T06's table had open, now that some of it opens later
+  const n = s.races as number;
+  expect(s.open).toEqual([...new Set([...keptAt(n, OLD_AT), ...keptAt(n, T06_AT)])]);
   delete s.open;
   // T11 (still v6, an added field): no track, event or welcome back yet (src/live.ts)
   expect(s.live).toEqual({});
@@ -164,10 +166,12 @@ describe('save versions', () => {
     /** Everything a v6 save holds comes out as it went in; only the version and `lab` are new. */
     const kept = (v6: Record<string, unknown>, played: number) => {
       const raw = migrate(JSON.parse(JSON.stringify(v6)));
-      expect(raw).toEqual({ ...v6, v: SAVE_V, lab: { core: { played } } });
+      // G09: with what v6's table had open that today's does not yet
+      const now = { ...v6, v: SAVE_V, open: keptAt(v6.races as number, T06_AT), lab: { core: { played } } };
+      expect(raw).toEqual(now);
       const s = parseSave(JSON.stringify(v6)) as unknown as Record<string, unknown>;
       // and the reader gives the same save it gives for those fields already at v7
-      const at7 = parseSave(JSON.stringify({ ...v6, v: SAVE_V, lab: { core: { played } } }));
+      const at7 = parseSave(JSON.stringify(now));
       expect({ ...s, uid: '' }).toEqual({ ...at7, uid: '' });
       for (const [k, v] of Object.entries(v6)) if (k !== 'v') expect(s[k], k).toEqual(v);
       return parseSave(JSON.stringify(s));

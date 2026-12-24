@@ -57,7 +57,6 @@ export const LATE: LateTable = {
   wkTheme: '本周主题',
   wkRide: '跑主题',
   wkRideTip: '按你当前的阶段跑一场免费赛，不下注',
-  wkLocked: '打完第一场杯赛后开放免费赛，之后随时都能跑主题。',
   wkTasks: '每周任务',
   wkEnds: '{d}天{h}小时后换新一周',
   wkPrize: '六项全完成即可获得',

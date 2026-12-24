@@ -58,7 +58,6 @@ export const LATE: LateTable = {
   wkTheme: 'Thema der Woche',
   wkRide: 'Thema fahren',
   wkRideTip: 'Ein freies Rennen auf deiner Stufe, ohne Einsatz',
-  wkLocked: 'Freie Rennen öffnen nach deinem ersten Pokal: dann kannst du das Thema jederzeit fahren.',
   wkTasks: 'Wochenaufgaben',
   wkEnds: 'Neue Woche in {d} T {h} Std.',
   wkPrize: 'Alle sechs schaffen und gewinnen',

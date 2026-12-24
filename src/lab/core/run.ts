@@ -15,6 +15,7 @@ import type { LabBlock } from '../../raceOpts';
 import { blockOf } from './build';
 import { SHELLS } from './registry';
 import { coreOf, hasPart, part } from './state';
+import { DEPT_AT } from '../../opens';
 
 /** A race as the lab settled it: what each department had to say, in registry order. */
 export interface LabEnd {
@@ -58,8 +59,8 @@ export class Lab {
     private readonly fail: (e: unknown) => void = report,
   ) {
     const ready = shells.filter((s) => s.ready);
-    // the shared part has nothing to settle, add or say on its own
-    this.built = ready.some((s) => s.id !== 'core') ? ready : [];
+    // the shared part and the lobby have nothing to settle, add or say on their own
+    this.built = ready.some((s) => s.id !== 'core' && s.id !== 'lobby') ? ready : [];
   }
 
   /** Whether any department is built. */
@@ -70,6 +71,22 @@ export class Lab {
   /** A department that is built, or null. */
   shell(id: DeptId): Shell | null {
     return this.built.find((s) => s.id === id) ?? null;
+  }
+
+  /** Whether `id` is built and open to this save: by the races run (`DEPT_AT`), or by its own rule. */
+  open(save: Save, id: DeptId, now: number): boolean {
+    const s = this.shell(id);
+    if (!s) return false;
+    const at = DEPT_AT[id];
+    if (at !== undefined) return save.races >= at;
+    const r = this.rules.get(id);
+    if (!r) return !s.rules;
+    return r.open ? (this.guard(() => r.open?.(save, now)) ?? false) : true;
+  }
+
+  /** The departments with a page of their own that are open, in registry order: the lobby's plates. */
+  doors(save: Save, now: number): Shell[] {
+    return this.built.filter((s) => s.page && this.open(save, s.id, now));
   }
 
   /** Fetch the rules of every department that is built, quietly; one that failed is asked for again the next
@@ -94,11 +111,11 @@ export class Lab {
     return !this.shell(id)?.rules || this.rules.has(id);
   }
 
-  /** The departments whose rules are in, in registry order. */
-  private *in(): Generator<[DeptId, Rules]> {
+  /** The departments that are open and whose rules are in, in registry order. */
+  private *in(save: Save, now: number): Generator<[DeptId, Rules]> {
     for (const s of this.built) {
       const r = this.rules.get(s.id);
-      if (r) yield [s.id, r];
+      if (r && this.open(save, s.id, now)) yield [s.id, r];
     }
   }
 
@@ -113,9 +130,9 @@ export class Lab {
 
   /** Give each department that finds no part of its own its first one, with the pay for the races run before
    *  the lab (`Rules.first`). True: the save has changed. */
-  enter(save: Save): boolean {
+  enter(save: Save, now: number): boolean {
     let changed = false;
-    for (const [id, r] of this.in()) {
+    for (const [id, r] of this.in(save, now)) {
       if (id === 'core' || !r.first || hasPart(save, id)) continue;
       changed = true;
       part(save, id); // before the pay, so that one that throws half way is not paid again at the next race
@@ -135,9 +152,10 @@ export class Lab {
       share: e.share ?? shareOf(kind),
     };
     await this.preload();
-    this.enter(save);
+    this.enter(save, now);
     const notes: LabEnd['notes'] = [];
     for (const shell of this.built) {
+      if (!this.open(save, shell.id, now)) continue;
       const r = this.rules.get(shell.id);
       if (r) notes.push({ shell, note: this.guard(() => r.settle?.(save, finish)) });
       else if (!shell.rules) notes.push({ shell, note: undefined }); // nothing to settle, but it may have a row
@@ -148,7 +166,7 @@ export class Lab {
 
   /** What each department adds to the player's numbers now, in registry order (G03 sums them). */
   adds(save: Save, now: number): { id: DeptId; add: Add }[] {
-    return [...this.in()].flatMap(([id, r]) => {
+    return [...this.in(save, now)].flatMap(([id, r]) => {
       const add = this.guard(() => r.add?.(save, now));
       return add ? [{ id, add }] : [];
     });
@@ -156,14 +174,28 @@ export class Lab {
 
   /** What each department has for sale next (G03's three cheapest). */
   steps(save: Save, now: number): { id: DeptId; step: Step }[] {
-    return [...this.in()].flatMap(([id, r]) =>
+    return [...this.in(save, now)].flatMap(([id, r]) =>
       (this.guard(() => r.next?.(save, now)) ?? []).map((step) => ({ id, step })),
     );
   }
 
   /** The red dot of department `id`: how many things wait there. */
   dot(save: Save, id: DeptId, now: number): number {
+    if (!this.open(save, id, now)) return 0;
     return this.guard(() => this.rules.get(id)?.dot?.(save, now)) ?? 0;
+  }
+
+  /** The save has changed in a department's hands: store it, and draw what stands behind it again. */
+  stored(save: Save, redraw: () => void): void {
+    storeSave(save);
+    redraw();
+  }
+
+  /** Whether anything waits behind any door: the dot on the way into the lobby (src/view/titleCard.ts). Fetches
+   *  the rules first. */
+  async waiting(save: Save, now: number): Promise<boolean> {
+    await this.preload();
+    return this.doors(save, now).some((s) => this.dot(save, s.id, now) > 0);
   }
 }
 

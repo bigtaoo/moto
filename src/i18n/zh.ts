@@ -268,4 +268,6 @@ export const ZH: Table = {
   // T11
   nmTrack: '进度轨',
   nmEvents: '限时活动',
+  // G09
+  lab: '试验所',
 };

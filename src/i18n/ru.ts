@@ -268,4 +268,6 @@ export const RU: Table = {
   // T11
   nmTrack: 'Пропуск',
   nmEvents: 'События',
+  // G09
+  lab: 'Краш-лаб',
 };

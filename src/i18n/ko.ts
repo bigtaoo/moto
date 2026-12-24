@@ -269,4 +269,6 @@ export const KO: Table = {
   // T11
   nmTrack: '패스',
   nmEvents: '이벤트',
+  // G09
+  lab: '충돌 연구소',
 };

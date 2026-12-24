@@ -118,6 +118,10 @@ export interface Step {
 /** A department's rules, from its own chunk. All of it reads and writes its own part of the save
  *  (src/lab/core/state.ts `part`), and moves money and materials through src/lab/core/wallet.ts only. */
 export interface Rules {
+  /** Whether it is open to this save, for a department that opens by something other than races run (a level, a
+   *  class) and so has no place in `DEPT_AT` (src/opens.ts). Pure. A department that is not open is not
+   *  settled, adds nothing, and is shown nowhere. */
+  open?(save: LabSave, now: number): boolean;
   /**
    * The save has no part for this department yet: fill `part(save, id)` (an empty object by now) and pay for
    * the `races` run before the lab existed, at half the rule a race pays under today. 0 for a career that
@@ -167,6 +171,17 @@ export interface RowModule {
   row(c: RowCtx): HTMLElement | null;
 }
 
+/** A line of its own at the top of the lobby (what has piled up, what is on the shelf). */
+export interface StripModule {
+  /** Null: nothing to show now. Drawn again whenever the lobby is; pays nothing by itself. */
+  strip(host: Host): HTMLElement | null;
+}
+
+/** The sign in front of a department the first time its door is opened. The lobby's (src/view/lab/signPage.ts). */
+export interface SignModule {
+  sign(app: HTMLElement, id: DeptId, enter: () => void): void;
+}
+
 /** A department as the registry holds it. */
 export interface Shell {
   readonly id: DeptId;
@@ -175,4 +190,6 @@ export interface Shell {
   readonly rules?: () => Promise<{ readonly rules: Rules }>;
   readonly page?: () => Promise<PageModule>;
   readonly row?: () => Promise<RowModule>;
+  readonly strip?: () => Promise<StripModule>;
+  readonly sign?: () => Promise<SignModule>;
 }

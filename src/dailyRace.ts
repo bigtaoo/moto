@@ -26,9 +26,11 @@ export interface DailyRace {
 
 export const newDailyRace = (day: number): DailyRace => ({ day, best: 0, runs: 0 });
 
-/** The challenge opens where the shift and the free race do: with the first cup behind the player. Before
- *  that a new player has one road in front of them, and it is the cup's (3.3.71, 3.3.72). */
-export const dailyRaceOpen = (save: Save): boolean => isOpen(save, 'free');
+/** The challenge opens with the first cup behind the player: before that a new player has one road in front of
+ *  them, and it is the cup's (3.3.71, 3.3.72). G09: on a count of its own -- it opened with the free race, and
+ *  what brings a player back tomorrow does not wait for that one's new place at race 16. */
+export const DAILY_RACE_AT = 6;
+export const dailyRaceOpen = (save: Save): boolean => save.races >= DAILY_RACE_AT || isOpen(save, 'free');
 
 /** The state for `day`: a day that has turned starts the challenge afresh. */
 export const dailyRaceFor = (d: DailyRace, day: number): DailyRace => (d.day === day ? d : newDailyRace(day));

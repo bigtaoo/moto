@@ -17,7 +17,7 @@ import { PTS } from './season';
 import { weekOf } from './weekly';
 import { MUTATORS } from './sim/fun';
 import { dayOf } from './metrics';
-import { isOpen } from './opens';
+import { isOpen, OPEN_AT } from './opens';
 
 // T11 (§3.3.134): the timed events, a year of them, and their edges.
 
@@ -138,8 +138,8 @@ describe('settling an event run', () => {
   });
 
   it('adds no track points while the track is closed, and opens after it', () => {
-    expect(isOpen(at(11), 'events')).toBe(false);
-    expect(isOpen(at(12), 'events')).toBe(true);
+    expect(isOpen(at(OPEN_AT.events - 1), 'events')).toBe(false);
+    expect(isOpen(at(OPEN_AT.events), 'events')).toBe(true);
     const s = at(5);
     expect(settleEvent(s, weekOf(MON), 900, MON, 1).pts).toBe(0);
     expect(liveOf(s, MON).trk.pts).toBe(0);

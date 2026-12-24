@@ -15,7 +15,7 @@ import {
 } from './season';
 import { weekOf } from './weekly';
 import { owns, TRACK_PAINTS } from './wardrobe';
-import { isOpen } from './opens';
+import { isOpen, OPEN_AT } from './opens';
 
 // T11 (§3.3.134): the progress track across its period's edges, and the clock set back.
 
@@ -53,13 +53,13 @@ describe('the progress track', () => {
   });
 
   it('adds nothing before the track opens, and opens late', () => {
-    expect(isOpen(at(6), 'track')).toBe(false);
-    expect(isOpen(at(10), 'track')).toBe(false);
-    const s = at(10);
+    expect(isOpen(at(OPEN_AT.track - 9), 'track')).toBe(false);
+    expect(isOpen(at(OPEN_AT.track - 1), 'track')).toBe(false);
+    const s = at(OPEN_AT.track - 1);
     const l = liveOf(s, MON);
     addPts(s, l, 500);
     expect(l.trk.pts).toBe(0);
-    const o = at(11);
+    const o = at(OPEN_AT.track);
     addPts(o, liveOf(o, MON), 500);
     expect(liveOf(o, MON).trk.pts).toBe(500);
   });

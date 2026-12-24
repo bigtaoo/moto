@@ -274,6 +274,8 @@ export const EN = {
   // T11
   nmTrack: 'Pass',
   nmEvents: 'Events',
+  // G09
+  lab: 'Crash Lab',
 };
 
 export type Key = keyof typeof EN;
