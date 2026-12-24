@@ -150,15 +150,37 @@ describe('what a star does', () => {
 
   it('counts for the ride ridden and the weapon packed, nothing else', () => {
     const stars = { r1: 6, r2: 3, w0: 6, w1: 2 };
-    // G17: a weapon's stars go with it whether it is packed or picked up; only the packed one is in the power
+    // G17: a weapon's stars go with it whether it is packed or picked up; only one is in the power, the packed one or,
+    // with none packed, the best (§3.3.207)
     const arms = { pan: { attack: 250, fx: fxOf('pan', 6) }, bat: { attack: 50, fx: {} } };
-    expect(rules.add?.(make({ stars }), 0)).toEqual({ arms });
+    expect(rules.add?.(make({ stars }), 0)).toEqual({ packed: 250, arms });
     expect(rules.add?.(make({ stars, cur: 2, carry: 'bat' }), 0)).toEqual({ ...addOf('r2', 3), packed: 50, arms });
     expect(inUse(make({ cur: 4, carry: 'foam' }))).toEqual(['r4', 'w6']);
     // G17: the race says which ride it is raced on (one lent for an ad), and a shift takes no weapon along
     const s = make({ stars, cur: 2, carry: 'bat' });
     expect(rules.add?.(s, 0, { chase: false, ride: 1 })).toEqual({ ...addOf('r1', 6), packed: 50, arms });
     expect(rules.add?.(s, 0, { chase: true, ride: 2 })).toEqual({ ...addOf('r2', 3), arms });
+  });
+
+  it('§3.3.207: does not lose the weapon from the power when a race has used it up', () => {
+    // the career takes the packed one back after every race; the page counted the player weaker for it
+    const stars = { w0: 6, w1: 2, w2: 6 };
+    const best = addOf('w0', 6).packed;
+    const shown = (s: Save) => rules.add?.(s, 0)?.packed;
+    for (const carry of ['pan', 'bat', null])
+      expect(shown(make({ stars, carry })) ?? 0).toBe(carry === 'bat' ? 50 : best);
+    // of two as good, the one last ridden with
+    const s = make({ stars });
+    expect(inUse(s)).toEqual(['r0', 'w0']);
+    s.lab.box = { arm: WEAPONS[2].kind };
+    expect(inUse(s)).toEqual(['r0', 'w2']);
+    // the one held at the line was picked up on the road: no reason to be weaker
+    s.lab.box = { arm: 'bat' };
+    expect(inUse(s)).toEqual(['r0', 'w0']);
+    // a weapon of a class not reached is not the player's, and a race takes what is packed
+    expect(inUse(make({ stars: { w7: 6, w0: 2 }, reborn: 0 }))).toEqual(['r0', 'w0']);
+    expect(inUse(s, { chase: false, ride: 0 })).toEqual(['r0']);
+    expect(inUse(make())).toEqual(['r0']);
   });
 
   it('is nothing for a thing the table does not have', () => {
@@ -227,7 +249,7 @@ describe('what the lab is told', () => {
     expect(rules.dot?.(make({ cash: 399 }), 0)).toBe(0);
     const all = Object.fromEntries(ITEMS.map((id) => [id, 6]));
     // G22: plates have a dot too, but of what is in use alone: the rest would hold it lit for ever
-    expect(rules.dot?.(make({ stars: all }), 0)).toBe(1);
+    expect(rules.dot?.(make({ stars: all }), 0)).toBe(2);
     expect(rules.dot?.(make({ stars: all, carry: 'pan' }), 0)).toBe(2);
     expect(rules.dot?.(make({ stars: all, cards: { r0: PLATE.cards - 1, r1: 999 } }), 0)).toBe(0);
   });

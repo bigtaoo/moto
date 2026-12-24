@@ -8,6 +8,7 @@
 //
 // Either is a cup of a single race (src/rebirthRule.ts), whose last race, the boss race, is its first.
 
+import { gameNow } from '../../clock';
 import { GATE_AT, newCup } from '../../cup';
 import { event } from '../../funnel';
 import { reached } from '../../garageRules';
@@ -15,7 +16,7 @@ import type { Save } from '../../meta';
 import { examDue, LAST_CLASS, oneRace, sitting } from '../../rebirthRule';
 import { promote, type Promoted } from '../../rebirth';
 import { DIVISIONS } from '../../sim/ladder';
-import { foeOf, heldBack, raceClass } from '../core/build';
+import { bare, foeOf, heldBack, metAt, raceClass } from '../core/build';
 import type { Finish, Rules } from '../core/dept';
 import { LEVEL, power, recommended } from '../core/power';
 import { classOf } from '../core/price';
@@ -38,6 +39,8 @@ export interface Office {
   /** The single race that is on: which, and the races run when it was asked for. An exam also keeps the division
    *  and the near miss it took the career from, for `callOff`; missing or broken, there is nothing to put back. */
   on: { paper: Paper; races: number; div?: number; gate?: number } | null;
+  /** The races run when the last single race was settled: the crew pays no cards for it (§3.3.207). */
+  done?: number;
 }
 
 export function officeOf(save: Save): Office {
@@ -116,6 +119,7 @@ function mark(save: Save, f: Finish): Marked | null {
   o.on = null;
   // another race was ridden in between, after a reload: that one was an ordinary cup's
   if (save.races !== on.races + 1 || f.w.boss < 0) return null;
+  o.done = save.races;
   const at = { cls: classOf(save), power: power(lab, save, f.now), place: f.place };
   if (on.paper === 'skip') {
     const won = f.place === 1;
@@ -143,9 +147,13 @@ export function takeLicence(save: Save, now: number): Promoted | null {
   return p;
 }
 
-/** The power a career held back needs to meet the rivals of its own class, or 0: it does already. */
-export const heldPower = (save: Save, l: Lab = lab): number =>
-  heldBack(save) && raceClass(l, save) !== classOf(save) ? recommended(classOf(save), save.tier) : 0;
+/** The power a career held back needs to meet the rivals of its own class, or 0: it does already. As the page counts
+ *  power, which is more than what the class goes by (`bare`): the weapon packed, the speed. */
+export function heldPower(save: Save, l: Lab = lab): number {
+  if (!heldBack(save)) return 0;
+  const [mine, asks] = [bare(l, save), metAt(save, classOf(save))];
+  return mine < asks ? Math.ceil((asks * power(l, save, gameNow())) / mine) : 0;
+}
 
 export const rules: Rules = {
   /** From the second season on: the exam is something to ride for by then. A career past class D always. */

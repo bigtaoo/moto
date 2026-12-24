@@ -14,7 +14,7 @@ import type { Save } from '../../meta';
 import { riderLabel } from '../../names';
 import { ROSTER } from '../../sim/config';
 import { VEHICLES } from '../../sim/ladder';
-import { foeOf, raceClass } from '../core/build';
+import { foeNow, raceClass } from '../core/build';
 import type { Add, Adds, Finish, LabSave, Rules, Step } from '../core/dept';
 import { price } from '../core/price';
 import { lab } from '../core/run';
@@ -130,7 +130,9 @@ export function supportOf(save: LabSave, id: number, stars: number): Add {
 function add(save: LabSave): Adds {
   const { wing, sup } = crewOf(save);
   const [a, b] = sup.map((id) => (id ? supportOf(save, id, starsAt(save, id)) : {}));
-  const foe = foeOf(raceClass(lab, save as Save), save.tier);
+  // §3.3.207: by the rivals he will meet, not by the sim's table, which the harder classes are above: a star is the
+  // same star in every one of them
+  const foe = foeNow(save as Save, raceClass(lab, save as Save), save.tier);
   const [hit, tough] = wingPower(wing, starsAt(save, wing));
   return {
     ...a,
@@ -201,6 +203,13 @@ function feuds(save: LabSave, c: Crew): Note['settled'] {
 /** The cup's own tally, and what it comes to when the cup is over. */
 function cup(save: LabSave, c: Crew, f: Finish): Note['cards'] {
   if (f.kind !== 'cup' || !f.w) return [];
+  // §3.3.207: the exam and a skipped cup are a cup of one race, and pay no cards, won or lost: a card for one race is
+  // more than the three an ordinary cup pays for four. Whatever the cup it broke off had counted goes too. The
+  // office marks the race: by now the career has put the next cup up
+  if ((save.lab.licence as { done?: unknown } | undefined)?.done === (save as Save).races) {
+    c.cup = { ko: CREW.map(() => 0), rode: false };
+    return [];
+  }
   // a cup dropped half way (a rebuilt career) leaves its tally behind
   if (save.cup.race === 1) c.cup = { ko: CREW.map(() => 0), rode: false };
   for (const r of f.w.riders)

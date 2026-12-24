@@ -9,7 +9,7 @@ vi.mock('../../funnel', () => ({ event: () => {} }));
 const { capped, PLAIN } = await import('../../sim/build');
 const { CLASSES } = await import('../../sim/classes');
 const { LAB_FROM, labHook, raceOpts } = await import('../../raceOpts');
-const { blockOf, felt, foeOf, raceClass, SETTLING, steep, toBuild, total } = await import('./build');
+const { blockOf, EASING, felt, foeNow, foeOf, raceClass, SETTLING, steep, toBuild, total } = await import('./build');
 const { asked, power, powerOf, recommended } = await import('./power');
 const { gapOf, shortOf } = await import('./gap');
 const { block, lab: game, Lab } = await import('./run');
@@ -104,7 +104,43 @@ describe('a career older than the lab', () => {
     expect(first?.build?.dealt).toBe(felt(1100, 1000));
     expect(asked(l, at(45 + SETTLING - 1))).toBeNull();
     expect(blockOf(l, at(45 + SETTLING), 2, 1)?.cls).toBe(0);
-    expect(asked(l, at(45 + SETTLING))).toBe(recommended(0, 2));
+    expect(asked(l, at(45 + SETTLING + EASING))).toBe(recommended(0, 2));
+  });
+
+  it('meets the new ones a little at a time after them, and is asked for as little', async () => {
+    const l = await labOf(make('research', { add: () => ({ attack: 100, defence: 100 }) }));
+    const at = (n: number) => old(45 + n, { tier: 2, lab: { core: { played: 45 } } });
+    const foe = (n: number) => foeNow(at(n), raceClass(l, at(n)), 2);
+    const dealt = (n: number) => {
+      const s = at(n);
+      return (blockOf(l, s, 2, 1)?.build?.dealt ?? 0) / foeOf(raceClass(l, s), 2);
+    };
+    for (let n = 1; n < SETTLING + EASING + 5; n++) {
+      const up = foe(n) / foe(n - 1);
+      expect(up, `race ${n}`).toBeGreaterThanOrEqual(1);
+      expect(up, `race ${n}`).toBeLessThan(1.03);
+      // what the player feels, and what the page asks for, are those rivals and not the table's
+      expect(dealt(n), `race ${n}`).toBeCloseTo(steep(1100 / foe(n)), 2);
+      if (n >= SETTLING) expect(Math.abs((asked(l, at(n)) ?? 0) - 0.95 * foe(n)), `race ${n}`).toBeLessThan(2);
+    }
+    expect([foe(SETTLING - 1), foe(SETTLING + EASING)]).toEqual([1000, foeOf(0, 2)]);
+  });
+
+  it('is measured by its weapons as by the rest of it, by those rivals', async () => {
+    const l = await labOf(
+      make('research', { add: () => ({ attack: 1500, arms: { bat: { attack: 500, fx: {} } } }) }),
+      make('licence', {}),
+    );
+    const s = old(200, { tier: 1, reborn: 1, lab: { licence: { earned: 1 } } });
+    const b = blockOf(l, s, 1, 1)?.build;
+    const foe = foeNow(s, 1, 1);
+    expect((b?.arms?.bat?.dealt ?? 0) / foeOf(1, 1)).toBeCloseTo(steep(3000 / foe), 2);
+  });
+
+  it('is asked for no more than the table when it is a new career', async () => {
+    const l = await labOf(make('research', {}));
+    const s = old(LAB_FROM + SETTLING, { tier: 2 });
+    expect([foeNow(s, raceClass(l, s), 2), asked(l, s)]).toEqual([foeOf(0, 2), recommended(0, 2)]);
   });
 
   it('rebuilt before the licences, is asked for its class by a department that adds by it, and keeps what that adds', async () => {
