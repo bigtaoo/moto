@@ -1,0 +1,104 @@
+/* G14: the trophy room: its page (src/view/lab/trophyPage.ts), the shelf in the hall and the row on the results card. */
+.trlv {
+  flex: none; display: grid; place-items: center; min-width: 32px; height: 30px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 9px; background: var(--blue); color: var(--paper); font-size: 16px; font-weight: 900; line-height: 1;
+}
+.trlv.max { background: var(--yellow); color: var(--ink); }
+.trbar { display: block; height: 10px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); overflow: hidden; box-sizing: border-box; }
+.trbar > i { display: block; height: 100%; background: var(--blue); }
+.trcup { display: block; fill: none; }
+/* one still to come: plaster, not a hole */
+.trcup.no { filter: grayscale(1) brightness(1.35) contrast(0.45); }
+.trmed { flex: none; width: 24px; height: 29px; }
+.trmed .rib { fill: var(--blue); }
+.trmed .mark { fill: var(--ink); stroke: none; }
+.trmed.m1 .disc { fill: #c98a4b; }
+.trmed.m2 .disc { fill: var(--bolt); }
+.trmed.m3 .disc { fill: var(--yellow); }
+.trmed.no { opacity: 0.4; }
+.trmed.no :is(.rib, .disc) { fill: var(--panel); }
+.trmed.no .mark { fill: none; }
+
+/* the page */
+.trophypage .cuphead { margin-top: 14px; }
+.trtop { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; text-align: left; }
+.trtop > .trlv { min-width: 46px; height: 46px; font-size: 24px; border-radius: 11px; }
+.trtop > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.trhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 15px; font-weight: 900; line-height: 1.15; }
+.trhead > em { font-style: normal; font-size: 13px; }
+.trhead .ic { width: 16px; height: 16px; }
+.trtop small { font-size: 12px; font-weight: 700; line-height: 1.2; }
+.trowe { display: grid; gap: 4px; margin-top: 8px; padding: 8px 10px 12px; background: var(--paper); border: 3px solid var(--yellow); border-radius: 12px; text-align: left; }
+.trowe > b { font-size: 15px; font-weight: 900; line-height: 1.15; }
+.trowe > span { font-size: 13px; font-weight: 700; line-height: 1.3; }
+.trowe > .primary { margin-top: 5px; }
+.trowe.got { padding: 8px 10px; }
+.trowe.got > b { color: var(--green); }
+.trnote { margin: 5px 2px; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: left; }
+.trnote.mid { text-align: center; }
+
+/* the shelf: a wall, a board, the levels on its edge */
+.trshelf { margin-top: 8px; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--sky-far); }
+.trstand { height: 132px; }
+.trstand > canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+.trflat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; height: 100%; }
+.trflat > .trcup { width: 100%; height: 104px; }
+.trplq { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 3px 0; list-style: none; background: var(--steel); border-top: 3px solid var(--ink); }
+.trplq > li { justify-self: center; min-width: 30px; padding: 1px 4px; text-align: center; border-radius: 5px; background: var(--panel); font-size: 12px; font-weight: 900; line-height: 1.3; }
+.trplq > .got { background: var(--yellow); }
+
+.trlist, .trroads, .trkey { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.trcard { display: flex; align-items: center; gap: 9px; padding: 6px 9px; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; text-align: left; }
+.trcard > div { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.trcard > div > b { font-size: 14px; font-weight: 900; line-height: 1.15; }
+.trcard small { font-size: 12px; font-weight: 800; line-height: 1.1; }
+.trpic { flex: none; display: grid; place-items: center; width: 46px; height: 40px; }
+.trpic > img { max-width: 100%; max-height: 100%; }
+.trpic > .ic { width: 24px; height: 24px; }
+.trtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.trtabs > button { flex: 1 1 auto; min-height: 44px; padding: 4px 10px; font: inherit; font-size: 14px; font-weight: 900; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; }
+.trtabs > .on { background: var(--blue); color: var(--paper); }
+.trroads > li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 9px; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; text-align: left; }
+.trroads b { min-width: 0; font-size: 14px; font-weight: 900; line-height: 1.15; }
+.trroads span { flex: none; display: flex; gap: 6px; }
+.trkey { gap: 3px; margin-top: 6px; }
+.trkey > li { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; line-height: 1.25; text-align: left; }
+.trkey .trmed { width: 17px; height: 21px; }
+.trbook { width: 100%; color: var(--ink); min-height: 44px; margin-top: 12px; }
+
+/* the hall */
+.trstrip {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 5px 10px; font: inherit; color: var(--ink);
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; text-align: left; cursor: pointer;
+}
+.trcups > .trcup { width: 34px; height: 41px; }
+.trstrip > .trcups { flex: none; display: flex; border-bottom: 4px solid var(--steel); }
+.trsay { min-width: 0; display: grid; }
+.trsay > b { font-size: 14px; font-weight: 900; line-height: 1.15; }
+.trsay > small { font-size: 12px; font-weight: 700; }
+
+/* the results card */
+.trrow { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; text-align: left; }
+.trrow > .trcup { flex: none; width: 44px; height: 53px; }
+.trrow > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.trrow > div > b { font-size: 14px; font-weight: 900; line-height: 1.15; }
+.trrow .trnew { justify-self: start; padding: 2px 8px; border-radius: 8px; background: var(--yellow); }
+.trrow ul { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.trrow li { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; line-height: 1.2; }
+.trrow li > span { flex: 1; min-width: 0; }
+.trrow li > .ic { flex: none; width: 16px; height: 16px; }
+.trrow li > .trmed { width: 17px; height: 21px; }
+.trrow em { flex: none; font-style: normal; font-weight: 900; }
+.trrow .pay { color: var(--green); }
+
+@media (orientation: landscape) and (min-width: 560px) {
+  .trlist, .trroads { grid-template-columns: 1fr 1fr; }
+}
+@media (orientation: landscape) and (max-height: 400px) {
+  .trstand { height: 108px; }
+  .trflat > .trcup { height: 88px; }
+  /* the button beside the words: under them it is off a phone on its side */
+  .trowe:not(.got) { grid-template-columns: 1fr minmax(180px, auto); column-gap: 12px; align-content: center; margin-top: 5px; padding: 4px 10px 8px; }
+  .trowe > .primary { grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0; padding-block: 8px; font-size: 18px; }
+  .trtop { padding-block: 3px; }
+}
