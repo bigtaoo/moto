@@ -4,6 +4,10 @@ import type { BoxKind } from '../core/state';
 
 /** Cards in one, all of one thing. The cash and the data beside them go up with this. */
 export const CARDS: Record<BoxKind, number> = { paper: 6, iron: 15, safe: 40 };
+/** G12: pieces of gear in one, all alike, in the place of the cash or the data: three make a better one at once. */
+export const GEAR: Record<BoxKind, number> = { paper: 0, iron: 1, safe: 3 };
+/** ... and what a title won brings by itself. */
+export const TITLE_GEAR = 1;
 /** The cash and the crash data in a cardboard one. */
 export const CASH = 500;
 export const DATA = 30;

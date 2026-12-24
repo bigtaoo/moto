@@ -43,7 +43,7 @@ function settle(save: LabSave, f: Finish): Note {
   const before = standOf(save);
   // the levels paid are read before the xp grows: a record without them counts as paid up to here
   r.got = paidTo(save);
-  const base = xpOf({ place: f.place, kos: f.w?.kos ?? 0, falls: f.falls }, f.share);
+  const base = xpOf({ place: f.place, kos: f.w?.kos ?? 0, falls: f.falls }, f.kind === 'rally' ? f.share / 2 : f.share);
   const xp = f.kind === 'cup' ? newXp(base, before.lv, save.races) : base;
   r.xp = xpIn(save) + xp;
   const now = standOf(save);

@@ -7,7 +7,8 @@ import { MOST_STARS, room, STAR_CARDS } from '../mods/stars';
 import { bayOf, type Thing, WEAPONS } from './bay';
 import { draw, type Env, pool, rideCard, worth } from './draw';
 import { bench, take } from './rules';
-import { CARDS, CASH, DATA, MINE, PITY, SPARE } from './table';
+import { unpack } from '../gear/piece';
+import { CARDS, CASH, DATA, GEAR, MINE, PITY, SPARE } from './table';
 
 const OPEN: Env = { cards: true, extra: 0 };
 const SHUT: Env = { cards: false, extra: 0 };
@@ -149,5 +150,58 @@ describe('taking cards', () => {
     expect(worth(s, t)).toEqual({ cash: SPARE * 4, data: 0, cards: { w0: 2 } });
     hold(s, { w0: all });
     expect(worth(s, t)).toEqual({ cash: SPARE * 6, data: 0, cards: {} });
+  });
+});
+
+describe('gear in a crate (G12)', () => {
+  const WITH: Env = { ...OPEN, gear: true };
+
+  it('is in the iron ones and the safes once the gear store is open, in the place of the cash or the data', () => {
+    const gone = new Set<string>();
+    for (let seed = 1; seed < 40; seed++)
+      for (const kind of ['paper', 'iron', 'safe'] as const) {
+        const s = at(seed);
+        const without = draw(s, bayOf(s), kind, OPEN);
+        const things = draw(s, bayOf(s), kind, WITH);
+        const i = things.findIndex((t) => t.is === 'gear');
+        if (kind === 'paper') {
+          expect(things).toEqual(without);
+          continue;
+        }
+        expect(i).toBeGreaterThan(0);
+        expect(things[i].n).toBe(GEAR[kind]);
+        expect(unpack(things[i].g)).not.toBeNull();
+        gone.add(without[i].is);
+        // what else there is stays what it was
+        expect(things.filter((_, k) => k !== i)).toEqual(without.filter((_, k) => k !== i));
+        expect(things).toEqual(draw(s, bayOf(s), kind, WITH));
+      }
+    expect([...gone].sort()).toEqual(['cash', 'data']);
+  });
+
+  it('goes into the backpack, all of it, and nothing else with it', () => {
+    const s = at(5, 0);
+    bayOf(s).have.safe = 1;
+    const i = bench(s, WITH)?.out.things.findIndex((t) => t.is === 'gear') ?? -1;
+    const packed = bayOf(s).out?.things[i].g;
+    const [cash, { data }] = [s.cash, coreOf(s)];
+    expect(take(s, i)).toEqual([{ gear: [packed, packed, packed] }]);
+    expect(coreOf(s).gear).toEqual([packed, packed, packed]);
+    expect([s.cash, coreOf(s).data]).toEqual([cash, data]);
+  });
+
+  it('is the same piece after a reload, and a crate with a broken one is drawn again', () => {
+    const s = at(6, 0);
+    bayOf(s).have.iron = 1;
+    const things = bench(s, WITH)?.out.things ?? [];
+    expect(bayOf(parseSave(JSON.stringify(s))).out?.things).toEqual(things);
+    for (const bad of [{ g: -1 }, { g: 'x' }, { n: 9 }, { n: 0 }]) {
+      const raw = JSON.parse(JSON.stringify(s));
+      Object.assign(
+        raw.lab.box.out.things.find((t: Thing) => t.is === 'gear'),
+        bad,
+      );
+      expect(bench(parseSave(JSON.stringify(raw)), WITH)?.out.things, JSON.stringify(bad)).toEqual(things);
+    }
   });
 });

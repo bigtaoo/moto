@@ -109,6 +109,8 @@ describe('the crates a cup brings', () => {
           const { s, rank, title } = await cup({ div: from.div, tier: from.tier, endless: from.endless, gate }, place);
           const { iron, safe } = bayOf(s).have;
           expect([iron, safe], JSON.stringify({ over, gate, place })).toEqual([rank <= 3 ? 1 : 0, title ? 1 : 0]);
+          // G12: a title brings a piece of gear besides
+          expect(coreOf(s).gear).toHaveLength(title ? 1 : 0);
           seen += `${iron}${safe} `;
         }
     for (const kind of ['00', '10', '11']) expect(seen).toContain(kind);

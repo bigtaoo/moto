@@ -72,6 +72,7 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
   const nem = side ? null : save.feud.nemesis;
   const trial = save.mon.trial;
   // T11: an event run (src/events.ts) is a free race with the event's own track and rules
+  if (m.free?.rally) return m.free.rally.opts(save, m.length); // G12
   const ev = m.free?.ev;
   if (ev) return eventOpts(save, m, ev);
   return {

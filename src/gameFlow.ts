@@ -137,6 +137,7 @@ export class GameFlow {
     this.free = f;
     save.cash -= f.stake;
     storeSave(save);
+    if (f.rally) return; // G12: counted by the run, not by the stage (src/lab/rally/rules.ts)
     // T11: an event run is a free race with no stake; it counts as its own start
     if (f.ev) funnel.event('ev_start', { w: f.ev.w, div: f.div, tier: f.tier });
     else funnel.event('free_start', { div: f.road ?? f.div, tier: f.tier, stake: f.stake, cash: save.cash });

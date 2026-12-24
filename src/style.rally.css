@@ -1,0 +1,123 @@
+/* G12: the rally's page (src/view/lab/rallyPage.ts): what to do in .ralead, what there is to know in .rainfo.
+   Upright one stands on the other, with the green button above the fold; on a wide screen they are side by side. */
+.rally { display: grid; gap: 12px; }
+.ralead, .rainfo { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.rally .cuphead { margin: 2px 0 -3px; opacity: 1; color: var(--blue); }
+.rally .cuphead small { color: var(--ink); opacity: 0.75; font-size: 12px; text-transform: none; }
+.rally button.primary { width: 100%; margin: 2px 0 4px; }
+.ranote { font-size: 13px; font-weight: 700; line-height: 1.3; }
+.ranote.warn { padding: 6px 9px; border: 2px solid var(--ink); border-radius: 8px; background: var(--panel-warm); }
+.rabet { margin-top: -5px; text-align: center; }
+.rally .bets { grid-template-columns: 1fr 1fr; margin: 0; }
+.rally :is(.ralv, .raquit, .raend) { min-height: 44px; margin: 0; padding: 6px 12px; cursor: pointer; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); box-shadow: 0 3px 0 var(--ink); color: var(--ink); font: inherit; font-size: 15px; font-weight: 900; }
+.rally :is(.ralv, .raquit, .raend):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.rally .raquit { justify-self: center; box-shadow: none; border-width: 2px; font-size: 13px; }
+.rally .raquit.sure { background: var(--red); color: var(--paper); }
+.rally .ralv:disabled { opacity: 0.3; cursor: default; }
+
+/* the level */
+.rapick { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; text-align: center; }
+.rapick .ralv { padding: 0; }
+.rapick .ralv .ic { margin: 0; }
+.rapick b { display: block; font-size: 22px; font-weight: 900; line-height: 1.1; }
+.rapick small { font-size: 13px; font-weight: 800; }
+.rapower { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 8px; background: var(--panel); font-size: 14px; font-weight: 700; }
+.rapower b { font-size: 17px; font-weight: 900; }
+.rapower.ok span + span b { color: var(--green); }
+.rapower.short span + span b { color: var(--red); }
+
+/* the eight stages */
+.raroute { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.raroute li { min-width: 0; padding: 3px 2px; border: 2px solid var(--ink); border-radius: 7px; background: var(--paper); text-align: center; }
+.raroute b { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: 14px; font-weight: 900; line-height: 1.2; }
+.raroute b .ic { width: 13px; height: 13px; margin: 0; }
+.raroute span { display: block; font-size: 11px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+.raroute .done { background: var(--mute); }
+.raroute .here { background: var(--yellow); box-shadow: 0 0 0 2px var(--ink); }
+
+.raprizes, .rafacts, .rabest { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; font-weight: 700; line-height: 1.25; }
+.raprizes li { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; min-height: 26px; }
+.raprizes .ic { justify-self: center; width: 20px; height: 20px; margin: 0; }
+.raprizes i.crate { width: 84px; margin: 14px -50px -18px 0; transform: scale(0.4); transform-origin: 0 0; }
+.rafacts li, .rabest li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 14px; }
+:is(.rafacts, .rabest) li + li { border-top: 1px solid var(--mute); }
+.rafacts b, .rabest b { font-weight: 900; }
+
+/* a run under way */
+.rahead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; }
+.rahead b { font-size: 20px; font-weight: 900; line-height: 1.15; }
+.rahead small { font-size: 14px; font-weight: 800; }
+.rahead.big { justify-content: center; text-align: center; }
+.rahead.big b { font-size: 24px; }
+.rahead.won b { color: var(--green); }
+.rastate { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: 13px; font-weight: 800; }
+.raslips, .rawear { display: flex; align-items: center; gap: 5px; }
+.raslips i { display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 5px; background: var(--yellow); }
+.raslips i .ic { width: 14px; height: 14px; margin: 0; }
+.raslips i.gone { background: none; border-style: dashed; opacity: 0.4; }
+.rawear > i { display: block; width: 64px; height: 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper); overflow: hidden; }
+.rawear > i > i { display: block; height: 100%; background: var(--red); }
+
+/* one of three */
+.rasay { font-size: 15px; font-weight: 900; }
+.raoffer { display: grid; gap: 6px; }
+.ramod { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 10px; align-items: center; min-height: 54px; margin: 0; padding: 4px 10px 4px 8px; cursor: pointer; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); box-shadow: 0 3px 0 var(--ink); color: var(--ink); font: inherit; text-align: left; }
+.ramod:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.ramod b { font-weight: 900; }
+.ramod > b { font-size: 16px; line-height: 1.15; }
+.ramod small { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; font-weight: 700; line-height: 1.25; }
+.ramod small:not(:has(span)) { display: block; }
+.ramod .bad { color: var(--red); }
+.rapic { grid-row: 1 / 3; display: grid; place-items: center; width: 44px; height: 44px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: var(--sky); }
+.rapic .ic { width: 24px; height: 24px; margin: 0; }
+.rapic img { max-width: 40px; max-height: 40px; }
+.kit > .rapic, .rachip.kit { background: var(--yellow); }
+.wild > .rapic, .rachip.wild { background: var(--orange); }
+.curse > .rapic, .rachip.curse { background: var(--pink); }
+.rachips { display: flex; flex-wrap: wrap; gap: 4px; }
+.rachip { padding: 2px 9px; border: 2px solid var(--ink); border-radius: 999px; background: var(--sky); font-size: 12px; font-weight: 800; }
+.rachip.spent { opacity: 0.55; text-decoration: line-through; }
+
+/* the stage just ridden, and the end */
+.radone { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0 10px; padding: 4px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--panel-warm); }
+.radone.ok { background: color-mix(in srgb, var(--green-lt) 45%, var(--paper)); }
+.raplace { font-size: 20px; font-weight: 900; line-height: 1.1; }
+.racash { grid-column: 3; font-size: 20px; font-weight: 900; }
+.racash em { font-size: 14px; font-style: normal; }
+.radone small { grid-column: 1 / -1; font-size: 13px; font-weight: 800; line-height: 1.2; }
+.ragear { display: flex; gap: 8px; }
+.racrates { display: flex; justify-content: center; gap: 26px; }
+.racrates span { display: grid; justify-items: center; padding: 0 8px; }
+.racrates i.crate { margin-top: 18px; }
+.racrates small { font-size: 13px; font-weight: 800; }
+
+@media (orientation: landscape) and (min-width: 560px) {
+  .rally { grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
+}
+/* a phone on its side: the green button comes before what can wait, the three on offer stand in a row */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 400px) {
+  .ralead, .rainfo { gap: 5px; }
+  .rally button.primary { margin: 0 0 3px; padding: 6px 10px; font-size: 18px; }
+  .rally button.raad { min-height: 45px; font-size: 15px; }
+  .rapower { padding: 1px 8px; }
+  .ralead > :is(.bets, .rabet, .racrates) { order: 1; }
+  .radone { grid-template-columns: auto 1fr auto; padding: 2px 9px; }
+  .radone small { grid-area: 1 / 2; padding-left: 4px; }
+  .radone:has(.ragear) { grid-template-columns: auto auto 1fr auto; }
+  .radone:has(.ragear) small { grid-column: 3; }
+  .radone:has(.ragear) .racash { grid-column: 4; }
+  .raplace, .racash { font-size: 17px; }
+  .racrates i.crate { margin-top: 14px; }
+  .rally:has(.raoffer) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ralead:has(.raoffer) { grid-template-columns: 1fr auto; }
+  .ralead:has(.raoffer) > :not(.rahead, .rastate) { grid-column: 1 / -1; }
+  .ralead:has(.raoffer) .rahead { justify-content: start; }
+  .radone ~ .rasay { display: none; }
+  .raoffer { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ramod { grid-template-columns: 30px minmax(0, 1fr); gap: 0 7px; align-content: center; padding: 3px 6px; }
+  .ramod > b { align-self: center; font-size: 15px; }
+  .ramod small { grid-column: 1 / -1; font-size: 12px; line-height: 1.15; }
+  .rapic { grid-row: 1; width: 30px; height: 30px; }
+  .rapic .ic { width: 18px; height: 18px; }
+  .rapic img { max-width: 25px; max-height: 25px; }
+}

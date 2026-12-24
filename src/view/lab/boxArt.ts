@@ -4,17 +4,21 @@
 import { money, num } from '../../i18n';
 import { coreWord, wordsOf } from '../../i18n/lab';
 import type { BoxKey } from '../../i18n/lab/box/en.box';
+import type { GearKey } from '../../i18n/lab/gear/en.gear';
 import { type LateKey, tl } from '../../i18n/late';
 import { WEAPONS } from '../../lab/box/bay';
 import { rideCard } from '../../lab/box/draw';
 import { type BoxKind, type CardId, coreOf } from '../../lab/core/state';
 import type { Purse } from '../../lab/core/wallet';
+import { unpack } from '../../lab/gear/piece';
+import { SETS, SLOTS } from '../../lab/gear/table';
 import { MOST_STARS, STAR_CARDS, starsOf } from '../../lab/mods/stars';
 import type { Save } from '../../meta';
 import type { WeaponKind } from '../../sim/config';
 import { rideName } from '../garage';
 import { icon } from '../icons';
 import { rivals } from '../rivalsLoad';
+import { pieceTile } from './gearArt';
 import { rideThumb, weaponThumb } from '../thumbs';
 
 const w = wordsOf<BoxKey>('box');
@@ -54,9 +58,19 @@ function tag(save: Save, id: CardId): string {
   return id[0] === 'r' && !save.garage.owned.includes(Number(id.slice(1))) ? `<i class="boxtag">${w('soon')}</i>` : '';
 }
 
+/** Gear, all alike: how many, how good, for where, and whose set it is. The words are the gear store's. */
+function gearHtml(gear: readonly number[]): string {
+  const g = wordsOf<GearKey>('gear');
+  const p = unpack(gear[0]);
+  if (!p) return '';
+  const n = gear.length > 1 ? `<b>${num(gear.length)} ×</b>` : '';
+  return `<span class="boxart">${pieceTile(p.slot, p)}</span><span class="boxsay">${n}<b>${g(SLOTS[p.slot])}</b><span>${g(`q${p.q}` as GearKey)}</span><em>${g(SETS[p.set])}</em></span>`;
+}
+
 /** What a purse holds, as the inside of a plate. */
 export function thingHtml(save: Save, p: Purse): string {
   const id = Object.keys(p.cards ?? {})[0] as CardId | undefined;
+  if (p.gear?.length) return gearHtml(p.gear);
   const cash = p.cash ? `<b>${money(p.cash)}</b>` : '';
   const data = p.data ? `<b>+${num(p.data)}</b><span>${coreWord('data')}</span>` : '';
   if (id) {

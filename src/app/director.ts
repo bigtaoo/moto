@@ -26,7 +26,7 @@ import { finishFree, finishShift, finishDaily, type SideCtx } from '../sideRaces
 import { hintNeed, type SlapCoach, type StartCoach } from '../coach';
 import type { KeyWait } from '../keyWait';
 import type { Unlocked } from '../rewards';
-import type { Free } from '../free';
+import { type Free, freeHook } from '../free';
 import { today } from '../daily';
 import * as platform from '../platform';
 import * as funnel from '../funnel';
@@ -85,6 +85,7 @@ export class Director {
       performance.now(),
     );
     this.flow.onScreen = (s) => this.screenChanged(s);
+    freeHook.go = this.ride;
     this.over = new OverScreens({
       flow: this.flow,
       hud: p.hud,
@@ -210,6 +211,7 @@ export class Director {
   /** The pause menu's restart: the same kind of race again, from its countdown. */
   readonly restart = (): void => {
     if (this.flow.screen !== 'race') return;
+    if (this.flow.free?.rally) return this.flow.free.rally.again(this.side()); // G12
     const w = this.race.world;
     if (!w.chase && !this.flow.free && !this.flow.daily) {
       tele.raceRestart();
@@ -255,6 +257,7 @@ export class Director {
     if (!this.flow.settle(w)) return;
     if (this.race.net) return this.race.net.over(); // T16: nothing of the save's is settled by it
     const { free, daily } = this.flow;
+    if (free?.rally) return free.rally.done(this.side(), w, this.race.falls); // G12
     if ((free || daily) && !this.parts.bot) ghostHook.keep?.(this.race, !!daily);
     if (free) return finishFree(this.side(), w, free, this.race.falls);
     if (daily) return finishDaily(this.side(), w, this.race.falls);
@@ -307,6 +310,18 @@ export class Director {
     if (this.parts.bot || this.race.moments.score < HIGHLIGHT.min) return after();
     this.over.replay(this.race.recorder.finish(w), after);
   }
+
+  /** G12: a race picked on a page over the title or over a race's results (src/free.ts `freeHook`). */
+  private readonly ride = (f: Free): boolean => {
+    if (this.flow.screen === 'race' || this.flow.over) return false;
+    this.flow.stake(this.save, f);
+    if (this.flow.screen === 'results') this.nextRace('rally');
+    else {
+      this.race.build(this.save);
+      this.startRace();
+    }
+    return true;
+  };
 
   /** What the side races are settled with (src/sideRaces.ts). */
   private side = (): SideCtx => ({

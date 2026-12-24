@@ -6,6 +6,7 @@ import { parseSave, type Save } from '../../meta';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
 import type { RowCtx } from '../../lab/core/dept';
+import { lab } from '../../lab/core/run';
 import { coreOf } from '../../lab/core/state';
 import { give } from '../../lab/core/wallet';
 
@@ -182,6 +183,25 @@ describe('the crates’ page', () => {
     expect(body.innerHTML).not.toContain('A cone');
     await flush();
     expect(body.querySelectorAll('[data-pick]')[0].innerHTML).toContain('A cone');
+  });
+});
+
+describe('a crate with gear in it (G12)', () => {
+  it('names the piece once its words are in, and puts all of it in the backpack', async () => {
+    const s = saved(0);
+    s.races = 60;
+    bayOf(s).have.safe = 1;
+    vi.spyOn(lab, 'open').mockReturnValue(true);
+    page(s);
+    vi.mocked(lab.open).mockRestore();
+    await flush();
+    const plate = [...(bayOf(s).out?.things ?? [])].findIndex((t) => t.is === 'gear');
+    expect(plate).toBeGreaterThan(0);
+    const html = body.querySelectorAll('[data-pick]')[plate].innerHTML;
+    expect(html).toContain('gtile');
+    expect(html).not.toMatch(/undefined|NaN|\{\w+\}/);
+    tap('[data-pick]', plate);
+    expect(coreOf(s).gear).toHaveLength(3);
   });
 });
 

@@ -15,6 +15,8 @@ import { reached } from './garageRules';
 import { stageLabel, stageName } from './names';
 import type { DayOut } from './tomorrow';
 import type { LabEnd } from './lab/core/run';
+import type { WorldOpts } from './sim/types';
+import type { SideCtx } from './sideRaces';
 
 /** A track the player can ride: a division of a season they have been in. */
 export interface Scene {
@@ -42,7 +44,22 @@ export interface Free {
   mut?: Mutator;
   /** T11: a run of the week's event (src/events.ts): its week, its track and the rules on top of `mut`. */
   ev?: FreeEvent;
+  /** G12: a stage of a rally. It brings its own road, rules and settlement, from its own chunk. */
+  rally?: RallyRide;
 }
+
+/** What the race asks a rally stage (src/lab/rally/flow.ts). */
+export interface RallyRide {
+  /** For the race's pill. */
+  readonly name: string;
+  opts(save: Save, length?: number): WorldOpts;
+  done(c: SideCtx, w: World, falls: number): void;
+  /** The pause menu's restart. */
+  again(c: SideCtx): void;
+}
+
+/** G12: start a race picked on a page, over the title or over the results; false: not now. The director fills it. */
+export const freeHook: { go?: (f: Free) => boolean } = {};
 
 /** What an event run adds to a free race; all of it things the race already knows how to do. */
 export interface FreeEvent {

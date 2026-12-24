@@ -1,7 +1,7 @@
 // The test crates (docs/养成系统方案.md §5.2): three things in each, the player keeps one. The numbers are the
 // game's own (src/lab/box/table.ts); how a player picks is a guess of this file's.
 
-import { CARDS, CASH, DATA, EVERY, PITY } from '../../src/lab/box/table';
+import { CARDS, CASH, DATA, EVERY, GEAR, PITY } from '../../src/lab/box/table';
 import { bonus, type Box, type Dept, give, type Gift, news, own, PRICE, type State } from './model';
 
 /** How often this player takes the cards. Of the rest, gear if there is any, else cash and data in turn. */
@@ -55,7 +55,7 @@ export const box: Dept = {
       pick = withCards
         ? { cards: CARDS[g.box] + Math.round(bonus(s).cards), mine: owed }
         : { cash: cash / 2, data: Math.round(data / 2) };
-    else if (g.box !== 'paper' && s.has.has('gear')) pick = { gear: g.box === 'safe' ? 3 : 1, cls: g.cls };
+    else if (GEAR[g.box] && s.has.has('gear')) pick = { gear: GEAR[g.box], cls: g.cls };
     else if (u < (1 + TAKES_CARDS) / 2) pick = { cash };
     else pick = { data };
     give(s, '箱子', pick);

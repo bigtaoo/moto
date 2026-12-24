@@ -4,19 +4,22 @@
 import type { Save } from '../../meta';
 import { WEAPON, type WeaponKind } from '../../sim/config';
 import { BOX_KINDS, type BoxKind, type CardId, count, isRec, part } from '../core/state';
-import { EVERY } from './table';
+import { unpack } from '../gear/piece';
+import { EVERY, GEAR } from './table';
 
 /** The weapons by their card's number (`w0` is the pan). */
 export const WEAPONS = Object.keys(WEAPON) as WeaponKind[];
 
 /** One of the three things in a crate. */
 export interface Thing {
-  is: 'cards' | 'cash' | 'data' | 'mix';
+  is: 'cards' | 'cash' | 'data' | 'mix' | 'gear';
   cash: number;
   data: number;
   /** Whose cards, and how many. */
   id?: CardId;
   n?: number;
+  /** G12: the piece of gear, as src/lab/gear/piece.ts packs it; `n` alike. */
+  g?: number;
 }
 
 /** The crate on the bench: opened, nothing taken yet. It is kept as it was first seen. */
@@ -47,12 +50,15 @@ export interface Bay {
 }
 
 const CARD = /^[rw]\d$/;
+const MOST_ALIKE = Math.max(...Object.values(GEAR));
 
 function thing(v: unknown): Thing | null {
   if (!isRec(v)) return null;
   const [cash, data, n] = [count(v.cash), count(v.data), count(v.n)];
   if (cash === null || data === null) return null;
   if (v.is === 'cards') return n && CARD.test(String(v.id)) ? { is: 'cards', cash, data, id: v.id as CardId, n } : null;
+  if (v.is === 'gear')
+    return n && n <= MOST_ALIKE && unpack(v.g) ? { is: 'gear', cash, data, g: v.g as number, n } : null;
   return v.is === 'cash' || v.is === 'data' || v.is === 'mix' ? { is: v.is, cash, data } : null;
 }
 

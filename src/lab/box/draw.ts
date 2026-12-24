@@ -5,12 +5,13 @@
 import type { Save } from '../../meta';
 import { VEHICLES } from '../../sim/ladder';
 import { type Lab, lab } from '../core/run';
-import { price } from '../core/price';
+import { classOf, price } from '../core/price';
 import type { BoxKind, CardId } from '../core/state';
 import type { Purse } from '../core/wallet';
+import { pack, roll } from '../gear/piece';
 import { room } from '../mods/stars';
 import { type Bay, type Thing, WEAPONS } from './bay';
-import { CARDS, CASH, DATA, MINE, PITY, SPARE } from './table';
+import { CARDS, CASH, DATA, GEAR, MINE, PITY, SPARE } from './table';
 
 /** What the rest of the lab has to say about a crate. */
 export interface Env {
@@ -18,10 +19,13 @@ export interface Env {
   cards: boolean;
   /** Cards more in each. */
   extra: number;
+  /** G12: the gear store is open: an iron crate or a safe has gear in it. */
+  gear?: boolean;
 }
 export const envOf = (save: Save, now: number, l: Lab = lab): Env => ({
   cards: l.open(save, 'mods', now),
   extra: Math.max(0, Math.round(l.sum(save, now).boxCards)),
+  gear: l.open(save, 'gear', now),
 });
 
 /** Numbers in [0, 1) for crate `no` (mulberry32). */
@@ -62,8 +66,23 @@ function whose(save: Save, b: Bay, kind: BoxKind): CardId | null {
   return open.length ? open[Math.floor(any * open.length)] : null;
 }
 
+/** The gear in crate `b.no`, and which of the cash (1) and the data (2) makes room for it. Its own numbers, so what
+ *  the crate has besides stays what it was. */
+function gearIn(save: Save, b: Bay, kind: BoxKind): { t: Thing; at: number } {
+  const rng = rolls(b.seed ^ 0x5ea1, b.no);
+  const at = rng() < 0.5 ? 1 : 2;
+  return { t: { is: 'gear', cash: 0, data: 0, g: pack(roll(classOf(save), rng)), n: GEAR[kind] }, at };
+}
+
 /** The three things in the crate the bay has next, which is of `kind`. */
 export function draw(save: Save, b: Bay, kind: BoxKind, env: Env): Thing[] {
+  const things = base(save, b, kind, env);
+  if (!env.gear || !GEAR[kind]) return things;
+  const { t, at } = gearIn(save, b, kind);
+  return things.map((x, i) => (i === at ? t : x));
+}
+
+function base(save: Save, b: Bay, kind: BoxKind, env: Env): Thing[] {
   const size = CARDS[kind] / CARDS.paper;
   const cash: Thing = { is: 'cash', cash: price(save, CASH * size), data: 0 };
   const data: Thing = { is: 'data', cash: 0, data: DATA * size };
@@ -79,8 +98,9 @@ export function draw(save: Save, b: Bay, kind: BoxKind, env: Env): Thing[] {
   return [{ is: 'cards', cash: 0, data: 0, id, n }, cash, data];
 }
 
-/** What taking `t` pays now: cards past the last star are cash (another crate, or a star, may have come first). */
+/** What taking `t` pays now, the gear packed: cards past the last star are cash (another crate, or a star, may have come first). */
 export function worth(save: Save, t: Thing): Purse {
+  if (t.g !== undefined) return { gear: Array.from({ length: t.n ?? 1 }, () => t.g as number) };
   if (!t.id || !t.n) return { cash: t.cash, data: t.data };
   const n = Math.min(t.n, room(save, t.id));
   return { cash: t.cash + price(save, SPARE) * (t.n - n), data: t.data, cards: n ? { [t.id]: n } : {} };

@@ -145,7 +145,7 @@ export class RaceRun {
     loadRoads(save.reborn + (save.tier === TIERS.length - 1 ? 1 : 0));
     const opts = raceOpts(save, flow.lineUp(this.p.len));
     this.lab = RaceRun.text(opts, isFinale(save.cup));
-    const side = !bot && (flow.free !== null || !!flow.daily);
+    const side = !bot && ((flow.free !== null && !flow.free.rally) || !!flow.daily); // G12: no ghost on a rally
     if (side && flow.free) ghostHook.road?.(opts);
     this.world = new World(opts);
     this.live = new World(structuredClone(opts));
@@ -253,7 +253,7 @@ export class RaceRun {
     const nem = w.chase || free || daily ? null : save.feud.nemesis;
     // the daily's twist is the day's, and it pays no purse: "this week · prize ×1.25" would be two lies
     // T11: an event run is a free race with no stake, and its twist pays nothing extra: the event's name and its twist
-    const ev = free?.ev;
+    const ev = free?.ev ?? free?.rally;
     const extra = ev
       ? w.mutator
         ? t(`mut_${w.mutator}`)

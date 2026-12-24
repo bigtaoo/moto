@@ -8,9 +8,12 @@ import { DIVISIONS } from '../../sim/ladder';
 import type { Finish, Rules } from '../core/dept';
 import { BOX_KINDS, type BoxKind, coreOf, hasPart } from '../core/state';
 import { give, type Purse, takeBoxes } from '../core/wallet';
+import { classOf } from '../core/price';
+import { grant, grantPieces } from '../gear/grant';
+import { type Piece, unpack } from '../gear/piece';
 import { type Bay, bayOf, newSeed, type Out } from './bay';
 import { draw, type Env, rideCard, worth } from './draw';
-import { BEST_FIRST, EVERY } from './table';
+import { BEST_FIRST, EVERY, TITLE_GEAR } from './table';
 
 export type Boxes = Partial<Record<BoxKind, number>>;
 
@@ -57,7 +60,15 @@ export function take(save: Save, pick: number | 'all'): Purse[] | null {
   if (!out || !things?.length) return null;
   const paid = things.map((t) => {
     const p = worth(save, t);
-    give(save, p, pick === 'all' ? 'box.ad' : 'box');
+    const { gear = [], ...rest } = p;
+    const src = pick === 'all' ? 'box.ad' : 'box';
+    if (gear.length)
+      grantPieces(
+        save,
+        gear.map(unpack).filter((x): x is Piece => x !== null),
+        src,
+      );
+    else give(save, rest, src);
     return p;
   });
   const cards = out.things.find((t) => t.is === 'cards');
@@ -104,6 +115,7 @@ export const rules: Rules = {
     const paper = Math.floor(b.toward / EVERY);
     b.toward -= paper * EVERY;
     if (paper || won.iron) give(save, { boxes: { ...won, paper } }, 'box');
+    if (won.safe) grant(save, TITLE_GEAR, classOf(save), 'box.title');
     collect(save);
   },
   dot: (s) => waiting(s as Save),

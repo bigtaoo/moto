@@ -8,7 +8,7 @@ import { countAd, labAdLeft } from '../../adCap';
 import { gameNow } from '../../clock';
 import { cue } from '../../cues';
 import { event } from '../../funnel';
-import { wordsOf } from '../../i18n/lab';
+import { loadWords, wordsOf } from '../../i18n/lab';
 import type { BoxKey } from '../../i18n/lab/box/en.box';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import { bayOf, type Out } from '../../lab/box/bay';
@@ -60,12 +60,19 @@ export function open(host: Host): void {
       event('ad_offer', { placement: 'box_all' });
     }
     back();
-    if (out.things.some((t) => t.id && wantsRivals(t.id)))
-      void loadRivals().then(() => {
-        // their pictures and names came late: only the plates still waiting for a tap are drawn again
-        const at = body.querySelectorAll<HTMLElement>('[data-pick]');
-        if (bayOf(save).no === no) out.things.forEach((t, i) => (at[i].innerHTML = thingHtml(save, worth(save, t))));
-      });
+    const late: Promise<unknown>[] = [];
+    if (out.things.some((t) => t.id && wantsRivals(t.id))) late.push(loadRivals());
+    if (out.things.some((t) => t.g !== undefined)) late.push(loadWords('gear'));
+    if (late.length)
+      void Promise.all(late).then(
+        () => {
+          // their pictures and names came late: only the plates still waiting for a tap are drawn again
+          const at = body.querySelectorAll<HTMLElement>('[data-pick]');
+          if (bayOf(save).no === no && at.length)
+            out.things.forEach((t, i) => (at[i].innerHTML = thingHtml(save, worth(save, t))));
+        },
+        () => {},
+      );
   }
 
   /** The ad for all three. An ad that does not pay leaves the crate as it was. */
