@@ -59,7 +59,7 @@ vi.mock('../saveBoot', async () => {
 });
 vi.mock('../shopping', () => ({ counted: () => [] }));
 vi.mock('../haptics', () => ({ setHaptics: () => undefined }));
-vi.mock('../i18n', () => ({ loadLang: () => Promise.resolve(), t: (k: string) => k }));
+vi.mock('../i18n', () => ({ loadLang: () => Promise.resolve(), t: (k: string) => k, getLang: () => 'en' }));
 vi.mock('../lazy', () => ({ load: () => Promise.resolve(null) }));
 vi.mock('../platform', () => ({
   initPlatform: () => Promise.resolve(),

@@ -42,7 +42,7 @@ export interface ClassRules {
   rain?: boolean;
   /** Night: the thugs are out from the start, in pairs, all with bats (threats.ts). */
   night?: boolean;
-  /** Two bosses in a cup's last race (stunts.ts `crownTwin`). The race's options ask for it: src/raceOpts.ts. */
+  /** Two bosses in a cup's last race (classParts.ts `crownTwin`). The race's options ask for it: src/raceOpts.ts. */
   two?: boolean;
   /** A mutator in every race, not the week's one in four (fun.ts `standing`): src/raceOpts.ts again. */
   twist?: boolean;

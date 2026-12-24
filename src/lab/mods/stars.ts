@@ -4,7 +4,7 @@
 import type { Save } from '../../meta';
 import { type CardId, coreOf, count, isRec } from '../core/state';
 
-/** Cards of the second to the sixth star. The simulator's table is held to these (scripts/grow/mods.ts). */
+/** Cards of the second to the sixth star. The simulator takes these (scripts/grow/mods.ts). */
 export const STAR_CARDS: readonly number[] = [4, 20, 50, 110, 240];
 export const MOST_STARS = STAR_CARDS.length + 1;
 

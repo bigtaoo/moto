@@ -1,9 +1,9 @@
 // G19: the crash tower's numbers (docs/养成系统方案.md §6.3). The growth simulator reads the same ones
 // (scripts/grow/tower.ts), and scripts/grow/towerClear.ts has a bot climb them.
 
-import { CLASSES } from '../../sim/classes';
 import { RACE_LEN } from '../../sim/config';
 import { TIERS } from '../../sim/ladder';
+import { ladder } from '../core/climb';
 import type { BoxKind } from '../core/state';
 
 export const FLOORS = 200;
@@ -37,24 +37,14 @@ const TOP = 1.4;
 /** What the week's ten give when the tenth is cleared, on top of the data and the cards of each. */
 export const WEEK_GEAR = 1;
 
+const LADDER = ladder(FLOORS, PER_CLASS, TOP);
 /** The class and the season floor `n` (from 1) is ridden at. */
-export function cellOf(n: number): { cls: number; tier: number } {
-  const top = CLASSES.length - 1;
-  const cls = Math.min(top, Math.floor((n - 1) / PER_CLASS));
-  const span = cls === top ? FLOORS - cls * PER_CLASS : PER_CLASS;
-  return { cls, tier: Math.min(2, Math.floor(((n - 1 - cls * PER_CLASS) / span) * 3)) };
-}
+export const { cellOf } = LADDER;
 
-/** The power floor `n` asks for: the class's first cup at its first floor, a step more each up to the next class's.
- *  Past the top (201-210) the week's ten. */
+/** The power floor `n` asks for. Past the top (201-210) the week's ten. */
 export function askedFor(n: number): number {
   if (n > FLOORS) return Math.round(askedFor(FLOORS) * (1 + OVER + UP * (n - FLOORS - 1)));
-  const { cls } = cellOf(n);
-  const { foe } = CLASSES[cls];
-  const last = cls === CLASSES.length - 1;
-  const to = last ? foe[foe.length - 1] * TOP : CLASSES[cls + 1].foe[0];
-  const step = (n - 1 - cls * PER_CLASS) / (last ? FLOORS - cls * PER_CLASS - 1 : PER_CLASS);
-  return Math.round(foe[0] * (to / foe[0]) ** step);
+  return Math.round(LADDER.asks(n));
 }
 
 /** What floor `n`'s rivals are worth, to be put against the player's attack and defence: the power asked for, as it is.

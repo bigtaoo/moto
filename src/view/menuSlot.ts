@@ -7,7 +7,7 @@
 
 import type { Menu, MenuActions, MenuSettings } from './menu';
 import { LazySlot } from '../lazySlot';
-import { withLate } from '../lazy';
+import { withLate } from '../i18n/late';
 
 type Mode = 'pause' | 'settings';
 type Ask = [on: true, s: MenuSettings | undefined, mode: Mode];

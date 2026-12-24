@@ -5,7 +5,7 @@ import { CLASSES } from '../../sim/classes';
 import type { WeaponKind } from '../../sim/config';
 import type { Mutator } from '../../sim/fun';
 import { DIVISIONS } from '../../sim/ladder';
-import { dice } from '../rally/route';
+import { dice } from '../../dice';
 import { BOSS_EVERY, cellOf, FLOORS, WEEKLY } from './table';
 
 export type Kind =

@@ -12,7 +12,7 @@ import { money, num, ord, t } from '../../i18n';
 import { className, coreWord, loadWords, wordsOf } from '../../i18n/lab';
 import type { LeagueKey } from '../../i18n/lab/league/en.league';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
-import { loadLate, tl } from '../../i18n/late';
+import { loadLate } from '../../i18n/late';
 import type { Host } from '../../lab/core/dept';
 import { power } from '../../lab/core/power';
 import { lab, type LabEnd } from '../../lab/core/run';
@@ -25,7 +25,6 @@ import { load } from '../../lazy';
 import type { Save } from '../../meta';
 import { classRoad } from '../../names';
 import { LEAGUE_PAINTS } from '../../wardrobe';
-import { weekEnd } from '../../weekly';
 import { icon } from '../icons';
 import { lookName, swatch } from '../lookArt';
 import { loadRoads } from '../sceneryLoad';
@@ -35,6 +34,7 @@ import { pieceTile } from './gearArt';
 import { badge, ladder } from './leagueArt';
 import { loadTitle, titleOf } from './playerTitle';
 import { makeRows } from './rows';
+import { weekEnds } from './weekEnds';
 
 const w = wordsOf<LeagueKey>('league');
 
@@ -114,9 +114,8 @@ export function leagueHtml(save: Save, last: Last | null, done: R.Done | null, a
   const at = R.placeOf(p, now);
   const mine = power(lab, save, now);
   const asks = askedFor(p.g);
-  const hours = Math.max(0, Math.floor((weekEnd(p.w) - now) / 3_600_000));
   return `<div class="lglead">${done ? doneHtml(done) : ''}${last ? lastHtml(last) : ''}
-      <div class="lghead">${badge(p.g)}<div><b>${groupName(p.g)}</b><span>${at ? `${place(at)} / ${FIELD}` : w('none')}</span><small>${tl('wkEnds', { d: Math.floor(hours / 24), h: hours % 24 })}</small></div></div>
+      <div class="lghead">${badge(p.g)}<div><b>${groupName(p.g)}</b><span>${at ? `${place(at)} / ${FIELD}` : w('none')}</span><small>${weekEnds(p.w, now)}</small></div></div>
       <div class="lgpower ${mine >= asks ? 'ok' : 'short'}"><span>${w('asks')} <b>${num(asks)}</b></span><span>${w('yours')} <b>${num(mine)}</b></span></div>
       <button class="primary lggo">${w('go', { n: p.n + 1 })}</button>
       <div class="lgroad"><span>${classRoad(meet.div, cls, tier)} · ${className(cls)}</span><b>${w('win', { n: money(R.racePay(p.g, meet.div, 1)) })}</b></div>

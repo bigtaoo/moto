@@ -17,6 +17,7 @@
 //
 // scripts/grow/measure.ts runs it a few hundred times over and keeps the answers in probe.tsv.
 
+import '../../src/sim/classParts'; // the class rules, which come with the lab (classSlot.ts)
 import { pathToFileURL } from 'node:url';
 import { botInput } from '../../src/sim/bot';
 import { capped, PLAIN, through } from '../../src/sim/build';

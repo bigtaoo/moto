@@ -1,7 +1,7 @@
 // G12: the rally's rules (docs/养成系统方案.md §6.2): setting off, a stage finished or left, a mod picked, a slip bought
 // back with an ad, the end. The page (src/view/lab/rallyPage.ts) only calls these; nothing here stores the save.
 
-import { countAd, labAdLeft } from '../../adCap';
+import { labAdLeft } from '../../adCap';
 import { rebornPay } from '../../career';
 import { gameNow } from '../../clock';
 import { stakes } from '../../free';
@@ -158,7 +158,7 @@ export function finish(
   return { at, div, lv: r.lv, place: e.place, ok, cash, gear, cursed };
 }
 
-/** The ad has been watched: one slip back, once a run. */
+/** The ad has been watched: one slip back, once a run. The page counts the ad (src/view/lab/labAd.ts). */
 export const canSave = (save: Save): boolean => {
   const { run } = rallyOf(save);
   return !!run && dry(run) && !run.ad && labAdLeft(save, 'rally_card');
@@ -166,7 +166,6 @@ export const canSave = (save: Save): boolean => {
 export function revive(save: Save): boolean {
   const { run } = rallyOf(save);
   if (!run || !canSave(save)) return false;
-  countAd(save, 'rally_card');
   run.ad = true;
   run.slips = 1;
   return true;
@@ -251,5 +250,10 @@ export const rules: Rules = {
   first(save: LabSave) {
     rallyOf(save);
   },
-  dot: (save) => (hasPart(save as Save, 'rally') && rallyOf(save).run ? 1 : 0),
+  // one of three mods is to be taken, or a won run's prizes. A stage that is only to be ridden is no dot
+  // (src/lab/core/dept.ts `dot`)
+  dot(save) {
+    const run = hasPart(save as Save, 'rally') ? rallyOf(save).run : null;
+    return run && (picking(run) || run.at >= T.STAGES) ? 1 : 0;
+  },
 };

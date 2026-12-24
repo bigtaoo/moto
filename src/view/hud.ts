@@ -15,7 +15,7 @@ import { Tags } from './hudtags';
 import { HudHint, type Hint } from './hudHint';
 import { t, money } from '../i18n';
 import { LazySlot } from '../lazySlot';
-import { withLate } from '../lazy';
+import { withLate } from '../i18n/late';
 import { handleOf, me, mine, nameOf } from './me';
 import '../style.coach.css';
 

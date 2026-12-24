@@ -63,6 +63,12 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 900,
     rolldownOptions: {
+      // §3.3.213: a module imported both ways stays where the static import puts it and the dynamic one fetches
+      // nothing. That is a slip somebody means to know about, so it stops the build rather than scroll past
+      onLog(level, log, next) {
+        if (log.code === 'INEFFECTIVE_DYNAMIC_IMPORT') throw new Error(log.message);
+        next(level, log);
+      },
       output: {
         codeSplitting: {
           groups: [
@@ -100,7 +106,8 @@ export default defineConfig({
             // needs no line here. Pages and rows (src/view/lab/) and words split by their dynamic imports.
             // core/price.ts stays out (§3.3.208): the garage's prices need it on the first screen, and in here it
             // would bring all of the lab with it, 12 kB. The two tables the core reads from a department are in
-            // (§3.3.211): in the department's chunk they made a ring with this one (scripts/checkBundle.mjs)
+            // (§3.3.211): in the department's chunk they made a ring with this one (scripts/checkBundle.mjs). So are
+            // the classes' rules in the sim (§3.3.213), which only its core/build.ts asks for
             {
               name: 'labWords',
               test: /[\\/]src[\\/]i18n[\\/]lab\.ts$/,
@@ -108,7 +115,7 @@ export default defineConfig({
             },
             {
               name: 'lab',
-              test: /[\\/]src[\\/]lab[\\/](core[\\/](?!price\.)[^\\/]+|\w+[\\/]index|crew[\\/]table|licence[\\/]numbers)\.ts$/,
+              test: /[\\/]src[\\/]lab[\\/](core[\\/](?!price\.)[^\\/]+|\w+[\\/]index|crew[\\/]table|licence[\\/]numbers)\.ts$|[\\/]src[\\/]sim[\\/](classParts|puddles|wrongWay)\.ts$/,
               includeDependenciesRecursively: false,
             },
             {

@@ -31,8 +31,9 @@ import { SPONSOR_HATS, SPONSOR_PAINTS } from '../../wardrobe';
 import { icon } from '../icons';
 import { lookArt, lookName } from '../lookArt';
 import { openPage } from '../subpage';
+import { offer, watch } from './labAd';
 import { extraText, goalText, mark, NAMES, spbar, w } from './sponsorArt';
-import { offer, purseHtml, watch, wirePurse } from './sponsorPurse';
+import { purseHtml, wirePurse } from './sponsorPurse';
 
 /** One free swap a day (design §5.5); the slot's own cap (src/adCap.ts) is wider. */
 const freeSwap = (save: LabSave): boolean => adsToday(save, 'deal_swap') < 1 && labAdLeft(save, 'deal_swap');
@@ -108,16 +109,13 @@ export function open(host: Host): void {
       const { swap, free } = b.dataset;
       b.onclick = () => {
         if (free) {
-          b.disabled = true;
-          void watch(
-            host,
-            'deal_swap',
-            () => freeSwap(save),
-            () => swapDeal(save, free as DealKind, true),
-          ).then(() => {
-            draw();
-            host.changed();
-          });
+          void watch(save, 'deal_swap', at, () => freeSwap(save) && swapDeal(save, free as DealKind, true)).then(
+            (ok) => {
+              if (ok) cue('coin');
+              draw();
+              host.changed();
+            },
+          );
         } else if (swapDeal(save, swap as DealKind)) {
           cue('coin');
           host.changed();

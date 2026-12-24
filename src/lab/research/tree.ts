@@ -3,6 +3,7 @@
 // save: the growth simulator (scripts/grow/research.ts) runs on the same functions.
 
 import type { Add } from '../core/dept';
+import { climb } from '../core/climb';
 import { priceAt } from '../core/price';
 
 /** What a race did, as far as crash data goes. */
@@ -108,7 +109,7 @@ export type Basics = Readonly<Record<Line, number>>;
 
 /** Level `n` (from 1) of a line's last node, in cash and data. */
 export const basicCost = (n: number): { cash: number; data: number } => ({
-  cash: Math.round(priceAt(BASIC.cash, LAYER_CLASS[LAYERS - 1]) * BASIC.grows ** (Math.min(MOST_BASIC, n) - 1)),
+  cash: Math.round(climb(priceAt(BASIC.cash, LAYER_CLASS[LAYERS - 1]), BASIC.grows, n - 1, MOST_BASIC - 1)),
   data: BASIC.data,
 });
 

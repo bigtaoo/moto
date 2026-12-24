@@ -63,7 +63,7 @@ export interface RaceFacts {
 }
 
 interface Achievement {
-  /** i18n keys `a_<id>` (the name) and `ad_<id>` (what to do). */
+  /** late words `a_<id>` (the name) and `ad_<id>` (what to do), src/i18n/late.ts. */
   id: string;
   pay: number;
   got: (s: Save, r?: RaceFacts) => boolean;

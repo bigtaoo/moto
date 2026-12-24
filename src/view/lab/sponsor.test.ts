@@ -53,7 +53,8 @@ class Box {
   querySelector(cls: string): Button | null {
     return this.#html.includes(` ${cls.slice(1)}"`) ? this.#button(cls, {}) : null;
   }
-  querySelectorAll(): Button[] {
+  querySelectorAll(sel = ''): Button[] {
+    if (sel === 'button') return [...this.buttons.values()];
     return [...this.#html.matchAll(/data-(swap|free)="(\w+)"/g)].map(([, a, k]) => this.#button(a + k, { [a]: k }));
   }
 }

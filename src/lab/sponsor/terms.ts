@@ -3,6 +3,7 @@
 // imported, so the simulator (scripts/grow/sponsor.ts) signs the very same papers.
 
 import { CHAIN_LINKS } from '../../daily';
+import { climb } from '../core/climb';
 
 /** The sponsors in order, by what they sell: tape, helmets, insurance, noodles, bolts, foam. The class (D is
  *  0) each one signs in. */
@@ -71,7 +72,7 @@ export const goalOf = (d: Deal): number => GOALS[d.k][d.z];
 /** Contracts on the board, and new ones a day. A swap starts at this share of a first prize and doubles. */
 export const BOARD = { slots: 3, perDay: 6, swap: 0.15 } as const;
 export const swapPrice = (first: number, swaps: number): number =>
-  Math.max(10, Math.round((first * BOARD.swap * 2 ** Math.min(20, swaps)) / 10) * 10);
+  Math.max(10, Math.round(climb(first * BOARD.swap, 2, swaps, 20) / 10) * 10);
 
 /** What a race did, as the contracts count it: the week's numbers (src/raceTally.ts) and the falls. */
 export interface Counts {

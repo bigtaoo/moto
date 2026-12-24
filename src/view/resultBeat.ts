@@ -5,7 +5,7 @@
 // buttons work under it the whole time.
 
 import { icon } from './icons';
-import { t, money, type Key } from '../i18n';
+import { money } from '../i18n';
 import { tl, type LateKey } from '../i18n/late';
 import type { News } from '../unlocks';
 import { GARAGE_TAB, sysName } from './sysNames';
@@ -69,7 +69,7 @@ export class Beats {
     }
     // the achievements first: they paid, and a player who taps on early should still meet them
     for (const a of res.ach.slice(this.achTold))
-      this.queue.push({ label: tl('beatAch'), name: `${icon('star')} ${t(`a_${a.id}` as Key)}`, pay: a.pay });
+      this.queue.push({ label: tl('beatAch'), name: `${icon('star')} ${tl(`a_${a.id}` as LateKey)}`, pay: a.pay });
     this.achTold = res.ach.length;
     if (fresh) this.queue.push(...res.news.map(told));
     if (this.running || !this.queue.length) return;

@@ -8,6 +8,7 @@
 
 import type { Mutator } from './sim/fun';
 import type { WeaponKind } from './sim/config';
+import { spin } from './dice';
 import { dayOf } from './metrics';
 import { weekOf } from './weekly';
 import { liveOf, type Live } from './live';
@@ -37,13 +38,6 @@ export const RECIPES: readonly Recipe[] = [
 ];
 const STEP = 3; // coprime with the eight: a walk, not a hash, so no week repeats the last
 
-/** A small stir of the week's number, for the parts that should not walk in step. */
-function stir(w: number, salt: number): number {
-  let h = (Math.imul(w, 2654435761) + Math.imul(salt, 40503)) >>> 0;
-  h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9) >>> 0;
-  return (h ^ (h >>> 13)) >>> 0;
-}
-
 export interface EventWeek {
   /** The UTC week it belongs to (src/weekly.ts `weekOf`). */
   w: number;
@@ -60,7 +54,7 @@ const mod = (a: number, n: number): number => ((a % n) + n) % n;
 
 /** The event of week `w`: 3-5 days, ending as the week ends. */
 export function eventOf(w: number): EventWeek {
-  const days = 3 + (stir(w, 1) % 3);
+  const days = 3 + (spin(w, 1) % 3);
   const to = 7 * w + 4; // the next week's Monday: week w starts on day 7w - 3
   return {
     w,
@@ -68,7 +62,7 @@ export function eventOf(w: number): EventWeek {
     from: to - days,
     to,
     days,
-    seed: (stir(w, 2) % 99991) + 1,
+    seed: (spin(w, 2) % 99991) + 1,
   };
 }
 

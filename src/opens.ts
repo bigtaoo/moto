@@ -37,7 +37,7 @@ export const LOBBY_AT = 4;
 export const labOpen = (save: Pick<Save, 'races'>): boolean => save.races >= LOBBY_AT;
 
 /** The same for the departments of the lab. One that is not here opens by a rule of its own (`Rules.open`,
- *  src/lab/core/dept.ts), and one that is not built yet has no place anywhere (src/lab/core/run.ts `open`). */
+ *  src/lab/core/dept.ts); one without a page has no place anywhere (src/lab/core/run.ts `open`). */
 export const DEPT_AT: Partial<Record<DeptId, number>> = {
   box: 2,
   lobby: LOBBY_AT,

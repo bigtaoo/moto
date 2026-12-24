@@ -23,7 +23,6 @@ export const WORDS: Record<ResearchKey, string> = {
   step: '{line} 第{t}層（{r}/5）',
   needLevels: '第{t}層：第{u}層をあと{n}レベル',
   needClass: '第{t}層の開放条件：{c}',
-  later: '第{a}～{b}層は次のライセンスとともに開放',
   topMax: '最高速はこの級の上限に到達。加速とハンドリングはまだ伸びる。',
   done: '全15層コンプリート',
   // G22

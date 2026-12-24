@@ -175,13 +175,6 @@ describe('the week’s ten', () => {
       ],
     });
   });
-
-  it('light the dot in the lobby until the week is begun', () => {
-    const at = WEEK * 7 * 86_400_000 + 5 * 86_400_000;
-    const dot = (s: Save) => rules.dot?.(s as LabSave, at);
-    expect(dot(make({ s: '11' }))).toBe(0);
-    expect(dot(top(0, 1))).toBe(1);
-  });
 });
 
 describe('a page closed on a floor', () => {

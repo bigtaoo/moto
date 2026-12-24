@@ -191,7 +191,7 @@ if (import.meta.env.DEV || BOT)
       replay: () => JSON.stringify(d.race.recorder.finish(d.race.world)),
       /** Sim (x, y, z) in the bent, hilly world the view draws, so a tool can put a camera somewhere by hand. */
       worldAt,
-      /** G01: a crash-lab department's page, by its directory's name; the way in until the lobby has one (G09). */
+      /** G01: a crash-lab department's page, by its directory's name, if it is open to this save: for tools. */
       lab: (id: DeptId) => load('lab', () => import('./lab/core/open')).then((m) => m?.openDept(id, d.save, app)),
       /** T16: a multiplayer race (quick, create or a room code); the last desync report, if any. */
       mp,

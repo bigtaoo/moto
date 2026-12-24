@@ -6,39 +6,23 @@ import { gameNow } from '../../clock';
 import { dailyScore } from '../../dailyDay';
 import { type Free, freeHook } from '../../free';
 import type { Save } from '../../meta';
-import { storeSave } from '../../meta';
-import { dayOf } from '../../metrics';
-import { labEnd, tallyLater } from '../../raceEnd';
 import type { SideCtx } from '../../sideRaces';
 import type { World } from '../../sim/world';
-import { raceDay } from '../../tomorrow';
-import type { Add } from '../core/dept';
-import { lab, type LabEnd } from '../core/run';
+import { addsNow, type Show, sideOver } from '../core/sideEnd';
 import { type Dummy, fieldOf, meetOf } from './field';
 import { leagueOpts } from './ride';
 import { type Done, finish } from './rules';
 import { leagueOf } from './state';
 
-/** A race is over: `end` has the departments' rows, `home` leaves for the title. */
-export type Show = (done: Done, end: Promise<LabEnd | null>, home: () => void) => void;
-
-/** What the departments give the player now, without the names. */
-const addsNow = (save: Save): Add[] => lab.adds(save, gameNow()).map((a) => a.add);
-
-function over(c: SideCtx, w: World, falls: number, week: number, show: Show): void {
+function over(c: SideCtx, w: World, falls: number, week: number, show: Show<Done>): void {
   const { save } = c;
-  const now = gameNow();
-  const done = finish(save, { w: week, div: w.divIndex, place: w.player.place, pts: dailyScore(w, falls).total, now });
-  raceDay(save, dayOf(now), 'event');
-  storeSave(save);
-  tallyLater(save, w, falls);
-  const end = labEnd(save, 'league', { w, falls, paid: done.cash });
-  c.shown();
-  show(done, end, c.home);
+  const pts = dailyScore(w, falls).total;
+  const done = finish(save, { w: week, div: w.divIndex, place: w.player.place, pts, now: gameNow() });
+  sideOver(c, 'league', done, { w, falls }, show);
 }
 
 /** Ride the week's next race. `name` is what the race's pill says, `who` a dummy's name for its tag. False: the game is elsewhere. */
-export function ride(save: Save, on: { name: string; who: (d: Dummy) => string; show: Show }): boolean {
+export function ride(save: Save, on: { name: string; who: (d: Dummy) => string; show: Show<Done> }): boolean {
   const p = leagueOf(save);
   const week = p.w; // it counts for this one, whenever it ends
   const meet = meetOf(week, p.g, p.n);

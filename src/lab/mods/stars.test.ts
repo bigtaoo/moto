@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { STAR_CARDS as SIMULATED } from '../../../scripts/grow/mods';
 import { parseSave } from '../../meta';
 import { room, STAR_CARDS, starsOf } from './stars';
 
 const save = (mods: unknown, cards = {}) => parseSave(JSON.stringify({ v: 7, lab: { mods, core: { cards } } }));
 
 describe('stars', () => {
+  // the numbers themselves (docs/养成系统方案.md §5.3): the hundred hours were measured with them, and a change of one
+  // has to be made there too. The simulator takes this very table, so to hold the two together says nothing (§3.3.213)
   it('are the ones the hundred hours were measured with', () => {
-    expect(STAR_CARDS).toEqual(SIMULATED);
+    expect(STAR_CARDS).toEqual([4, 20, 50, 110, 240]);
+    expect(STAR_CARDS.reduce((a, b) => a + b)).toBe(424);
   });
 
   it('are one to six whatever the save says', () => {

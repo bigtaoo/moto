@@ -12,7 +12,7 @@
 import { total } from '../../src/lab/core/build';
 import type { Add } from '../../src/lab/core/dept';
 import { powerOf } from '../../src/lab/core/power';
-import { dice } from '../../src/lab/rally/route';
+import { dice } from '../../src/dice';
 import { type Floor, floorOf, towerFloor } from '../../src/lab/tower/floors';
 import { judge, newTally, note } from '../../src/lab/tower/judge';
 import { floorOpts } from '../../src/lab/tower/ride';

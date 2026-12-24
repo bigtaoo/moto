@@ -23,7 +23,6 @@ export const WORDS: Record<ResearchKey, string> = {
   step: '{line} {t}층 ({r}/5)',
   needLevels: '{t}층: {u}층에서 {n}레벨 더 필요',
   needClass: '{t}층 개방 조건: {c}',
-  later: '{a}~{b}층은 다음 면허와 함께 열립니다',
   topMax: '최고 속도가 이 급의 한도입니다. 가속과 조향은 계속 오릅니다.',
   done: '15개 층 모두 완료',
   // G22

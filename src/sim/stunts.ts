@@ -3,8 +3,7 @@
 
 import * as C from './config';
 import * as RC from './roadConfig';
-import { BOWL, TAUNT, BOSS, BOSS_MOVE } from './fun';
-import { Prng } from './rng';
+import { BOWL, TAUNT, BOSS } from './fun';
 import { clamp, type Rider } from './types';
 import type { World } from './world';
 import { knockOff } from './combat';
@@ -74,31 +73,19 @@ export function crownBoss(w: World): void {
   w.boss = b.id;
 }
 
-function crown(b: Rider): void {
+export function crown(b: Rider): void {
   b.boss = true;
   b.hp = b.maxHp = b.maxHp + BOSS.hp;
   b.top += BOSS.top;
   b.aggr = Math.min(1, b.aggr + BOSS.aggr);
 }
 
-/** A second boss (G18b): what World.boss, bossT and bossCd are for the first, and which of the two have been paid for. */
+/** A second boss (G18b; classParts.ts `crownTwin` picks it): what World.boss, bossT and bossCd are for the first, and which of the two have been paid for. */
 export interface Twin {
   id: number;
   bossT: number;
   bossCd: number;
   paid: number[];
-}
-
-/**
- * The second of two bosses, from dice of its own, so the race is otherwise the one with a single boss. It has another move
- * (fun.ts BOSS_MOVE.twin) and starts half a cooldown behind, so the two don't wind up together.
- */
-export function crownTwin(w: World): Twin | undefined {
-  const free = w.riders.filter((r) => !r.isPlayer && !r.thug && !r.ally && !r.boss && r.id !== w.nemesis);
-  if (w.boss < 0 || !free.length) return undefined;
-  const b = free[new Prng(w.seed * 41 + 23).int(free.length)];
-  crown(b);
-  return { id: b.id, bossT: 0, bossCd: Math.round((BOSS_MOVE.cd * C.TICK_HZ) / 2), paid: [] };
 }
 
 /**

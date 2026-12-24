@@ -1,3 +1,4 @@
+import './classParts'; // the class rules, which come with the lab (classSlot.ts)
 import { describe, expect, it } from 'vitest';
 import { PLAIN, through } from './build';
 import { botInput } from './bot';

@@ -11,7 +11,7 @@ import { weekOf } from '../../weekly';
 import { rideCard } from '../box/draw';
 import type { LabSave, Rules } from '../core/dept';
 import { classOf } from '../core/price';
-import { type CardId, hasPart } from '../core/state';
+import type { CardId } from '../core/state';
 import { give } from '../core/wallet';
 import { grant } from '../gear/grant';
 import type { Piece, Rng } from '../gear/piece';
@@ -139,10 +139,4 @@ export const rules: Rules = {
     huntOf(save);
   },
   settle: (save, f) => turn(save as Save, f.now) ?? undefined,
-  // a new boss, until the first run at it
-  dot(save, now) {
-    if (!hasPart(save as Save, 'hunt')) return 0;
-    const p = huntOf(save);
-    return p.w > 0 && (p.w < weekOf(now) || !p.n) ? 1 : 0;
-  },
 };

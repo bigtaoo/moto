@@ -9,6 +9,7 @@ import type { Save } from '../../meta';
 import { give as giveLook } from '../../wardrobe';
 import { newSeed } from '../box/bay';
 import type { LabSave, Rules } from '../core/dept';
+import { climb } from '../core/climb';
 import { price } from '../core/price';
 import { type Lab, lab } from '../core/run';
 import { part } from '../core/state';
@@ -72,7 +73,7 @@ export function buy(save: Save, i: number, shown: Good, now = gameNow(), l: Lab 
 
 /** What new goods cost now. */
 export const redrawCost = (save: LabSave, s: Stock): number =>
-  price(save as Save, REDRAW * REDRAW_GROWS ** Math.min(REDRAW_TOP, s.paid));
+  price(save as Save, climb(REDRAW, REDRAW_GROWS, s.paid, REDRAW_TOP));
 
 /** New goods on the five stalls that cost money: paid for, or free for an ad watched (`ad`), which leaves the price
  *  where it is. `shown` is the market as the page had it. False, and nothing moved: the money is short, or the day

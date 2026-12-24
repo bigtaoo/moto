@@ -4,10 +4,8 @@
 
 import '../../style.box.css';
 import '../../style.market.css';
-import { countAd, labAdLeft } from '../../adCap';
 import { gameNow } from '../../clock';
 import { cue } from '../../cues';
-import { event } from '../../funnel';
 import { money, num, t } from '../../i18n';
 import { loadWords, wordsOf } from '../../i18n/lab';
 import type { BoxKey } from '../../i18n/lab/box/en.box';
@@ -26,7 +24,6 @@ import { FREE_AT } from '../../lab/market/table';
 import { MOST_STARS, STAR_CARDS, starsOf } from '../../lab/mods/stars';
 import type { Save } from '../../meta';
 import { dayOf } from '../../metrics';
-import { rewardedReady, showRewarded } from '../../platform';
 import { icon } from '../icons';
 import { lookArt, lookName } from '../lookArt';
 import { loadRivals } from '../rivalsLoad';
@@ -34,6 +31,7 @@ import { openPage } from '../subpage';
 import { crate, thingHtml, wantsRivals } from './boxArt';
 import { portrait } from './crewArt';
 import { pieceTile } from './gearArt';
+import { adOpen, offer, watch } from './labAd';
 
 const w = wordsOf<MarketKey>('market');
 const place = wordsOf<LobbyKey>('lobby');
@@ -96,8 +94,6 @@ export function marketHtml(save: Save, s: Stock, now: number, ad: boolean, just 
   );
 }
 
-let offered = false;
-
 export function open(host: Host): void {
   const save = host.save as Save;
   const page = openPage(host.app, place('market'), '');
@@ -125,11 +121,8 @@ export function open(host: Host): void {
     const now = gameNow();
     const { stock, fresh } = visit(save, now);
     if (fresh) host.changed(); // what was seen is what will be there after a reload
-    const ad = rewardedReady() && labAdLeft(save, 'market_draw');
-    if (ad && !offered) {
-      offered = true;
-      event('ad_offer', { placement: 'market_draw' });
-    }
+    const ad = adOpen(save, 'market_draw');
+    if (ad) offer('market_draw');
     body.innerHTML = marketHtml(save, stock, now, ad, just);
     const done = (ok: boolean, i = -1): void => {
       if (ok) cue('coin');
@@ -147,11 +140,8 @@ export function open(host: Host): void {
     if (free)
       free.onclick = async () => {
         busy = true;
-        body.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.disabled = true));
-        const paid = await showRewarded('market_draw').catch(() => false);
+        const ok = await watch(save, 'market_draw', body, () => redraw(save, stock, true));
         busy = false;
-        const ok = paid && labAdLeft(save, 'market_draw') && redraw(save, stock, true);
-        if (ok) countAd(save, 'market_draw');
         done(ok);
       };
     fetchFor(stock);

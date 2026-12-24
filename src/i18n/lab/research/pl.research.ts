@@ -23,7 +23,6 @@ export const WORDS: Record<ResearchKey, string> = {
   step: '{line}, warstwa {t} ({r}/5)',
   needLevels: 'Warstwa {t}: jeszcze {n} {n|poziom|poziomy|poziomów} w warstwie {u}',
   needClass: 'Warstwa {t} otwiera się od: {c}',
-  later: 'Warstwy {a}–{b} przyjdą z kolejnymi licencjami',
   topMax: 'Prędkość jest na limicie twojej klasy. Przyspieszenie i prowadzenie nadal rosną.',
   done: 'Wszystkie piętnaście warstw gotowe',
   // G22

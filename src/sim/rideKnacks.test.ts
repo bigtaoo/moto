@@ -1,5 +1,6 @@
 // G17: the licence classes' six rides. Each knack does its one thing, and only for the ride that has it; a race
 // on one of them has a golden hash of its own.
+import './classParts'; // the class rules, which come with the lab (classSlot.ts)
 import { describe, expect, it } from 'vitest';
 import { botInput } from './bot';
 import { PLAIN } from './build';

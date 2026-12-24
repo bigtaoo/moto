@@ -27,16 +27,16 @@ import {
 import { targetFor, tryAttack, resolveAttack, updatePickups } from './combat';
 import { chaseSetup, chaseEnd } from './chase';
 import { contacts } from './contacts';
-import { crownBoss, crownTwin, type Twin } from './stunts';
+import { crownBoss, type Twin } from './stunts';
+import { classParts } from './classSlot';
 import type { Hunt } from './hunt';
 import { hunting } from './hunting';
 import { updateBoss } from './bossMove';
 import { placeHazards, updateHazards } from './hazards';
-import { placePuddles } from './puddles';
 import { CLASS_RULES } from './roads';
 import { MUTATOR, type Mutator } from './fun';
 import { updateTraffic } from './traffic';
-import { openWrongWay, type WrongWay } from './wrongWay';
+import type { WrongWay } from './wrongWay';
 import { updatePatrol } from './patrol';
 import { leaderThreats } from './threats';
 import { openerScuffle, type Scuffle } from './opener';
@@ -213,7 +213,7 @@ export class World {
     const rules = lab && opts.cls && opts.road === undefined ? CLASS_RULES[opts.cls] : {};
     if (rules.rain) (this as { rain?: true }).rain = true;
     if (rules.night) (this as { night?: true }).night = true;
-    if (rules.wrong) (this as { wrong?: WrongWay }).wrong = openWrongWay(this);
+    if (rules.wrong) (this as { wrong?: WrongWay }).wrong = classParts().openWrongWay(this);
     if (opts.wingman && opts.mate && !multi) (this as { mate?: number }).mate = opts.mate;
     if (lab && opts.build) (this as { build?: Build }).build = opts.build;
     this.rookie = multi ? -1 : Math.floor(opts.rookie ?? -1);
@@ -255,11 +255,11 @@ export class World {
       if (!hunting.rules) throw new Error('no hunt'); // its rules are a chunk's: not a race paid as a hunt (§3.3.209)
       (this as { hunt?: Hunt }).hunt = hunting.rules.huntSetup(this, opts.hunt);
     } else if (opts.boss && !this.chase) crownBoss(this);
-    const twin = opts.boss && opts.twin && !multi && !this.hunt ? crownTwin(this) : undefined;
+    const twin = opts.boss && opts.twin && !multi && !this.hunt ? classParts().crownTwin(this) : undefined;
     if (twin) (this as { twin?: Twin }).twin = twin;
     openRoad(this, rk, bats, (lab && opts.arms) || 0);
     placeHazards(this);
-    if (this.rain) placePuddles(this);
+    if (this.rain) classParts().placePuddles(this);
   }
 
   /** The player put someone down with `k`. */

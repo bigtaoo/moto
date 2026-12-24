@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { askedFor, BACK, backFor, OUTGROWN, STAGES, STAKE_TOP } from '../../src/lab/rally/table';
 import { DEPTS } from './depts';
-import { type Race, type State } from './model';
+import type { Race, State } from './model';
 import { play } from './play';
 import { settle } from './rally';
 

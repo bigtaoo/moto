@@ -11,7 +11,7 @@ import { money, num, ord, t } from '../../i18n';
 import { className, coreWord, loadWords, wordsOf } from '../../i18n/lab';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { TowerKey } from '../../i18n/lab/tower/en.tower';
-import { loadLate, tl } from '../../i18n/late';
+import { loadLate } from '../../i18n/late';
 import type { Host } from '../../lab/core/dept';
 import { power } from '../../lab/core/power';
 import { lab, type LabEnd } from '../../lab/core/run';
@@ -22,7 +22,7 @@ import { bits, cleared, starsOf, towerOf } from '../../lab/tower/run';
 import { askedFor, BOSS_EVERY, FLOORS, STAR_STEP, WEEKLY } from '../../lab/tower/table';
 import { load } from '../../lazy';
 import type { Save } from '../../meta';
-import { weekEnd, weekOf } from '../../weekly';
+import { weekOf } from '../../weekly';
 import { icon } from '../icons';
 import { loadRoads } from '../sceneryLoad';
 import { openPage } from '../subpage';
@@ -30,6 +30,7 @@ import { crate } from './boxArt';
 import { pieceTile } from './gearArt';
 import { makeRows } from './rows';
 import { floorName, kindPic, placeOnly, ruleOf, starRules, twist, windowsHtml } from './towerArt';
+import { weekEnds } from './weekEnds';
 
 const w = wordsOf<TowerKey>('tower');
 
@@ -96,10 +97,7 @@ export function towerHtml(save: Save, block: number, at: number, week: number): 
     return `<button class="tolift${d < 0 ? ' dn' : ''}" data-d="${d}" aria-label="${name}"${to < 0 || to > top ? ' disabled' : ''}>${icon('up')}</button>`;
   };
   const now = gameNow();
-  const hours = Math.max(0, Math.floor((weekEnd(week) - now) / 3_600_000));
-  const sign = ten
-    ? tl('wkEnds', { d: Math.floor(hours / 24), h: hours % 24 })
-    : `${num(from)}–${num(from + BOSS_EVERY - 1)}`;
+  const sign = ten ? weekEnds(week, now) : `${num(from)}–${num(from + BOSS_EVERY - 1)}`;
   return `<div class="tobuild"><div class="tosign">${arrow(-1)}<b>${sign}</b>${arrow(1)}</div>${windowsHtml(tw, block, at, R.nextFloor(tw, week), week)}</div>
     <div class="tototal"><b>${icon('star')} ${num(have)} / ${num(FLOORS * 3)}</b>${
       c

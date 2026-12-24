@@ -10,7 +10,7 @@ import type { World } from './world';
 import { crash } from './combat';
 import { bounceOver } from './rideKnacks';
 import { bendDrift } from './corner';
-import { sendWrongWay, wrongLane } from './wrongWay';
+import { classParts } from './classSlot';
 
 const CAR_COLORS = [0xd8d8d8, 0x3f6fb5, 0xb53f3f, 0x2e8b57, 0xe0c040, 0x444a55, 0xf08a30, 0x8a5cc0];
 
@@ -80,7 +80,7 @@ export function updateTraffic(w: World): void {
   const progress = clamp(p.z / w.length, 0, 1);
   const want = w.trafficBase + Math.round(progress * w.trafficExtra);
   const [R, pt] = [w.road, w.patrol];
-  if (w.wrong) sendWrongWay(w, w.wrong);
+  if (w.wrong) classParts().sendWrongWay(w, w.wrong);
   for (const c of w.cars) {
     if (c.speed > 0 || c.cruise > 0) {
       let cap = c.cruise;
@@ -122,7 +122,7 @@ export function updateTraffic(w: World): void {
       const near = pt.active && Math.abs(pt.z - c.z) < reach;
       c.x += clamp((near ? mid : mid + sway(w, c) + wide(w, c)) - c.x, -3 * C.DT, 3 * C.DT);
     } else if (c.speed < 0) {
-      if (c.wrong) c.lane = wrongLane(w, c);
+      if (c.wrong) c.lane = classParts().wrongLane(w, c);
       // an oncoming car squeezes over onto its own shoulder for a security buggy across its path (the buggy can
       // be boxed in by the car it is passing and the rider it is pulling over), then goes back to its lane
       const clear = C.CAR.halfW + LAW.PATROL.halfW + 0.2;

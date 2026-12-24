@@ -10,6 +10,7 @@
 
 import type { Save } from '../meta';
 import { LazySlot } from '../lazySlot';
+import { withLate } from '../i18n/late';
 import type { CupEnd } from '../cup';
 import type { FeudOutcome, Nemesis } from '../feud';
 import type { DailyOutcome } from '../daily';
@@ -106,9 +107,7 @@ export class Results {
   constructor(el: HTMLElement) {
     // the cards' words are in the late table (src/i18n/late.ts), fetched with the chunk; it never fails
     this.slot = new LazySlot('results', () =>
-      Promise.all([import('./resultsScreen'), import('../i18n/late').then((l) => l.loadLate())]).then(
-        ([m]) => new m.ResultsScreen(el),
-      ),
+      withLate(() => import('./resultsScreen'))().then((m) => new m.ResultsScreen(el)),
     );
   }
 

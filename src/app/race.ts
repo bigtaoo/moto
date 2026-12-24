@@ -34,6 +34,7 @@ import { sitting } from '../rebirthRule';
 import { REVENGE_PAY } from '../feud';
 import { usedControl, type SlapCoach, type StartCoach } from '../coach';
 import { t, money } from '../i18n';
+import { tl } from '../i18n/late';
 import { ruleLine, stageLabel } from '../names';
 import * as funnel from '../funnel';
 import type { GameFlow } from '../gameFlow';
@@ -270,7 +271,9 @@ export class RaceRun {
           : ''
         : w.mutator
           ? // G18b: class S has a twist in every race, and only the week's own pays
-            t(purseUp(save.cup, w) ? 'mutPill' : 'ruleHouse', { name: t(`mut_${w.mutator}`) })
+            purseUp(save.cup, w)
+            ? t('mutPill', { name: t(`mut_${w.mutator}`) })
+            : tl('ruleHouse', { name: t(`mut_${w.mutator}`) })
           : '';
     // the boss of the cup's last race
     const n = Math.round(BOSS.pay * w.div.prize);
@@ -278,14 +281,14 @@ export class RaceRun {
       ev || daily || w.boss < 0
         ? ''
         : w.twin
-          ? t('ruleTwin', { n })
+          ? tl('ruleTwin', { n })
           : `${t('bossPill', { n })}${cupRaces(save.cup) > 1 ? ` · ${t('x2pts')}` : ''}`;
     // G18a: and the licence class's rules, before the race they change
     const rules = ruleLine(extra, [
       boss,
-      w.rain && t('ruleRain'),
-      w.night && t('ruleNight'),
-      w.wrong && t('ruleWrong'),
+      w.rain && tl('ruleRain'),
+      w.night && tl('ruleNight'),
+      w.wrong && tl('ruleWrong'),
     ]);
     // a free race is nobody's cup: the stage's name and the stake, not "race 1 of 4" (3.3.69)
     const league = w.chase

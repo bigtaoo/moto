@@ -1,6 +1,5 @@
-// The progression tables of docs/平衡表.md, a draft until the departments are built (G00). The classes come from
-// src/sim/classes.ts, the rest from the models of the growth simulator; the card that builds a department points
-// its table at the game's own numbers.
+// The progression tables of docs/平衡表.md, (G00). The classes come from src/sim/classes.ts, the rest from
+// the growth simulator (scripts/grow/), which takes the game's own tables wherever a department has one.
 
 import { CAP, DROPS, levelPrice, MAIN, MOTOR, PER_LEVEL, QUALITY, REROLL, USEFUL } from '../../scripts/grow/gear';
 import { FAIR, SKIP } from '../../scripts/grow/licence';
@@ -36,7 +35,7 @@ const levels = (c: number): number => {
 };
 
 export const growTables = (): string[] => [
-  '## 养成（草稿，G00）',
+  '## 养成（G00）',
   '',
   '方案见 [养成系统方案.md](养成系统方案.md)。执照的对手倍率和极速是游戏里的数（`src/sim/classes.ts`）；其余是成长模拟器用的数（`scripts/grow/`），奖金、档位价和升级线直接用游戏里的（§3.3.208）。跑出来的结果（到达时间、每档末的战力、钱的账）在方案 §3.2、§3.5、§3.6，用 `npx tsx scripts/grow-sim.ts --full` 重算。',
   '',

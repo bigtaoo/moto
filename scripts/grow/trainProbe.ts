@@ -9,6 +9,7 @@
 //
 // Down, the hands do what a player does: lean the body at the nearest rider (the bot alone never does).
 
+import '../../src/sim/classParts'; // the class rules, which come with the lab (classSlot.ts)
 import { botInput } from '../../src/sim/bot';
 import { CLASSES, LAB_TOP } from '../../src/sim/classes';
 import { TICK_HZ } from '../../src/sim/config';

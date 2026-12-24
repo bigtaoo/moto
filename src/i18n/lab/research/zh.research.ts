@@ -23,7 +23,6 @@ export const WORDS: Record<ResearchKey, string> = {
   step: '{line}第 {t} 层（{r}/5）',
   needLevels: '第 {t} 层：第 {u} 层再买 {n} 级',
   needClass: '第 {t} 层要求：{c}',
-  later: '第 {a}–{b} 层随后面的执照开放',
   topMax: '极速已到本档上限，加速和操控还能继续涨。',
   done: '十五层全部完成',
   // G22

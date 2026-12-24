@@ -15,7 +15,8 @@ import type { GameFlow, Over } from '../gameFlow';
 import type { Save } from '../meta';
 import type { shopActions } from '../shopping';
 import * as funnel from '../funnel';
-import { load, withLate } from '../lazy';
+import { load } from '../lazy';
+import { withLate } from '../i18n/late';
 import { LAB_FROM, labHook } from '../raceOpts';
 import type { Showcase } from '../view/showcase';
 

@@ -1,6 +1,7 @@
 // The flea market: six stalls a day, the first one free (docs/养成系统方案.md §5.9), on the game's own table
 // (src/lab/market/table.ts, G15).
 
+import { climb } from '../../src/lab/core/climb';
 import * as T from '../../src/lab/market/table';
 import { DEPT_AT } from '../../src/opens';
 import { count, source } from '../../src/wardrobe';
@@ -64,7 +65,7 @@ export const market: Dept = {
     if (!out.length)
       out.push({
         sink: '集市',
-        cash: T.REDRAW * PRICE[s.cls] * T.REDRAW_GROWS ** Math.min(T.REDRAW_TOP, m.paid),
+        cash: climb(T.REDRAW * PRICE[s.cls], T.REDRAW_GROWS, m.paid, T.REDRAW_TOP),
         power: false,
         rank: 2.5,
         take: () => {

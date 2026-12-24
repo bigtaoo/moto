@@ -24,8 +24,8 @@ export function onPage(name: DeptId, app: HTMLElement): void {
   setPage(`lab_${name}`, () => up.length > under);
 }
 
-/** Open the page of `id` over `app`; `redraw` when it has changed the save. False: not built, or a chunk did
- *  not come. */
+/** Open the page of `id` over `app`; `redraw` when it has changed the save. False: it has no page, is not
+ *  open to this save, or a chunk did not come. */
 export async function openDept(
   id: DeptId,
   save: Save,

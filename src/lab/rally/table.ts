@@ -1,9 +1,9 @@
 // G12: the rally's numbers (docs/养成系统方案.md §6.2). The growth simulator reads the same ones
 // (scripts/grow/rally.ts), and scripts/grow/rallyClear.ts has a bot ride them.
 
-import { CLASSES } from '../../sim/classes';
 import { RACE_LEN } from '../../sim/config';
 import { TIERS } from '../../sim/ladder';
+import { ladder } from '../core/climb';
 
 /** Stages in a run, each this much of a cup race. */
 export const STAGES = 8;
@@ -38,22 +38,12 @@ export const PER_LEVEL = 0.1;
 /** Runs of a week kept. */
 export const KEEP = 5;
 
+const LADDER = ladder(LEVELS, PER_CLASS);
 /** The class and the season level `lv` (from 1) is ridden at. */
-export function cellOf(lv: number): { cls: number; tier: number } {
-  const cls = Math.min(CLASSES.length - 1, Math.floor((lv - 1) / PER_CLASS));
-  const span = cls === CLASSES.length - 1 ? LEVELS - cls * PER_CLASS : PER_CLASS;
-  return { cls, tier: Math.min(2, Math.floor(((lv - 1 - cls * PER_CLASS) / span) * 3)) };
-}
+export const { cellOf } = LADDER;
 
-/** The power level `lv` asks for: a tenth over its class, and a step more each level up to the next class's. */
-export function askedFor(lv: number): number {
-  const { cls } = cellOf(lv);
-  const { foe } = CLASSES[cls];
-  const last = cls === CLASSES.length - 1;
-  const to = last ? foe[foe.length - 1] : CLASSES[cls + 1].foe[0];
-  const step = (lv - 1 - cls * PER_CLASS) / (last ? LEVELS - cls * PER_CLASS - 1 : PER_CLASS);
-  return Math.round(foe[0] * (to / foe[0]) ** step * HARDER);
-}
+/** The power level `lv` asks for: a tenth over its class. */
+export const askedFor = (lv: number): number => Math.round(LADDER.asks(lv) * HARDER);
 
 /**
  * How many times over a stake on level `lv` is paid at the power `mine` (§3.3.205). A level held back until it is

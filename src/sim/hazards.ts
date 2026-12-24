@@ -6,7 +6,7 @@ import { HAZARD, OIL, CONE } from './fun';
 import type { Hazard, Rider, Side } from './types';
 import type { World } from './world';
 import { ROAD_HAZARD } from './roads';
-import { PUDDLE, wade } from './puddles';
+import { classParts } from './classSlot';
 import { crash } from './combat';
 import { knack } from './seats';
 import { RIDE } from './rideKnacks';
@@ -262,7 +262,7 @@ export function updateHazards(w: World): void {
   for (const r of w.riders) {
     if (r.state !== 'ride' || r.airT > 0) continue;
     const h = puddleAt(w, r.x, r.z);
-    if (h) wade(w, r, sure(w, r));
+    if (h) classParts().wade(w, r, sure(w, r));
     else r.wet = 0;
   }
 }
@@ -272,5 +272,5 @@ export function grip(w: World, r: Rider): { grip: number; carry: number } | null
   if (sure(w, r)) return null;
   const h = patchAt(w, r.x, r.z);
   if (h) return H[h.kind as 'leaves' | 'ice'];
-  return w.rain && puddleAt(w, r.x, r.z) ? PUDDLE : null;
+  return w.rain && puddleAt(w, r.x, r.z) ? classParts().PUDDLE : null;
 }

@@ -120,7 +120,7 @@ function basicRow(save: Save, line: Line, tree: Tree): string {
   return buyRow(save, line, LAYERS + 1, w('basic'), at, gains(now, basicStep(line, n + 1), false), basicCost(n + 1));
 }
 
-/** What the next locked layer waits for: levels in the one under it, a class, or a hall that is not built. */
+/** What the next locked layer waits for: levels in the one under it, or a class. */
 function lockLine(line: Line, tree: Tree, cls: number): string {
   const at = nextShut(tree[line], cls);
   if (at === null) return openLayers(tree[line], cls).length ? '' : `<p class="rslock">${w('done')}</p>`;
@@ -129,9 +129,7 @@ function lockLine(line: Line, tree: Tree, cls: number): string {
   const say =
     'need' in why
       ? w('needLevels', { t: at, n: why.need, u: at - 1 })
-      : lab.shell('licence')
-        ? w('needClass', { t: at, c: className(why.cls) })
-        : w('later', { a: at, b: LAYERS });
+      : w('needClass', { t: at, c: className(why.cls) });
   return `<p class="rslock">${icon('lock')} <span>${say}</span></p>`;
 }
 

@@ -15,6 +15,7 @@ import type { Hud } from './hud';
 import type { Controls } from './input';
 import type { Stage } from './stage';
 import { load } from '../lazy';
+import { loadLate, withLate } from '../i18n/late';
 import { need } from './dom';
 
 /** What the pause menu and the page chrome need to reach back into the game. */
@@ -75,15 +76,19 @@ export function wireMenu(w: Wiring): void {
     // the words arrive in their own chunk, so the screens redraw once it is here (3.3.39)
     lang: (l) => {
       change.lang(w.save(), l);
-      void loadLang(l ?? platform.language()).then(() => w.relocalize());
+      // §3.3.213: a class road's name is a late word, so the title is drawn again with those in
+      void loadLang(l ?? platform.language())
+        .then(() => loadLate())
+        .then(() => w.relocalize());
     },
     home: w.home,
     // S11: the second page comes in its own chunk, with its words
     more: (card, offRoad) => {
       // its words are the late table's (src/i18n/late.ts), fetched with it: until then they would read English
-      void load('moreOpts', () =>
-        Promise.all([import('./moreOpts'), import('../i18n/late').then((l) => l.loadLate())]),
-      ).then((m) => m?.[0].drawMore(card, w.save(), offRoad));
+      void load(
+        'moreOpts',
+        withLate(() => import('./moreOpts')),
+      ).then((m) => m?.drawMore(card, w.save(), offRoad));
     },
   };
 }

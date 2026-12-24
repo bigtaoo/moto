@@ -1,6 +1,7 @@
 // G18b: what the last four licence classes ride under: two bosses, a mutator in every race, cars coming the wrong
 // way, and in Legend the lot; the three new roads' hazards; whose weapon put whom down; and the crew's own ways of
 // riding as a teammate. A race in each class has a golden hash of its own.
+import './classParts'; // the class rules, which come with the lab (classSlot.ts)
 import { describe, expect, it } from 'vitest';
 import { PLAIN, through } from './build';
 import { botInput } from './bot';

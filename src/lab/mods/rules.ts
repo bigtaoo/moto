@@ -12,6 +12,7 @@ import type { ModsKey } from '../../i18n/lab/mods/en.mods';
 import type { Save } from '../../meta';
 import type { RaceIn } from '../../raceOpts';
 import type { Adds, ArmAdds, Rules, Step } from '../core/dept';
+import { climb } from '../core/climb';
 import { classOf, price, priceAt } from '../core/price';
 import { type CardId, isRec, part } from '../core/state';
 import { can, type Purse, spend } from '../core/wallet';
@@ -71,7 +72,7 @@ export function costOf(id: CardId, to: number, cls = classFor(id)): Purse {
 
 /** What plate `to` of any ride or weapon costs in cash, at the player's own class. */
 export const plateCash = (save: Save, to: number): number =>
-  Math.round(price(save, PLATE.cash) * PLATE.grows ** (Math.min(MOST_PLATES, to) - 1));
+  Math.round(climb(price(save, PLATE.cash), PLATE.grows, to - 1, MOST_PLATES - 1));
 
 /** What plate `to` of `id` costs: its own cards, and the cash. */
 export const plateCost = (save: Save, id: CardId, to: number): Purse => ({

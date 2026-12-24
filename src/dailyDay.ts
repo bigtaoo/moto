@@ -2,17 +2,11 @@
 // challenge (src/dailyRace.ts) that depends on nothing but the sim. T12 (§3.3.132) lifted it out so the
 // collector (server/) can bundle it and replay a run to check its score without the save, names or i18n.
 
+import { spin } from './dice';
 import * as L from './sim/ladder';
 import { MUTATORS, type Mutator } from './sim/fun';
 import type { World } from './sim/world';
 import type { WorldOpts } from './sim/types';
-
-/** The day's number, stirred, so that two days running are neither the same race nor neighbouring stages. */
-function spin(day: number, salt: number): number {
-  let h = (Math.imul(day, 2654435761) + Math.imul(salt, 40503)) >>> 0;
-  h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9) >>> 0;
-  return (h ^ (h >>> 13)) >>> 0;
-}
 
 /** Which stage a day is run at, and the twist it is run under. The same for every player on that day. */
 /**

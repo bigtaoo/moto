@@ -1,5 +1,5 @@
 // The nine questions of docs/养成系统方案.md §3.4, asked of finished lives (G00). A check needs some departments
-// to mean anything: with those not built it does not run, so a wave is judged on what is in it.
+// to mean anything: a life lived without those (`--wave 1`) is not asked it.
 
 import { CLASS_NAMES, PER_HOUR, type State } from './model';
 import { classRows, longestWalls, walls } from './rows';

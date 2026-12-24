@@ -111,6 +111,7 @@ describe('the day’s best and its pay', () => {
         time: 30,
         flair: { near: 0, best: 0 },
         div: { name: 'X' },
+        divIndex: 0,
         mutator: null,
       } as never,
       0,

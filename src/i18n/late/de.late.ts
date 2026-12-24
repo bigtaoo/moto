@@ -1,5 +1,6 @@
 // S13
 import type { LateTable } from './en.late';
+import { CAREER } from './de.career';
 import { LOOKS } from './de.looks';
 
 export const LATE: LateTable = {
@@ -485,4 +486,5 @@ export const LATE: LateTable = {
   hz_tug: 'Gepäckzug',
   hz_cup: 'Riesentasse',
   hz_sled: 'Testschlitten',
+  ...CAREER,
 };

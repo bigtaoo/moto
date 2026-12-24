@@ -3,21 +3,14 @@
 
 import { gameNow } from '../../clock';
 import { type Free, freeHook } from '../../free';
-import { type Save, storeSave } from '../../meta';
-import { dayOf } from '../../metrics';
-import { labEnd, tallyLater } from '../../raceEnd';
+import type { Save } from '../../meta';
 import type { SideCtx } from '../../sideRaces';
 import type { World } from '../../sim/world';
-import { raceDay } from '../../tomorrow';
-import type { Add } from '../core/dept';
-import { lab, type LabEnd } from '../core/run';
+import { addsNow, type Show, sideOver } from '../core/sideEnd';
 import { huntOpts } from './ride';
 import { type Done, finish } from './rules';
 import { huntOf } from './state';
 import { BAR, BOSSES, bossIn } from './table';
-
-/** A run is over: `end` has the departments' rows, `home` leaves for the title. */
-export type Show = (done: Done, end: Promise<LabEnd | null>, home: () => void) => void;
 
 /** The bar over the road (src/view/lab/huntBar.ts). */
 export interface Bar {
@@ -33,10 +26,8 @@ export interface On {
   who: string;
   /** Put the bar up, full. */
   bar(hp: number): Bar;
-  show: Show;
+  show: Show<Done>;
 }
-
-const addsNow = (save: Save): Add[] => lab.adds(save, gameNow()).map((a) => a.add);
 
 /** Ride the week's next run. False: the game is elsewhere. */
 export function ride(save: Save, on: On): boolean {
@@ -51,15 +42,9 @@ export function ride(save: Save, on: On): boolean {
     if (!bar || !h) return c.home();
     bar.off();
     bar = null;
-    const now = gameNow();
     const { score, bars, blows, bumps } = h;
-    const done = finish(c.save, { w: week, lv, score, bars, blows, bumps, falls }, now);
-    raceDay(c.save, dayOf(now), 'event');
-    storeSave(c.save);
-    tallyLater(c.save, w, falls);
-    const end = labEnd(c.save, 'hunt', { w, falls, paid: done.cash });
-    c.shown();
-    on.show(done, end, c.home);
+    const done = finish(c.save, { w: week, lv, score, bars, blows, bumps, falls }, gameNow());
+    sideOver(c, 'hunt', done, { w, falls }, on.show);
   };
   const f: Free = {
     div,

@@ -2,6 +2,7 @@
 // first-screen bundle, so it is kept to this.
 
 import { load } from '../lazy';
+import { loadLate } from '../i18n/late';
 import type { Stage } from './stage';
 
 type Scenery = typeof import('./scenery');
@@ -35,5 +36,5 @@ export function loadScenery(on: Stage): Promise<void> {
 export const loadRoads = async (cls: number, races = 1): Promise<void> => {
   if (!races) return;
   await wait;
-  await Promise.all([mod?.lateReady, cls && mod?.loadPacks(cls)]);
+  await Promise.all([mod?.lateReady, cls && mod?.loadPacks(cls), cls && loadLate()]); // §3.3.213: and its name
 };

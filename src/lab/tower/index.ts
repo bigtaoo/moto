@@ -1,4 +1,4 @@
-// G19: the crash tower. Rules, page and the race's part load when they are wanted. `ready` opens the door.
+// G19: the crash tower. Rules, page and the race's part load when they are wanted.
 
 import type { Shell } from '../core/dept';
 

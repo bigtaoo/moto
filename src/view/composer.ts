@@ -10,17 +10,7 @@
 // was: beats 1 and 3 peaked 5.3 dB over 2 and 4, and a ladder of five renders put the blame on the
 // oom-pah bounce rather than the tuba's volume. They chose the end of the ladder, so the tuba is gone.
 
-/** A small seeded generator (mulberry32): the same seed, the same tune. */
-function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { stream } from '../dice';
 
 type Voice = 'lead' | 'arp' | 'kick' | 'snare' | 'hat';
 export interface Note {
@@ -71,7 +61,7 @@ export interface TuneOpts {
 }
 
 export function compose({ seed, boss }: TuneOpts): Song {
-  const r = rng(seed * 2654435761 + 1);
+  const r = stream(seed * 2654435761 + 1);
   const pick = <T>(xs: readonly T[]): T => xs[Math.floor(r() * xs.length)];
   const mode = boss || r() < 0.45 ? 'minor' : 'major';
   const scale = mode === 'major' ? MAJOR : MINOR;
@@ -219,7 +209,7 @@ export class Renderer {
   private sq = 0;
   private pk = 0;
   private gain = 0;
-  private noise = rng(7);
+  private noise = stream(7);
   constructor(
     private readonly song: Song,
     private readonly sr: number,

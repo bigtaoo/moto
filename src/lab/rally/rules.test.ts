@@ -1,6 +1,7 @@
 // G12: a run from setting off to its end: what each stage pays, what a slip costs, what is left after a page is closed
 // in the middle of it, and that nothing of it stays behind.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { countAd } from '../../adCap';
 import { parseSave, type Save } from '../../meta';
 import { PRIZE } from '../../sim/config';
 import { stage } from '../../sim/ladder';
@@ -304,6 +305,7 @@ describe('the ad', () => {
       expect(R.canSave(s)).toBe(i < 3);
       expect(R.revive(s)).toBe(i < 3);
       if (i < 3) {
+        countAd(s, 'rally_card');
         expect(runOf(s)).toMatchObject({ slips: 1, ad: true });
         ride(s, 5);
         expect(R.revive(s)).toBe(false);
@@ -445,12 +447,15 @@ describe('the week’s best', () => {
 });
 
 describe('the department', () => {
-  it('starts with no level, and has a dot while a run waits', () => {
+  it('starts with no level, and has a dot while an offer waits to be picked from (§3.3.213)', () => {
     const s = parseSave(null);
     expect(R.rules.dot?.(s as never, NOW)).toBe(0);
     R.rules.first?.(s as never, NOW);
     expect(rallyOf(s)).toMatchObject({ clear: 0, run: null });
     R.start(s, 1, 0, NOW);
+    expect(R.rules.dot?.(s as never, NOW)).toBe(0);
+    R.setOff(s);
+    R.finish(s, { place: 1, falls: 0, pts: 1000 });
     expect(R.rules.dot?.(s as never, NOW)).toBe(1);
   });
 });

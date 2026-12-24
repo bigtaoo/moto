@@ -188,16 +188,12 @@ describe('a week turned over', () => {
 
 describe('the department', () => {
   const at = (s: Save) => s as unknown as LabSave;
-  it('turns the week at any race’s settlement and adds no line to its cards', () => {
+  it('turns the week at any race’s settlement and adds no line to its cards, nor a dot (§3.3.213)', () => {
     const s = make();
-    expect(R.rules.dot?.(at(s), NOW)).toBe(0);
+    expect(R.rules.dot).toBeUndefined();
     R.rules.first?.(at(s), NOW as never);
-    expect(R.rules.dot?.(at(s), NOW)).toBe(0);
     expect(R.rules.settle?.(at(s), { now: NOW } as never)).toBeUndefined();
-    expect(R.rules.dot?.(at(s), NOW)).toBe(1);
-    run(s, 10);
-    expect(R.rules.dot?.(at(s), NOW)).toBe(0);
-    expect(R.rules.dot?.(at(s), weekEnd(W))).toBe(1);
+    expect(huntOf(s).w).toBe(W);
   });
 
   it('reads any save there is', () => {

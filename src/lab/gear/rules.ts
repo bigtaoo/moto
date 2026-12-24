@@ -11,6 +11,7 @@ import { wordsOf } from '../../i18n/lab';
 import type { GearKey } from '../../i18n/lab/gear/en.gear';
 import type { Save } from '../../meta';
 import type { Add, Rules, Step } from '../core/dept';
+import { climb } from '../core/climb';
 import { classOf, price } from '../core/price';
 import { hasPart } from '../core/state';
 import { spend } from '../core/wallet';
@@ -211,7 +212,7 @@ export function enhance(save: Save, slot: number, n = 1): boolean {
 // ---- lines
 
 /** What rolling a line of `p` again costs. */
-export const rollPrice = (save: Save, p: Piece): number => price(save, REROLL * REROLL_GROWS ** p.washes);
+export const rollPrice = (save: Save, p: Piece): number => price(save, climb(REROLL, REROLL_GROWS, p.washes));
 
 /** Roll line `i` of the piece at `at` again: something else, and none it has already. False: no such line, or no cash. */
 export function reroll(save: Save, at: At, i: number, rng: Rng = Math.random): boolean {

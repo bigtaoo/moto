@@ -1,5 +1,6 @@
 // S13: English, the source of every late key (src/i18n/late.ts). Same rules as en.ts: `{name}`, money `${n}`.
 
+import { CAREER_EN } from './en.career';
 import { LOOKS_EN } from './en.looks';
 
 export const LATE_EN = {
@@ -483,6 +484,7 @@ export const LATE_EN = {
   hz_tug: 'Baggage train',
   hz_cup: 'Giant teacup',
   hz_sled: 'Test sled',
+  ...CAREER_EN,
 };
 
 export type LateKey = keyof typeof LATE_EN;

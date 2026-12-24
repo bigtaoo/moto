@@ -23,7 +23,6 @@ export const WORDS: Record<ResearchKey, string> = {
   step: '{line}, lapis {t} ({r}/5)',
   needLevels: 'Lapis {t}: {n} level lagi di lapis {u}',
   needClass: 'Lapis {t} terbuka di: {c}',
-  later: 'Lapis {a}–{b} menyusul bersama lisensi berikutnya',
   topMax: 'Kecepatan sudah di batas kelasmu. Akselerasi dan kemudi masih naik.',
   done: 'Kelima belas lapis selesai',
   // G22

@@ -11,7 +11,7 @@ import { money, num } from '../../i18n';
 import { className, coreWord, loadWords, wordsOf } from '../../i18n/lab';
 import type { HuntKey } from '../../i18n/lab/hunt/en.hunt';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
-import { loadLate, tl } from '../../i18n/late';
+import { loadLate } from '../../i18n/late';
 import type { Host } from '../../lab/core/dept';
 import { power } from '../../lab/core/power';
 import { lab, type LabEnd } from '../../lab/core/run';
@@ -34,13 +34,13 @@ import { load } from '../../lazy';
 import type { Save } from '../../meta';
 import { classRoad, riderLabel, stageName } from '../../names';
 import { ROSTER } from '../../sim/config';
-import { weekEnd } from '../../weekly';
 import { icon } from '../icons';
 import { loadRoads } from '../sceneryLoad';
 import { openPage } from '../subpage';
 import { pieceTile } from './gearArt';
 import { poster, rail } from './huntArt';
 import { makeRows } from './rows';
+import { weekEnds } from './weekEnds';
 
 const w = wordsOf<HuntKey>('hunt');
 
@@ -98,11 +98,10 @@ export function huntHtml(save: Save, last: R.Paid | null, done: R.Done | null): 
   const { who, div, road } = BOSSES[b];
   const mine = power(lab, save, now);
   const asks = askedFor(p.lv);
-  const hours = Math.max(0, Math.floor((weekEnd(p.w) - now) / 3_600_000));
   const where = road === undefined ? classRoad(div, cls, tier) : stageName(0, 0, 0, 0, road);
   const next = bossIn(p.w + 1);
   return `<div class="hulead">${done ? doneHtml(done) : ''}${last ? paidHtml(w('last'), last) : ''}
-      <div class="huhead">${poster(who, b === EXAMINER)}<div><b>${bossName(b)}</b><span class="hulv${p.up ? ' up' : ''}">${w('lv', { n: p.lv })}${p.up ? icon('up') : ''}</span><small>${tl('wkEnds', { d: Math.floor(hours / 24), h: hours % 24 })}</small></div></div>
+      <div class="huhead">${poster(who, b === EXAMINER)}<div><b>${bossName(b)}</b><span class="hulv${p.up ? ' up' : ''}">${w('lv', { n: p.lv })}${p.up ? icon('up') : ''}</span><small>${weekEnds(p.w, now)}</small></div></div>
       ${p.up && !p.n ? `<div class="hunote huup">${w('up')}</div>` : ''}
       <div class="hupower ${mine >= asks ? 'ok' : 'short'}"><span>${w('asks')} <b>${num(asks)}</b></span><span>${w('yours')} <b>${num(mine)}</b></span></div>
       <button class="primary hugo">${w('go', { n: p.n + 1 })}</button>

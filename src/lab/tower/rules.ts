@@ -7,7 +7,6 @@ import { event } from '../../funnel';
 import type { Save } from '../../meta';
 import { PRIZE } from '../../sim/config';
 import * as L from '../../sim/ladder';
-import { weekOf } from '../../weekly';
 import { rideCard } from '../box/draw';
 import type { LabSave, Rules } from '../core/dept';
 import type { BoxKind, CardId } from '../core/state';
@@ -155,10 +154,5 @@ function reward(save: Save, done: Done, rng: Rng): void {
 export const rules: Rules = {
   first(save: LabSave) {
     towerOf(save);
-  },
-  // the week's ten, once the top has been reached, until the first of them is cleared
-  dot(save, now) {
-    const t = towerOf(save);
-    return cleared(t) === T.FLOORS && !weekly(t, weekOf(now)) ? 1 : 0;
   },
 };

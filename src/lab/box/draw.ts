@@ -3,6 +3,7 @@
 // next one to unlock, the weapons, and whoever is in the crew, each until it has all the cards its sixth star needs.
 // Once every one of them has, the cards are for the ride or the weapon in use, to be plated with (G22).
 
+import { rolls } from '../../dice';
 import { armsShown, rideShown } from '../../garageRules';
 import type { Save } from '../../meta';
 import { VEHICLES } from '../../sim/ladder';
@@ -37,17 +38,6 @@ export const envOf = (save: Save, now: number, l: Lab = lab): Env => ({
   gear: l.open(save, 'gear', now),
   crew: mates(save, now, l),
 });
-
-/** Numbers in [0, 1) for crate `no` (mulberry32). */
-function rolls(seed: number, no: number): () => number {
-  let a = (seed ^ Math.imul(no + 1, 0x9e3779b1)) >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), a | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export const rideCard = (save: Save): CardId => `r${save.garage.cur}`;
 

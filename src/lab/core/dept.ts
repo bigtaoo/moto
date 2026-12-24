@@ -159,7 +159,9 @@ export interface Rules {
   add?(save: LabSave, now: number, race?: RaceIn): Adds;
   /** What can be bought next, cheapest first; three are plenty. Pure. */
   next?(save: LabSave, now: number): Step[];
-  /** How many things wait to be picked up or bought: the red dot (0: none). Pure, never stored. */
+  /** The red dot: how many things are there to take for nothing, or upgrades with all they cost in hand (0: none).
+   *  §3.3.213: this and nothing else. That a way to race is open, or its week new, is no dot; nor is one more of the
+   *  gear store's 400 small levels, which nearly always is to be had. Pure, never stored. */
   dot?(save: LabSave, now: number): number;
 }
 

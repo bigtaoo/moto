@@ -1,5 +1,6 @@
 // G17: the licence classes' five weapons, and what a weapon's own stars do. Each kind does its one thing; stars go
 // with the weapon and not with the rider; a race on each has a golden hash of its own.
+import './classParts'; // the class rules, which come with the lab (classSlot.ts)
 import { describe, expect, it } from 'vitest';
 import { ARM, onRoad } from './armKnacks';
 import { type ArmBuild, type ArmFx, NEW_ARMS, type NewArm } from './arms';

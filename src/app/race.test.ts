@@ -3,6 +3,7 @@
 // talk) is a stand-in. What is checked: a build lines the race up from the save and the flow, the tick feeds
 // the world the player's input (or the bot's) and none once the race is over, the race's end is heard once,
 // and an event that throws in the reaction does not stop the tick.
+import '../sim/classParts'; // the class rules, which come with the lab (classSlot.ts)
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseSave, type Save } from '../meta';
 import type { RallyRide } from '../free';
@@ -51,7 +52,8 @@ vi.mock('../view/audio', () => ({
 }));
 vi.mock('../funnel', () => ({ tutorialStep: (s: string) => h.steps.push(s) }));
 vi.mock('../lazy', () => ({
-  load: (what: string) => {
+  load: (what: string, imp: () => unknown) => {
+    if (what.startsWith('late.')) return imp(); // the late words are the real ones
     h.loads.push(what);
     return Promise.resolve(null);
   },
@@ -62,7 +64,7 @@ import { netOpts } from '../net/opts';
 import { seatRider } from '../sim/seats';
 import { me } from '../view/me';
 import { labHook } from '../raceOpts';
-import { t } from '../i18n';
+import { loadLate, tl } from '../i18n/late';
 
 function hud() {
   const log: string[] = [];
@@ -305,7 +307,9 @@ describe('RaceRun', () => {
   });
 
   // G18b: what the pill over the countdown says of a licence class's rules (src/names.ts ruleLine cuts it short)
-  it('names the class rules before the race they change, and the prize only where it is paid', () => {
+  it('names the class rules before the race they change, and the prize only where it is paid', async () => {
+    await loadLate();
+    expect(tl('ruleWrong')).not.toBe('');
     /** The rules' half of the pill, for race `race` of a four-race cup in class `cls`. */
     const pill = (cls: number, race: number, lineUp?: (f: GameFlow) => void): string => {
       labHook.block = () => ({ cls });
@@ -324,15 +328,15 @@ describe('RaceRun', () => {
         labHook.block = undefined;
       }
     };
-    const head = (key: 'ruleTwin' | 'ruleWrong' | 'ruleNight' | 'ruleRain') => t(key).split(':')[0];
+    const head = (key: 'ruleTwin' | 'ruleWrong' | 'ruleNight' | 'ruleRain') => tl(key).split(':')[0];
     expect(pill(0, 0)).toBe(''); // class D has no rule
     expect(pill(0, 3)).toContain('·'); // one boss, and the double points
     expect(pill(3, 0)).toBe('');
     expect(pill(3, 3)).toContain(head('ruleTwin'));
-    expect(pill(4, 0)).toContain(t('ruleHouse', { name: '' }).trim());
-    expect(pill(4, 1)).not.toContain(t('ruleHouse', { name: '' }).trim()); // the week's own race, which pays
+    expect(pill(4, 0)).toContain(tl('ruleHouse', { name: '' }).trim());
+    expect(pill(4, 1)).not.toContain(tl('ruleHouse', { name: '' }).trim()); // the week's own race, which pays
     expect(pill(4, 1)).toContain('1.25');
-    expect(pill(5, 0)).toBe(t('ruleWrong'));
+    expect(pill(5, 0)).toBe(tl('ruleWrong'));
     const all = pill(6, 3);
     for (const k of ['ruleTwin', 'ruleWrong', 'ruleNight', 'ruleRain'] as const) expect(all).toContain(head(k));
     // the daily has the day's twist and nobody's boss

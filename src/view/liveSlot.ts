@@ -4,7 +4,8 @@
 // days away has a gift waiting (src/view/welcomePage.ts). Neither fetches anything for a new player. S19
 // (§3.3.146) adds `giftCheck`: yesterday's race left tomorrow's gift for today (src/view/giftPage.ts).
 
-import { load, withLate } from '../lazy';
+import { load } from '../lazy';
+import { withLate } from '../i18n/late';
 import { welcomeOpen } from '../opens';
 import { dayOf } from '../metrics';
 import { gameNow } from '../clock';

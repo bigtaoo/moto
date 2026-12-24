@@ -1,4 +1,4 @@
-// G20: the dummy league. Rules, page, row and the race's part load when they are wanted. `ready` opens the door.
+// G20: the dummy league. Rules, page, row and the race's part load when they are wanted.
 
 import type { Shell } from '../core/dept';
 

@@ -46,15 +46,20 @@ const INTO = {
   wall: 'intoWall',
   oil: 'intoOil',
   cow: 'intoCow',
+} as const;
+/** §3.3.213: what only the class roads have is in the late words, and so is G17's suitcase. */
+const INTO_LATE = {
+  bag: 'intoBag',
   lift: 'intoLift',
   puddle: 'intoPuddle',
   tug: 'intoTug',
   sled: 'intoSled',
   wrong: 'intoWrong',
 } as const;
-/** What a rival was made to fall over; G17's suitcase is in the late words. */
+const has = <T extends object>(map: T, key: PropertyKey): key is keyof T => key in map;
+/** What a rival was made to fall over. */
 const into = (c: ShoveInto): string =>
-  c === 'bag' ? tl('intoBag', { n: C.SHOVE_BONUS }) : t(INTO[c], { n: C.SHOVE_BONUS });
+  has(INTO, c) ? t(INTO[c], { n: C.SHOVE_BONUS }) : tl(INTO_LATE[c], { n: C.SHOVE_BONUS });
 const FELL = {
   ko: 'knockedOff',
   car: 'wipeout',
@@ -62,19 +67,23 @@ const FELL = {
   cones: 'cones',
   oil: 'slipped',
   cow: 'moo',
+  bag: 'slipped',
+} as const;
+const FELL_LATE = {
   lift: 'crashLift',
   puddle: 'crashPuddle',
-  bag: 'slipped',
   tug: 'crashTug',
   sled: 'crashSled',
   wrong: 'crashWrong',
 } as const;
+type Fall = keyof typeof FELL | keyof typeof FELL_LATE;
+const fell = (c: Fall): string => (has(FELL, c) ? t(FELL[c]) : tl(FELL_LATE[c]));
 
 /** T10: real seconds of slow motion as the player crosses the line (§3.3.126: about 0.65 s on the clock). */
 const FINISH_SLOW = 1;
 
 /** T10: how hard a fall throws the player, 0..1: a car always all the way, a hit or a wall by the speed. */
-function knockPower(cause: keyof typeof FELL, speed: number): number {
+function knockPower(cause: Fall, speed: number): number {
   if (cause === 'car' || cause === 'wrong') return 1;
   if (cause === 'oil' || cause === 'cones' || cause === 'puddle' || cause === 'bag') return 0;
   return Math.max(0, Math.min(1, (speed - 18) / 14));
@@ -187,7 +196,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         buzz([45, 40, 90]);
         view.shake(0.8);
         view.flash(1);
-        hud.flash(t(FELL[e.cause]), 'bad');
+        say(hud, 'flash', fell(e.cause), 'bad');
         // the tumbling body can be steered into riders: say so while someone is there to hit
         if (
           bowlTips < 2 &&
@@ -304,7 +313,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       if (e.rider === me()) {
         view.shake(0.25);
         buzz(20);
-        hud.flash(t(kind === 'cart' ? 'cartHit' : kind === 'cup' ? 'cupHit' : 'tumbleweed'), 'bad');
+        say(hud, 'flash', kind === 'cart' ? tl('cartHit') : kind === 'cup' ? tl('cupHit') : t('tumbleweed'), 'bad');
       }
       break;
     }

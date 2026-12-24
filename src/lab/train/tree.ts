@@ -3,6 +3,7 @@
 // tree. Pure, and it knows no save: the growth simulator (scripts/grow/train.ts) runs on the same functions.
 
 import type { Add } from '../core/dept';
+import { climb } from '../core/climb';
 
 export const TREES = ['ride', 'fight', 'stunt'] as const;
 export type TreeId = (typeof TREES)[number];
@@ -186,7 +187,7 @@ export const WASH_TOP = 12;
 /** The step the price stands at in week `now`, after `n` washes the last of which was in week `wk`. */
 export const washStep = (n: number, wk: number, now: number): number =>
   Math.max(0, Math.min(WASH_TOP, n) - Math.max(0, now - wk));
-export const washBase = (step: number): number => WASH * 2 ** Math.min(WASH_TOP, step);
+export const washBase = (step: number): number => climb(WASH, 2, step, WASH_TOP);
 
 /** Levels as the save has them, a figure a node: "3312". */
 export const pack = (l: Levels): string => l.join('').replace(/0+$/, '');

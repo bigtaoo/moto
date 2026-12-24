@@ -4,7 +4,7 @@
 import type { Save } from '../../meta';
 import type { Add } from '../core/dept';
 import { type Kind, MODS } from './mods';
-import { dice } from './route';
+import { dice } from '../../dice';
 import type { Run } from './run';
 import { useful } from './ride';
 

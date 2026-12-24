@@ -5,7 +5,7 @@
 // T17 (§3.3.142): English is a chunk of its own too. Bundled into this module it was downloaded by every
 // player, who then fetched their own language on top; now each player fetches exactly one table. English
 // starts loading the moment this module does, and every screen that reads these words waits for
-// `loadLate()` (src/lazy.ts withLate, or its own await) before it draws, so nobody sees a gap.
+// `loadLate()` (`withLate` below, or its own await) before it draws, so nobody sees a gap.
 
 import { fill, getLang, type Lang } from '.';
 import type { LateKey, LateTable } from './late/en.late';
@@ -48,6 +48,15 @@ export function loadLate(lang: Lang = getLang()): Promise<void> {
     pending.set(lang, p);
   }
   return p;
+}
+
+/**
+ * `imp`, resolved only once the current language's late words are in too: for a screen whose text is in the late
+ * tables (since §3.3.118 the garage, the menu, the launch, the podium, the scenes, the daily page), so it never
+ * draws in English first.
+ */
+export function withLate<T>(imp: () => Promise<T>): () => Promise<T> {
+  return () => Promise.all([imp(), loadLate()]).then(([m]) => m);
 }
 
 /** Whether the current language's late words are in. */

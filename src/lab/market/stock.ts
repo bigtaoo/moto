@@ -3,6 +3,7 @@
 // is sold: cards that still have a star to go to (or a plate, once none has), gear once its department is open, a look not owned yet.
 
 import { gameNow, HEAL_DAYS } from '../../clock';
+import { rolls } from '../../dice';
 import type { Save } from '../../meta';
 import { dayOf } from '../../metrics';
 import { wearTier } from '../../shop';
@@ -39,17 +40,6 @@ export interface Stock {
   /** Days of new goods so far, and the races on record when the first came: what `SPARE_DAYS` counts. */
   days: number;
   from: number;
-}
-
-/** Numbers in [0, 1) for one stall of one draw (mulberry32, as the crates' are). */
-function rolls(seed: number, no: number): () => number {
-  let a = (seed ^ Math.imul(no + 1, 0x9e3779b1)) >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), a | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 const KINDS: readonly Look['k'][] = ['paint', 'hat', 'back'];

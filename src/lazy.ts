@@ -44,13 +44,3 @@ export function load<T>(what: string, imp: () => Promise<T>, opts: LoadOpts = {}
       return null;
     });
 }
-
-/**
- * `imp`, resolved only once the current language's late words are in too (src/i18n/late.ts): for a screen
- * whose text is in the late tables (since §3.3.118 the garage, the menu, the launch, the podium, the scenes,
- * the daily page), so it never draws in English first. The words come in by import, so the table stays out
- * of the first screen.
- */
-export function withLate<T>(imp: () => Promise<T>): () => Promise<T> {
-  return () => Promise.all([imp(), import('./i18n/late').then((l) => l.loadLate())]).then(([m]) => m);
-}

@@ -10,6 +10,7 @@ import { LAB_FROM, type LabBlock, type RaceIn } from '../../raceOpts';
 import { sitting } from '../../rebirthRule';
 import { capped, type Knacks, PLAIN, RIDE_PERKS, through, type Build } from '../../sim/build';
 import { CLASSES } from '../../sim/classes';
+import '../../sim/classParts'; // the class's rules, for the slot every race looks in (src/sim/classSlot.ts)
 import type { OldPerk, Perk } from '../../sim/ladder';
 import type { RidePerk } from '../../sim/rides';
 import type { Adds, ArmAdds } from './dept';

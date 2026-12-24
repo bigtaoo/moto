@@ -6,6 +6,7 @@
 //
 // 200 races take half a minute; run the cells side by side.
 
+import '../../src/sim/classParts'; // the class rules, which come with the lab (classSlot.ts)
 import { felt } from '../../src/lab/core/build';
 import { recommended } from '../../src/lab/core/power';
 import { botInput } from '../../src/sim/bot';

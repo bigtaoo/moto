@@ -33,7 +33,8 @@ import * as funnel from '../funnel';
 import * as tele from '../telemetry';
 import { Cover } from './cover';
 import { OverScreens } from './overScreens';
-import { load, withLate } from '../lazy';
+import { load } from '../lazy';
+import { withLate } from '../i18n/late';
 import type { MpPageHost } from '../net/mpPage';
 
 /** The free race's and the division stop's pickers, fetched the first time either is asked for. */

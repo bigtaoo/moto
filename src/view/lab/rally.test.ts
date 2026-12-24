@@ -15,6 +15,8 @@ import type { World } from '../../sim/world';
 
 const h = vi.hoisted(() => ({
   events: [] as string[],
+  /** Over the whole file: an offer is told once a session (./labAd.ts). */
+  offers: 0,
   ready: true,
   ad: (): Promise<boolean> => Promise.resolve(true),
   page: null as unknown,
@@ -23,7 +25,7 @@ const h = vi.hoisted(() => ({
 }));
 for (const css of ['rally', 'gear', 'box']) vi.doMock(`../../style.${css}.css`, () => ({}));
 vi.mock('../../cues', () => ({ cue: () => {} }));
-vi.mock('../../funnel', () => ({ event: (n: string) => h.events.push(n) }));
+vi.mock('../../funnel', () => ({ event: (n: string) => void (h.events.push(n), n === 'ad_offer' && h.offers++) }));
 vi.mock('../../platform', () => ({ rewardedReady: () => h.ready, showRewarded: () => h.ad() }));
 vi.mock('../../raceEnd', () => ({ labEnd: () => Promise.resolve({}), tallyLater: () => {} }));
 vi.mock('../../dailyDay', () => ({ dailyScore: () => ({ total: 1000 }) }));
@@ -302,7 +304,7 @@ describe('a run without slips', () => {
   it('has an ad for one, and goes on after it', async () => {
     const s = await dried();
     expect([greens(), has('raad'), has('raend')]).toEqual([1, 1, 1]);
-    expect(h.events).toContain('ad_offer');
+    expect(h.offers).toBe(1);
     tap('raad');
     await flush();
     expect(rallyOf(s).run).toMatchObject({ slips: 1, ad: true });

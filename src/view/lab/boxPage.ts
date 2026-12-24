@@ -4,10 +4,8 @@
 // says how far the next one is and where crates come from.
 
 import '../../style.box.css';
-import { countAd, labAdLeft } from '../../adCap';
 import { gameNow } from '../../clock';
 import { cue } from '../../cues';
-import { event } from '../../funnel';
 import { loadWords, wordsOf } from '../../i18n/lab';
 import type { BoxKey } from '../../i18n/lab/box/en.box';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
@@ -19,14 +17,13 @@ import type { Host } from '../../lab/core/dept';
 import type { BoxKind } from '../../lab/core/state';
 import type { Purse } from '../../lab/core/wallet';
 import type { Save } from '../../meta';
-import { rewardedReady, showRewarded } from '../../platform';
 import { icon } from '../icons';
 import { loadRivals } from '../rivalsLoad';
 import { openPage } from '../subpage';
 import { crate, thingHtml, wantsRivals } from './boxArt';
+import { adOpen, offer, watch } from './labAd';
 
 const w = wordsOf<BoxKey>('box');
-let offered = false;
 
 export function open(host: Host): void {
   const save = host.save as Save;
@@ -42,7 +39,7 @@ export function open(host: Host): void {
   function choose(out: Out, now: boolean): void {
     if (!body) return;
     const { no } = bayOf(save);
-    const ad = rewardedReady() && labAdLeft(save, 'box_all');
+    const ad = adOpen(save, 'box_all');
     const plates = out.things.map(
       (t, i) => `<button class="opt boxthing" data-pick="${i}">${thingHtml(save, worth(save, t))}</button>`,
     );
@@ -54,11 +51,8 @@ export function open(host: Host): void {
       b.onclick = () => keep(out.kind, take(save, Number(b.dataset.pick)));
     });
     const all = body.querySelector<HTMLButtonElement>('.boxall');
-    if (all) all.onclick = () => void watch(out);
-    if (ad && !offered) {
-      offered = true;
-      event('ad_offer', { placement: 'box_all' });
-    }
+    if (all) all.onclick = () => void all3(out);
+    if (ad) offer('box_all');
     back();
     const late: Promise<unknown>[] = [];
     if (out.things.some((t) => t.id && wantsRivals(t.id))) late.push(loadRivals());
@@ -76,16 +70,14 @@ export function open(host: Host): void {
   }
 
   /** The ad for all three. An ad that does not pay leaves the crate as it was. */
-  async function watch(out: Out): Promise<void> {
+  async function all3(out: Out): Promise<void> {
     const { no } = bayOf(save);
-    body?.querySelectorAll('button').forEach((b) => (b.disabled = true));
-    const ok = await showRewarded('box_all').catch(() => false);
-    const b = bayOf(save);
     // the page may have been left and the crate emptied meanwhile
-    if (b.no !== no || !b.out) return;
-    if (!ok) return choose(out, false);
-    countAd(save, 'box_all');
-    keep(out.kind, take(save, 'all'));
+    const here = (): boolean => bayOf(save).no === no && !!bayOf(save).out;
+    let paid: Purse[] | null = null;
+    const ok = await watch(save, 'box_all', body, () => here() && !!(paid = take(save, 'all')));
+    if (ok) keep(out.kind, paid);
+    else if (here()) choose(out, false);
   }
 
   /** What was kept, and the way to the next crate. */

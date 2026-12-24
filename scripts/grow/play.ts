@@ -1,6 +1,7 @@
 // One player's life (G00): pick a mode, draw a race, settle it, spend the money, again. The same for every
 // player and every set of departments; what differs is in the departments' own files.
 
+import { stream } from '../../src/dice';
 import { steep } from '../../src/lab/core/build';
 import { LAB_TOP } from '../../src/sim/classes';
 import { DIVISIONS } from '../../src/sim/ladder';
@@ -23,7 +24,6 @@ import {
   type State,
   spend,
   strength,
-  stream,
 } from './model';
 import { Outcomes } from './outcome';
 import { cellPrize, cupPay, dailyPay, freePay, newToday } from './pay';

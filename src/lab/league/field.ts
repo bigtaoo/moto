@@ -6,7 +6,7 @@ import { weekEnd } from '../../weekly';
 import { DIVISIONS } from '../../sim/ladder';
 import { type RivalBuild, through } from '../../sim/build';
 import { felt } from '../core/build';
-import { dice } from '../rally/route';
+import { dice } from '../../dice';
 import { askedFor, FIELD, KEEP, PAR, RIVALS, SLOPE } from './table';
 
 /** The labs they are sent by; their names are words (`lab0`..). */

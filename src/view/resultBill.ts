@@ -9,8 +9,8 @@ import { GRUDGE_BONUS } from '../sim/config';
 import { BREAK_AT } from '../feud';
 import type { DailyOutcome } from '../daily';
 import { OPEN_AT } from '../opens';
-import { t, ord, money, type Key } from '../i18n';
-import { tl } from '../i18n/late';
+import { t, ord, money } from '../i18n';
+import { tl, type LateKey } from '../i18n/late';
 import { billLines, highlights, type BillLine } from '../bill';
 import { dailyHtml, row } from './resultBits';
 import type { League, RaceResult } from './results';
@@ -73,7 +73,9 @@ const pitRows = (res: RaceResult) =>
 
 /** The whole bill, line by line, for the details; the achievements, paid on top, under the total. */
 function fullBill(res: RaceResult): string {
-  const ach = res.ach.map((a) => row(`${icon('star')} ${t(`a_${a.id}` as Key)}`, `+${money(a.pay)}`, 'good')).join('');
+  const ach = res.ach
+    .map((a) => row(`${icon('star')} ${tl(`a_${a.id}` as LateKey)}`, `+${money(a.pay)}`, 'good'))
+    .join('');
   return `<div class="rows">${billRows(res, billLines(res), feudRows(res))}${ach}</div>${showRows(res)}`;
 }
 

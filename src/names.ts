@@ -3,12 +3,15 @@
 // Everything the player sees goes through here and the language packs.
 
 import { t, type Key } from './i18n';
+import { tl, type LateKey } from './i18n/late';
 import * as C from './sim/config';
 import * as L from './sim/ladder';
 import { CLASS_ROADS, NEW_ROADS, OLD_ROADS, roadId } from './sim/roads';
 
-/** A road by its id (src/sim/roads.ts; the first five are the divisions' own), in the player's language. */
-const roadName = (id: number): string => t(`div${id}` as Key);
+/** A road by its id (src/sim/roads.ts; the first five are the divisions' own), in the player's language. The classes'
+ *  roads are late words (§3.3.213): until those are in, the sim's English name for it, never a gap. */
+const roadName = (id: number): string =>
+  id < OLD_ROADS ? t(`div${id}` as Key) : tl(`div${id}` as LateKey) || NEW_ROADS[id - OLD_ROADS].name;
 
 /** A season (tier) by index, in the player's language. */
 export const tierName = (tier: number): string => t(`tier${Math.max(0, Math.min(L.TIERS.length - 1, tier))}` as Key);

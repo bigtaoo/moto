@@ -18,8 +18,8 @@ const run = {
   },
 };
 let net: () => Promise<unknown> = () => Promise.resolve(run);
+vi.mock('../i18n/late', () => ({ withLate: (f: unknown) => f, loadLate: () => Promise.resolve(), tl: () => '' }));
 vi.mock('../lazy', () => ({
-  withLate: (f: unknown) => f,
   load: () => {
     h.asks++;
     return net();

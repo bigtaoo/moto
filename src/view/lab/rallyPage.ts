@@ -9,7 +9,6 @@ import '../../style.box.css';
 import { gameNow } from '../../clock';
 import { cue } from '../../cues';
 import { stakes } from '../../free';
-import { event } from '../../funnel';
 import { money, num, ord, t } from '../../i18n';
 import { className, loadWords, wordsOf } from '../../i18n/lab';
 import type { BoxKey } from '../../i18n/lab/box/en.box';
@@ -19,7 +18,8 @@ import { loadLate, tl } from '../../i18n/late';
 import type { Host } from '../../lab/core/dept';
 import { power } from '../../lab/core/power';
 import { lab, type LabEnd } from '../../lab/core/run';
-import { addsNow, ride } from '../../lab/rally/flow';
+import { addsNow } from '../../lab/core/sideEnd';
+import { ride } from '../../lab/rally/flow';
 import { MODS } from '../../lab/rally/mods';
 import { routeOf } from '../../lab/rally/route';
 import * as R from '../../lab/rally/rules';
@@ -27,8 +27,8 @@ import { dry, picking, rallyOf, type Run } from '../../lab/rally/run';
 import { askedFor, backFor, cellOf, GEAR_AT, LEVELS, STAGES } from '../../lab/rally/table';
 import type { Save } from '../../meta';
 import { classRoad } from '../../names';
-import { rewardedReady, showRewarded } from '../../platform';
-import { weekEnd, weekOf } from '../../weekly';
+import { rewardedReady } from '../../platform';
+import { weekOf } from '../../weekly';
 import { icon } from '../icons';
 import { loadRivals } from '../rivalsLoad';
 import { loadRoads } from '../sceneryLoad';
@@ -38,6 +38,8 @@ import { pieceTile } from './gearArt';
 import { closeLobby } from './lobbyPage';
 import { chipHtml, offerHtml, routeHtml, slipsHtml } from './rallyArt';
 import { makeRows } from './rows';
+import { offer, watch } from './labAd';
+import { weekEnds } from './weekEnds';
 
 const w = wordsOf<RallyKey>('rally');
 const box = wordsOf<BoxKey>('box');
@@ -79,7 +81,6 @@ export function levelHtml(save: Save, lv: number, bet: number): string {
   const arrow = (d: number, at: 'left' | 'right'): string =>
     `<button class="ralv" data-d="${d}" aria-label="${w('level', { n: lv + d })}"${lv + d < 1 || lv + d > top ? ' disabled' : ''}>${icon(at)}</button>`;
   const bets = lv > clear ? [0, ...stakes(save.cash)] : [];
-  const hours = Math.max(0, Math.floor((weekEnd(weekOf(now)) - now) / 3_600_000));
   return `<div class="ralead">
       <div class="rapick">${arrow(-1, 'left')}<span><b>${w('level', { n: lv })}</b><small>${className(cellOf(lv).cls)}${lv <= clear ? ` · ${w('cleared')}` : ''}</small></span>${arrow(1, 'right')}</div>
       <div class="rapower ${mine >= asks ? 'ok' : 'short'}"><span>${w('asks')} <b>${num(asks)}</b></span><span>${w('yours')} <b>${num(mine)}</b></span></div>
@@ -91,7 +92,7 @@ export function levelHtml(save: Save, lv: number, bet: number): string {
       }
       <button class="primary rago">${w('go')}</button>
     </div>
-    <div class="rainfo"><div class="cuphead">${w('route')}<small>${tl('wkEnds', { d: Math.floor(hours / 24), h: hours % 24 })}</small></div>${routeHtml(routeOf(weekOf(now), lv), cellOf(lv), -1)}
+    <div class="rainfo"><div class="cuphead">${w('route')}<small>${weekEnds(weekOf(now), now)}</small></div>${routeHtml(routeOf(weekOf(now), lv), cellOf(lv), -1)}
       ${prizes(lv > clear)}<div class="ranote">${w('rule')}</div><div class="ranote">${w('leave')}</div>${bests(save)}</div>`;
 }
 
@@ -159,7 +160,6 @@ function show(host: Host, after: After | null): void {
   let over: R.Over | null = null;
   let lv = Math.min(LEVELS, rallyOf(save).clear + 1);
   let rows: HTMLElement | null = null;
-  let offered = false;
 
   if (after) {
     // over the results: the way out of here is the way home
@@ -212,10 +212,8 @@ function show(host: Host, after: After | null): void {
     draw();
   };
 
-  async function watch(): Promise<void> {
-    for (const b of page.el.querySelectorAll<HTMLButtonElement>('.rally button')) b.disabled = true;
-    const ok = await showRewarded('rally_card').catch(() => false);
-    if (ok && R.revive(save)) {
+  async function saved(): Promise<void> {
+    if (await watch(save, 'rally_card', body, () => R.revive(save))) {
       note = w('saved');
       host.changed();
     }
@@ -233,10 +231,7 @@ function show(host: Host, after: After | null): void {
       const dealt = picking(r) && !r.offer.length;
       body.innerHTML = runHtml(save, r, done, note);
       if (dealt) host.changed(); // what was offered is what will be there after a reload
-      if (dry(r) && !offered) {
-        offered = true;
-        event('ad_offer', { placement: 'rally_card' });
-      }
+      if (dry(r)) offer('rally_card');
     } else body.innerHTML = levelHtml(save, lv, bet);
     if (rows) body.querySelector('.rarows')?.replaceChildren(rows);
     wire(r);
@@ -265,7 +260,7 @@ function show(host: Host, after: After | null): void {
       host.changed();
       draw();
     });
-    on('.raad', () => void watch());
+    on('.raad', () => void saved());
     on('.raend', finish);
     on('.raquit', (b) => {
       // the first tap asks, the second does

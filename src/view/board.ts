@@ -6,6 +6,7 @@ import { icon } from './icons';
 import { t } from '../i18n';
 import * as platform from '../platform';
 import { load } from '../lazy';
+import { withLate } from '../i18n/late';
 
 /** Whether the platform has a board this game can open at all. */
 const have = (): boolean => {
@@ -35,9 +36,10 @@ export const eventBoardButton = (label: string, tip: string): string =>
 
 /** One board, as a card over whatever is behind it (src/view/boardView.ts, fetched on the first press). */
 export function openBoard(app: HTMLElement, which: platform.BoardId): void {
-  void load('board', () => Promise.all([import('./boardView'), import('../i18n/late').then((l) => l.loadLate())])).then(
-    (m) => m?.[0].openBoard(app, which),
-  );
+  void load(
+    'board',
+    withLate(() => import('./boardView')),
+  ).then((m) => m?.openBoard(app, which));
 }
 
 /** Wire the title card's board button, if it has one. */

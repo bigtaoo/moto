@@ -105,7 +105,7 @@ function achList(save: Save, c: Col, fresh: Unlocked[]): string {
   const old = ACHIEVEMENTS.map((a) => {
     const got = save.ach.includes(a.id);
     const cls = fresh.some((f) => f.id === a.id) ? 'got new' : got ? 'got' : '';
-    return `<div class="ac ${cls}"><span><b>${t(`a_${a.id}` as Key)}</b><small>${t(`ad_${a.id}` as Key)}</small></span><i>${got ? icon('star') : '+' + money(a.pay)}</i></div>`;
+    return `<div class="ac ${cls}"><span><b>${tl(`a_${a.id}` as LateKey)}</b><small>${tl(`ad_${a.id}` as LateKey)}</small></span><i>${got ? icon('star') : '+' + money(a.pay)}</i></div>`;
   });
   const all = bookCount(save, c).all;
   const tiers = TRACKS.flatMap((tr) =>
