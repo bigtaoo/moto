@@ -35,12 +35,13 @@ export interface RaceIn {
  * Filled in by the crash lab once its chunk and its departments' rules are here (src/app/overScreens.ts `lab`).
  * Until then, and while there is nothing to put in, a race is the one without a lab. `tier`: the season raced.
  * `go`: what a page of the lab leaves its place with (G10): the title card of the career as it now is, or the
- * career's next race. `fields`: what every telemetry event says of it (§3.3.209).
+ * career's next race. `fields`: what every telemetry event says of it (§3.3.209),
+ * or with `start` what a race's first one says of its rivals besides (§3.3.219).
  */
 export const labHook: {
   block?: (save: Save, tier: number, race: RaceIn) => LabBlock | null;
   go?: (ride: boolean) => void;
-  fields?: (save: Save) => { lab_power?: number; lab_held?: number };
+  fields?: (save: Save, start?: boolean) => Record<string, number>;
 } = {};
 
 /** `n`: which shift or free race of this session it is, so each gets a seed of its own. */

@@ -41,6 +41,7 @@ export function row(c: RowCtx): HTMLElement | null {
       ways: g.ways.map((w) => `${w.id}.${w.step.key}`).join(' '),
     });
   }
+  if (!g.ways.length) return null;
   const el = document.createElement('details');
   el.className = 'labgap';
   el.innerHTML =

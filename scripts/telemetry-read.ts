@@ -47,15 +47,15 @@ const tut = (s: Session, which: string): WireEvent | undefined =>
   s.evs.find((e) => e.e === 'tutorial_step' && e.d?.step === which);
 
 /**
- * The sixteen fields every event carries once the save has been read (src/telemetry.ts's `begin`):
+ * The fields every event carries once the save has been read (src/telemetry.ts's `begin`):
  * device, build, new_player, focus and the rest. Events from before that -- the boot marks, a boot
  * error -- carry none, so take them from the first event that has them. `build` is the marker: it is
- * the one field that is always there and is never anything else's. The lab's three (§3.3.209) are not there
+ * the one field that is always there and is never anything else's. The lab's (§3.3.209) are not there
  * from the first event on: scripts/telemetry-lab.ts reads those.
  */
 export const facts = (s: Session): Fields => s.evs.find((e) => e.d && 'build' in e.d)?.d ?? {};
 
-/** Those sixteen by name, so an event's own fields can be told from the ones it merely carries. */
+/** Those by name, so an event's own fields can be told from the ones it merely carries. */
 export const COMMON: ReadonlySet<string> = new Set([
   'device',
   'form',
@@ -73,6 +73,7 @@ export const COMMON: ReadonlySet<string> = new Set([
   'lab_cls',
   'lab_power',
   'lab_held',
+  'lab_lv',
 ]);
 
 /** What this event says that every other event does not: `facts` would swallow its own fields too. */

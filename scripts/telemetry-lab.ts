@@ -1,6 +1,7 @@
 // The crash lab (试验所) in the collector's sessions (§3.3.209): the player's class and power, which
 // departments were opened, what was done in them, and what each source gave and took. Read by
 // scripts/telemetry-trace.ts; held still, like the rest of a read, by scripts/telemetry-lab.test.ts.
+import { byPlayer, races } from './telemetry-players.ts';
 import { median, own, type Session } from './telemetry-read.ts';
 
 /** The events only the lab sends. The test holds this against the code. `lab_open` and `wallet` are told
@@ -29,6 +30,7 @@ export const LAB_EVENTS: ReadonlySet<string> = new Set([
   'rally_mod',
   'rally_start',
   'res_buy',
+  'side_start',
   'skip_cup',
   'star_up',
   'tower_floor',
@@ -122,21 +124,28 @@ interface Tally {
 }
 
 export interface LabAll {
+  /** Sessions a page of the lab was opened in, and the players behind them. */
   sessions: number;
   players: number;
+  /** Players who could have: the lab is there from the fourth race on (LOBBY_AT, src/opens.ts). */
+  could: number;
   events: Map<string, Tally>;
   purse: Record<string, Purse>;
 }
 
-const used = (s: Session): boolean => s.evs.some((e) => LAB_EVENTS.has(e.e));
+/** §3.3.219: opened, not paid by. `wallet` and the levels come to everyone who rides, so counting any event of
+ *  the lab's put players in it who had never seen a page. */
+const used = (s: Session): boolean => s.evs.some((e) => e.e === 'lab_open');
+const LAB_AT = 4;
 const players = (ss: Session[]): number => new Set(ss.map((s) => s.uid ?? s.sid)).size;
 
-/** Over the sessions that had anything of the lab in them; the rest have no part in its numbers. */
+/** Its events over every session, and how many of the players who could have been inside were. */
 export function labAll(all: Session[]): LabAll {
   const ss = all.filter(used);
+  const could = byPlayer(all).filter((p) => p.some(used) || races(p) >= LAB_AT).length;
   const by = new Map<string, { n: number; in: Session[] }>();
   const purse: LabAll['purse'] = {};
-  for (const s of ss) {
+  for (const s of all) {
     const l = labSeen(s);
     const opened = Object.entries(l.opened).map(([k, n]): [string, number] => [`open ${k}`, n]);
     for (const [k, n] of [...opened, ...Object.entries(l.did)]) {
@@ -153,20 +162,20 @@ export function labAll(all: Session[]): LabAll {
       .map(([k, t]): [string, Tally] => [k, { times: t.n, sessions: t.in.length, players: players(t.in) }])
       .sort((a, b) => b[1].players - a[1].players || b[1].times - a[1].times),
   );
-  return { sessions: ss.length, players: players(ss), events, purse };
+  return { sessions: ss.length, players: players(ss), could, events, purse };
 }
 
 /** The lab's section of the summary, line by line; nothing at all where nobody got that far. */
 export function labReport(all: Session[]): string[] {
   const l = labAll(all);
-  if (!l.sessions) return [];
+  if (!l.could && !l.events.size && !Object.keys(l.purse).length) return [];
   const ss = all.filter(used);
   const powers = ss.map((s) => last(s, 'lab_power')).filter((p) => p !== undefined);
   const held = ss.filter((s) => last(s, 'lab_held')).length;
-  const bare = ss.reduce((n, s) => n + labSeen(s).bare, 0);
+  const bare = all.reduce((n, s) => n + labSeen(s).bare, 0);
   const out = [
-    `lab (${l.sessions} sessions, ${l.players} players)` +
-      `${powers.length ? `: median power ${Math.round(median(powers))}, ${held} held back` : ''}`,
+    `lab: opened by ${l.players} of the ${l.could} players with ${LAB_AT} races or more (${l.sessions} sessions)` +
+      `${powers.length ? `, median power ${Math.round(median(powers))}, ${held} held back` : ''}`,
   ];
   for (const [k, t] of l.events)
     out.push(`  ${k.padEnd(16)} ${String(t.players).padStart(3)} players  ${String(t.times).padStart(4)} times`);

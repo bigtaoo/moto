@@ -212,7 +212,8 @@ describe('the gap after a race', () => {
     steps = [step('shut', 10, 100, { open: false }), step('cash', 10, 0, { add: { cash: 50 } }), step('ok', 700)];
     expect((await gap())?.ways.map((w) => w.step.key)).toEqual(['ok']);
     steps = steps.slice(0, 2);
-    expect(await gap()).toBeNull();
+    // §3.3.219: the player is as far behind with nothing on sale; the card says nothing, the numbers do
+    expect(await gap()).toMatchObject({ ways: [] });
   });
 
   it('is never spoken of after a race that power has no part in', async () => {

@@ -4,10 +4,11 @@
 
 import { gameNow } from '../../clock';
 import { dailyScore } from '../../dailyDay';
-import { type Free, freeHook } from '../../free';
+import type { Free } from '../../free';
 import type { Save } from '../../meta';
 import type { SideCtx } from '../../sideRaces';
 import type { World } from '../../sim/world';
+import { depart } from '../core/depart';
 import { addsNow, type Show, sideOver } from '../core/sideEnd';
 import { type Dummy, fieldOf, meetOf } from './field';
 import { leagueOpts } from './ride';
@@ -40,5 +41,5 @@ export function ride(save: Save, on: { name: string; who: (d: Dummy) => string; 
       again: (c) => c.next('restart'),
     },
   };
-  return !!freeHook.go?.(f);
+  return depart('league', f);
 }

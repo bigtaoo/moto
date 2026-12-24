@@ -13,7 +13,7 @@ import type { Adds, DeptId, Finish, RaceKind, Rules, Shell, Step } from './dept'
 import { gameNow } from '../../clock';
 import type { LabBlock, RaceIn } from '../../raceOpts';
 import { blockOf, total, type Total } from './build';
-import { fieldsOf, FieldsSaid } from './fields';
+import { fieldsOf, FieldsSaid, startOf } from './fields';
 import { SHELLS } from './registry';
 import { coreOf, hasPart, part } from './state';
 import { give } from './wallet';
@@ -55,7 +55,7 @@ const report = (e: unknown): void =>
   });
 
 export class Lab {
-  private readonly rules = new Map<DeptId, Rules>();
+  readonly rules = new Map<DeptId, Rules>();
   private readonly built: readonly Shell[];
 
   constructor(
@@ -222,4 +222,5 @@ export const block = (save: Save, tier: number, race?: RaceIn): LabBlock | null 
 
 /** What it says of the player on every telemetry event (`labHook.fields`). */
 const said = new FieldsSaid();
-export const fields = (save: Save) => said.of(() => fieldsOf(lab, save, gameNow()), save);
+export const fields = (save: Save, start = false) =>
+  start ? startOf(lab, save) : said.of(() => fieldsOf(lab, save, gameNow()), save);

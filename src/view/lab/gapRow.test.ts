@@ -47,6 +47,12 @@ describe('the gap row', () => {
     expect(h.events).toEqual([told, told]);
   });
 
+  it('is not there with nothing to buy, and the gap is reported all the same (§3.3.219)', () => {
+    h.gap = { ...gap, ways: [] };
+    expect(row(ctx())).toBeNull();
+    expect(h.events).toEqual([['gap_shown', { power: 1000, asked: 1600, can: 0, ways: '' }]]);
+  });
+
   it('is not there without a gap', () => {
     h.gap = null;
     expect([row(ctx()), h.events]).toEqual([null, []]);

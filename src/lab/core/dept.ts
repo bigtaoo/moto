@@ -163,6 +163,8 @@ export interface Rules {
    *  §3.3.213: this and nothing else. That a way to race is open, or its week new, is no dot; nor is one more of the
    *  gear store's 400 small levels, which nearly always is to be had. Pure, never stored. */
   dot?(save: LabSave, now: number): number;
+  /** The dummy's level, for telemetry (§3.3.219): the archive's to say. */
+  level?(save: LabSave): number;
 }
 
 /** What a page is opened with. */
