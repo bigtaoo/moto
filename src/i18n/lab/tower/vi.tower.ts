@@ -1,0 +1,33 @@
+import type { TowerKey } from './en.tower';
+
+export const WORDS: Record<TowerKey, string> = {
+  // G19
+  what: 'Hai trăm tầng ngắn, mỗi tầng một điều kiện. Cứ mười tầng có một trùm chờ sẵn.',
+  first: 'Những tầng đầu đã mở. Ai cũng leo cùng một tháp.',
+  floor: 'Tầng {n}',
+  week: 'Tầng thêm {n}',
+  cone: 'Ném cọc tiêu trúng một đối thủ',
+  falls: 'Ngã: tối đa {n} lần',
+  downs: 'Đối thủ bị hạ: {n}',
+  shake: 'Cắt đuôi xe bảo vệ',
+  bat: 'Hạ bằng gậy: {n}',
+  push: 'Đẩy va vào vật cản: {n}',
+  near: 'Lách sát xe: {n}',
+  jump: 'Nhảy: {n}',
+  chain: 'Hạ gục trong một chuỗi: {n}',
+  win: 'Về nhất',
+  boss: 'Hạ trùm',
+  top: 'Về đích trong top {n}',
+  asks: 'Cần',
+  yours: 'Bạn có',
+  prize: 'Qua lần đầu',
+  crate: 'Thùng khi đủ {n} sao',
+  go: 'Chạy',
+  again: 'Chạy lại',
+  shut: 'Qua tầng {n} trước đã',
+  ok: 'Đã qua!',
+  no: 'Chưa qua',
+  leave: 'Bỏ dở lúc nào cũng được. Không mất gì cả.',
+  tenWhat: 'Mười tầng khó hơn trên đỉnh tháp, mỗi tuần một bộ mới.',
+  tenDone: 'Đã qua cả mười tầng. Tuần sau có tầng mới.',
+};

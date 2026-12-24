@@ -1,0 +1,33 @@
+import type { TowerKey } from './en.tower';
+
+export const WORDS: Record<TowerKey, string> = {
+  // G19
+  what: 'Dua ratus lantai pendek, masing-masing dengan syaratnya. Tiap lantai kesepuluh dijaga bos.',
+  first: 'Lantai-lantai pertama sudah buka. Semua orang memanjat menara yang sama.',
+  floor: 'Lantai {n}',
+  week: 'Lantai ekstra {n}',
+  cone: 'Lempar kerucut dan kena satu lawan',
+  falls: 'Jatuh: paling banyak {n}',
+  downs: 'Lawan dijatuhkan: {n}',
+  shake: 'Lolos dari kejaran satpam',
+  bat: 'Dijatuhkan dengan tongkat: {n}',
+  push: 'Didorong sampai menabrak: {n}',
+  near: 'Nyaris serempet mobil: {n}',
+  jump: 'Lompatan: {n}',
+  chain: 'KO dalam satu rantai: {n}',
+  win: 'Menangkan balapan',
+  boss: 'Jatuhkan bos',
+  top: 'Finis di {n} besar',
+  asks: 'Butuh',
+  yours: 'Punyamu',
+  prize: 'Tamat pertama',
+  crate: 'Peti di {n} bintang',
+  go: 'Jalan',
+  again: 'Main lagi',
+  shut: 'Tamatkan dulu lantai {n}',
+  ok: 'Tamat!',
+  no: 'Belum tamat',
+  leave: 'Boleh keluar kapan saja. Tidak ada ruginya.',
+  tenWhat: 'Sepuluh lantai lebih sulit di puncak menara, baru tiap minggu.',
+  tenDone: 'Kesepuluhnya tamat. Minggu depan ada yang baru.',
+};

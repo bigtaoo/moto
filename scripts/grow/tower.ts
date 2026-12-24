@@ -1,48 +1,72 @@
-// The crash tower: two hundred floors of short tests (docs/养成系统方案.md §6.3). First numbers.
+// The crash tower: two hundred floors of short tests and ten new ones a week past the top (docs/养成系统方案.md §6.3),
+// by the game's own numbers (src/lab/tower). How often a floor's condition is met comes from the bot's climbs
+// (./towerClear.ts): it clears a floor in some 58 rides of 100 at the power asked for.
 
-import { FAIR, foeOf } from './licence';
-import { type Dept, give, news, own, power, strength } from './model';
+import { type Floor, floorOf } from '../../src/lab/tower/floors';
+import { prizeOf } from '../../src/lab/tower/rules';
+import { askedFor, BOSS_EVERY, crateAt, FLOORS, PART, rivalsAt, STAR_STEP, WEEKLY } from '../../src/lab/tower/table';
+import { type Dept, give, news, own, power, type State, strength } from './model';
 
-const FLOORS = 200;
-const PER_CLASS = 28;
-const WEIGHT = 0.4;
-/** A floor asks for a podium and its own condition; this many podiums meet it. */
-const MEETS = 0.5;
-const DATA = 25;
+/** Of the rides that end high enough, those that met the condition too; a floor that only asks for a place has none. */
+const MEETS = 0.6;
+/** Of the floors cleared, those with few falls and those with enough riders down. */
+const STARS = [0.64, 0.55];
+/** The next floor is tried from this part of the power it asks for on. */
+const READY = 1;
 
 interface Mine {
   floor: number;
+  stars: number;
+  /** The week's ten: how many are cleared, and in which week. */
+  ten: number;
+  week: number;
 }
 
-export const floorCell = (floor: number): { cls: number; tier: number } => {
-  const cls = Math.min(6, Math.floor((floor - 1) / PER_CLASS));
-  return { cls, tier: Math.min(2, Math.floor((floor - 1 - cls * PER_CLASS) / (PER_CLASS / 3))) };
-};
+const weekOf = (s: State): number => Math.floor(s.day / 7);
+
+/** The floor that is next: the tower's, past the top the week's, none when those are done. */
+function nextOf(s: State): Floor | undefined {
+  const m = own<Mine>(s, 'tower');
+  if (m.floor < FLOORS) return floorOf(m.floor + 1);
+  if (m.week !== weekOf(s)) Object.assign(m, { week: weekOf(s), ten: 0 });
+  return m.ten < WEEKLY ? floorOf(FLOORS + m.ten + 1, m.week) : undefined;
+}
 
 export const tower: Dept = {
   dir: 'tower',
   start(s) {
-    s.at.tower = { floor: 0 } satisfies Mine;
+    s.at.tower = { floor: 0, stars: 0, ten: 0, week: -1 } satisfies Mine;
   },
-  open: (s) => s.races >= 40,
+  open: (s) => s.races >= 35,
   mode: {
     kind: 'tower',
     share: 9,
-    length: WEIGHT,
+    length: PART,
     offer(s) {
-      const n = own<Mine>(s, 'tower').floor + 1;
-      if (n > FLOORS) return undefined;
-      const { cls, tier } = floorCell(n);
-      const foe = foeOf(cls, tier);
-      return strength(power(s)) / foe < FAIR ? undefined : { weight: WEIGHT, cls, tier, div: n % 5, foe };
+      const f = nextOf(s);
+      if (!f || (strength(power(s)) * 1000) / askedFor(f.no) < READY) return undefined;
+      return { weight: PART, cls: f.cls, tier: f.tier, div: f.div, foe: rivalsAt(f.no) / 1000 };
     },
     done(s, r) {
       const m = own<Mine>(s, 'tower');
-      if (r.place > 3 || s.rng() > MEETS) return;
+      const f = nextOf(s);
+      if (!f || r.place > f.place) return;
+      const only = f.kind === 'first' || f.kind === 'heads';
+      if (!only && s.rng() > MEETS) return;
+      const p = prizeOf(f.no);
+      give(s, '塔', { data: p.data, cards: p.cards || undefined, mine: true });
+      if (p.gear) give(s, '塔', { gear: p.gear, cls: r.cls });
+      for (let i = 0; i < (p.boxes.iron ?? 0); i++) give(s, '塔', { box: 'iron', cls: r.cls });
+      if (f.no > FLOORS) {
+        m.ten++;
+        return;
+      }
       m.floor++;
-      give(s, '塔', { data: DATA, cards: m.floor % 5 ? 2 : undefined });
-      if (m.floor % 5 === 0) give(s, '塔', { gear: 1, box: 'iron', cls: r.cls });
-      if (m.floor % 10 === 0) news(s, `塔 ${m.floor} 层的头目`);
+      const had = m.stars;
+      m.stars += 1 + STARS.filter((c) => s.rng() < c).length;
+      const at = Math.floor(m.stars / STAR_STEP) * STAR_STEP;
+      if (at > had) give(s, '塔', { box: crateAt(at), cls: r.cls });
+      if (m.floor % BOSS_EVERY === 0) news(s, `塔 ${m.floor} 层的头目`);
     },
   },
   lines: (s) => [{ name: '耐撞塔（层）', done: own<Mine>(s, 'tower').floor, of: FLOORS }],

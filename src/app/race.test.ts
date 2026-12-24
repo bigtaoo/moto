@@ -5,6 +5,7 @@
 // and an event that throws in the reaction does not stop the tick.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseSave, type Save } from '../meta';
+import type { RallyRide } from '../free';
 import { GameFlow } from '../gameFlow';
 import { SlapCoach, StartCoach } from '../coach';
 import { CHASE, TICK_HZ } from '../sim/config';
@@ -247,6 +248,29 @@ describe('RaceRun', () => {
     expect(run.world.events.length).toBe(0);
     run.build(parseSave(null));
     expect(me()).toBe(0); // a single-player race is rider 0's again
+  });
+
+  it('G19: a tower floor has its condition under its name, and the plate counts with the race it is shown', () => {
+    const { run, flow, hud } = make(parseSave(null), true);
+    const rally: RallyRide = {
+      name: 'Floor 9',
+      rule: 'Knock down 2',
+      opts: () => ({ div: 0, seed: 9, length: 300 }),
+      done: () => {},
+      again: () => {},
+      note: (e) => e.type === 'crash',
+    };
+    flow.free = { div: 0, tier: 0, stake: 0, rally };
+    hud.log.length = 0;
+    run.build(parseSave(null));
+    expect(hud.log).toContain('league:Floor 9|Knock down 2');
+    const told = () => hud.log.filter((l) => l === 'league:Floor 9|undefined').length;
+    for (let i = 0; i < 120 * TICK_HZ && told() === 0; i++) step(run);
+    expect(told()).toBeGreaterThan(0);
+    // a stage with no condition says where it is ridden, as a rally's always has
+    flow.free = { div: 0, tier: 0, stake: 0, rally: { ...rally, rule: undefined, note: undefined } };
+    run.build(parseSave(null));
+    expect(hud.log.filter((l) => /^league:.+ · Floor 9\|$/.test(l))).toHaveLength(1);
   });
 
   it('a free race (or the daily) asks the ghost hook for its ghost, and a veteran fetches the ghost chunk', () => {

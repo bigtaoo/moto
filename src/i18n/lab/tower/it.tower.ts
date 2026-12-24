@@ -1,0 +1,33 @@
+import type { TowerKey } from './en.tower';
+
+export const WORDS: Record<TowerKey, string> = {
+  // G19
+  what: 'Duecento piani brevi, ognuno con la sua condizione. Ogni dieci ti aspetta un boss.',
+  first: 'I primi piani sono aperti. Tutti salgono la stessa torre.',
+  floor: 'Piano {n}',
+  week: 'Piano extra {n}',
+  cone: 'Lancia il cono e colpisci un rivale',
+  falls: 'Cadute: al massimo {n}',
+  downs: 'Rivali buttati giù: {n}',
+  shake: 'Semina la sicurezza',
+  bat: 'Buttati giù con la mazza: {n}',
+  push: 'Spinti contro qualcosa: {n}',
+  near: 'Auto sfiorate: {n}',
+  jump: 'Salti: {n}',
+  chain: 'KO in una catena: {n}',
+  win: 'Vinci la gara',
+  boss: 'Butta giù il boss',
+  top: 'Arriva tra i primi {n}',
+  asks: 'Serve',
+  yours: 'Hai',
+  prize: 'La prima volta',
+  crate: 'Cassa a {n} stelle',
+  go: 'Corri',
+  again: 'Ancora una volta',
+  shut: 'Prima supera il piano {n}',
+  ok: 'Superato!',
+  no: 'Non superato',
+  leave: 'Puoi lasciare un piano quando vuoi. Non costa nulla.',
+  tenWhat: 'Dieci piani più duri in cima alla torre, nuovi ogni settimana.',
+  tenDone: 'Tutti e dieci superati. La prossima settimana ne arrivano altri.',
+};

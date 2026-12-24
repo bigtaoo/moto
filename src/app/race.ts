@@ -258,9 +258,7 @@ export class RaceRun {
     // T11: an event run is a free race with no stake, and its twist pays nothing extra: the event's name and its twist
     const ev = free?.ev ?? free?.rally;
     const extra = ev
-      ? w.mutator
-        ? t(`mut_${w.mutator}`)
-        : ''
+      ? free?.rally?.rule || (w.mutator ? t(`mut_${w.mutator}`) : '')
       : daily
         ? w.mutator
           ? t('dRaceMut', { name: t(`mut_${w.mutator}`) })
@@ -276,7 +274,9 @@ export class RaceRun {
     const league = w.chase
       ? t('shiftPill')
       : ev
-        ? `${stageLabel(w.div, w.divIndex)}${ev.name ? ` · ${ev.name}` : ''}`
+        ? free?.rally?.rule
+          ? ev.name
+          : `${stageLabel(w.div, w.divIndex)}${ev.name ? ` · ${ev.name}` : ''}`
         : daily
           ? `${stageLabel(w.div, w.divIndex)} · ${t('dRace')}`
           : free
@@ -385,6 +385,8 @@ export class RaceRun {
       }
       if (e.type === 'hit' && e.from === my) funnel.tutorialStep('hit');
       if (e.type === 'crash' && e.rider === my) this.falls++;
+      // G19: how far a tower floor's condition is, on the plate; the line under it has been read by now
+      if (flow.free?.rally?.note?.(e, this.world)) hud.setLeague(flow.free.rally.name);
       if (flow.screen === 'race') this.moments.note(e, this.world);
       this.talk?.note(e);
       this.view.note(e);

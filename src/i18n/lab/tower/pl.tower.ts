@@ -1,0 +1,33 @@
+import type { TowerKey } from './en.tower';
+
+export const WORDS: Record<TowerKey, string> = {
+  // G19
+  what: 'Dwieście krótkich pięter, każde z własnym warunkiem. Na co dziesiątym czeka boss.',
+  first: 'Pierwsze piętra są otwarte. Wszyscy wchodzą na tę samą wieżę.',
+  floor: 'Piętro {n}',
+  week: 'Piętro dodatkowe {n}',
+  cone: 'Rzuć pachołkiem i traf rywala',
+  falls: 'Upadki: najwyżej {n}',
+  downs: 'Zrzuceni rywale: {n}',
+  shake: 'Zgub ochronę',
+  bat: 'Zrzuceni kijem: {n}',
+  push: 'Wepchnięci na przeszkodę: {n}',
+  near: 'Auta minięte o włos: {n}',
+  jump: 'Skoki: {n}',
+  chain: 'Nokauty w jednej serii: {n}',
+  win: 'Wygraj wyścig',
+  boss: 'Zrzuć bossa',
+  top: 'Miejsce: {n}. lub lepsze',
+  asks: 'Potrzeba',
+  yours: 'Masz',
+  prize: 'Za pierwszym razem',
+  crate: 'Skrzynka za gwiazdki: {n}',
+  go: 'Jedź',
+  again: 'Jeszcze raz',
+  shut: 'Najpierw zalicz piętro {n}',
+  ok: 'Zaliczone!',
+  no: 'Niezaliczone',
+  leave: 'Możesz wyjść, kiedy chcesz. Nic to nie kosztuje.',
+  tenWhat: 'Dziesięć trudniejszych pięter na szczycie wieży, co tydzień nowe.',
+  tenDone: 'Cała dziesiątka zaliczona. Za tydzień będą nowe.',
+};

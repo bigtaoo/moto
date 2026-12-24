@@ -73,6 +73,16 @@ const PARTS: Partial<Record<string, (s: State) => Rec>> = {
   },
   rally: (s) => ({ clear: own<{ cleared: number }>(s, 'rally').cleared }),
   // this week's races; and from a day's play on, last week's end, not seen yet
+  tower: (s) => {
+    const m = own<{ floor: number; stars: number }>(s, 'tower');
+    let left = m.stars - m.floor;
+    const d = Array.from({ length: m.floor }, (_, i) => {
+      const more = Math.min(2, Math.ceil(left / (m.floor - i)));
+      left -= more;
+      return '137'[more];
+    }).join('');
+    return { s: d, got: Math.floor(m.stars / 25), wk: { w: 0, n: 0 } };
+  },
   league: (s) => {
     const { group, pts } = own<{ group: number; pts: number[] }>(s, 'league');
     const w = weekOf(Date.now());

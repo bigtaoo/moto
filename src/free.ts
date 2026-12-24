@@ -15,7 +15,7 @@ import { reached } from './garageRules';
 import { stageLabel, stageName } from './names';
 import type { DayOut } from './tomorrow';
 import type { LabEnd } from './lab/core/run';
-import type { WorldOpts } from './sim/types';
+import type { SimEvent, WorldOpts } from './sim/types';
 import type { SideCtx } from './sideRaces';
 
 /** A track the player can ride: a division of a season they have been in. */
@@ -58,6 +58,10 @@ export interface RallyRide {
   done(c: SideCtx, w: World, falls: number): void;
   /** The pause menu's restart. */
   again(c: SideCtx): void;
+  /** G19: a tower floor's condition, on the plate in the place of the mutator's name. */
+  readonly rule?: string;
+  /** G19: what happens in the race, as the picture comes to it. True: `name` says something new. */
+  note?(e: SimEvent, w: World): boolean;
 }
 
 /** G12: start a race picked on a page, over the title or over the results; false: not now. The director fills it. */

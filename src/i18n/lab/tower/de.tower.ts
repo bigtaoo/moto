@@ -1,0 +1,33 @@
+import type { TowerKey } from './en.tower';
+
+export const WORDS: Record<TowerKey, string> = {
+  // G19
+  what: 'Zweihundert kurze Etagen, jede mit eigener Bedingung. Auf jeder zehnten wartet ein Boss.',
+  first: 'Die ersten Etagen sind offen. Alle klettern im selben Turm.',
+  floor: 'Etage {n}',
+  week: 'Zusatzetage {n}',
+  cone: 'Wirf den Leitkegel und triff jemanden',
+  falls: 'Stürze: höchstens {n}',
+  downs: 'Abgeworfene Fahrer: {n}',
+  shake: 'Häng den Sicherheitsdienst ab',
+  bat: 'Mit dem Schläger abgeworfen: {n}',
+  push: 'In ein Hindernis geschubst: {n}',
+  near: 'Knapp an Autos vorbei: {n}',
+  jump: 'Sprünge: {n}',
+  chain: 'KOs in einer Serie: {n}',
+  win: 'Gewinne das Rennen',
+  boss: 'Wirf den Boss ab',
+  top: 'Komm unter die ersten {n}',
+  asks: 'Nötig',
+  yours: 'Du hast',
+  prize: 'Beim ersten Mal',
+  crate: 'Kiste bei {n} Sternen',
+  go: 'Losfahren',
+  again: 'Noch mal fahren',
+  shut: 'Erst Etage {n} schaffen',
+  ok: 'Geschafft!',
+  no: 'Nicht geschafft',
+  leave: 'Du kannst jederzeit abbrechen. Es kostet nichts.',
+  tenWhat: 'Zehn härtere Etagen oben auf dem Turm, jede Woche neu.',
+  tenDone: 'Alle zehn geschafft. Nächste Woche gibt es neue.',
+};

@@ -1,0 +1,33 @@
+import type { TowerKey } from './en.tower';
+
+export const WORDS: Record<TowerKey, string> = {
+  // G19
+  what: '两百层短程，每层条件都不同，每逢第十层有老大把守。',
+  first: '头几层开了，所有人爬的是同一座塔。',
+  floor: '第 {n} 层',
+  week: '加层 {n}',
+  cone: '扔出路锥砸中一个对手',
+  falls: '摔车：最多 {n} 次',
+  downs: '撞飞对手：{n} 名',
+  shake: '甩掉保安车',
+  bat: '用球棒打飞：{n} 名',
+  push: '推去撞上东西：{n} 名',
+  near: '险过车辆：{n} 次',
+  jump: '飞跃：{n} 次',
+  chain: '一串连击：{n} 名',
+  win: '拿第一',
+  boss: '把老大打下车',
+  top: '跑进前 {n} 名',
+  asks: '需要',
+  yours: '你有',
+  prize: '首次通关',
+  crate: '满 {n} 星得一箱',
+  go: '出发',
+  again: '再跑一次',
+  shut: '先通过第 {n} 层',
+  ok: '通关！',
+  no: '没通过',
+  leave: '随时可以退出，不扣任何东西。',
+  tenWhat: '塔顶加盖的十层，更难，每周换一批。',
+  tenDone: '十层全过了，下周换新的。',
+};

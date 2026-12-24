@@ -1,0 +1,33 @@
+import type { TowerKey } from './en.tower';
+
+export const WORDS: Record<TowerKey, string> = {
+  // G19
+  what: 'İki yüz kısa kat, her birinin kendi şartı var. Her onuncu katta bir boss bekler.',
+  first: 'İlk katlar açıldı. Herkes aynı kuleye tırmanıyor.',
+  floor: 'Kat {n}',
+  week: 'Ek kat {n}',
+  cone: 'Koniyi fırlat ve bir rakibi vur',
+  falls: 'Düşme: en fazla {n}',
+  downs: 'Düşürülen rakip: {n}',
+  shake: 'Güvenliği atlat',
+  bat: 'Sopayla düşürülen: {n}',
+  push: 'İtip çarptırılan: {n}',
+  near: 'Kıl payı geçilen araç: {n}',
+  jump: 'Atlayış: {n}',
+  chain: 'Bir seride KO: {n}',
+  win: 'Yarışı kazan',
+  boss: 'Boss’u düşür',
+  top: 'İlk {n} içinde bitir',
+  asks: 'Gereken',
+  yours: 'Sende',
+  prize: 'İlk geçişte',
+  crate: '{n} yıldızda sandık',
+  go: 'Sür',
+  again: 'Bir daha',
+  shut: 'Önce {n}. katı geç',
+  ok: 'Geçildi!',
+  no: 'Geçilemedi',
+  leave: 'Bir kattan istediğin zaman çık. Bedeli yok.',
+  tenWhat: 'Kulenin tepesinde on zor kat, her hafta yenisi.',
+  tenDone: 'Onu da geçildi. Haftaya yenileri gelir.',
+};

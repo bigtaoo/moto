@@ -1,0 +1,33 @@
+import type { TowerKey } from './en.tower';
+
+export const WORDS: Record<TowerKey, string> = {
+  // G19
+  what: '短いフロアが200階。階ごとに条件がちがい、10階ごとにボスが待つ。',
+  first: '最初のフロアが開いた。登る塔はみんな同じ。',
+  floor: '{n}階',
+  week: '特別階 {n}',
+  cone: 'コーンを投げてライバルに当てる',
+  falls: '転倒：{n}回まで',
+  downs: '倒した人数：{n}',
+  shake: '警備の車をふり切る',
+  bat: 'バットで倒した人数：{n}',
+  push: '押してぶつけた人数：{n}',
+  near: '車とのニアミス：{n}',
+  jump: 'ジャンプ：{n}',
+  chain: '連続KO：{n}',
+  win: '1位でゴール',
+  boss: 'ボスを倒す',
+  top: '{n}位以内でゴール',
+  asks: '必要',
+  yours: '自分',
+  prize: '初クリア',
+  crate: '星{n}個で箱',
+  go: '走る',
+  again: 'もう一度走る',
+  shut: '先に{n}階をクリア',
+  ok: 'クリア！',
+  no: 'クリアならず',
+  leave: '途中でやめても大丈夫。何も減らない。',
+  tenWhat: '塔の上にある、もっと難しい10階。毎週入れ替わる。',
+  tenDone: '10階すべてクリア。来週また新しくなる。',
+};

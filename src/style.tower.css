@@ -1,0 +1,95 @@
+/* G19: the crash tower's page (src/view/lab/towerPage.ts): the floor in .tolead, the building in .toinfo. Upright one
+   stands on the other, with the green button above the fold; on a wide screen they are side by side. */
+.tower { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.tolead, .toinfo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; min-width: 0; }
+.tower button.primary { width: 100%; margin: 2px 0 4px; }
+.tonote { font-size: 13px; font-weight: 700; line-height: 1.3; }
+.torows:empty { display: none; }
+
+.tohead { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 12px; align-items: center; }
+.tohead .topic { width: 52px; height: 52px; box-sizing: border-box; padding: 6px; border: 3px solid var(--ink); border-radius: 12px; background: var(--sky); }
+.tohead b { display: block; font-size: 22px; font-weight: 900; line-height: 1.1; }
+.tohead small { font-size: 13px; font-weight: 800; }
+.tohead.won b { color: var(--green); }
+.tohead.won .topic { background: var(--yellow); }
+.tohead.lost .topic { background: var(--mute); }
+
+.tostars { display: grid; margin: 0; padding: 2px 10px; list-style: none; border: 3px solid var(--ink); border-radius: 12px; background: var(--panel); }
+.tostars li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 5px 0; font-size: 14px; font-weight: 800; line-height: 1.2; }
+.tostars li + li { border-top: 1px solid var(--mute); }
+.tostars .ic { width: 20px; height: 20px; margin: 0; color: var(--ink); opacity: 0.25; }
+.tostars .on .ic { color: var(--orange); opacity: 1; }
+.tostars b { font-weight: 900; color: var(--red); white-space: nowrap; }
+.tostars b.ok { color: var(--green); }
+
+.topower { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; font-size: 14px; font-weight: 700; }
+.topower b { font-size: 17px; font-weight: 900; }
+.topower.ok span + span b { color: var(--green); }
+.topower.short span + span b { color: var(--red); }
+.toshut, .toover { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 10px; border: 3px dashed var(--ink); border-radius: 12px; text-align: center; font-size: 15px; font-weight: 900; }
+.toshut .ic { flex: none; margin: 0; }
+
+.toprize { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 6px; font-size: 13px; }
+.toprize > b { font-weight: 900; }
+.toprize:empty { display: none; }
+.tochip { padding: 2px 9px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 13px; font-weight: 800; }
+:is(.toprize, .tototal) i.crate { flex: none; width: 84px; margin: 14px -50px -18px 0; transform: scale(0.4); transform-origin: 0 0; }
+
+/* the building: a sign on the roof with the lift's two buttons, and ten windows */
+.tobuild { display: grid; gap: 6px; padding: 6px; border: 3px solid var(--ink); border-radius: 12px 12px 4px 4px; background: var(--orange); }
+.tosign { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; text-align: center; }
+.tosign b { justify-self: center; padding: 1px 14px; border: 2px solid var(--ink); border-radius: 6px; background: var(--ink); color: var(--yellow); font-size: 16px; font-weight: 900; }
+.tolift { min-height: 44px; margin: 0; padding: 0; cursor: pointer; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); }
+.tolift .ic { margin: 0; }
+.tolift.dn .ic { transform: rotate(180deg); }
+.tolift:disabled { opacity: 0.35; cursor: default; }
+.towins { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.towin { position: relative; display: grid; grid-template-rows: 24px auto; justify-items: center; align-content: center; min-width: 0; min-height: 58px; margin: 0; padding: 2px 0 9px; cursor: pointer; border: 3px solid var(--ink); border-radius: 5px; background: var(--paper); color: var(--ink); font: inherit; line-height: 1; }
+.towin :is(.ic, .topic) { width: 22px; height: 22px; margin: 0; align-self: center; }
+.towin b { font-size: 14px; font-weight: 900; }
+.towin.won { background: var(--yellow); }
+.towin.shut { background: var(--sky); }
+.towin.shut .ic { width: 15px; height: 15px; opacity: 0.6; }
+.towin.at { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); z-index: 1; }
+.topips { position: absolute; bottom: 3px; display: flex; gap: 2px; }
+.topips i { width: 6px; height: 6px; box-sizing: border-box; border: 1px solid var(--ink); border-radius: 50%; background: var(--paper); }
+.topips .on { background: var(--red); }
+
+.tototal { display: flex; align-items: center; gap: 4px 10px; min-height: 30px; font-size: 13px; font-weight: 800; }
+.tototal small { font-size: 12px; }
+.tototal b { flex: none; font-size: 15px; font-weight: 900; }
+.tototal b .ic { width: 16px; height: 16px; margin: 0; color: var(--orange); }
+.tobar { flex: 1 1 30px; height: 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper); overflow: hidden; }
+.tobar i { display: block; height: 100%; background: var(--green); }
+
+/* a window of the building is a button: 44 px wide on a 320 px phone too */
+@media (max-width: 359px) {
+  .tobuild { padding: 6px 3px; }
+  .towins { gap: 5px 2px; }
+}
+
+/* the floor's condition under the race's plate may take two lines on a 320 px phone */
+#hud .league small { white-space: normal; }
+
+@media (orientation: landscape) and (min-width: 560px) {
+  .tower { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; align-items: start; }
+}
+/* a phone on its side: the green button stands beside the floor's name */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 400px) {
+  .tolead, .toinfo { gap: 5px; }
+  .tolead { grid-template-columns: minmax(0, 1fr) minmax(120px, auto); }
+  .tolead > * { grid-column: 1 / -1; }
+  .tolead > .tohead { grid-area: 1 / 1; }
+  .tolead > :is(button.primary, .toshut) { grid-area: 1 / 2; max-width: 170px; }
+  .tower button.primary { min-height: 44px; margin: 0 0 3px; padding: 4px 30px 4px 10px; font-size: 16px; }
+  .toshut { font-size: 13px; }
+  .tohead { grid-template-columns: 34px minmax(0, 1fr); gap: 0 8px; }
+  .tohead .topic { width: 34px; height: 34px; padding: 3px; border-width: 2px; border-radius: 8px; }
+  .tohead span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .tohead b { font-size: 18px; }
+  .tostars { padding: 0 8px; }
+  .tostars li { padding: 2px 0; font-size: 12px; grid-template-columns: 15px minmax(0, 1fr) auto; gap: 6px; }
+  .tostars .ic { width: 15px; height: 15px; }
+  .towin { min-height: 46px; grid-template-rows: 18px auto; padding: 0 0 8px; }
+  .towin :is(.ic, .topic) { width: 17px; height: 17px; }
+}

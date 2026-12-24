@@ -1,0 +1,33 @@
+import type { TowerKey } from './en.tower';
+
+export const WORDS: Record<TowerKey, string> = {
+  // G19
+  what: '짧은 층 200개, 층마다 조건이 다르다. 10층마다 보스가 기다린다.',
+  first: '첫 층들이 열렸다. 모두가 같은 탑을 오른다.',
+  floor: '{n}층',
+  week: '추가 {n}층',
+  cone: '라바콘을 던져 상대 맞히기',
+  falls: '넘어짐: {n}번까지',
+  downs: '쓰러뜨린 상대: {n}',
+  shake: '경비 차량 따돌리기',
+  bat: '배트로 쓰러뜨리기: {n}',
+  push: '밀어서 부딪히게 하기: {n}',
+  near: '차 아슬아슬하게 피하기: {n}',
+  jump: '점프: {n}',
+  chain: '연속 KO: {n}',
+  win: '1위로 들어오기',
+  boss: '보스 쓰러뜨리기',
+  top: '{n}위 안에 들기',
+  asks: '필요',
+  yours: '내 전투력',
+  prize: '첫 클리어',
+  crate: '별 {n}개에 상자',
+  go: '달리기',
+  again: '다시 달리기',
+  shut: '{n}층부터 클리어',
+  ok: '클리어!',
+  no: '클리어 실패',
+  leave: '언제든 그만둬도 된다. 잃는 것은 없다.',
+  tenWhat: '탑 꼭대기의 더 어려운 열 층. 매주 새로 바뀐다.',
+  tenDone: '열 층 모두 클리어. 다음 주에 새로 열린다.',
+};
