@@ -1,0 +1,33 @@
+import type { SponsorKey } from './en.sponsor';
+
+export const WORDS: Record<SponsorKey, string> = {
+  // G08
+  what: '你不在的时候，钱在这里攒着；合同则为你本来就会做的事付钱。',
+  first: '先领钱，再去跑一场。合同做完会自动付款。',
+  idle: '赞助费',
+  perHour: '每小时 {n}',
+  full: '已经攒满',
+  fullIn: '{n} 小时后攒满',
+  board: '合同',
+  left: '今天还能来新合同：{n}',
+  tomorrow: '下一份合同明天到',
+  swap: '换一个：{n}',
+  crash: '一场摔 {m} 次以上还完赛 ×{n}',
+  falls: '摔 {n} 次',
+  ride: '骑{name}进前三 ×{n}',
+  iron: '铁箱',
+  cardsOf: '{name}卡 ×{n}',
+  done: '合同完成！',
+  rep: '声望 {n} / {m}',
+  repUp: '{name}：声望 {n}',
+  face: '{name} 代言人',
+  signs: '到 {c}签约',
+  them: '赞助商',
+  perk: '每一级声望：赞助费 +{n}%',
+  s0: '大半场比赛都粘得住。',
+  s1: '外面比里面更响。',
+  s2: '您的理赔我们看了，笑了。',
+  s3: '吃下去就不会回来的面。',
+  s4: '每次都多出一颗。',
+  s5: '想摔哪儿就摔哪儿。',
+};

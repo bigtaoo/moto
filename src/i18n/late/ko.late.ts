@@ -1,5 +1,6 @@
 // S13
 import type { LateTable } from './en.late';
+import { LOOKS } from './ko.looks';
 
 export const LATE: LateTable = {
   pitTab: '피트',
@@ -483,11 +484,6 @@ export const LATE: LateTable = {
   grpMine: '나',
   // U07b (§3.3.159): an online lobby seat nobody sits in
   mpAiSeat: 'AI',
-  // G04: the looks only the dummy's level gives
-  src_level: '레벨 보상',
-  hat20: '안전모',
-  hat21: '경광등',
-  hat22: '월계관',
-  paint21: '청사진',
-  paint22: '열지도',
+  // G04, G08: the looks the lab gives
+  ...LOOKS,
 };

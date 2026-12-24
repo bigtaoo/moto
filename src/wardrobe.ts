@@ -11,7 +11,7 @@
 import * as S from './shop';
 
 export type Rarity = 0 | 1 | 2 | 3;
-export type Source = 'shop' | 'week' | 'book' | 'ach' | 'reborn' | 'track' | 'level';
+export type Source = 'shop' | 'week' | 'book' | 'ach' | 'reborn' | 'track' | 'level' | 'sponsor';
 export interface Look {
   k: S.Wardrobe;
   i: number;
@@ -33,7 +33,7 @@ const sold = (name: string, price: number, tier: number, rare: Rarity): Extra =>
 });
 const given = (name: string, rare: Rarity, src: Source): Extra => ({ name, price: 0, tier: S.NOT_SOLD, rare, src });
 
-/** Hats 7..22, in index order. */
+/** Hats 7..28, in index order. */
 const HATS: Extra[] = [
   sold('beanie', 450, 0, 0),
   sold('chef', 800, 0, 0),
@@ -51,6 +51,12 @@ const HATS: Extra[] = [
   given('hardhat', 1, 'level'),
   given('beacon', 2, 'level'),
   given('laurel', 3, 'level'),
+  given('tape', 1, 'sponsor'),
+  given('dented', 1, 'sponsor'),
+  given('brolly', 2, 'sponsor'),
+  given('noodles', 2, 'sponsor'),
+  given('nut', 2, 'sponsor'),
+  given('foam', 3, 'sponsor'),
 ];
 /** Back items 1..7 (0 is none). */
 const BACKS: Extra[] = [
@@ -62,7 +68,8 @@ const BACKS: Extra[] = [
   given('wings', 3, 'book'),
   given('jetpack', 3, 'ach'),
 ];
-/** Paints 10..22: 15..20 are the progress track's, one a period (T11, src/season.ts); 21 and 22 a level's. */
+/** Paints 10..28: 15..20 are the progress track's, one a period (T11, src/season.ts); 21 and 22 a level's, 23..28
+ *  the sponsors'. */
 const PAINTS: (S.Paint & { tier: number; rare: Rarity; src: Source })[] = [
   { body: 0x3a6fd8, ride: 0xf2c230, mark: 0xffffff, price: 2400, tier: 0, rare: 0, src: 'shop' },
   { body: 0x101418, ride: 0x39ff88, mark: 0x39ff88, price: 9000, tier: 1, rare: 1, src: 'shop' },
@@ -77,12 +84,21 @@ const PAINTS: (S.Paint & { tier: number; rare: Rarity; src: Source })[] = [
   { body: 0x9be564, ride: 0x2e1a47, mark: 0xff8a00, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'track' },
   { body: 0x1f5fbf, ride: 0xeaf2ff, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'level' },
   { body: 0xff3d00, ride: 0x2a0a5e, mark: 0xffe600, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'level' },
+  { body: 0xb9bcc0, ride: 0xf2c14e, mark: 0x2b2b2b, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'sponsor' },
+  { body: 0xd7dde3, ride: 0xd7263d, mark: 0x1b1b1b, price: 0, tier: S.NOT_SOLD, rare: 1, src: 'sponsor' },
+  { body: 0xf4efe1, ride: 0x2f4858, mark: 0x86bbd8, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'sponsor' },
+  { body: 0xf6a63a, ride: 0x9c2f1f, mark: 0xfff1c9, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'sponsor' },
+  { body: 0x9a4a22, ride: 0x5b6770, mark: 0xf0b429, price: 0, tier: S.NOT_SOLD, rare: 2, src: 'sponsor' },
+  { body: 0xff8fc7, ride: 0x59d2c9, mark: 0xffffff, price: 0, tier: S.NOT_SOLD, rare: 3, src: 'sponsor' },
 ];
 /** The progress track's paints, in the order the periods give them out. */
 export const TRACK_PAINTS: readonly number[] = [15, 16, 17, 18, 19, 20];
 /** G04: the looks only the dummy's level gives, lowest level first. */
 export const LEVEL_HATS: readonly number[] = [20, 21, 22];
 export const LEVEL_PAINTS: readonly number[] = [21, 22];
+/** G08: the looks only a sponsor's reputation gives, in the sponsors' order (src/lab/sponsor/terms.ts). */
+export const SPONSOR_HATS: readonly number[] = [23, 24, 25, 26, 27, 28];
+export const SPONSOR_PAINTS: readonly number[] = [23, 24, 25, 26, 27, 28];
 
 /** The first screen's lengths: where the new things start. */
 export const OLD = { paint: 10, hat: 7, back: 1 } as const;

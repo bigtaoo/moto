@@ -1,0 +1,33 @@
+import type { SponsorKey } from './en.sponsor';
+
+export const WORDS: Record<SponsorKey, string> = {
+  // G08
+  what: 'Uang menumpuk di sini saat kamu pergi, dan kontrak membayar hal yang memang kamu lakukan.',
+  first: 'Ambil uangnya, lalu balapan. Kontrak yang selesai dibayar sendiri.',
+  idle: 'Uang sponsor',
+  perHour: '{n} per jam',
+  full: 'Kas sudah penuh',
+  fullIn: 'Penuh dalam {n} jam',
+  board: 'Kontrak',
+  left: 'Kontrak baru hari ini: {n}',
+  tomorrow: 'Kontrak berikutnya datang besok',
+  swap: 'Ganti: {n}',
+  crash: 'Finis dengan {m} kali jatuh atau lebih ×{n}',
+  falls: 'Jatuh {n} kali',
+  ride: 'Tiga besar naik {name} ×{n}',
+  iron: 'Peti besi',
+  cardsOf: 'Kartu {name} ×{n}',
+  done: 'Kontrak selesai!',
+  rep: 'Reputasi {n} / {m}',
+  repUp: '{name}: reputasi {n}',
+  face: 'Wajah {name}',
+  signs: 'Teken di {c}',
+  them: 'Para sponsor',
+  perk: 'Tiap level reputasi: +{n}% uang sponsor',
+  s0: 'Kuat hampir sampai finis.',
+  s1: 'Lebih berisik di luar.',
+  s2: 'Klaimmu kami baca. Kami tertawa.',
+  s3: 'Mi yang tidak balik lagi.',
+  s4: 'Selalu sisa satu.',
+  s5: 'Mendarat di mana saja.',
+};

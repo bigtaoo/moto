@@ -1,0 +1,77 @@
+/* G08: the sponsors: the purse (the lobby's strip and the top of their page, src/view/lab/sponsorPurse.ts), the board
+   of contracts, the six signs, and the contracts' row on the results card. */
+.sppurse {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--paper);
+  border: 3px solid var(--ink); border-radius: 12px; text-align: left;
+}
+.spsign { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--blue); color: var(--paper); }
+.spsign .ic { width: 24px; height: 24px; }
+/* full is a state, and wears its yellow */
+.sppurse.full > .spsign { background: var(--yellow); color: var(--ink); }
+.spsum { flex: 1; min-width: 0; display: grid; }
+.spsum > b { font-size: 13px; font-weight: 900; line-height: 1.15; }
+.spsum > strong { font-size: 24px; font-weight: 900; line-height: 1.1; color: var(--green); }
+.spsum > small { font-size: 12px; font-weight: 700; line-height: 1.2; }
+.spgo { flex: none; display: flex; gap: 6px; }
+.spgo > .x2 { min-width: 56px; min-height: 44px; font-size: 14px; font-weight: 900; }
+.spgo .ic, .spswaps .ic { width: 12px; height: 12px; vertical-align: -1px; }
+@media (max-width: 420px) and (orientation: portrait) {
+  .spgo { flex-direction: column; gap: 4px; }
+}
+
+.spmark { flex: none; width: 40px; height: 40px; border: 2px solid var(--ink); border-radius: 10px; box-sizing: border-box; }
+.spbar { display: block; height: 10px; border: 2px solid var(--ink); border-radius: 6px; background: var(--panel); overflow: hidden; box-sizing: border-box; }
+.spbar > i { display: block; height: 100%; background: var(--blue); }
+
+/* the page */
+.sponsorpage .cuphead { margin-top: 12px; }
+.spboard, .spcards { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.spdeal, .spcard { background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; padding: 7px 9px; text-align: left; }
+.spdeal { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: start; }
+.spdeal > div:not(.spswaps), .spcard > div { display: grid; gap: 4px; min-width: 0; }
+.spdeal b { font-size: 14px; font-weight: 900; line-height: 1.2; }
+.spprog { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.spprog > em { font-style: normal; font-size: 12px; font-weight: 900; }
+.sppay { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; font-weight: 800; }
+.spcash { color: var(--green); font-weight: 900; }
+.sppay .ic, .spline .ic, .sphead .ic, .spcard .ic { width: 14px; height: 14px; vertical-align: -2px; }
+.spswaps { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.spswaps > .x2 { flex: 1 1 auto; min-height: 44px; }
+.spdeal.none { display: grid; place-items: center; grid-template-columns: 1fr; min-height: 56px; border-style: dashed; background: none; font-size: 13px; font-weight: 700; text-align: center; }
+.spnote { margin: 6px 2px; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: left; }
+.spcard { display: flex; gap: 10px; align-items: flex-start; }
+.spcard > div { flex: 1; }
+.spcard b { font-size: 15px; font-weight: 900; line-height: 1.15; }
+.spcard q { quotes: none; font-size: 12px; font-weight: 700; font-style: italic; line-height: 1.25; }
+.spcard small { font-size: 12px; font-weight: 900; }
+.spcard.shut { background: var(--panel); }
+.spcard.shut > .spmark { filter: grayscale(1); }
+.spgift, .spface { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; }
+.spgift > b { flex: none; display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 12px; }
+.spgift > :is(.sw, img) { flex: none; width: 24px; height: 24px; margin: 0; }
+.spface { padding: 3px 8px; border-radius: 8px; background: var(--yellow); justify-self: start; }
+
+/* the results card */
+.sprow { display: grid; gap: 5px; padding: 6px 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; text-align: left; }
+.sphead { font-size: 14px; font-weight: 900; line-height: 1.1; }
+.spline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 8px; align-items: center; font-size: 13px; }
+.spline > .spmark { width: 30px; height: 30px; border-radius: 8px; grid-row: span 2; }
+.spline > b { font-weight: 900; line-height: 1.15; }
+.spline > em { font-style: normal; font-weight: 900; }
+.spline.done > em { color: var(--green); font-size: 15px; }
+.spline > :is(small, .spbar) { grid-column: 2 / -1; }
+.spline > small { display: flex; flex-wrap: wrap; gap: 1px 12px; font-size: 12px; font-weight: 700; }
+.splook { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; }
+.splook > .sw { flex: none; width: 22px; height: 22px; margin: 0; }
+.splook > .ic { width: 16px; height: 16px; }
+/* a finished contract: the head wears the state's yellow, and the sponsor's stamp comes down once */
+.sprow.done > .sphead { justify-self: start; padding: 2px 8px; border-radius: 8px; background: var(--yellow); }
+.sprow.done.go .spmark { animation: spstamp 0.35s ease-out; }
+@keyframes spstamp { from { transform: scale(1.8) rotate(-14deg); opacity: 0; } 70% { transform: scale(0.92); opacity: 1; } }
+
+@media (orientation: landscape) and (min-width: 560px) {
+  .spboard, .spcards { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sprow.done.go .spmark { animation: none; }
+}

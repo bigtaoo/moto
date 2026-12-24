@@ -1,0 +1,33 @@
+import type { SponsorKey } from './en.sponsor';
+
+export const WORDS: Record<SponsorKey, string> = {
+  // G08
+  what: 'Sen yokken burada para birikir; sözleşmeler de zaten yaptığın şeylere para verir.',
+  first: 'Parayı al, sonra yarış. Biten sözleşme kendiliğinden öder.',
+  idle: 'Sponsor parası',
+  perHour: 'Saatte {n}',
+  full: 'Kasa doldu',
+  fullIn: '{n} saatte dolar',
+  board: 'Sözleşmeler',
+  left: 'Bugün kalan yeni: {n}',
+  tomorrow: 'Sıradaki sözleşme yarın gelir',
+  swap: 'Değiştir: {n}',
+  crash: 'En az {m} kez düşüp yarışı bitir ×{n}',
+  falls: '{n} kez düş',
+  ride: 'İlk 3, araç: {name} ×{n}',
+  iron: 'Demir sandık',
+  cardsOf: '{name} kartı ×{n}',
+  done: 'Sözleşme tamam!',
+  rep: 'İtibar {n} / {m}',
+  repUp: '{name}: itibar {n}',
+  face: '{name} markasının yüzü',
+  signs: 'İmza: {c}',
+  them: 'Sponsorlarımız',
+  perk: 'Her itibar seviyesi: +%{n} sponsor parası',
+  s0: 'Yarışın çoğunda tutar.',
+  s1: 'Dışarıdan daha gürültülü.',
+  s2: 'Başvurunu okuduk. Güldük.',
+  s3: 'Midede kalan erişte.',
+  s4: 'Hep bir tane artar.',
+  s5: 'Nereye istersen düş.',
+};

@@ -1,0 +1,33 @@
+import type { SponsorKey } from './en.sponsor';
+
+export const WORDS: Record<SponsorKey, string> = {
+  // G08
+  what: 'Hier sammelt sich Geld, während du weg bist, und Verträge zahlen für das, was du sowieso tust.',
+  first: 'Nimm das Geld und fahr. Erfüllte Verträge zahlen von selbst.',
+  idle: 'Sponsorengeld',
+  perHour: '{n} pro Stunde',
+  full: 'Die Kasse ist voll',
+  fullIn: 'Voll in {n} Std.',
+  board: 'Verträge',
+  left: 'Heute noch neu: {n}',
+  tomorrow: 'Der nächste Vertrag kommt morgen',
+  swap: 'Tauschen: {n}',
+  crash: 'Rennen mit mindestens {m} Stürzen beenden ×{n}',
+  falls: 'Stürze {n} Mal',
+  ride: 'Top 3 mit: {name} ×{n}',
+  iron: 'Eisenkiste',
+  cardsOf: 'Karten: {name} ×{n}',
+  done: 'Vertrag erfüllt!',
+  rep: 'Ruf {n} / {m}',
+  repUp: '{name}: Ruf {n}',
+  face: 'Das Gesicht von {name}',
+  signs: 'Unterschreibt ab {c}',
+  them: 'Die Sponsoren',
+  perk: 'Jede Rufstufe: +{n} % Sponsorengeld',
+  s0: 'Hält fast das ganze Rennen.',
+  s1: 'Außen lauter als innen.',
+  s2: 'Wir haben Ihren Antrag gelesen. Und gelacht.',
+  s3: 'Nudeln, die unten bleiben.',
+  s4: 'Eine bleibt immer übrig.',
+  s5: 'Lande, wo du willst.',
+};

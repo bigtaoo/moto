@@ -1,0 +1,33 @@
+import type { SponsorKey } from './en.sponsor';
+
+export const WORDS: Record<SponsorKey, string> = {
+  // G08
+  what: '留守のあいだにお金がたまり、いつもの走りが契約の報酬になる。',
+  first: 'お金を受け取ってレースへ。契約は達成すると自動で支払われる。',
+  idle: 'スポンサー収入',
+  perHour: '1時間 {n}',
+  full: '満タン',
+  fullIn: 'あと{n}時間で満タン',
+  board: '契約',
+  left: '今日の新規 残り{n}',
+  tomorrow: '次の契約は明日',
+  swap: '入れ替え {n}',
+  crash: '{m}回以上転んで完走 ×{n}',
+  falls: '{n}回転ぶ',
+  ride: '{name}で3位以内 ×{n}',
+  iron: '鉄の箱',
+  cardsOf: '{name}のカード ×{n}',
+  done: '契約達成！',
+  rep: '評判 {n} / {m}',
+  repUp: '{name}：評判 {n}',
+  face: '{name}の顔',
+  signs: '{c}で契約',
+  them: 'スポンサー一覧',
+  perk: '評判1レベルごとにスポンサー収入 +{n}%',
+  s0: 'だいたいゴールまでもつ。',
+  s1: '外側のほうがうるさい。',
+  s2: '請求書、拝見して笑いました。',
+  s3: '戻ってこない麺。',
+  s4: 'なぜか1本余る。',
+  s5: 'どこに落ちても大丈夫。',
+};

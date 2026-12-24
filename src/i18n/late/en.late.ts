@@ -1,6 +1,8 @@
 // S13: English, the source of every late key (src/i18n/late.ts). Same rules as src/i18n/en.ts: `{name}`
 // placeholders, money written `${n}`.
 
+import { LOOKS_EN } from './en.looks';
+
 export const LATE_EN = {
   pitTab: 'Pit',
   pitHead: 'For the next cup race',
@@ -485,13 +487,8 @@ export const LATE_EN = {
   grpMine: 'You',
   // U07b (§3.3.159): an online lobby seat nobody sits in
   mpAiSeat: 'AI',
-  // G04: the looks only the dummy's level gives
-  src_level: 'Level reward',
-  hat20: 'Hard hat',
-  hat21: 'Warning beacon',
-  hat22: 'Laurel wreath',
-  paint21: 'Blueprint',
-  paint22: 'Heat Map',
+  // G04, G08: the looks the lab gives
+  ...LOOKS_EN,
 };
 
 export type LateKey = keyof typeof LATE_EN;

@@ -1,0 +1,33 @@
+import type { SponsorKey } from './en.sponsor';
+
+export const WORDS: Record<SponsorKey, string> = {
+  // G08
+  what: 'Tiền dồn lại ở đây khi bạn đi vắng, còn hợp đồng trả công cho những việc bạn vẫn làm.',
+  first: 'Nhận tiền rồi đua. Hợp đồng xong sẽ tự trả thưởng.',
+  idle: 'Tiền tài trợ',
+  perHour: '{n} mỗi giờ',
+  full: 'Két đã đầy',
+  fullIn: 'Đầy sau {n} giờ',
+  board: 'Hợp đồng',
+  left: 'Hợp đồng mới hôm nay còn: {n}',
+  tomorrow: 'Hợp đồng tiếp theo đến vào ngày mai',
+  swap: 'Đổi: {n}',
+  crash: 'Về đích dù ngã từ {m} lần ×{n}',
+  falls: 'Ngã {n} lần',
+  ride: 'Top 3 với {name} ×{n}',
+  iron: 'Rương sắt',
+  cardsOf: 'Thẻ {name} ×{n}',
+  done: 'Xong hợp đồng!',
+  rep: 'Uy tín {n} / {m}',
+  repUp: '{name}: uy tín {n}',
+  face: 'Gương mặt {name}',
+  signs: 'Ký khi lên {c}',
+  them: 'Các nhà tài trợ',
+  perk: 'Mỗi cấp uy tín: +{n}% tiền tài trợ',
+  s0: 'Dính gần hết trận đua.',
+  s1: 'Bên ngoài ồn hơn.',
+  s2: 'Đã đọc đơn của bạn. Cười xỉu.',
+  s3: 'Món mì không quay trở lại.',
+  s4: 'Lúc nào cũng dư một con.',
+  s5: 'Rơi đâu cũng được.',
+};

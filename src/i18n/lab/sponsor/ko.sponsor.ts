@@ -1,0 +1,33 @@
+import type { SponsorKey } from './en.sponsor';
+
+export const WORDS: Record<SponsorKey, string> = {
+  // G08
+  what: '자리를 비운 사이 돈이 쌓이고, 늘 하던 일이 계약금이 된다.',
+  first: '돈을 받고 달리자. 끝낸 계약은 저절로 지급된다.',
+  idle: '후원금',
+  perHour: '시간당 {n}',
+  full: '가득 찼다',
+  fullIn: '{n}시간 뒤 가득',
+  board: '계약',
+  left: '오늘 남은 새 계약: {n}',
+  tomorrow: '다음 계약은 내일 온다',
+  swap: '교체: {n}',
+  crash: '{m}번 이상 넘어지고 완주 ×{n}',
+  falls: '{n}번 넘어지기',
+  ride: '{name} 타고 3위 안에 ×{n}',
+  iron: '철 상자',
+  cardsOf: '{name} 카드 ×{n}',
+  done: '계약 완료!',
+  rep: '평판 {n} / {m}',
+  repUp: '{name}: 평판 {n}',
+  face: '{name}의 얼굴',
+  signs: '{c}에 계약',
+  them: '후원사',
+  perk: '평판 레벨마다 후원금 +{n}%',
+  s0: '경주가 거의 끝날 때까지 버틴다.',
+  s1: '바깥이 더 시끄럽다.',
+  s2: '청구서 읽고 웃었습니다.',
+  s3: '다시 올라오지 않는 국수.',
+  s4: '꼭 하나가 남는다.',
+  s5: '어디든 떨어져도 된다.',
+};

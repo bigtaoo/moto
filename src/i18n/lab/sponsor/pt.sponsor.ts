@@ -1,0 +1,33 @@
+import type { SponsorKey } from './en.sponsor';
+
+export const WORDS: Record<SponsorKey, string> = {
+  // G08
+  what: 'O dinheiro se acumula aqui enquanto você está fora, e os contratos pagam pelo que você já faz.',
+  first: 'Pegue o dinheiro e corra. Contrato cumprido se paga sozinho.',
+  idle: 'Dinheiro do patrocínio',
+  perHour: '{n} por hora',
+  full: 'O caixa está cheio',
+  fullIn: 'Cheio em {n} h',
+  board: 'Contratos',
+  left: 'Novos por hoje: {n}',
+  tomorrow: 'O próximo contrato chega amanhã',
+  swap: 'Trocar: {n}',
+  crash: 'Termine uma corrida com {m} tombos ou mais ×{n}',
+  falls: 'Leve {n} {n|tombo|tombos}',
+  ride: 'Top 3 com: {name} ×{n}',
+  iron: 'Caixa de ferro',
+  cardsOf: 'Cartas: {name} ×{n}',
+  done: 'Contrato cumprido!',
+  rep: 'Reputação {n} / {m}',
+  repUp: '{name}: reputação {n}',
+  face: 'A cara da {name}',
+  signs: 'Assina na {c}',
+  them: 'Os patrocinadores',
+  perk: 'Cada nível de reputação: +{n}% de dinheiro',
+  s0: 'Aguenta quase a corrida toda.',
+  s1: 'Mais barulhento por fora.',
+  s2: 'Lemos seu pedido. Rimos muito.',
+  s3: 'O macarrão que não volta.',
+  s4: 'Sempre sobra um.',
+  s5: 'Caia onde quiser.',
+};

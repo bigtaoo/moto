@@ -75,7 +75,7 @@ export function entries(save: Save, c: Col, p: Page): Entry[] {
     case 't':
       return seenPage(c, 't', MUTATORS);
     case 'hat':
-      // G04: the hats a level gives are last in the list and take fifty levels, so the page stops before them
+      // G04: the hats a level gives take fifty levels, and the sponsors' come after them (G08): the page stops before both
       return ownPage(Math.min(HATS.length, LEVEL_HATS[0]), save.hat.owned);
     case 'paint':
       // T11: the progress track's paints come one a period and never come back on demand, so the page that

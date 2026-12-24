@@ -157,6 +157,83 @@ const HAT_PARTS: Record<string, (k: Kit) => void> = {
       at: [0, -0.1, -0.29],
     });
   },
+  // G08: the six the sponsors give (SPONSOR_HATS in src/wardrobe.ts), each one's goods worn on the head
+  tape: (k) => {
+    // on its side, the end hanging loose over one ear
+    k.add(cyl(0.29, 0.29, 0.17, 22), 0xb9bcc0, { at: [0, 0.02, 0], rot: [0.06, 0, -0.1] })
+      .add(cyl(0.17, 0.17, 0.02, 18), 0xc99a5b, { at: [-0.008, 0.108, 0], rot: [0.06, 0, -0.1], ink: false })
+      .add(cyl(0.13, 0.13, 0.02, 16), 0x2b2b2b, { at: [-0.009, 0.115, 0], rot: [0.06, 0, -0.1], ink: false })
+      .add(rbox(0.02, 0.26, 0.15, 0.006), 0xd4d7da, { at: [0.3, -0.13, 0], rot: [0, 0, 0.12] });
+  },
+  dented: (k) => {
+    // a crash helmet: shell, stripe, the dark of the opening in front and a peak over it
+    k.add(ball(0.29, 18).scale(1, 0.86, 1.06), 0xd7263d, { at: [0, -0.1, -0.01] })
+      .add(
+        ring(0.285, 0.03, 24)
+          .rotateZ(Math.PI / 2)
+          .scale(1.7, 0.87, 1.06),
+        0xffffff,
+        {
+          at: [0, -0.1, -0.01],
+          ink: false,
+        },
+      )
+      .add(rbox(0.42, 0.13, 0.12, 0.04), 0x2b2f38, { at: [0, -0.14, -0.26], ink: false })
+      .add(rbox(0.44, 0.03, 0.17, 0.012), 0xffffff, { at: [0, -0.04, -0.33], rot: [-0.15, 0, 0] })
+      .add(ball(0.1, 10).scale(1, 0.35, 1), 0x8f1526, { at: [0.17, 0.09, 0.07], rot: [0, 0, -0.75], ink: false });
+    // two plasters crossed over the dent
+    for (const r of [-0.6, 0.6])
+      k.add(rbox(0.2, 0.012, 0.05, 0.005), 0xf3cf9b, { at: [0.185, 0.118, 0.075], rot: [0, r, -0.75], ink: false });
+  },
+  brolly: (k) => {
+    k.add(cyl(0.015, 0.015, 0.4, 8), 0x5b6770, { at: [0, 0.18, 0] });
+    k.add(cyl(0.22, 0.24, 0.05, 16), 0x2f4858, { at: [0, -0.02, 0] });
+    // eight panels of two colours, a real umbrella's
+    for (let i = 0; i < 8; i++)
+      k.add(
+        new THREE.ConeGeometry(0.44, 0.2, 2, 1, false, (i * Math.PI) / 4, Math.PI / 4),
+        i % 2 ? 0xf4efe1 : 0x86bbd8,
+        {
+          at: [0, 0.4, 0],
+          ink: false,
+        },
+      );
+    k.add(ball(0.03, 8), 0xffd84a, { at: [0, 0.52, 0] });
+  },
+  noodles: (k) => {
+    k.add(cyl(0.32, 0.16, 0.2, 20), 0xd9402b, { at: [0, 0.06, 0] })
+      .add(cyl(0.322, 0.31, 0.03, 20), 0xfff1c9, { at: [0, 0.155, 0], ink: false })
+      .add(cyl(0.28, 0.28, 0.02, 20), 0xf6a63a, { at: [0, 0.17, 0], ink: false });
+    for (const [x, z, r] of [
+      [-0.08, 0.04, 0.12],
+      [0.09, -0.05, 0.13],
+      [0.02, 0.12, 0.09],
+    ])
+      k.add(ring(r, 0.025, 14), 0xffe08a, { at: [x, 0.195, z], ink: false });
+    // one that got away, and the chopsticks
+    k.add(cyl(0.02, 0.02, 0.24, 6), 0xffe08a, { at: [-0.31, 0.07, 0.08], rot: [0, 0, 0.12], ink: false });
+    for (const z of [-0.03, 0.05])
+      k.add(cyl(0.013, 0.02, 0.5, 6), 0x7a4a24, { at: [0.2, 0.32, z], rot: [z * 2, 0, -0.75], ink: false });
+  },
+  nut: (k) => {
+    k.add(cyl(0.32, 0.32, 0.17, 6), 0x8d98a3, { at: [0, 0.05, 0], rot: [0.08, 0.3, 0.06] })
+      .add(ring(0.2, 0.03, 18), 0xc8d0d8, { at: [0, 0.135, 0.008], rot: [0.08, 0, 0.06], ink: false })
+      .add(cyl(0.17, 0.17, 0.02, 18), 0x2b2f36, { at: [0, 0.137, 0.008], rot: [0.08, 0, 0.06], ink: false })
+      .add(ball(0.07, 8).scale(1, 0.3, 1), 0x9a4a22, { at: [0.2, 0.13, 0.15], ink: false });
+  },
+  foam: (k) => {
+    k.add(rbox(0.52, 0.34, 0.5, 0.07), 0xff8fc7, { at: [0, 0.12, 0], rot: [0.05, 0.22, -0.05] });
+    // the holes, on top and in front
+    for (const [x, y, z] of [
+      [-0.12, 0.293, 0.08],
+      [0.1, 0.285, -0.1],
+      [0.02, 0.29, 0.14],
+      [-0.08, 0.14, 0.262],
+      [0.14, 0.06, 0.235],
+      [0.02, 0.2, 0.25],
+    ])
+      k.add(ball(0.035, 8).scale(1, y > 0.25 ? 0.3 : 1, y > 0.25 ? 1 : 0.3), 0xd45f9d, { at: [x, y, z], ink: false });
+  },
 };
 for (const [kind, parts] of Object.entries(HAT_PARTS)) MORE_HATS.set(kind, parts);
 
