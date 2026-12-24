@@ -89,6 +89,12 @@ describe('whose cards', () => {
     expect(pool(s).filter((id) => id[0] === 'r')).toEqual(['r0', 'r1', 'r2', 'r3']);
     s.garage.owned = [0, 1, 2, 3, 4, 5];
     expect(pool(s).filter((id) => id[0] === 'r')).toHaveLength(6);
+    // G17: class C's first ride is the next one from the season before it
+    s.reborn = 1;
+    expect(pool(s)).toContain('r6');
+    expect(pool(s)).not.toContain('r7');
+    s.garage.owned.push(6);
+    expect(pool(s)).toContain('r7');
   });
 
   it('are never those of one that has all it can use', () => {

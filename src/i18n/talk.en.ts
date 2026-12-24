@@ -18,7 +18,7 @@ export const LINES: Lines = [
 // S12b (§3.3.110): the new weapons, each ride's knack and what a boss shouts as it winds up its move. Lazy
 // with the lines above; the shop, the garage and the race read it through src/view/talk.ts gearText().
 import type { BossMove } from '../sim/types';
-import type { Perk } from '../sim/ladder';
+import type { OldPerk } from '../sim/ladder';
 
 export type Gear = {
   /** [its name in the shop, called out when it comes to hand] */
@@ -26,7 +26,7 @@ export type Gear = {
   /** A rival took the player's weapon off them. */
   took: string;
   /** [the knack's name, one line on it] */
-  perk: Record<Perk, readonly [string, string]>;
+  perk: Record<OldPerk, readonly [string, string]>;
   cue: Record<BossMove, string>;
 };
 

@@ -24,4 +24,11 @@ export const WORDS: Record<ModsKey, string> = {
   more_heavy: '推力 +{n}%。',
   step: '{name}：第 {n} 颗星',
   packedOne: '带上的武器',
+  // G17
+  more_mow: '后面的人减速再快 {n}%。',
+  more_bags: '多带一个行李箱。',
+  more_drip: '回体力再快 {n}%。',
+  more_bumper: '弹开的力道 +{n}%。',
+  more_bounce: '打气再快 {n}%。',
+  more_launch: '弹射力道 +{n}%。',
 };

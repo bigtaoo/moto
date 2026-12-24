@@ -8,20 +8,11 @@
 import * as THREE from 'three';
 import { rivals } from './rivalsLoad';
 import type { WeaponKind } from '../sim/config';
-import {
-  Kit,
-  cached,
-  capsule,
-  kitMaterial,
-  prim,
-  rigidMesh,
-  rigidParts,
-  roundedBox,
-  shared,
-  toonMaterial,
-} from './toon';
+import { Kit, cached, capsule, kitMaterial, prim, rigidMesh, roundedBox, shared, toonMaterial } from './toon';
 import { Wobble } from './hats';
-import { RiderArm, UPPER, FORE, BAR_BEND } from './riderArm';
+import { BODY_C, riderParts, type Parts } from './riderParts';
+import { drawn } from './ridePack';
+import { RiderArm, BAR_BEND } from './riderArm';
 
 export const JOINT = 0x34343c;
 export const TARGET = 0xf4d23c;
@@ -39,11 +30,8 @@ export const ball = (r: number, seg = 8) => new THREE.SphereGeometry(r, seg, Mat
 /** A capsule along z. */
 export const rod = (r: number, len: number) => capsule(r, Math.max(0.001, len - 2 * r)).rotateX(Math.PI / 2);
 
-import { buildRide } from './rides';
-
 const weaponGeo = new Map<WeaponKind, THREE.BufferGeometry>();
 
-/** A weapon as held: the grip at the origin, pointing along +z. */
 /** The head on its own (the ragdoll's, and the big-heads week's), centred on the origin. */
 export function headKit(body: number, mark: number): Kit {
   const head = new Kit(INK_W).add(ball(0.175, 12), body, { scale: [0.95, 1.06, 1] });
@@ -51,6 +39,7 @@ export function headKit(body: number, mark: number): Kit {
   return head;
 }
 
+/** A weapon as held: the grip at the origin, pointing along +z. */
 export function makeWeapon(want: WeaponKind): THREE.Group {
   // §3.3.110's weapons are modelled in the lazy chunk (./gear): a bat stands in until it is here
   const lazy = rivals()?.gear;
@@ -88,88 +77,6 @@ export function makeWeapon(want: WeaponKind): THREE.Group {
   const g = new THREE.Group();
   g.add(new THREE.Mesh(geo, kitMaterial()));
   return g;
-}
-
-/**
- * The rider as one skinned geometry, bones: ride, legs, torso, left and right upper arm, left and right
- * forearm. `reach`: bounding radius about BODY_C.
- */
-interface Parts {
-  skin: THREE.BufferGeometry;
-  reach: number;
-  torsoY: number;
-}
-const BODY_C = new THREE.Vector3(0, 0.9, 0);
-const partsBuilt = new Map<string, Parts>();
-
-/**
- * A rider's merged meshes, built once per ride and colours and kept across races (see `shared` in
- * toon.ts): the outlines make building them the dearest part of starting a race.
- */
-function riderParts(vehicle: number, body: number, ride: number, mark: number): Parts {
-  const key = `${vehicle}:${body}:${ride}:${mark}`;
-  const done = partsBuilt.get(key);
-  if (done) return done;
-  const { kit: sc, seat } = buildRide(vehicle, ride);
-
-  // legs and pelvis: standing on the deck, or sitting with the thighs forward and the shins down
-  const legs = new Kit(INK_W);
-  let torsoY: number;
-  if (seat === null) {
-    for (const x of [-0.11, 0.11]) {
-      legs
-        .add(rod(0.08, 0.44), body, { at: [x, 0.88, -0.08], rot: [Math.PI / 2, 0, 0] })
-        .add(rod(0.07, 0.42), body, { at: [x, 0.45, -0.04], rot: [Math.PI / 2, 0, 0] })
-        .add(ball(0.072), JOINT, { at: [x, 0.66, -0.03], ink: false })
-        .add(rbox(0.15, 0.1, 0.28, 0.04), JOINT, { at: [x, 0.28, 0] });
-    }
-    legs.add(rbox(0.4, 0.22, 0.27), ride, { at: [0, 1.1, -0.08] });
-    torsoY = 1.18;
-  } else {
-    const kn = seat + 0.03;
-    for (const x of [-0.12, 0.12]) {
-      legs
-        .add(rod(0.08, 0.44), body, { at: [x, seat + 0.04, 0.12] })
-        .add(ball(0.072), JOINT, { at: [x, kn, 0.34], ink: false })
-        .add(rod(0.07, 0.42), body, { at: [x, kn - 0.2, 0.38], rot: [Math.PI / 2 - 0.12, 0, 0] })
-        .add(rbox(0.15, 0.1, 0.28, 0.04), JOINT, { at: [x, kn - 0.42, 0.46] });
-    }
-    legs.add(rbox(0.4, 0.22, 0.27), ride, { at: [0, seat + 0.08, -0.08] });
-    torsoY = seat + 0.16;
-  }
-
-  // torso, neck and head, in the torso pivot's frame
-  const top = new Kit(INK_W)
-    .add(rbox(0.46, 0.54, 0.29, 0.09), body, { at: [0, 0.27, 0] })
-    .add(rbox(0.48, 0.06, 0.31, 0.02), JOINT, { at: [0, 0.06, 0], ink: false })
-    .add(new THREE.CylinderGeometry(0.055, 0.065, 0.14, 8), JOINT, { at: [0, 0.59, 0], ink: false })
-    .add(ball(0.175, 12), body, { at: [0, 0.76, 0.01], scale: [0.95, 1.06, 1] })
-    .decal(0.085, mark, { at: [0, 0.34, 0.151] })
-    .decal(0.085, mark, { at: [0, 0.34, -0.151], rot: [0, Math.PI, 0] });
-  for (const s of [-1, 1]) top.decal(0.06, mark, { at: [s * 0.172, 0.77, 0.01], rot: [0, (s * Math.PI) / 2, 0] });
-
-  // one arm in two pieces, both sides use them: the upper arm in its shoulder's frame, the forearm and
-  // fist in its elbow's (riderArm.ts bends the elbow)
-  const upper = new Kit(INK_W)
-    .add(ball(0.075), JOINT, { ink: false })
-    .add(rod(0.06, UPPER), body, { at: [0, 0, UPPER / 2] });
-  const fore = new Kit(INK_W)
-    .add(ball(0.062), JOINT, { ink: false })
-    .add(rod(0.055, FORE - 0.02), body, { at: [0, 0, (FORE - 0.02) / 2] })
-    .add(ball(0.078), JOINT, { at: [0, 0, FORE] });
-
-  const rideG = sc.build();
-  const upperG = upper.build();
-  const foreG = fore.build();
-  if (!rideG.boundingSphere) rideG.computeBoundingSphere();
-  const rs = rideG.boundingSphere ?? new THREE.Sphere();
-  const p = {
-    skin: shared(rigidParts([rideG, legs.build(), top.build(), upperG, upperG, foreG, foreG])),
-    reach: Math.max(2.2, rs.center.distanceTo(BODY_C) + rs.radius),
-    torsoY,
-  };
-  partsBuilt.set(key, p);
-  return p;
 }
 
 let trail: THREE.BufferGeometry | null = null;
@@ -219,7 +126,10 @@ export class RiderView {
   /** The entrance rental (S13): both arms up, pumping, while the countdown runs. */
   cheer = false;
   /** Height of the torso pivot: lower when seated. */
-  private readonly torsoY: number;
+  private torsoY = 0;
+  private readonly skin: THREE.SkinnedMesh;
+  /** The ride drawn: the scooter while the ride's model is on its way (./ridePack). */
+  private shown: number;
 
   /** `vehicle`: C.VEHICLES index of the ride drawn; `mark`: the colour of the target marks. */
   constructor(
@@ -232,11 +142,9 @@ export class RiderView {
     // player and the road, and turning the flag on there instead would rebuild the shader mid-race --
     // exactly the stall prewarm exists to keep out of a crash.
     this.mat = toonMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: 0, transparent: true });
-    const p = riderParts(vehicle, body, ride, mark);
-    this.torsoY = p.torsoY;
-
-    // torso, neck and head, in the torso pivot's frame
-    this.torso.position.set(0, this.torsoY, -0.06);
+    this.shown = drawn(vehicle);
+    const p = riderParts(this.shown, body, ride, mark);
+    this.sit(p);
     this.torso.rotation.x = 0.18;
 
     const l = new RiderArm(-1);
@@ -258,15 +166,30 @@ export class RiderView {
     this.trail.visible = false;
     this.dummy.add(this.torso, this.trail);
     this.lean.add(this.dummy);
-    const skin = rigidMesh(
+    this.skin = rigidMesh(
       p.skin,
       this.mat,
       [this.lean, this.dummy, this.torso, l.upper, r.upper, l.fore, r.fore],
       new THREE.Sphere(BODY_C.clone(), p.reach),
     );
-    this.root.add(this.lean, skin);
+    this.root.add(this.lean, this.skin);
     this.restArms();
     for (const a of this.arms) a.snap();
+  }
+
+  /** The torso, neck and head go where this ride's seat or deck has them. */
+  private sit(p: Parts): void {
+    this.torsoY = p.torsoY;
+    this.torso.position.set(0, p.torsoY, -0.06);
+  }
+
+  /** The ride's own model has arrived: under the rider from now on, mid-race or not. */
+  private refit(): void {
+    this.shown = drawn(this.vehicle);
+    const p = riderParts(this.shown, this.body, this.ride, this.mark);
+    this.sit(p);
+    this.skin.geometry = p.skin;
+    this.skin.boundingSphere?.set(BODY_C, p.reach);
   }
 
   private wobble: Wobble | null = null;
@@ -372,6 +295,7 @@ export class RiderView {
 
   /** `rub` is the side (-1/1) of a rider being pressed shoulder to shoulder, 0 when clear. */
   update(dt: number, speed: number, lateral: number, rub = 0): void {
+    if (this.shown !== this.vehicle && drawn(this.vehicle) === this.vehicle) this.refit();
     if (this.wobble && dt > 0) {
       this.wobble.update(dt, (lateral - this.lastLat) / dt + this.kickV * 3, (speed - this.lastSpeed) / dt);
       this.lastLat = lateral;

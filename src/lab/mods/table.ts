@@ -50,6 +50,19 @@ export const RIDES: readonly RideStars[] = [
   { cls: 0, perk: 'rocket', defence: 45, top: 160, accel: 40, more: 250, second: 'grip' },
   // the bathtub: cast iron
   { cls: 0, perk: 'heavy', defence: 60, top: 140, more: 200, second: 'rocket' },
+  // G17: the licence classes' six (src/sim/rides.ts), about as fast as the tub already
+  // the lawn mower: a steel deck
+  { cls: 1, perk: 'mow', defence: 55, top: 110, steer: 8, accel: 10, more: 250, second: 'heavy' },
+  // the luggage trolley: a third on the knack is a fourth suitcase
+  { cls: 1, perk: 'bags', defence: 45, top: 130, accel: 20, more: 334, second: 'two' },
+  // the hospital bed: mattress on every side
+  { cls: 2, perk: 'drip', defence: 60, top: 110, more: 250, second: 'bags' },
+  // the bumper car: turns like one
+  { cls: 3, perk: 'bumper', defence: 55, top: 120, steer: 16, accel: 20, more: 250, second: 'swivel' },
+  // the inflatable duck: light, and thin-skinned
+  { cls: 4, perk: 'bounce', defence: 40, top: 140, steer: 20, accel: 10, more: 250, second: 'drip' },
+  // the test sled: flat out in no time
+  { cls: 6, perk: 'launch', defence: 45, top: 180, accel: 30, more: 200, second: 'rocket' },
 ];
 
 /** By the weapon's number (`w0`): the order the shop sells them in. A new one goes at the end. */

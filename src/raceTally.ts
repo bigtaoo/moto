@@ -34,7 +34,7 @@ export function metIn(w: World): { r: string[]; w: string[]; h: string[] } {
   }
   for (const p of w.pickups) wp.add(p.kind);
   for (const z of w.hazards) h.add(z.kind);
-  if (w.slicks.some((s) => !s.cone) || wp.has('oil')) h.add('oil');
+  if (w.slicks.some((s) => !s.cone && !s.bag) || wp.has('oil')) h.add('oil');
   if (w.slicks.some((s) => s.cone) || w.road.works.length) h.add('cones');
   if (w.cars.length) h.add('traffic');
   if (w.patrolCount > 0) h.add('patrol');

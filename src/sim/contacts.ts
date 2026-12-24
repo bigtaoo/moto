@@ -1,6 +1,7 @@
 // Riders are solid side to side.
 
 import * as C from './config';
+import { bump } from './rideKnacks';
 import { clamp, type Side } from './types';
 import type { World } from './world';
 
@@ -40,6 +41,7 @@ export function contacts(w: World): void {
         a.rubT = b.rubT = C.CONTACT.rubTicks;
         a.rubSide = s;
         b.rubSide = -s as Side;
+        bump(w, a, b, s);
         a.speed *= C.CONTACT.friction;
         b.speed *= C.CONTACT.friction;
         if (movedA < pen * 0.5 - 1e-4) a.speed *= 0.99;

@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import type { World } from '../sim/world';
 import { CAR, CHARGE, DOWN, TICK_HZ } from '../sim/config';
-import { VEHICLES, rung } from '../sim/ladder';
+import { NEW_RIDES } from '../sim/rides';
+import { SEASON_RIDES, VEHICLES, rung } from '../sim/ladder';
 import { Track } from './track';
 import { place, rampLift, RAMP_LOOK } from './road';
 import { raceEnv } from './daytime';
@@ -25,6 +26,8 @@ import { RaceCamera } from './raceCamera';
 import { scenery } from './sceneryLoad';
 import { screenFx } from './screenFxLoad';
 import { rivals } from './rivalsLoad';
+import { ridePack } from './ridePack';
+import type { SimEvent } from '../sim/types';
 import { BOSS_MOVE, HAZARD } from '../sim/fun';
 import type { RaceFx } from './screenFx';
 import type { Box } from './sight';
@@ -43,13 +46,16 @@ const PREWARM_MAX = 4000;
 
 /**
  * What a rival is drawn riding (looks only: the sim gives rivals their pace from the stage). Scooters in
- * the first season; after that a spread of whatever rides the ladder has opened by now.
+ * the first season; after that a spread of whatever rides the ladder and the licence have opened by now.
  */
-function rivalRide(w: World, id: number, thug: boolean): number {
-  if (thug || w.div.tier === 0) return 0;
+function rivalRide(w: World, id: number, thug: boolean, cls: number): number {
+  if (thug || (w.div.tier === 0 && !cls)) return 0;
   const at = rung(w.divIndex, w.div.tier);
   const open = VEHICLES.filter((v) => v.rung <= at).length;
-  return (id * 7 + w.divIndex + w.div.tier) % open; // 7 is coprime with every count of rides, so the field is mixed
+  // G17: a licence class' rivals have its rides too, and those of the classes under it
+  const all = open + NEW_RIDES.filter((v) => (v.cls ?? 9) <= cls).length;
+  const pick = (id * (all === 7 ? 1 : 7) + w.divIndex + w.div.tier) % all; // coprime with the count: a mixed field
+  return pick < open ? pick : SEASON_RIDES + pick - open;
 }
 
 export class RaceView {
@@ -59,6 +65,8 @@ export class RaceView {
   readonly fx = new Fx();
   /** §3.3.110's boss moves and new weapons on the road (lazy: ./gear), null until that chunk is here. */
   readonly gear: import('./gear').GearFx | null;
+  /** G17: what the licence classes' rides do on the road (lazy: ./ridePack), once one of them is drawn. */
+  private rideFx: import('./rideFx').RideFx | null = null;
   private readonly track: Track;
   private readonly traffic: Traffic;
   private readonly patrol = new PatrolView();
@@ -118,6 +126,8 @@ export class RaceView {
     back = 'none',
     slot = -1,
     others: ReadonlyMap<number, Worn> = new Map(),
+    /** The race's licence class, whose rivals ride its rides (G17). */
+    cls = 0,
   ) {
     this.cam = new RaceCamera(stage);
     const env = raceEnv(w.div.env, slot, seed, w.rain, w.night);
@@ -144,7 +154,7 @@ export class RaceView {
       const own = i === my ? paint : others.get(i)?.paint;
       return own
         ? new RiderView(own.body, own.ride, w.vehicle, own.mark)
-        : new RiderView(r.body, r.ride, r.isPlayer || r.ally ? w.vehicle : rivalRide(w, i, r.thug));
+        : new RiderView(r.body, r.ride, r.isPlayer || r.ally ? w.vehicle : rivalRide(w, i, r.thug, cls));
     });
     this.ragdolls = this.riders.map((rv) => {
       const rd = new Ragdoll(rv.body, rv.ride, rv.mat, rv.mark);
@@ -255,6 +265,12 @@ export class RaceView {
     this.stage.retire(bin);
   }
 
+  /** One of the sim's events, for the effects that come with a lazy chunk. */
+  note(e: SimEvent): void {
+    this.gear?.note(e);
+    this.rideFx?.note(e);
+  }
+
   /**
    * Draw another run of the same race (the same seed and options, so the same road, hazards and riders): the
    * highlight's re-simulation, and back. What was drawn of the old one (springs, ragdolls) starts over.
@@ -267,6 +283,7 @@ export class RaceView {
     this.cam.reset();
     this.sfx?.reset();
     this.gear?.reset(w);
+    this.rideFx?.reset(w);
     w.riders.forEach((r, i) => {
       const down = r.state === 'down';
       this.riders[i].setDown(down);
@@ -405,6 +422,11 @@ export class RaceView {
     this.hazards.update(w, dt, alpha);
     this.water?.update(w, dt, this.fx);
     this.gear?.update(dt, alpha);
+    if (!this.rideFx && w.vehicle >= SEASON_RIDES) {
+      this.rideFx = ridePack()?.rideFx(w, this.fx) ?? null;
+      if (this.rideFx) this.group.add(this.rideFx.group);
+    }
+    this.rideFx?.update(dt);
     this.xmas?.update(dt);
     this.fx.scale = this.stage.fxScale;
     this.fx.update(dt, this.stage.camera);

@@ -12,7 +12,7 @@ import { garageStop } from '../view/garageOpen';
 import { menuSettings } from '../view/wiring';
 import { sfx, unlockAudio, hold, music, raceTrack, shiftTrack, TITLE_TRACK } from '../view/audio';
 import { MOTION } from '../view/motion';
-import { EngineBed } from '../view/engineBed';
+import { LazySlot } from '../lazySlot';
 import { RaceRun, ghostHook } from './race';
 import { GameFlow, type Screen } from '../gameFlow';
 import { HIGHLIGHT } from '../moments';
@@ -60,7 +60,8 @@ export class Director {
   save!: Save;
   stage!: Stage;
   /** S08: the engines, the wind and the tyres under a race (src/view/engineBed.ts). */
-  private readonly engine = new EngineBed();
+  // G17: a chunk of its own, asked for as the game boots, and again at a race's start if that failed; until it is in, the engines are silent
+  private readonly engine = new LazySlot('engine', async () => new (await import('../view/engineBed')).EngineBed());
   /** The garage, launch mode, the replay and the podium: what stands over a screen (T02). */
   readonly over: OverScreens;
   /** Achievements the boot found won (an older save, a long streak): marked new on the title card. */
@@ -84,6 +85,7 @@ export class Director {
       },
       performance.now(),
     );
+    void this.engine.get(false);
     this.flow.onScreen = (s) => this.screenChanged(s);
     freeHook.go = this.ride;
     this.over = new OverScreens({
@@ -134,6 +136,7 @@ export class Director {
     unlockAudio();
     this.parts.titleEl.classList.add('hidden');
     this.flow.go('race');
+    void this.engine.get(false);
     this.over.prefetch(); // fetched while racing, so the results, the garage and the pit never wait on them
     if (this.flow.side) return;
     platform.lifecycle('level_started', {
@@ -228,7 +231,7 @@ export class Director {
     if (!this.flow.pause(on)) return;
     // the frame loop would stop the bed, but a hidden page (which pauses here) runs no frames until it is
     // back: let go of the loops now rather than keep them in a suspended context the whole time away
-    if (on) this.engine.stop();
+    if (on) this.engine.value?.stop();
     if (on && !document.hidden) tele.paused();
     this.parts.hud.menu.show(on, menuSettings(this.save));
     hold('pause', on);
@@ -454,7 +457,7 @@ export class Director {
     tele.frame(ms, racing && !bot, !stopped && !waiting);
     this.stage.frame(ms, racing && !stopped && !waiting && !document.hidden);
     const live = racing && !stopped && !waiting && !document.hidden && flow.over !== 'replay' && flow.over !== 'launch';
-    this.engine.race(dt, live, race.world, race.view.riders, this.stage.camera);
+    this.engine.value?.race(dt, live, race.world, race.view.riders, this.stage.camera);
     // T16: a multiplayer race runs on through a pause (the others are still riding); its own frame
     if (race.net) {
       race.net.frame(now, dt);

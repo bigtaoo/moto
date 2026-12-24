@@ -5,7 +5,8 @@
 // Nothing here shortens the get-up, and nothing ever will: there is no such number.
 
 import { LAB_TOP } from './classes';
-import type { Perk } from './ladder';
+import type { OldPerk, Perk } from './ladder';
+import type { RidePerk } from './rides';
 import type { Rider } from './types';
 
 /** How hard someone hits and how much of a blow gets through to them. */
@@ -21,6 +22,10 @@ export interface RivalBuild extends Fighter {
   /** Top speed on top of the race's own, thousandths of a m/s. */
   top: number;
 }
+
+/** How strong each knack is, thousandths. The licence classes' rides' (G17) are there only when they aren't 1000:
+ * the state hash walks every field, and a race without them has to hash as it always did. */
+export type Knacks = Record<OldPerk, number> & Partial<Record<RidePerk, number>>;
 
 /** The player's block. Thousandths, 1000 being a race without one, except where it says otherwise. */
 export interface Build extends Fighter {
@@ -41,7 +46,7 @@ export interface Build extends Fighter {
    * How strong each knack is, for a ride that has it. magnet, rocket and heavy: times PERK's own number;
    * swivel: times the swing's reach; grip: times the steering; two: over 1000, a pan is on board at the start.
    */
-  knack: Record<Perk, number>;
+  knack: Knacks;
   /** A second knack on top of the ride's own. */
   perk2: Perk | null;
 }
@@ -75,7 +80,12 @@ export const CAPS = { accel: 1300, steer: 1200, push: 1300, chain: 2000, bowl: 2
  */
 export function capped(b: Build, cls: number): Build {
   const c = (k: 'accel' | 'steer' | 'push' | 'chain' | 'bowl') => Math.min(b[k], CAPS[k]);
-  const n = (k: Perk) => Math.min(b.knack[k], CAPS.knack);
+  const n = (k: OldPerk) => Math.min(b.knack[k], CAPS.knack);
+  const more: Partial<Record<RidePerk, number>> = {};
+  for (const k of RIDE_PERKS) {
+    const v = b.knack[k];
+    if (v !== undefined && v !== 1000) more[k] = Math.min(v, CAPS.knack);
+  }
   return {
     dealt: b.dealt,
     taken: b.taken,
@@ -93,10 +103,13 @@ export function capped(b: Build, cls: number): Build {
       grip: n('grip'),
       rocket: n('rocket'),
       heavy: n('heavy'),
+      ...more,
     },
     perk2: b.perk2,
   };
 }
+
+export const RIDE_PERKS: readonly RidePerk[] = ['mow', 'bags', 'drip', 'bumper', 'bounce', 'launch'];
 
 const ours = (r: Rider): boolean => r.isPlayer || r.ally;
 

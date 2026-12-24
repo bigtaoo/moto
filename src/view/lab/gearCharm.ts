@@ -84,6 +84,18 @@ export const MOUNTS: readonly Mount[] = [
   { at: [0, 0.4, -0.64], foot: { at: [0, 0.38, -0.64], size: [0.16, 0.06, 0.2] } },
   // jet bathtub: on top of the engine
   { at: [0, 0.88, -0.92], foot: { at: [0, 0.85, -0.92], size: [0.16, 0.08, 0.2] } },
+  // G17. ride-on mower: behind the seat back
+  { at: [0, 0.62, -0.6], foot: { at: [0, 0.58, -0.5], size: [0.1, 0.05, 0.3] } },
+  // bellhop's cart: the back edge of the deck, behind the dummy's feet
+  { at: [0, 0.3, -0.44], foot: { at: [0, 0.24, -0.42], size: [0.14, 0.06, 0.2] } },
+  // hospital bed: a shelf on the head board, clear of the drip
+  { at: [-0.18, 0.84, -0.84], foot: { at: [-0.18, 0.8, -0.8], size: [0.12, 0.05, 0.2] } },
+  // bumper car: on the back of the rubber ring
+  { at: [0, 0.44, -0.72], foot: { at: [0, 0.4, -0.66], size: [0.14, 0.06, 0.2] } },
+  // blown-up duck: the end of the deck, under the tail
+  { at: [0, 0.27, -0.82], foot: { at: [0, 0.22, -0.7], size: [0.12, 0.05, 0.34] } },
+  // test sled: over the thruster
+  { at: [0, 0.7, -0.86], foot: { at: [0, 0.66, -0.8], size: [0.12, 0.07, 0.24] } },
 ];
 
 /** The charm on its mount, in the ride's own frame. */

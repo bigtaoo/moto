@@ -28,7 +28,7 @@ export interface Ride {
   gears: number;
 }
 
-/** L.VEHICLES order: Test Scooter, Shopping Cart, Office Chair, Mobility Scooter, Toilet Rocket, Jet Bathtub. */
+/** L.VEHICLES order: Test Scooter, Shopping Cart, Office Chair, Mobility Scooter, Toilet Rocket, Jet Bathtub, then G17's six. */
 export const RIDES: readonly Ride[] = [
   { base: { n: 'eng_scooter', lo: 0.8, hi: 1.55, v0: 0.55, v1: 1 }, gears: 3 },
   {
@@ -50,6 +50,26 @@ export const RIDES: readonly Ride[] = [
   {
     base: { n: 'eng_tub', lo: 0.75, hi: 1.35, v0: 0.4, v1: 0.6 },
     extra: { n: 'eng_jet', lo: 0.8, hi: 1.5, v0: 0.3, v1: 1 },
+    gears: 1,
+  },
+  // the licence classes' rides (G17), on the same loops at rates of their own: a mower, a cart of cases, a bed
+  // on castors, a dodgem, a deck on wheels, and the sled's jet
+  { base: { n: 'eng_mobility', lo: 0.5, hi: 1.05, v0: 0.65, v1: 1 }, gears: 3 },
+  {
+    base: { n: 'eng_cart', lo: 0.6, hi: 1.1, v0: 0.5, v1: 0.9 },
+    grain: { n: 'rattle', slots: 5, lo: 3, hi: 12, vol: 0.6 },
+    gears: 2,
+  },
+  {
+    base: { n: 'eng_chair', lo: 0.65, hi: 1.25, v0: 0.55, v1: 1 },
+    grain: { n: 'casters', slots: 3, lo: 8, hi: 26, vol: 0.6 },
+    gears: 2,
+  },
+  { base: { n: 'eng_mobility', lo: 0.95, hi: 1.9, v0: 0.5, v1: 1 }, gears: 1 },
+  { base: { n: 'eng_scooter', lo: 0.6, hi: 1.2, v0: 0.5, v1: 0.9 }, gears: 2 },
+  {
+    base: { n: 'eng_rocket', lo: 0.9, hi: 1.5, v0: 0.3, v1: 0.55 },
+    extra: { n: 'eng_jet', lo: 0.95, hi: 1.75, v0: 0.4, v1: 1 },
     gears: 1,
   },
 ];

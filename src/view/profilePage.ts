@@ -10,6 +10,7 @@ import { BREAK_AT } from '../feud';
 import { favRide } from '../profile';
 import { t, num, ord, type Key } from '../i18n';
 import { tl } from '../i18n/late';
+import { rideName } from '../rideText';
 
 const row = (k: string, v: string): string => `<div class="tl"><span>${k}</span><b>${v}</b></div>`;
 
@@ -22,7 +23,7 @@ export function profileHtml(save: Save): string {
     row(tl('pWins'), num(save.life.wins)) +
     row(tl('pKos'), num(save.life.kos)) +
     row(tl('pChain'), num(p.chain)) +
-    row(tl('pRide'), ride < 0 ? '–' : t(`ride${ride}` as Key));
+    row(tl('pRide'), ride < 0 ? '–' : rideName(ride));
   out += `<h3>${tl('pBest')}</h3>`;
   out += p.place.map((_, i) => row(t(`div${i}` as Key), p.place[i] ? ord(p.place[i]) : '–')).join('');
   // the rivals the player has raced, most raced first

@@ -1,7 +1,10 @@
 // The names of the looks the lab gives (G04, G08), part of the late words: each language's `xx.late.ts` takes
 // its own of these in, so they come in the same chunk.
 
+import { NEW_GEAR_EN } from './en.gear';
+
 export const LOOKS_EN = {
+  ...NEW_GEAR_EN,
   // G04: the looks only the dummy's level gives
   src_level: 'Level reward',
   hat20: 'Hard hat',

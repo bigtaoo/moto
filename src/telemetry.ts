@@ -126,7 +126,7 @@ export function raceStart(w: World): void {
     step,
     falls: 0,
     presses: { key: 0, mouse: 0, touch: 0 },
-    by: { ko: 0, car: 0, wall: 0, cones: 0, oil: 0, cow: 0, lift: 0, puddle: 0 },
+    by: { ko: 0, car: 0, wall: 0, cones: 0, oil: 0, cow: 0, lift: 0, puddle: 0, bag: 0 },
     downMs: 0,
     wasDown: false,
     pauses: 0,

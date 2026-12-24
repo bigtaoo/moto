@@ -11,6 +11,7 @@ import { playerDowned } from './stunts';
 import { BOSS } from './fun';
 import { PERK } from './ladder';
 import { land } from './build';
+import { bagTakes } from './rideKnacks';
 import { knack, seatOf, type Seat } from './seats';
 
 /** The player and the teammate they hired never land a blow on each other (src/sim/wingman.ts). */
@@ -170,7 +171,8 @@ function strike(w: World, r: Rider, victim: Rider, counter: boolean): void {
       r.hit +
       (counter ? A.counterDmg : 0) +
       (r.power >= 1 ? C.CHARGE.dmg : 0);
-  const dmg = land(w, r, victim, base);
+  const bag = bagTakes(w, victim);
+  const dmg = bag ? 0 : land(w, r, victim, base);
   victim.hp -= dmg;
   victim.vx +=
     r.atkSide *

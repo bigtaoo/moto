@@ -24,4 +24,11 @@ export const WORDS: Record<ModsKey, string> = {
   more_heavy: 'İtme gücü +%{n}.',
   step: '{name}: {n}. yıldız',
   packedOne: 'Yanındaki silah',
+  // G17
+  more_mow: 'Takipçiler %{n} daha hızlı yavaşlar.',
+  more_bags: 'Bir bavul daha taşırsın.',
+  more_drip: 'Can %{n} daha hızlı geri gelir.',
+  more_bumper: '%{n} daha sert savurur.',
+  more_bounce: '%{n} daha hızlı şişer.',
+  more_launch: 'Mancınık %{n} daha güçlü çeker.',
 };

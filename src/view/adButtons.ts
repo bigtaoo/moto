@@ -15,7 +15,8 @@ import { weekRows, weekStep } from '../weekly';
 import { colOf } from '../col';
 import { rows } from '../daily';
 import { mendNow, mendable } from '../streakMend';
-import { UP_NAMES, rideName, tuneOpen } from './garage';
+import { UP_NAMES, tuneOpen } from './garage';
+import { rideName } from '../rideText';
 import type { Save } from '../meta';
 import '../style.store.css';
 

@@ -17,7 +17,7 @@ import { World } from '../../src/sim/world';
 
 const [cls, tier, skill, times, lab = 0, races = 200] = process.argv.slice(2).map(Number);
 if (!(times > 0)) throw new Error('level.ts <class> <season> <skill> <times> [lab] [races]');
-const FAST = VEHICLES.reduce((best, v, i) => (v.top > VEHICLES[best].top ? i : best), 0);
+const FAST = VEHICLES.reduce((best, v, i) => (!v.cls && v.top > VEHICLES[best].top ? i : best), 0);
 const mine = felt(recommended(cls, tier) * times, CLASSES[cls].foe[tier]);
 const build = capped({ ...PLAIN, dealt: mine, taken: through(mine), top: Math.round(LAB_TOP[cls] * lab) }, cls);
 

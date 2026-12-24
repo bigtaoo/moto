@@ -2,12 +2,12 @@
 // costs to run (G00). Prices come from the game's own tables; the classes' five new rides are G17's.
 
 import { upgradeCost } from '../../src/sim/config';
-import { careerGear, UPGRADE_CAP, VEHICLES } from '../../src/sim/ladder';
+import { careerGear, SEASON_RIDES, UPGRADE_CAP, VEHICLES } from '../../src/sim/ladder';
 import { type Buy, type Dept, news, own, PRICE, spend, type State } from './model';
 
 const HP_COST = [250, 1200, 2400]; // src/garageRules.ts, at the first division
 /** The class each new ride and weapon unlocks in (§5.3). */
-export const NEW_RIDES = [1, 1, 2, 3, 4, 6];
+export const NEW_RIDES = VEHICLES.slice(SEASON_RIDES).map((v) => v.cls ?? 0);
 export const NEW_WEAPONS = [1, 2, 3, 4, 5];
 /** Two roads with the second wave, three with the third (G18a, G18b). */
 const NEW_ROADS = [1, 2, 3, 4, 5];
@@ -88,7 +88,7 @@ export const GARAGE: Dept = {
             g.up[k]++;
           },
         });
-    if (g.rides < VEHICLES.length)
+    if (g.rides < SEASON_RIDES)
       out.push({
         sink: '买车',
         cash: VEHICLES[g.rides].price,
@@ -116,7 +116,7 @@ export const GARAGE: Dept = {
     return out;
   },
   room(s, cls) {
-    const old = cls ? 0 : VEHICLES.reduce((n, v) => n + v.price, 0);
+    const old = cls ? 0 : VEHICLES.slice(0, SEASON_RIDES).reduce((n, v) => n + v.price, 0);
     return {
       买车: old + newRides(s).filter((c) => c === cls).length * NEW_RIDE * PRICE[cls],
       升级线: allLines(cls),
@@ -126,7 +126,7 @@ export const GARAGE: Dept = {
     const g = garage(s);
     let n = 0;
     for (const k of KEYS) for (let i = g.up[k]; i < UPGRADE_CAP[s.tier][k]; i++) n += upPrice(k, i) * PRICE[s.cls];
-    for (let i = g.rides; i < VEHICLES.length; i++) n += VEHICLES[i].price;
+    for (let i = g.rides; i < SEASON_RIDES; i++) n += VEHICLES[i].price;
     for (const c of newRides(s).slice(g.newRides)) if (c <= s.cls) n += NEW_RIDE * PRICE[c];
     return n;
   },

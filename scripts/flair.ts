@@ -15,7 +15,7 @@ for (let seed = 1; seed <= races; seed++) {
     tier: Math.max(0, tier),
     endless,
     upgrades: tier >= 2 ? { ...L.UPGRADE_MAX } : undefined,
-    vehicle: tier >= 2 ? L.VEHICLES.length - 1 : 0,
+    vehicle: tier >= 2 ? L.SEASON_RIDES - 1 : 0,
   };
   const w = new World(opts);
   while (!w.over && w.tick < 30 * 400) {

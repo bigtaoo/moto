@@ -4,11 +4,11 @@
 
 import { icon } from '../icons';
 import { shiftButton } from '../resultBits';
-import { rideName } from '../garage';
-import { VEHICLES, DIVISIONS } from '../../sim/ladder';
+import { rideName, rideOpens } from '../../rideText';
+import { VEHICLES } from '../../sim/ladder';
 import type { Save } from '../../meta';
 import { BREAK_AT } from '../../feud';
-import { reached, rideState } from '../../garageRules';
+import { reached, rideShown, rideState } from '../../garageRules';
 import { riderName } from '../../cup';
 import { t, money } from '../../i18n';
 import { tl, type LateKey } from '../../i18n/late';
@@ -37,14 +37,14 @@ function nextRide(save: Save): string {
   if (!isOpen(save, 'rides')) return '';
   const i = VEHICLES.findIndex((_, v) => {
     const st = rideState(save, v);
-    return st === 'buy' || st === 'locked';
+    return (st === 'buy' || st === 'locked') && rideShown(save, v);
   });
   if (i < 0) return '';
   const v = VEHICLES[i];
   const st = rideState(save, i);
   const how =
     st === 'locked'
-      ? `${icon('lock')} ${t('rideAt', { d: stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length), 0, save.reborn) })}`
+      ? `${icon('lock')} ${t('rideAt', { d: rideOpens(v, save.reborn) })}`
       : save.cash >= v.price
         ? `<em>${t('readyToBuy')}</em>`
         : t('toGo', { n: v.price - save.cash });

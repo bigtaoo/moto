@@ -61,9 +61,20 @@ export function pickDiv(save: Save, div: number): boolean {
 
 export type RideState = 'riding' | 'owned' | 'buy' | 'locked';
 
+/** Whether the garage has a card for it: the career's rides always, a licence class' (G17) from the class before. */
+export function rideShown(save: Save, v: number): boolean {
+  const cls = L.VEHICLES[v].cls;
+  if (cls === undefined || save.garage.owned.includes(v)) return true;
+  // a first career is told of class C in its last season
+  return cls <= save.reborn + (save.reborn || save.tier >= L.TIERS.length - 1 ? 1 : 0);
+}
+
 export function rideState(save: Save, v: number): RideState {
   if (save.garage.cur === v) return 'riding';
   if (save.garage.owned.includes(v)) return 'owned';
+  // G17: a licence class opens these; the class is the careers rebuilt (src/lab/core/price.ts classOf)
+  const cls = L.VEHICLES[v].cls;
+  if (cls !== undefined) return save.reborn >= cls ? 'buy' : 'locked';
   // what the career has reached, not where this cup happens to be run: dropping back a division to race
   // somewhere else must not take the next ride off the shelf
   return L.rung(reached(save), save.tier) >= L.VEHICLES[v].rung ? 'buy' : 'locked';

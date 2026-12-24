@@ -3,6 +3,7 @@
 // `import * as L from './ladder'`, not the whole of config.ts.
 
 import { CLASSES, CLASS_TOP } from './classes';
+import { NEW_RIDES, type RidePerk } from './rides';
 import { NEW_ROADS, OLD_ROADS, roadId } from './roads';
 
 export const UPGRADE_STEP = { top: 1.4, steer: 0.9, hp: 1 };
@@ -215,6 +216,8 @@ export interface Vehicle {
   blurb: string;
   /** Its one passive knack (§3.3.110, PERK): changing ride is more than changing numbers. */
   perk: Perk;
+  /** The licence class that opens it, for the ones no season does (G17, rides.ts). */
+  cls?: number;
 }
 
 /**
@@ -223,7 +226,9 @@ export interface Vehicle {
  * either side; grip: oil and slippery patches don't upset it; rocket: a haymaker winds up `rocket` times as
  * fast; heavy: its blows shove `heavy` times as far.
  */
-export type Perk = 'magnet' | 'two' | 'swivel' | 'grip' | 'rocket' | 'heavy';
+export type Perk = OldPerk | RidePerk;
+/** The career's six rides' knacks. */
+export type OldPerk = 'magnet' | 'two' | 'swivel' | 'grip' | 'rocket' | 'heavy';
 export const PERK = { magnet: 1.7, rocket: 2, heavy: 1.6 };
 
 export const VEHICLES: readonly Vehicle[] = [
@@ -293,7 +298,10 @@ export const VEHICLES: readonly Vehicle[] = [
     blurb: 'Bubbles not included. Top of the line.',
     perk: 'heavy',
   },
+  ...NEW_RIDES,
 ];
+/** How many of them the career's seasons sell; the licence classes' (rides.ts) come after. */
+export const SEASON_RIDES = VEHICLES.length - NEW_RIDES.length;
 
 /**
  * What the career is riding by the time it reaches a rung: the newest ride open to it, and the season's

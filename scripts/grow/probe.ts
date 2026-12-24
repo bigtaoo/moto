@@ -96,7 +96,7 @@ export interface Result {
   time: number;
 }
 
-const FASTEST = VEHICLES.reduce((a, v, i) => (v.top > VEHICLES[a].top ? i : a), 0);
+const FASTEST = VEHICLES.reduce((a, v, i) => (!v.cls && v.top > VEHICLES[a].top ? i : a), 0);
 
 export function probe(s: Setup): Result {
   const sum: Result = {

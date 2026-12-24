@@ -27,7 +27,7 @@ import { react } from '../view/react';
 import { sfx } from '../view/audio';
 import { Moments } from '../moments';
 import { Loop, newFeel, type Feel } from '../loop';
-import { labHook, raceOpts } from '../raceOpts';
+import { labHook, raceOpts, rideOf } from '../raceOpts';
 import { PAINTS, HATS, BACKS } from '../shop';
 import { cupRaces, isFinale, riderName } from '../cup';
 import { sitting } from '../rebirthRule';
@@ -134,7 +134,8 @@ export class RaceRun {
   /** G03: whether a career race built now would ride on other numbers: the one behind the title is made before
    *  the lab's rules are in, and before what the player then buys. */
   stale(save: Save): boolean {
-    return this.lab !== RaceRun.text(labHook.block?.(save, save.tier), isFinale(save.cup));
+    const race = { chase: false, ride: rideOf(save) };
+    return this.lab !== RaceRun.text(labHook.block?.(save, save.tier, race), isFinale(save.cup));
   }
 
   /** A new race, from the save and the kind of race the flow has lined up. */
@@ -163,6 +164,8 @@ export class RaceRun {
       HATS[save.hat.cur],
       BACKS[save.back.cur],
       slot,
+      undefined,
+      opts.cls,
     );
     // S13: the entrance rental is for a cup race; save.pit is read bare so the pit's rules stay off this screen
     this.view.entrance = !flow.chase && !flow.free && !flow.daily && save.pit.intro === true;
@@ -384,7 +387,7 @@ export class RaceRun {
       if (e.type === 'crash' && e.rider === my) this.falls++;
       if (flow.screen === 'race') this.moments.note(e, this.world);
       this.talk?.note(e);
-      this.view.gear?.note(e);
+      this.view.note(e);
       if (e.type === 'over') over = true;
       else
         try {

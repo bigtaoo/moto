@@ -151,7 +151,7 @@ export function knack(w: World, r: Rider, k: L.Perk): number {
   if (!r.isPlayer) return 0;
   const b = w.build;
   if (seatOf(w, r).perk !== k && b?.perk2 !== k) return 0;
-  return b ? b.knack[k] * 1e-3 : 1;
+  return b ? (b.knack[k] ?? 1000) * 1e-3 : 1;
 }
 
 /** Every human has finished or left: the race ends a moment later. Single player: the player has finished. */

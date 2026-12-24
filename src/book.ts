@@ -9,7 +9,7 @@ import type { Col, SeenKind } from './col';
 import { ACH_IDS } from './rewards';
 import { ACH2_IDS } from './ach2';
 import { ROSTER, WEAPON } from './sim/config';
-import { VEHICLES } from './sim/ladder';
+import { SEASON_RIDES, VEHICLES } from './sim/ladder';
 import { MUTATORS } from './sim/fun';
 import { BACKS, HATS, PAINTS } from './shop';
 import { BOOK_PAINT, HALO, WINGS, LEVEL_HATS, TRACK_PAINTS, give, type Look } from './wardrobe';
@@ -71,7 +71,8 @@ export function entries(save: Save, c: Col, p: Page): Entry[] {
     case 'r':
       return seenPage(c, 'r', RIVALS);
     case 'ride':
-      return ownPage(VEHICLES.length, save.garage.owned);
+      // G17: the classes' rides are in the book once bought, and not asked for before, as LATER is
+      return ownPage(VEHICLES.length, save.garage.owned).filter((e, v) => v < SEASON_RIDES || e.got);
     case 'w':
       return seenPage(c, 'w', WEAPONS);
     case 'h':

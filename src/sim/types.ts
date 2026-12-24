@@ -3,9 +3,10 @@
 import type * as C from './config';
 import type { Build, RivalBuild } from './build';
 import type { Mutator } from './fun';
+import type { OwnKnack } from './rideKnacks';
 
 export type Side = -1 | 1;
-export type CrashCause = 'ko' | 'car' | 'wall' | 'cones' | 'oil' | 'cow' | 'lift' | 'puddle';
+export type CrashCause = 'ko' | 'car' | 'wall' | 'cones' | 'oil' | 'cow' | 'lift' | 'puddle' | 'bag';
 /** What a shove can put a rider into. */
 export type ShoveInto = Exclude<CrashCause, 'ko'>;
 /** A rival's habit (src/sim/traits.ts); 'none' for the player and the thugs. */
@@ -31,6 +32,8 @@ export interface Rider {
   /** What their blows, and the blows they take, are multiplied by (src/sim/build.ts); absent in a race without. */
   dealt?: number;
   taken?: number;
+  /** What a new ride's knack keeps count of (G17, rideKnacks.ts); absent on every other rider. */
+  own?: OwnKnack;
   wantX: number;
   braking: boolean;
   /** 'away': a thug not on the road right now. */
@@ -182,6 +185,8 @@ export interface Slick {
   by: number;
   t: number;
   cone?: boolean;
+  /** A suitcase off the luggage trolley (G17): it trips whoever rides into it, but not its owner. */
+  bag?: boolean;
 }
 
 /** A cup boss' signature move (src/sim/fun.ts BOSS_MOVE). */
@@ -319,6 +324,11 @@ export type SimEvent =
   | { type: 'hunt'; rider: number }
   | { type: 'ambush'; riders: number[] }
   | { type: 'jump'; rider: number }
+  /** The new rides' knacks (G17, rideKnacks.ts). */
+  | { type: 'bag'; rider: number; x: number; z: number; left: number }
+  | { type: 'drip'; rider: number }
+  | { type: 'bump'; from: number; to: number; side: Side }
+  | { type: 'boing'; rider: number }
   | { type: 'land'; rider: number; stomp: number }
   | { type: 'nearMiss'; pay: number; by?: number }
   | { type: 'combo'; n: number; pay: number; by?: number }

@@ -16,7 +16,7 @@ import { SETS, SLOTS } from '../../lab/gear/table';
 import { MOST_STARS, STAR_CARDS, starsOf } from '../../lab/mods/stars';
 import type { Save } from '../../meta';
 import type { WeaponKind } from '../../sim/config';
-import { rideName } from '../garage';
+import { rideName } from '../../rideText';
 import { icon } from '../icons';
 import { rivals } from '../rivalsLoad';
 import { portrait } from './crewArt';

@@ -28,7 +28,7 @@ import { parseSave, type Save } from './meta';
 import { World } from './sim/world';
 import { weekRows } from './weekly';
 import { MUTATORS, weeklyMutator } from './sim/fun';
-import { VEHICLES } from './sim/ladder';
+import { SEASON_RIDES } from './sim/ladder';
 
 const events: { name: string; data?: Record<string, unknown> }[] = [];
 vi.mock('./funnel', () => ({ event: (name: string, data?: Record<string, unknown>) => events.push({ name, data }) }));
@@ -124,7 +124,11 @@ describe('the book', () => {
     expect(entries(s, c, 'h').map((e) => e.id)).toEqual([...HAZARDS]);
     expect(entries(s, c, 'w').map((e) => e.id)).toEqual(['pan', 'bat', 'oil', 'noodle', 'chicken', 'cone', 'foam']);
     expect(entries(s, c, 't')).toHaveLength(MUTATORS.length);
-    expect(entries(s, c, 'ride')).toHaveLength(VEHICLES.length);
+    expect(entries(s, c, 'ride')).toHaveLength(SEASON_RIDES);
+    // G17: a licence class' ride is in it once bought
+    s.garage.owned.push(8);
+    expect(entries(s, c, 'ride').map((e) => e.id)).toEqual(['0', '1', '2', '3', '4', '5', '8']);
+    s.garage.owned.pop();
     expect(entries(s, c, 'ach')).toHaveLength(ACH_ALL);
   });
 
@@ -145,7 +149,7 @@ describe('the book', () => {
     const c = colOf(s);
     const { n, all } = bookCount(s, c);
     expect(n).toBe(4);
-    expect(all).toBe(RIVALS.length + VEHICLES.length + WEAPONS.length + HAZARDS.length + MUTATORS.length + 20 + 15 + 8);
+    expect(all).toBe(RIVALS.length + SEASON_RIDES + WEAPONS.length + HAZARDS.length + MUTATORS.length + 20 + 15 + 8);
   });
 
   it('pays a finished page once, and not before it is finished', () => {

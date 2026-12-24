@@ -8,6 +8,7 @@ import { moveDown } from './down';
 import { land } from './stunts';
 import { grip } from './hazards';
 import { MUTATOR } from './fun';
+import { launch } from './rideKnacks';
 import { bendDrift, lookAhead } from './corner';
 import { clamp, type Rider } from './types';
 import type { World } from './world';
@@ -60,7 +61,7 @@ export function moveRider(w: World, r: Rider): void {
   const g = slip ? slip.grip : 1;
   if (!air) {
     const target = r.braking || (r.finished && r.isPlayer) ? 0 : topNow(r) * (trail ? RC.CUT.top : 1);
-    if (r.speed < target) r.speed = Math.min(target, r.speed + r.accel * pull(r) * C.DT);
+    if (r.speed < target) r.speed = Math.min(target, r.speed + r.accel * pull(r) * launch(w, r) * C.DT);
     else r.speed = Math.max(target, r.speed - (r.braking ? C.BRAKE : C.COAST) * C.DT);
   }
   // Steering. On the road it is the grip that scales it; in the air there is none to carve with, so a

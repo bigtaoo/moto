@@ -9,7 +9,7 @@ import { t, money, type Key } from '../i18n';
 import { tl, type LateKey } from '../i18n/late';
 import type { News } from '../unlocks';
 import { GARAGE_TAB, sysName } from './sysNames';
-import { rideName } from './garage';
+import { rideName } from '../rideText';
 import { sfx } from './audio';
 import type { RaceResult } from './results';
 

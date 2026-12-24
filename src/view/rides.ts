@@ -3,6 +3,8 @@
 
 import * as THREE from 'three';
 import { Kit } from './toon';
+import { SEASON_RIDES } from '../sim/ladder';
+import { ridePack } from './ridePack';
 import { INK_W, JOINT, TARGET, rbox, ball } from './rider';
 
 const TYRE = 0x232327;
@@ -17,7 +19,9 @@ const BRASS = 0xd4b04a;
  * The ride as a kit, in `ride` colour where it has paint, and where the dummy sits: the hip height for
  * a seat, or null to stand on a deck at the scooter's height (feet at 0.23, hands on a bar at 1.18 by 0.5).
  */
-export function buildRide(v: number, ride: number): { kit: Kit; seat: number | null } {
+export function buildRide(v: number, ride: number): { kit: Kit; seat: number | null; flat?: boolean } {
+  const pack = v >= SEASON_RIDES ? ridePack() : null;
+  if (pack) return pack.buildNew(v - SEASON_RIDES, ride);
   const k = new Kit(INK_W);
   const caster = (x: number, z: number, r = 0.07, y = r) => k.add(wheel(r, r * 0.8), TYRE, { at: [x, y, z] });
   const pole = (r: number, a: [number, number, number], b: [number, number, number], color = STEEL) => {

@@ -7,10 +7,11 @@
 // is the packed one's.
 
 import { event } from '../../funnel';
-import { t, type Key } from '../../i18n';
+import { rideName } from '../../rideText';
 import { wordsOf } from '../../i18n/lab';
 import type { ModsKey } from '../../i18n/lab/mods/en.mods';
 import type { Save } from '../../meta';
+import type { RaceIn } from '../../raceOpts';
 import type { Add, Rules, Step } from '../core/dept';
 import { priceAt } from '../core/price';
 import { type CardId, isRec, part } from '../core/state';
@@ -58,10 +59,11 @@ export function costOf(id: CardId, to: number, cls = (isRide(id) ? RIDES : WEAPO
 /** Whether `id` can take stars: a ride has to be in the garage; the weapons are everybody's. */
 export const owned = (save: Save, id: CardId): boolean => !isRide(id) || save.garage.owned.includes(numberOf(id));
 
-/** The ride and the weapon the next race takes. */
-export const inUse = (save: Save): CardId[] => {
-  const weapon = WEAPONS.findIndex((x) => x.kind === save.carry);
-  return [`r${save.garage.cur}`, ...(weapon < 0 ? [] : [`w${weapon}` as const])];
+/** The ride and the weapon the next race takes, or the race given (G17): a lent ride has no stars of the one in
+ *  the garage, and a shift packs no weapon. */
+export const inUse = (save: Save, race?: RaceIn): CardId[] => {
+  const weapon = race?.chase ? -1 : WEAPONS.findIndex((x) => x.kind === save.carry);
+  return [`r${race?.ride ?? save.garage.cur}`, ...(weapon < 0 ? [] : [`w${weapon}` as const])];
 };
 
 /** Whether there is a next star for `id` and nothing but its price in the way. */
@@ -95,7 +97,7 @@ function steps(save: Save): Step[] {
       return {
         key: `${id}.${to}`,
         // a weapon's name is in the talk table, which the results card does not wait for
-        name: () => w('step', { name: isRide(id) ? t(`ride${numberOf(id)}` as Key) : w('packedOne'), n: to }),
+        name: () => w('step', { name: isRide(id) ? rideName(numberOf(id)) : w('packedOne'), n: to }),
         cost: costOf(id, to),
         add: starOf(id, to),
         open: true,
@@ -105,7 +107,8 @@ function steps(save: Save): Step[] {
 }
 
 export const rules: Rules = {
-  add: (save) => Object.assign({}, ...inUse(save as Save).map((id) => addOf(id, starsOf(save as Save, id)))) as Add,
+  add: (save, _now, race) =>
+    Object.assign({}, ...inUse(save as Save, race).map((id) => addOf(id, starsOf(save as Save, id)))) as Add,
   next: (save) => steps(save as Save),
   dot: (save) => ITEMS.filter((id) => raisable(save as Save, id)).length,
 };

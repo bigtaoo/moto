@@ -32,7 +32,14 @@ interface Has {
   cur?: number;
   owned?: number[];
 }
-const make = ({ cash = 1e6, cards = LOTS, stars, carry = null, cur = 0, owned = [0, 1, 2, 3, 4, 5] }: Has = {}): Save =>
+const make = ({
+  cash = 1e6,
+  cards = LOTS,
+  stars,
+  carry = null,
+  cur = 0,
+  owned = RIDES.map((_, i) => i),
+}: Has = {}): Save =>
   parseSave(
     JSON.stringify({
       v: 7,
@@ -63,6 +70,8 @@ const tells = (vehicle: number, build: Build): boolean =>
       }
       const [p, q] = [a.player, b.player];
       if (p.x !== q.x || p.z !== q.z || p.weapon !== q.weapon || p.spare !== q.spare) return true;
+      // G17: a hit point back sooner, a duck pumped up again sooner
+      if (p.hp !== q.hp || p.own?.wait !== q.own?.wait) return true;
       if (a.riders.some((r, i) => r.x !== b.riders[i].x)) return true;
     }
     return false;
@@ -76,7 +85,7 @@ describe('the table', () => {
   it('is of the rides and the weapons there are, each with the knack it was sold with', () => {
     expect(RIDES.map((r) => r.perk)).toEqual(VEHICLES.map((v) => v.perk));
     expect(WEAPONS.map((x) => x.kind).sort()).toEqual(Object.keys(WEAPON).sort());
-    expect(ITEMS).toHaveLength(13);
+    expect(ITEMS).toHaveLength(19);
     for (const r of RIDES) expect(r.second).not.toBe(r.perk);
   });
 
@@ -104,7 +113,7 @@ describe('what a star does', () => {
       if (isRide(id)) {
         expect(is.taken, `${to}`).toBeLessThan(was.taken);
         expect(is.top, `${to}`).toBeGreaterThan(was.top);
-        expect(is.knack[RIDES[numberOf(id)].perk] > 1000).toBe(to >= 3);
+        expect((is.knack[RIDES[numberOf(id)].perk] ?? 1000) > 1000).toBe(to >= 3);
         expect(is.perk2).toBe(to >= 5 ? RIDES[numberOf(id)].second : null);
       } else expect(is.dealt, `${to}`).toBeGreaterThan(was.dealt);
     }
@@ -128,10 +137,14 @@ describe('what a star does', () => {
     expect(rules.add?.(make({ stars }), 0)).toEqual({});
     expect(rules.add?.(make({ stars, cur: 2, carry: 'bat' }), 0)).toEqual({ ...addOf('r2', 3), attack: 50 });
     expect(inUse(make({ cur: 4, carry: 'foam' }))).toEqual(['r4', 'w6']);
+    // G17: the race says which ride it is raced on (one lent for an ad), and a shift takes no weapon along
+    const s = make({ stars, cur: 2, carry: 'bat' });
+    expect(rules.add?.(s, 0, { chase: false, ride: 1 })).toEqual({ ...addOf('r1', 6), attack: 50 });
+    expect(rules.add?.(s, 0, { chase: true, ride: 2 })).toEqual(addOf('r2', 3));
   });
 
   it('is nothing for a thing the table does not have', () => {
-    expect(addOf('r9', 4)).toEqual({});
+    expect(addOf('r12', 4)).toEqual({});
     expect(addOf('w9', 4)).toEqual({});
   });
 });
@@ -188,7 +201,7 @@ describe('the price', () => {
 
 describe('what the lab is told', () => {
   it('the dot is how many things can be raised now', () => {
-    expect(rules.dot?.(make(), 0)).toBe(13);
+    expect(rules.dot?.(make(), 0)).toBe(19);
     expect(rules.dot?.(make({ owned: [0, 1] }), 0)).toBe(9);
     expect(rules.dot?.(make({ cards: { r0: 4, r1: 3, w2: 19 }, stars: { w2: 2 } }), 0)).toBe(1);
     expect(rules.dot?.(make({ cash: 399 }), 0)).toBe(0);

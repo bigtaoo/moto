@@ -11,7 +11,7 @@ import { load } from '../../lazy';
 import type { World } from '../../sim/world';
 import type { Add, DeptId, Finish, RaceKind, Rules, Shell, Step } from './dept';
 import { gameNow } from '../../clock';
-import type { LabBlock } from '../../raceOpts';
+import type { LabBlock, RaceIn } from '../../raceOpts';
 import { blockOf, total, type Total } from './build';
 import { SHELLS } from './registry';
 import { coreOf, hasPart, part } from './state';
@@ -174,9 +174,9 @@ export class Lab {
   }
 
   /** What each department adds to the player's numbers now, in registry order (G03 sums them). */
-  adds(save: Save, now: number): { id: DeptId; add: Add }[] {
+  adds(save: Save, now: number, race?: RaceIn): { id: DeptId; add: Add }[] {
     return [...this.in(save, now)].flatMap(([id, r]) => {
-      const add = this.guard(() => r.add?.(save, now));
+      const add = this.guard(() => r.add?.(save, now, race));
       return add ? [{ id, add }] : [];
     });
   }
@@ -217,4 +217,5 @@ export class Lab {
 export const lab = new Lab(SHELLS);
 
 /** What the game's next career race is given (src/raceOpts.ts `labHook`). */
-export const block = (save: Save, tier: number): LabBlock | null => blockOf(lab, save, tier, gameNow());
+export const block = (save: Save, tier: number, race?: RaceIn): LabBlock | null =>
+  blockOf(lab, save, tier, gameNow(), race);

@@ -7,7 +7,7 @@ import '../../style.mods.css';
 import { gameNow } from '../../clock';
 import { getLang, money, num, t } from '../../i18n';
 import { className, coreWord, wordsOf } from '../../i18n/lab';
-import { tl } from '../../i18n/late';
+import { loadLate, tl } from '../../i18n/late';
 import type { ModsKey } from '../../i18n/lab/mods/en.mods';
 import type { Host } from '../../lab/core/dept';
 import { power } from '../../lab/core/power';
@@ -18,10 +18,11 @@ import { type Facts, factsOf, firstOf, type Line, type LineKey, type Trait } fro
 import { raise, starOf } from '../../lab/mods/rules';
 import { MOST_STARS } from '../../lab/mods/stars';
 import { isRide, ITEMS, numberOf, WEAPONS } from '../../lab/mods/table';
+import { rideShown } from '../../garageRules';
 import type { Save } from '../../meta';
 import { PAINTS } from '../../shop';
 import { LAB_TOP } from '../../sim/classes';
-import { rideName } from '../garage';
+import { knackText, rideName } from '../../rideText';
 import { icon } from '../icons';
 import { shy } from './shy';
 import { loadRivals, rivals } from '../rivalsLoad';
@@ -68,7 +69,7 @@ const stars = (n: number, fresh = 0): string =>
   ).join('')}</span>`;
 
 function trait(x: Trait, gear: Gear | null): string {
-  const [name, does] = gear?.perk[x.perk] ?? ['', ''];
+  const [name, does] = knackText(x.perk, gear?.perk) ?? ['', ''];
   const what = x.more ? w(`more_${x.perk}`, { n: one(x.more / 10) }) : does;
   return `<li class="${x.has ? 'on' : ''}"><em>${x.star}${icon('star')}</em><span><b>${name}</b> ${what}</span></li>`;
 }
@@ -123,7 +124,7 @@ export function shelfHtml(save: Save, at: CardId, gear: Gear | null): string {
   return (
     group(
       t('rides'),
-      ITEMS.filter((id) => isRide(id)),
+      ITEMS.filter((id) => isRide(id) && rideShown(save, numberOf(id))),
     ) +
     group(
       w('weapons'),
@@ -169,7 +170,8 @@ export function open(host: Host): void {
   el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
   if (gear) return;
   // the newest weapons' names and the knacks are the rivals' words (src/view/talk.ts), a chunk of their own
-  void loadRivals()
+  // and the licence classes' rides are late words (G17)
+  void Promise.all([loadRivals(), loadLate(getLang())])
     .then(() => rivals()?.talk.gearLoad())
     .then((g) => {
       if (!g || !el.isConnected) return;

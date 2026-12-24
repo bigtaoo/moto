@@ -9,6 +9,7 @@ import { ROAD_HAZARD } from './roads';
 import { PUDDLE, wade } from './puddles';
 import { crash } from './combat';
 import { knack } from './seats';
+import { RIDE } from './rideKnacks';
 
 const H = { ...HAZARD, ...ROAD_HAZARD };
 const KIND = {
@@ -156,17 +157,19 @@ export function updateHazards(w: World): void {
     }
     for (const r of w.riders) {
       if (r.state !== 'ride' || r.airT > 0 || r.invT > 0) continue;
-      if (Math.abs(r.x - s.x) > OIL.halfW || Math.abs(r.z - s.z) > OIL.halfZ) continue;
       const own = r.id === s.by;
+      if (Math.abs(r.x - s.x) > (s.bag ? RIDE.bags.half : OIL.halfW) || Math.abs(r.z - s.z) > OIL.halfZ) continue;
+      if (s.bag && (own || r.ally)) continue;
       // the mobility scooter's knack: its tyres don't care about oil (src/sim/ladder.ts PERK)
-      if ((own && OIL.life - s.t < OIL.grace) || (!s.cone && sure(w, r))) continue;
+      if ((own && OIL.life - s.t < OIL.grace) || (!s.cone && !s.bag && sure(w, r))) continue;
       if (!own) {
         r.hitBy = s.by;
         r.shoveT = Math.max(r.shoveT, 1);
       }
       w.slicks.splice(i, 1);
       const side = r.x >= s.x ? 1 : -1;
-      if (!s.cone) crash(w, r, 'oil', side * OIL.kick);
+      if (s.bag) crash(w, r, 'bag', side * OIL.kick);
+      else if (!s.cone) crash(w, r, 'oil', side * OIL.kick);
       else {
         // a boss' cone (src/sim/bossMove.ts): ridden into, it wobbles the rider and takes their pace
         r.vx += side * CONE.kick;

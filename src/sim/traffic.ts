@@ -8,6 +8,7 @@ import { clamp, type Car, type Rider } from './types';
 import { gone, seatRider } from './seats';
 import type { World } from './world';
 import { crash } from './combat';
+import { bounceOver } from './rideKnacks';
 import { bendDrift } from './corner';
 
 const CAR_COLORS = [0xd8d8d8, 0x3f6fb5, 0xb53f3f, 0x2e8b57, 0xe0c040, 0x444a55, 0xf08a30, 0x8a5cc0];
@@ -157,6 +158,7 @@ export function updateTraffic(w: World): void {
           w.events.push({ type: 'scrape', rider: r.id, vx: side * C.SCRAPE.push, speed: r.speed });
           break;
         }
+        if (bounceOver(w, r, c.speed)) break;
         r.speed = Math.max(0, Math.min(r.speed, close * 0.6 + 4));
         crash(w, r, 'car', side * 4);
         break;

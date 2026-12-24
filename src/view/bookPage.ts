@@ -12,7 +12,7 @@ import { openPage } from './subpage';
 import { icon } from './icons';
 import { lookArt, lookName } from './lookArt';
 import { rideThumb, weaponThumb } from './thumbs';
-import { rideName } from './garage';
+import { rideName } from '../rideText';
 import { colOf, type Col } from '../col';
 import { PAGES, PAGE_PRIZE, entries, pageDone, takePage, bookCount, type Page, type Entry } from '../book';
 import { TRACKS, target } from '../ach2';

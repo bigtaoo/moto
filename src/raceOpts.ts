@@ -22,13 +22,24 @@ export const LAB_FROM = 4;
 /** What the crash lab puts into a race of the career (G03): the player's numbers and the rivals' class. */
 export type LabBlock = Pick<WorldOpts, 'build' | 'cls'>;
 
+/** G17: what the lab is told of the race it is asked about. */
+export interface RaceIn {
+  /** A security shift, which takes no packed weapon along. */
+  chase: boolean;
+  /** The ride ridden, by its number in VEHICLES: a lent one (src/adSlots.ts) is not the one in the garage. */
+  ride: number;
+}
+
 /**
  * Filled in by the crash lab once its chunk and its departments' rules are here (src/app/overScreens.ts `lab`).
  * Until then, and while there is nothing to put in, a race is the one without a lab. `tier`: the season raced.
  * `go`: what a page of the lab leaves its place with (G10): the title card of the career as it now is, or the
  * career's next race.
  */
-export const labHook: { block?: (save: Save, tier: number) => LabBlock | null; go?: (ride: boolean) => void } = {};
+export const labHook: {
+  block?: (save: Save, tier: number, race: RaceIn) => LabBlock | null;
+  go?: (ride: boolean) => void;
+} = {};
 
 /** `n`: which shift or free race of this session it is, so each gets a seed of its own. */
 export interface RaceMode {
@@ -61,6 +72,13 @@ function eventOpts(save: Save, m: RaceMode, ev: FreeEvent): WorldOpts {
   };
 }
 
+/** The ride of the cup's next race. S16: one the player watched an ad to try (src/adSlots.ts) comes before the
+ *  garage's. */
+export function rideOf(save: Save): number {
+  const trial = save.mon.trial;
+  return typeof trial === 'number' && VEHICLES[trial] ? trial : save.garage.cur;
+}
+
 export function raceOpts(save: Save, m: RaceMode): WorldOpts {
   // the day's race is built from the day and nothing else: the same race for everyone who rides it
   if (m.daily) return { ...dailyOpts(today()), length: m.length };
@@ -70,11 +88,11 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
   const side = m.chase || m.free !== null;
   const seed = ((save.races * 7919 + 17) % 99991) + 1;
   const nem = side ? null : save.feud.nemesis;
-  const trial = save.mon.trial;
   // T11: an event run (src/events.ts) is a free race with the event's own track and rules
   if (m.free?.rally) return m.free.rally.opts(save, m.length); // G12
   const ev = m.free?.ev;
   if (ev) return eventOpts(save, m, ev);
+  const ride = side ? save.garage.cur : rideOf(save);
   return {
     seed: m.chase ? seed + 5003 * m.n : m.free ? seed + 7919 * m.n : seed,
     chase: m.chase,
@@ -88,8 +106,7 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
     // G10: nor to the licence exam, whose rivals are the next class's (a cup of one race)
     endless: (m.free && m.free.tier < save.tier) || (!side && cupRaces(save.cup) === 1) ? 0 : save.endless,
     rookie: side ? -1 : save.races,
-    // S16: a ride the player watched an ad to try (src/adSlots.ts), for the cup's next race only
-    vehicle: !side && typeof trial === 'number' && VEHICLES[trial] ? trial : save.garage.cur,
+    vehicle: ride,
     nemesis: nem?.id,
     weapon: side ? undefined : (save.carry ?? undefined),
     boss: !side && isFinale(save.cup),
@@ -99,6 +116,6 @@ export function raceOpts(save: Save, m: RaceMode): WorldOpts {
     wingman: !side && save.pit.mate === true,
     // G03: the cup and the shift ride on what the lab has built. A free race does not: friends dare each other
     // on its road (src/dare.ts), so it is the same for everyone, as the daily and the event board are
-    ...(m.free ? null : labHook.block?.(save, save.tier)),
+    ...(m.free ? null : labHook.block?.(save, save.tier, { chase: m.chase, ride })),
   };
 }

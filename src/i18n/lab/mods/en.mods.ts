@@ -27,6 +27,13 @@ export const WORDS = {
   // the results card's cheapest ways up
   step: '{name}: star {n}',
   packedOne: 'Packed weapon',
+  // G17
+  more_mow: 'Tails lose speed {n}% faster.',
+  more_bags: 'You carry one more suitcase.',
+  more_drip: 'Hit points come back {n}% faster.',
+  more_bumper: 'Flings riders {n}% harder.',
+  more_bounce: 'Pumps up {n}% faster.',
+  more_launch: 'The catapult pulls {n}% harder.',
 };
 
 export type ModsKey = keyof typeof WORDS;

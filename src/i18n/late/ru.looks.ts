@@ -1,7 +1,9 @@
 // G04, G08
 import type { LooksTable } from './en.looks';
+import { NEW_GEAR } from './ru.gear';
 
 export const LOOKS: LooksTable = {
+  ...NEW_GEAR,
   // G04: the looks only the dummy's level gives
   src_level: 'Награда за уровень',
   hat20: 'Строительная каска',

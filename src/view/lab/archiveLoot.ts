@@ -2,7 +2,7 @@
 // it is either a parcel just taken or a level still ahead.
 
 import '../../style.archive.css';
-import { type Key, money, num, t } from '../../i18n';
+import { money, num, t } from '../../i18n';
 import { coreWord, wordsOf } from '../../i18n/lab';
 import type { ArchiveKey } from '../../i18n/lab/archive/en.archive';
 import { tl } from '../../i18n/late';
@@ -15,6 +15,7 @@ import { WEAPON, type WeaponKind } from '../../sim/config';
 import type { Look } from '../../wardrobe';
 import { icon } from '../icons';
 import { lookArt, lookName } from '../lookArt';
+import { rideName } from '../../rideText';
 import { gearText } from '../talk';
 import { deptIcon } from './deptIcons';
 
@@ -33,11 +34,10 @@ function weapon(k: WeaponKind): string {
   if (k === 'oil') return tl('carryOil');
   return gearText()?.weapon[k][0] ?? '';
 }
-const ride = (i: number): string => t(`ride${i}` as Key);
 
 function cardName(id: CardId): string {
   const i = Number(id.slice(1));
-  return id[0] === 'r' ? ride(i) : weapon((Object.keys(WEAPON) as WeaponKind[])[i] ?? 'pan');
+  return id[0] === 'r' ? rideName(i) : weapon((Object.keys(WEAPON) as WeaponKind[])[i] ?? 'pan');
 }
 
 const cash = (n: number): Line => ({ art: '<i class="coin">$</i>', text: money(n) });
@@ -47,7 +47,7 @@ const box = (k: BoxKind, n: number): Line => ({
   text: `${w(k === 'safe' ? 'safe' : 'iron')}${n > 1 ? ` ×${n}` : ''}`,
 });
 const free = (k: WeaponKind, n: number): Line => ({ art: icon('burst'), text: w('free', { name: weapon(k), n }) });
-const cart = (): Line => ({ art: icon('flag'), text: w('cart', { name: ride(1) }) });
+const cart = (): Line => ({ art: icon('flag'), text: w('cart', { name: rideName(1) }) });
 const mate = (n: number): Line => ({ art: deptIcon('crew'), text: w('mate', { name: t('mateName'), n }) });
 const mark = (m: NonNullable<Gift['mark']>): Line =>
   m === 'slot'

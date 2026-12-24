@@ -4,15 +4,16 @@
 
 import { rivals } from './rivalsLoad';
 import { icon } from './icons';
-import { t, money, type Key } from '../i18n';
-import { UPGRADE_MAX, UPGRADE_CAP, VEHICLES, DIVISIONS, TIERS, type Vehicle } from '../sim/ladder';
-import { rideState, upgradeLock, upgradePrice, type UpKey } from '../garageRules';
+import { t, money } from '../i18n';
+import { UPGRADE_MAX, UPGRADE_CAP, VEHICLES, TIERS, type Vehicle } from '../sim/ladder';
+import { rideShown, rideState, upgradeLock, upgradePrice, type UpKey } from '../garageRules';
 import { PAINTS } from '../shop';
 import { tunePrice, repairPrice, WEAR_AT, TUNE_MAX } from '../tune';
 import { shopHtml, bindShop } from './shop';
 import { rideThumb } from './thumbs';
 import { stageName } from '../names';
-import { UP_NAMES, rideName, stopPick, stopStack, tuneOpen, type GarageActions, type Tab } from './garage';
+import { rideBlurb, rideName, rideOpens, knackText } from '../rideText';
+import { UP_NAMES, stopPick, stopStack, tuneOpen, type GarageActions, type Tab } from './garage';
 import { isOpen } from '../opens';
 import type { Save } from '../meta';
 import { pitHtml, bindPit } from './pitTab';
@@ -33,7 +34,7 @@ const locked = (what: string) => `${icon('lock')} ${tl('unlocks', { s: what })}`
 
 /** The ride's knack (§3.3.110, src/sim/ladder.ts PERK), once the lazy text naming it is here. */
 function knack(v: Vehicle): string {
-  const k = rivals()?.talk.gearText()?.perk[v.perk];
+  const k = knackText(v.perk, rivals()?.talk.gearText()?.perk);
   return k ? `<small class="knack">${k[0]}: ${k[1]}</small>` : '';
 }
 
@@ -101,6 +102,7 @@ function condHtml(save: Save): string {
 function ridesHtml(save: Save): string {
   const cards = VEHICLES.map((v, i) => {
     const st = rideState(save, i);
+    if (!rideShown(save, i)) return '';
     const label =
       st === 'riding'
         ? t('riding')
@@ -108,11 +110,11 @@ function ridesHtml(save: Save): string {
           ? tl('rideIt')
           : st === 'buy'
             ? money(v.price)
-            : locked(stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length), 0, save.reborn));
+            : locked(rideOpens(v, save.reborn));
     const off = st === 'riding' || st === 'locked' || (st === 'buy' && save.cash < v.price);
     // the ride in the player's own paint, so the card shows the thing they would be riding (3.3.66)
     return `<button class="ride ${st}" data-v="${i}" ${off ? 'disabled' : ''}>${rideThumb(i, PAINTS[save.paint.cur].ride)}
-      <b>${rideName(i)}</b><span>${statLine(v)}</span><small>${t(`blurb${i}` as Key)}</small>${knack(v)}<i>${label}</i></button>`;
+      <b>${rideName(i)}</b><span>${statLine(v)}</span><small>${rideBlurb(i)}</small>${knack(v)}<i>${label}</i></button>`;
   }).join('');
   return `<div class="rides">${cards}</div>`;
 }

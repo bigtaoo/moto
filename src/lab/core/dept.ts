@@ -13,6 +13,7 @@
 import type { Save } from '../../meta';
 import type { World } from '../../sim/world';
 import type { Perk } from '../../sim/ladder';
+import type { RaceIn } from '../../raceOpts';
 import type { Purse } from './wallet';
 
 /** The departments and modes, named as their directories are; src/lab/core/registry.ts has the order. */
@@ -140,7 +141,7 @@ export interface Rules {
   /** Settle a race, in registry order. What it returns is handed to the department's row. */
   settle?(save: LabSave, f: Finish): unknown;
   /** What it adds to the player's numbers now. A pure function of the save and the time. */
-  add?(save: LabSave, now: number): Add;
+  add?(save: LabSave, now: number, race?: RaceIn): Add;
   /** What can be bought next, cheapest first; three are plenty. Pure. */
   next?(save: LabSave, now: number): Step[];
   /** How many things wait to be picked up or bought: the red dot (0: none). Pure, never stored. */

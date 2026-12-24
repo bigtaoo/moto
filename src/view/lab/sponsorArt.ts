@@ -2,10 +2,11 @@
 // The names are signs, so they stay as they are in every language; the slogans under them are words.
 
 import '../../style.sponsor.css';
-import { num, t, type Key } from '../../i18n';
+import { num, t } from '../../i18n';
 import { coreWord, wordsOf } from '../../i18n/lab';
 import type { SponsorKey } from '../../i18n/lab/sponsor/en.sponsor';
 import { tl } from '../../i18n/late';
+import { rideName } from '../../rideText';
 import type { CardId } from '../../lab/core/state';
 import type { Paid } from '../../lab/sponsor/pay';
 import { CRASHES, type Deal, EXTRA, goalOf } from '../../lab/sponsor/terms';
@@ -37,7 +38,6 @@ const MARK = [
 export const mark = (s: number): string =>
   `<svg class="spmark" viewBox="0 0 40 40" aria-hidden="true" style="background:${PLATE[s]}">${MARK[s]}</svg>`;
 
-export const rideName = (i: number): string => t(`ride${i}` as Key);
 function armName(k: WeaponKind): string {
   if (k === 'pan') return tl('carryPan');
   if (k === 'bat') return tl('carryBat');

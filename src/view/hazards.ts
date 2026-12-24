@@ -328,7 +328,7 @@ export class HazardView {
     const seen = this.seen;
     seen.clear();
     for (const s of w.slicks) {
-      if (s.cone) continue; // a boss' cone: drawn by ./gear
+      if (s.cone || s.bag) continue; // a boss' cone: drawn by ./gear; a suitcase (G17): by ./rideFx
       seen.add(s.id);
       let m = this.slicks.get(s.id);
       if (!m) {

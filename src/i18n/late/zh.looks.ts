@@ -1,7 +1,9 @@
 // G04, G08
 import type { LooksTable } from './en.looks';
+import { NEW_GEAR } from './zh.gear';
 
 export const LOOKS: LooksTable = {
+  ...NEW_GEAR,
   // G04: the looks only the dummy's level gives
   src_level: '等级奖励',
   hat20: '安全帽',

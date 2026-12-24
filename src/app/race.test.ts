@@ -26,6 +26,7 @@ vi.mock('../view/scene', () => ({
   RaceView: class {
     entrance = false;
     gear = null;
+    note() {}
     constructor() {
       h.views++;
     }

@@ -34,7 +34,7 @@ describe('the mod bay’s page', () => {
 
   it.each(ITEMS)('%s: prints every number, now and then, and the price, at every star', (id) => {
     for (let n = 1; n <= MOST_STARS; n++) {
-      const s = make({ [id]: n }, { [id]: 999 }, 1e6, [0, 1, 2, 3, 4, 5]);
+      const s = make({ [id]: n }, { [id]: 999 }, 1e6, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
       const f = factsOf(s, id);
       const html = bench(s, id);
       for (const l of f.lines) {

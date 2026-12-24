@@ -2,7 +2,7 @@
 // doubles it) and achievements (each paid once). Pure functions over the save, so they are tested.
 
 import type { Save } from './meta';
-import { TIERS, VEHICLES } from './sim/ladder';
+import { SEASON_RIDES, TIERS } from './sim/ladder';
 
 export interface Streak {
   /** UTC day (days since 1970) of the last visit, and days in a row up to it. */
@@ -99,7 +99,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   // 500 lands in every one of 18 measured careers, at race 38-67 of 64-92: a late one, but a real one.
   { id: 'koLife', pay: 2000, got: (s) => s.life.kos >= 500 },
   { id: 'legend', pay: 3000, got: (s) => s.tier >= TIERS.length - 1 },
-  { id: 'rides', pay: 3000, got: (s) => s.garage.owned.length >= VEHICLES.length },
+  { id: 'rides', pay: 3000, got: (s) => s.garage.owned.filter((v) => v < SEASON_RIDES).length >= SEASON_RIDES },
   { id: 'endless', pay: 5000, got: (s) => s.endless >= 1 },
 ];
 export const ACH_IDS = ACHIEVEMENTS.map((a) => a.id);

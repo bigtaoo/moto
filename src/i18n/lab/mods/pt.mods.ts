@@ -24,4 +24,11 @@ export const WORDS: Record<ModsKey, string> = {
   more_heavy: 'Empurrão +{n}%.',
   step: '{name}: estrela {n}',
   packedOne: 'Arma da mochila',
+  // G17
+  more_mow: 'Quem segue você freia {n}% mais rápido.',
+  more_bags: 'Você leva uma mala a mais.',
+  more_drip: 'Os pontos de vida voltam {n}% mais rápido.',
+  more_bumper: 'Arremessa com {n}% mais força.',
+  more_bounce: 'Enche {n}% mais rápido.',
+  more_launch: 'A catapulta puxa com {n}% mais força.',
 };

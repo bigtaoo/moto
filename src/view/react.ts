@@ -8,7 +8,7 @@
 // weapon picked up, a jump) goes to the pops, where it can be read next to the one before it.
 
 import type { World } from '../sim/world';
-import type { SimEvent } from '../sim/types';
+import type { ShoveInto, SimEvent } from '../sim/types';
 import * as C from '../sim/config';
 import type { RaceView } from './scene';
 import type { Hud } from './hud';
@@ -18,6 +18,7 @@ import * as tele from '../telemetry';
 import { REVENGE_PAY } from '../feud';
 import { FIRST_KO_PAY } from '../rewards';
 import { t, ord } from '../i18n';
+import { tl } from '../i18n/late';
 import { buzz } from '../haptics';
 import { rivals } from './rivalsLoad';
 import { BOWL } from '../sim/fun';
@@ -48,6 +49,9 @@ const INTO = {
   lift: 'intoLift',
   puddle: 'intoPuddle',
 } as const;
+/** What a rival was made to fall over; G17's suitcase is in the late words. */
+const into = (c: ShoveInto): string =>
+  c === 'bag' ? tl('intoBag', { n: C.SHOVE_BONUS }) : t(INTO[c], { n: C.SHOVE_BONUS });
 const FELL = {
   ko: 'knockedOff',
   car: 'wipeout',
@@ -57,6 +61,7 @@ const FELL = {
   cow: 'moo',
   lift: 'crashLift',
   puddle: 'crashPuddle',
+  bag: 'slipped',
 } as const;
 
 /** T10: real seconds of slow motion as the player crosses the line (§3.3.126: about 0.65 s on the clock). */
@@ -65,7 +70,7 @@ const FINISH_SLOW = 1;
 /** T10: how hard a fall throws the player, 0..1: a car always all the way, a hit or a wall by the speed. */
 function knockPower(cause: keyof typeof FELL, speed: number): number {
   if (cause === 'car') return 1;
-  if (cause === 'oil' || cause === 'cones' || cause === 'puddle') return 0;
+  if (cause === 'oil' || cause === 'cones' || cause === 'puddle' || cause === 'bag') return 0;
   return Math.max(0, Math.min(1, (speed - 18) / 14));
 }
 
@@ -110,7 +115,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         else if (w.grudgeKos > feel.lastGrudgeKos) {
           feel.lastGrudgeKos = w.grudgeKos;
           hud.flash(t('grudgeSettled', { n: C.GRUDGE_BONUS + C.SHOVE_BONUS }), 'ko');
-        } else if (!w.chase) hud.flash(t(INTO[e.into], { n: C.SHOVE_BONUS }), 'ko');
+        } else if (!w.chase) hud.flash(into(e.into), 'ko');
       }
       break;
     case 'hit': {
@@ -194,7 +199,7 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
         sfx.crash(at);
         sfx.ouch('crash', e.rider === me() ? 1 : 0.6, at);
         if (e.cause === 'cow') sfx.moo(1);
-        else if (e.cause === 'oil') sfx.slip();
+        else if (e.cause === 'oil' || e.cause === 'bag') sfx.slip();
         else if (e.cause === 'puddle') sfx.ui('splash', 0.8, 0.8);
         else if (e.cause === 'lift') sfx.ui('clang', 0.6, 0.8);
       }

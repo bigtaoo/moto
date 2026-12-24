@@ -6,11 +6,12 @@
 
 import { gameNow } from '../../clock';
 import type { Save } from '../../meta';
-import { LAB_FROM, type LabBlock } from '../../raceOpts';
+import { LAB_FROM, type LabBlock, type RaceIn } from '../../raceOpts';
 import { sitting } from '../../rebirthRule';
-import { capped, PLAIN, through, type Build } from '../../sim/build';
+import { capped, type Knacks, PLAIN, RIDE_PERKS, through, type Build } from '../../sim/build';
 import { CLASSES } from '../../sim/classes';
-import type { Perk } from '../../sim/ladder';
+import type { OldPerk, Perk } from '../../sim/ladder';
+import type { RidePerk } from '../../sim/rides';
 import type { Add } from './dept';
 import { classOf, TOP_CLASS } from './price';
 import type { Lab } from './run';
@@ -34,11 +35,12 @@ const NUMBERS = [
   'boxCards',
 ] as const;
 type Key = (typeof NUMBERS)[number];
-const KNACKS = Object.keys(PLAIN.knack) as Perk[];
+const KNACKS = Object.keys(PLAIN.knack) as OldPerk[];
 
 /** Everything the departments add, summed. */
 export type Total = Record<Key, number> & {
-  knack: Record<Perk, number>;
+  /** The licence classes' rides' (G17) only when something adds to them. */
+  knack: Record<OldPerk, number> & Partial<Record<RidePerk, number>>;
   perk2: Perk | null;
 };
 
@@ -48,7 +50,10 @@ export function total(adds: readonly Add[]): Total {
   const t = { knack: {}, perk2: null } as Total;
   for (const k of NUMBERS) t[k] = adds.reduce((n, a) => n + num(a[k]), 0);
   for (const k of KNACKS) t.knack[k] = adds.reduce((n, a) => n + num(a.knack?.[k]), 0);
-  for (const a of adds) if (a.perk2) t.perk2 = a.perk2;
+  for (const a of adds) {
+    if (a.perk2) t.perk2 = a.perk2;
+    for (const k of RIDE_PERKS) if (a.knack?.[k]) t.knack[k] = (t.knack[k] ?? 0) + num(a.knack[k]);
+  }
   return t;
 }
 
@@ -75,8 +80,9 @@ export const steep = (r: number): number => Math.min(MOST, Math.max(LEAST, r * r
 /** The sum as the sim's block, for a race against rivals of `foe`. */
 export function toBuild(t: Total, cls: number, foe: number): Build {
   const plus = (n: number) => 1000 + Math.round(n);
-  const knack = { ...PLAIN.knack };
+  const knack: Knacks = { ...PLAIN.knack };
   for (const k of KNACKS) knack[k] = plus(t.knack[k]);
+  for (const k of RIDE_PERKS) if (t.knack[k]) knack[k] = plus(t.knack[k] ?? 0);
   return capped(
     {
       dealt: felt(1000 + t.attack, foe),
@@ -176,11 +182,11 @@ const against = (t: Total, k: number): Total => {
 };
 
 /** What the next career race at season `tier` is given, or null: a race without the lab. */
-export function blockOf(lab: Lab, save: Save, tier: number, now: number): LabBlock | null {
+export function blockOf(lab: Lab, save: Save, tier: number, now: number, race?: RaceIn): LabBlock | null {
   // some rules are not in: neither the player's numbers nor the harder rivals, rather than half of either
   if (save.races < LAB_FROM || !lab.any || !lab.whole) return null;
   const cls = raceClass(lab, save);
-  const adds = lab.adds(save, now).map((a) => a.add);
+  const adds = lab.adds(save, now, race).map((a) => a.add);
   if (cls === undefined && !adds.length) return null;
   const foe = foeOf(cls, tier);
   return {

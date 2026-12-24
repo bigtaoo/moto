@@ -43,6 +43,7 @@ import { arm, lineUp, openRoad } from './field';
 import type { Build } from './build';
 import { gridSteer, controlSeat } from './control';
 import { moveRider } from './move';
+import { fitKnacks, updateKnacks } from './rideKnacks';
 import { gone, humansDone, leadHuman, nearestHuman, seatsIn, type MoreSeat, type Seat } from './seats';
 
 export class World {
@@ -231,6 +232,7 @@ export class World {
     this.gridX = this.player.x;
     if (lab) arm(this, opts);
     if (more) (this as { more?: readonly MoreSeat[] }).more = more;
+    fitKnacks(this);
     if (this.chase) chaseSetup(this);
     if (opts.boss && !this.chase) crownBoss(this);
     openRoad(this, rk, bats);
@@ -351,6 +353,7 @@ export class World {
     openerScuffle(this);
     for (const r of this.riders) moveRider(this, r);
     contacts(this);
+    updateKnacks(this);
     updateTraffic(this);
     updateFlair(this);
     for (const r of this.riders) resolveAttack(this, r);

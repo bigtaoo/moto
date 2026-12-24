@@ -52,7 +52,6 @@ export const UP_NAMES: Record<UpKey, Key> = { top: 'upTop', steer: 'upSteer', hp
 const FIRST_PICK: UpKey = 'hp';
 
 /** A ride's name in the player's language. */
-export const rideName = (i: number): string => t(`ride${i}` as Key);
 
 /** How many things on the three tabs the player can afford right now (the badge on the way in). */
 export function buyable(save: Save): number {

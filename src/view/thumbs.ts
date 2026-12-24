@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { buildRide } from './rides';
+import { drawn, whenRides } from './ridePack';
 import { makeHat } from './hats';
 import { makeBack } from './wardrobeModels';
 import { makeWeapon } from './rider';
@@ -97,11 +98,23 @@ const img = (url: string, cls: string): string =>
   url ? `<img class="${cls}" src="${url}" alt="" loading="lazy">` : '';
 
 /** The vehicle as it is ridden (the player's current ride number picks the wheels and the frame). */
-export const rideThumb = (v: number, ride: number): string =>
-  img(
-    shot(`ride:${v}:${ride}`, () => new THREE.Mesh(buildRide(v, ride).kit.build(), kitMaterial())),
-    'thumb',
-  );
+export function rideThumb(v: number, ride: number): string {
+  if (drawn(v) === v) return img(rideShot(v, ride), 'thumb');
+  // G17: its model is on the way; the scooter stands in until the pictures are taken again
+  whenRides(retake);
+  return img(rideShot(0, ride), `thumb" data-ride="${v}:${ride}`);
+}
+const rideShot = (v: number, ride: number): string =>
+  shot(`ride:${v}:${ride}`, () => new THREE.Mesh(buildRide(v, ride).kit.build(), kitMaterial()));
+
+/** The stand-ins on the page become the rides they stood in for. */
+function retake(): void {
+  for (const el of document.querySelectorAll<HTMLImageElement>('img[data-ride]')) {
+    const [v, ride] = (el.dataset.ride ?? '0:0').split(':').map(Number);
+    el.src = rideShot(v, ride) || el.src;
+    el.removeAttribute('data-ride');
+  }
+}
 
 /** A hat on its own; 'none' has nothing to draw. */
 export const hatThumb = (h: Hat): string =>

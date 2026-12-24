@@ -163,8 +163,14 @@ p('', 'rookie 是新手杯（生涯前三局）的路形。', '');
 
 p('## 载具', '');
 p(...head('载具', '价格', '解锁阶（rung）', 'top', 'steer', 'hp', 'accel'));
-for (const v of L.VEHICLES) p(row(v.name, money(v.price), v.rung, sgn(v.top), sgn(v.steer), sgn(v.hp), sgn(v.accel)));
-p('', `rung = 赛季 × ${L.DIVISIONS.length} + 级别，0 是生涯第一站。`, '');
+const licence = (cls: number) => `驾照 ${['D', 'C', 'B', 'A', 'S', 'SS', 'Legend'][cls]}`;
+for (const v of L.VEHICLES)
+  p(row(v.name, money(v.price), v.cls ? licence(v.cls) : v.rung, sgn(v.top), sgn(v.steer), sgn(v.hp), sgn(v.accel)));
+p(
+  '',
+  `rung = 赛季 × ${L.DIVISIONS.length} + 级别，0 是生涯第一站。写着驾照的到那一级才卖，价格是 $30,000 × 那一级的档位价。`,
+  '',
+);
 
 p('## 生涯：级别 × 赛季', '');
 p(`前 ${L.PROMOTE} 名升级别；赢下最高级别的杯进入下一赛季、回到第一个级别。`, '');

@@ -2,6 +2,7 @@
 // a tab reloaded, shows the same three things. Cards come only for what can take them: the rides owned and the
 // next one to unlock, the weapons, and whoever is in the crew, each until it has all the cards its sixth star needs.
 
+import { rideShown } from '../../garageRules';
 import type { Save } from '../../meta';
 import { VEHICLES } from '../../sim/ladder';
 import { type Lab, lab } from '../core/run';
@@ -51,7 +52,8 @@ export const rideCard = (save: Save): CardId => `r${save.garage.cur}`;
 
 /** Every ride and weapon cards can be for now, full or not. */
 export function pool(save: Save): CardId[] {
-  const next = VEHICLES.findIndex((_, v) => !save.garage.owned.includes(v));
+  // G17: a licence class' ride once the garage has a card for it
+  const next = VEHICLES.findIndex((_, v) => !save.garage.owned.includes(v) && rideShown(save, v));
   const rides = VEHICLES.flatMap((_, v): CardId[] => (v === next || save.garage.owned.includes(v) ? [`r${v}`] : []));
   return [...rides, ...WEAPONS.map((_, i): CardId => `w${i}`)];
 }

@@ -16,7 +16,7 @@ const make = (id: CardId, n: number, more: object = {}): Save =>
       v: 7,
       races: 30,
       cash: 1e6,
-      garage: { owned: [0, 1, 2, 3, 4, 5], cur: isRide(id) ? numberOf(id) : 0 },
+      garage: { owned: RIDES.map((_, i) => i), cur: isRide(id) ? numberOf(id) : 0 },
       carry: isRide(id) ? null : WEAPONS[numberOf(id)].kind,
       lab: { core: { cards: { [id]: 999 } }, mods: { stars: { [id]: n } } },
       ...more,
@@ -63,7 +63,7 @@ describe('the page’s numbers', () => {
     for (let n = 1; n <= MOST_STARS; n++) {
       const [third, fifth] = factsOf(make(id, n), id).traits;
       const b = block(make(id, n));
-      expect(b.knack[third.perk]).toBe(1000 + (third.has ? third.more : 0));
+      expect(b.knack[third.perk] ?? 1000).toBe(1000 + (third.has ? third.more : 0));
       expect(b.perk2).toBe(fifth.has ? fifth.perk : null);
     }
   });

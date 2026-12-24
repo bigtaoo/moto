@@ -12,7 +12,7 @@
 import { openPage } from './subpage';
 import { lookArt, lookName } from './lookArt';
 import { rideThumb } from './thumbs';
-import { rideName } from './garage';
+import { rideName } from '../rideText';
 import { t, money } from '../i18n';
 import { tl, loadLate } from '../i18n/late';
 import { PAINTS } from '../shop';
