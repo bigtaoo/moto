@@ -37,6 +37,20 @@ export const newCup = (of = CUP_RACES): Cup => ({
   ...(of !== CUP_RACES ? { of } : {}),
 });
 
+/** A cup as a save holds it, whatever that is: never past its last race, and points only as whole numbers, 0 or
+ *  more (T01). A single race's is an ordinary one, begun anew. */
+export function readCup(raw: unknown): Cup {
+  const r = (raw ?? {}) as Partial<Cup>;
+  const cup = newCup(r.of === FIRST_CUP ? FIRST_CUP : CUP_RACES);
+  if (Array.isArray(r.pts) && r.of !== 1) {
+    cup.race = Math.max(0, Math.min(cupRaces(cup), Math.floor(Number(r.race) || 0)));
+    r.pts.forEach((p: unknown, i) => {
+      if (i < cup.pts.length && Number.isInteger(p) && (p as number) >= 0) cup.pts[i] = p as number;
+    });
+  }
+  return cup;
+}
+
 /** How many races this cup runs to. */
 export const cupRaces = (cup: Cup) => cup.of ?? CUP_RACES;
 

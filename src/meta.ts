@@ -4,7 +4,7 @@
 import type { Upgrades } from './sim/types';
 import { ROSTER, WEAPON, type WeaponKind } from './sim/config';
 import { DIVISIONS, TIERS, VEHICLES, UPGRADE_MAX } from './sim/ladder';
-import { newCup, cupRaces, GATE_AT, FIRST_CUP, CUP_RACES, type Cup } from './cup';
+import { newCup, readCup, GATE_AT, FIRST_CUP, type Cup } from './cup';
 import { newFeud, type Feud } from './feud';
 import { TUNE_MAX } from './tune';
 import { store } from './saveStore';
@@ -131,6 +131,9 @@ export interface Save {
   lab: Record<string, unknown>;
 }
 
+/** The most cash (or show money) a save holds: far past any career's, and still whole to the dollar when a prize is
+ *  added or a price taken off, which 1e308 is not (§3.3.215). */
+export const MOST_CASH = 1e15;
 /** An object field kept as it is (a lazy chunk checks what is inside); anything else is a fresh `{}`. */
 const rec = <T>(v: T): NonNullable<T> => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as NonNullable<T>;
 const num = (v: unknown): number => {
@@ -249,14 +252,14 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { save: fresh, ok: false };
   try {
     const s = migrate(parsed as RawSave) as Partial<Save>;
-    const cup = newCup(s.cup?.of === FIRST_CUP ? FIRST_CUP : CUP_RACES);
-    if (s.cup && Array.isArray(s.cup.pts)) {
-      // T01: never past the cup's last race, and points only as whole numbers, 0 or more
-      cup.race = Math.max(0, Math.min(cupRaces(cup), Math.floor(Number(s.cup.race) || 0)));
-      s.cup.pts.forEach((p, i) => {
-        if (i < cup.pts.length && whole(p)) cup.pts[i] = p;
-      });
+    // a reload drops an exam not ridden yet: the cup it broke off goes on (src/lab/licence/rules.ts `callOff`)
+    const desk: { on?: unknown } = rec(rec(s.lab).licence);
+    const { cup: broke, div: at, gate } = rec(desk.on) as Partial<Save>;
+    if (s.cup?.of === 1 && broke) {
+      Object.assign(s, { cup: broke, div: at, gate });
+      desk.on = null;
     }
+    const cup = readCup(s.cup);
     const lvl = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.floor(num(v))));
     const owned = [0];
     if (Array.isArray(s.garage?.owned))
@@ -271,8 +274,8 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       const c = Number(k?.cur);
       return { cur: own.includes(c) ? c : 0, owned: own };
     };
-    /** A count or amount: a whole number, 0 or more (junk, NaN or a negative is 0). */
-    const count = (v: unknown) => Math.max(0, Math.floor(num(v)));
+    /** A count or amount: a whole number, 0 to MOST_CASH (junk, NaN or a negative is 0). */
+    const count = (v: unknown) => Math.max(0, Math.min(MOST_CASH, Math.floor(num(v))));
     /** A volume, 0..1; a missing one is full. */
     const vol = (v: unknown) => (v === undefined ? 1 : Math.max(0, Math.min(1, num(v))));
     // a rival id the race can look up: anything else would throw at the finish, after the race had paid out
