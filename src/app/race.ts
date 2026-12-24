@@ -16,6 +16,7 @@ import { Recorder } from '../sim/replay';
 import { BOSS } from '../sim/fun';
 import { RaceView } from '../view/scene';
 import { rivals } from '../view/rivalsLoad';
+import { hangCharm } from '../view/charm';
 import type { Talk } from '../view/talk';
 import type { Stage } from '../view/stage';
 import type { Controls } from '../view/input';
@@ -161,6 +162,7 @@ export class RaceRun {
     // S13: the entrance rental is for a cup race; save.pit is read bare so the pit's rules stay off this screen
     this.view.entrance = !flow.chase && !flow.free && !flow.daily && save.pit.intro === true;
     this.view.rookie = save.races === 0; // T10: the short opener
+    hangCharm(this.view, save); // G11: four pieces of a set show on the ride
     this.ghost = side ? (ghostHook.make?.(this, opts, !!flow.daily) ?? null) : null;
     if (dailyRaceOpen(save)) void load('ghostRun', () => import('./ghostRun'), { loud: false }); // there for the first free or daily race
     setMe(0);

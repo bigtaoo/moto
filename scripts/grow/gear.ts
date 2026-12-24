@@ -1,30 +1,27 @@
-// The gear store: six slots, seven qualities, three make one of the next (docs/养成系统方案.md §5.6). First numbers.
+// The gear store: six slots, seven qualities, three make one of the next (docs/养成系统方案.md §5.6), by the game's
+// own numbers and rules (src/lab/gear). What falls is still the plan's guess: G12 builds the rally it falls in.
 
+import { levelPrice as priceOf, mainOf } from '../../src/lab/gear/piece';
+import { setAdd } from '../../src/lab/gear/stats';
+import * as T from '../../src/lab/gear/table';
+import type { Add } from '../../src/lab/core/dept';
 import { type Buy, type Dept, news, own, PRICE, type State } from './model';
 
 export const QUALITY = ['普通', '精良', '稀有', '史诗', '传奇', '神话', '原型机'];
-const SLOTS = ['头盔', '护具', '手套', '保险杠', '电机', '轮胎'] as const;
+const SLOTS = T.SLOTS;
 /** Main stat of the four uncapped slots, by quality. */
-export const MAIN = [0.02, 0.08, 0.2, 0.38, 0.68, 1.2, 2];
-export const MOTOR = [0.2, 0.4, 0.7, 1.1, 1.6, 2.2, 3];
+export const MAIN = T.MAIN.map((n) => n / 1000);
+export const MOTOR = T.MOTOR.map((n) => n / 1000);
 /** What falls, by the class of the content: 1.5 is a quality 1 or a 2, half and half. S is a knob of M5. */
-export const DROPS = [0, 0, 0.5, 1.1, 1.4, 2.1, 3];
+export const DROPS = T.DROPS;
 /** Of the pieces that fall, the share that ends up in a merge the player wants. */
 export const USEFUL = 0.6;
-/** Enhancement of a slot: how far each class lets it go, the price of level n (times n, and up to 1.4 times that at the top), what a level adds. */
-export const CAP = [10, 25, 40, 55, 70, 85, 100];
-const ENHANCE = 60;
-export const PER_LEVEL = 0.02;
-/** Motor and tyres have a capped main stat; their levels go to a side stat, this much in all. */
-const SIDE = 0.1;
+/** Enhancement of a slot: how far each class lets it go, what level n costs, what a level adds. */
+export const CAP = T.LEVELS;
+export const levelPrice = priceOf;
+export const PER_LEVEL = T.PER_LEVEL / 1000;
 /** Rewriting a line of a piece, in class D; each time on the same piece costs this much more (a knob of M4). */
-export const REROLL = { cash: 2500, grow: 1.3 };
-/** Two, four and six pieces of one set. */
-const SETS: [number, number][] = [
-  [6, 0.2],
-  [4, 0.1],
-  [2, 0.04],
-];
+export const REROLL = { cash: T.REROLL, grow: T.REROLL_GROWS };
 
 interface Mine {
   /** Pieces in the bag and on the dummy: [slot][quality]. */
@@ -42,9 +39,6 @@ const worn = (m: Mine, i: number): number => {
 };
 /** The quality all six slots have at least. */
 export const allAt = (s: State): number => Math.min(...SLOTS.map((_, i) => worn(gear(s), i)));
-const levelClass = (n: number): number => CAP.findIndex((c) => n <= c);
-export const levelPrice = (n: number): number => ENHANCE * n * (1 + n / 250) * PRICE[levelClass(n)];
-
 /** Pieces of the set the player collects: one piece in five is of it, and a merge keeps the first one's set. */
 const setPieces = (m: Mine): number => Math.min(6, Math.floor((m.fell * USEFUL) / 14));
 
@@ -82,18 +76,10 @@ export const gearDept: Dept = {
   },
   power(s) {
     const m = gear(s);
-    const main = (i: number) => {
-      const q = worn(m, i);
-      return q < 0 ? 0 : MAIN[q] * (1 + PER_LEVEL * m.level[i]);
-    };
-    const set = SETS.find(([n]) => setPieces(m) >= n)?.[1] ?? 0;
-    const side = (i: number) => (worn(m, i) < 0 ? 0 : (SIDE * m.level[i]) / 100);
-    const motor = worn(m, 4);
-    return {
-      def: main(0) + main(1) + set + side(5),
-      atk: main(2) + main(3) + set + side(4),
-      top: motor < 0 ? 0 : MOTOR[motor],
-    };
+    const all: Add[] = SLOTS.flatMap((_, i) => (worn(m, i) < 0 ? [] : [mainOf(i, worn(m, i), m.level[i])]));
+    all.push(setAdd(T.SETS[0], setPieces(m)));
+    const of = (k: 'attack' | 'defence' | 'top') => all.reduce((n, a) => n + (a[k] ?? 0), 0) / 1000;
+    return { def: of('defence'), atk: of('attack'), top: of('top') };
   },
   buys(s) {
     const m = gear(s);
@@ -139,8 +125,8 @@ export const gearDept: Dept = {
     const m = gear(s);
     const have = m.bag.reduce((n, b) => n + b.reduce((a, c, q) => a + c * 3 ** q, 0), 0);
     return [
-      { name: '装备（普通当量）', done: have, of: 6 * 3 ** 6 },
-      { name: '强化（级）', done: m.level.reduce((a, b) => a + b, 0), of: 600 },
+      { name: '装备（普通当量）', done: have, of: SLOTS.length * T.MERGE ** T.BEST },
+      { name: '强化（级）', done: m.level.reduce((a, b) => a + b, 0), of: SLOTS.length * T.TOP_LEVEL },
     ];
   },
 };
