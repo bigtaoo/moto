@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   off: false,
   races: 0,
   log: [] as string[],
+  payload: undefined as string | undefined,
+  fetched: [] as string[],
 }));
 
 vi.mock('../saveStore', async (orig) => {
@@ -60,8 +62,14 @@ vi.mock('../saveBoot', async () => {
 vi.mock('../shopping', () => ({ counted: () => [] }));
 vi.mock('../haptics', () => ({ setHaptics: () => undefined }));
 vi.mock('../i18n', () => ({ loadLang: () => Promise.resolve(), t: (k: string) => k, getLang: () => 'en' }));
-vi.mock('../lazy', () => ({ load: () => Promise.resolve(null) }));
+vi.mock('../lazy', () => ({
+  load: (what: string) => {
+    h.fetched.push(what);
+    return Promise.resolve(null);
+  },
+}));
 vi.mock('../platform', () => ({
+  live: () => ({ platform: { payload: h.payload } }),
   initPlatform: () => Promise.resolve(),
   language: () => 'en',
   audioEnabled: () => true,
@@ -121,6 +129,8 @@ beforeEach(() => {
   h.off = false;
   h.races = 0;
   h.log.length = 0;
+  h.payload = undefined;
+  h.fetched.length = 0;
 });
 
 describe('boot', () => {
@@ -178,5 +188,15 @@ describe('boot', () => {
     expect(h.log).toContain('flash:savesOff');
     expect(h.saved).toBe(0);
     expect((d.save as ReturnType<typeof parseSave>).races).toBe(4);
+  });
+
+  it("fetches the challenge card only when the game came in by a friend's link (§3.3.177)", async () => {
+    const first = parts();
+    await boot(first.d as never, first.b as never);
+    expect(h.fetched).not.toContain('dare');
+    h.payload = 'DG22-01-JG';
+    const second = parts();
+    await boot(second.d as never, second.b as never);
+    expect(h.fetched.filter((w) => w === 'dare')).toHaveLength(1);
   });
 });

@@ -169,6 +169,9 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   // and that tap decodes whatever has come or fetches it), and the end-of-race screens a race start prefetches
   // (~35 kB), which is why a new player's first race now starts after the message, not before it
   preloadAudio();
+  // §3.3.177: the game came in by a friend's challenge link: the card that takes it on (src/app/dareOffer.ts)
+  if (platform.live()?.platform.payload)
+    void load('dare', () => import('./dareOffer'), { loud: false }).then((m) => m?.watch(d));
   // a new player is straight into their first race, no menu tap; the countdown is the tutorial's start
   if (bot || save.races === 0) d.startRace();
   if (!bot && save.races === 0) funnel.startTutorial();

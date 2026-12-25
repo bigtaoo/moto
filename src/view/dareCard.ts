@@ -2,13 +2,13 @@
 // its "challenge a friend" button. They go in under the card's subtitle line and after its buttons, put in
 // after the card is drawn (src/view/resultsScreen.ts), so src/view/sideResults.ts stays as it was.
 //
-// The button copies a line of text with the race's code in it. Playgama has no share sheet and its links
-// are its own to make, so the line is copied (the Bridge's clipboard, or the browser's) and shown on the
-// card as well, for a player whose copy did not take to select by hand.
+// The button copies a line of text with the race's code in it and, on Playgama, a link that brings the
+// friend in with it (§3.3.177). Playgama has no share sheet, so the line is copied (the Bridge's clipboard,
+// or the browser's) and shown on the card as well, for a player whose copy did not take to select by hand.
 
 import { tl } from '../i18n/late';
 import { num } from '../i18n';
-import { ghostNews, secs, type News } from '../challenge';
+import { dareLink, ghostNews, secs, type News } from '../challenge';
 import { live } from '../platform';
 import { ghostStore } from '../ghostStore';
 import '../style.ghost.css';
@@ -65,9 +65,9 @@ export function addDare(card: HTMLElement, name: string): void {
   }
   if (!n.code) return;
   const code = n.code;
-  const text = n.daily
-    ? tl('dareTextDaily', { n: num(n.s), code })
-    : tl('dareTextFree', { t: secs(n.s), stage: name, code });
+  const text =
+    (n.daily ? tl('dareTextDaily', { n: num(n.s), code }) : tl('dareTextFree', { t: secs(n.s), stage: name, code })) +
+    dareLink(code);
   const btn = document.createElement('button');
   btn.className = 'shift dareme';
   btn.textContent = tl('dareMe');

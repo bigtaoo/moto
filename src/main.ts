@@ -14,7 +14,7 @@ import { installIconCss } from './view/icons';
 import { blocker } from './view/blocker';
 import { Director } from './app/director';
 import { boot } from './app/boot';
-import { debugParams } from './debugParams';
+import { debugParams, loopback } from './debugParams';
 import * as funnel from './funnel';
 import * as errs from './errorReport';
 import { guardFrames } from './frameGuard';
@@ -40,7 +40,7 @@ onLazyFail((what, loud, retry) => {
 // no long-press menu, text selection callout or drag ghost on a phone (Playgama 1.4.5)
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 const BOT = params.has('bot');
-const debug = debugParams(params, import.meta.env.DEV);
+const debug = debugParams(params, import.meta.env.DEV || loopback(location.hostname));
 const LEN = Number(debug.get('len')) || undefined;
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;

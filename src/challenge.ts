@@ -3,12 +3,14 @@
 //
 // A code is the race and the result: F (a free race: its seed, stage and the tick the line was crossed
 // on) or D (the daily: the day, its stage, and the score). Playgama has no share sheet (bridge.social is
-// not supported there) and its links are the platform's to give, so the card copies a line of text with
-// the code in it; the friend types the code on the free race page, or arrives with it as the game's
-// `payload` (bridge.platform.payload, from the page's ?payload=), which that page reads.
+// not supported there), so the card copies a line of text with the code in it; the friend types the code
+// on the free race page, or arrives with it as the game's `payload` (bridge.platform.payload, from the
+// page's ?payload=). §3.3.177: the game has a page of its own in Playgama's catalog now, so there the line
+// ends in a link to it with the code as its payload, and a player who comes in by one gets a card that
+// starts the dared race (src/app/dareOffer.ts).
 
 import { DIVISIONS, TIERS } from './sim/ladder';
-import { NEW_ROADS } from './sim/roads';
+import { NEW_ROADS, OLD_ROADS } from './sim/roads';
 import { TICK_HZ } from './sim/config';
 import { live } from './platform';
 
@@ -27,6 +29,18 @@ const b36 = (n: number): string => n.toString(36).toUpperCase();
 
 export const dareCode = (d: Dare): string =>
   `${d.daily ? 'D' : 'F'}${b36(d.seed)}-${b36(d.div)}${b36(d.tier)}-${b36(d.val)}`;
+
+/** The game's page in Playgama's catalog: its ?payload= reaches the game as the Bridge's payload. */
+const PAGE = 'https://playgama.com/game/dummy-brawl';
+
+/** What the copied line ends in: on Playgama a link that brings the friend in with the code, elsewhere nothing. */
+export const dareLink = (code: string): string =>
+  live()?.platform.id === 'playgama' ? ` ${PAGE}?payload=${code}` : '';
+
+/** The stage a free dare is ridden on, as a free race takes it: past the divisions the track is a licence class's
+ *  road by its id, which a free race rides from the first division's slot (src/free.ts `scenes`). */
+export const dareStage = (d: Dare): { div: number; tier: number; road?: number } =>
+  d.div < OLD_ROADS ? { div: d.div, tier: d.tier } : { div: 0, tier: d.tier, road: d.div };
 
 /** The first challenge code in `text` (a pasted line, a typed code, the payload), or null. */
 export function readDare(text: unknown): Dare | null {
