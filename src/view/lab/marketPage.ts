@@ -20,7 +20,7 @@ import { unpack } from '../../lab/gear/piece';
 import { SETS, SLOTS } from '../../lab/gear/table';
 import { buy, costOf, freeCash, redraw, redrawCost, visit } from '../../lab/market/rules';
 import type { Good, Stock } from '../../lab/market/stock';
-import { FREE_AT } from '../../lab/market/table';
+import { FREE_AT, REDRAW_GROWS } from '../../lab/market/table';
 import { MOST_STARS, STAR_CARDS, starsOf } from '../../lab/mods/stars';
 import type { Save } from '../../meta';
 import { icon } from '../icons';
@@ -69,12 +69,13 @@ export function goodHtml(save: Save, g: Good): string {
   );
 }
 
+/** The mark on an empty stall can hold the focus (X03): what was just bought there is where the keyboard stays. */
 function stallHtml(save: Save, s: Stock, i: number, just: boolean): string {
   const g = s.goods[i];
   const free = i === FREE_AT;
   const cash = costOf(save, i, g);
   const foot = s.sold.includes(i)
-    ? `<strong class="mkgone${just ? ' just' : ''}">${w(free ? 'took' : 'gone')}</strong>`
+    ? `<strong tabindex="0" data-i="${i}" class="mkgone${just ? ' just' : ''}">${w(free ? 'took' : 'gone')}</strong>`
     : `<button class="${free ? 'primary' : 'x2'} mkbuy" data-i="${i}"${save.cash < cash ? ' disabled' : ''}>${free ? w('free') : money(cash)}${short(save, cash)}</button>`;
   return `<li class="mkstall${free ? ' free' : ''}${s.sold.includes(i) ? ' sold' : ''}"><div class="mkgood">${goodHtml(save, g)}</div>${foot}</li>`;
 }
@@ -92,7 +93,7 @@ export function marketHtml(save: Save, s: Stock, now: number, ad: boolean, just 
       ad
         ? `<button class="x2 mkad" aria-label="${w('redraw')} (${tl('watchAd')})">${icon('play')} ${w('redraw')}</button>`
         : ''
-    }</div>${noAd('market_draw')}<p class="mknote">${w('dearer')}</p>`
+    }</div>${noAd('market_draw')}<p class="mknote">${w('dearer', { n: num(Math.round((REDRAW_GROWS - 1) * 100)) })}</p>`
   );
 }
 
@@ -136,7 +137,8 @@ export function open(host: Host): void {
     if (ok) cue('coin');
     host.changed(); // also when it came to nothing: midnight may have put new goods there
     draw(ok ? i : -1);
-    keepFocus(page.el, '.back');
+    // never on Back, which would leave, nor on the next price, which would buy (X03)
+    keepFocus(page.el, i < 0 ? '.mkdraw' : `.mkgone[data-i="${i}"]`, '.back');
   };
   taps(body, {
     '.mkbuy': (b) => {

@@ -7,6 +7,7 @@ import { loadLate } from '../../i18n/late';
 import type { Host } from '../../lab/core/dept';
 import { pack } from '../../lab/gear/piece';
 import type { Good, Stock } from '../../lab/market/stock';
+import { REDRAW_GROWS } from '../../lab/market/table';
 import { parseSave, type Save } from '../../meta';
 
 vi.stubGlobal('document', { createElement: (name: string) => ({ name, className: '', innerHTML: '' }) });
@@ -24,6 +25,8 @@ const h = vi.hoisted(() => ({
   pages: [] as { title: string; body: El }[],
   sounds: [] as string[],
   sent: [] as string[],
+  /** Where the keyboard goes when what it was on is gone. */
+  kept: [] as string[],
   ads: false,
   pays: true,
 }));
@@ -73,7 +76,10 @@ let asked = 0;
 /** Its own test is ./sure.test.ts: here the second tap is the one that does it. */
 vi.mock('./sure', () => ({ sure: () => ++asked % 2 === 0 }));
 vi.mock('../thumbsLater', () => ({ fill: () => {} }));
-vi.mock('../patch', () => import('../patch.fake'));
+vi.mock('../patch', async () => ({
+  ...(await import('../patch.fake')),
+  keepFocus: (_: unknown, ...to: string[]) => h.kept.push(to[0]),
+}));
 vi.mock('../subpage', () => ({
   openPage: (_: unknown, title: string, html: string) => {
     const page = { title, body: make(html) };
@@ -96,15 +102,16 @@ vi.mock('../thumbs', () => ({
 }));
 
 const { goodHtml, marketHtml, open } = await import('./marketPage');
-const { visit } = await import('../../lab/market/rules');
+const { redrawCost, visit } = await import('../../lab/market/rules');
 
+const WORDS = import.meta.glob<Record<string, string>>('../../i18n/lab/market/*.ts', { import: 'WORDS', eager: true });
 const DAY = 86_400_000;
 const T = Date.UTC(2026, 11, 24, 10);
 beforeAll(async () => {
   await Promise.all([...(['core', 'lobby', 'box', 'gear', 'market'] as const).map((id) => loadWords(id)), loadLate()]);
 });
 beforeEach(() => {
-  h.pages.length = h.sounds.length = h.sent.length = 0;
+  h.pages.length = h.sounds.length = h.sent.length = h.kept.length = 0;
   h.ads = false;
   h.pays = true;
   resetClock();
@@ -208,6 +215,32 @@ describe('the flea market page', () => {
     expect(p.body.all('.mkbuy')).toHaveLength(5);
     expect(h.sounds).toEqual(['coin', 'coin', 'coin']);
     expect(h.sent).toEqual(['market_buy', 'market_buy', 'market_draw']);
+  });
+
+  it('keeps the keyboard on the stall just bought from, not on Back and not on a price (X03, 5)', async () => {
+    const p = enter(career());
+    await p.tap('.mkbuy[data-i="0"]');
+    await p.tap('.mkbuy[data-i="3"]');
+    expect(h.kept).toEqual(['.mkgone[data-i="0"]', '.mkgone[data-i="3"]']);
+    // both are there, and can hold it: they are no buttons
+    expect(p.body.html().match(/<strong tabindex="0" data-i="[03]" class="mkgone/g)).toHaveLength(2);
+    await p.tap('.mkdraw');
+    await p.tap('.mkdraw');
+    expect(h.kept[2]).toBe('.mkdraw');
+  });
+
+  it('says by how much new goods get dearer, as they do, in every language (X03, 7)', async () => {
+    const s = career();
+    const { stock: now } = visit(s, T);
+    const first = redrawCost(s, now);
+    const grows = redrawCost(s, { ...now, paid: now.paid + 1 }) / first;
+    expect(grows).toBeCloseTo(REDRAW_GROWS, 1);
+    const n = `${Math.round((REDRAW_GROWS - 1) * 100)}`;
+    expect(marketHtml(s, now, T, false)).toContain(`Costs ${n}% more each time`);
+    for (const [path, m] of Object.entries(WORDS)) {
+      expect(m.dearer, path).toMatch(/\{n\}\s?%|%\{n\}/);
+      expect(m.dearer.replace('{n}', ''), path).not.toMatch(/\d/);
+    }
   });
 
   it('shows the new goods and takes nothing when midnight went by', async () => {

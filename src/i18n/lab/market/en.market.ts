@@ -10,7 +10,7 @@ export const WORDS = {
   fresh: 'New goods in {n} h',
   held: 'New goods after your next race',
   redraw: 'New goods',
-  dearer: 'Costs half as much again each time, until tomorrow.',
+  dearer: 'Costs {n}% more each time, until tomorrow.',
 };
 
 export type MarketKey = keyof typeof WORDS;
