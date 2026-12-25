@@ -8,6 +8,9 @@ dist-web*
 coverage/
 .dev.vars
 wrangler/.dev.vars
+# what a build is told in private: the address and the names on the legal pages (scripts/legalPages.ts, P11)
+.env.local
+.env.*.local
 __pycache__/
 .wrangler/
 # what scripts/telemetry-pull.ts brings down: real players' sessions, kept on this machine only

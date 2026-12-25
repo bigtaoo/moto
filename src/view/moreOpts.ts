@@ -1,5 +1,6 @@
 // The settings card's second page (S11), in its own chunk: music and effects volume, colour-blind shapes,
-// full screen where the page may have it, the key preset, and deleting the save behind a second ask.
+// full screen where the page may have it, the key preset, deleting the save behind a second ask, and the way to
+// the About page (P11).
 // The card is the menu's (view/menu.ts); its Back is the menu's data-a="back", everything else here is data-m.
 
 import { setVolume } from './audio';
@@ -8,9 +9,11 @@ import { ACCESS } from './access';
 import { icon } from './icons';
 import { t } from '../i18n';
 import { tl } from '../i18n/late';
+import { loadAbout, ta } from '../i18n/about';
 import type { Save } from '../meta';
 import { changeMore } from '../settingsMore';
 import { store } from '../saveStore';
+import { load } from '../lazy';
 
 const KEYSETS = ['A D J', 'Z X C'];
 
@@ -19,8 +22,11 @@ let live: AbortController | null = null;
 
 const canFull = (): boolean => !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
 
-/** Draw the page into `card`. `offRoad`: opened from the title (deleting the save is offered only there). */
-export function drawMore(card: HTMLElement, save: Save, offRoad: boolean): void {
+/** Draw the page into `card`. `offRoad`: opened from the title (only there: the About page, deleting the save). */
+export async function drawMore(card: HTMLElement, save: Save, offRoad: boolean): Promise<void> {
+  const was = card.firstElementChild;
+  if (offRoad) await loadAbout();
+  if (card.firstElementChild !== was) return; // another page meanwhile
   const sw = (m: string, label: string, val: string, on = true) =>
     `<button class="opt ${on ? '' : 'off'}" data-m="${m}"><span>${label}</span><b>${val}</b></button>`;
   const tg = (m: string, label: string, on: boolean) =>
@@ -38,7 +44,7 @@ export function drawMore(card: HTMLElement, save: Save, offRoad: boolean): void 
         ${tg('cb', tl('cbMode'), save.cb)}
         ${canFull() ? tg('full', tl('fullscreen'), full) : ''}
         ${sw('keys', tl('keyset'), KEYSETS[save.keys])}
-        ${offRoad ? sw('wipe', tl('wipe'), icon('warn')) : ''}
+        ${offRoad ? sw('about', ta('about'), icon('right')) + sw('wipe', tl('wipe'), icon('warn')) : ''}
       </div>`;
   };
   const ask = () => {
@@ -98,6 +104,11 @@ export function drawMore(card: HTMLElement, save: Save, offRoad: boolean): void 
             }
           };
           (on ? document.documentElement.requestFullscreen() : document.exitFullscreen()).then(done, done);
+          return;
+        }
+        case 'about': {
+          const app = card.closest('.overlay')?.parentElement ?? document.body;
+          void load('about', () => import('./aboutPage')).then((a) => a?.openAbout(app));
           return;
         }
         case 'wipe':

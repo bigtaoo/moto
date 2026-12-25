@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import { legalPages } from './scripts/legalPages.ts';
 import { slimThree } from './scripts/slimThree.ts';
 
 // the build on every analytics event (src/telemetry.ts), so metrics compare release to release. The package
@@ -50,7 +51,7 @@ const phoneStats = (): Plugin => ({
 // Relative base: portals serve the zip from a sub-path (same as Swarm Orbit).
 export default defineConfig({
   base: './',
-  plugins: [phoneStats(), slimThree()],
+  plugins: [phoneStats(), slimThree(), legalPages()],
   define: { __BUILD__: JSON.stringify(version) },
   server: { port: 5180, watch: { ignored: ['**/docs/**', '**/dist/**', '**/store/**'] } },
   // three.js is one ~700 kB chunk; scripts/checkBundle.mjs holds the real budget. It goes in a chunk of

@@ -68,6 +68,8 @@ const TALK = new RegExp(`^talk\\.(?:${EVERY.join('|')})-[A-Za-z0-9_-]+\\.js$`);
 const LATE = new RegExp(`^(?:${EVERY.join('|')})\\.late-[A-Za-z0-9_-]+\\.js$`);
 // G01: and the crash lab's (src/i18n/lab.ts), `xx.lab-hash.js` (§3.3.216; a chunk a department before): the same.
 const LAB = new RegExp(`^(?:${EVERY.join('|')})\\.lab-[A-Za-z0-9_-]+\\.js$`);
+// P11: and the About page's (src/i18n/about.ts), `xx.about-hash.js`: the same.
+const ABOUT = new RegExp(`^(?:${EVERY.join('|')})\\.about-[A-Za-z0-9_-]+\\.js$`);
 // a static import or re-export of a sibling chunk: `from"./x.js"` or `import"./x.js"`. A dynamic
 // `import("./x.js")` has a parenthesis between the two and is not matched, which is the point.
 const STATIC = /(?:\bfrom|\bimport)\s*["']\.\/([^"']+\.js)["']/g;
@@ -111,6 +113,7 @@ let lazyTotal = 0;
 let talk = 0;
 let late = 0;
 let lab = 0;
+let about = 0;
 const lazy = [];
 for (const [r, n] of gz) {
   const name = r.slice(r.lastIndexOf('/') + 1);
@@ -119,6 +122,7 @@ for (const [r, n] of gz) {
   else if (TALK.test(name)) talk = Math.max(talk, n);
   else if (LATE.test(name)) late = Math.max(late, n);
   else if (LAB.test(name)) lab = Math.max(lab, n);
+  else if (ABOUT.test(name)) about = Math.max(about, n);
   else {
     lazy.push([name, n]);
     lazyTotal += n;
@@ -135,6 +139,10 @@ if (late) {
 if (lab) {
   lazy.push(['lab words (heaviest language)-xxxxxxxx.js', lab]);
   lazyTotal += lab;
+}
+if (about) {
+  lazy.push(['about words (heaviest language)-xxxxxxxx.js', about]);
+  lazyTotal += about;
 }
 let total = 0;
 for (const buf of files.values()) total += buf.length;

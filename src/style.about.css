@@ -1,0 +1,15 @@
+/* P11: the About page and the pages of text behind it (view/aboutPage.ts) */
+.about .abrow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0 0 6px; }
+.about .abrow > b { margin-left: auto; text-align: right; overflow-wrap: anywhere; }
+.about .cuphead { margin-top: 14px; }
+.about ul { list-style: none; margin: 0 0 8px; padding: 0; }
+.about li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 3px 0; }
+.about li small { font-size: 13px; opacity: 0.8; }
+.about .opt { width: 100%; min-height: 44px; }
+.about a.opt { color: inherit; text-decoration: none; box-sizing: border-box; }
+.about .opt > span { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.about .ptip { margin: 6px 0 0; overflow-wrap: anywhere; }
+/* what a player may want to copy */
+.about .abver, .about .abmail, .about .ptip, .abtext { user-select: text; -webkit-user-select: text; }
+.about .abmail { margin: 6px 0 0; font-weight: 800; overflow-wrap: anywhere; }
+.abtext { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 12px/1.45 inherit; font-family: inherit; }

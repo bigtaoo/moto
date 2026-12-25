@@ -19,6 +19,8 @@ export interface Bridge {
     id: string;
     language?: string;
     isAudioEnabled?: boolean;
+    /** Whether a link may lead out of the game (Playgama 1.2.6; src/legal.ts). */
+    isExternalLinksAllowed?: boolean;
     /** The page's ?payload=, where a dare code arrives (src/challenge.ts). */
     payload?: unknown;
     on(event: string, fn: Listener<boolean>): void;
