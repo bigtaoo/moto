@@ -1,6 +1,7 @@
 // P11: the About page, off the settings' second page (view/moreOpts.ts), in a chunk of its own: which build this
 // is, who made it, whose work is in it (src/notices.ts), the licences whole (NOTICE), and where to write. The
-// address is the build's (src/legal.ts): without one there is no Feedback here.
+// address is the build's (src/legal.ts): without one there is no Feedback here. P10: the player's data, the privacy
+// policy and the terms are one tap further (view/dataPage.ts); the last two only in a build that has them.
 
 import '../style.about.css';
 import { icon } from './icons';
@@ -10,6 +11,7 @@ import { ta } from '../i18n/about';
 import { load } from '../lazy';
 import { legal, linksOut, mailLink } from '../legal';
 import { deviceFields } from '../metrics';
+import type { Save } from '../meta';
 import { NOTICES } from '../notices';
 import { deviceType } from '../platform';
 
@@ -35,7 +37,10 @@ function feedback(): string {
     : `${head}<p class="ptip">${ta('fbPlain', { what })}</p><p class="abmail">${esc(mail)}</p>`;
 }
 
-export function openAbout(app: HTMLElement): void {
+const row = (go: string, name: string): string =>
+  `<button class="opt" data-go="${go}"><span>${name}</span><b>${icon('right')}</b></button>`;
+
+export function openAbout(app: HTMLElement, save: Save): void {
   const { el } = openPage(
     app,
     ta('about'),
@@ -44,7 +49,9 @@ export function openAbout(app: HTMLElement): void {
       <p class="abrow"><span>${ta('abBy')}</span><b>Dummy Brawl</b></p>
       <div class="cuphead">${ta('abParts')}</div>
       <ul>${NOTICES.map((n) => `<li><b>${n.name}</b><small>${n.by}, ${n.licence}</small></li>`).join('')}</ul>
-      <button class="opt" data-go="texts"><span>${ta('abTexts')}</span><b>${icon('right')}</b></button>
+      ${row('texts', ta('abTexts'))}
+      ${row('data', ta('dtTitle'))}
+      ${legal().pages ? row('privacy', ta('abPrivacy')) + row('terms', ta('abTerms')) : ''}
       ${feedback()}
     </div>`,
   );
@@ -53,6 +60,12 @@ export function openAbout(app: HTMLElement): void {
     void load('notice', () => import('../../NOTICE?raw')).then((m) => {
       if (m) openText(app, ta('abTexts'), m.default);
     });
+  const more = () => load('data', () => import('./dataPage'));
+  need<HTMLButtonElement>(el, '[data-go="data"]').onclick = () => void more().then((m) => m?.openData(app, save));
+  if (!legal().pages) return;
+  for (const which of ['privacy', 'terms'] as const)
+    need<HTMLButtonElement>(el, `[data-go="${which}"]`).onclick = () =>
+      void more().then((m) => m?.openLegal(app, which));
 }
 
 /** A page of plain text, as it is written. */

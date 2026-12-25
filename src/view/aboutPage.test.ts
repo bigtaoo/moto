@@ -1,17 +1,19 @@
 // P11: what the About page says, and above all what a letter from it carries: the build and the kind of device,
 // nothing else. The page shell, the platform and the build's private facts are stood in for.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Save } from '../meta';
 
 const at = vi.hoisted(() => ({
   bridge: null as null | { platform: { id: string; isExternalLinksAllowed?: boolean } },
   mail: null as string | null,
+  pages: false,
   body: '',
 }));
 vi.mock('../style.about.css', () => ({}));
 vi.mock('../platform', () => ({ live: () => at.bridge, deviceType: () => 'mobile' }));
 vi.mock('../legal', async (orig) => ({
   ...(await orig<typeof import('../legal')>()),
-  legal: () => ({ mail: at.mail }),
+  legal: () => ({ mail: at.mail, pages: at.pages }),
 }));
 vi.mock('./subpage', () => ({
   openPage: (_app: unknown, _title: string, body: string) => {
@@ -30,7 +32,7 @@ declare const __BUILD__: string;
 const PHONE = 'Mozilla/5.0 (Linux; Android 14; SM-A165F Build/UP1A) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile';
 const page = (bridge: typeof at.bridge, mail: string | null): string => {
   Object.assign(at, { bridge, mail });
-  openAbout({} as HTMLElement);
+  openAbout({} as HTMLElement, {} as Save);
   return at.body;
 };
 beforeEach(() => vi.stubGlobal('navigator', { userAgent: PHONE, maxTouchPoints: 5 }));
@@ -67,6 +69,19 @@ describe('the About page', () => {
       expect(html).toContain('someone@example.com');
       expect(html).toContain(`${__BUILD__}, android, mobile`);
     }
+  });
+});
+
+describe('P10: the privacy policy and the terms', () => {
+  it('have no row in a build without the pages, and one each in a build with them', () => {
+    at.pages = false;
+    expect(page(null, 'someone@example.com')).not.toMatch(/privacy|terms/i);
+    at.pages = true;
+    const html = page(null, null);
+    at.pages = false;
+    expect(html).toContain('data-go="privacy"><span>Privacy policy<');
+    expect(html).toContain('data-go="terms"><span>Terms of use<');
+    expect(html).not.toContain('href');
   });
 });
 

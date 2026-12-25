@@ -37,6 +37,7 @@ import { addressOf, Budget, countryOf, readBody } from './limits.ts';
 import { LIMITS, parseBatch, type Stored } from './wire.ts';
 import type { GhostBoard, GhostOptions } from './ghosts.ts';
 import type { Relay, RelayOptions } from './mpServer.ts';
+import type { Forget } from './forget.ts';
 
 type GhostModule = typeof import('./ghosts.ts');
 type RelayModule = typeof import('./mpServer.ts');
@@ -46,9 +47,8 @@ const MAX_FILE = 512 * 1024 * 1024;
 /** Free disk under this and /health says 503, which is what a healthcheck is there to catch. */
 const MIN_FREE = 256 * 1024 * 1024;
 /**
- * Day files older than this are deleted. Nothing is promised to anyone yet -- the game has no privacy
- * page -- but a portal will ask for one, and a retention we already keep is easier to write down than
- * one we have to start keeping. Checked on the first batch of each UTC day, so no cron is needed.
+ * Day files older than this are deleted. The privacy page says so in as many words (legal/, P10): change
+ * the number there too. Checked on the first batch of each UTC day, so no cron is needed.
  */
 const KEEP_DAYS = 430;
 /** How often the address map is swept. Not the window itself -- that is RATE.window in limits.ts. */
@@ -110,6 +110,14 @@ export function collector({
       mp = new m.Relay(relayOpts);
     },
     (e) => console.warn(`no relay (/ws answers 503): ${String(e)}`),
+  );
+  // P10: `POST /forget`, a player's records deleted (forget.ts), loaded the same way; without it, 503.
+  let forget: Forget | null = null;
+  const forgetReady = import('./forget.ts').then(
+    (m) => {
+      forget = new m.Forget({ dir, budget, board: () => board });
+    },
+    (e) => console.warn(`no deletion (/forget answers 503): ${String(e)}`),
   );
   const fileFor = (day: string): string => join(dir, `events-${day}.ndjson`);
 
@@ -319,6 +327,18 @@ export function collector({
       return;
     }
     if (req.method === 'GET' && path === '/config') return config(req, res);
+
+    if (req.method === 'POST' && path === '/forget') {
+      void forgetReady.then(() => {
+        const head = cors(req);
+        if (!forget) return text(res, 503, 'no deletion here\n', head);
+        return forget.post(req, res, head).catch((e) => {
+          console.error(`forget post: ${String(e)}`);
+          if (!res.headersSent) text(res, 500, 'sorry\n', head);
+        });
+      });
+      return;
+    }
     if (req.method === 'GET' && path === '/health') return health(res);
     if (req.method === 'GET' && path === '/export') {
       if (!guarded(req, res)) return;
@@ -333,7 +353,10 @@ export function collector({
     if (req.method === 'GET' && path === '/') return text(res, 200, 'dummy brawl telemetry collector\n');
     text(res, 404, 'not found\n');
   });
-  server.on('close', () => clearInterval(sweeper));
+  server.on('close', () => {
+    clearInterval(sweeper);
+    forget?.close();
+  });
   server.on('upgrade', (req, socket, head) => {
     socket.on('error', () => socket.destroy());
     void relayReady.then(() => {

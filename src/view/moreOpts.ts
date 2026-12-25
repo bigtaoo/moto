@@ -108,7 +108,7 @@ export async function drawMore(card: HTMLElement, save: Save, offRoad: boolean):
         }
         case 'about': {
           const app = card.closest('.overlay')?.parentElement ?? document.body;
-          void load('about', () => import('./aboutPage')).then((a) => a?.openAbout(app));
+          void load('about', () => import('./aboutPage')).then((a) => a?.openAbout(app, save));
           return;
         }
         case 'wipe':

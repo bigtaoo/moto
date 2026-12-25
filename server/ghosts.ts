@@ -89,6 +89,29 @@ export class GhostBoard {
     this.replays.sweep(this.now());
   }
 
+  /** P10: take these players' runs off every board kept, whatever version it was for (forget.ts). */
+  forget(uids: ReadonlySet<string>): void {
+    for (const file of this.files()) {
+      const b = this.board(file);
+      const left = b.filter((e) => !uids.has(e.uid));
+      if (left.length < b.length) this.save(file, left);
+    }
+  }
+
+  /** Every board on disk. */
+  private files(): string[] {
+    const ls = (dir: string): string[] => {
+      try {
+        return readdirSync(dir).map((n) => join(dir, n));
+      } catch {
+        return []; // nothing kept yet
+      }
+    };
+    return ls(this.root)
+      .flatMap(ls)
+      .filter((f) => f.endsWith('.json'));
+  }
+
   private fileFor(v: number, day: number): string {
     return join(this.root, `v${v}`, `${dateOf(day)}.json`);
   }

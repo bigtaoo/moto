@@ -9,7 +9,15 @@
 .about a.opt { color: inherit; text-decoration: none; box-sizing: border-box; }
 .about .opt > span { min-width: 0; overflow-wrap: anywhere; text-align: left; }
 .about .ptip { margin: 6px 0 0; overflow-wrap: anywhere; }
+.about .abtip { margin: 0 0 10px; }
+.about .opt + .opt { margin-top: 8px; }
+.about .opt.danger { margin-top: 12px; }
+.about .opt.danger > span { flex: 1; text-align: center; }
+.ablegal { overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; }
+.ablegal h2 { font-size: 16px; margin: 18px 0 6px; }
+.ablegal p, .ablegal ul { margin: 0 0 10px; }
+.ablegal ul { padding-left: 20px; }
 /* what a player may want to copy */
-.about .abver, .about .abmail, .about .ptip, .abtext { user-select: text; -webkit-user-select: text; }
+.about .abver, .about .abmail, .about .ptip, .abtext, .ablegal { user-select: text; -webkit-user-select: text; }
 .about .abmail { margin: 6px 0 0; font-weight: 800; overflow-wrap: anywhere; }
 .abtext { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 12px/1.45 inherit; font-family: inherit; }

@@ -1,14 +1,16 @@
 // P11: what the build was told in private (scripts/legalPages.ts): the address for feedback. It is not in the
 // repository; a build that was not told has none, and the game then shows no way to write.
+// P10: and whether this build carries the privacy policy and the terms (dist/legal/); without them, no link.
 
 import { live } from './platform';
 
 export interface Legal {
   mail: string | null;
+  pages: boolean;
 }
 
 declare const __LEGAL__: Legal | undefined;
-const NONE: Legal = { mail: null };
+const NONE: Legal = { mail: null, pages: false };
 
 export const legal = (): Legal => (typeof __LEGAL__ === 'object' && __LEGAL__ ? __LEGAL__ : NONE);
 
