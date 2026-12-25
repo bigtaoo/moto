@@ -2,9 +2,10 @@
 // every price in the lab goes up with it, so money buys about as much in the last class as in the first.
 
 import type { Save } from '../../meta';
+import { CLASS_PRICE } from '../../sim/classes';
 
-/** D, C, B, A, S, SS, Legend. */
-export const CLASS_PRICE: readonly number[] = [1, 1.8, 3.25, 5.7, 9.4, 14.8, 25];
+/** D, C, B, A, S, SS, Legend. Kept with the sim, whose rides are priced by it too. */
+export { CLASS_PRICE };
 export const TOP_CLASS = CLASS_PRICE.length - 1;
 
 /** The licence class: promotions so far (`reborn`, src/rebirth.ts), Legend at most. */

@@ -9,6 +9,7 @@ import { hashState } from './hash';
 import { SEASON_RIDES, VEHICLES } from './ladder';
 import { playReplay, Recorder } from './replay';
 import { bagTakes, bounceOver, bump, launch, RIDE } from './rideKnacks';
+import { CLASS_PRICE } from './classes';
 import { NEW_RIDES } from './rides';
 import { World } from './world';
 
@@ -37,7 +38,7 @@ describe('the classes’ rides', () => {
     expect(VEHICLES).toHaveLength(SEASON_RIDES + 6);
     for (const v of NEW_RIDES) {
       expect(Math.abs(v.top - VEHICLES[SEASON_RIDES - 1].top)).toBeLessThanOrEqual(0.5);
-      expect(v.price / 30_000).toBeCloseTo([1, 1.8, 3, 5, 8.5, 14, 23][v.cls ?? 0], 5);
+      expect(v.price / 30_000).toBeCloseTo(CLASS_PRICE[v.cls ?? 0], 5);
     }
     expect(new Set(VEHICLES.map((v) => v.perk)).size).toBe(VEHICLES.length);
   });

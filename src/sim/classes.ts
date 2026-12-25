@@ -19,6 +19,10 @@ export const CLASSES: readonly LicenceClass[] = [
   { foe: [8450, 9600, 11000], top: 6 },
 ];
 
+/** What a thing costs in each class, class D 1 (docs/养成系统方案.md §4.3): the lab's prices (src/lab/core/price.ts)
+ *  and the classes' own rides (rides.ts). */
+export const CLASS_PRICE: readonly number[] = [1, 1.8, 3.25, 5.7, 9.4, 14.8, 25];
+
 /** The most top speed the lab may give the player in each class, thousandths of a m/s. */
 export const LAB_TOP: readonly number[] = [1000, 2000, 3000, 4000, 5000, 6000, 7000];
 
