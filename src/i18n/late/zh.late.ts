@@ -485,4 +485,6 @@ export const LATE: LateTable = {
   ...CAREER,
   // S215: a free race's odds against the ride
   freeEase: '车比赛道要求的越好，赔得越少。',
+  // S216: a race above class D whose rules did not come
+  labShort: '试验所没有加载出来，你这一档的比赛要用到它。请检查网络后再试。',
 };

@@ -30,17 +30,48 @@ export interface LoadOpts {
   retry?: () => void;
 }
 
-/** Fetch `imp` (a dynamic import, or several), once more if it fails; null if both fail. Never rejects. */
+/** §3.3.216: how long a chunk may take, both attempts together, ms. A stalled request would otherwise hold whoever
+ *  waits for it for as long as the browser does. What comes later is there for the next ask. */
+const LATE = 8000;
+/** The pause before the second attempt, and after a failure the first of the growing rests, ms. */
+const AGAIN = 500;
+const REST = 1000;
+const MOST = 30_000;
+/** §3.3.216: the chunks that failed, by name: how often in a row, and until when a quiet ask is not worth a request
+ *  (a race asks for its words at every line). A tap always asks. Emptied by the player's own "try again". */
+export const cold = new Map<string, { n: number; until: number }>();
+
+const wait = (ms: number): Promise<void> => new Promise((ok) => setTimeout(ok, ms));
+
+/** Fetch `imp` (a dynamic import, or several), once more if it fails; null if both fail, or in `LATE` ms.
+ *  Never rejects. */
 export function load<T>(what: string, imp: () => Promise<T>, opts: LoadOpts = {}): Promise<T | null> {
-  return imp()
-    .catch(() => imp())
+  const loud = opts.loud ?? true;
+  if (!loud && Date.now() < (cold.get(what)?.until ?? 0)) return Promise.resolve(null);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const got = imp()
     .catch(() => {
+      cold.set(what, { n: cold.get(what)?.n ?? 0, until: Date.now() + LATE }); // one second attempt for all who ask
+      return wait(AGAIN).then(imp);
+    })
+    .then((m) => {
+      cold.delete(what); // late or not
+      return m;
+    });
+  const late = new Promise<never>((_, no) => {
+    timer = setTimeout(no, LATE);
+  });
+  return Promise.race([got, late])
+    .catch(() => {
+      const n = (cold.get(what)?.n ?? 0) + 1;
+      cold.set(what, { n, until: Date.now() + Math.min(MOST, REST * 2 ** (n - 1)) });
       loadErrors.n++;
       try {
-        failed(what, opts.loud ?? true, opts.retry);
+        failed(what, loud, opts.retry);
       } catch {
         // telling about it must not turn into the rejection this is here to stop
       }
       return null;
-    });
+    })
+    .finally(() => clearTimeout(timer));
 }

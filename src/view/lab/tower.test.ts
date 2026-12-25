@@ -21,11 +21,11 @@ vi.mock('../../cues', () => ({ cue: () => {} }));
 vi.mock('../../funnel', () => ({ event: () => {} }));
 vi.mock('../../platform', () => ({}));
 vi.mock('../../raceEnd', () => ({
-  labEnd: (_: Save, kind: string, o: object) => {
+  raceOver: (s: Save, kind: string, o: object) => {
+    h.stored.push(JSON.stringify(s)); // the one write (src/raceStore.test.ts)
     h.paid.push({ kind, ...o });
     return Promise.resolve({});
   },
-  tallyLater: () => {},
 }));
 vi.mock('../../meta', async (real) => ({
   ...(await real<typeof import('../../meta')>()),

@@ -27,7 +27,7 @@ for (const css of ['rally', 'gear', 'box']) vi.doMock(`../../style.${css}.css`, 
 vi.mock('../../cues', () => ({ cue: () => {} }));
 vi.mock('../../funnel', () => ({ event: (n: string) => void (h.events.push(n), n === 'ad_offer' && h.offers++) }));
 vi.mock('../../platform', () => ({ rewardedReady: () => h.ready, showRewarded: () => h.ad() }));
-vi.mock('../../raceEnd', () => ({ labEnd: () => Promise.resolve({}), tallyLater: () => {} }));
+vi.mock('../../raceEnd', () => ({ raceOver: (s: Save) => (h.stored.push(JSON.stringify(s)), Promise.resolve({})) }));
 vi.mock('../../dailyDay', () => ({ dailyScore: () => ({ total: 1000 }) }));
 vi.mock('../../meta', async (real) => ({
   ...(await real<typeof import('../../meta')>()),

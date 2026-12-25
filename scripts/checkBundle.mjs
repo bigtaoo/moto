@@ -24,6 +24,12 @@ import { gzipSync } from 'node:zlib';
 const DIST = process.argv[2] ?? 'dist';
 const FIRST_GZ_KB = 250;
 const LAZY_EACH_GZ_KB = 12;
+// §3.3.216: one chunk has a cap of its own, the rules of all the lab's departments (vite.config.ts `labRules`). They
+// count in a race only when every one is in, so they were always fetched together, as fifteen requests of 1 to 5 kB:
+// 31 kB in all, and one of the fifteen refused lost the player the rest. As one request it is the same download,
+// and it is there or it is not. Nobody waits for it at a tap (the lobby opens without), nobody fetches it before
+// race 3. The rest of the lab stays under the cap above, and all of it under the total below.
+const OWN_CAP = { labRules: 40 };
 // 40 until 12-10: waves 2 and 3 give most features a screen of their own (S11 settings and profile, S13 the
 // pit and the rebuild, S14 the collection and the weekly tasks, S16 the shop), each loaded the first time it
 // is opened. The cap on each chunk is what keeps any one of them small. 60 from 12-10, then 80 the same day
@@ -60,10 +66,8 @@ const TALK = new RegExp(`^talk\\.(?:${EVERY.join('|')})-[A-Za-z0-9_-]+\\.js$`);
 // player fetches one of those too, so together they count as one lazy chunk: the heaviest. T17: English
 // moved out of src/i18n/late.ts into a chunk of its own (`en.late`), the same as the others.
 const LATE = new RegExp(`^(?:${EVERY.join('|')})\\.late-[A-Za-z0-9_-]+\\.js$`);
-// G01: and the crash lab's (src/i18n/lab.ts): a group a department, `xx.<directory>-hash.js`, for each
-// directory under src/i18n/lab/. A player fetches one of each group, so each counts once, at its heaviest.
-const GROUPS = readdirSync(new URL('../src/i18n/lab/', import.meta.url));
-const LAB = new RegExp(`^(?:${EVERY.join('|')})\\.(${GROUPS.join('|')})-[A-Za-z0-9_-]+\\.js$`);
+// G01: and the crash lab's (src/i18n/lab.ts), `xx.lab-hash.js` (§3.3.216; a chunk a department before): the same.
+const LAB = new RegExp(`^(?:${EVERY.join('|')})\\.lab-[A-Za-z0-9_-]+\\.js$`);
 // a static import or re-export of a sibling chunk: `from"./x.js"` or `import"./x.js"`. A dynamic
 // `import("./x.js")` has a parenthesis between the two and is not matched, which is the point.
 const STATIC = /(?:\bfrom|\bimport)\s*["']\.\/([^"']+\.js)["']/g;
@@ -106,7 +110,7 @@ let lang = 0;
 let lazyTotal = 0;
 let talk = 0;
 let late = 0;
-const groups = new Map(); // department -> its heaviest language
+let lab = 0;
 const lazy = [];
 for (const [r, n] of gz) {
   const name = r.slice(r.lastIndexOf('/') + 1);
@@ -114,10 +118,8 @@ for (const [r, n] of gz) {
   else if (LANG.test(name)) lang = Math.max(lang, n);
   else if (TALK.test(name)) talk = Math.max(talk, n);
   else if (LATE.test(name)) late = Math.max(late, n);
-  else if (LAB.test(name)) {
-    const g = LAB.exec(name)[1];
-    groups.set(g, Math.max(groups.get(g) ?? 0, n));
-  } else {
+  else if (LAB.test(name)) lab = Math.max(lab, n);
+  else {
     lazy.push([name, n]);
     lazyTotal += n;
   }
@@ -130,9 +132,9 @@ if (late) {
   lazy.push(['late words (heaviest language)-xxxxxxxx.js', late]);
   lazyTotal += late;
 }
-for (const [g, n] of groups) {
-  lazy.push([`${g} words (heaviest language)-xxxxxxxx.js`, n]);
-  lazyTotal += n;
+if (lab) {
+  lazy.push(['lab words (heaviest language)-xxxxxxxx.js', lab]);
+  lazyTotal += lab;
 }
 let total = 0;
 for (const buf of files.values()) total += buf.length;
@@ -154,19 +156,40 @@ console.log(`  first-screen CSS ${kb(cssGz)} kB in ${sheets.length} sheet(s) (bu
 console.log(`  whole build ${(total / 2 ** 20).toFixed(2)} MB (budget ${TOTAL_MB})`);
 const over = [];
 if (firstKb > FIRST_GZ_KB) over.push(`first screen ${firstKb.toFixed(1)} kB > ${FIRST_GZ_KB}`);
-for (const [n, s] of lazy) if (s / 1024 > LAZY_EACH_GZ_KB) over.push(`${n} ${kb(s)} kB > ${LAZY_EACH_GZ_KB}`);
+for (const [n, s] of lazy) {
+  const cap = OWN_CAP[/^(\w+)-[\w-]{8}\.js$/.exec(n)?.[1]] ?? LAZY_EACH_GZ_KB;
+  if (s / 1024 > cap) over.push(`${n} ${kb(s)} kB > ${cap}`);
+}
 if (lazyTotal / 1024 > LAZY_TOTAL_GZ_KB) over.push(`lazy total ${kb(lazyTotal)} kB > ${LAZY_TOTAL_GZ_KB}`);
 if (!sheets.length) over.push(`no stylesheet linked from ${DIST}/index.html`);
 if (cssGz / 1024 > FIRST_CSS_GZ_KB) over.push(`first-screen CSS ${kb(cssGz)} kB > ${FIRST_CSS_GZ_KB}`);
 if (total / 2 ** 20 > TOTAL_MB) over.push(`whole build ${(total / 2 ** 20).toFixed(2)} MB > ${TOTAL_MB}`);
-// §3.3.211: the lab's core chunk imports none of the departments'. Every department imports the core, so an import
+// §3.3.211: the lab's core chunk imports none of the departments' (one chunk since §3.3.216, `labRules`; anything
+// else named after the lab that reads the core would be as much of a ring). Every department imports the core, so an import
 // back is a ring, and whichever chunk of a ring is asked for first reads the others before they have run: the core
 // read the crew's table that way and threw, and the garage and every page of the lab stayed shut. No unit test sees
 // it, there being no chunks in one. A table the core reads goes in its chunk (vite.config.ts `lab`).
-for (const [r, buf] of files) {
-  if (!/(?:^|\/)lab-[\w-]{8}\.js$/.test(r)) continue;
-  for (const m of buf.toString().matchAll(STATIC))
-    if (m[1].startsWith('lab.')) over.push(`the lab's core chunk imports ${m[1]}`);
+// §3.3.216: and so for any ring the core or the rules are part of, however many chunks it goes round through.
+const reads = new Map();
+for (const [r, buf] of files)
+  if (r.endsWith('.js'))
+    reads.set(
+      r.slice(r.lastIndexOf('/') + 1),
+      [...buf.toString().matchAll(STATIC)].map((m) => m[1]),
+    );
+const cores = [...reads.keys()].filter((n) => /^lab(?:Rules)?-[\w-]{8}\.js$/.test(n));
+if (cores.length !== 2) over.push(`expected the lab's two core chunks, found ${cores.join(', ') || 'none'}`);
+for (const n of cores) {
+  if (n.startsWith('lab-'))
+    for (const x of reads.get(n)) if (/^lab(?!Words)[.A-Z]/.test(x)) over.push(`the lab's core chunk imports ${x}`);
+  const from = new Map(reads.get(n).map((x) => [x, n]));
+  for (const x of from.keys()) for (const y of reads.get(x) ?? []) if (!from.has(y)) from.set(y, x);
+  if (from.has(n)) {
+    const way = [n];
+    do way.unshift(from.get(way[0]));
+    while (way[0] !== n);
+    over.push(`a ring of chunks: ${way.join(' > ')}`);
+  }
 }
 if (over.length) {
   console.error(`bundle fails: ${over.join('; ')}`);

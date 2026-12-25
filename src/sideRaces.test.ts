@@ -1,5 +1,5 @@
-// T03 (§3.3.119): the three side races' endings (src/sideRaces.ts) had no test. Each one settles, keeps the
-// save once, tallies the race for later, sends its one event and puts its card up; the card's buttons go
+// T03 (§3.3.119): the three side races' endings (src/sideRaces.ts) had no test. Each one settles, hands
+// the race on to be counted and stored (once: raceStore.test.ts), sends its one event and puts its card up; the card's buttons go
 // where they say. The settling itself is tested in free.test.ts, shift.test.ts and dailyRace.test.ts.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseSave, type Save } from './meta';
@@ -24,8 +24,8 @@ vi.mock('./saveStore', async (orig) => {
 });
 vi.mock('./funnel', () => ({ event: (name: string, data?: unknown) => host.events.push({ name, data }) }));
 vi.mock('./raceEnd', () => ({
-  tallyLater: () => host.tallied++,
-  labEnd: (_s: unknown, kind: string, e: unknown) => {
+  raceOver: (_s: unknown, kind: string, e: unknown) => {
+    host.tallied++;
     host.lab.push(e);
     return Promise.resolve(kind);
   },
@@ -88,7 +88,7 @@ describe('side races', () => {
     const save = parseSave(null);
     const { c, on, sc } = ctx(save);
     finishFree(sc, w, free, 1);
-    expect([host.saved, host.tallied]).toEqual([1, 1]);
+    expect([host.saved, host.tallied]).toEqual([0, 1]);
     // S19: the day's first race also puts tomorrow's gift up (src/tomorrow.test.ts); the race's own event after it
     expect(host.events.map((e) => e.name)).toEqual(['gift_offer', 'free_end']);
     expect(host.events[1]).toEqual({ name: 'free_end', data: { place: 2, stake: 500, paid: 900, div: 1, tier: 0 } });
@@ -111,7 +111,7 @@ describe('side races', () => {
   it('a security shift: its bounty reported with the session count, and another shift or the cup after', () => {
     const { c, on, sc } = ctx(parseSave(null));
     finishShift(sc, w, 0);
-    expect([host.saved, host.tallied]).toEqual([1, 1]);
+    expect([host.saved, host.tallied]).toEqual([0, 1]);
     expect(host.events.find((e) => e.name === 'shift_end')).toEqual({
       name: 'shift_end',
       data: { caught: 3, of: 5, cash: 240, n: 4 },
@@ -125,7 +125,7 @@ describe('side races', () => {
   it("today's challenge: its points go to the board, and again is another run", () => {
     const { c, on, sc } = ctx(parseSave(null));
     finishDaily(sc, w, 2);
-    expect([host.saved, host.tallied]).toEqual([1, 1]);
+    expect([host.saved, host.tallied]).toEqual([0, 1]);
     expect(host.events.find((e) => e.name === 'drace_end')).toEqual({
       name: 'drace_end',
       data: { score: 1234, place: 1, best: true, runs: 2, paid: 300 },

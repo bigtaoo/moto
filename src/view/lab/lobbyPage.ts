@@ -7,19 +7,23 @@
 // ring until the player has been in, and a dot when something waits (src/view/lab/lobbyNext.ts: one ring at a
 // time when many are new). One with a line for the top of the lobby
 // (`Shell.strip`) gets that too. No department's name appears in this file.
+//
+// §3.3.216: everything it draws with is asked for at once, and it opens with what is in after `HOLD_MS`: a plate
+// whose department's rules are still on their way is dim and has no mark, and a tap on it asks for them aloud
+// (`openDept`). What comes later is drawn in then.
 
 import '../../style.lobby.css';
 import { load } from '../../lazy';
 import { gameNow } from '../../clock';
 import { t, num } from '../../i18n';
 import { loadLate } from '../../i18n/late';
-import { coreWord, wordsOf } from '../../i18n/lab';
+import { coreWord, loadWords, wordsOf } from '../../i18n/lab';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
-import type { Host, Shell, StripModule } from '../../lab/core/dept';
-import { doorsOf } from '../../lab/core/doors';
+import type { DeptId, Host, Shell, StripModule } from '../../lab/core/dept';
+import { seenOf } from '../../lab/core/doors';
 import { onPage, openDept, readyLab } from '../../lab/core/open';
 import { power } from '../../lab/core/power';
-import type { Lab } from '../../lab/core/run';
+import { lab as game, type Lab } from '../../lab/core/run';
 import { coreOf } from '../../lab/core/state';
 import type { Save } from '../../meta';
 import { labOpen } from '../../opens';
@@ -29,8 +33,9 @@ import { today } from '../../daily';
 import * as tele from '../../telemetry';
 import { event } from '../../funnel';
 import { wireBoard } from '../board';
-import { fillLive } from '../liveSlot';
+import { fillLive, liveSoon } from '../liveSlot';
 import { fillMp } from '../mpSlot';
+import { noteOff } from '../loadNote';
 import { openPage } from '../subpage';
 import { wireCard, type TitleCardActions } from '../titleCard';
 import { deptIcon } from './deptIcons';
@@ -43,9 +48,13 @@ export const deptName = (id: Shell['id']): string => w(id as LobbyKey);
 
 /** The page while it is open: drawn again with the card, closed when the player leaves the title. */
 let open: { el: HTMLElement; close: () => void } | null = null;
-/** The lab, once its rules are in; null while no department is open to this save. */
+/** The lab, once its words are in; null while no department is open to this save. */
 let lab: Lab | null = null;
-let strips: StripModule[] = [];
+/** The first pays are made, and every rule is in: the numbers and the lines over the plates can be read. */
+let ready = false;
+const strips = new Map<DeptId, StripModule>();
+/** The longest the page waits for all of its chunks before it opens with what is in, ms. */
+const HOLD_MS = 1200;
 
 export function closeLobby(): void {
   open?.close();
@@ -60,13 +69,15 @@ const adUp = (save: Save): boolean =>
 function deptParts(l: Lab, save: Save): string {
   const now = gameNow();
   const open = l.doors(save, now).map((s) => s.id);
-  const plates = [...marks(open, doorsOf(save).seen, (id) => l.dot(save, id, now))]
+  const plates = [...marks(open, seenOf(save), (id) => l.dot(save, id, now))]
     .map(
       ([id, cls]) =>
-        `<button class="shift dept${cls}" data-dept="${id}"><span>${deptIcon(id)} ${deptName(id)}</span></button>`,
+        `<button class="shift dept${l.has(id) ? cls : ' wait'}" data-dept="${id}"><span>${deptIcon(id)} ${deptName(id)}</span></button>`,
     )
     .join('');
-  const have = `<p class="labhave"><span>${coreWord('power')} <b>${num(power(l, save, now))}</b></span><span>${coreWord('data')} <b>${num(coreOf(save).data)}</b></span></p>`;
+  const have = !ready
+    ? ''
+    : `<p class="labhave"><span>${coreWord('power')} <b>${num(power(l, save, now))}</b></span><span>${coreWord('data')} <b>${num(coreOf(save).data)}</b></span></p>`;
   return `<section class="grp depts"><div class="cuphead">${w('depts')}</div>${have}<div class="labnext"></div><div class="labstrips"></div><div class="tiles mini">${plates}</div></section>`;
 }
 
@@ -117,7 +128,12 @@ function wire(body: HTMLElement, save: Save, on: TitleCardActions, redraw: () =>
   for (const b of body.querySelectorAll<HTMLButtonElement>('.dept'))
     b.onclick = () => {
       const id = b.dataset.dept as Shell['id'];
-      if (on.onTitle()) void openDept(id, save, on.app, redraw);
+      if (!on.onTitle()) return;
+      void openDept(id, save, on.app, redraw).then((up) => {
+        if (!up || ready || !game.whole) return;
+        ready = true; // the tap brought the rules, and the first pays with them
+        refillLobby(save, on, redraw);
+      });
     };
 }
 
@@ -132,9 +148,9 @@ function fillStrips(body: HTMLElement, l: Lab, save: Save, on: TitleCardActions,
   };
   const slot = body.querySelector('.labnext');
   void nextLine(l, host, gameNow()).then((el) => el && slot?.replaceChildren(el));
-  for (const m of strips)
+  for (const { id } of l.doors(save, gameNow()))
     try {
-      const el = m.strip(host);
+      const el = strips.get(id)?.strip(host);
       if (el) box?.append(el);
     } catch (e) {
       // reported by the window's handler (src/errorReport.ts); the lobby stands without that line
@@ -155,7 +171,7 @@ export function refillLobby(save: Save, on: TitleCardActions, redraw: () => void
   const ad = adUp(save);
   body.innerHTML = `<div class="morebody">${lab ? deptParts(lab, save) : ''}${moreParts(save, ad)}</div>`;
   if (ad) tele.adOffer('streak_double');
-  if (lab) fillStrips(body, lab, save, on, redraw);
+  if (lab && ready) fillStrips(body, lab, save, on, redraw);
   wire(body, save, on, redraw);
   fillLive(body, save, {
     app: on.app,
@@ -172,31 +188,52 @@ export function refillLobby(save: Save, on: TitleCardActions, redraw: () => void
   });
 }
 
-/** The lab's rules, words and strips, when it is open to this save. */
+/** The lab's rules, words and strips, when it is open to this save, all at once. */
 async function fetchLab(save: Save): Promise<void> {
   lab = null;
-  strips = [];
+  ready = false;
+  strips.clear();
   if (!labOpen(save)) return;
-  const l = await readyLab(save);
-  const doors = l.doors(save, gameNow());
-  if (!doors.length) return;
-  const got = await Promise.all(
-    doors.map((s) => (s.strip ? load(`lab.${s.id}.strip`, s.strip, { loud: false }) : null)),
-  );
-  strips = got.filter((m): m is StripModule => m !== null);
-  lab = l;
+  const asked = new Set<DeptId>();
+  const lines = () =>
+    Promise.all(
+      game.doors(save, gameNow()).map(async ({ id, strip }) => {
+        if (!strip || asked.has(id)) return;
+        asked.add(id);
+        const m = await load(`lab.${id}.strip`, strip, { loud: false });
+        if (m) strips.set(id, m);
+      }),
+    );
+  await Promise.all([
+    Promise.all([loadWords('core'), loadWords('lobby')]).then(() => {
+      if (w('depts') && game.doors(save, gameNow()).length) lab = game;
+    }),
+    lines(), // of the doors that open by the races run
+    readyLab(save).then((l) => {
+      ready = l.whole;
+      return lines(); // and of those the rules open
+    }),
+  ]);
 }
 
 /** T06: a screen of its own over the title (its Back, or the backdrop, closes it). */
 export async function openLobby(save: Save, on: TitleCardActions, redraw: () => void): Promise<void> {
   // U07a (§3.3.158): the groups' names are late words, almost always in by now (src/i18n/late.ts)
-  await Promise.all([loadLate(), fetchLab(save)]);
+  let all = false;
+  const rest = Promise.all([loadLate(), fetchLab(save), liveSoon(save)]).then(() => {
+    all = true;
+  });
+  await Promise.race([rest, new Promise((r) => setTimeout(r, HOLD_MS))]);
   if (!on.onTitle()) return;
   closeLobby();
-  if (lab) onPage('lobby', on.app);
-  open = openPage(on.app, lab ? t('lab') : t('more'), '');
+  const here = labOpen(save) && game.doors(save, gameNow()).length > 0;
+  if (here) onPage('lobby', on.app);
+  noteOff(); // it would lie over the plates; Race says it again
+  open = openPage(on.app, here ? t('lab') : t('more'), '');
   open.el.classList.add('morepage');
-  if (lab) event('lab_open', { dept: 'lobby', new: 0 });
+  if (here) event('lab_open', { dept: 'lobby', new: 0 });
   refillLobby(save, on, redraw);
-  open.el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
+  const { el } = open;
+  el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
+  if (!all) void rest.then(() => open?.el === el && refillLobby(save, on, redraw));
 }

@@ -486,4 +486,6 @@ export const LATE: LateTable = {
   ...CAREER,
   // S215: a free race's odds against the ride
   freeEase: '탈것이 코스에 비해 좋을수록 배당이 낮아진다.',
+  // S216: a race above class D whose rules did not come
+  labShort: '충돌 연구소를 불러오지 못했습니다. 지금 등급의 레이스에는 꼭 필요합니다. 연결을 확인하고 다시 시도하세요.',
 };

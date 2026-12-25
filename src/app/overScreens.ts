@@ -15,10 +15,12 @@ import type { GameFlow, Over } from '../gameFlow';
 import type { Save } from '../meta';
 import type { shopActions } from '../shopping';
 import * as funnel from '../funnel';
-import { load } from '../lazy';
-import { withLate } from '../i18n/late';
+import { cold, load } from '../lazy';
+import { tl, withLate } from '../i18n/late';
 import { LAB_FROM, labHook } from '../raceOpts';
 import type { Showcase } from '../view/showcase';
+import { loadNote, noteOff } from '../view/loadNote';
+import { classOf } from '../lab/core/price';
 
 /** The extras: a chunk that fails leaves the player without them, quietly (the garage without its stand,
  *  the results without the podium or the replay), so their failures are reported but never shown. */
@@ -54,7 +56,8 @@ const lab = (): Promise<void> => {
   });
   return coming;
 };
-/** §3.3.209: how long a race start waits for them, ms. Past it the race is a bare one (src/raceOpts.ts). */
+/** §3.3.209: how long a race start waits for them, ms. Past it a class-D race is a bare one
+ *  (src/raceOpts.ts), and one above class D does not start (`short`). */
 const RULES_WAIT = 4000;
 /** The fetch a start has already waited its fill for: a stalled one is not waited for at every race. */
 let stalled: Promise<void> | null = null;
@@ -104,7 +107,9 @@ export class OverScreens {
     void showcase();
     void podium();
     void highlight();
-    void lab();
+    // §3.3.216: from the race whose end opens the lab (its box, the doors on the card), not from a new player's first
+    if (this.c.save().races >= LAB_FROM - 1) void lab();
+    noteOff();
   }
 
   /** G03: the race behind the title is ridden with what the lab has built, so its rules come early for a career
@@ -115,9 +120,13 @@ export class OverScreens {
 
   /** §3.3.209: what a race the lab counts in has to wait for before it is built; null when there is nothing. */
   rules(): Promise<void> | null {
-    if (labHook.block || this.c.save().races < LAB_FROM) return null;
+    const save = this.c.save();
+    if (labHook.block || save.races < LAB_FROM) return null;
+    // §3.3.216: above class D there is no race without them (`short`), so each start asks anew and waits its fill
+    const must = classOf(save) > 0;
+    if (must) cold.clear();
     const p = lab();
-    if (p === stalled) return null;
+    if (p === stalled && !must) return null;
     const late = new Promise<void>((done) => {
       setTimeout(() => {
         stalled = p;
@@ -125,6 +134,15 @@ export class OverScreens {
       }, RULES_WAIT);
     });
     return Promise.race([p, late]);
+  }
+
+  /** §3.3.216: the rules did not come, and the player's class is above D: a race without them is class D's road for
+   *  class D's pay. True: it must not start, and a line says why, with a button that asks `again`. */
+  short(again: () => void): boolean {
+    const save = this.c.save();
+    if (labHook.block || save.races < LAB_FROM || !classOf(save)) return false;
+    loadNote(again, tl('labShort'));
+    return true;
   }
 
   private put(o: Over, up: { frame(dt: number): void } | null): boolean {

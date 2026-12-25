@@ -41,7 +41,7 @@ function raced(opts: ConstructorParameters<typeof World>[0] = { seed: 7 }): { w:
 }
 
 describe('a cup race settles into the save', () => {
-  it('pays the race, the day and nothing else into the cash, and counts the race', () => {
+  it('pays the race, the day and nothing else into the cash, and counts the race', async () => {
     host.scores.length = 0;
     host.saved.length = 0;
     const { w, save } = raced();
@@ -53,7 +53,8 @@ describe('a cup race settles into the save', () => {
     expect(save.best).toBe(res.place);
     expect(save.life.kos).toBe(w.kos);
     expect(save.carry).toBeNull(); // a weapon bought for this race is spent
-    expect(host.saved.length).toBe(1); // written once, after everything is paid
+    await res.lab;
+    await vi.waitFor(() => expect(host.saved.length).toBe(1)); // written once, after everything is paid (raceStore.test.ts)
     expect(host.scores).toEqual([save.life.kos]);
   });
 
@@ -156,16 +157,16 @@ describe('a cup race settles into the save', () => {
 });
 
 describe('the crash lab at the flag (G01)', () => {
-  it('has its say after the race is paid and stored', async () => {
+  it('has its say after the race is paid, before the save is stored', async () => {
     host.saved.length = 0;
     const { w, save } = raced();
     const res = settleWorld(save, w, 2);
-    expect(host.saved.length).toBe(1);
+    expect(host.saved.length).toBe(0);
     const before = JSON.stringify(save);
     const end = await res.lab;
     if (lab.any) return expect(end?.finish).toMatchObject({ kind: 'cup', share: 1, falls: 2, place: res.place });
     // no department is built: nothing settled, nothing stored, the save as it was
-    expect([end, host.saved.length, JSON.stringify(save)]).toEqual([null, 1, before]);
+    expect([end, host.saved.length, JSON.stringify(save)]).toEqual([null, 0, before]);
     expect(await labEnd(save, 'launch', { w: null, falls: 0, paid: 5 })).toBeNull();
   });
 });

@@ -7,8 +7,12 @@ import { t } from '../i18n';
 let el: HTMLElement | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-/** Show (or refresh) the note. `retry`: the note's own button, which hides it and tries again. */
-export function loadNote(retry?: () => void): void {
+/** §3.3.216: the race it stood in the way of is on, or a page is opening where it lies. */
+export const noteOff = (): void => el?.classList.remove('on');
+
+/** Show (or refresh) the note. `retry`: the note's own button, which hides it and tries again; `text`: what it says
+ *  in place of "couldn't load that". */
+export function loadNote(retry?: () => void, text?: string): void {
   if (typeof document === 'undefined') return;
   if (!el) {
     el = document.createElement('div');
@@ -18,7 +22,7 @@ export function loadNote(retry?: () => void): void {
     document.body.appendChild(el);
   }
   const note = el;
-  note.textContent = t('loadFail');
+  note.textContent = text || t('loadFail');
   if (retry) {
     const b = document.createElement('button');
     b.textContent = t('loadRetry');

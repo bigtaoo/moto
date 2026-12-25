@@ -488,4 +488,7 @@ export const LATE: LateTable = {
   ...CAREER,
   // S215: a free race's odds against the ride
   freeEase: 'Quanto melhor o seu veículo para a pista, menos ela paga.',
+  // S216: a race above class D whose rules did not come
+  labShort:
+    'O laboratório não carregou, e uma corrida na sua classe precisa dele. Verifique sua conexão e tente de novo.',
 };

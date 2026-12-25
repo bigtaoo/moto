@@ -488,4 +488,7 @@ export const LATE: LateTable = {
   ...CAREER,
   // S215: a free race's odds against the ride
   freeEase: 'Aracın bir pist için ne kadar iyiyse, o pist o kadar az öder.',
+  // S216: a race above class D whose rules did not come
+  labShort:
+    'Çarpışma laboratuvarı yüklenemedi ve sınıfındaki yarış için gerekli. Bağlantını kontrol et ve tekrar dene.',
 };

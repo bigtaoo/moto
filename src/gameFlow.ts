@@ -147,6 +147,12 @@ export class GameFlow {
     else funnel.event('free_start', { div: f.road ?? f.div, tier: f.tier, stake: f.stake, cash: save.cash });
   }
 
+  /** A free race's stake is gone once it is begun: begun again it takes another (§3.3.215), if there is the cash. */
+  staked(save: Save): { stake: number; ok: boolean } | undefined {
+    const f = this.free;
+    return f?.stake && !f.rally ? { stake: f.stake, ok: save.cash >= f.stake } : undefined;
+  }
+
   /** Back to the title card: the next race is the cup's. */
   home(): void {
     this.kind = 'cup';

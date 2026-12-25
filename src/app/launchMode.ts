@@ -12,7 +12,7 @@ import type { Stage } from '../view/stage';
 import { PAINTS, HATS, BACKS } from '../shop';
 import { type Save, storeSave } from '../meta';
 import { countAd, doubleLeft } from '../adCap';
-import { labEnd } from '../raceEnd';
+import { raceOver } from '../raceEnd';
 import { sfx, music, raceTrack, TITLE_TRACK } from '../view/audio';
 import { buzz } from '../haptics';
 import { t, money } from '../i18n';
@@ -203,8 +203,7 @@ export class LaunchMode {
     const best = l.score > s.launchBest;
     s.cash += cash;
     s.launchBest = Math.max(s.launchBest, l.score);
-    storeSave(s);
-    void labEnd(s, 'launch', { w: null, falls: 0, paid: cash }); // G01: settled; its card has no rows
+    void raceOver(s, 'launch', { w: null, falls: 0, paid: cash }); // G01: settled; its card has no rows
     sfx.coin();
     funnel.event('launch_end', { dist: Math.round(l.dist), smashed: l.smashed, score: l.score, cash, best });
     const el = document.createElement('div');

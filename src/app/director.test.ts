@@ -79,6 +79,9 @@ vi.mock('./overScreens', () => ({
     rules() {
       return null;
     }
+    short() {
+      return false;
+    }
     onTitle = () => true;
     openLaunch() {}
     frame() {
@@ -88,8 +91,10 @@ vi.mock('./overScreens', () => ({
 }));
 vi.mock('../raceEnd', () => ({
   settleWorld: () => h.result,
-  labEnd: (_s: unknown, kind: string, e: { paid: number; place: number }) =>
-    h.log.push(`lab ${kind} ${e.paid} ${e.place}`),
+  raceOver: (_s: unknown, kind: string, e: { paid: number; place: number }) => {
+    h.saved++; // the one write (src/raceStore.test.ts)
+    h.log.push(`lab ${kind} ${e.paid} ${e.place}`);
+  },
 }));
 vi.mock('../sideRaces', () => ({
   finishFree: () => h.log.push('finishFree'),

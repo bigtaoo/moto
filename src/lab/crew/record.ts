@@ -1,16 +1,14 @@
 // G13: the crew's record in the save (`save.lab.crew`), read field by field: one that came in broken costs that
-// field and nothing else. Light on purpose: the garage's pit tab and the race's paint shop (src/view/looks.ts)
-// ask here who rides.
+// field and nothing else. Who rides beside the player is read in ./wing.ts, which the race needs without the rest.
 //
 //   { signed: [1, 7], mate: true, wing: 7, sup: [1, 0], feuds: [0, 3, 1, ...], seen: { n, id }, cup: { ko, rode } }
 
 import type { Save } from '../../meta';
-import { riderLabel } from '../../names';
-import { ROSTER } from '../../sim/config';
 import { levelOf } from '../archive/levels';
 import type { LabSave } from '../core/dept';
 import { coreOf, count, isRec, part } from '../core/state';
-import { CREW, MATE, MATE_AT, RIVALS, SETTLED } from './table';
+import { CREW, MATE, MATE_AT, SETTLED } from './table';
+import { rival, signedIn, wingOf } from './wing';
 
 /** Where someone works. */
 export type Post = 'wing' | 'sup0' | 'sup1';
@@ -33,14 +31,13 @@ export interface Crew {
 }
 
 const raw = (save: Save): Record<string, unknown> => (isRec(save.lab.crew) ? save.lab.crew : {});
-const rival = (v: unknown): v is number => RIVALS.includes(v as number);
 const tally = (v: unknown): number[] => CREW.map((i) => (i && Array.isArray(v) ? (count(v[i]) ?? 0) : 0));
 
 /** The record as it reads, a copy: changing it changes nothing (`write` does). */
 export function crewOf(s: LabSave): Crew {
   const r = raw(s as Save);
-  const signed = [...new Set(Array.isArray(r.signed) ? r.signed : [])].filter(rival);
-  const wing = signed.includes(r.wing as number) ? (r.wing as number) : MATE;
+  const signed = signedIn(s);
+  const wing = wingOf(s);
   const at = (i: number, not: number): number => {
     const id = Array.isArray(r.sup) ? (r.sup[i] as number) : 0;
     return signed.includes(id) && id !== wing && id !== not ? id : 0;
@@ -84,12 +81,6 @@ export const waits = (s: LabSave, id: number): boolean => {
   const c = crewOf(s);
   return id !== MATE && c.feuds[id] >= SETTLED && !c.signed.includes(id);
 };
-
-/** Who rides beside the player when a wingman is hired. */
-export const wingOf = (s: LabSave): number => crewOf(s).wing;
-
-/** What a rival's twin goes by on the road, where the rival himself is about too. Mate has no twin: ''. */
-export const twinName = (id: number): string => (id ? `${riderLabel(ROSTER[id - 1].name)} #2` : '');
 
 /** Where `id` works, or null. */
 export function postOf(s: LabSave, id: number): Post | null {

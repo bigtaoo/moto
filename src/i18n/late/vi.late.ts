@@ -488,4 +488,6 @@ export const LATE: LateTable = {
   ...CAREER,
   // S215: a free race's odds against the ride
   freeEase: 'Xe của bạn càng mạnh so với đường đua thì đường đó trả càng ít.',
+  // S216: a race above class D whose rules did not come
+  labShort: 'Viện va chạm chưa tải được, mà cuộc đua ở hạng của bạn cần có nó. Hãy kiểm tra kết nối và thử lại.',
 };

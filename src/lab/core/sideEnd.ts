@@ -1,11 +1,12 @@
 // §3.3.213: how each of the lab's own ways to race (the hunt, the league, the tower, the rally) ends, once: what the
 // departments give the player on the way in, and what is stored, in which order, on the way out. The order is every
-// side race's (src/sideRaces.ts): paid, the day marked, stored, then the counts and the departments, which come later.
+// side race's (src/sideRaces.ts): paid, the day marked, then the counts and the departments, and all of it stored
+// at once (src/raceEnd.ts `raceOver`).
 
 import { gameNow } from '../../clock';
-import { type Save, storeSave } from '../../meta';
+import type { Save } from '../../meta';
 import { dayOf } from '../../metrics';
-import { labEnd, tallyLater } from '../../raceEnd';
+import { raceOver } from '../../raceEnd';
 import type { SideCtx } from '../../sideRaces';
 import type { World } from '../../sim/world';
 import { raceDay } from '../../tomorrow';
@@ -28,9 +29,7 @@ export function sideOver<Done extends { cash: number }>(
   show: Show<Done>,
 ): void {
   raceDay(c.save, dayOf(gameNow()), 'event');
-  storeSave(c.save);
-  tallyLater(c.save, e.w, e.falls);
-  const end = labEnd(c.save, kind, { ...e, paid: done.cash });
+  const end = raceOver(c.save, kind, { ...e, paid: done.cash });
   c.shown();
   show(done, end, c.home);
 }

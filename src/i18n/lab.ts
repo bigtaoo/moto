@@ -1,7 +1,7 @@
-// G01: the crash lab's words. One table a department a language, src/i18n/lab/<dept>/<lang>.<dept>.ts, each a
-// chunk of its own: about 900 keys are coming, and one file a language would be past what a lazy chunk may
-// weigh (docs/养成系统方案.md §8.2). A department's page and row are drawn once its table and the shared one
-// (`core`) are in, so nobody sees English first; a table that did not come reads as English if that is in.
+// G01: the crash lab's words. One table a department a language, src/i18n/lab/<dept>/<lang>.<dept>.ts, and one
+// chunk a language with all of them (§3.3.216, vite.config.ts): as a chunk each they were seventeen requests to the
+// lobby, and together they weigh what one screen may. A page and a row are drawn once they are in, so nobody sees
+// English first; a language that did not come reads as English.
 //
 // Adding a department's words touches no shared file: put the fifteen tables in its directory, each
 // exporting `WORDS`, and take a reader for the keys:
@@ -20,14 +20,26 @@ const FILES = import.meta.glob<Table>('./lab/*/*.ts', { import: 'WORDS' });
 const tables = new Map<string, Table>();
 const file = (id: DeptId, lang: Lang): string => `./lab/${id}/${lang}.${id}.ts`;
 
-/** Fetch a department's words in the player's language (once). Resolves when `wordsOf` reads them, or when
- *  they did not come; at once for a department without any. */
+/** Each language's words on their way: whoever asks meanwhile waits for the same request. */
+const coming = new Map<Lang, Promise<unknown>>();
+
+const fetchLang = async (lang: Lang): Promise<void> => {
+  const paths = Object.keys(FILES).filter((p) => p.includes(`/${lang}.`));
+  const all = () => Promise.all(paths.map((p) => FILES[p]()));
+  const got = await load(`lab.${lang}`, all, { loud: false });
+  coming.delete(lang);
+  if (got) for (const [i, p] of paths.entries()) tables.set(p, got[i]);
+  else if (lang !== 'en') await loadWords('core', 'en');
+};
+
+/** Fetch the lab's words in the player's language (once), every department's; `id` is whose are wanted. Resolves
+ *  when `wordsOf` reads them, or when they did not come; at once for a department without any. */
 export async function loadWords(id: DeptId, lang: Lang = getLang()): Promise<void> {
   const at = file(id, lang);
-  if (tables.has(at)) return;
-  const got = FILES[at] ? await load(`lab.${lang}.${id}`, FILES[at], { loud: false }) : null;
-  if (got) tables.set(at, got);
-  else if (lang !== 'en') await loadWords(id, 'en');
+  if (tables.has(at) || !FILES[at]) return;
+  const p = coming.get(lang) ?? fetchLang(lang);
+  coming.set(lang, p);
+  await p;
 }
 
 /** A reader for one department's words: the current language's, English's, or empty before either is in. */

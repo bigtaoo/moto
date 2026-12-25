@@ -1,6 +1,6 @@
 // What a finished race counts beyond its pay, in its own chunk: the profile (S11, src/profileCount.ts), and
-// S14's week, book and achievements. src/sideRaces.ts `tallyLater` loads it when a race pays out and
-// stores the save again once it has run; a tab closed in between loses this one race from these counts and
+// S14's week, book and achievements. src/raceEnd.ts `raceOver` loads it when a race pays out and
+// stores the save once it has run; a tab closed in between loses this one race from these counts and
 // nothing else.
 
 import type { World } from './sim/world';

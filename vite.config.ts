@@ -102,25 +102,53 @@ export default defineConfig({
               includeDependenciesRecursively: false,
             },
             // G01: the crash lab. What every department shares and all sixteen shells are one chunk, its words'
-            // loader another, and each department's rules a chunk by their directory's name, so a new department
-            // needs no line here. Pages and rows (src/view/lab/) and words split by their dynamic imports.
+            // loader another, and the rules of all the departments a third (§3.3.216): they are always fetched
+            // together and count only together (src/app/overScreens.ts `rules`), and as fifteen requests one of them
+            // refused lost the lot. A new department needs no line here. Pages split by their dynamic imports.
             // core/price.ts stays out (§3.3.208): the garage's prices need it on the first screen, and in here it
-            // would bring all of the lab with it, 12 kB. The two tables the core reads from a department are in
-            // (§3.3.211): in the department's chunk they made a ring with this one (scripts/checkBundle.mjs). So are
-            // the classes' rules in the sim (§3.3.213), which only its core/build.ts asks for
+            // would bring all of the lab with it, 12 kB. The tables the core reads from a department are in
+            // (§3.3.211): with the rules they made a ring with this one (scripts/checkBundle.mjs). So are
+            // the classes' rules in the sim (§3.3.213), which only its core/build.ts asks for, and the archive's
+            // levels, which the profile reads without the rest. crew/wing.ts is with nobody: the race's paint shop
+            // reads it before the first race, and must not bring the lab along
             {
               name: 'labWords',
               test: /[\\/]src[\\/]i18n[\\/]lab\.ts$/,
               includeDependenciesRecursively: false,
             },
+            // one chunk of words a language, all the departments' (§3.3.216; scripts/checkBundle.mjs `LAB`)
             {
-              name: 'lab',
-              test: /[\\/]src[\\/]lab[\\/](core[\\/](?!price\.)[^\\/]+|\w+[\\/]index|crew[\\/]table|licence[\\/]numbers)\.ts$|[\\/]src[\\/]sim[\\/](classParts|puddles|wrongWay)\.ts$/,
+              name: (id: string) => `${/[\\/](\w+)\.\w+\.ts$/.exec(id)?.[1]}.lab`,
+              test: /[\\/]src[\\/]i18n[\\/]lab[\\/]\w+[\\/]\w+\.\w+\.ts$/,
               includeDependenciesRecursively: false,
             },
             {
-              name: (id: string) => `lab.${/[\\/]src[\\/]lab[\\/](\w+)[\\/]/.exec(id)?.[1]}`,
-              test: /[\\/]src[\\/]lab[\\/](?!core[\\/])\w+[\\/][^\\/]+\.ts$/,
+              name: 'lab',
+              test: /[\\/]src[\\/]lab[\\/](core[\\/](?!price\.)[^\\/]+|\w+[\\/]index|crew[\\/]table|licence[\\/]numbers|archive[\\/](levels|road))\.ts$|[\\/]src[\\/](sim[\\/](classParts|puddles|wrongWay)|i18n[\\/]late[\\/]spare)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
+            // with the two files outside src/lab that nobody else on the way needs: apart, they made a ring with it
+            {
+              name: 'labRules',
+              test: /[\\/]src[\\/](lab[\\/](?!core[\\/]|crew[\\/]wing\.)\w+[\\/][^\\/]+|sim[\\/]hunt|rebirth)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
+            // §3.3.216: the lab's scraps, which were a request each. What needs no rules (the lobby and the pages
+            // outside the lab read these); the departments' rows on a results card, always fetched together; and
+            // what the lobby asks for beside itself: the lines at its top and the sign before a new door
+            {
+              name: 'labShared',
+              test: /[\\/]src[\\/]view[\\/]lab[\\/](gapRow|labAd|playerTitle|rows|shy|weekEnds)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
+            {
+              name: 'labRows',
+              test: /[\\/]src[\\/]view[\\/]lab[\\/](?!gapRow)\w+Row\.ts$/,
+              includeDependenciesRecursively: false,
+            },
+            {
+              name: 'labHall',
+              test: /[\\/]src[\\/]view[\\/]lab[\\/](signPage|sponsorPurse|sponsorStrip|trophyArt|trophyStrip)\.ts$/,
               includeDependenciesRecursively: false,
             },
             { name: 'app', tags: ['$initial'], test: /[\\/]src[\\/]/ },

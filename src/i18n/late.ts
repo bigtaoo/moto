@@ -33,6 +33,8 @@ const MORE: Record<Lang, Loader> = {
 };
 
 const TABLES: Partial<Record<Lang, LateTable>> = {};
+/** §3.3.216: what a race says, in English, from the lab's chunk (./late/spare.ts): read when no table is in. */
+export const spare: Partial<LateTable> = {};
 const pending = new Map<Lang, Promise<void>>();
 
 /** Fetch a language's late words (once); resolves when `tl` reads them. Offline: English, if it is in. */
@@ -43,7 +45,10 @@ export function loadLate(lang: Lang = getLang()): Promise<void> {
     // T02: through src/lazy.ts, quiet: tried once more, then counted and reported, and English stays
     p = load(`late.${lang}`, MORE[lang], { loud: false }).then((t) => {
       if (t) TABLES[lang] = t;
-      else pending.delete(lang);
+      else {
+        pending.delete(lang);
+        if (lang !== 'en') return loadLate('en'); // §3.3.216: it stays only if it is here
+      }
     });
     pending.set(lang, p);
   }
@@ -69,6 +74,6 @@ export function tl(key: LateKey, vars?: Record<string, string | number>): string
   const lang = getLang();
   const table = TABLES[lang];
   if (!table) void loadLate(lang);
-  const s = table?.[key] ?? TABLES.en?.[key] ?? '';
+  const s = table?.[key] ?? TABLES.en?.[key] ?? spare[key] ?? '';
   return vars ? fill(s, vars) : s;
 }

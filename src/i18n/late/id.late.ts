@@ -489,4 +489,6 @@ export const LATE: LateTable = {
   ...CAREER,
   // S215: a free race's odds against the ride
   freeEase: 'Makin unggul kendaraanmu di suatu trek, makin kecil bayarannya.',
+  // S216: a race above class D whose rules did not come
+  labShort: 'Lab Tabrak gagal dimuat, padahal balapan di kelasmu membutuhkannya. Periksa koneksi lalu coba lagi.',
 };

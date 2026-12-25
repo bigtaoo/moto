@@ -12,7 +12,7 @@ import { money } from '../../i18n';
 import { gameNow } from '../../clock';
 import { event } from '../../funnel';
 import type { DeptId } from './dept';
-import { doorsOf } from './doors';
+import { doorsOf, seenOf } from './doors';
 import { setPage } from './pages';
 import { lab as game, type Lab } from './run';
 
@@ -42,20 +42,21 @@ export async function openDept(
       loadWords('lobby'),
       loadWords(id),
       loadLate(),
-      lab.preload(),
+      lab.preload(true),
     ]);
     if (!lab.has(id)) throw new Error(`lab.${id}`); // `preload` is quiet, and this page cannot do without
     return m;
   };
+  // §3.3.216: the sign with the page, not after it
+  const door = lab.shell('lobby')?.sign;
+  const sign = door && !seenOf(save).includes(id) ? load('lab.sign', door, { loud: false }) : null;
   const m = await load(`lab.${id}.page`, all);
   if (!m) return false;
   if (!lab.open(save, id, gameNow())) return false;
   // a page opened before the first race with the lab in: the departments' first pay comes first
   const paid = lab.enter(save, gameNow());
   const first = !doorsOf(save).seen.includes(id); // after `enter`: reading it makes the lobby's part
-  const lobby = lab.shell('lobby')?.sign;
-  // the page opens without its sign if that did not come
-  const s = first && lobby ? await load('lab.sign', lobby, { loud: false }) : null;
+  const s = first ? await sign : null; // the page opens without its sign if that did not come
   if (first) doorsOf(save).seen.push(id);
   if (paid || first) storeSave(save);
   event('lab_open', { dept: id, new: first ? 1 : 0 });
@@ -79,10 +80,10 @@ export async function openDept(
   return true;
 }
 
-/** The lab as the lobby needs it: every department's rules in, and those that open here for the first time
- *  given their part of the save. */
+/** The lab as the lobby needs it: every department's rules in, if they come (`Lab.whole`), and those that open
+ *  here for the first time given their part of the save. */
 export async function readyLab(save: Save, lab: Lab = game): Promise<Lab> {
-  await Promise.all([lab.preload(), loadWords('core'), loadWords('lobby')]);
+  await lab.preload(true);
   if (lab.enter(save, gameNow())) storeSave(save);
   return lab;
 }

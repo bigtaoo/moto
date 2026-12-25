@@ -487,4 +487,6 @@ export const LATE: LateTable = {
   ...CAREER,
   // S215: a free race's odds against the ride
   freeEase: 'マシンがコースに対して強いほど、配当は下がる。',
+  // S216: a race above class D whose rules did not come
+  labShort: '衝突研究所を読み込めませんでした。今の級のレースには必要です。接続を確認してもう一度お試しください。',
 };

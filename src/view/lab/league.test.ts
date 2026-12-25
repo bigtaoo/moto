@@ -16,7 +16,7 @@ const h = vi.hoisted(() => ({ page: null as unknown, closed: 0, lobby: 0, stored
 for (const css of ['league', 'leaguerow', 'gear', 'box']) vi.doMock(`../../style.${css}.css`, () => ({}));
 vi.mock('../../cues', () => ({ cue: () => h.cues++ }));
 vi.mock('../../funnel', () => ({ event: () => {} }));
-vi.mock('../../raceEnd', () => ({ labEnd: () => Promise.resolve(h.rows), tallyLater: () => {} }));
+vi.mock('../../raceEnd', () => ({ raceOver: () => (h.stored++, Promise.resolve(h.rows)) }));
 vi.mock('../../dailyDay', () => ({ dailyScore: () => ({ total: 1000 }) }));
 vi.mock('../../meta', async (real) => ({
   ...(await real<typeof import('../../meta')>()),

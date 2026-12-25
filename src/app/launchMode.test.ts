@@ -102,6 +102,8 @@ vi.mock('../view/audio', () => ({
   raceTrack: () => 'race',
   TITLE_TRACK: 'title',
 }));
+// once, with the lab's part in it: src/raceStore.test.ts
+vi.mock('../raceEnd', async () => ({ raceOver: (await import('../meta')).storeSave }));
 vi.mock('../haptics', () => ({ buzz: () => undefined }));
 vi.mock('../view/icons', () => ({ icon: () => '' }));
 vi.mock('../platform', () => ({
@@ -192,6 +194,7 @@ describe('launch mode', () => {
     expect(end.cash).toBeGreaterThan(0);
     const dbl = root.querySelector('.double');
     expect(dbl).not.toBeNull();
+    expect(host.saved).toBe(1);
     dbl?.onclick?.();
     await Promise.resolve();
     await Promise.resolve();

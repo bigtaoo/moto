@@ -487,6 +487,8 @@ export const LATE_EN = {
   ...CAREER_EN,
   // S215: a free race's odds against the ride
   freeEase: 'The better your ride is for a track, the less it pays.',
+  // S216: a race above class D whose rules did not come
+  labShort: 'The Crash Lab did not load, and a race in your class needs it. Check your connection and try again.',
 };
 
 export type LateKey = keyof typeof LATE_EN;

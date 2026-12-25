@@ -19,7 +19,8 @@ const h = vi.hoisted(() => ({ events: [] as [string, object][] }));
 vi.mock('../../funnel', () => ({ event: (name: string, more: object) => h.events.push([name, more]) }));
 
 const { loadWords } = await import('../../i18n/lab');
-const { crewOf, mateIn, memberOf, postOf, twinName, waits, wingOf } = await import('./record');
+const { crewOf, mateIn, memberOf, postOf, waits } = await import('./record');
+const { twinName, wingOf } = await import('./wing');
 const { assign, basket, nameOf, raisable, raise, rules, sign, signable, signCost, starCost, supportOf, wingPower } =
   await import('./rules');
 const { CREW, CUP_CARDS, MATE_AT, RIVALS, SETTLED, SIGN_CASH, STYLE, SUPPORT, WELCOME } = await import('./table');
