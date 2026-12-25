@@ -10,7 +10,6 @@
 
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { sleep } from '../smoke/browser.mjs';
 import { Checks, PAGE, SHOWN } from '../smoke/checks.mjs';
 import { CURRENT } from '../smoke/shim.mjs';
 import { auditArgs } from './flow.mjs';
@@ -84,12 +83,16 @@ const WRONG = `(() => {
   return wrong;
 })()`;
 
+async function shoot(tag) {
+  const { data } = await b.cdp('Page.captureScreenshot', { format: 'png', fromSurface: true });
+  writeFileSync(join(OUT, `${tag}.png`), Buffer.from(data, 'base64'));
+}
+
 async function look(tag) {
   await c.beats(4);
   await b.evaluate(`document.getAnimations().forEach((a) => { try { a.finish(); } catch {} })`);
   const wrong = await b.evaluate(WRONG);
-  const { data } = await b.cdp('Page.captureScreenshot', { format: 'png', fromSurface: true });
-  writeFileSync(join(OUT, `${tag}.png`), Buffer.from(data, 'base64'));
+  await shoot(tag);
   line(!wrong.length, tag, wrong.length ? wrong.slice(0, 4) : null);
 }
 
@@ -152,14 +155,15 @@ async function press() {
       asked,
     );
   }
+  await b.evaluate('window.__before = true');
   await twice('clear');
-  await sleep(300);
-  await c.until(
-    `${TITLE.replace('#title button.primary:not([disabled])', '#title button.primary')} || __game?.state === 'race'`,
-    { n: 1, tries: 600, real: 20 },
-  );
+  // the page loads itself again once everything is written: not before is there anything to look at
+  await c.until(`!window.__before && !!localStorage.getItem('dummy-brawl-v1')`, { n: 1, tries: 600, real: 20 });
+  await c.until('false', { n: 4, tries: 100, real: 30 }); // the new page starts up
+  await shoot('press_after');
+  // from the store itself: a player's build has no `__game`
   const left = await b.evaluate(
-    `({ cash: __game.save.cash, races: __game.save.races, uid: __game.save.uid, keys: Object.keys(localStorage) })`,
+    `(() => { const s = JSON.parse(localStorage.getItem('dummy-brawl-v1')); return { cash: s.cash, races: s.races, uid: s.uid, keys: Object.keys(localStorage) }; })()`,
   );
   line(left.cash !== 4321 && left.races === 0 && left.uid !== 'abcdefgh12345678', 'press: clear', left);
 }
