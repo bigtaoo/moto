@@ -6,10 +6,46 @@ const button = () => ({ disabled: false, isConnected: true, focus: vi.fn() });
 type B = ReturnType<typeof button>;
 const el = (b: B) => b as unknown as HTMLButtonElement;
 
-describe('the main button of a page over a race that is over', () => {
-  beforeEach(() => void vi.useFakeTimers());
-  afterEach(() => void vi.useRealTimers());
+/** What the document listens with, and the element the focus is on. */
+const heard = new Set<(e: unknown) => void>();
+const back = { blur: vi.fn() };
+vi.stubGlobal('document', {
+  activeElement: back,
+  addEventListener: (_: string, f: (e: unknown) => void, capture: boolean) => capture && heard.add(f),
+  removeEventListener: (_: string, f: (e: unknown) => void) => heard.delete(f),
+});
+/** Whether a click on anything gets there. */
+const lands = (): boolean => {
+  const e = { preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() };
+  for (const f of heard) f(e);
+  return !e.stopImmediatePropagation.mock.calls.length;
+};
+beforeEach(() => {
+  vi.useFakeTimers();
+  back.blur.mockClear();
+});
+afterEach(() => {
+  vi.runAllTimers();
+  vi.useRealTimers();
+});
 
+describe('a page over a race that is over (X03)', () => {
+  it('hears no click for the first moment, main button or none, and Back has not the focus', () => {
+    armer(true)(null);
+    expect(back.blur).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(ARM_MS - 1);
+    expect(lands()).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(lands()).toBe(true);
+  });
+
+  it('is awake at once, and leaves the focus where it is, when the player opened it', () => {
+    armer(false)(null);
+    expect([lands(), back.blur.mock.calls.length]).toEqual([true, 0]);
+  });
+});
+
+describe('the main button of a page over a race that is over', () => {
   it('is dead for the first moment, then alive and focused', () => {
     const b = button();
     armer(true)(el(b));
