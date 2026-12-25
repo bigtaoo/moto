@@ -256,7 +256,8 @@ export class Browser {
     const chrome = this.#chrome;
     if (chrome) {
       chrome.kill();
-      if (chrome.exitCode === null) await new Promise((r) => chrome.on('exit', r));
+      // P06: on a loaded Windows machine a killed Chrome can stay "exiting" for good, held by the graphics driver
+      if (chrome.exitCode === null) await Promise.race([new Promise((r) => chrome.on('exit', r)), sleep(5000)]);
     }
     try {
       if (this.#profile) rmSync(this.#profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });

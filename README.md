@@ -34,6 +34,7 @@ npm run dev
 | 命令 | 产物 |
 |---|---|
 | `npm run build:playgama` | 构建后由 `scripts/pack_playgama.py` 打成 Playgama 要的 zip |
+| `npm run build:web` | 构建到 `dist-web/`：自家域名的网页版，`dist` 加清单和 service worker（`npm run check:web` 检查它） |
 | `npm run build:crazygames` | 构建到 `dist-cg/` 再打 zip（Basic 轨道，不带 SDK） |
 
 **上传或更新 Playgama 目录之前必须先问用户。** 历次发布见 [docs/发布记录.md](docs/发布记录.md)。

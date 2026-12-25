@@ -1,6 +1,7 @@
 # Every push and pull request runs `npm run check` (typecheck, lint, file length, the tests with
 # their coverage floors, the build and the bundle gate), then the headless smoke test on that build
-# (scripts/smoke.mjs: a race, the results, the garage and every door on the title card), and keeps the Playgama zip as a run artifact, for uploading on the portal by
+# (scripts/smoke.mjs: a race, the results, the garage and every door on the title card) and the web
+# build's service worker (scripts/webapp/check.mjs), and keeps the Playgama zip as a run artifact, for uploading on the portal by
 # hand. A push to main that passes then publishes the web build to Cloudflare at
 # dummybrawl.gamestao.com (wrangler/web.jsonc), which is the URL gamestao.com links.
 #
@@ -44,6 +45,8 @@ jobs:
       - run: npm run check
       # the runner image ships Chrome at /usr/bin/google-chrome; the smoke drives it headless
       - run: npm run smoke
+      # the web build's service worker, on the same build: offline, over a deploy, switched off (P06)
+      - run: npm run check:web
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -124,7 +127,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npm run build:web
       # checked last thing before the deploy: main may move while this builds, and a run that
       # finishes after a newer push's must never put the older build back
       - name: still main's tip?
@@ -145,8 +148,10 @@ jobs:
         run: |
           set -eu
           for i in $(seq 1 10); do
-            if curl -fsS --max-time 10 -o /dev/null https://dummybrawl.gamestao.com/; then exit 0; fi
+            # and the worker: a 404 there would leave the players' browsers on the one they have (P06)
+            if curl -fsS --max-time 10 -o /dev/null https://dummybrawl.gamestao.com/ &&
+              curl -fsS --max-time 10 -o /dev/null https://dummybrawl.gamestao.com/sw.js; then exit 0; fi
             sleep 3
           done
-          echo "dummybrawl.gamestao.com did not answer" >&2
+          echo "dummybrawl.gamestao.com or its sw.js did not answer" >&2
           exit 1

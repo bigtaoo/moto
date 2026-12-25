@@ -19,6 +19,8 @@ import re
 import shutil
 import sys
 
+from no_worker import check_no_worker
+
 BRIDGE = re.compile(r'^.*playgama-bridge\.js.*\n', re.M)
 
 
@@ -51,6 +53,7 @@ def pack(src, out):
     if not os.path.isfile(os.path.join(src, 'index.html')):
         sys.exit(f'{src}/index.html missing: run the build first')
     check_telemetry(src)
+    check_no_worker(src)
     if os.path.isdir(out):
         shutil.rmtree(out)
     shutil.copytree(src, out)

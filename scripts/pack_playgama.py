@@ -10,6 +10,8 @@ import os
 import sys
 import zipfile
 
+from no_worker import check_no_worker
+
 
 def check_telemetry(src):
     """
@@ -41,6 +43,7 @@ def pack(src, out):
         if not os.path.isfile(os.path.join(src, need)):
             sys.exit(f"{src}/{need} missing: run the build first")
     check_telemetry(src)
+    check_no_worker(src)
     names = []
     for root, dirs, files in os.walk(src):
         dirs.sort()
