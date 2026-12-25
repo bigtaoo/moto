@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseSave, type Save } from './meta';
-import { settleRace } from './career';
+import { rebornPay, settleRace } from './career';
 import { raceOpts } from './raceOpts';
 import {
   buyTune,
@@ -43,6 +43,18 @@ const raced = (kos: number[]) => ({
   places: [3, 1, 2, 4, 5, 6],
   koPlayer: kos,
   koByPlayer: [0, 0, 0, 0, 0, 0],
+});
+
+describe('the licence class', () => {
+  it('makes a tune-up and a repair dearer as it makes a race worth more (§3.3.220)', () => {
+    const d = at(1);
+    d.wear = 0.5;
+    for (let cls = 1; cls <= 6; cls++) {
+      const up = Object.assign(structuredClone(d), { reborn: cls });
+      expect(tunePrice(up, 'hp') / tunePrice(d, 'hp') / rebornPay(cls), `${cls}`).toBeCloseTo(1, 1);
+      expect(repairPrice(up) / repairPrice(d) / rebornPay(cls), `${cls}`).toBeCloseTo(1, 1);
+    }
+  });
 });
 
 describe('the tune-up, a level rented for one race (3.3.70)', () => {

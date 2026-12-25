@@ -41,4 +41,6 @@ export const WORDS = {
   skipFar: 'Seulement dans la plus haute division atteinte.',
   // S217
   ifFail: 'Un échec ne coûte rien de plus : pas de frais, et tu peux le repasser aussitôt.',
+  // S220
+  piece: 'Une belle pièce d’équipement pour l’emplacement le plus faible',
 };

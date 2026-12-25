@@ -41,7 +41,7 @@ describe('the fines', () => {
 
 describe('a class that is no whole number', () => {
   it('pays as the one under it, and one past Legend as Legend', () => {
-    expect([0, 1, 1.9, 5.99, 6, 6.5, 40].map(rebornPay)).toEqual([1, 1.6, 1.6, 10, 16, 16, 16]);
+    expect([0, 1, 1.9, 5.99, 6, 6.5, 40].map(rebornPay)).toEqual([1, 1.7, 1.7, 12, 19, 19, 19]);
     expect([-1, -0.5, Number.NaN].map(rebornPay)).toEqual([1, 1, 1]);
   });
 

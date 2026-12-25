@@ -423,13 +423,13 @@ describe('career settlement, seasons and the garage', () => {
 
   // G10: the promotion itself is in src/rebirth.test.ts
   it('pays every race and cup by the class, and stops with the last one', () => {
-    expect([0, 1, 2, 3, 4, 5, 6, 9, -3].map(rebornPay)).toEqual([1, 1.6, 2.5, 4, 6.5, 10, 16, 16, 1]);
+    expect([0, 1, 2, 3, 4, 5, 6, 9, -3].map(rebornPay)).toEqual([1, 1.7, 2.8, 5, 8.2, 12, 19, 19, 1]);
     const pay = (reborn: number) => {
       const s = parseSave(null);
       s.reborn = reborn;
       return settleRace(s, raceSummary(1)).prize;
     };
-    expect(pay(2)).toBe(Math.round(pay(0) * 2.5));
+    expect(pay(2)).toBe(Math.round(pay(0) * 2.8));
   });
 });
 

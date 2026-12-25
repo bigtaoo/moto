@@ -41,4 +41,6 @@ export const WORDS = {
   skipFar: 'Tylko w najwyższej lidze, do której dotarłeś.',
   // S217
   ifFail: 'Oblanie nic więcej nie kosztuje: bez opłat i od razu możesz podejść znowu.',
+  // S220
+  piece: 'Dobry element sprzętu do najsłabszego miejsca',
 };

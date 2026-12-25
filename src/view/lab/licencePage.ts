@@ -12,6 +12,7 @@ import { className, coreWord, wordsOf } from '../../i18n/lab';
 import type { LicenceKey } from '../../i18n/lab/licence/en.licence';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import { type LateKey, tl } from '../../i18n/late';
+import { licencePieces } from '../../lab/box/table';
 import type { Host } from '../../lab/core/dept';
 import { power, recommended } from '../../lab/core/power';
 import { classOf } from '../../lab/core/price';
@@ -87,6 +88,8 @@ function layersLine(cls: number, lcls = ''): string {
 }
 
 const safeLine = (lcls = ''): string => (lab.shell('box') ? line(deptIcon('box'), w('safe'), lcls) : '');
+const pieceLine = (cls: number): string =>
+  lab.shell('gear') && licencePieces(cls) ? line(deptIcon('gear'), w('piece')) : '';
 
 /** What does not go with a promotion, by number: the player's own money and rides, not a promise. */
 const keeps = (save: Save): string =>
@@ -105,7 +108,7 @@ function ready(save: Save, cls: number): string {
   return (
     `<section class="lccard got"><h3>${w('passed', { c: className(to) })}</h3><div class="lctwo">` +
     `<div class="lcget"><h4>${tl('rbGet')}</h4><ul class="lclist">${line(`<b class="lcx">${pay}</b>`, tl('rbPay', { x: pay.slice(1) }))}` +
-    `${layersLine(to)}${paintLine(rebirthPaint(to))}${frameLine(to)}${safeLine()}</ul></div>` +
+    `${layersLine(to)}${paintLine(rebirthPaint(to))}${frameLine(to)}${safeLine()}${pieceLine(to)}</ul></div>` +
     `<div><h4>${w('keep')}</h4>${keeps(save)}</div></div>` +
     `<p class="lcsmall">${w('stay')}</p>${asks(w('fair', { n: num(need) }), mine, mine >= need)}` +
     `<div class="lcfoot"><p class="lcsmall">${w('again')}</p><button class="primary lctake">${w('take')}</button></div></section>`
@@ -224,6 +227,7 @@ export function ceremony(app: HTMLElement, save: Save, p: Promoted): void {
     paintLine(p.paint),
     frameLine(p.n),
     safeLine(),
+    pieceLine(p.n),
   ].filter(Boolean);
   el.innerHTML =
     `<div class="card small"><div class="lcrays"></div><h2 class="win">${w('done')}</h2>` +

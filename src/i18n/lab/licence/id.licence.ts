@@ -42,4 +42,6 @@ export const WORDS = {
   skipFar: 'Hanya di divisi terjauh yang sudah kamu capai.',
   // S217
   ifFail: 'Gagal tidak menambah kerugian: tanpa biaya, dan bisa langsung diulang.',
+  // S220
+  piece: 'Satu perlengkapan bagus untuk slot terlemah',
 };

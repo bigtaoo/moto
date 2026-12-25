@@ -41,9 +41,9 @@ describe('reputation', () => {
 });
 
 describe('money', () => {
-  it('pays 4% of a first prize an hour, and 2% more a level of reputation', () => {
-    expect(idlePay(1000, 8, 0)).toBe(320);
-    expect(idlePay(1000, 8, 10)).toBe(384);
+  it('pays 2% of a first prize an hour, and 2% more a level of reputation', () => {
+    expect(idlePay(1000, 8, 0)).toBe(160);
+    expect(idlePay(1000, 8, 10)).toBe(192);
   });
   it('doubles for every swap of the day, and is never nothing', () => {
     expect([0, 1, 2, 3].map((n) => swapPrice(1000, n))).toEqual([150, 300, 600, 1200]);

@@ -41,4 +41,6 @@ export const WORDS = {
   skipFar: 'Yalnızca ulaştığın en üst ligde açık.',
   // S217
   ifFail: 'Kalmanın başka bedeli yok: ücret yok, hemen tekrar girebilirsin.',
+  // S220
+  piece: 'En zayıf yuva için iyi bir ekipman parçası',
 };

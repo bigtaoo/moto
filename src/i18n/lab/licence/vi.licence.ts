@@ -41,4 +41,6 @@ export const WORDS = {
   skipFar: 'Chỉ mở ở hạng đấu cao nhất bạn đã tới.',
   // S217
   ifFail: 'Trượt không mất gì thêm: không tốn phí và có thể thi lại ngay.',
+  // S220
+  piece: 'Một món trang bị tốt cho ô yếu nhất',
 };

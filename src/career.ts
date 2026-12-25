@@ -12,7 +12,7 @@ import type { PitOut } from './pit';
 import { examDue } from './rebirthRule';
 
 /** What the race prize and the cup bonus are multiplied by in each licence class, D to Legend (G10). */
-const CLASS_PAY: readonly number[] = [1, 1.6, 2.5, 4, 6.5, 10, 16];
+const CLASS_PAY: readonly number[] = [1, 1.7, 2.8, 5, 8.2, 12, 19];
 
 /**
  * What a career in licence class `k` (`save.reborn`) is paid, as a multiple; past Legend, a save rebuilt more

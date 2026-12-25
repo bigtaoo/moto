@@ -41,4 +41,6 @@ export const WORDS = {
   skipFar: 'Solo en la división más alta que has alcanzado.',
   // S217
   ifFail: 'Suspender no cuesta nada más: sin tasa, y puedes repetirlo enseguida.',
+  // S220
+  piece: 'Una buena pieza de equipo para el hueco más flojo',
 };

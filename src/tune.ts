@@ -7,13 +7,11 @@
 // sale in 7 of them and a ride in 5. The other 51 had nothing but paint, and the career ended with
 // $120,566 in the bank and nothing to spend it on.
 
+import { rebornPay } from './career';
 import type { Save } from './meta';
 import type { UpKey } from './garageRules';
 import type { Upgrades } from './sim/types';
 import * as L from './sim/ladder';
-
-/** The stage's purse, which both prices below are charged in. */
-const purse = (save: Save): number => L.stage(save.div, save.tier, save.endless).prize;
 
 /**
  * Prices here follow src/shop.ts's weapon: `purse ** CURVE` rather than the purse itself. The purse
@@ -22,6 +20,11 @@ const purse = (save: Save): number => L.stage(save.div, save.tier, save.endless)
  * unaffordable. At 0.45 the whole tune-up is about what one race pays, all career.
  */
 export const TUNE_CURVE = 0.45;
+
+/** What both prices below are charged in: the stage's purse on that curve, times what the licence class pays, as the
+ *  weapon's and the pit's are. Until §3.3.220 the class was left out, and a Legend race paid 16 times class D's at class D's prices. */
+const scale = (save: Save): number =>
+  L.stage(save.div, save.tier, save.endless).prize ** TUNE_CURVE * rebornPay(save.reborn);
 
 /** First-division price of the first level of one race's tune-up, by stat. Toughness is dearest: it is the one that stops a fall. */
 export const TUNE: Record<UpKey, number> = { top: 600, steer: 500, hp: 800 };
@@ -42,7 +45,7 @@ export const TUNE_STEP = 2.2;
 
 /** What the next level of a stat's tune-up costs; the price of the level after that is TUNE_STEP of it. */
 export const tunePrice = (save: Save, k: UpKey): number =>
-  Math.round((TUNE[k] * TUNE_STEP ** save.tune[k] * purse(save) ** TUNE_CURVE) / 10) * 10;
+  Math.round((TUNE[k] * TUNE_STEP ** save.tune[k] * scale(save)) / 10) * 10;
 
 /** Fit one more level on a stat for the next race, past the season's cap and past the garage's last one. */
 export function buyTune(save: Save, k: UpKey): boolean {
@@ -87,8 +90,7 @@ export function dent(save: Save, kos: number): void {
   if (add > 0) save.wear = Math.min(1, save.wear + add);
 }
 
-export const repairPrice = (save: Save): number =>
-  Math.round((REPAIR_FULL * save.wear * purse(save) ** TUNE_CURVE) / 10) * 10;
+export const repairPrice = (save: Save): number => Math.round((REPAIR_FULL * save.wear * scale(save)) / 10) * 10;
 
 export function repair(save: Save): boolean {
   const p = repairPrice(save);

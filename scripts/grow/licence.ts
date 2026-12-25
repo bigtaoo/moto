@@ -3,7 +3,7 @@
 
 import { SKIP_PAY } from '../../src/career';
 import { CUP_BONUS, CUP_RACES, FIRST_CUP, GATE_AT, POINTS } from '../../src/cup';
-import { titleQuality } from '../../src/lab/box/table';
+import { licencePieces, titlePieces, titleQuality } from '../../src/lab/box/table';
 import { ENDLESS, hard, SKIP_AT } from '../../src/lab/licence/numbers';
 import { rules } from '../../src/lab/licence/rules';
 import type { LabSave } from '../../src/lab/core/dept';
@@ -90,7 +90,7 @@ function forward(s: State, m: Mine, champion: boolean): void {
     return;
   }
   if (!champion) return;
-  give(s, '赛季冠军', { box: 'safe', gear: 1, sure: titleQuality(s.cls) });
+  give(s, '赛季冠军', { box: 'safe', gear: titlePieces(s.cls, s.tier), sure: titleQuality(s.cls) });
   s.div = 0;
   if (s.tier < TIERS.length - 1) {
     s.tier++;
@@ -155,7 +155,7 @@ export function mainRace(s: State, r: Race, one: string): void {
     s.book.reached[s.cls] = s.races;
     classUp(s);
     news(s, `执照 ${s.cls}`);
-    give(s, '晋级', { box: 'safe' });
+    give(s, '晋级', { box: 'safe', gear: licencePieces(s.cls), sure: titleQuality(s.cls) });
     return;
   }
   if (one === 'skip') {

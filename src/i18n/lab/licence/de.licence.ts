@@ -41,4 +41,6 @@ export const WORDS = {
   skipFar: 'Nur in der höchsten Liga, die du erreicht hast.',
   // S217
   ifFail: 'Durchfallen kostet sonst nichts: keine Gebühr, und du kannst sofort wieder antreten.',
+  // S220
+  piece: 'Ein gutes Teil Ausrüstung für den schwächsten Platz',
 };

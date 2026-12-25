@@ -93,7 +93,7 @@ const greens = (html: string) => html.split('class="primary').length - 1;
 describe('the page', () => {
   it('shows the seven classes, the pay of each, and what the exam waits for', () => {
     const html = bodyHtml(save({ tier: 1 }));
-    for (const s of ['×1', '×1.6', '×16', 'title="Class C"', 'title="Legend"', 'Exam: Class C', 'Yours: 1,000'])
+    for (const s of ['×1', '×1.7', '×19', 'title="Class C"', 'title="Legend"', 'Exam: Class C', 'Yours: 1,000'])
       expect(html).toContain(s);
     expect(html).toContain('First win this season title: Legend');
     expect(html).not.toContain('Cup in one race');
@@ -137,17 +137,22 @@ describe('the page', () => {
       'Rides: 2',
       'The whole crash lab',
       'You get',
-      '×4',
+      '×5',
       'layers: 8\u2060–\u20609',
     ])
       expect(html).toContain(x);
-    for (const x of ['Bronze nameplate frame', 'A safe to open', 'Starts over: the season and the three upgrades'])
+    for (const x of [
+      'Bronze nameplate frame',
+      'A safe to open',
+      'A fine piece of gear for the weakest slot',
+      'Starts over: the season and the three upgrades',
+    ])
       expect(html).toContain(x);
     expect(greens(html)).toBe(1);
     p.body.buttons['.lctake'].onclick?.();
     expect([s.reborn, s.cash, p.stored(), h.fanfare]).toEqual([3, 4321, 1, 1]);
     const [up] = p.appended;
-    for (const x of ['Promoted!', 'Class A', '<s>×2.5</s>', '×4', 'You keep', '$4,321'])
+    for (const x of ['Promoted!', 'Class A', '<s>×2.8</s>', '×5', 'You keep', '$4,321'])
       expect(up.innerHTML).toContain(x);
     up.buttons['.lcgo'].onclick?.();
     expect([up.gone, rode]).toEqual([true, [true]]);
