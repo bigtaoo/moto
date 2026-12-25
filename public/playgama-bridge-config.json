@@ -4,6 +4,24 @@
       "placements": [
         {
           "id": "race_end"
+        },
+        {
+          "id": "restart"
+        },
+        {
+          "id": "free_end"
+        },
+        {
+          "id": "shift_end"
+        },
+        {
+          "id": "drace_end"
+        },
+        {
+          "id": "ev_end"
+        },
+        {
+          "id": "rally"
         }
       ],
       "placementFallback": "race_end"
@@ -12,9 +30,6 @@
       "placements": [
         {
           "id": "double_cash"
-        },
-        {
-          "id": "remount"
         },
         {
           "id": "streak_double"
@@ -33,6 +48,24 @@
         },
         {
           "id": "test_ride"
+        },
+        {
+          "id": "streak_mend"
+        },
+        {
+          "id": "box_all"
+        },
+        {
+          "id": "idle_double"
+        },
+        {
+          "id": "market_draw"
+        },
+        {
+          "id": "deal_swap"
+        },
+        {
+          "id": "rally_card"
         }
       ],
       "placementFallback": "double_cash"
