@@ -3,7 +3,7 @@
 
 import { t, type Key } from './i18n';
 import { tl, type LateKey } from './i18n/late';
-import { stageName, tierName } from './names';
+import { stageName } from './names';
 import { RIDE_PERKS } from './sim/build';
 import { DIVISIONS, type OldPerk, SEASON_RIDES, type Vehicle } from './sim/ladder';
 
@@ -28,5 +28,5 @@ export function knackText(perk: Vehicle['perk'], old: Record<OldPerk, Said> | un
 export function rideOpens(v: Vehicle, reborn: number): string {
   if (v.cls === undefined)
     return stageName(v.rung % DIVISIONS.length, Math.floor(v.rung / DIVISIONS.length), 0, reborn);
-  return CLASS[v.cls] ? tl('rideCls', { c: CLASS[v.cls] }) : tierName(2);
+  return CLASS[v.cls] ? tl('rideCls', { c: CLASS[v.cls] }) : tl('rideTop');
 }

@@ -196,7 +196,7 @@ export const ZH: Table = {
   div4: '霓虹海岸',
   tier0: '业余',
   tier1: '职业',
-  tier2: '传奇',
+  tier2: '大师',
   stageOf: '{t}·{d}',
   rival0: '保险杠',
   rival1: '晃晃',

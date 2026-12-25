@@ -8,7 +8,7 @@ import { DEPT_AT } from '../../src/opens';
 import type { Add } from '../../src/lab/core/dept';
 import { type Buy, type Dept, news, own, PRICE, type State } from './model';
 
-export const QUALITY = ['普通', '精良', '稀有', '史诗', '传奇', '神话', '原型机'];
+export const QUALITY = ['普通', '精良', '稀有', '史诗', '传说', '神话', '原型机'];
 const SLOTS = T.SLOTS;
 /** Main stat of the four uncapped slots, by quality. */
 export const MAIN = T.MAIN.map((n) => n / 1000);

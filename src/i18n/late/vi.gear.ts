@@ -31,6 +31,7 @@ export const NEW_GEAR: NewGearTable = {
   kn_launch_is: 'Ngã xong là lấy lại tốc độ ngay.',
   // what opens them, after "Unlocks:" (rideAt, unlocks)
   rideCls: 'hạng {c}',
+  rideTop: 'Huyền thoại',
   // a rival fell over a suitcase the player dropped
   intoBag: 'VẤP HÀNH LÝ CỦA BẠN! +${n}',
 };

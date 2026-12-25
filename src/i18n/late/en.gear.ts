@@ -31,6 +31,8 @@ export const NEW_GEAR_EN = {
   kn_launch_is: 'Back up to speed in no time after a fall.',
   // what opens them, after "Unlocks:" (rideAt, unlocks)
   rideCls: 'class {c}',
+  // the class past SS: the licence's own word for it (lab/core `legend`), which the garage cannot wait for
+  rideTop: 'Legend',
   // a rival fell over a suitcase the player dropped
   intoBag: 'TRIPPED ON YOUR LUGGAGE! +${n}',
 };

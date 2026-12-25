@@ -31,6 +31,7 @@ export const NEW_GEAR: NewGearTable = {
   kn_launch_is: 'Düştükten sonra anında hızını toplar.',
   // what opens them, after "Unlocks:" (rideAt, unlocks)
   rideCls: '{c} sınıfı',
+  rideTop: 'Efsane',
   // a rival fell over a suitcase the player dropped
   intoBag: 'BAGAJINA TAKILDI! +${n}',
 };

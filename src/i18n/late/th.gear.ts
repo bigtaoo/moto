@@ -31,6 +31,7 @@ export const NEW_GEAR: NewGearTable = {
   kn_launch_is: 'ล้มแล้วกลับมาเร็วเต็มที่ในพริบตา',
   // what opens them, after "Unlocks:" (rideAt, unlocks)
   rideCls: 'คลาส {c}',
+  rideTop: 'ตำนาน',
   // a rival fell over a suitcase the player dropped
   intoBag: 'สะดุดกระเป๋าของคุณ! +${n}',
 };

@@ -45,6 +45,11 @@ describe('a class', () => {
 
   it('is the same word on a ride as on the licence', () => {
     for (const l of CODES) expect(ride(l).rideCls.toLowerCase(), l).toBe(word('core', l).class.toLowerCase());
+    for (const l of CODES) expect(ride(l).rideTop, l).toBe(word('core', l).legend);
+  });
+
+  it('past SS shares its Chinese name with neither the third season nor a gear quality', () => {
+    expect([main('zh').tier2, word('gear', 'zh').q4, word('core', 'zh').legend]).toEqual(['大师', '传说', '传奇档']);
   });
 
   it('never runs into the Chinese or Korean before it: "B 档" starts with a Latin letter', () => {

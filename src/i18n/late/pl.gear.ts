@@ -31,6 +31,7 @@ export const NEW_GEAR: NewGearTable = {
   kn_launch_is: 'Po upadku od razu wraca do pełnej prędkości.',
   // what opens them, after "Unlocks:" (rideAt, unlocks)
   rideCls: 'klasa {c}',
+  rideTop: 'Legenda',
   // a rival fell over a suitcase the player dropped
   intoBag: 'POTKNIĘCIE O TWÓJ BAGAŻ! +${n}',
 };

@@ -14,7 +14,7 @@ export const WORDS: Record<GearKey, string> = {
   q1: '精良',
   q2: '稀有',
   q3: '史诗',
-  q4: '传奇',
+  q4: '传说',
   q5: '神话',
   q6: '原型机',
   guard: '超市保安',
