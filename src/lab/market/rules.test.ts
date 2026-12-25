@@ -1,5 +1,5 @@
 // G15: the six stalls: what lies on them, for how long, and what taking it or drawing again does to the save.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetClock } from '../../clock';
 import { parseSave, type Save } from '../../meta';
 import { dayOf } from '../../metrics';
@@ -45,7 +45,11 @@ const saved = (market: unknown = { seed: 7, from: 60 }, more: object = {}, lab: 
 const goods = (s: Save, now = T, l = ALL): Good[] => visit(s, now, l).stock.goods;
 const full = { r0: 6, r1: 6, r2: 6, r3: 6, r4: 6, r5: 6, w0: 6, w1: 6, w2: 6, w3: 6, w4: 6, w5: 6, w6: 6, w7: 6 };
 
+afterEach(() => {
+  vi.useRealTimers();
+});
 beforeEach(() => {
+  vi.useFakeTimers({ now: T, toFake: ['Date'] }); // a new save looks at the day: the real one is past T
   resetClock();
   sent.length = 0;
 });
