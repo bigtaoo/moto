@@ -3,6 +3,7 @@
 import { CAREER_EN } from './en.career';
 import { LIVE_EN } from './en.live';
 import { LOOKS_EN } from './en.looks';
+import { NOTES_EN } from './en.notes';
 
 export const LATE_EN = {
   pitTab: 'Pit',
@@ -436,13 +437,7 @@ export const LATE_EN = {
   freeEase: 'The better your ride is for a track, the less it pays.',
   // S216: a race above class D whose rules did not come
   labShort: 'The Crash Lab did not load, and a race in your class needs it. Check your connection and try again.',
-  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
-  dayHeld: 'A new day comes after your next race',
-  dayHeldWhy: 'The calendar is waiting: too many days went by without a race. Finish one and it catches up with today.',
-
-  // X01: a save that did not go through (src/view/saveNote.ts)
-  saveLost: 'Saving isn’t working right now. If you reload or close the game, unsaved progress is lost.',
-  saveCopy: 'Your progress is saved, but its backup copy isn’t.',
+  ...NOTES_EN,
 };
 
 export type LateKey = keyof typeof LATE_EN;

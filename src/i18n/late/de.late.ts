@@ -3,6 +3,7 @@ import type { LateTable } from './en.late';
 import { CAREER } from './de.career';
 import { LIVE } from './de.live';
 import { LOOKS } from './de.looks';
+import { NOTES } from './de.notes';
 
 export const LATE: LateTable = {
   pitTab: 'Box',
@@ -439,12 +440,5 @@ export const LATE: LateTable = {
   // S216: a race above class D whose rules did not come
   labShort:
     'Das Crashlabor wurde nicht geladen, und ein Rennen in deiner Klasse braucht es. Prüf deine Verbindung und versuch es noch mal.',
-  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
-  dayHeld: 'Neuer Tag nach dem nächsten Rennen',
-  dayHeldWhy:
-    'Der Kalender wartet: Zu viele Tage ohne Rennen sind vergangen. Fahr eins zu Ende, dann holt er bis heute auf.',
-
-  // X01: a save that did not go through (src/view/saveNote.ts)
-  saveLost: 'Speichern klappt gerade nicht. Beim Neuladen oder Schließen geht Ungespeichertes verloren.',
-  saveCopy: 'Dein Fortschritt ist gespeichert, nur die Sicherungskopie nicht.',
+  ...NOTES,
 };

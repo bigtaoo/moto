@@ -3,6 +3,7 @@ import type { LateTable } from './en.late';
 import { CAREER } from './ru.career';
 import { LIVE } from './ru.live';
 import { LOOKS } from './ru.looks';
+import { NOTES } from './ru.notes';
 
 export const LATE: LateTable = {
   pitTab: 'Бокс',
@@ -438,11 +439,5 @@ export const LATE: LateTable = {
   freeEase: 'Чем лучше твой транспорт для трассы, тем меньше она платит.',
   // S216: a race above class D whose rules did not come
   labShort: 'Краш-лаб не загрузился, а без него гонку в твоём классе не начать. Проверь соединение и попробуй снова.',
-  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
-  dayHeld: 'Новый день — после гонки',
-  dayHeldWhy: 'Календарь ждёт: слишком много дней прошло без гонок. Закончи одну, и он догонит сегодняшний день.',
-
-  // X01: a save that did not go through (src/view/saveNote.ts)
-  saveLost: 'Сейчас прогресс не сохраняется. Если обновить страницу или закрыть игру, несохранённое пропадёт.',
-  saveCopy: 'Прогресс сохранён, а его резервная копия — нет.',
+  ...NOTES,
 };

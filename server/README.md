@@ -40,6 +40,7 @@ is the whole of what `limits.ts` reads — nothing else can reach the port to se
 | `POST /g` | a finished daily run, `{uid, g}` (T12). Replayed on the game's own sim before it is kept: 201 kept, 200 checked but not in the day's top ten, 400 not a ghost at all, 422 a ghost the replay refuses (wrong version or road, ends early or late, forged hash or score; the body says which), 413 (over 16.2 KB), 429 (over the minute's budget), 503 (this box's image predates `ghosts.ts`) |
 | `GET /g?v=&day=&near=` | one of that day's best runs, `{s, g}`: the lowest one above `near`, else the top. 204 when the day has none, 400 for a bad query |
 | `GET /ws?v=SIM_VERSION` | a WebSocket to the race relay (T15). 101, or 400 (no version, or not a WebSocket handshake), 429 (the address holds 8 sockets or opened 30 this minute), 503 (2000 sockets open, or this box's image predates the relay) |
+| `POST /iap` | a purchase to check, `{p, id, who, d}` (P07). 200 with `{"v": "ok" \| "bad" \| "used" \| "off" \| "late" \| "other"}` (below), 400 (not a purchase of ours), 413 (over 16 KB), 429 (over the minute's budget), 500 (the claim could not be written down), 503 (this box's image predates `iap.ts`) |
 
 ### The ghost board (`/g`, T12)
 
@@ -59,6 +60,41 @@ only, never the `uid`.
 `index.ts` loads `ghosts.ts` lazily. A box whose image is older (the Dockerfile copied four files) has no
 `ghosts.ts` in the container, and there `/g` answers 503 while `/c` carries on as before; the game then
 falls back to the player's own ghost.
+
+### The purchase check (`/iap`, P07)
+
+The game sends what the Bridge gave it for a purchase, before it gives the goods (`src/payCheck.ts`), and
+`iap.ts` asks the Bridge's verify endpoint, `POST {platform, type: "purchase", data}`, whether it stands.
+
+**To configure: one line in the box's `.env`, and no secret.** The Bridge's docs give the endpoint without a
+key or an account, so its address is all there is, and also the switch:
+
+```
+DX_IAP_VERIFY_URL=https://playgama.com/api/bridge/v1/verify
+```
+
+`docker-compose.yml` hands it to the collector as `IAP_VERIFY_URL`. Left out, every purchase is answered
+`off`, the log says so at start, and nothing passes as checked. If Playgama ever asks for a key it goes in
+`.env` the same way, never in this repo.
+
+| `v` | meaning | the game then |
+| --- | --- | --- |
+| `ok` | Playgama stands by it, and no other player has claimed it | gives the goods |
+| `bad` | Playgama said `success: false`, or named another of our products | gives nothing, spends nothing, asks again next launch |
+| `used` | a cash pack another player's id has already claimed | the same |
+| `late` | Playgama timed out (5 s), answered 5xx, 401, 403, 404, 408 or 429, or not in JSON | gives the goods, asks again next launch |
+| `off` | `DX_IAP_VERIFY_URL` is not set | the same as `late` |
+| `other` | a platform the endpoint does not know (it knows `playgama`, `msn`, `microsoft_store`) | gives the goods |
+
+- **Limits.** 10 checks a minute per address, 60 for the server, 16 KB a body, all on top of the collector's
+  own budget.
+- **What is kept.** `COLLECT_DIR/iap/claims.ndjson`, a line per claim: hashes of Playgama's order number, of
+  the token and of the player's anonymous id, the product and the time. The purchase, the order number, the id
+  and the address are neither kept nor logged. The file is what stops a replay, so do not delete it;
+  the nightly backup does not copy it. Losing it costs the replay check on old orders and nothing else.
+- **A cash pack answered `used` for an honest player**: their save was lost between the claim and the
+  spending, and they came back under a new id. The game keeps saying the store could not confirm it. Remove the
+  line with that time and product from `claims.ndjson` and restart the collector.
 
 ### The race relay (`/ws`, T15)
 
@@ -151,8 +187,8 @@ start.
 ## No build step
 
 Node 22.18+ runs TypeScript directly, stripping the types as it loads. There is no bundler, no
-`node_modules` in the image and nothing to build before a deploy: the fourteen files (`main.ts`, `index.ts`,
-`limits.ts`, `wire.ts`, `ghosts.ts`, the generated `verify.gen.ts`, and the relay's eight: `mpProtocol.ts`,
+`node_modules` in the image and nothing to build before a deploy: the fifteen files (`main.ts`, `index.ts`,
+`limits.ts`, `wire.ts`, `ghosts.ts`, `iap.ts`, the generated `verify.gen.ts`, and the relay's eight: `mpProtocol.ts`,
 `mpClock.ts`, `frameBroadcast.ts`, `lobby.ts`, `matchRoom.ts`, `roomManager.ts`, `wsock.ts`, `mpServer.ts`)
 are copied in as they are. That is why their imports name each other with the `.ts` extension, and why
 `server/tsconfig.json` sets `erasableSyntaxOnly` — an enum or a parameter property would typecheck
@@ -228,10 +264,10 @@ install the file on the box again).
 ## Deploying
 
 ```sh
-tar czf - -C server main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts mpProtocol.ts mpClock.ts frameBroadcast.ts lobby.ts matchRoom.ts roomManager.ts wsock.ts mpServer.ts | ssh -i <deploy key> deploy@<COLLECTOR_DEPLOY_HOST>
+tar czf - -C server main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts mpProtocol.ts mpClock.ts frameBroadcast.ts lobby.ts matchRoom.ts roomManager.ts wsock.ts mpServer.ts iap.ts | ssh -i <deploy key> deploy@<COLLECTOR_DEPLOY_HOST>
 ```
 
-The forced command is the only thing that key can run: it unpacks those fourteen files and nothing else,
+The forced command is the only thing that key can run: it unpacks those fifteen files and nothing else,
 checks the hashes and the `.env`, and restarts the containers — or exits 0 saying "unchanged" when the
 files are already there and all three containers are up. CI does the same thing in
 `.github/workflows/ci.yml`'s `deploy-collector` job, which stays switched off — and CI green —
@@ -272,6 +308,26 @@ no compose change: `docker-compose.yml` is unchanged and `/ws` comes in through 
 
 As with T12, step 2 before step 1 makes deploys fail (the new script asks for files main does not send
 yet) while the old containers keep running.
+
+### P07: moving the box from fourteen files to fifteen (once)
+
+Not done yet: the main session asks the user first, then does it. The same dance as T15 with two differences:
+`docker-compose.yml` changes too (it hands `IAP_VERIFY_URL` on), and `.env` gets a line. If T15 has not been
+done by then, one pass does both.
+
+1. Merge to main. CI deploys with the box's **old** script; the new `index.ts` finds no `iap.ts`, `/iap`
+   answers 503 and the game treats that as no answer. Everything else is unaffected.
+2. Add `DX_IAP_VERIFY_URL` (above) to `/home/deploy/dummy-brawl/.env`, and install the new `Dockerfile`,
+   `docker-compose.yml` and `ci-deploy.sh` as in step 3 of the install above.
+3. Deploy again. Check from outside, with a purchase that is none:
+
+   ```sh
+   curl -s https://dx.gamestao.com/iap -d '{"p":"playgama","id":"no_ads","who":"test","d":{"jwt":"x"}}'
+   ```
+
+   `{"v":"bad"}` means Playgama was asked and refused it, as it should. `{"v":"off"}`: the `.env` line did not
+   arrive. `{"v":"late"}`: Playgama did not answer, or refused in a way `iap.ts` does not read as a refusal;
+   look at `docker logs dx-collector` and at the endpoint itself before trusting the check.
 
 ## Reading the data back
 

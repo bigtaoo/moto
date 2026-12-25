@@ -3,6 +3,7 @@ import type { LateTable } from './en.late';
 import { CAREER } from './vi.career';
 import { LIVE } from './vi.live';
 import { LOOKS } from './vi.looks';
+import { NOTES } from './vi.notes';
 
 export const LATE: LateTable = {
   pitTab: 'Trạm dừng',
@@ -437,11 +438,5 @@ export const LATE: LateTable = {
   freeEase: 'Xe của bạn càng mạnh so với đường đua thì đường đó trả càng ít.',
   // S216: a race above class D whose rules did not come
   labShort: 'Viện va chạm chưa tải được, mà cuộc đua ở hạng của bạn cần có nó. Hãy kiểm tra kết nối và thử lại.',
-  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
-  dayHeld: 'Ngày mới sau chặng đua tới',
-  dayHeldWhy: 'Lịch đang chờ: đã quá nhiều ngày không đua. Hoàn thành một chặng là lịch theo kịp hôm nay.',
-
-  // X01: a save that did not go through (src/view/saveNote.ts)
-  saveLost: 'Hiện không lưu được. Nếu tải lại hoặc đóng game, bạn sẽ mất phần tiến trình chưa lưu.',
-  saveCopy: 'Tiến trình đã lưu, nhưng bản sao lưu thì chưa.',
+  ...NOTES,
 };

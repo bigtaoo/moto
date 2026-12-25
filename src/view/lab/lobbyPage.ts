@@ -38,6 +38,7 @@ import { fillMp } from '../mpSlot';
 import { noteOff } from '../loadNote';
 import { icon } from '../icons';
 import { scrollHint } from '../scrollHint';
+import { storeSeen } from '../storeSeen';
 import { openPage } from '../subpage';
 import { wireCard, type TitleCardActions } from '../titleCard';
 import { deptIcon } from './deptIcons';
@@ -176,6 +177,7 @@ function sayHeld(on: TitleCardActions): void {
 /** Draw the page's body (again, when the card is drawn again under it). */
 export function refillLobby(save: Save, on: TitleCardActions, redraw: () => void): void {
   if (holding()) sayHeld(on);
+  storeSeen();
   if (!open?.el.isConnected) {
     open = null;
     return;

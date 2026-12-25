@@ -1,0 +1,140 @@
+// P07 (§3.3.235): which cash packs have been paid, by the platform's own order, so that one purchase is paid once
+// however often it is heard of: a reopened game, a retry, two tabs, a purchase list that read empty for a moment
+// (the Bridge gives an empty one when its read fails). In the store's lazy chunk with src/platformPay.ts.
+//
+// Two places. `mon.paid` in the save is what this save has been paid. The receipt, a key of its own in the
+// platform's storage, is written before the pack is spent there: once spent the platform no longer lists it, and
+// if the save with the cash in it was lost (never written, or written over by an older tab) the receipt is all
+// that is left to pay it by. No receipt written, no spending.
+//
+// `mon.packDue` (T13) stays what it was, one paid and not yet spent, for the builds and the platforms without
+// order numbers; `mon.packFor` says which order it stands for.
+
+import { payHost } from './platform';
+import { within } from './within';
+import type { Save } from './meta';
+
+/** One paid pack: what the platform calls the purchase, and the cash it gave. In the receipt also when. */
+interface Slip {
+  k: string[];
+  c: number;
+  t?: number;
+}
+
+const BOOK = 40;
+export const RECEIPT = 'paid';
+const RECEIPTS = 10;
+const RECEIPT_S = 30 * 86_400;
+const STORE_MS = 8000;
+
+/** What the platform calls a purchase: its order number and its external id, each when it gives one. */
+export function keysOf(got: unknown): string[] {
+  const g = (got && typeof got === 'object' ? got : {}) as Record<string, unknown>;
+  const out: string[] = [];
+  for (const [kind, v] of [
+    ['o', g.orderId],
+    ['e', g.externalId],
+  ] as const)
+    if ((typeof v === 'string' && v && v.length <= 200) || typeof v === 'number') out.push(`${kind}:${v}`);
+  return out;
+}
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+const slips = (v: unknown): Slip[] =>
+  Array.isArray(v)
+    ? (v as (Slip | null)[]).flatMap((x) => {
+        const k = strings(x?.k);
+        return x && k.length ? [{ ...x, k, c: Number.isFinite(x.c) && x.c > 0 ? Math.floor(x.c) : 0 }] : [];
+      })
+    : [];
+const meets = (a: string[], b: string[]): boolean => a.some((k) => b.includes(k));
+/** Neither names itself in a way the other does, so they cannot be told apart. */
+const apart = (a: string[], b: string[]): boolean => !a.some((k) => b.some((j) => j[0] === k[0]));
+
+function book(save: Save, slip: Slip): void {
+  save.mon.paid = [...slips(save.mon.paid), slip].slice(-BOOK);
+}
+
+const isPaid = (save: Save, keys: string[]): boolean => slips(save.mon.paid).some((s) => meets(s.k, keys));
+
+/**
+ * Whether the save has been paid the pack the platform calls `keys`: by the book, or because one is paid and not
+ * spent and the two cannot be told apart. The second is a save from before the book, or a platform that gives no
+ * order numbers: its listing is taken for the paid one, as it always was.
+ */
+export const isKnown = (save: Save, keys: string[]): boolean =>
+  isPaid(save, keys) || (save.mon.packDue === true && apart(strings(save.mon.packFor), keys));
+
+/** Pay a pack worth `cash` the platform calls `keys`, unless this save has been paid it. Whether it paid. */
+export function payOnce(save: Save, keys: string[], cash: number): boolean {
+  if (isKnown(save, keys)) {
+    if (keys.length && !isPaid(save, keys)) {
+      const due = [...strings(save.mon.packFor), ...keys]; // now it has a name
+      book(save, { k: due, c: 0 });
+      save.mon.packFor = due;
+    }
+    return false;
+  }
+  save.cash += cash;
+  save.mon.packDue = true;
+  if (keys.length) {
+    book(save, { k: keys, c: cash });
+    save.mon.packFor = keys;
+  } else delete save.mon.packFor;
+  return true;
+}
+
+/** The paid pack is spent on the platform: nothing is due any more. Whether there was a mark. */
+export function settled(save: Save): boolean {
+  if (save.mon.packDue !== true) return false;
+  delete save.mon.packDue;
+  delete save.mon.packFor;
+  return true;
+}
+
+/** The receipt as it is stored now; null when it could not be read, [] when there is none. */
+async function readReceipt(): Promise<Slip[] | null> {
+  const st = payHost().bridge?.storage;
+  if (!st) return null;
+  try {
+    const [v] = await within(st.get([RECEIPT]), STORE_MS, 'receipt read');
+    return slips(typeof v === 'string' ? JSON.parse(v) : v);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Put the paid packs `keys` name on the receipt. True: it is safe to spend them, because they are on it now, or
+ * because there is nothing to write (no order number) or nowhere to (a host without storage).
+ */
+export async function sign(save: Save, keys: string[][]): Promise<boolean> {
+  const st = payHost().bridge?.storage;
+  const mine = slips(save.mon.paid).filter((s) => keys.some((k) => meets(s.k, k)));
+  if (!st || !mine.length) return true;
+  const had = await readReceipt();
+  if (!had) return false;
+  const add = mine.filter((s) => !had.some((h) => meets(h.k, s.k)));
+  if (!add.length) return true;
+  const t = Math.round(Date.now() / 1000);
+  const next = [...had, ...add.map((s) => ({ ...s, t }))].slice(-RECEIPTS);
+  try {
+    await within(st.set([RECEIPT], [JSON.stringify(next)]), STORE_MS, 'receipt write');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Pay what the receipt has and this save does not know of. How many packs that was. */
+export async function fromReceipt(save: Save): Promise<number> {
+  const old = Date.now() / 1000 - RECEIPT_S;
+  let n = 0;
+  for (const s of (await readReceipt()) ?? []) {
+    if (!((s.t ?? 0) > old) || isPaid(save, s.k)) continue;
+    save.cash += s.c;
+    book(save, { k: s.k, c: s.c });
+    if (s.c) n++;
+  }
+  return n;
+}

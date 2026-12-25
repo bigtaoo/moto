@@ -3,6 +3,7 @@ import type { LateTable } from './en.late';
 import { CAREER } from './tr.career';
 import { LIVE } from './tr.live';
 import { LOOKS } from './tr.looks';
+import { NOTES } from './tr.notes';
 
 export const LATE: LateTable = {
   pitTab: 'Pit',
@@ -438,11 +439,5 @@ export const LATE: LateTable = {
   // S216: a race above class D whose rules did not come
   labShort:
     'Çarpışma laboratuvarı yüklenemedi ve sınıfındaki yarış için gerekli. Bağlantını kontrol et ve tekrar dene.',
-  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
-  dayHeld: 'Yeni gün sonraki yarıştan sonra',
-  dayHeldWhy: 'Takvim bekliyor: yarışsız çok fazla gün geçti. Bir yarış bitir, bugüne yetişsin.',
-
-  // X01: a save that did not go through (src/view/saveNote.ts)
-  saveLost: 'Şu anda kayıt yapılamıyor. Oyunu yeniler ya da kapatırsan kaydedilmemiş ilerlemen kaybolur.',
-  saveCopy: 'İlerlemen kaydedildi ama yedeği kaydedilemedi.',
+  ...NOTES,
 };

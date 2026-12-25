@@ -16,6 +16,9 @@ services:
       # Read by /export and /days only. Without it both answer 404 and collecting carries on, which
       # is why a missing one is a warning in the log rather than a container that will not start.
       EXPORT_TOKEN: ${DX_EXPORT_TOKEN:?DX_EXPORT_TOKEN missing from .env}
+      # P07: where purchases are checked (server/README.md "The purchase check"). Without it /iap answers
+      # "off", never "ok", and the game gives the goods and asks again later.
+      IAP_VERIFY_URL: ${DX_IAP_VERIFY_URL:-}
     volumes:
       # one NDJSON file per UTC day (deploy user = uid 1000 = the image's `node`)
       - ./data:/data

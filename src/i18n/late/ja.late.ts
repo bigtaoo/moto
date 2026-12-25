@@ -3,6 +3,7 @@ import type { LateTable } from './en.late';
 import { CAREER } from './ja.career';
 import { LIVE } from './ja.live';
 import { LOOKS } from './ja.looks';
+import { NOTES } from './ja.notes';
 
 export const LATE: LateTable = {
   pitTab: 'ピット',
@@ -436,12 +437,5 @@ export const LATE: LateTable = {
   freeEase: 'マシンがコースに対して強いほど、配当は下がる。',
   // S216: a race above class D whose rules did not come
   labShort: '衝突研究所を読み込めませんでした。今の級のレースには必要です。接続を確認してもう一度お試しください。',
-  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
-  dayHeld: '次のレース後に日付が進みます',
-  dayHeldWhy:
-    'カレンダーは止まっています。レースをしない日が続きすぎました。1戦走り終えると、今日の日付に追いつきます。',
-
-  // X01: a save that did not go through (src/view/saveNote.ts)
-  saveLost: '今はセーブできません。再読み込みしたりゲームを閉じたりすると、未保存の進行状況は失われます。',
-  saveCopy: '進行状況は保存済みですが、バックアップは保存できていません。',
+  ...NOTES,
 };

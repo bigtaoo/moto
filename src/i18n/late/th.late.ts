@@ -3,6 +3,7 @@ import type { LateTable } from './en.late';
 import { CAREER } from './th.career';
 import { LIVE } from './th.live';
 import { LOOKS } from './th.looks';
+import { NOTES } from './th.notes';
 
 export const LATE: LateTable = {
   pitTab: 'พิต',
@@ -436,11 +437,5 @@ export const LATE: LateTable = {
   freeEase: 'ยิ่งรถดีเกินสนามเท่าไร ยิ่งจ่ายน้อยลงเท่านั้น',
   // S216: a race above class D whose rules did not come
   labShort: 'โหลดแล็บทดสอบชนไม่สำเร็จ และการแข่งในคลาสของคุณต้องใช้แล็บนี้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
-  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
-  dayHeld: 'วันใหม่จะมาหลังแข่งสนามหน้า',
-  dayHeldWhy: 'ปฏิทินหยุดรออยู่ เพราะผ่านไปหลายวันโดยไม่ได้แข่ง แข่งให้จบหนึ่งสนาม แล้ววันที่จะตามมาทันวันนี้',
-
-  // X01: a save that did not go through (src/view/saveNote.ts)
-  saveLost: 'ตอนนี้บันทึกไม่ได้ ถ้าโหลดใหม่หรือปิดเกม ความคืบหน้าที่ยังไม่ได้บันทึกจะหายไป',
-  saveCopy: 'บันทึกความคืบหน้าแล้ว แต่สำเนาสำรองยังไม่ได้บันทึก',
+  ...NOTES,
 };

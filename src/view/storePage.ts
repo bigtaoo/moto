@@ -8,6 +8,7 @@
 // §3.3.135: the player's cash at the top, with what a buy just added beside it for a few seconds (a pack used to
 // be a "ding" and an unchanged page); what is owned goes below what can still be bought; no ads is a screen
 // struck through, not the pause bars it used to borrow.
+// P07: a buy that gave nothing says so under the cash: whether it was charged, and whether it will still come.
 
 import { openPage } from './subpage';
 import { lookArt, lookName } from './lookArt';
@@ -16,7 +17,17 @@ import { rideName } from '../rideText';
 import { t, money } from '../i18n';
 import { tl, loadLate } from '../i18n/late';
 import { PAINTS } from '../shop';
-import { catalog, purchase, restore, owns, PRODUCTS, PACK_ID, type Product, type Prices } from '../platformPay';
+import {
+  catalog,
+  purchase,
+  restore,
+  owns,
+  PRODUCTS,
+  PACK_ID,
+  type Product,
+  type Prices,
+  type Why,
+} from '../platformPay';
 import { STARTER, packCash } from '../paidGoods';
 import * as funnel from '../funnel';
 import { cue } from '../cues';
@@ -58,19 +69,28 @@ function itemHtml(save: Save, id: Product, price: string, busy: boolean): string
   return `<div class="item${got ? ' got' : ''}"><div class="art">${art}</div><div class="txt"><b>${name}</b><small>${tip}</small></div>${btn}</div>`;
 }
 
+/** P07: what is said when nothing was given. */
+const SAYS = { no: 'payNo', busy: 'payBusy', held: 'payHeld' } as const;
+
 /** Open the store over `app`; `changed` redraws the title once something was bought or given back. */
 export function openStore(app: HTMLElement, save: Save, changed: () => void): void {
   let prices: Prices | null | undefined; // undefined: the catalog is still on its way
   let busy = false;
   let page: { el: HTMLElement; close: () => void } | null = null;
   let gain = 0; // what the last buy or restore added to the player's cash, shown once beside it
+  let why: Why | null = null; // why the last one gave nothing, said once
+  const tell = (w: Why): void => {
+    why = w;
+  };
   const draw = (): void => {
     if (page && !page.el.isConnected) return; // closed while the platform was busy: leave it closed
     page?.close();
     const p = prices;
     const plus = gain > 0 ? ` <em class="gain">+${money(gain)}</em>` : '';
     gain = 0;
-    const wallet = `<div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${plus}</div>`;
+    const said = why ? `<p class="paynote" role="alert">${tl(SAYS[why])}</p>` : '';
+    if (!busy) why = null;
+    const wallet = `<div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${plus}</div>${said}`;
     const body = p
       ? wallet +
         shelfOrder(save, p)
@@ -84,7 +104,7 @@ export function openStore(app: HTMLElement, save: Save, changed: () => void): vo
         busy = true;
         draw();
         const before = save.cash;
-        void purchase(save, b.dataset.p as Product).then((ok) => {
+        void purchase(save, b.dataset.p as Product, tell).then((ok) => {
           busy = false;
           gain = save.cash - before;
           if (ok) cue('coin'), changed();
@@ -98,7 +118,7 @@ export function openStore(app: HTMLElement, save: Save, changed: () => void): vo
         busy = true;
         draw();
         const before = save.cash;
-        void restore(save).then((back) => {
+        void restore(save, tell).then((back) => {
           busy = false;
           gain = save.cash - before;
           if (back.length) cue('coin'), changed();

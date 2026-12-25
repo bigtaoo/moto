@@ -18,6 +18,7 @@
 //   GET  /health        200 while the disk takes writes -- for the container healthcheck
 //   POST /g, GET /g     other players' daily runs, replayed before they are kept (ghosts.ts, T12)
 //   GET  /config        the game's switches and event dates: `config.json` in the data folder (P13)
+//   POST /iap            a purchase, checked with Playgama before the game gives it (iap.ts, P07)
 //   GET  /ws?v=         real-time multiplayer: a WebSocket to the race relay (mpServer.ts, T15)
 //   GET  /              one line saying what this is
 import {
@@ -36,6 +37,7 @@ import { join } from 'node:path';
 import { addressOf, Budget, countryOf, readBody } from './limits.ts';
 import { LIMITS, parseBatch, type Stored } from './wire.ts';
 import type { GhostBoard, GhostOptions } from './ghosts.ts';
+import type { IapOptions } from './iap.ts';
 import type { Relay, RelayOptions } from './mpServer.ts';
 import type { Forget } from './forget.ts';
 
@@ -82,6 +84,8 @@ export interface Options {
    * has none of its files, and there /ws is refused with 503 while /c and /g run as they did.
    */
   relay?: RelayOptions & { load?: () => Promise<RelayModule> };
+  /** P07: the purchase check (iap.ts), loaded the same way: an image from before it answers /iap with 503. */
+  iap?: Partial<Omit<IapOptions, 'dir' | 'budget'>> & { load?: () => Promise<typeof import('./iap.ts')> };
 }
 
 export function collector({
@@ -92,6 +96,7 @@ export function collector({
   maxReqs,
   ghosts = {},
   relay = {},
+  iap = {},
 }: Options): Server {
   mkdirSync(dir, { recursive: true });
   const budget = new Budget(maxReqs);
@@ -118,6 +123,11 @@ export function collector({
       forget = new m.Forget({ dir, budget, board: () => board });
     },
     (e) => console.warn(`no deletion (/forget answers 503): ${String(e)}`),
+  );
+  const { load: loadIap = () => import('./iap.ts'), ...iapOpts } = iap;
+  const iapReady = loadIap().then(
+    (m) => new m.IapDesk({ ...iapOpts, dir, budget }),
+    (e) => (console.warn(`no purchase check (/iap answers 503): ${String(e)}`), null),
   );
   const fileFor = (day: string): string => join(dir, `events-${day}.ndjson`);
 
@@ -339,6 +349,10 @@ export function collector({
       });
       return;
     }
+    if (req.method === 'POST' && path === '/iap') {
+      void iapReady.then((d) => (d ? d.post(req, res, cors(req)) : text(res, 503, 'no till here\n', cors(req))));
+      return;
+    }
     if (req.method === 'GET' && path === '/health') return health(res);
     if (req.method === 'GET' && path === '/export') {
       if (!guarded(req, res)) return;
@@ -379,7 +393,7 @@ export function collector({
   return server;
 }
 
-/** The game posts from a portal's page, cross-origin, and never reads the answer (but for GET /g's ghost). */
+/** The game posts from a portal's page, cross-origin, and never reads the answer (but for GET /g's ghost and POST /iap's verdict). */
 function cors(req: IncomingMessage): Record<string, string> {
   const origin = req.headers.origin;
   return {

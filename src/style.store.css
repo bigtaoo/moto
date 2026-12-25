@@ -38,6 +38,8 @@
 /* §3.3.135: the cash at the top of the store, and what a buy just added, fading out; the no-ads screen */
 .store > .cashline { margin: 0 0 2px; font-size: 16px; text-align: center; }
 .store > .cashline .gain { margin-left: 6px; font-weight: 800; color: var(--green); animation: gain 3.5s ease-in forwards; }
+/* P07: why the last buy gave nothing, under the cash */
+.store > .paynote { margin: 0 0 4px; padding: 8px 12px; font-size: 13px; line-height: 1.35; text-align: center; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); }
 @keyframes gain { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 .store .item .art .ic svg.noads { width: 34px; height: 34px; }
 /* U06: on a landscape screen the plates go two to a row in a wider card, so the bigger plates still fit
@@ -46,7 +48,7 @@
 @media (orientation: landscape) {
   .overlay.subpage .card.small:has(.store) { max-width: min(720px, calc(100vw - 24px)); }
   .store:has(.item) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .overlay .card .store > :is(.cashline, .restore, .note) { grid-column: 1 / -1; } /* beats landscape.css .cashline { grid-column: 1 } */
+  .overlay .card .store > :is(.cashline, .paynote, .restore, .note) { grid-column: 1 / -1; } /* beats landscape.css .cashline { grid-column: 1 } */
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .overlay.subpage .card.small:has(.store) { max-width: calc(100vw - 24px); }

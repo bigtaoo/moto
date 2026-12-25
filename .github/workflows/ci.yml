@@ -100,7 +100,7 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           # pinned, never StrictHostKeyChecking=no: the key and the payload go to this box or nowhere
           echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          tar czf - -C server main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts mpProtocol.ts mpClock.ts frameBroadcast.ts lobby.ts matchRoom.ts roomManager.ts wsock.ts mpServer.ts |
+          tar czf - -C server main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts mpProtocol.ts mpClock.ts frameBroadcast.ts lobby.ts matchRoom.ts roomManager.ts wsock.ts mpServer.ts iap.ts |
             ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "deploy@$DEPLOY_HOST"
       - name: verify from the outside
         if: steps.tip.outputs.go == '1'
