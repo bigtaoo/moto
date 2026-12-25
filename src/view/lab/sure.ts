@@ -7,8 +7,11 @@ import { coreWord } from '../../i18n/lab';
 
 /** Two taps nearer than this are one that slipped. */
 export const SLIP_MS = 350;
+/** X03: no second tap for this long, and the button is what it was. */
+export const ASK_MS = 4000;
 
 let asked: { b: HTMLElement; was: string; at: number } | null = null;
+let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** A browser clicks again for each repeat of an Enter held down; the click does not say so, the key does. */
 const held = (e: KeyboardEvent): void => {
@@ -19,6 +22,7 @@ const held = (e: KeyboardEvent): void => {
 function calm(): void {
   const a = asked;
   asked = null;
+  clearTimeout(timer);
   document.removeEventListener('click', elsewhere, true);
   document.removeEventListener('keydown', held, true);
   // drawn over meanwhile: it is itself again already
@@ -44,5 +48,6 @@ export function sure(b: HTMLElement, price = '', now = performance.now(), words 
   b.innerHTML = `<span>${words}</span> ${price}`;
   document.addEventListener('click', elsewhere, true);
   document.addEventListener('keydown', held, true);
+  timer = setTimeout(calm, ASK_MS);
   return false;
 }

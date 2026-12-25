@@ -7,7 +7,7 @@ vi.stubGlobal('document', {
   addEventListener: (what: string, f: (e: unknown) => void) => (hears[what] = f),
   removeEventListener: (what: string) => (hears[what] = undefined),
 });
-const { sure, SLIP_MS } = await import('./sure');
+const { sure, ASK_MS, SLIP_MS } = await import('./sure');
 await loadWords('core');
 
 const button = (html: string) => {
@@ -78,6 +78,20 @@ describe('a button that spends for good', () => {
     expect([clicks('Enter', false), clicks('ArrowDown', true)]).toEqual([true, true]);
     expect(sure(b, '', 2000)).toBe(true);
     expect(clicks('Enter', true)).toBe(true);
+  });
+
+  it('stops asking when nobody answers, and the next to ask has its whole time (X03)', () => {
+    const [a, b] = [button('A'), button('B')];
+    sure(a, '', 1000);
+    vi.advanceTimersByTime(ASK_MS - 1);
+    expect(a.classList.contains('sure')).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect([a.innerHTML, a.classList.contains('sure')]).toEqual(['A', false]);
+    expect(sure(a, '', 9000)).toBe(false); // asks from the start again
+    vi.advanceTimersByTime(ASK_MS / 2);
+    sure(b, '', 11_000);
+    vi.advanceTimersByTime(ASK_MS / 2);
+    expect(b.classList.contains('sure')).toBe(true);
   });
 
   it('asks in the words of the page that has its own', () => {
