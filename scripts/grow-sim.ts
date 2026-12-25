@@ -1,8 +1,9 @@
 // The growth simulator (G00, docs/养成系统方案.md §3.4): six players, 150 hours each and many times over, one life of
 // each on to 300 hours, without a picture and without a race. Reads scripts/grow/probe.tsv; no race is run here.
 //
-//   npx tsx scripts/grow-sim.ts            the nine checks, 8 seeds (npm run check:grow)
+//   npx tsx scripts/grow-sim.ts            the nine checks, 16 seeds (npm run check:grow)
 //   npx tsx scripts/grow-sim.ts --full     the same with 32 seeds, the timetable and the money; red is allowed
+//   npx tsx scripts/grow-sim.ts --full --from 33   other lives than those the prices were tuned on (seeds 33-64)
 //   npx tsx scripts/grow-sim.ts --wave 1   the first wave as it ships, or the second (2); red is allowed
 
 import { fork } from 'node:child_process';
@@ -93,11 +94,11 @@ interface Report {
   wrong: string[];
 }
 
-function report(i: number, has: ReadonlySet<string>, full: boolean): Report {
-  const c = live(i, has, full ? SEEDS_FULL : undefined);
+function report(i: number, has: ReadonlySet<string>, full: boolean, from: number): Report {
+  const c = live(i, has, full ? SEEDS_FULL : undefined, from);
   const wrong = [c.endless, ...c.many].flatMap((s) => sane(s).map((w) => `${c.who}（${s.who.races} 场）：${w}`));
   const [first] = c.many;
-  if (!i && print(play(first.who, has)) !== print(first)) wrong.push('同一个种子跑两遍，结果不一样');
+  if (!i && print(play(first.who, has, from)) !== print(first)) wrong.push('同一个种子跑两遍，结果不一样');
   if (full) {
     timetable(c.endless);
     classTables(c);
@@ -127,9 +128,10 @@ async function all(argv: string[]): Promise<Report[]> {
 async function main(argv: string[]): Promise<void> {
   const wave = argv.includes('--wave') ? argv[argv.indexOf('--wave') + 1] : '';
   const full = argv.includes('--full') || wave !== '';
+  const from = argv.includes('--from') ? Number(argv[argv.indexOf('--from') + 1]) : 1;
   const has = new Set(wave === '1' ? WAVE1 : wave === '2' ? WAVE2 : ALL);
   if (argv[0] === '--kid') {
-    process.send?.(report(Number(argv[1]), has, full));
+    process.send?.(report(Number(argv[1]), has, full, from));
     process.disconnect?.();
     return;
   }

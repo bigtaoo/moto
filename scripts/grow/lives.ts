@@ -17,8 +17,9 @@ export const CAST: readonly Omit<Player, 'races'>[] = [
 /** The one the plan's tables are about (§3.2–3.6), an hour a day. */
 export const player = (races: number): Player => ({ ...CAST[0], races });
 
-/** How many lives each: eight were seen to move a class's ratio by 0.05, so the plan's own tables take 32. */
-export const SEEDS = 8;
+/** How many lives each: eight were seen to move a class's ratio by 0.05, so a commit takes 16 (19 s became
+ *  31 on 11 cores) and the plan's own tables 32. */
+export const SEEDS = 16;
 export const SEEDS_FULL = 32;
 /** 150 hours each, so that every one of them ends its Legend class. */
 const MANY = 150 * PER_HOUR;
@@ -33,12 +34,12 @@ export interface Cast {
   endless: State;
 }
 
-export function live(i: number, has: ReadonlySet<string>, count = SEEDS, outcomes = new Outcomes()): Cast {
+export function live(i: number, has: ReadonlySet<string>, count = SEEDS, from = 1, outcomes = new Outcomes()): Cast {
   const who = CAST[i];
   return {
     who: who.name,
     perDay: who.perDay,
-    many: Array.from({ length: count }, (_, k) => play({ ...who, races: MANY }, has, 1 + k, outcomes)),
-    endless: play({ ...who, races: 300 * PER_HOUR }, has, 1, outcomes),
+    many: Array.from({ length: count }, (_, k) => play({ ...who, races: MANY }, has, from + k, outcomes)),
+    endless: play({ ...who, races: 300 * PER_HOUR }, has, from, outcomes),
   };
 }

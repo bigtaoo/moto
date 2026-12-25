@@ -30,6 +30,7 @@ import {
   watchAd,
 } from './model';
 import { Outcomes } from './outcome';
+import { season } from './season';
 import { cellPrize, cupPay, dailyPay, freePay, newToday } from './pay';
 
 /** Share of the play that goes to the career's cups, class by class (§6.1); the modes split the rest. */
@@ -149,8 +150,9 @@ function ride(s: State, p: Pick): Race {
     skill: skill(s),
   });
   const bare = dressed(s);
-  m.top3 *= bare;
-  m.wins *= bare * bare;
+  const here = season({ cls, tier }, ratio, (a) => s.outcomes.means(a));
+  m.top3 = Math.min(1, m.top3 * bare * here.top3);
+  m.wins = Math.min(m.top3, m.wins * bare * bare * here.wins);
   const some = (mean: number) => Math.floor(mean * weight * (0.5 + s.rng()) + s.rng());
   const place = Outcomes.place(m, s.rng());
   const kos = some(m.kos);
@@ -195,7 +197,7 @@ function ride(s: State, p: Pick): Race {
 /** The buying rule: the cheapest first, a purchase of a later rank weighed as twice its price for each step; or the
  *  dearest of what there is the money for. */
 const weigh = (b: Buy): number => b.cash * 2 ** b.rank;
-function choose(s: State, list: Buy[]): Buy | undefined {
+export function choose(s: State, list: Buy[]): Buy | undefined {
   const has = s.cash - s.jar;
   if (!s.who.dear) {
     const b = list.reduce((a, c) => (weigh(c) < weigh(a) ? c : a));
