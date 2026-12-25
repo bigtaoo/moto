@@ -2,7 +2,7 @@ import type { TrophyKey } from './en.trophy';
 
 export const WORDS: Record<TrophyKey, string> = {
   // G14
-  what: 'Ở đây cái gì cũng tính: xe bạn chạy, hạng ở cúp, cả những cú té.',
+  what: 'Ở đây cái gì cũng tính: xe bạn chạy, hạng ở cúp, cả những cú ngã.',
   first: 'Cứ đua thôi. Kệ tự đầy lên.',
   level: 'Cấp {n}',
   points: '{n} / {m} điểm',
@@ -17,7 +17,7 @@ export const WORDS: Record<TrophyKey, string> = {
   roads: 'Huy chương cúp',
   m1: 'Top 3 của cúp',
   m2: 'Thắng cúp',
-  m3: 'Thắng cúp, chặng cuối té không quá {n} lần',
+  m3: 'Thắng cúp, chặng cuối ngã không quá {n} lần',
   titles: 'Danh hiệu mùa giải',
   days: 'Số ngày liên tiếp',
   book: 'Mở sổ',

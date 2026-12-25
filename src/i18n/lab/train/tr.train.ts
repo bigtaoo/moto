@@ -10,7 +10,7 @@ export const WORDS: Record<TrainKey, string> = {
   tFight: 'Kabadayı',
   tStunt: 'Dublör',
   rideIs: 'Hız, hızlanma ve kıl payı geçiş parası',
-  fightIs: 'Daha sert darbeler, uzun seriler, pahalı nakavtlar',
+  fightIs: 'Daha sert darbeler, uzun seriler, değerli nakavtlar',
   stuntIs: 'Düş, yuvarlanıp devir, parayı al',
   left: 'Puan: {n}',
   need: 'Önce bu dala {n} puan daha',
@@ -53,5 +53,5 @@ export const WORDS: Record<TrainKey, string> = {
   coverIs: 'Her düşüş para ve veri getirir',
   strike: 'Strike!',
   strikeIs: 'Devirdiğin her rakip için büyük prim',
-  stunts: '{n} numara',
+  stunts: 'Numara × {n}',
 };

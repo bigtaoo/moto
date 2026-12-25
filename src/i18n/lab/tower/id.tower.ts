@@ -10,7 +10,7 @@ export const WORDS: Record<TowerKey, string> = {
   falls: 'Jatuh: paling banyak {n}',
   downs: 'Lawan dijatuhkan: {n}',
   shake: 'Lolos dari kejaran satpam',
-  bat: 'Dijatuhkan dengan tongkat: {n}',
+  bat: 'Dijatuhkan dengan pemukul: {n}',
   push: 'Didorong sampai menabrak: {n}',
   near: 'Nyaris serempet mobil: {n}',
   jump: 'Lompatan: {n}',

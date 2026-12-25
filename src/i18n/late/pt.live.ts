@@ -23,7 +23,7 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   ev_oilchase: 'Fuga escorregadia',
   evr_oilchase: 'A segurança está em peso, e você carrega uma lata de óleo.',
   ev_noodlemoon: 'Lua de macarrão',
-  evr_noodlemoon: 'Gravidade baixa, e você carrega um macarrão de espuma.',
+  evr_noodlemoon: 'Gravidade baixa, e você carrega um espaguete de piscina.',
   ev_bigboss: 'Noite do grande chefe',
   evr_bigboss: 'Cabeções, um chefe e um parceiro ao seu lado.',
   ev_foamjam: 'Engarrafamento de espuma',
@@ -56,6 +56,6 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   wbAway: 'Você ficou {n} dias fora. Aqui está um presente.',
   wbGoal: 'Sua meta',
   wbGoalLine: 'Corra {n} corridas em {d} dias',
-  wbGoalRow: 'Meta de volta',
+  wbGoalRow: 'Meta de retorno',
   wbTake: 'Bora',
 };

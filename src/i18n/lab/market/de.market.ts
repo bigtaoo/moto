@@ -3,7 +3,7 @@ import type { MarketKey } from './en.market';
 export const WORDS: Record<MarketKey, string> = {
   // G15
   what: 'Sechs Stände, jeden Tag neue Ware. Der erste ist gratis, die anderen nehmen Geld.',
-  first: 'Nimm, was gratis ist, und schau dann, was dein Geld wert ist.',
+  first: 'Nimm, was gratis ist, und schau dann, was sein Geld wert ist.',
   free: 'Gratis',
   took: 'Mitgenommen',
   gone: 'Verkauft',

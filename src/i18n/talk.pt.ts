@@ -30,8 +30,8 @@ export const GEAR: Gear = {
     magnet: ['Braços longos', 'Pega armas na estrada de mais longe.'],
     two: ['Cestão', 'Leva uma segunda arma para quando a primeira acabar.'],
     swivel: ['Assento giratório', 'O golpe acerta pilotos dos dois lados.'],
-    grip: ['Pneus firmes', 'Óleo e gelo não a atrapalham.'],
-    rocket: ['Descarga turbo', 'Golpes carregados carregam duas vezes mais rápido.'],
+    grip: ['Pneus firmes', 'Óleo e gelo não o atrapalham.'],
+    rocket: ['Descarga turbo', 'Golpes fortes carregam duas vezes mais rápido.'],
     heavy: ['Ferro fundido', 'Seus golpes empurram muito mais longe.'],
   },
   cue: {

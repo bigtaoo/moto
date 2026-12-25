@@ -24,7 +24,7 @@ export const WORDS: Record<TowerKey, string> = {
   crate: '별 {n}개에 상자',
   go: '달리기',
   again: '다시 달리기',
-  shut: '{n}층부터 클리어',
+  shut: '{n}층 먼저 클리어',
   ok: '클리어!',
   no: '클리어 실패',
   leave: '언제든 그만둬도 된다. 잃는 것은 없다.',

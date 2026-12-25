@@ -20,7 +20,7 @@ export const NEW_GEAR: NewGearTable = {
   kn_mow: 'Seitenauswurf',
   kn_mow_is: 'Wer dicht hinter dir klebt, frisst Gras und wird langsamer.',
   kn_bags: 'Ersatzkoffer',
-  kn_bags_is: 'Drei Treffer landen auf einem Koffer. Er fällt und bringt den Nächsten zu Fall.',
+  kn_bags_is: 'Dreimal fängt ein Koffer den Treffer ab. Er fällt und bringt den Nächsten zu Fall.',
   kn_drip: 'Tropf',
   kn_drip_is: 'Gibt beim Fahren alle paar Sekunden einen Trefferpunkt zurück.',
   kn_bumper: 'Gummiring',

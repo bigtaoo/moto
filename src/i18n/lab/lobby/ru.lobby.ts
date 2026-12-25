@@ -16,7 +16,7 @@ export const WORDS: Record<LobbyKey, string> = {
   train: 'Тренировка',
   tower: 'Краш-башня',
   league: 'Лига',
-  hunt: 'Награды',
+  hunt: 'Охота',
   depts: 'Отделы',
   enter: 'Войти',
   opened: 'Новое в краш-лабе:',
@@ -24,5 +24,5 @@ export const WORDS: Record<LobbyKey, string> = {
   tour: 'Начни отсюда: {dept}',
   spend: 'Сначала потрать сюда:',
   // S217
-  nextDoor: 'Следующая дверь: заезд {n}',
+  nextDoor: 'Следующая дверь: гонка {n}',
 };

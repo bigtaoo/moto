@@ -37,7 +37,7 @@ export const WORDS: Record<LeagueKey, string> = {
   up: '上位{n}体は昇格',
   down: '下位{n}体は降格',
   prizes: '週末の賞品',
-  paint: '上位{n}体：ペイント「{p}」。リーグ限定。',
+  paint: '上位{n}体：塗装「{p}」。リーグ限定。',
   leave: '途中でやめたレースは走り直し。損はなし。',
   hit: 'ベスト10入り。集計される',
   miss: 'ベスト10に入らず、集計されない',

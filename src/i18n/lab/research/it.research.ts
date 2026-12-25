@@ -2,7 +2,7 @@ import type { ResearchKey } from './en.research';
 
 export const WORDS: Record<ResearchKey, string> = {
   // G07
-  what: 'Ogni caduta, KO e sfioramento dà dati crash. Qui diventano numeri che restano.',
+  what: 'Ogni caduta, KO e auto sfiorata dà dati crash. Qui diventano numeri che restano.',
   first: 'Fai qualche botto, poi compra il primo livello di una linea qualsiasi.',
   structure: 'Struttura',
   drive: 'Motore',

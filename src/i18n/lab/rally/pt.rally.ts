@@ -40,7 +40,7 @@ export const WORDS: Record<RallyKey, string> = {
   runCash: 'Prêmios',
   back: 'Aposta paga',
   score: 'Pontos',
-  rank: 'N.º {n} da sua semana',
+  rank: 'Nº {n} da sua semana',
   again: 'Correr de novo',
   have: 'A bordo',
   armed: 'Na mão desde a largada',

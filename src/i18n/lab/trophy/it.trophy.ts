@@ -2,7 +2,7 @@ import type { TrophyKey } from './en.trophy';
 
 export const WORDS: Record<TrophyKey, string> = {
   // G14
-  what: 'Qui conta tutto: le moto che guidi, i piazzamenti in coppa, perfino le cadute.',
+  what: 'Qui conta tutto: i mezzi che guidi, i piazzamenti in coppa, perfino le cadute.',
   first: 'Tu corri. Lo scaffale si riempie da solo.',
   level: 'Livello {n}',
   points: '{n} / {m} punti',
@@ -12,7 +12,7 @@ export const WORDS: Record<TrophyKey, string> = {
   backAll: 'Livelli di maestria: {a}. Medaglie: {b}. Livelli degli obiettivi: {c}.',
   take: 'Incassa {n}',
   took: 'Arretrati: {n}',
-  rideHow: 'Ogni gara conta per la moto. Ogni livello paga {n}.',
+  rideHow: 'Ogni gara conta per il mezzo usato. Ogni livello paga {n}.',
   weaponHow: 'Ogni arma tiene i KO fatti con lei. Ogni livello paga {n}.',
   roads: 'Medaglie di coppa',
   m1: 'Tra i primi 3 della coppa',

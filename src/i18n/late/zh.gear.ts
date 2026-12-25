@@ -9,7 +9,7 @@ export const NEW_GEAR: NewGearTable = {
   ride8: '病床',
   ride9: '碰碰车',
   ride10: '充气鸭',
-  ride11: '试验滑台',
+  ride11: '试验滑车',
   blurb6: '四个挡，没有刀片护罩。',
   blurb7: '从机场借的，不打算还。',
   blurb8: '探视时间结束了。',

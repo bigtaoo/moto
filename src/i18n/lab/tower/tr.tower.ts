@@ -21,7 +21,7 @@ export const WORDS: Record<TowerKey, string> = {
   asks: 'Gereken',
   yours: 'Sende',
   prize: 'İlk geçişte',
-  crate: '{n} yıldızda sandık',
+  crate: '{n} yıldızda kutu',
   go: 'Sür',
   again: 'Bir daha',
   shut: 'Önce {n}. katı geç',

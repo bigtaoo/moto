@@ -21,7 +21,7 @@ export const WORDS = {
   rides: 'Kendaraan: {n}',
   labKeep: 'Seluruh Lab Tabrak',
   looks: 'Tampilan, gelar, pencapaian',
-  again: 'Mulai lagi: musim dan tiga upgrade',
+  again: 'Mulai lagi: musim dan tiga peningkatan',
   layers: 'Lapis riset baru: {a}–{b}',
   safe: 'Satu brankas untuk dibuka',
   skip: 'Piala sekali balap',

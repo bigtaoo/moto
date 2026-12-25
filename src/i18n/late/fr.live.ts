@@ -48,7 +48,7 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   trkTiers: 'Récompenses',
   trkEnds: 'Fin dans {d} j {h} h',
   trkHow:
-    'Points : {race} par course, {daily} par défi du jour, {week} par tâche de la semaine, {event} de plus par course d’événement, et des points pour les objectifs.',
+    'Points : {race} par course, {daily} par défi du jour, {week} par défi de la semaine, {event} de plus par course d’événement, et des points pour les objectifs.',
   trkFree: 'Les récompenses non prises à la fin du pass sont perdues. Le pass est gratuit : rien n’est à vendre ici.',
   trkPtsWon: 'Points de pass',
   trkPtsShort: 'points de pass',

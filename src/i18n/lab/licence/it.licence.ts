@@ -18,7 +18,7 @@ export const WORDS = {
   take: 'Prendi la licenza',
   stay: 'Senza fretta. L’esame resta valido.',
   keep: 'Ti restano',
-  rides: 'Veicoli: {n}',
+  rides: 'Mezzi: {n}',
   labKeep: 'Tutto il Crash Lab',
   looks: 'Look, titoli e obiettivi',
   again: 'Riparte da zero: la stagione e i tre potenziamenti',
@@ -42,5 +42,5 @@ export const WORDS = {
   // S217
   ifFail: 'Essere bocciati non costa altro: nessuna tassa, e puoi riprovare subito.',
   // S220
-  piece: 'Un buon pezzo di equipaggiamento per lo slot più debole',
+  piece: 'Un buon pezzo di equipaggiamento per il posto più debole',
 };

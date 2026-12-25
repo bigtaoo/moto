@@ -3,7 +3,7 @@ import type { SponsorKey } from './en.sponsor';
 export const WORDS: Record<SponsorKey, string> = {
   // G08
   what: 'O dinheiro se acumula aqui enquanto você está fora, e os contratos pagam pelo que você já faz.',
-  first: 'Pegue o dinheiro e corra. Contrato cumprido se paga sozinho.',
+  first: 'Pegue o dinheiro e corra. Contrato cumprido paga sozinho.',
   idle: 'Dinheiro do patrocínio',
   perHour: '{n} por hora',
   full: 'O caixa está cheio',
@@ -20,10 +20,10 @@ export const WORDS: Record<SponsorKey, string> = {
   done: 'Contrato cumprido!',
   rep: 'Reputação {n} / {m}',
   repUp: '{name}: reputação {n}',
-  face: 'A cara da {name}',
+  face: 'O rosto da {name}',
   signs: 'Assina na {c}',
   them: 'Os patrocinadores',
-  perk: 'Cada nível de reputação: +{n}% de dinheiro',
+  perk: 'Cada nível de reputação: +{n}% de patrocínio',
   s0: 'Aguenta quase a corrida toda.',
   s1: 'Mais barulhento por fora.',
   s2: 'Lemos seu pedido. Rimos muito.',

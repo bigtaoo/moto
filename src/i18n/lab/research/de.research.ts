@@ -2,7 +2,7 @@ import type { ResearchKey } from './en.research';
 
 export const WORDS: Record<ResearchKey, string> = {
   // G07
-  what: 'Jeder Sturz, jeder Abwurf, jeder Beinahe-Crash bringt Crashdaten. Hier werden daraus Werte, die bleiben.',
+  what: 'Jeder Sturz, jeder K.o., jeder Beinahe-Crash bringt Crashdaten. Hier werden daraus Werte, die bleiben.',
   first: 'Fahr ein paar Crashs ein und kauf die erste Stufe einer Linie.',
   structure: 'Struktur',
   drive: 'Antrieb',

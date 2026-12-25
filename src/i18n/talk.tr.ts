@@ -31,7 +31,7 @@ export const GEAR: Gear = {
     two: ['Büyük sepet', 'Yedek bir silah daha taşır.'],
     swivel: ['Döner koltuk', 'Darbe iki yandaki rakiplere de ulaşır.'],
     grip: ['Sağlam lastikler', 'Yağ ve kaygan zemin onu etkilemez.'],
-    rocket: ['Turbo sifon', 'Güçlü darbe iki kat hızlı dolar.'],
+    rocket: ['Turbo sifon', 'Güçlü yumruk iki kat hızlı dolar.'],
     heavy: ['Dökme demir', 'Darbeleri rakipleri çok daha uzağa iter.'],
   },
   cue: {

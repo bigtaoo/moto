@@ -15,7 +15,7 @@ export const WORDS = {
   g7: 'Diamond',
   lab0: 'North Star',
   lab1: 'Riverside',
-  lab2: 'Old Harbor',
+  lab2: 'Old Harbour',
   lab3: 'Sunny Side',
   lab4: 'Blue Barn',
   lab5: 'Windmill',

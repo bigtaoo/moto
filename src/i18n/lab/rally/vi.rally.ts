@@ -63,7 +63,7 @@ export const WORDS: Record<RallyKey, string> = {
   minder: 'Lời động viên',
   minderWhat: 'Đồng đội <b>+40%</b> công và thủ',
   trick: 'Trò tủ',
-  trickWhat: 'Mọi ngón nghề của xe mạnh thêm <b>30%</b>',
+  trickWhat: 'Mọi biệt tài của xe mạnh thêm <b>30%</b>',
   tape: 'Băng keo',
   tapeWhat: 'Sửa <b>một nửa</b> hư hại',
   slip: 'Phiếu thêm',

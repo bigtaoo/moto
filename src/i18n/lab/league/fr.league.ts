@@ -38,7 +38,7 @@ export const WORDS: Record<LeagueKey, string> = {
   down: 'Les {n} derniers descendent',
   prizes: 'Les prix en fin de semaine',
   paint: 'Les {n} premiers : la peinture « {p} ». Seule la ligue la donne.',
-  leave: 'Une course quittée se recourt. Ça ne coûte rien.',
+  leave: 'Une course quittée se recommence. Ça ne coûte rien.',
   hit: 'Dans tes dix meilleures : ça compte',
   miss: 'Hors de tes dix meilleures : ça ne compte pas',
   last: 'La semaine dernière',

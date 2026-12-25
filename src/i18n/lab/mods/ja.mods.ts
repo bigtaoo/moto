@@ -19,7 +19,7 @@ export const WORDS: Record<ModsKey, string> = {
   more_two: '予備のフライパンを持ってスタートする。',
   more_swivel: '攻撃の届く距離 +{n}%。',
   more_grip: 'ハンドリング +{n}%。',
-  more_rocket: '溜め攻撃がさらに{n}%速く溜まる。',
+  more_rocket: '大振りがさらに{n}%速くたまる。',
   more_heavy: '押し出す力 +{n}%。',
   step: '{name}：星{n}',
   packedOne: '自分の武器',
@@ -48,7 +48,7 @@ export const WORDS: Record<ModsKey, string> = {
   does_baguette: 'とても痛いが、数回で折れる。',
   does_hammer: '痛くないが、相手は吹っ飛ぶ。',
   does_mop: 'リーチが長く、路面をぬらす。',
-  does_sign: '遅くて重い。2人まとめて当たる。',
+  does_sign: '遅くて重い。2人同時に当たる。',
   // G22
   plate: '装甲{n}枚目をつける',
   plates: '装甲{n}',

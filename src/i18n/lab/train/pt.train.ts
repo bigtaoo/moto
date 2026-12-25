@@ -10,7 +10,7 @@ export const WORDS: Record<TrainKey, string> = {
   tFight: 'Brigão',
   tStunt: 'Dublê',
   rideIs: 'Velocidade, aceleração e dinheiro por tirar fino',
-  fightIs: 'Golpes mais fortes, sequências mais longas, KOs mais caros',
+  fightIs: 'Golpes mais fortes, sequências mais longas, KOs mais valiosos',
   stuntIs: 'Caia, derrube rolando e receba',
   left: 'Pontos: {n}',
   need: 'Antes, mais {n} {n|ponto|pontos} nesta árvore',

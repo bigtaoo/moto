@@ -7,7 +7,7 @@ export const WORDS: Record<TrainKey, string> = {
   what: 'Desde el nivel 10, cada nivel da un punto. Tres ramas: correr más, pegar más fuerte o vivir de caerte.',
   first: 'Mete tus puntos en una rama. Siempre puedes recuperarlos.',
   tRide: 'Piloto',
-  tFight: 'Matón',
+  tFight: 'Peleón',
   tStunt: 'Acróbata',
   rideIs: 'Velocidad, aceleración y dinero por pasar rozando',
   fightIs: 'Golpes más fuertes, cadenas más largas, derribos más caros',

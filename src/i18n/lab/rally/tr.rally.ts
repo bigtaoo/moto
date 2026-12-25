@@ -2,7 +2,7 @@ import type { RallyKey } from './en.rally';
 
 export const WORDS: Record<RallyKey, string> = {
   // G12
-  what: 'Arka arkaya sekiz kısa yarış. Hasar kalır, her birinden sonra üç moddan birini seçersin.',
+  what: 'Arka arkaya sekiz kısa yarış. Hasar kalır, her birinden sonra üç modifiyeden birini seçersin.',
   first: 'Haftanın rotası hazır. Herkes aynı rotada yarışır.',
   level: 'Seviye {n}',
   cleared: 'geçildi',
@@ -40,7 +40,7 @@ export const WORDS: Record<RallyKey, string> = {
   runCash: 'Ödül parası',
   back: 'Bahis kazancı',
   score: 'Puan',
-  rank: 'Haftanın {n} numarası',
+  rank: 'Haftanın en iyi {n}. rallin',
   again: 'Bir daha',
   have: 'Takılı olanlar',
   armed: 'Baştan elinde',
@@ -53,7 +53,7 @@ export const WORDS: Record<RallyKey, string> = {
   battery: 'Kapı zili pili',
   wheel: 'Geniş gidon',
   elbows: 'Sivri dirsekler',
-  gutter: 'Bovling ayakkabısı',
+  gutter: 'Bowling ayakkabısı',
   tyres: 'Yeni lastikler',
   lead: 'Ağır ayak',
   crowd: 'Seyircinin gözdesi',

@@ -19,7 +19,7 @@ export const WORDS: Record<ModsKey, string> = {
   more_two: 'Bạn xuất phát với một chiếc chảo dự phòng.',
   more_swivel: 'Tầm đánh +{n}%.',
   more_grip: 'Độ bẻ lái +{n}%.',
-  more_rocket: 'Đòn mạnh tích nhanh thêm {n}%.',
+  more_rocket: 'Cú móc lấy đà nhanh thêm {n}%.',
   more_heavy: 'Lực đẩy +{n}%.',
   step: '{name}: sao {n}',
   packedOne: 'Vũ khí của bạn',

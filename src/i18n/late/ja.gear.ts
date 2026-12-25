@@ -9,13 +9,13 @@ export const NEW_GEAR: NewGearTable = {
   ride8: '病院のベッド',
   ride9: 'バンパーカー',
   ride10: '空気アヒル',
-  ride11: '試験用スレッド',
+  ride11: '実験ソリ',
   blurb6: '4段変速、刃のカバーなし。',
   blurb7: '空港から借りた。返す予定はない。',
   blurb8: '面会時間は終わりました。',
   blurb9: 'まだコインが入っている。',
   blurb10: 'サボテン厳禁。',
-  blurb11: '壁にぶつけるための台。運転は君。',
+  blurb11: '壁にぶつけるための台。運転はきみ。',
   // their knacks: the name, and what it does
   kn_mow: '横の排出口',
   kn_mow_is: '真後ろにつく相手は草まみれになって減速する。',
@@ -32,5 +32,5 @@ export const NEW_GEAR: NewGearTable = {
   // what opens them, after "Unlocks:" (rideAt, unlocks)
   rideCls: '{c}級',
   // a rival fell over a suitcase the player dropped
-  intoBag: '荷物につまずいた！+${n}',
+  intoBag: '荷物で転ばせた！+${n}',
 };

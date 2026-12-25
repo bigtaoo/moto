@@ -15,7 +15,7 @@ export const WORDS: Record<SponsorKey, string> = {
   crash: 'Về đích dù ngã từ {m} lần ×{n}',
   falls: 'Ngã {n} lần',
   ride: 'Top 3 với {name} ×{n}',
-  iron: 'Rương sắt',
+  iron: 'Thùng sắt',
   cardsOf: 'Thẻ {name} ×{n}',
   done: 'Xong hợp đồng!',
   rep: 'Uy tín {n} / {m}',

@@ -19,7 +19,7 @@ export const WORDS: Record<ModsKey, string> = {
   more_two: 'Kamu mulai dengan wajan cadangan.',
   more_swivel: 'Jangkauan pukulan +{n}%.',
   more_grip: 'Kemudi +{n}%.',
-  more_rocket: 'Pukulan kuat terisi {n}% lebih cepat lagi.',
+  more_rocket: 'Pukulan keras terisi {n}% lebih cepat lagi.',
   more_heavy: 'Dorongan +{n}%.',
   step: '{name}: bintang {n}',
   packedOne: 'Senjatamu',

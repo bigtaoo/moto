@@ -30,7 +30,7 @@ export const WORDS: Record<ModsKey, string> = {
   more_bumper: 'Schleudert {n}% stärker weg.',
   more_bounce: 'Pumpt sich {n}% schneller auf.',
   more_launch: 'Das Katapult zieht {n}% stärker.',
-  classFirst: 'Öffnet sich: {c}',
+  classFirst: 'Frei ab: {c}',
   fx_reach: 'Reicht {n} m weiter.',
   fx_push: 'Schubst {n}% stärker.',
   fx_cd: '{n}% schneller wieder bereit.',

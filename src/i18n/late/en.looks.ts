@@ -52,7 +52,7 @@ export const LOOKS_EN = {
   paint49: 'Chalkboard',
   paint50: 'Ripe Plum',
   paint51: 'Goldfish',
-  paint52: 'Checkered Flag',
+  paint52: 'Chequered Flag',
   paint53: 'Salmon Roll',
   paint54: 'Thunderstorm',
   paint55: 'Peacock',

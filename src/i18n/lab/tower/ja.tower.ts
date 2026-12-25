@@ -12,7 +12,7 @@ export const WORDS: Record<TowerKey, string> = {
   shake: '警備の車をふり切る',
   bat: 'バットで倒した人数：{n}',
   push: '押してぶつけた人数：{n}',
-  near: '車とのニアミス：{n}',
+  near: '車のきわどい回避：{n}',
   jump: 'ジャンプ：{n}',
   chain: '連続KO：{n}',
   win: '1位でゴール',

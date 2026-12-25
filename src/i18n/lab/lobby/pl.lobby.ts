@@ -16,7 +16,7 @@ export const WORDS: Record<LobbyKey, string> = {
   train: 'Trening',
   tower: 'Wieża zderzeń',
   league: 'Liga',
-  hunt: 'Nagrody',
+  hunt: 'Łowy',
   depts: 'Działy',
   enter: 'Wejdź',
   opened: 'Nowe w laboratorium:',

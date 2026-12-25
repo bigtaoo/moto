@@ -8,7 +8,7 @@ export const WORDS: Record<ResearchKey, string> = {
   drive: '動力',
   strike: '打撃',
   business: '経営',
-  structureIs: '自分とチームメイトが受ける打撃を軽減',
+  structureIs: '自分と相棒が受ける打撃を軽減',
   driveIs: '級の上限まで最高速アップ',
   strikeIs: '打撃が強くなり、転がったときの巻き込みも広がる',
   businessIs: 'レースごとの稼ぎがアップ',

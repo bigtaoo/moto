@@ -24,6 +24,6 @@ export const WORDS: Record<HuntKey, string> = {
   more: '次のラインまであと {n}',
   done: '3本とも突破',
   new: 'ライン突破！',
-  last: '先週の受け取り分',
+  last: '先週の未受取分',
   rule: 'ボスに当てるたびに点が入る',
 };

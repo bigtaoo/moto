@@ -54,7 +54,7 @@ export const KO: Table = {
   thug: '앞에 깡패!',
   holdsGrudge: '{name}이(가) 앙심을 품었다!',
   finished: '{o}!',
-  sweep: '모두 골인 — {n}초 남음!',
+  sweep: '상대 모두 골인 — {n}초 남음!',
   air: '점프!',
   stomped: '{name} 밟았다! +${n}',
   landedOn: '{name}이(가) 네 위로 떨어졌다!',
@@ -132,7 +132,7 @@ export const KO: Table = {
   shiftPill: '경비 근무 · 전원 검거',
   caught: '{name} 검거! +${n}',
   board: '순위표',
-  boardDaily: '데일리 점수',
+  boardDaily: '일일 점수',
   boardDailyTip: '매일의 최고 점수 합계',
   streakDay: '{n}일 연속',
   streakX2: '×2 (광고)',
@@ -170,11 +170,11 @@ export const KO: Table = {
   settings: '설정',
   // the garage: upgrades, rides and looks in one place (3.3.40)
   rides: '탈것',
-  looks: '겉모습',
+  looks: '외형',
   garageTip: '업그레이드, 탈것, 도색과 모자',
   canBuy: '살 수 있는 것 {n}개',
-  goalUp: '상위 3위까지 {n}점',
-  goalHold: '상위 3위 · 버텨',
+  goalUp: '3위까지 {n}점',
+  goalHold: '3위 이내 · 버텨',
   goalWin: '1위까지 {n}점',
   goalLead: '1위 · 버텨',
   firstUp: '첫 업그레이드를 살 수 있어!',
@@ -214,7 +214,7 @@ export const KO: Table = {
   hintSlapPad: 'A로 후려치기',
   slapNowPad: 'A로 후려쳐!',
   // S12b: the tag over the teammate hired at the pit (src/sim/wingman.ts)
-  mateName: '동료',
+  mateName: '팀원',
   // S14
   // S16: the store's button on the title (src/view/title.ts; the rest of S16's are in late/xx.late.ts)
   store: '상점',

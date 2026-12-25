@@ -27,7 +27,7 @@ export const CAREER: Record<keyof typeof CAREER_EN, string> = {
   intoSled: 'ПОД САНИ! +${n}',
   intoWrong: 'ЛОБОВОЕ! +${n}',
   // and the achievements, which only the collection and the results name
-  a_debut: 'Первый день',
+  a_debut: 'Дебют',
   ad_debut: 'Закончи первую гонку',
   a_firstKo: 'Первый удар',
   ad_firstKo: 'Сбей гонщика',
@@ -42,7 +42,7 @@ export const CAREER: Record<keyof typeof CAREER_EN, string> = {
   a_clean: 'Неприкасаемый',
   ad_clean: 'Выиграй, ни разу не упав',
   a_near6: 'На волоске',
-  ad_near6: '6 опасных сближений за гонку',
+  ad_near6: '6 проездов впритирку за гонку',
   a_chain5: 'Цепная реакция',
   ad_chain5: 'Серия из 5 сбитых',
   a_koRace: 'Снос',

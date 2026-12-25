@@ -31,7 +31,7 @@ export const GEAR: Gear = {
     two: ['Giỏ lớn', 'Mang thêm một vũ khí dự phòng.'],
     swivel: ['Ghế xoay', 'Đòn đánh trúng đối thủ ở cả hai bên.'],
     grip: ['Lốp chắc', 'Dầu và đường trơn không làm khó được nó.'],
-    rocket: ['Xả turbo', 'Đòn mạnh tích nhanh gấp đôi.'],
+    rocket: ['Xả turbo', 'Cú móc lấy đà nhanh gấp đôi.'],
     heavy: ['Gang đúc', 'Đòn đánh đẩy đối thủ xa hơn nhiều.'],
   },
   cue: {

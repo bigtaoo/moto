@@ -27,7 +27,7 @@ export const WORDS: Record<TrainKey, string> = {
   push: '突き飛ばし距離',
   chain: '連続KOの猶予',
   bowl: '巻き込み範囲',
-  near: 'すり抜け1回の賞金',
+  near: 'きわどい回避の賞金',
   ko: 'KO1回の賞金',
   fall: '転倒1回の賞金',
   crash: '転倒1回の衝突データ',

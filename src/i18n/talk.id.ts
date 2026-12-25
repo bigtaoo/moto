@@ -19,7 +19,7 @@ export const GEAR: Gear = {
     cone: ['Kerucut lalu lintas', 'KERUCUT!'],
     foam: ['Pemadam api', 'PEMADAM API!'],
     // G17
-    plunger: ['Pompa wc', 'POMPA WC!'],
+    plunger: ['Pompa WC', 'POMPA WC!'],
     baguette: ['Roti baguette', 'ROTI BAGUETTE!'],
     hammer: ['Palu tiup', 'PALU TIUP!'],
     mop: ['Alat pel', 'ALAT PEL!'],
@@ -31,7 +31,7 @@ export const GEAR: Gear = {
     two: ['Keranjang besar', 'Membawa satu senjata cadangan.'],
     swivel: ['Kursi putar', 'Pukulan mengenai lawan di kedua sisi.'],
     grip: ['Ban mantap', 'Oli dan jalan licin tak mengganggunya.'],
-    rocket: ['Siram turbo', 'Pukulan kuat terisi dua kali lebih cepat.'],
+    rocket: ['Siram turbo', 'Pukulan keras terisi dua kali lebih cepat.'],
     heavy: ['Besi cor', 'Pukulannya mendorong lawan jauh lebih jauh.'],
   },
   cue: {

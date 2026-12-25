@@ -15,7 +15,7 @@ export const WORDS: Record<SponsorKey, string> = {
   crash: 'En az {m} kez düşüp yarışı bitir ×{n}',
   falls: '{n} kez düş',
   ride: 'İlk 3, araç: {name} ×{n}',
-  iron: 'Demir sandık',
+  iron: 'Demir kutu',
   cardsOf: '{name} kartı ×{n}',
   done: 'Sözleşme tamam!',
   rep: 'İtibar {n} / {m}',

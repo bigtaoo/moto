@@ -38,7 +38,7 @@ export const WORDS = {
   rowLost: 'Nicht Erster. Der Pokal steht dir weiter offen.',
   open: 'Öffnen',
   // S11 (§3.3.211)
-  skipFar: 'Nur in der höchsten Liga, die du erreicht hast.',
+  skipFar: 'Nur in der höchsten Division, die du erreicht hast.',
   // S217
   ifFail: 'Durchfallen kostet sonst nichts: keine Gebühr, und du kannst sofort wieder antreten.',
   // S220

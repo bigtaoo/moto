@@ -34,7 +34,7 @@ export const WORDS: Record<CrewKey, string> = {
   defence: '防御',
   cash: 'レース賞金',
   data: '衝突データ',
-  chain: '連続ダウンの賞金',
+  chain: '連続KOの賞金',
   push: '体当たり',
   pan: 'フライパンを持ってスタート',
   panNote: 'この乗り物には2つ目の特技があるので、フライパンはなし。',

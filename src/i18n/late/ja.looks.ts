@@ -81,7 +81,7 @@ export const LOOKS: LooksTable = {
   paint78: 'ミニゴルフ',
   paint79: 'わたあめ',
   paint80: '庭のこびと',
-  paint81: 'ゲームセンター',
+  paint81: 'アーケード筐体',
   paint82: '青ねぎ',
   paint83: 'ラベンダー畑',
   paint84: 'ラディッシュ',

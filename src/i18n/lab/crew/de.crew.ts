@@ -34,17 +34,17 @@ export const WORDS: Record<CrewKey, string> = {
   defence: 'Abwehr',
   cash: 'Renngeld',
   data: 'Crashdaten',
-  chain: 'Geld für K.-o.-Ketten',
+  chain: 'Geld für KO-Serien',
   push: 'Rempeln',
   pan: 'Bringt dir eine Pfanne zum Start mit',
-  panNote: 'Dieses Gefährt hat schon ein zweites Talent, also keine Pfanne.',
+  panNote: 'Dieses Fahrzeug hat schon ein zweites Talent, also keine Pfanne.',
   inSup: 'Zählt, solange er Betreuer ist.',
   vs: 'Verglichen mit den Rivalen dieser Saison.',
   raise: 'Auf Stern {n} trainieren',
   lack: 'Noch {n} {n|Karte|Karten}',
   twin: 'An Renntagen fährt {name} weiter gegen dich. Das hier ist sein Zwillingsbruder.',
   cardsHow:
-    'Hau einen Rivalen unter Vertrag im Cup um, und der Cup zahlt eine Karte von ihm, höchstens {n} pro Cup. Der Flügelmann bekommt eine für jeden Cup, den er fährt.',
+    'Hau einen Rivalen unter Vertrag im Pokal um, und der Pokal zahlt eine Karte von ihm, höchstens {n} pro Pokal. Der Flügelmann bekommt eine für jeden Pokal, den er fährt.',
   toWing: 'Zum Flügelmann machen',
   toSup: 'Zum Betreuer machen',
   rest: 'Pause geben',
@@ -55,5 +55,5 @@ export const WORDS: Record<CrewKey, string> = {
   stepSign: '{name} verpflichten',
   stepStar: '{name}: Stern {n}',
   // S217
-  makeRoom: 'Beide Plätze im Support sind besetzt: {name} macht Platz.',
+  makeRoom: 'Beide Betreuerplätze sind besetzt: {name} macht Platz.',
 };

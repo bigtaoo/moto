@@ -6,7 +6,7 @@ export const WORDS: Record<TrainKey, string> = {
   // G16
   what: 'Od poziomu 10 każdy poziom daje punkt. Trzy drzewka: szybka jazda, mocne ciosy albo życie z upadków.',
   first: 'Włóż punkty w jedno drzewko. Zawsze możesz je odzyskać.',
-  tRide: 'Rajdowiec',
+  tRide: 'Kierowca',
   tFight: 'Zabijaka',
   tStunt: 'Kaskader',
   rideIs: 'Prędkość, przyspieszenie i kasa za jazdę o włos',

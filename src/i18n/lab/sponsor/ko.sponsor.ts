@@ -2,7 +2,7 @@ import type { SponsorKey } from './en.sponsor';
 
 export const WORDS: Record<SponsorKey, string> = {
   // G08
-  what: '자리를 비운 사이 돈이 쌓이고, 늘 하던 일이 계약금이 된다.',
+  what: '자리를 비운 사이 돈이 쌓이고, 계약은 늘 하던 일에 돈을 준다.',
   first: '돈을 받고 달리자. 끝낸 계약은 저절로 지급된다.',
   idle: '후원금',
   perHour: '시간당 {n}',

@@ -7,7 +7,7 @@ export const CAREER: Record<keyof typeof CAREER_EN, string> = {
   div5: '크레인 항구',
   div6: '마트 주차장',
   ruleRain: '비: 물웅덩이 조심',
-  ruleNight: '밤: 갱단이 둘씩',
+  ruleNight: '밤: 깡패가 둘씩',
   crashLift: '지게차!',
   crashPuddle: '물에 미끄러졌다!',
   cartHit: '카트 행렬!',

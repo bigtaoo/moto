@@ -14,7 +14,7 @@ export const WORDS: Record<ArchiveKey, string> = {
   earn: 'Her yarış: bitirmeye {a} TP, sıralamaya en çok {b}, her nakavta {c}, her düşüşe {d}. Yan modlarda yarısı.',
   free: '{name} bedava ×{n}',
   cardsOf: '{name} kartı ×{n}',
-  iron: 'Demir sandık',
+  iron: 'Demir kutu',
   safe: 'Kasa',
   cart: 'Sonraki kupa yarışında dene: {name}',
   mate: '{name} seninle ×{n}',

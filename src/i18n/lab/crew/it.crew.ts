@@ -45,7 +45,7 @@ export const WORDS: Record<CrewKey, string> = {
   twin: 'In gara {name} corre ancora contro di te. Questo è il suo gemello.',
   cardsHow:
     'Butta giù in coppa un rivale ingaggiato e la coppa ti dà una sua carta, al massimo {n} a coppa. Il gregario ne guadagna una per ogni coppa che corre.',
-  toWing: 'Fallo gregario',
+  toWing: 'Rendilo gregario',
   toSup: 'Mettilo di supporto',
   rest: 'Fallo riposare',
   rowContract: '{name} vuole firmare con te!',

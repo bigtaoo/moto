@@ -44,7 +44,7 @@ export const CAREER: Record<keyof typeof CAREER_EN, string> = {
   a_near6: 'Per un soffio',
   ad_near6: '6 scampati pericoli in una gara',
   a_chain5: 'Catena di montaggio',
-  ad_chain5: 'Una catena da 5 cadute',
+  ad_chain5: 'Una catena da 5 KO',
   a_koRace: 'Demolition derby',
   ad_koRace: '16 cadute inflitte in una gara',
   a_nemesis: 'Conto saldato',

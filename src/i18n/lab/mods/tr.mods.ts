@@ -19,7 +19,7 @@ export const WORDS: Record<ModsKey, string> = {
   more_two: 'Yarışa yedek bir tavayla başlarsın.',
   more_swivel: 'Vuruş mesafesi +%{n}.',
   more_grip: 'Kontrol +%{n}.',
-  more_rocket: 'Güçlü darbe %{n} daha hızlı dolar.',
+  more_rocket: 'Güçlü yumruk %{n} daha hızlı dolar.',
   more_heavy: 'İtme gücü +%{n}.',
   step: '{name}: {n}. yıldız',
   packedOne: 'Silahın',

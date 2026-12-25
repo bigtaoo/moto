@@ -5,7 +5,7 @@ export const WORDS: Record<BoxKey, string> = {
   what: '상자마다 세 가지가 들어 있어요. 하나만 가질 수 있어요.',
   first: '기다리고 있는 상자를 열어 보세요.',
   paper: '종이 상자',
-  iron: '철제 상자',
+  iron: '철 상자',
   safe: '금고',
   pick: '하나를 고르세요',
   all: '세 개 다 갖기',

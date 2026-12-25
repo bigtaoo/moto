@@ -34,7 +34,7 @@ export const WORDS: Record<CrewKey, string> = {
   defence: '방어',
   cash: '경기 상금',
   data: '충돌 데이터',
-  chain: '연속 다운 상금',
+  chain: '연속 KO 상금',
   push: '밀치기',
   pan: '프라이팬을 들고 출발',
   panNote: '이 탈것은 두 번째 특기가 있어서 프라이팬은 없다.',
@@ -55,5 +55,5 @@ export const WORDS: Record<CrewKey, string> = {
   stepSign: '{name} 계약',
   stepStar: '{name}: 별 {n}',
   // S217
-  makeRoom: '지원 자리가 모두 찼습니다. {name}의 자리와 교체됩니다.',
+  makeRoom: '지원 자리가 모두 찼다. {name}이(가) 자리를 비운다.',
 };

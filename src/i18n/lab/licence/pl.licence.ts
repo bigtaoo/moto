@@ -30,7 +30,7 @@ export const WORDS = {
   skipAt: 'Wymagana moc: {n}',
   skipWhen: 'Znów dostępne po tym pucharze.',
   held: 'Na razie rywale są słabsi niż twoja klasa. Od mocy {n} spotkasz właściwych. Zarobki się nie zmienią.',
-  top: 'Najwyższa klasa. Każdy poziom bez końca wzmacnia rywali o {n}%.',
+  top: 'Najwyższa klasa. Każdy kolejny poziom wzmacnia rywali o {n}%.',
   done: 'Awans!',
   rowFail: 'Egzamin niezdany. Spróbuj, kiedy chcesz.',
   rowSkip: 'Masz dość mocy, by wygrać puchar w jednym wyścigu.',
@@ -38,7 +38,7 @@ export const WORDS = {
   rowLost: 'Nie pierwsze miejsce. Puchar nadal czeka.',
   open: 'Otwórz',
   // S11 (§3.3.211)
-  skipFar: 'Tylko w najwyższej lidze, do której dotarłeś.',
+  skipFar: 'Tylko w najwyższej dywizji, do której dotarłeś.',
   // S217
   ifFail: 'Oblanie nic więcej nie kosztuje: bez opłat i od razu możesz podejść znowu.',
   // S220

@@ -13,7 +13,7 @@ export const WORDS: Record<GearKey, string> = {
   q0: 'Sıradan',
   q1: 'İyi',
   q2: 'Nadir',
-  q3: 'Destansı',
+  q3: 'Epik',
   q4: 'Efsanevi',
   q5: 'Mitik',
   q6: 'Prototip',

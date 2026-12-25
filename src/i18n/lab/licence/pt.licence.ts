@@ -14,7 +14,7 @@ export const WORDS = {
   next: 'Sua próxima corrida é o exame.',
   nextSkip: 'Sua próxima corrida decide a copa inteira.',
   off: 'Cancelar',
-  passed: 'Exame aprovado: {c}',
+  passed: 'Passou no exame: {c}',
   take: 'Pegar a nova licença',
   stay: 'Sem pressa. A aprovação não expira.',
   keep: 'Você mantém',
@@ -42,5 +42,5 @@ export const WORDS = {
   // S217
   ifFail: 'Reprovar não custa mais nada: sem taxa, e você pode tentar de novo na hora.',
   // S220
-  piece: 'Uma boa peça de equipamento para o espaço mais fraco',
+  piece: 'Uma boa peça de equipamento para o lugar mais fraco',
 };

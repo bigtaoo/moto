@@ -48,7 +48,7 @@ export const CAREER: Record<keyof typeof CAREER_EN, string> = {
   a_koRace: 'Demolição',
   ad_koRace: '16 derrubadas numa corrida',
   a_nemesis: 'Conta acertada',
-  ad_nemesis: 'Derrote um arqui-inimigo',
+  ad_nemesis: 'Derrote um nêmesis',
   a_champ: 'Campeão',
   ad_champ: 'Vença a divisão principal',
   a_streak7: 'Frequentador',

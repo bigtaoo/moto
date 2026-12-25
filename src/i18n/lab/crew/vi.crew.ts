@@ -10,7 +10,7 @@ export const WORDS: Record<CrewKey, string> = {
   members: 'Thành viên',
   hire: 'Thuê cho chặng tới',
   settled: 'Đã tính sổ: {n} / {m}',
-  how: 'Khi hắn là kình địch, hạ hắn và về đích trước hắn trong {n} chặng. Vậy là xong một món nợ.',
+  how: 'Khi hắn là kình địch, hạ hắn và về đích trước hắn, đủ {n} chặng. Vậy là xong một món nợ.',
   waiting: 'Có hợp đồng chờ ký',
   read: 'Đọc hợp đồng',
   sign: 'Ký với giá {n}',
@@ -52,8 +52,8 @@ export const WORDS: Record<CrewKey, string> = {
   rowSettled: 'Đã tính sổ với {name}: {n} / {m}',
   joined: '{name} đã vào đội!',
   rowCards: 'Thẻ đội xe',
-  stepSign: 'Ký {name}',
+  stepSign: 'Ký với {name}',
   stepStar: '{name}: sao {n}',
   // S217
-  makeRoom: 'Cả hai vị trí hỗ trợ đã đủ: {name} sẽ nhường chỗ.',
+  makeRoom: 'Cả hai vị trí hậu cần đã đủ: {name} sẽ nhường chỗ.',
 };

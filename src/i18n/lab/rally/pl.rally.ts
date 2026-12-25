@@ -21,7 +21,7 @@ export const WORDS: Record<RallyKey, string> = {
   atFirst: 'Sejf za pierwsze zaliczenie',
   best: 'Twoje najlepsze rajdy tygodnia',
   stage: 'Etap {n} z {m}',
-  ride: 'Jedź etap {n}',
+  ride: 'Na etap {n}',
   pill: 'Rajd {n}/{m} · talony {s}',
   pick: 'Wybierz jeden. Działa do końca rajdu.',
   kept: 'Pierwsza trójka, talony całe',

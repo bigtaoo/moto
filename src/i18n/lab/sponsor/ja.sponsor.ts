@@ -13,7 +13,7 @@ export const WORDS: Record<SponsorKey, string> = {
   tomorrow: '次の契約は明日',
   swap: '入れ替え {n}',
   crash: '{m}回以上転んで完走 ×{n}',
-  falls: '{n}回転ぶ',
+  falls: '転倒{n}回',
   ride: '{name}で3位以内 ×{n}',
   iron: '鉄の箱',
   cardsOf: '{name}のカード ×{n}',

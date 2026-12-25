@@ -25,7 +25,7 @@ export const WORDS: Record<LeagueKey, string> = {
   ai: 'Pozostała dziewiętnastka to manekiny SI, nie prawdziwi gracze.',
   asks: 'Potrzeba',
   yours: 'Masz',
-  go: 'Jedź wyścig {n}',
+  go: 'Do wyścigu {n}',
   win: '{n} za wygraną',
   none: 'W tym tygodniu jeszcze bez wyścigu',
   keep: 'Przejechane: {n}. Liczy się {m} najlepszych.',

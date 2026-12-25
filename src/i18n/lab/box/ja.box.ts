@@ -4,7 +4,7 @@ export const WORDS: Record<BoxKey, string> = {
   // G05
   what: 'どの箱にも中身は3つ。もらえるのは1つだけ。',
   first: '届いている箱を開けよう。',
-  paper: 'ダンボール箱',
+  paper: '段ボール箱',
   iron: '鉄の箱',
   safe: '金庫',
   pick: '1つ選ぼう',

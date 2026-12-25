@@ -37,7 +37,7 @@ export const WORDS: Record<GearKey, string> = {
   waiting: '{n} {n|wartet|warten} auf Platz',
   bagEmpty: 'Der Rucksack ist leer.',
   again: 'Neu würfeln',
-  charm: 'ein Glücksbringer am Gefährt',
+  charm: 'ein Glücksbringer am Fahrzeug',
   attack: 'Angriff',
   defence: 'Abwehr',
   both: 'Angriff und Abwehr',

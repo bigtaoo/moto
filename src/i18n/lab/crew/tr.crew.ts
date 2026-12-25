@@ -3,7 +3,7 @@ import type { CrewKey } from './en.crew';
 export const WORDS: Record<CrewKey, string> = {
   // G13
   what: 'Bir rakiple üç kez hesaplaş, masaya bir sözleşme koysun. İmzala, senin için çalışsın.',
-  first: 'Seninle kimin sürdüğüne ve ötekilerin ne kadar yaklaştığına bak.',
+  first: 'Seninle kimin sürdüğüne ve ötekilerin imzaya ne kadar yaklaştığına bak.',
   wing: 'Kanat adamı',
   sup: 'Destek',
   free: 'Boş',

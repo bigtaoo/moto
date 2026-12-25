@@ -3,7 +3,7 @@ import type { ArchiveKey } from './en.archive';
 export const WORDS: Record<ArchiveKey, string> = {
   // G04
   what: '더미의 기록부. 이기든 지든, 넘어져도 매 경기 쌓인다.',
-  first: '경주에 나가자. 레벨이 오를 때마다 결과 카드에 선물이 온다.',
+  first: '경기에 나가자. 레벨이 오를 때마다 결과 카드에 선물이 온다.',
   level: '레벨 {n}',
   xp: '{n} / {m} XP',
   gain: '+{n} XP',

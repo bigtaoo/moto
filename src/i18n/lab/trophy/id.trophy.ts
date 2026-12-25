@@ -21,7 +21,7 @@ export const WORDS: Record<TrophyKey, string> = {
   titles: 'Gelar musim',
   days: 'Hari berturut-turut',
   book: 'Buka buku',
-  up: 'Ruang piala: level {n}',
+  up: 'Ruang trofi: level {n}',
   trophy: 'Trofi baru di rak!',
-  waits: 'Ada bayaran susulan di ruang piala',
+  waits: 'Ada bayaran susulan di ruang trofi',
 };
