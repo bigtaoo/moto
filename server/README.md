@@ -36,6 +36,7 @@ is the whole of what `limits.ts` reads — nothing else can reach the port to se
 | `GET /days` | which days hold data. Bearer `EXPORT_TOKEN` |
 | `GET /health` | 200 while the disk takes writes and has 256 MB free; the container healthcheck |
 | `GET /` | one line saying what this is |
+| `GET /config` | the game's switches and event dates (P13): `data/config.json` as it stands, `{}` when there is none, 500 when it is not a JSON object. Readable from any origin, kept by a browser for a minute at most |
 | `POST /g` | a finished daily run, `{uid, g}` (T12). Replayed on the game's own sim before it is kept: 201 kept, 200 checked but not in the day's top ten, 400 not a ghost at all, 422 a ghost the replay refuses (wrong version or road, ends early or late, forged hash or score; the body says which), 413 (over 16.2 KB), 429 (over the minute's budget), 503 (this box's image predates `ghosts.ts`) |
 | `GET /g?v=&day=&near=` | one of that day's best runs, `{s, g}`: the lowest one above `near`, else the top. 204 when the day has none, 400 for a bad query |
 | `GET /ws?v=SIM_VERSION` | a WebSocket to the race relay (T15). 101, or 400 (no version, or not a WebSocket handshake), 429 (the address holds 8 sockets or opened 30 this minute), 503 (2000 sockets open, or this box's image predates the relay) |
@@ -100,6 +101,48 @@ by default and must stay on), and Caddy never sees this hostname. Cloudflare clo
 
 To try it on this machine: `PORT=8799 COLLECT_DIR=<tmp> node server/main.ts`, then
 `node server/mpDemo.ts ws://127.0.0.1:8799` races two clients through one game, with a drop and a resume.
+
+### The switches (`/config`, P13)
+
+What can be changed without an upload: an ad placement, a product or a department switched off, an event
+switched off or moved. **No number can** (D9, the user, 12-25), the ads' daily caps included: the game drops
+a file with a number where a switch belongs. The game asks once a session, after its title card is up, waits
+two seconds at most, and carries on as built when anything is wrong (`src/remoteLoad.ts`).
+
+**So far only the event dates are wired into the game.** `ads`, `products` and `depts` are read and checked, but
+nothing asks for them until P13's second part is in.
+
+The file is `/home/deploy/dummy-brawl/data/config.json` on the box (`/data/config.json` in the container). Every
+key may be left out, and what is left out is as built:
+
+```json
+{
+  "ads": { "double_cash": false },
+  "products": { "cash_pack_small": false },
+  "depts": { "hunt": false },
+  "events": {
+    "2026-12-28": false,
+    "2027-01-04": { "first": "2027-01-05", "last": "2027-01-08" }
+  }
+}
+```
+
+- `false` is off; `true` is the same as leaving the name out.
+- An event goes by the Monday (UTC) of its week. `first` and `last` are both days it runs, and both lie in that
+  week, Monday to Sunday: the save keeps an event's score and prizes by its week, so it cannot move to another.
+- One wrong value drops the whole file. A name the game doesn't have is passed over without a word.
+
+To change it:
+
+1. Write the file on your own machine and look it over: `npx tsx scripts/remote-check.ts config.json`. It names
+   what is wrong, and every name the game doesn't have.
+2. Copy it to the box under another name and move it into place, so nobody is handed half a file. It has to be
+   readable by uid 1000 (`deploy`): `scp config.json <box>:/home/deploy/dummy-brawl/data/config.new`, then there
+   `mv config.new config.json`. No restart, no deploy.
+3. See that it is what goes out: `npx tsx scripts/remote-check.ts https://dx.gamestao.com/config`.
+
+It reaches the sessions that start from a minute later on. A session already open keeps what it began with. To
+undo it, take the line out, or the file away. `dx-backup` does not copy it and the retention does not delete it.
 
 Without `EXPORT_TOKEN` set, `/export` and `/days` answer 404 — no token, no door — and collecting
 carries on regardless, which is why a missing one is a warning in the log rather than a refusal to

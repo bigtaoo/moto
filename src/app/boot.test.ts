@@ -63,9 +63,16 @@ vi.mock('../shopping', () => ({ counted: () => [] }));
 vi.mock('../haptics', () => ({ setHaptics: () => undefined }));
 vi.mock('../i18n', () => ({ loadLang: () => Promise.resolve(), t: (k: string) => k, getLang: () => 'en' }));
 vi.mock('../lazy', () => ({
-  load: (what: string) => {
+  // what waits until the game is up is really run (src/app/afterReady.ts); the rest is only noted
+  load: (what: string, get: () => Promise<unknown>) => {
     h.fetched.push(what);
-    return Promise.resolve(null);
+    return what === 'after' ? get() : Promise.resolve(null);
+  },
+}));
+vi.mock('../remoteLoad', () => ({
+  fetchRemote: () => {
+    h.log.push('remote');
+    return Promise.resolve(false);
   },
 }));
 vi.mock('../platform', () => ({
@@ -193,10 +200,21 @@ describe('boot', () => {
   it("fetches the challenge card only when the game came in by a friend's link (§3.3.177)", async () => {
     const first = parts();
     await boot(first.d as never, first.b as never);
+    await vi.waitFor(() => expect(h.log).toContain('remote'));
     expect(h.fetched).not.toContain('dare');
     h.payload = 'DG22-01-JG';
     const second = parts();
     await boot(second.d as never, second.b as never);
+    await vi.waitFor(() => expect(h.fetched).toContain('dare'));
     expect(h.fetched.filter((w) => w === 'dare')).toHaveLength(1);
+  });
+
+  it('asks for the remote switches once, only after the game is ready, and waits for nothing (P13)', async () => {
+    const { d, b } = parts();
+    await boot(d as never, b as never);
+    await vi.waitFor(() => expect(h.log).toContain('remote'));
+    expect(h.log.filter((x) => x === 'remote')).toHaveLength(1);
+    expect(h.log.indexOf('gameReady')).toBeGreaterThan(-1);
+    expect(h.log.indexOf('remote')).toBeGreaterThan(h.log.indexOf('gameReady'));
   });
 });

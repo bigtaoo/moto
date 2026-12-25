@@ -16,6 +16,7 @@ import { addPts, PTS } from './season';
 import { isOpen } from './opens';
 import type { Save } from './meta';
 import type { Free } from './free';
+import { eventDays } from './remote';
 
 export interface Recipe {
   id: string;
@@ -52,7 +53,7 @@ export interface EventWeek {
 
 const mod = (a: number, n: number): number => ((a % n) + n) % n;
 
-/** The event of week `w`: 3-5 days, ending as the week ends. */
+/** The event of week `w` on its own days: 3-5 of them, ending as the week ends. */
 export function eventOf(w: number): EventWeek {
   const days = 3 + (spin(w, 1) % 3);
   const to = 7 * w + 4; // the next week's Monday: week w starts on day 7w - 3
@@ -66,25 +67,37 @@ export function eventOf(w: number): EventWeek {
   };
 }
 
-/** The event running at `now`, if one is. */
-export function liveEvent(now: number): EventWeek | null {
-  const e = eventOf(weekOf(now));
-  const d = dayOf(now);
-  return d >= e.from && d < e.to ? e : null;
+/** P13: the event of week `w` as it runs, on other days if our server moved it (src/remote.ts); null if it is off. */
+export function heldEvent(w: number): EventWeek | null {
+  const e = eventOf(w);
+  const on = eventDays(w);
+  if (on === undefined) return e;
+  return on && { ...e, from: on.from, to: on.to, days: on.to - on.from };
 }
 
-/** The next event to start after `now` (this week's if it has not begun, else next week's). */
+const runs = (e: EventWeek | null, day: number): e is EventWeek => e !== null && day >= e.from && day < e.to;
+
+/** The event running at `now`, if one is. */
+export function liveEvent(now: number): EventWeek | null {
+  const e = heldEvent(weekOf(now));
+  return runs(e, dayOf(now)) ? e : null;
+}
+
+/** The next event to start after `now` (this week's if it has not begun, else the next week's that has one). */
 export function nextEvent(now: number): EventWeek {
-  const e = eventOf(weekOf(now));
-  return dayOf(now) < e.from ? e : eventOf(e.w + 1);
+  let w = weekOf(now);
+  let e = heldEvent(w);
+  // it ends: only the weeks named one by one in the server's file can be off
+  while (!e || dayOf(now) >= e.from) e = heldEvent(++w);
+  return e;
 }
 
 /** Every event day from `day` for `n` days: for the More page's two-week calendar. */
 export function calendar(day: number, n: number): { day: number; ev: EventWeek | null }[] {
   const out: { day: number; ev: EventWeek | null }[] = [];
   for (let d = day; d < day + n; d++) {
-    const e = eventOf(Math.floor((d + 3) / 7));
-    out.push({ day: d, ev: d >= e.from && d < e.to ? e : null });
+    const e = heldEvent(Math.floor((d + 3) / 7));
+    out.push({ day: d, ev: runs(e, d) ? e : null });
   }
   return out;
 }

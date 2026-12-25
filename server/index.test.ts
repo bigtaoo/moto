@@ -57,6 +57,47 @@ const post = (text: string, headers: Record<string, string> = {}): Promise<Respo
 const read = (path: string, token: string | null = TOKEN): Promise<Response> =>
   fetch(`${base}${path}`, { headers: token ? { authorization: `Bearer ${token}` } : {} });
 
+describe('the switches (P13)', () => {
+  const put = (s: string): void => writeFileSync(join(dir, 'config.json'), s);
+  const get = (): Promise<Response> => fetch(`${base}/config`, { headers: { origin: 'https://game.example' } });
+
+  it('is an empty object while there is no file', async () => {
+    const r = await get();
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({});
+  });
+
+  it('is the file as it stands now, readable from any page, and kept for a minute at most', async () => {
+    put('{"ads":{"double_cash":false}}');
+    const r = await get();
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-type')).toContain('application/json');
+    expect(r.headers.get('access-control-allow-origin')).toBe('https://game.example');
+    expect(r.headers.get('vary')).toBe('origin');
+    expect(r.headers.get('cache-control')).toBe('public, max-age=60');
+    expect(await r.json()).toEqual({ ads: { double_cash: false } });
+    put('\uFEFF{"ads":{"double_cash":true}}'); // no restart, and Notepad's mark is no harm
+    expect(await (await get()).json()).toEqual({ ads: { double_cash: true } });
+  });
+
+  it('hands out nothing that is not a JSON object, and lets nobody keep the error', async () => {
+    for (const bad of ['', '{"ads":', '[]', 'null', '7', '"off"']) {
+      put(bad);
+      const r = await get();
+      expect(r.status, bad).toBe(500);
+      expect(r.headers.get('cache-control')).toBe('no-store');
+      expect(r.headers.get('access-control-allow-origin')).toBe('https://game.example');
+    }
+    expect((await fetch(`${base}/health`)).status).toBe(200);
+  });
+
+  it('is only read here: nothing can be put in it from outside', async () => {
+    put('{}');
+    expect((await fetch(`${base}/config`, { method: 'POST', body: '{"ads":{}}' })).status).toBe(404);
+    expect(readFileSync(join(dir, 'config.json'), 'utf8')).toBe('{}');
+  });
+});
+
 describe('taking a batch', () => {
   it('writes one line per batch and says nothing back', async () => {
     const r = await post(body());

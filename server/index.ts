@@ -17,6 +17,7 @@
 //   GET  /days          which days hold data (bearer EXPORT_TOKEN)
 //   GET  /health        200 while the disk takes writes -- for the container healthcheck
 //   POST /g, GET /g     other players' daily runs, replayed before they are kept (ghosts.ts, T12)
+//   GET  /config        the game's switches and event dates: `config.json` in the data folder (P13)
 //   GET  /ws?v=         real-time multiplayer: a WebSocket to the race relay (mpServer.ts, T15)
 //   GET  /              one line saying what this is
 import {
@@ -25,6 +26,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   statfsSync,
   statSync,
   unlinkSync,
@@ -51,6 +53,8 @@ const MIN_FREE = 256 * 1024 * 1024;
 const KEEP_DAYS = 430;
 /** How often the address map is swept. Not the window itself -- that is RATE.window in limits.ts. */
 const RATE_SWEEP_MS = 60_000;
+/** How long a browser may keep the switches (`GET /config`), s: how long a change can take to be seen. */
+const CONFIG_AGE = 60;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const FILE = /^events-(\d{4}-\d{2}-\d{2})\.ndjson$/;
@@ -257,6 +261,39 @@ export function collector({
     }
   }
 
+  /**
+   * P13: the switches the game asks for once a session (src/remoteLoad.ts), out of a file edited by hand on
+   * the box. Read afresh every time, so a change needs no deploy and no restart; a minute in the browser's
+   * cache is all that holds it up. No file is no switches. A file that is not a JSON object is not handed
+   * out: a 500 is what the one who edited it sees, and the game carries on as built.
+   */
+  function config(req: IncomingMessage, res: ServerResponse): void {
+    const head = cors(req);
+    let file = '{}';
+    try {
+      file = readFileSync(join(dir, 'config.json'), 'utf8').replace(/^\uFEFF/, ''); // Windows editors' mark
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') {
+        console.error(`config: ${String(e)}`);
+        text(res, 500, 'config.json cannot be read\n', { ...head, 'cache-control': 'no-store' });
+        return;
+      }
+    }
+    try {
+      const v: unknown = JSON.parse(file);
+      if (typeof v !== 'object' || v === null || Array.isArray(v)) throw new Error('not an object');
+    } catch (e) {
+      console.error(`config: ${String(e)}`);
+      text(res, 500, 'config.json is not a JSON object\n', { ...head, 'cache-control': 'no-store' });
+      return;
+    }
+    text(res, 200, file, {
+      ...head,
+      'content-type': 'application/json;charset=utf-8',
+      'cache-control': `public, max-age=${CONFIG_AGE}`,
+    });
+  }
+
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://collector');
     const path = url.pathname;
@@ -281,6 +318,7 @@ export function collector({
       });
       return;
     }
+    if (req.method === 'GET' && path === '/config') return config(req, res);
     if (req.method === 'GET' && path === '/health') return health(res);
     if (req.method === 'GET' && path === '/export') {
       if (!guarded(req, res)) return;

@@ -14,6 +14,7 @@ import * as L from '../sim/ladder';
 import type { Save } from '../meta';
 import type { Free } from '../free';
 import { gameNow } from '../clock';
+import { dayOf } from '../metrics';
 import { boardHtml } from './eventResults';
 import { calHtml, evName, weekday } from './liveMore';
 import { eventBoardButton, openBoard } from './board';
@@ -53,16 +54,18 @@ export function eventHtml(save: Save, now = gameNow()): string {
   return `${rules(e)}${ride}${head}<div class="daily">${goals}</div>${boardHtml(ev?.top ?? [], 0)}${eventBoardButton(tl('evPoints'), tl('evPointsTip'))}${calHtml(now)}<p class="ptip">${tl('evTip')}</p>`;
 }
 
-/** Open the event's page over `app`; `ride` starts a run (it leaves the title). */
+/** Open the event's page over `app`; `ride` starts a run (it leaves the title). The button rides the event the page
+ *  was drawn with, to the end of the days it says: switches that come in meanwhile (P13) don't make it do nothing. */
 export function openEvent(app: HTMLElement, save: Save, ride: (f: Free) => void): void {
-  const page = openPage(app, t('nmEvents'), eventHtml(save));
+  const now = gameNow();
+  const e = liveEvent(now);
+  const page = openPage(app, t('nmEvents'), eventHtml(save, now));
   page.el.classList.add('evpage');
   const go = page.el.querySelector<HTMLButtonElement>('.evride');
   if (go)
     go.onclick = () => {
-      const e = liveEvent(gameNow());
       page.close();
-      if (e) ride(eventFree(save, e, tl(`ev_${e.recipe.id}` as LateKey)));
+      if (e && dayOf(gameNow()) < e.to) ride(eventFree(save, e, tl(`ev_${e.recipe.id}` as LateKey)));
     };
   const eb = page.el.querySelector<HTMLButtonElement>('.evboardgo');
   if (eb) eb.onclick = () => openBoard(app, 'event_points');
