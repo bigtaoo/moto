@@ -15,6 +15,7 @@ import type { BoxKey } from '../../i18n/lab/box/en.box';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { RallyKey } from '../../i18n/lab/rally/en.rally';
 import { loadLate, tl } from '../../i18n/late';
+import { purse } from '../../lab/core/around';
 import type { Host } from '../../lab/core/dept';
 import { power } from '../../lab/core/power';
 import { lab, type LabEnd } from '../../lab/core/run';
@@ -180,6 +181,7 @@ function show(host: Host, after: After | null): void {
       .then((el) => {
         rows = el;
         if (el) body.querySelector('.rarows')?.replaceChildren(el);
+        purse(page.el, save); // what the departments paid for the race is in it now
       });
   }
 
@@ -236,6 +238,7 @@ function show(host: Host, after: After | null): void {
       if (dealt) host.changed(); // what was offered is what will be there after a reload
       if (dry(r)) offer('rally_card');
     } else body.innerHTML = levelHtml(save, lv, bet);
+    purse(page.el, save);
     if (rows) body.querySelector('.rarows')?.replaceChildren(rows);
     wire(r);
     arm(body.querySelector<HTMLButtonElement>('button.primary'));

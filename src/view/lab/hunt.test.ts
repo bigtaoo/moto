@@ -2,7 +2,7 @@
 // the result with how far the next line is, and in every language the words there is room for.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Free, freeHook } from '../../free';
-import { fill } from '../../i18n';
+import { fill, money } from '../../i18n';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
 import { resetClock } from '../../clock';
@@ -12,6 +12,7 @@ import { parseSave, type Save } from '../../meta';
 import type { SideCtx } from '../../sideRaces';
 import { World } from '../../sim/world';
 import { weekOf } from '../../weekly';
+import { createElement, GHead } from './ghead.fake';
 
 const h = vi.hoisted(() => ({
   page: null as unknown,
@@ -76,6 +77,7 @@ class El {
 const { open } = await import('./huntPage');
 await Promise.all(['hunt', 'gear', 'core', 'lobby'].map((d) => loadWords(d as 'hunt')).concat(loadLate()));
 
+vi.stubGlobal('document', { createElement });
 const flush = async (): Promise<void> => {
   for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r));
 };
@@ -84,15 +86,17 @@ const make = (hunt: object = {}): Save => parseSave(JSON.stringify({ v: 7, races
 let body: El;
 let changed: number;
 let back: { onclick?: () => void };
+let head: GHead;
 let el: { isConnected: boolean; onclick?: (e: unknown) => void };
 
 function pageOf(): void {
   body = new El();
   back = {};
+  head = new GHead();
   const page = {
     isConnected: true,
     classList: { add: () => {} },
-    querySelector: (s: string) => (s === '.hupage' ? body : s === '.back' ? back : null),
+    querySelector: (s: string) => (s === '.hupage' ? body : s === '.back' ? back : s === '.ghead' ? head : null),
   };
   el = page;
   h.page = { el: page, close: () => h.closed++ };
@@ -138,6 +142,16 @@ beforeEach(() => {
 });
 
 describe('the hunt’s page', () => {
+  it('has the cash in its head, before a run and after it (X03, 8)', async () => {
+    const s = make();
+    await show(s);
+    expect(head.says).toBe('$1,000');
+    await body.go?.onclick?.();
+    await whistle(s, 13_000);
+    expect(s.cash).toBeGreaterThan(1000);
+    expect(head.says).toBe(money(s.cash));
+  });
+
   it('has the boss, the level, the three lines and one green button', async () => {
     await show(make());
     expect(body.innerHTML).toContain('Level 1');

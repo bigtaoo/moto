@@ -12,6 +12,7 @@ import { className, coreWord, loadWords, wordsOf } from '../../i18n/lab';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { TowerKey } from '../../i18n/lab/tower/en.tower';
 import { loadLate } from '../../i18n/late';
+import { purse } from '../../lab/core/around';
 import type { Host } from '../../lab/core/dept';
 import { power } from '../../lab/core/power';
 import { lab, type LabEnd } from '../../lab/core/run';
@@ -180,6 +181,7 @@ function show(host: Host, after: After | null): void {
       .then((el) => {
         rows = el;
         if (el) body.querySelector('.torows')?.replaceChildren(el);
+        purse(page.el, save); // what the departments paid for the race is in it now
       });
   }
 
@@ -214,6 +216,7 @@ function show(host: Host, after: After | null): void {
     const lead = done ? overHtml(done, R.nextFloor(towerOf(save), week())) : floorHtml(save, no, week());
     body.innerHTML = `${lead}<div class="toinfo"><div class="torows"></div>${towerHtml(save, block, no, week())}</div>`;
     if (rows && done) body.querySelector('.torows')?.replaceChildren(rows);
+    purse(page.el, save);
     on('.towin', (b) => look(Number(b.dataset.no)));
     on('.tolift', (b) => {
       block += Number(b.dataset.d);

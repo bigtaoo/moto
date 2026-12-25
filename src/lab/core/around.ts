@@ -5,6 +5,20 @@
 import { money } from '../../i18n';
 import type { Save } from '../../meta';
 
+/** The cash in the head of `page`: put there, or put right. A page that comes up later than its `open` (it waits for
+ *  words), or over a race that is over, does this for itself (X03). */
+export function purse(page: Element, save: Save): void {
+  const head = page.querySelector('.ghead');
+  if (!head) return;
+  let cash = head.querySelector('.labcash');
+  if (!cash) {
+    cash = document.createElement('span');
+    cash.className = 'cashline labcash';
+    head.append(cash);
+  }
+  cash.innerHTML = `<b>${money(save.cash)}</b>`;
+}
+
 export class Around {
   /** The page, while it is up. */
   private page: Element | null = null;
@@ -29,10 +43,7 @@ export class Around {
     const page = this.top();
     if (page !== under && page?.parentNode && typeof MutationObserver !== 'undefined') {
       this.page = page;
-      const cash = document.createElement('span');
-      cash.className = 'cashline labcash';
-      cash.innerHTML = `<b>${money(this.save.cash)}</b>`;
-      page.querySelector('.ghead')?.append(cash);
+      purse(page, this.save);
       const gone = new MutationObserver(() => {
         if (page.isConnected) return;
         gone.disconnect();

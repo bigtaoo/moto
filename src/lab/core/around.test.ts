@@ -1,7 +1,7 @@
 // §3.3.217: the cash in the head of every department's page; §3.3.218: what is under the page is drawn when it goes.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseSave } from '../../meta';
-import { Around } from './around';
+import { Around, purse } from './around';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -23,7 +23,7 @@ const stage = () => {
   const page = {
     isConnected: true,
     parentNode: {},
-    querySelector: () => ({ append: (e: (typeof plates)[0]) => plates.push(e) }),
+    querySelector: () => ({ append: (e: (typeof plates)[0]) => plates.push(e), querySelector: () => plates[0] }),
   };
   const app = {
     getElementsByClassName: (c: string) => (c === 'subpage' ? pages : plates),
@@ -43,6 +43,16 @@ describe('round a page', () => {
     s.cash = 50;
     a.changed();
     expect(st.plates.map((p) => p.innerHTML)).toEqual(['<b>$50</b>']);
+  });
+
+  it('is there once on a page that comes up by itself, and right each time it is drawn (X03, 8)', () => {
+    const s = parseSave(null);
+    s.cash = 500;
+    const { page, plates } = stage();
+    purse(page as unknown as Element, s);
+    s.cash = 70;
+    purse(page as unknown as Element, s);
+    expect(plates.map((p) => [p.className, p.innerHTML])).toEqual([['cashline labcash', '<b>$70</b>']]);
   });
 
   it('draws what is under it once, when it goes, and not at all if nothing changed', () => {

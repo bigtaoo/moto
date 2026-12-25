@@ -2,6 +2,7 @@
 // button at a time, the run stored at every step, and what the race is handed.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Free, freeHook } from '../../free';
+import { money } from '../../i18n';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
 import { coreOf } from '../../lab/core/state';
@@ -12,6 +13,7 @@ import { LEVELS } from '../../lab/rally/table';
 import { parseSave, type Save } from '../../meta';
 import type { SideCtx } from '../../sideRaces';
 import type { World } from '../../sim/world';
+import { createElement, GHead } from './ghead.fake';
 
 const h = vi.hoisted(() => ({
   events: [] as string[],
@@ -102,15 +104,17 @@ const make = (clear = 0, cash = 10_000): Save =>
 let body: El;
 let changed: number;
 let back: { onclick?: () => void };
+let head: GHead;
 let outer: { onclick?: (e: unknown) => void };
 
 function pageOf(): void {
   body = new El();
   back = {};
+  head = new GHead();
   const el = {
     classList: { add: () => {} },
     querySelectorAll: () => body.buttons,
-    querySelector: (s: string) => (s === '.rally' ? body : s === '.back' ? back : null),
+    querySelector: (s: string) => (s === '.rally' ? body : s === '.back' ? back : s === '.ghead' ? head : null),
   };
   outer = el as typeof outer;
   h.page = { el, close: () => h.closed++ };
@@ -154,7 +158,7 @@ const pickPlain = (s: Save): void => {
   tap('ramod', Math.max(0, n));
 };
 
-vi.stubGlobal('document', { getElementById: () => ({ querySelector: () => null }) });
+vi.stubGlobal('document', { getElementById: () => ({ querySelector: () => null }), createElement });
 beforeEach(() => {
   h.events.length = 0;
   h.stored.length = 0;
@@ -170,6 +174,18 @@ beforeEach(() => {
 });
 
 describe('the rally’s page with no run', () => {
+  it('has the cash in its head, and right with the stake gone and the stage paid (X03, 8)', async () => {
+    const s = make();
+    await show(s);
+    expect(head.says).toBe('$10,000');
+    tap('bet', 1);
+    tap('rago');
+    await flush();
+    await flag(s);
+    expect(s.cash).not.toBe(10_000);
+    expect(head.says).toBe(money(s.cash));
+  });
+
   it('has the next level, its route and one green button', async () => {
     await show(make(2));
     expect(body.innerHTML).toContain('Level 3');

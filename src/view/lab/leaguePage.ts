@@ -13,6 +13,7 @@ import { className, coreWord, loadWords, wordsOf } from '../../i18n/lab';
 import type { LeagueKey } from '../../i18n/lab/league/en.league';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import { loadLate } from '../../i18n/late';
+import { purse } from '../../lab/core/around';
 import type { Host } from '../../lab/core/dept';
 import { power } from '../../lab/core/power';
 import { lab, type LabEnd } from '../../lab/core/run';
@@ -169,6 +170,7 @@ function show(host: Host, after: After | null): void {
       .then((el) => {
         rows = el;
         if (el) body.querySelector('.lgrows')?.replaceChildren(el);
+        purse(page.el, save); // what the departments paid for the race is in it now
       });
   }
 
@@ -185,6 +187,7 @@ function show(host: Host, after: After | null): void {
     if (!body) return;
     body.innerHTML = leagueHtml(save, last, after?.done ?? null, all);
     if (rows) body.querySelector('.lgrows')?.replaceChildren(rows);
+    purse(page.el, save);
     const go = body.querySelector<HTMLButtonElement>('.lggo');
     if (go) {
       go.onclick = async () => {

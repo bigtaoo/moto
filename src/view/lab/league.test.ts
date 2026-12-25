@@ -2,6 +2,7 @@
 // a time, the board around the player, and in every language the word that the others are AI dummies.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Free, freeHook } from '../../free';
+import { money } from '../../i18n';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
 import type { RowCtx } from '../../lab/core/dept';
@@ -11,6 +12,7 @@ import { parseSave, type Save } from '../../meta';
 import type { SideCtx } from '../../sideRaces';
 import type { World } from '../../sim/world';
 import { weekOf } from '../../weekly';
+import { createElement, GHead } from './ghead.fake';
 
 const h = vi.hoisted(() => ({ page: null as unknown, closed: 0, lobby: 0, stored: 0, cues: 0, rows: {} as unknown }));
 for (const css of ['league', 'leaguerow', 'gear', 'box']) vi.doMock(`../../style.${css}.css`, () => ({}));
@@ -68,20 +70,23 @@ const { open } = await import('./leaguePage');
 const { row } = await import('./leagueRow');
 await Promise.all(['league', 'gear', 'box', 'core', 'lobby'].map((d) => loadWords(d as 'league')).concat(loadLate()));
 
+vi.stubGlobal('document', { createElement });
 const flush = () => new Promise((r) => setTimeout(r));
 const W = weekOf(Date.now());
 const make = (league: object = {}): Save => parseSave(JSON.stringify({ v: 7, races: 60, cash: 1000, lab: { league } }));
 let body: El;
 let changed: number;
 let back: { onclick?: () => void };
+let head: GHead;
 let outer: { onclick?: (e: unknown) => void };
 
 function pageOf(): void {
   body = new El();
   back = {};
+  head = new GHead();
   const el = {
     classList: { add: () => {} },
-    querySelector: (s: string) => (s === '.lgpage' ? body : s === '.back' ? back : null),
+    querySelector: (s: string) => (s === '.lgpage' ? body : s === '.back' ? back : s === '.ghead' ? head : null),
   };
   outer = el as typeof outer;
   h.page = { el, close: () => h.closed++ };
@@ -128,6 +133,18 @@ beforeEach(() => {
 });
 
 describe('the league’s page', () => {
+  it('has the cash in its head, before a race and after it (X03, 8)', async () => {
+    const s = make();
+    await show(s);
+    expect(head.says).toBe('$1,000');
+    button('lggo').onclick?.();
+    await vi.dynamicImportSettled();
+    await flush();
+    await flag(s);
+    expect(s.cash).toBeGreaterThan(1000);
+    expect(head.says).toBe(money(s.cash));
+  });
+
   it('has the group, one green button, the lines around the player, and all twenty when asked', async () => {
     await show(make());
     expect(body.innerHTML).toContain('Cardboard group');

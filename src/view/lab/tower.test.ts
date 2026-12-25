@@ -2,6 +2,7 @@
 // at a time, the condition counted on the plate, a floor settled once, and nothing given or taken by one left half way.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Free, freeHook } from '../../free';
+import { money } from '../../i18n';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
 import { type Floor, floorOf, KINDS } from '../../lab/tower/floors';
@@ -14,6 +15,7 @@ import type { SideCtx } from '../../sideRaces';
 import type { SimEvent } from '../../sim/types';
 import type { World } from '../../sim/world';
 import { weekOf } from '../../weekly';
+import { createElement, GHead } from './ghead.fake';
 
 const h = vi.hoisted(() => ({ page: null as unknown, closed: 0, stored: [] as string[], paid: [] as unknown[] }));
 for (const css of ['tower', 'gear', 'box']) vi.doMock(`../../style.${css}.css`, () => ({}));
@@ -89,14 +91,16 @@ const WEEK = weekOf(Date.now());
 const make = (tower: object = {}): Save => parseSave(JSON.stringify({ v: 7, races: 40, cash: 10_000, lab: { tower } }));
 let body: El;
 let back: { onclick?: () => void };
+let head: GHead;
 let outer: { onclick?: (e: unknown) => void };
 
 function pageOf(): void {
   body = new El();
   back = {};
+  head = new GHead();
   const el = {
     classList: { add: () => {} },
-    querySelector: (s: string) => (s === '.tower' ? body : s === '.back' ? back : null),
+    querySelector: (s: string) => (s === '.tower' ? body : s === '.back' ? back : s === '.ghead' ? head : null),
   };
   outer = el as typeof outer;
   h.page = { el, close: () => h.closed++ };
@@ -162,7 +166,7 @@ async function flag(s: Save, events: object[], place = 1): Promise<void> {
   await flush();
 }
 
-vi.stubGlobal('document', { getElementById: () => ({ querySelector: () => null }) });
+vi.stubGlobal('document', { getElementById: () => ({ querySelector: () => null }), createElement });
 beforeEach(() => {
   h.stored.length = 0;
   h.paid.length = 0;
@@ -175,6 +179,16 @@ beforeEach(() => {
 });
 
 describe('the tower’s page', () => {
+  it('has the cash in its head, before a floor and after it (X03, 8)', async () => {
+    const s = make();
+    await show(s);
+    expect(head.says).toBe('$10,000');
+    await ride();
+    await flag(s, all);
+    expect(s.cash).toBeGreaterThan(10_000);
+    expect(head.says).toBe(money(s.cash));
+  });
+
   it('has the next floor, its three stars, ten windows and one green button', async () => {
     await show(make({ s: '137' }));
     expect(body.innerHTML).toContain('Floor 4');
