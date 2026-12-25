@@ -4,22 +4,8 @@ import { PRIZE } from './sim/config';
 import { careerGear, DIVISIONS, stage, TIERS, VEHICLES } from './sim/ladder';
 import { parseSave } from './meta';
 import { pickDiv, reached } from './garageRules';
-import {
-  easeOf,
-  freeEdge,
-  freeOdds,
-  freeOpen,
-  freePay,
-  freeStakes,
-  purseOf,
-  scenes,
-  settleFree,
-  stakes,
-  STAKE_MIN,
-  STAKE_TOP,
-  FREE_BACK,
-  type Scene,
-} from './free';
+import { easeOf, freeEdge, freeOdds, freeOpen, freePay, settleFree, stakes, STAKE_MIN, FREE_BACK } from './free';
+import { freeStakes, purseOf, scenes, STAKE_TOP, type Scene } from './freeTracks';
 import { raceOpts } from './raceOpts';
 import { World } from './sim/world';
 
@@ -152,6 +138,57 @@ describe('the odds of a track', () => {
     for (let tier = 0; tier < TIERS.length; tier++)
       for (let div = 0; div < DIVISIONS.length; div++)
         expect(freeOdds(geared(div, tier), { div, tier })).toBeCloseTo(easeOf(1), 9);
+  });
+});
+
+describe('the garage the odds are read off (X04)', () => {
+  const S = { div: 2, tier: 1 };
+  const odds = (change: (s: ReturnType<typeof at>) => void): number => {
+    const save = geared(S.div, S.tier);
+    change(save);
+    return freeOdds(save, S);
+  };
+  const just = odds(() => {});
+
+  it('is everything the race takes: a point less of any upgrade pays more, a point more pays less', () => {
+    for (const k of ['top', 'steer', 'hp'] as const) {
+      expect(odds((s) => s.up[k]--)).toBeGreaterThan(just);
+      expect(odds((s) => s.up[k]++)).toBeLessThan(just);
+    }
+  });
+
+  it('counts the dents, which the race does too', () => {
+    const worn = odds((s) => (s.wear = 1));
+    expect(worn).toBeGreaterThan(just);
+    expect(odds((s) => (s.wear = 0.5))).toBeLessThan(worn);
+  });
+
+  it('counts nothing the race leaves out: the tuner and the lab', () => {
+    expect(odds((s) => (s.tune = { top: 3, steer: 3, hp: 3 }))).toBe(just);
+  });
+
+  it('pays a first ride with everything on it better in the last season than the ride the season asks for', () => {
+    // it wins 5 to 13 races in 200 there (scripts/free-odds.ts), and was paid 0.83 to 0.94
+    for (let div = 0; div < DIVISIONS.length; div++) {
+      const save = geared(div, 2);
+      const asked = freeOdds(save, { div, tier: 2 });
+      save.garage = { cur: 0, owned: [0] };
+      save.up = { top: 10, steer: 8, hp: 3 };
+      expect(freeOdds(save, { div, tier: 2 })).toBeGreaterThan(asked + 0.05);
+    }
+  });
+
+  it('never pays a better garage more than a worse one', () => {
+    for (let div = 0; div < DIVISIONS.length; div++) {
+      const save = geared(div, 1);
+      let last = Infinity;
+      for (let top = 0; top <= 10; top++) {
+        save.up.top = top;
+        const o = freeOdds(save, { div, tier: 1 });
+        expect(o).toBeLessThanOrEqual(last);
+        last = o;
+      }
+    }
   });
 });
 

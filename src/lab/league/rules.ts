@@ -102,13 +102,17 @@ export interface Done {
 /**
  * Count a race. It counts for the week `w` it set out in, as a rally run and a hunt do (§3.3.205): that is the week
  * its field and its group are of. Over the turn it is counted first and the week is paid after. A week paid
- * meanwhile (another tab) stays as it was paid: the race has its money and no more.
+ * meanwhile (another tab) stays as it was paid: the race has its money and no more. `g`: the group it was ridden in,
+ * where the week turns before it is counted (./flow.ts).
  */
-export function finish(save: Save, e: { w: number; div: number; place: number; pts: number; now: number }): Done {
+export function finish(
+  save: Save,
+  e: { w: number; g?: number; div: number; place: number; pts: number; now: number },
+): Done {
   const p = leagueOf(save);
   if (p.w < e.w) turn(save, e.now);
   if (p.w < e.w) enter(p, e.w);
-  const cash = racePay(p.g, e.div, e.place);
+  const cash = racePay(e.g ?? p.g, e.div, e.place);
   if (cash) give(save, { cash }, 'league.race');
   const pts = Math.max(0, Math.round(e.pts) || 0);
   const was = placeOf(p, e.now);
@@ -137,7 +141,9 @@ export const rules: Rules = {
   first(save: LabSave) {
     leagueOf(save);
   },
-  settle: (save, f) => turn(save as Save, f.now) ?? undefined,
+  // not back to a week gone by: `f.now` is from before a held clock went on (X04, ./flow.ts)
+  settle: (save, f) =>
+    leagueOf(save as Save).w > weekOf(f.now) ? undefined : (turn(save as Save, f.now) ?? undefined),
   dot(save, now) {
     if (!hasPart(save as Save, 'league')) return 0;
     const p = leagueOf(save);

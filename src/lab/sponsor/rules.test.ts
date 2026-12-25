@@ -154,6 +154,20 @@ describe('the day of a promotion', () => {
       }
     }
   });
+  it('goes by the furthest division reached, not by the one picked for the next cup (X04)', () => {
+    for (const [reborn, tier] of [
+      [0, 0],
+      [0, 2],
+      [2, 2],
+    ]) {
+      const s = Object.assign(at(reborn, tier, 4), { reach: 4 });
+      const far = firstPrize(s);
+      expect(far).toBe(Math.round(PRIZE[0] * stage(4, tier).prize * rebornPay(reborn)));
+      for (const div of [0, 1, 2, 3]) expect(firstPrize(Object.assign(s, { div })), `${tier}/${div}`).toBe(far);
+    }
+    // as far as he has come and no further: the divisions of the season he is in
+    expect(firstPrize(Object.assign(at(0, 1, 0), { reach: 2 }))).toBe(firstPrize(at(0, 1, 2)));
+  });
   it('starts no record for a career whose sponsors have not come yet, and reads a broken floor as none', () => {
     const s = at(0, 2, 4);
     delete s.lab.sponsor;

@@ -491,4 +491,7 @@ export const LATE: LateTable = {
   freeEase: 'Im lepsza maszyna jak na dany tor, tym mniej płaci.',
   // S216: a race above class D whose rules did not come
   labShort: 'Laboratorium się nie wczytało, a wyścig w twojej klasie go wymaga. Sprawdź połączenie i spróbuj ponownie.',
+  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
+  dayHeld: 'Nowy dzień po następnym wyścigu',
+  dayHeldWhy: 'Kalendarz czeka: minęło zbyt wiele dni bez wyścigu. Ukończ jeden, a nadrobi do dzisiaj.',
 };

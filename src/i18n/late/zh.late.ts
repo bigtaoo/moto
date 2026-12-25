@@ -487,4 +487,7 @@ export const LATE: LateTable = {
   freeEase: '车比赛道要求的越好，赔得越少。',
   // S216: a race above class D whose rules did not come
   labShort: '试验所没有加载出来，你这一档的比赛要用到它。请检查网络后再试。',
+  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
+  dayHeld: '再跑一场，日期才会往前走',
+  dayHeldWhy: '日历停住了：太多天没有比赛。跑完一场，它就会追上今天。',
 };

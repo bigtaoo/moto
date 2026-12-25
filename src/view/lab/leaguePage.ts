@@ -6,13 +6,13 @@
 import '../../style.league.css';
 import '../../style.gear.css';
 import '../../style.box.css';
-import { gameNow } from '../../clock';
+import { gameNow, holding } from '../../clock';
 import { cue } from '../../cues';
 import { money, num, ord, t } from '../../i18n';
 import { className, coreWord, loadWords, wordsOf } from '../../i18n/lab';
 import type { LeagueKey } from '../../i18n/lab/league/en.league';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
-import { loadLate } from '../../i18n/late';
+import { loadLate, tl } from '../../i18n/late';
 import { purse } from '../../lab/core/around';
 import type { Host } from '../../lab/core/dept';
 import { power } from '../../lab/core/power';
@@ -118,7 +118,7 @@ export function leagueHtml(save: Save, last: Last | null, done: R.Done | null, a
   const asks = askedFor(p.g);
   return `<div class="lglead">${done ? doneHtml(done) : ''}${last ? lastHtml(last) : ''}
       <div class="lghead">${badge(p.g)}<div><b>${groupName(p.g)}</b><span>${at ? `${place(at)} / ${FIELD}` : w('none')}</span><small>${weekEnds(p.w, now)}</small></div></div>
-      <div class="lgpower ${mine >= asks ? 'ok' : 'short'}"><span>${w('asks')} <b>${num(asks)}</b></span><span>${w('yours')} <b>${num(mine)}</b></span></div>
+      ${holding() ? `<div class="lgnote">${tl('dayHeldWhy')}</div>` : ''}<div class="lgpower ${mine >= asks ? 'ok' : 'short'}"><span>${w('asks')} <b>${num(asks)}</b></span><span>${w('yours')} <b>${num(mine)}</b></span></div>
       <button class="primary lggo">${w('go', { n: p.n + 1 })}</button>
       <div class="lgroad"><span>${classRoad(meet.div, cls, tier)} · ${className(cls)}</span><b>${w('win', { n: money(R.racePay(p.g, meet.div, 1)) })}</b></div>
       <div class="lgnote">${w('keep', { n: p.n, m: KEEP })}</div>

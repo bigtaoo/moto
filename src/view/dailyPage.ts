@@ -9,6 +9,7 @@ import { stage } from '../sim/ladder';
 import { rows, FIRST_WIN_PAY, CHALLENGE_PAY, type DailyRow } from '../daily';
 import { t, money, type Key } from '../i18n';
 import { tl } from '../i18n/late';
+import { holding } from '../clock';
 import { dayMult } from '../rewards';
 import { dailyRaceOpen } from '../dailyRace';
 import { rewardedReady } from '../platform';
@@ -57,7 +58,8 @@ export function dailyPage(save: Save): { done: number; of: number; race: boolean
     done: rs.filter((r) => r.done).length,
     of: rs.length,
     race: dr.race,
-    body: `<div class="daily">${rs.map((r) => plate(r, pay)).join('')}${win}</div>${dr.html}`,
+    // X04: the same challenges as days ago, and why
+    body: `${holding() ? `<p class="ptip">${tl('dayHeldWhy')}</p>` : ''}<div class="daily">${rs.map((r) => plate(r, pay)).join('')}${win}</div>${dr.html}`,
   };
 }
 

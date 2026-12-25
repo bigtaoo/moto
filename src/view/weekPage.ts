@@ -19,7 +19,7 @@ import { adStepHtml, adMendHtml, bindAds } from './adButtons';
 import { mendable, mendPrice, mendNow } from '../streakMend';
 import { cue } from '../cues';
 import '../style.collect.css';
-import { gameNow } from '../clock';
+import { gameNow, holding } from '../clock';
 
 /** The task's line: the seven the day's challenges share use the day's words. */
 const SHARED: Partial<Record<WKind, Key>> = {
@@ -102,7 +102,7 @@ export function calendarHtml(save: Save): string {
     const pay = Math.round(STREAK_PAY[Math.min(n, STREAK_PAY.length) - 1] * mult);
     return `<div class="cal ${cls}"><small>${tl('calDay', { n })}</small>${n < s.n ? icon('star') : n === s.n ? icon('flame') : ''}<b>+${money(pay)}</b></div>`;
   }).join('');
-  return `<div class="cuphead">${t('streakDay', { n: s.n })}</div>${mendHtml(save)}<div class="cals">${days}</div><p class="ptip">${tl('calTip')}</p>`;
+  return `<div class="cuphead">${t('streakDay', { n: s.n })}</div>${mendHtml(save)}<div class="cals">${days}</div><p class="ptip">${tl(holding() ? 'dayHeldWhy' : 'calTip')}</p>`;
 }
 
 /** T07: the run a missed day broke, and the two ways to put it back (src/streakMend.ts); nothing otherwise. */

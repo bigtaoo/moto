@@ -14,13 +14,15 @@ export const rec = (save: LabSave): Record<string, unknown> => part(save, 'spons
 const TITLE = stage(DIVISIONS.length - 1, TIERS.length - 1).prize;
 
 /**
- * What the division the player is in pays the winner of a cup race: every sum here is a share of it. A promotion
+ * What the furthest division reached this season pays the winner of a cup race: every sum here is a share of it. Not
+ * the one picked for the next cup, which changes at will (X04). A promotion
  * starts the seasons over, which would leave a sixth of it on the very day everything gets dearer, so it stays
  * where it was on that day (`keepPrize`) until the new class pays more (§3.3.208, §3.3.215); a save promoted before
  * that was kept, where the class before ended.
  */
 export const firstPrize = (save: LabSave): number => {
-  const now = Math.round(PRIZE[0] * stage(save.div, save.tier, save.endless).prize * rebornPay(save.reborn));
+  const div = Math.max(save.div, save.reach ?? 0);
+  const now = Math.round(PRIZE[0] * stage(div, save.tier, save.endless).prize * rebornPay(save.reborn));
   if (save.reborn <= 0) return now;
   // the growth simulator (scripts/grow/sponsor.ts) asks with the four numbers above and no record
   const kept = save.lab && hasPart(save, 'sponsor') ? count(rec(save).keep) : 0;

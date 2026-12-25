@@ -492,4 +492,7 @@ export const LATE: LateTable = {
   // S216: a race above class D whose rules did not come
   labShort:
     'El laboratorio no se ha cargado y una carrera de tu clase lo necesita. Revisa tu conexión e inténtalo de nuevo.',
+  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
+  dayHeld: 'Nuevo día tras tu próxima carrera',
+  dayHeldWhy: 'El calendario espera: han pasado demasiados días sin correr. Termina una carrera y se pondrá al día.',
 };

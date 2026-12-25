@@ -7,7 +7,8 @@
 // Usage: npx tsx scripts/free-streak.ts [wins] [cash]
 
 import { settleRace, type RaceSummary } from '../src/career';
-import { freeOdds, freePay, freeStakes, STAKES } from '../src/free';
+import { freeOdds, freePay, STAKES } from '../src/free';
+import { freeStakes } from '../src/freeTracks';
 import { reached } from '../src/garageRules';
 import { parseSave, type Save } from '../src/meta';
 import * as L from '../src/sim/ladder';

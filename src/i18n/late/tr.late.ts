@@ -491,4 +491,7 @@ export const LATE: LateTable = {
   // S216: a race above class D whose rules did not come
   labShort:
     'Çarpışma laboratuvarı yüklenemedi ve sınıfındaki yarış için gerekli. Bağlantını kontrol et ve tekrar dene.',
+  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
+  dayHeld: 'Yeni gün sonraki yarıştan sonra',
+  dayHeldWhy: 'Takvim bekliyor: yarışsız çok fazla gün geçti. Bir yarış bitir, bugüne yetişsin.',
 };

@@ -188,6 +188,33 @@ describe('no way round the ladder (§3.3.205)', () => {
     expect([lost.cup, officeOf(lost).on]).toEqual([newCup(), null]);
   });
 
+  it('gives back what a save written before §3.3.215 still knows, and a cup to go on with (X04)', () => {
+    const paper = { paper: 'exam' };
+    for (const [on, is] of [
+      [{ ...paper }, [DIVISIONS.length - 1, 0]], // before §3.3.205 neither was kept
+      [{ ...paper, div: 1, gate: 1 }, [1, 1]],
+    ] as const) {
+      const s = champion(0);
+      sit(s, 'exam', 1, lab);
+      Object.assign(s.lab.licence as object, { on: { ...on, races: s.races } });
+      const back = again(s);
+      expect([[back.div, back.gate], back.cup, officeOf(back).on]).toEqual([is, newCup(), null]);
+      // the version before had read it once already: the single race gone, the desk still waiting
+      const read = again(Object.assign(champion(0), { cup: newCup(), lab: s.lab }));
+      expect([[read.div, read.gate], read.cup, officeOf(read).on]).toEqual([is, newCup(), null]);
+    }
+  });
+
+  it('leaves a skipped cup asked for, and an exam already ridden past, as they are (X04)', () => {
+    const s = earned(1, { div: 2, reach: 2 });
+    Object.assign(s.lab.licence as object, { on: { paper: 'skip', races: s.races } });
+    expect(officeOf(again(s)).on).toMatchObject({ paper: 'skip' });
+    const past = champion(0, { div: 3 });
+    past.cup.race = 1;
+    Object.assign(past.lab.licence as object, { on: { paper: 'exam', races: past.races - 1, div: 0, gate: 1 } });
+    expect([again(past).div, again(past).cup.race]).toEqual([3, 1]);
+  });
+
   it('takes no broken cup back', () => {
     for (const cup of [undefined, null, 'x', {}, { race: 9, pts: ['a', -3] }, { race: 'z', pts: [0.5], of: 1 }]) {
       const s = champion(0);

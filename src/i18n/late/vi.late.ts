@@ -490,4 +490,7 @@ export const LATE: LateTable = {
   freeEase: 'Xe của bạn càng mạnh so với đường đua thì đường đó trả càng ít.',
   // S216: a race above class D whose rules did not come
   labShort: 'Viện va chạm chưa tải được, mà cuộc đua ở hạng của bạn cần có nó. Hãy kiểm tra kết nối và thử lại.',
+  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
+  dayHeld: 'Ngày mới sau chặng đua tới',
+  dayHeldWhy: 'Lịch đang chờ: đã quá nhiều ngày không đua. Hoàn thành một chặng là lịch theo kịp hôm nay.',
 };

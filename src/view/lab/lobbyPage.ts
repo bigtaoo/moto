@@ -14,9 +14,9 @@
 
 import '../../style.lobby.css';
 import { load } from '../../lazy';
-import { gameNow } from '../../clock';
+import { gameNow, holding } from '../../clock';
 import { t, num } from '../../i18n';
-import { loadLate } from '../../i18n/late';
+import { loadLate, tl } from '../../i18n/late';
 import { coreWord, loadWords, wordsOf } from '../../i18n/lab';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { DeptId, Host, Shell, StripModule } from '../../lab/core/dept';
@@ -164,8 +164,18 @@ function fillStrips(body: HTMLElement, l: Lab, save: Save, on: TitleCardActions,
     }
 }
 
+/** X04: with the clock held (src/clock.ts) the Race sign's one line says what lets it go, in place of the race
+ *  that is next: here, because these words are not in the first screen's code. */
+function sayHeld(on: TitleCardActions): void {
+  void loadLate().then(() => {
+    const best = document.getElementById('best');
+    if (best && on.onTitle() && holding()) best.textContent = tl('dayHeld');
+  });
+}
+
 /** Draw the page's body (again, when the card is drawn again under it). */
 export function refillLobby(save: Save, on: TitleCardActions, redraw: () => void): void {
+  if (holding()) sayHeld(on);
   if (!open?.el.isConnected) {
     open = null;
     return;

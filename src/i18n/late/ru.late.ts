@@ -491,4 +491,7 @@ export const LATE: LateTable = {
   freeEase: 'Чем сильнее машина для этой трассы, тем меньше она платит.',
   // S216: a race above class D whose rules did not come
   labShort: 'Краш-лаб не загрузился, а без него гонку в твоём классе не начать. Проверь соединение и попробуй снова.',
+  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
+  dayHeld: 'Новый день — после гонки',
+  dayHeldWhy: 'Календарь ждёт: слишком много дней прошло без гонок. Закончи одну, и он догонит сегодняшний день.',
 };

@@ -129,8 +129,8 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   wireCard(info, save, on, redraw);
   onSelling(redraw); // T13: the bag appears when the launch's catalog read finds something to sell
   void recheck(performance.now()); // §3.3.135: and a read that failed is tried again here, now and then
-  lobby?.refillLobby(save, on, redraw);
-  if (save.races > 0) void lobbyCode(false); // quietly, so the tap finds it there
+  // quietly, so the tap finds it there; X04: and it says on the Race sign that the clock is held
+  if (save.races > 0) void lobbyCode(false).then((m) => m?.refillLobby(save, on, redraw));
   if (labOpen(save)) void labDot(save, info);
   welcomeCheck(save, on.app, redraw);
   giftCheck(save, on.app, redraw); // S19: tomorrow's gift, on the day it is good

@@ -213,7 +213,12 @@ describe('save versions', () => {
     });
 
     it('missing or broken counts: the larger believable one, and never less than nothing', () => {
-      const played = (o: object) => (parseSave(JSON.stringify({ v: 6, ...o })).lab.core as { played: number }).played;
+      const played = (o: object) =>
+        (
+          parseSave(JSON.stringify({ v: 6, ...o })).lab.core as {
+            played: number;
+          }
+        ).played;
       expect(played({})).toBe(0);
       expect(played({ races: 25 })).toBe(25);
       expect(played({ races: 25, played: 'junk' })).toBe(25);
@@ -253,4 +258,13 @@ describe('save versions', () => {
     expect(readSave('"text"').ok).toBe(false);
     expect(readSave('{"cash":"junk"}')).toMatchObject({ ok: true, save: { cash: 0 } });
   });
+});
+
+// X04: a count that reads as 1e300 made the rivals' speed, and every price built on it, infinite.
+it('caps the titles past the last season, and leaves those anybody can have', () => {
+  const read = (endless: unknown) =>
+    parseSave(JSON.stringify({ v: SAVE_V, races: 90, tier: 2, div: 4, endless })).endless;
+  for (const n of [0, 1, 37, 999]) expect(read(n)).toBe(n);
+  for (const n of [1000, 1e9, 1e300]) expect(read(n)).toBe(999);
+  for (const n of [-3, 'x', null, {}]) expect(read(n)).toBe(0);
 });

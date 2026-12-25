@@ -488,4 +488,7 @@ export const LATE: LateTable = {
   freeEase: '탈것이 코스에 비해 좋을수록 배당이 낮아진다.',
   // S216: a race above class D whose rules did not come
   labShort: '충돌 연구소를 불러오지 못했습니다. 지금 등급의 레이스에는 꼭 필요합니다. 연결을 확인하고 다시 시도하세요.',
+  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
+  dayHeld: '다음 경기 후 날짜가 넘어갑니다',
+  dayHeldWhy: '달력이 멈춰 있습니다. 경기 없이 지난 날이 너무 많습니다. 한 경기를 마치면 오늘 날짜로 맞춰집니다.',
 };

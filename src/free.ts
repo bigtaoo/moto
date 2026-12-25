@@ -4,36 +4,19 @@
 // 3.3.69: until this there was no way at all to decide which of the fifteen stages to ride; the cup said
 // where you went, and a stage you liked was gone the moment its cup was won.
 
-import { PRIZE } from './sim/config';
 import * as L from './sim/ladder';
-import { NEW_ROADS, OLD_ROADS } from './sim/roads';
 import type { World } from './sim/world';
 import type { Mutator } from './sim/fun';
 import type { WeaponKind } from './sim/config';
 import type { Save } from './meta';
 import { isOpen } from './opens';
 import { reached } from './garageRules';
-import { stageLabel, stageName } from './names';
-import { rebornPay } from './career';
+import { fitted } from './tune';
+import { stageLabel } from './names';
 import type { DayOut } from './tomorrow';
 import type { LabEnd } from './lab/core/run';
-import type { SimEvent, WorldOpts } from './sim/types';
+import type { SimEvent, Upgrades, WorldOpts } from './sim/types';
 import type { SideCtx } from './sideRaces';
-
-/** A track the player can ride: a division of a season they have been in. */
-export interface Scene {
-  div: number;
-  tier: number;
-  /** G18a: a licence class's road, by its id (src/sim/roads.ts), ridden at the division's own pace. */
-  road?: number;
-  name: string;
-  /** The stage's purse, against which the odds are set. */
-  prize: number;
-  /** The odds the stake is paid at here, 1 at most (`freeOdds`). */
-  edge: number;
-  /** This is the stage the cup is at. */
-  here: boolean;
-}
 
 /** A picked track and what was staked on it. */
 export interface Free {
@@ -108,9 +91,19 @@ const OUTGROWN = 1.3;
  */
 export const easeOf = (r: number): number => 1 - (1 - EVEN) * Math.max(0, Math.min(1, (r - FULL) / (OUTGROWN - FULL)));
 
-/** A garage in m/s of top speed over the first ride's: a free race takes nothing of the lab's (src/raceOpts.ts), so
- *  its "power" is the ride and the engine. One is added to both sides, for a first stage that asks for none. */
-const pace = (vehicle: number, top: number): number => 1 + L.VEHICLES[vehicle].top + top * L.UPGRADE_STEP.top;
+/**
+ * A garage in m/s of top speed over the first ride's: all that a free race takes of it (src/raceOpts.ts), which is
+ * the ride and the three upgrades less its dents, and nothing of the tuner's or the lab's. What a point of the rest
+ * is worth in top speed is what it did for a bot's wins (X04, scripts/free-odds.ts): steering next to nothing. One
+ * is added to both sides, for a first stage that asks for none.
+ */
+function pace(vehicle: number, up: Upgrades): number {
+  const v = L.VEHICLES[vehicle];
+  const by = L.UPGRADE_STEP;
+  return (
+    1 + v.top + up.top * by.top + 0.3 * v.accel + 0.1 * (v.steer + up.steer * by.steer) + 0.4 * (v.hp + up.hp * by.hp)
+  );
+}
 
 /** The odds a stake is paid at on a track: its purse against that of the furthest division reached (not the one
  *  picked for the next cup, which the garage moves back at will), and the ride against what the track asks. */
@@ -119,43 +112,8 @@ export function freeOdds(save: Save, s: Pick<Free, 'div' | 'tier' | 'road'>): nu
   const asks = L.careerGear(s.div, s.tier);
   return (
     freeEdge(L.stage(s.div, s.tier, plus, 0, s.road).prize, L.stage(reached(save), save.tier, save.endless).prize) *
-    easeOf(pace(save.garage.cur, save.up.top) / (pace(asks.vehicle, asks.up.top) + plus * L.ENDLESS.top))
+    easeOf(pace(save.garage.cur, fitted(save, true)) / (pace(asks.vehicle, asks.up) + plus * L.ENDLESS.top))
   );
-}
-
-/** Every track open to the player: all of an earlier season, and this one as far as they have got; and in each of
- *  those seasons the roads the licence has brought so far (G18a), from the harbour in class C to the proving ground in SS (G18b). */
-export function scenes(save: Save): Scene[] {
-  const out: Scene[] = [];
-  for (let tier = 0; tier <= save.tier; tier++) {
-    const last = tier < save.tier ? L.DIVISIONS.length - 1 : reached(save);
-    for (let div = 0; div <= last; div++) {
-      const st = L.stage(div, tier, tier === save.tier ? save.endless : 0);
-      out.push({
-        div,
-        tier,
-        name: stageName(div, tier, tier === save.tier ? save.endless : 0),
-        prize: st.prize,
-        edge: freeOdds(save, { div, tier }),
-        here: tier === save.tier && div === save.div,
-      });
-    }
-    const plus = tier === save.tier ? save.endless : 0;
-    for (let i = 0; i < Math.min(NEW_ROADS.length, save.reborn); i++) {
-      const road = OLD_ROADS + i;
-      const { prize } = L.stage(0, tier, plus, 0, road);
-      out.push({
-        div: 0,
-        tier,
-        road,
-        name: stageName(0, tier, plus, 0, road),
-        prize,
-        edge: freeOdds(save, { div: 0, tier, road }),
-        here: false,
-      });
-    }
-  }
-  return out;
 }
 
 /** The share of the player's cash each stake is, and the least one worth taking. The small one is a
@@ -169,18 +127,6 @@ export const stakes = (cash: number): number[] =>
   STAKES.map((p) => Math.max(STAKE_MIN, Math.round((cash * p) / 100) * 100)).filter(
     (s, i, a) => s <= cash && a.indexOf(s) === i,
   );
-
-/** First place's prize money at the furthest division reached this season, in the player's class. */
-export const purseOf = (save: Save): number =>
-  Math.round(PRIZE[0] * L.stage(reached(save), save.tier, save.endless).prize * rebornPay(save.reborn));
-
-/** The most a free race takes, in those prizes. A share of the cash alone had no end: twenty wins in a row were
- *  worth thirty-eight times the money, whatever the career paid (§3.3.215). */
-export const STAKE_TOP = 1.5;
-
-/** The stakes a free race offers: of the cash, or of as much of it as makes the biggest one STAKE_TOP prizes. */
-export const freeStakes = (save: Save): number[] =>
-  stakes(Math.min(save.cash, (STAKE_TOP * purseOf(save)) / STAKES[STAKES.length - 1]));
 
 /** What a place gives back, as a multiple of the stake. Below third the stake is gone. */
 export const FREE_BACK = [1.8, 1.1, 0.7];

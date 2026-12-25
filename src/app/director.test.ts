@@ -17,7 +17,13 @@ const h = vi.hoisted(() => ({
     moments: { score: number };
     falls: number;
   },
-  result: null as null | { place: number; league: { race: number }; earned: number; doubled: boolean; ach: unknown[] },
+  result: null as null | {
+    place: number;
+    league: { race: number };
+    earned: number;
+    doubled: boolean;
+    ach: unknown[];
+  },
   shown: null as null | Record<string, () => void>,
   menu: null as unknown,
   rewarded: true,
@@ -309,6 +315,20 @@ describe('director', () => {
     expect(h.log).toEqual([]);
     // the menu says what it takes, and that there is not enough
     expect(h.menu).toMatchObject({ again: { stake: 500, ok: false } });
+  });
+
+  it('a stake there is no longer the cash for once the cover is down is not taken, and the race is not begun (X04)', () => {
+    const { d, app, save } = make();
+    save.cash = 1200;
+    d.flow.stake(save, { div: 0, tier: 0, stake: 500 });
+    d.startRace();
+    d.setPaused(true);
+    h.log.length = 0;
+    d.restart();
+    save.cash = 300; // spent, or another device's save came in, while the cover fell
+    painted(app);
+    expect([save.cash, d.flow.screen, d.flow.paused]).toEqual([300, 'race', true]);
+    expect(h.log).not.toContain('build');
   });
 
   it('a free race with nothing on it, and the cup, begin again for nothing', () => {

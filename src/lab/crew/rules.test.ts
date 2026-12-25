@@ -247,6 +247,20 @@ describe('the posts', () => {
     expect(assign(s, 0, 'sup0')).toBe(false);
     expect(assign(make(), 0, 'wing')).toBe(false);
   });
+
+  it('keeps Mate on the wing: no chair takes him, he is not sent off it, and what is refused changes nothing (X04)', () => {
+    for (const crew of [
+      { signed: [1, 2], mate: true, wing: 0, sup: [1, 0] },
+      { signed: [1, 2], mate: true, wing: 2, sup: [1, 0] },
+    ])
+      for (const post of ['sup0', 'sup1', null] as const) {
+        const s = make({ crew });
+        const was = JSON.stringify(s);
+        expect(assign(s, 0, post), String(post)).toBe(false);
+        expect(JSON.stringify(s)).toBe(was);
+        expect(postOf(s, 1)).toBe('sup0');
+      }
+  });
 });
 
 describe('support', () => {

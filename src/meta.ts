@@ -253,10 +253,11 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
   try {
     const s = migrate(parsed as RawSave) as Partial<Save>;
     // a reload drops an exam not ridden yet: the cup it broke off goes on (src/lab/licence/rules.ts `callOff`)
+    // X04: or, where an older version kept no cup, a new one
     const desk: { on?: unknown } = rec(rec(s.lab).licence);
-    const { cup: broke, div: at, gate } = rec(desk.on) as Partial<Save>;
-    if (s.cup?.of === 1 && broke) {
-      Object.assign(s, { cup: broke, div: at, gate });
+    const on = rec(desk.on) as Partial<Save> & { paper?: unknown };
+    if (on.paper === 'exam' && (s.cup?.of === 1 || on.races === s.races)) {
+      Object.assign(s, { cup: on.cup, div: on.div ?? s.div, gate: on.gate ?? s.gate });
       desk.on = null;
     }
     const cup = readCup(s.cup);
@@ -311,7 +312,7 @@ export function readSave(raw: string | null): { save: Save; ok: boolean } {
       cup,
       titles: count(s.titles),
       gate: Math.min(GATE_AT - 1, count(s.gate)),
-      endless: count(s.endless),
+      endless: Math.min(999, count(s.endless)),
       feud: readFeud(s.feud),
       tier: Math.max(0, Math.min(TIERS.length - 1, Math.floor(num(s.tier)))),
       garage: { cur: owned.includes(cur) ? cur : 0, owned },

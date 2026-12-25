@@ -180,8 +180,8 @@ export class Director {
     const from = this.flow.screen;
     const wait = shift || this.flow.lab ? this.over.rules() : null;
     this.cover.cut(() => {
-      if (this.flow.screen !== from) return; // the race ended, or the page was left, while it waited
-      if (this.short(shift)) return;
+      if (this.flow.screen !== from) return; // the race ended, or the page was left, while it waited; X04: nor a stake there is no cash for
+      if (this.short(shift) || (placement === 'restart' && this.flow.staked(this.save)?.ok === false)) return;
       if (this.save.races > FIRST_CUP && this.save.mon.noAds !== true) platform.interstitial(placement);
       this.setPaused(false); // the pause menu's restart: the race behind the cover stays still until it goes
       this.flow.again(shift);

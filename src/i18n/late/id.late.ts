@@ -491,4 +491,8 @@ export const LATE: LateTable = {
   freeEase: 'Makin unggul kendaraanmu di suatu trek, makin kecil bayarannya.',
   // S216: a race above class D whose rules did not come
   labShort: 'Lab Tabrak gagal dimuat, padahal balapan di kelasmu membutuhkannya. Periksa koneksi lalu coba lagi.',
+  // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
+  dayHeld: 'Hari baru setelah balapan berikutnya',
+  dayHeldWhy:
+    'Kalender menunggu: terlalu banyak hari lewat tanpa balapan. Selesaikan satu dan kalender menyusul ke hari ini.',
 };

@@ -1,10 +1,11 @@
 // G20: the league's page, the way from it into a race and back, and the results card's line: one green button at
 // a time, the board around the player, and in every language the word that the others are AI dummies.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { primeClock, resetClock } from '../../clock';
 import { type Free, freeHook } from '../../free';
 import { money } from '../../i18n';
 import { loadWords } from '../../i18n/lab';
-import { loadLate } from '../../i18n/late';
+import { loadLate, tl } from '../../i18n/late';
 import type { RowCtx } from '../../lab/core/dept';
 import { leagueOf } from '../../lab/league/state';
 import { GROUPS } from '../../lab/league/table';
@@ -143,6 +144,15 @@ describe('the league’s page', () => {
     await flag(s);
     expect(s.cash).toBeGreaterThan(1000);
     expect(head.says).toBe(money(s.cash));
+  });
+
+  it('says why the week does not turn while the clock is held, and nothing of it otherwise (X04)', async () => {
+    await show(make());
+    expect(body.innerHTML).not.toContain(tl('dayHeldWhy'));
+    primeClock(Math.floor(Date.now() / 86_400_000) - 2, 0);
+    await show(make());
+    expect(body.innerHTML).toContain(tl('dayHeldWhy'));
+    resetClock();
   });
 
   it('has the group, one green button, the lines around the player, and all twenty when asked', async () => {
