@@ -8,6 +8,7 @@ import { DAILY_PAY } from '../../src/dailyRace';
 import { dayMult } from '../../src/rewards';
 import { shiftPay } from '../../src/shift';
 import { GRUDGE_BONUS, KO_BONUS, PRIZE, SHOVE_BONUS } from '../../src/sim/config';
+import { MUTATOR } from '../../src/sim/fun';
 import { stage } from '../../src/sim/ladder';
 
 const RUNNERS = PRIZE.length - 1;
@@ -33,11 +34,18 @@ export interface CupRace {
   kos: number;
   shoves: number;
   grudge: number;
+  /** Which race of its cup, from 0; -1 for one that is in none: an exam, a skip, a first-timer's. */
+  race: number;
 }
 
 /** A cup race. Fines and what a feud pays are left out: a few dollars each way, and nothing here knows of them. */
 export const cupPay = (r: CupRace): number =>
-  Math.round(PRIZE[r.place - 1] * cellPrize(r.div, r.tier, r.plus) * rebornPay(r.cls)) +
+  Math.round(
+    PRIZE[r.place - 1] *
+      cellPrize(r.div, r.tier, r.plus) *
+      (r.race === MUTATOR.race ? MUTATOR.prize : 1) * // the week's own race (src/cup.ts `purseUp`)
+      rebornPay(r.cls),
+  ) +
   r.kos * KO_BONUS +
   r.shoves * SHOVE_BONUS +
   r.grudge * GRUDGE_BONUS;
@@ -47,8 +55,10 @@ export const cupPay = (r: CupRace): number =>
 export interface Today {
   daily: Daily;
   raced: boolean;
+  /** Ads watched, by slot. */
+  ads: Record<string, number>;
 }
-export const newToday = (day: number): Today => ({ daily: newDaily(day), raced: false });
+export const newToday = (day: number): Today => ({ daily: newDaily(day), raced: false, ads: {} });
 
 /** The day's challenges a cup race finished, and the first win. */
 export function dailyPay(t: Today, r: RaceStats & { tier: number; div: number; plus: number }): number {

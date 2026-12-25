@@ -24,7 +24,7 @@ export const REP_GIFT = { paint: 3, hat: 6, title: TOP_REP } as const;
 
 /** Idle pay: this share of the division's first prize an hour, up to so many hours, and more for each level of
  *  reputation with anybody. */
-export const IDLE = { share: 0.04, hours: 8, perRep: 0.02 } as const;
+export const IDLE = { share: 0.02, hours: 8, perRep: 0.02 } as const;
 export const idlePay = (first: number, hours: number, reps: number): number =>
   Math.floor(first * IDLE.share * hours * (1 + IDLE.perRep * reps));
 
@@ -53,7 +53,7 @@ export type Extra = 'iron' | 'cards' | 'data';
 const EXTRAS: readonly Extra[] = ['iron', 'cards', 'data'];
 export const EXTRA = { cards: 3, data: 20 } as const;
 /** Cash of a contract by its size, in first prizes. */
-export const PAYS = [0.6, 0.8, 1] as const;
+export const PAYS = [0.45, 0.6, 0.75] as const;
 
 export interface Deal {
   k: DealKind;
@@ -70,7 +70,7 @@ export interface Deal {
 export const goalOf = (d: Deal): number => GOALS[d.k][d.z];
 
 /** Contracts on the board, and new ones a day. A swap starts at this share of a first prize and doubles. */
-export const BOARD = { slots: 3, perDay: 6, swap: 0.15 } as const;
+export const BOARD = { slots: 3, perDay: 5, swap: 0.15 } as const;
 export const swapPrice = (first: number, swaps: number): number =>
   Math.max(10, Math.round(climb(first * BOARD.swap, 2, swaps, 20) / 10) * 10);
 

@@ -124,7 +124,7 @@ function ride(p: Parcel): Sum {
 
 /** The mean attack, defence and top speed of the simulator's eight lives over the cup races they ride in a cell. */
 function reached(classes: number[]): Cell[] {
-  const who = player(1, 150 * PER_HOUR);
+  const who = player(150 * PER_HOUR);
   const every = Array.from({ length: who.races + 1 }, (_, i) => i);
   const has = new Set(DEPTS.map((d) => d.dir));
   const outcomes = new Outcomes();

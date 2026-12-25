@@ -80,7 +80,7 @@ export const gearDept: Dept = {
     if (!g.gear) return;
     const m = gear(s);
     for (let k = 0; k < g.gear; k++) {
-      const sure = k === 0 ? (g.sure ?? 0) : 0;
+      const sure = g.sure ?? 0;
       const q = Math.max(sure, Math.floor(DROPS[Math.min(s.cls, g.cls ?? s.cls)] + s.rng()));
       m.fell++;
       m.worth += 3 ** q;

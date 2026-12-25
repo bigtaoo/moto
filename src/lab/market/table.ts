@@ -13,7 +13,7 @@ export const FREE_CASH = 150;
 export const LOT = 6;
 
 /** A lot of cards, a piece of gear, an iron crate, a look. */
-export const PRICE = { cards: 550, gear: 2000, iron: 2700, look: 1200 } as const;
+export const PRICE = { cards: 375, gear: 2000, iron: 2700, look: 1200 } as const;
 
 /** New goods for money: the day's first time, and how much dearer every time after it is. */
 export const REDRAW = 700;

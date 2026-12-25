@@ -2,6 +2,7 @@
 // about as fast as the fastest of those, and told apart by their knack (src/sim/rideKnacks.ts) rather than by
 // more speed. In a table of their own; ladder.ts puts them at the end of VEHICLES, so their numbers are 6 to 11.
 
+import { CLASS_PRICE } from './classes';
 import type { Vehicle } from './ladder';
 
 /**
@@ -19,10 +20,10 @@ const BASE = 30_000;
 /** No season opens these: a rung past the last one, so everything that asks the career's ladder leaves them out. */
 const NEVER = 99;
 
-const ride = (name: string, cls: number, level: number, n: [number, number, number, number], perk: RidePerk) =>
+const ride = (name: string, cls: number, n: [number, number, number, number], perk: RidePerk) =>
   ({
     name,
-    price: Math.round(BASE * level),
+    price: Math.round(BASE * CLASS_PRICE[cls]),
     rung: NEVER,
     cls,
     top: n[0],
@@ -35,10 +36,10 @@ const ride = (name: string, cls: number, level: number, n: [number, number, numb
 
 /** `cls`: the licence class that opens it (classes.ts), and that class's price level. */
 export const NEW_RIDES: readonly Vehicle[] = [
-  ride('Lawn Mower', 1, 1.8, [6.4, 0.4, 2, 2.5], 'mow'),
-  ride('Luggage Trolley', 1, 1.8, [6.5, 0, 1, 2.5], 'bags'),
-  ride('Hospital Bed', 2, 3, [6.5, 0, 2, 2.5], 'drip'),
-  ride('Bumper Car', 3, 5, [6.6, 0.8, 2, 3], 'bumper'),
-  ride('Inflatable Duck', 4, 8.5, [6.7, 1.2, 1, 2.5], 'bounce'),
-  ride('Test Sled', 6, 23, [6.9, 0.6, 2, 3], 'launch'),
+  ride('Lawn Mower', 1, [6.4, 0.4, 2, 2.5], 'mow'),
+  ride('Luggage Trolley', 1, [6.5, 0, 1, 2.5], 'bags'),
+  ride('Hospital Bed', 2, [6.5, 0, 2, 2.5], 'drip'),
+  ride('Bumper Car', 3, [6.6, 0.8, 2, 3], 'bumper'),
+  ride('Inflatable Duck', 4, [6.7, 1.2, 1, 2.5], 'bounce'),
+  ride('Test Sled', 6, [6.9, 0.6, 2, 3], 'launch'),
 ];

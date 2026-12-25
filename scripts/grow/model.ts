@@ -3,6 +3,7 @@
 // them from the probe table. Same seed, same player, same departments: the same life, to the digit.
 
 import type { Today } from './pay';
+import { DOUBLE_CAP, LAB_AD_CAP } from '../../src/adCap';
 import { rebornPay } from '../../src/career';
 import { CLASS_PRICE } from '../../src/lab/core/price';
 import type { Outcomes } from './outcome';
@@ -16,11 +17,31 @@ export const PRICE = CLASS_PRICE;
 
 export type Kind = 'main' | 'rally' | 'tower' | 'league' | 'hunt' | 'free';
 
+/** The ads a player who takes every one of them watches in a day (src/adCap.ts); the dummy's launch is not modelled. */
+export type Ad = 'double_cash' | 'box_all' | 'idle_double' | 'market_draw';
+
 export interface Player {
   name: string;
   /** Races a day, in full races. */
   perDay: number;
   races: number;
+  /** Rides nothing but the career's cups. */
+  cups?: boolean;
+  /** Takes every ad that pays, up to the day's cap. */
+  ads?: boolean;
+  /** Buys the dearest thing they can pay for, not the cheapest. */
+  dear?: boolean;
+}
+
+/** Whether there is one more of `slot` to watch today, for a player who does. */
+export const watching = (s: State, slot: Ad): boolean =>
+  !!s.who.ads && (s.today.ads[slot] ?? 0) < (slot === 'double_cash' ? DOUBLE_CAP[slot] : LAB_AD_CAP[slot]);
+
+/** The same, and if there is, it is watched. */
+export function watchAd(s: State, slot: Ad): boolean {
+  if (!watching(s, slot)) return false;
+  s.today.ads[slot] = (s.today.ads[slot] ?? 0) + 1;
+  return true;
 }
 
 /** One finished run of any mode, as its departments see it. */
@@ -28,6 +49,8 @@ export interface Race {
   kind: Kind;
   /** Its length in full races: a rally stage 0.6, a tower floor 0.4. */
   weight: number;
+  /** What it counts for of a cup race in xp, data and boxes, as the game hands it over (`Finish.share`). */
+  share: number;
   cls: number;
   tier: number;
   div: number;
@@ -35,10 +58,14 @@ export interface Race {
   place: number;
   kos: number;
   falls: number;
+  /** Of those, the ones a rival's blow did: what dents the ride. */
+  downs: number;
   near: number;
   shoves: number;
   /** The one race of an exam or a skipped cup. */
   one: 'exam' | 'skip' | '';
+  /** Which race of its cup, from 0; -1 for one that is in none. */
+  leg: number;
   /** A race of the career's cups, an old cup ridden again too. */
   cup: boolean;
   /** The longest chain of knockdowns, and grudges settled. */
@@ -58,7 +85,7 @@ export interface Gift {
   /** The cards are for the ride in use. */
   mine?: boolean;
   gear?: number;
-  /** The first of them is of this quality at least, for the slot that needs it most (a champion's, src/lab/box/rules.ts). */
+  /** Each is of this quality at least, for the slot that needs it most (src/lab/box/title.ts). */
   sure?: number;
   /** The gear's class; the player's own if left out. */
   cls?: number;
@@ -104,6 +131,7 @@ export interface Line {
 /** One run a side mode offers now. */
 export interface Offer {
   weight: number;
+  share: number;
   cls: number;
   tier: number;
   div: number;

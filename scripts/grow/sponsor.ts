@@ -25,7 +25,7 @@ import type { LabSave } from '../../src/lab/core/dept';
 import { firstPrize } from '../../src/lab/sponsor/record';
 import { DEPT_AT } from '../../src/opens';
 import { level } from './archive';
-import { bonus, type Dept, earn, give, news, own, type Race, type State } from './model';
+import { bonus, type Dept, earn, give, news, own, type Race, type State, watchAd } from './model';
 
 interface Mine {
   done: number[];
@@ -86,7 +86,8 @@ export const sponsor: Dept = {
     fill(s, m);
     // a short day has its idle hours twice: the tab is closed between visits
     const fills = s.who.perDay > 20 ? 1 : 2;
-    earn(s, '挂机', fills * idlePay(first(s), IDLE.hours + bonus(s).idleH, reps(m)));
+    const one = idlePay(first(s), IDLE.hours + bonus(s).idleH, reps(m));
+    for (let i = 0; i < fills; i++) earn(s, '挂机', one * (watchAd(s, 'idle_double') ? 2 : 1));
   },
   race(s, r) {
     const m = own<Mine>(s, 'sponsor');

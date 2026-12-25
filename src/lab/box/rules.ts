@@ -10,11 +10,11 @@ import { BOX_KINDS, type BoxKind, coreOf, hasPart } from '../core/state';
 import { give, type Purse, takeBoxes } from '../core/wallet';
 import { classOf } from '../core/price';
 import { grantPieces } from '../gear/grant';
-import { type Piece, roll, unpack } from '../gear/piece';
-import { barestSlot } from '../gear/store';
+import { type Piece, unpack } from '../gear/piece';
 import { type Bay, bayOf, newSeed, type Out } from './bay';
 import { draw, type Env, rideCard, worth } from './draw';
-import { BEST_FIRST, EVERY, SIDE_RACE, titleQuality } from './table';
+import { BEST_FIRST, EVERY, SIDE_RACE, titlePieces } from './table';
+import { titleGear } from './title';
 
 export type Boxes = Partial<Record<BoxKind, number>>;
 
@@ -39,12 +39,6 @@ function cupBoxes(save: Save, f: Finish, b: Bay): Boxes {
   const moved = save.div !== f.w.divIndex;
   const title = save.titles > b.titles || (moved && f.w.divIndex === DIVISIONS.length - 1);
   return title ? { iron: 1, safe: 1 } : moved || save.gate > 0 ? { iron: 1 } : {};
-}
-
-/** The piece of gear a title brings. Before the gear store opens nothing says which slot it should be for. */
-function titlePiece(save: Save): Piece {
-  const cls = classOf(save);
-  return roll(cls, Math.random, { q: titleQuality(cls), slot: cls ? barestSlot(save) : undefined });
 }
 
 /** The crate on the bench, the best of those waiting first; null: there is none. True in `fresh`: it was opened
@@ -123,7 +117,7 @@ export const rules: Rules = {
     const paper = Math.floor(b.toward / EVERY);
     b.toward -= paper * EVERY;
     if (paper || won.iron) give(save, { boxes: { ...won, paper } }, 'box');
-    if (won.safe) grantPieces(save, [titlePiece(save)], 'box.title');
+    if (won.safe) titleGear(save, titlePieces(classOf(save), f.w?.div.tier ?? 0), 'box.title');
     collect(save);
   },
   dot: (s) => waiting(s as Save),

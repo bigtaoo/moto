@@ -37,7 +37,7 @@ export const TOP_LEVEL_WAS = 100;
 /** How far each licence class lets a slot go. */
 export const LEVELS = [40, 100, 175, 240, 310, 380, TOP_LEVEL];
 /** Level n costs a sixteenth of this times n, up to 1.4 times that at the top, at the price of the class the level is
- *  in; and a quarter of it at the first of a class's levels, 1.75 times at its last (./piece.ts `levelPrice`). */
+ *  in; and a tenth of it at the first of a class's levels, 1.9 times at its last (./piece.ts `levelPrice`). */
 export const ENHANCE = 66;
 /** What a level adds to the main number of the first four slots, permille of it. */
 export const PER_LEVEL = 5;
@@ -95,13 +95,13 @@ export const LINES = [
 export type LineId = (typeof LINES)[number]['id'];
 
 /** Rolling one line again, at the player's class price; each time on the same piece it costs this much more. */
-export const REROLL = 800;
-export const REROLL_GROWS = 1.25;
+export const REROLL = 375;
+export const REROLL_GROWS = 1.2;
 
 // ---- where it comes from and where it goes
 
 /** What falls, by the class of the content: 1.4 is a quality 1, or a 2 four times in ten. */
-export const DROPS = [0, 0, 0.6, 1.2, 1.4, 1.75, 2.8];
+export const DROPS = [0, 0, 0.25, 0.4, 0.9, 1.4, 2.8];
 /** Pieces the backpack holds, before the dummy's level adds to it (src/lab/archive/levels.ts). */
 export const BAG = 40;
 /** Pieces that may wait outside it; past that they are merged where they lie, and nothing is lost by it. */

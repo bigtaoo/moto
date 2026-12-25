@@ -63,7 +63,7 @@ export const researchDept: Dept = {
     // the model's counts are already cut to the length of the race; the game's are not
     const whole = (n: number) => n / r.weight;
     const deeds = { falls: whole(r.falls), kos: whole(r.kos), shoves: whole(r.shoves), near: whole(r.near) };
-    addData(s, dataFor(deeds, r.weight, 1000 * bonus(s).data));
+    addData(s, dataFor(deeds, r.share, 1000 * bonus(s).data));
   },
   power(s) {
     const m = research(s);

@@ -32,7 +32,7 @@ vi.mock('../../weekly', async (real) => {
 const { rules, take, swapDeal, countsOf } = await import('./rules');
 const { boardAt, swap, swapCost } = await import('./board');
 const { dealsOf, doneBy, firstPrize, reps } = await import('./record');
-const { BOARD, EXTRA } = await import('./terms');
+const { BOARD, EXTRA, PAYS } = await import('./terms');
 const { cashOf } = await import('./pay');
 const { tallyRace } = await import('../../raceTally');
 type Note = import('./rules').Note;
@@ -181,7 +181,7 @@ describe('a contract done', () => {
     const s = saved({ ...today, deals: easy() });
     const n = run(s, race(world({ kos: 25 })));
     expect(n.done).toHaveLength(1);
-    expect(s.cash).toBe(Math.round((firstPrize(s) * 0.6) / 10) * 10);
+    expect(s.cash).toBe(Math.round((firstPrize(s) * PAYS[0]) / 10) * 10);
     expect(n.done[0]).toMatchObject({ lv: 1, up: true, paid: { cash: s.cash, data: 20 } });
     expect(coreOf(s).data).toBe(20);
     expect(doneBy(s)).toEqual([1, 0, 0, 0, 0, 0]);

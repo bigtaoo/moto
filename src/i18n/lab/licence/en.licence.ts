@@ -41,6 +41,8 @@ export const WORDS = {
   skipFar: 'Only at the furthest division you have reached.',
   // S217
   ifFail: 'Failing costs nothing more: no fee, and you can sit it again right away.',
+  // S220
+  piece: 'A fine piece of gear for the weakest slot',
 };
 
 export type LicenceKey = keyof typeof WORDS;

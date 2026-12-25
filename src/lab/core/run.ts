@@ -47,7 +47,8 @@ export interface Ended {
   share?: number;
 }
 
-/** What a race counts for in xp, data and boxes: a cup race whole, everything else half (design §2, §5). A shot
+/** What a race counts for in xp and data: a cup race whole, everything else half (design §2, §5), which the boxes
+ *  take as six tenths (src/lab/box/table.ts `SIDE_RACE`). A shot
  *  of the launch ramp is over in twenty seconds and is no race: at a half it would pay four times the cup's
  *  xp a minute. */
 export const shareOf = (kind: RaceKind): number => (kind === 'cup' ? 1 : kind === 'launch' ? 0.1 : 0.5);

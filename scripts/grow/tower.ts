@@ -7,11 +7,12 @@ import { floorPay, prizeOf } from '../../src/lab/tower/rules';
 import { askedFor, BOSS_EVERY, crateAt, FLOORS, PART, rivalsAt, STAR_STEP, WEEKLY } from '../../src/lab/tower/table';
 import { DEPT_AT } from '../../src/opens';
 import { type Dept, give, news, own, power, type State, strength } from './model';
+import { measured } from './stamp';
 
 /** Of the rides that end high enough, those that met the condition too; a floor that only asks for a place has none. */
-const MEETS = 0.6;
+const MEETS = measured(58, 'scripts/grow/towerClear.ts', 0.6);
 /** Of the floors cleared, those with few falls and those with enough riders down. */
-const STARS = [0.64, 0.55];
+const STARS = measured(58, 'scripts/grow/towerClear.ts', [0.64, 0.55]);
 /** The next floor is tried from this part of the power it asks for on. */
 const READY = 1;
 
@@ -46,7 +47,7 @@ export const tower: Dept = {
     offer(s) {
       const f = nextOf(s);
       if (!f || (strength(power(s)) * 1000) / askedFor(f.no) < READY) return undefined;
-      return { weight: PART, cls: f.cls, tier: f.tier, div: f.div, foe: rivalsAt(f.no) / 1000 };
+      return { weight: PART, share: PART, cls: f.cls, tier: f.tier, div: f.div, foe: rivalsAt(f.no) / 1000 };
     },
     pay: (_, o, place) => floorPay(o, place),
     done(s, r) {

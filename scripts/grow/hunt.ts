@@ -1,6 +1,7 @@
 // The weekly boss hunt: the best three runs of ninety seconds, three lines (docs/养成系统方案.md §6.5), by the game's
 // own numbers (src/lab/hunt/table.ts). What a run knocks off is the bot's (./huntProbe.ts).
 
+import { shareOf } from '../../src/lab/core/run';
 import { runPay } from '../../src/lab/hunt/rules';
 import {
   askedFor,
@@ -16,9 +17,10 @@ import {
 } from '../../src/lab/hunt/table';
 import { DEPT_AT } from '../../src/opens';
 import { type Dept, give, news, own } from './model';
+import { measured } from './stamp';
 
 /** The points of a run by the player's strength next to the boss's: ./huntProbe.ts, all levels. */
-const WORTH: readonly [ratio: number, pts: number][] = [
+const WORTH = measured<readonly [ratio: number, pts: number][]>(58, 'scripts/grow/huntProbe.ts', [
   [0.6, 1200],
   [0.8, 3000],
   [0.9, 6600],
@@ -26,7 +28,7 @@ const WORTH: readonly [ratio: number, pts: number][] = [
   [1.1, 22_500],
   [1.25, 46_000],
   [1.45, 92_000],
-];
+]);
 function worth(ratio: number): number {
   const i = WORTH.findIndex(([r]) => r >= ratio);
   if (i < 0) return WORTH[WORTH.length - 1][1];
@@ -63,7 +65,7 @@ export const hunt: Dept = {
       m.lv = Math.max(m.lv || startAt(s.cls, 0), floorAt(s.cls));
       if (m.runs.length >= KEEP) return undefined;
       const { div } = BOSSES[bossIn(Math.floor(s.day / 7))];
-      return { weight: 1, ...cellOf(m.lv), div, foe: askedFor(m.lv) / 1000 };
+      return { weight: 1, share: shareOf('hunt'), ...cellOf(m.lv), div, foe: askedFor(m.lv) / 1000 };
     },
     pay: (s, o, _, ratio) => runPay(own<Mine>(s, 'hunt').lv, o.div, worth(ratio)),
     done(s, r) {

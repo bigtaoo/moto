@@ -138,6 +138,6 @@ export function saveOf(s: State): Rec {
 const has = new Set(ALL);
 console.log(
   JSON.stringify(
-    Object.fromEntries(process.argv.slice(2).map((h) => [h, saveOf(play(player(1, Number(h) * PER_HOUR), has))])),
+    Object.fromEntries(process.argv.slice(2).map((h) => [h, saveOf(play(player(Number(h) * PER_HOUR), has))])),
   ),
 );

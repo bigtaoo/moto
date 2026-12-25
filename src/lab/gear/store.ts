@@ -39,11 +39,14 @@ export function storeOf(save: Save): Store {
 /** What is worn, by slot. */
 export const wornOf = (s: Store): (Piece | null)[] => s.worn.map(unpack);
 
-/** The slot with the least worn on it, an empty one before a common piece; the first of several. Undefined while the
- *  gear store is not open. */
+/** The slot whose best piece, worn or not, is the poorest, an empty one before a common piece; the first of several.
+ *  Undefined while the gear store is not open. */
 export function barestSlot(save: Save): number | undefined {
   if (!hasPart(save, 'gear')) return undefined;
-  const has = wornOf(storeOf(save)).map((p) => p?.q ?? -1);
+  const s = storeOf(save);
+  const has = wornOf(s).map((p) => p?.q ?? -1);
+  // what lies in the backpack counts: else two pieces given at once would both be for the same slot (§3.3.220)
+  for (const p of s.bag.map(unpack)) if (p) has[p.slot] = Math.max(has[p.slot], p.q);
   return has.indexOf(Math.min(...has));
 }
 

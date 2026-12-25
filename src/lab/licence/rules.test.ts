@@ -17,6 +17,8 @@ import type { RaceKind, Shell } from '../core/dept';
 import { asked, recommended } from '../core/power';
 import { coreOf } from '../core/state';
 import { give } from '../core/wallet';
+import { unpack } from '../gear/piece';
+import { storeOf } from '../gear/store';
 import { ENDLESS, hard, MET, SKIP_AT } from './numbers';
 
 const h = vi.hoisted(() => ({ events: [] as [string, Record<string, unknown>][] }));
@@ -221,14 +223,26 @@ describe('the promotion', () => {
     expect(takeLicence(s, 1)).toBeNull(); // not without the exam
     officeOf(s).passed = true;
     const p = takeLicence(s, 1);
-    expect(p).toMatchObject({ n: 1, was: 1, pay: 1.6 });
+    expect(p).toMatchObject({ n: 1, was: 1, pay: 1.7 });
     expect([s.reborn, s.cash, s.garage.owned, s.lab.research]).toEqual([1, 5000, [0, 1, 2], { strike: [5, 5, 5] }]);
     expect([coreOf(s).data, coreOf(s).boxes.safe]).toEqual([77, 1]);
     expect([s.tier, s.div, s.endless, s.up]).toEqual([0, 0, 0, { top: 0, steer: 0, hp: 0 }]);
     expect(officeOf(s)).toEqual({ earned: 1, passed: false, on: null });
     expect(heldBack(s)).toBe(false);
-    expect(h.events.find((e) => e[0] === 'class_up')?.[1]).toMatchObject({ cls: 1, pay: 1.6, endless: 1, cash: 5000 });
+    expect(h.events.find((e) => e[0] === 'class_up')?.[1]).toMatchObject({ cls: 1, pay: 1.7, endless: 1, cash: 5000 });
     expect(takeLicence(s, 1)).toBeNull();
+  });
+
+  it('brings a piece of gear of its quality from class A on, for the slot that needs it most (§3.3.220)', () => {
+    for (const from of [0, 1, 2, 3, 4, 5]) {
+      const s = champion(from);
+      s.lab.gear = {};
+      officeOf(s).passed = true;
+      const n = takeLicence(s, 1)?.n ?? 0;
+      const got = storeOf(s).bag.map((x) => unpack(x)?.q ?? -1);
+      expect(got, `${n}`).toHaveLength(n >= 3 ? 1 : 0);
+      for (const q of got) expect(q).toBeGreaterThanOrEqual(Math.min(5, n));
+    }
   });
 
   it('is there for all seven classes, and no further', () => {

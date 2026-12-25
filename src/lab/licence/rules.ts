@@ -17,6 +17,8 @@ import { examDue, LAST_CLASS, oneRace, sitting } from '../../rebirthRule';
 import { promote, type Promoted } from '../../rebirth';
 import { DIVISIONS } from '../../sim/ladder';
 import { bare, foeOf, heldBack, metAt, raceClass } from '../core/build';
+import { licencePieces } from '../box/table';
+import { titleGear } from '../box/title';
 import type { Finish, Rules } from '../core/dept';
 import { LEVEL, power, recommended } from '../core/power';
 import { classOf } from '../core/price';
@@ -144,6 +146,7 @@ export function takeLicence(save: Save, now: number): Promoted | null {
   o.on = null;
   o.earned = save.reborn;
   give(save, { boxes: { safe: 1 } }, 'licence');
+  titleGear(save, licencePieces(classOf(save)), 'licence');
   event('class_up', { cls: p.n, pay: p.pay, paint: p.paint, ...at });
   return p;
 }

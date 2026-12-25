@@ -1,14 +1,20 @@
 // G05: the test crates' numbers (docs/养成系统方案.md §5.2). The growth simulator reads the same table
 // (scripts/grow/box.ts). Money is in class D dollars and goes up with the class (src/lab/core/price.ts).
+import { TIERS } from '../../sim/ladder';
 import type { BoxKind } from '../core/state';
 
 /** Cards in one, all of one thing. The cash and the data beside them go up with this. */
 export const CARDS: Record<BoxKind, number> = { paper: 6, iron: 15, safe: 40 };
 /** G12: pieces of gear in one, all alike, in the place of the cash or the data: three make a better one at once. */
 export const GEAR: Record<BoxKind, number> = { paper: 0, iron: 1, safe: 3 };
-/** ... and what a title won brings by itself: one, from class C on for the slot that needs it most and of a quality
+/** ... and what a title won brings by itself: from class C on for the slot that needs it most and of a quality
  *  as high as the class, up to mythic (§3.3.212). A season's end is always a step up. */
 export const titleQuality = (cls: number): number => Math.min(5, cls);
+/** How many: two from class A on where the class has another season to come, because that one opens on a rival a third
+ *  or more stronger (§3.3.220). `tier`: the season won. */
+export const titlePieces = (cls: number, tier: number): number => (cls >= 3 && tier < TIERS.length - 1 ? 2 : 1);
+/** ... and what a new licence brings, `cls` the class it is for: one from class A on. */
+export const licencePieces = (cls: number): number => (cls >= 3 ? 1 : 0);
 /** The cash and the crash data in a cardboard one. */
 export const CASH = 500;
 export const DATA = 30;

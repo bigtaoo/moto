@@ -41,4 +41,6 @@ export const WORDS = {
   skipFar: 'Solo nella divisione più alta raggiunta.',
   // S217
   ifFail: 'Essere bocciati non costa altro: nessuna tassa, e puoi riprovare subito.',
+  // S220
+  piece: 'Un buon pezzo di equipaggiamento per lo slot più debole',
 };

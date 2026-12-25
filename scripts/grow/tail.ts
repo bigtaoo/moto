@@ -16,7 +16,7 @@ const seeds = Number(process.argv[2] ?? 32);
 const outcomes = new Outcomes();
 
 const run = (hours: number, has: readonly string[], shots: number[]): State[] =>
-  Array.from({ length: seeds }, (_, i) => play(player(1, hours * PER_HOUR), new Set(has), 1 + i, outcomes, shots));
+  Array.from({ length: seeds }, (_, i) => play(player(hours * PER_HOUR), new Set(has), 1 + i, outcomes, shots));
 const mean = (of: State[], what: (x: Shot) => number, i: number): number =>
   of.reduce((n, s) => n + what(s.book.shots[i]), 0) / of.length;
 const pct = (x: number): string => `${(100 * x).toFixed(1)}%`;

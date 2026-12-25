@@ -49,7 +49,7 @@ describe('saves before and after a promotion', () => {
   it('takes the upgrade lines, the climb and the feuds, and leaves the money, the rides and the lab', () => {
     const s = late(1);
     const r = promote(s)!;
-    expect(r).toMatchObject({ n: 1, was: 1, pay: 1.6 });
+    expect(r).toMatchObject({ n: 1, was: 1, pay: 1.7 });
     const back = parseSave(JSON.stringify(s));
     expect(back).toMatchObject({
       reborn: 1,

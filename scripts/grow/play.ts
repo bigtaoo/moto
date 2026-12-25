@@ -3,11 +3,14 @@
 
 import { stream } from '../../src/dice';
 import { steep } from '../../src/lab/core/build';
+import { CUP_RACES } from '../../src/cup';
+import { shareOf } from '../../src/lab/core/run';
+import { ROOKIE } from '../../src/sim/config';
 import { LAB_TOP } from '../../src/sim/classes';
 import { DIVISIONS } from '../../src/sim/ladder';
 import { BASE, DEPTS } from './depts';
 import { dressed } from './garage';
-import { FAIR, mainRace, next, watch } from './licence';
+import { FAIR, ladder, mainRace, next, watch } from './licence';
 import {
   bonus,
   type Buy,
@@ -24,8 +27,10 @@ import {
   type State,
   spend,
   strength,
+  watchAd,
 } from './model';
 import { Outcomes } from './outcome';
+import { season } from './season';
 import { cellPrize, cupPay, dailyPay, freePay, newToday } from './pay';
 
 /** Share of the play that goes to the career's cups, class by class (§6.1); the modes split the rest. */
@@ -90,8 +95,9 @@ function pick(s: State, open: Dept[]): Pick {
   const main: Pick = {
     kind: 'main',
     one: n.one,
-    offer: { weight: 1, cls: n.cls, tier: n.tier, div: n.div, foe: n.road },
+    offer: { weight: 1, share: shareOf('cup'), cls: n.cls, tier: n.tier, div: n.div, foe: n.road },
   };
+  if (s.who.cups) return main;
   const rally = s.at.rally as { playing: number } | undefined;
   const modes = open.flatMap((d) => (d.mode ? [d.mode] : []));
   if (rally?.playing) {
@@ -125,6 +131,12 @@ function pick(s: State, open: Dept[]): Pick {
   return free;
 }
 
+/** Which race of its cup this is, from 0; a cup ridden again is at any of them. */
+function raceOf(s: State, p: Pick): number {
+  if (p.one || s.cups < ROOKIE.len.length) return -1;
+  return p.kind === 'main' ? ladder(s).race : Math.floor(s.rng() * CUP_RACES);
+}
+
 function ride(s: State, p: Pick): Race {
   const { cls, tier, div, foe, weight } = p.offer;
   const have = power(s);
@@ -138,8 +150,9 @@ function ride(s: State, p: Pick): Race {
     skill: skill(s),
   });
   const bare = dressed(s);
-  m.top3 *= bare;
-  m.wins *= bare * bare;
+  const here = season({ cls, tier }, ratio, (a) => s.outcomes.means(a));
+  m.top3 = Math.min(1, m.top3 * bare * here.top3);
+  m.wins = Math.min(m.top3, m.wins * bare * bare * here.wins);
   const some = (mean: number) => Math.floor(mean * weight * (0.5 + s.rng()) + s.rng());
   const place = Outcomes.place(m, s.rng());
   const kos = some(m.kos);
@@ -150,23 +163,28 @@ function ride(s: State, p: Pick): Race {
   const near = some(m.near);
   const { plus } = s;
   const cup = p.kind === 'main' || (p.kind === 'free' && s.today.raced && s.rng() < FREE.again);
+  const leg = raceOf(s, p);
+  const downs = some(m.downs);
   const paid = p.mode
     ? p.mode.pay(s, p.offer, place, ratio)
     : cup
-      ? cupPay({ cls, tier, div, plus, place, kos, shoves, grudge }) +
+      ? cupPay({ cls, tier, div, plus, place, kos, shoves, grudge, race: leg }) +
         dailyPay(s.today, { tier, div, plus, place, kos, shoves, near, chain, grudge })
       : freePay(s.today, cellPrize(div, tier, plus), s.rng);
   return {
     kind: p.kind,
     one: p.one,
     weight,
+    share: p.kind === 'free' && !cup ? shareOf('shift') : p.offer.share,
     cls,
     tier,
     div,
     ratio,
     place,
     kos,
-    falls: some(m.downs + m.crashes),
+    falls: downs + some(m.crashes),
+    downs,
+    leg,
     near,
     shoves,
     cup,
@@ -176,8 +194,17 @@ function ride(s: State, p: Pick): Race {
   };
 }
 
-/** The buying rule: the cheapest first, a purchase of a later rank weighed as twice its price for each step. */
+/** The buying rule: the cheapest first, a purchase of a later rank weighed as twice its price for each step; or the
+ *  dearest of what there is the money for. */
 const weigh = (b: Buy): number => b.cash * 2 ** b.rank;
+export function choose(s: State, list: Buy[]): Buy | undefined {
+  const has = s.cash - s.jar;
+  if (!s.who.dear) {
+    const b = list.reduce((a, c) => (weigh(c) < weigh(a) ? c : a));
+    return b.cash <= has ? b : undefined;
+  }
+  return list.reduce<Buy | undefined>((a, c) => (c.cash <= has && c.cash > (a?.cash ?? -1) ? c : a), undefined);
+}
 const forSale = (s: State, open: Dept[]): Buy[] =>
   open.flatMap((d) => d.buys?.(s) ?? []).filter((b) => (b.data ?? 0) <= s.data);
 
@@ -194,8 +221,8 @@ function shop(s: State, open: Dept[], pay: number): { power: boolean; cheapest: 
     list = forSale(s, open);
   }
   for (let n = 0; n < 400 && list.length; n++) {
-    const b = list.reduce((a, c) => (weigh(c) < weigh(a) ? c : a));
-    if (b.cash > s.cash - s.jar) break;
+    const b = choose(s, list);
+    if (!b) break;
     spend(s, b.sink, b.cash);
     s.data -= b.data ?? 0;
     b.take();
@@ -233,8 +260,11 @@ export function play(
     if (r.cup) s.cups++;
     s.races = Math.round((s.races + r.weight) * 10) / 10;
     earn(s, r.kind, r.pay);
+    const cups = s.book.got.杯赛 ?? 0;
     if (p.mode) p.mode.done(s, r);
     else if (p.kind === 'main') mainRace(s, r, p.one);
+    // the results card doubles what the race and the cup it ended came to
+    if (r.cup && watchAd(s, 'double_cash')) earn(s, '广告翻倍', r.pay + (s.book.got.杯赛 ?? 0) - cups);
     if (r.kind !== 'main' && r.kind !== 'free') news(s, `赛制 ${r.kind}`);
     for (const d of s.depts) if (d.open(s)) d.race?.(s, r);
     const bought = shop(

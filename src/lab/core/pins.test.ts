@@ -73,7 +73,7 @@ describe('the prices that grow', () => {
   it('are what they were', () => {
     const cls = upTo(7, (c) => at(c));
     expect(upTo(6, (n) => rollPrice(cls[2], { washes: n * 4 } as Piece))).toEqual([
-      2600, 6348, 15497, 37835, 92371, 225514,
+      1219, 2527, 5240, 10866, 22533, 46724,
     ]);
     expect(upTo(6, (n) => redrawCost(cls[2], { paid: n * 20 } as never))).toEqual([
       2275, 87218, 3343730, 128190595, 4914519751, 30429410941,
@@ -89,7 +89,7 @@ describe('the prices that grow', () => {
       upTo(120, (n) => redrawCost(s, { paid: n } as never)),
       upTo(200, (n) => plateCash(s, n + 1)),
     ]);
-    expect(mark([all, upTo(400, (n) => basicCost(n + 1)), upTo(30, (n) => swapPrice(1234, n))])).toBe(2321657928);
+    expect(mark([all, upTo(400, (n) => basicCost(n + 1)), upTo(30, (n) => swapPrice(1234, n))])).toBe(50806028);
   });
 });
 

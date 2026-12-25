@@ -42,10 +42,10 @@ function summary(place: number): RaceSummary {
 }
 /** One race as src/raceEnd.ts settles it: the career, then the lab. */
 async function race(s: Save, kind: RaceKind = 'cup', place = 5, weapon: string | null = null, l = lab): Promise<Save> {
-  const divIndex = s.div;
+  const [divIndex, div] = [s.div, { tier: s.tier }];
   if (kind === 'cup') settleRace(s, summary(place));
   else s.races++;
-  await l.settle(s, kind, { w: { divIndex, player: { weapon, place } } as World, falls: 0, paid: 0 }, 1);
+  await l.settle(s, kind, { w: { divIndex, div, player: { weapon, place } } as World, falls: 0, paid: 0 }, 1);
   return s;
 }
 const have = (s: Save) => Object.values(bayOf(s).have).join(' ');
@@ -124,9 +124,11 @@ describe('the crates a cup brings', () => {
 
 describe('the piece a title brings (§3.3.212)', () => {
   /** A title won in licence class `cls`, with `lv` and `worn` in the gear store; the pieces it brought. */
-  const won = async (cls: number, worn: (number | null)[] | null): Promise<Piece[]> => {
-    const s = parseSave(JSON.stringify({ v: 7, reborn: cls, races: 60, played: 60, div: DIVISIONS.length - 1 }));
+  const won = async (cls: number, worn: (number | null)[] | null, tier = 2): Promise<Piece[]> => {
+    const div = DIVISIONS.length - 1;
+    const s = parseSave(JSON.stringify({ v: 7, reborn: cls, races: 60, played: 60, tier, div }));
     lab.open(s, 'box', 1);
+    bayOf(s); // how many titles there were
     if (worn) {
       const on = (q: number, slot: number): number =>
         pack({ slot, set: 0, q, lines: Array.from({ length: LINES_AT[q] }, (_, i) => i), washes: 0 });
@@ -147,6 +149,19 @@ describe('the piece a title brings (§3.3.212)', () => {
     }
     // an empty slot before a poor piece
     expect((await won(2, [0, 0, 0, null, 0, 0]))[0].slot).toBe(3);
+  });
+
+  it('is two from class A on while the class has another season to come, the second for the next slot (§3.3.220)', async () => {
+    for (const cls of [3, 4, 5, 6])
+      for (const tier of [0, 1]) {
+        const got = await won(cls, [6, 6, 1, 6, 0, 6], tier);
+        expect(
+          got.map((p) => p.slot),
+          `${cls} ${tier}`,
+        ).toEqual([4, 2]);
+        for (const p of got) expect(p.q).toBeGreaterThanOrEqual(Math.min(5, cls));
+      }
+    for (const cls of [1, 2]) expect(await won(cls, [0, 0, 0, 0, 0, 0], 0)).toHaveLength(1);
   });
 
   it('is any piece in class D, and one at least of its class before the gear store opens', async () => {
