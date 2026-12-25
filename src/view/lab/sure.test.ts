@@ -1,11 +1,11 @@
 // §3.3.217: a tap that spends for good asks once more. Its button only; there is no DOM here.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadWords } from '../../i18n/lab';
 
-let click: ((e: unknown) => void) | null = null;
+const hears: Record<string, ((e: unknown) => void) | undefined> = {};
 vi.stubGlobal('document', {
-  addEventListener: (_: string, f: (e: unknown) => void) => (click = f),
-  removeEventListener: () => (click = null),
+  addEventListener: (what: string, f: (e: unknown) => void) => (hears[what] = f),
+  removeEventListener: (what: string) => (hears[what] = undefined),
 });
 const { sure, SLIP_MS } = await import('./sure');
 await loadWords('core');
@@ -24,9 +24,19 @@ const button = (html: string) => {
   return b as unknown as HTMLElement;
 };
 /** A click lands on `on`: the document hears of it first. */
-const tap = (on: HTMLElement): void => click?.({ target: on });
+const tap = (on: HTMLElement): void => hears.click?.({ target: on });
+/** Whether a key pressed now would still click the button it is on. */
+const clicks = (key: string, repeat: boolean): boolean => {
+  const e = { key, repeat, preventDefault: vi.fn() };
+  hears.keydown?.(e);
+  return !e.preventDefault.mock.calls.length;
+};
 
-beforeEach(() => tap(button('')));
+beforeEach(() => {
+  vi.useFakeTimers();
+  tap(button(''));
+});
+afterEach(() => void vi.useRealTimers());
 
 describe('a button that spends for good', () => {
   it('asks at the first tap, with the price still there, and does it at the second', () => {
@@ -57,5 +67,22 @@ describe('a button that spends for good', () => {
     sure(b, '', 3000);
     expect(a.innerHTML).toBe('A');
     expect(sure(a, '', 4000)).toBe(false);
+  });
+
+  it('is not talked round by an Enter held down (X03)', () => {
+    const b = button('Reroll');
+    expect(clicks('Enter', true)).toBe(true); // nothing asks: the key is the page's
+    sure(b, '', 1000);
+    expect([clicks('Enter', true), clicks(' ', true)]).toEqual([false, false]);
+    // let go and pressed again, it is the second tap; an arrow held still scrolls
+    expect([clicks('Enter', false), clicks('ArrowDown', true)]).toEqual([true, true]);
+    expect(sure(b, '', 2000)).toBe(true);
+    expect(clicks('Enter', true)).toBe(true);
+  });
+
+  it('asks in the words of the page that has its own', () => {
+    const b = button('Stop here');
+    sure(b, '', 1000, 'Sure? The run ends');
+    expect(b.innerHTML).toContain('Sure? The run ends');
   });
 });

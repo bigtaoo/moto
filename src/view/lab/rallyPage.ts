@@ -40,6 +40,7 @@ import { closeLobby } from './lobbyPage';
 import { chipHtml, offerHtml, routeHtml, slipsHtml } from './rallyArt';
 import { makeRows } from './rows';
 import { offer, watch } from './labAd';
+import { sure } from './sure';
 import { weekEnds } from './weekEnds';
 
 const w = wordsOf<RallyKey>('rally');
@@ -265,10 +266,7 @@ function show(host: Host, after: After | null): void {
     on('.raad', () => void saved());
     on('.raend', finish);
     on('.raquit', (b) => {
-      // the first tap asks, the second does
-      if (b.classList.contains('sure')) return finish();
-      b.classList.add('sure');
-      b.textContent = w('sure');
+      if (sure(b, '', undefined, w('sure'))) finish();
     });
     on('.radoneb', () => {
       over = null;

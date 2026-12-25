@@ -45,6 +45,9 @@ vi.mock('../arm', () => ({
     return () => {};
   },
 }));
+/** Its own test is ./sure.test.ts: here the second tap is the one that does it. */
+let asked = 0;
+vi.mock('./sure', () => ({ sure: () => ++asked % 2 === 0 }));
 vi.mock('../subpage', () => ({ openPage: () => h.page }));
 
 interface Button {
