@@ -3,7 +3,7 @@
 
 import { labAdLeft } from '../../adCap';
 import { rebornPay } from '../../career';
-import { gameNow } from '../../clock';
+import { gameNow, holding } from '../../clock';
 import { stakes } from '../../free';
 import { event } from '../../funnel';
 import type { Save } from '../../meta';
@@ -43,6 +43,7 @@ export function start(save: Save, lv: number, stake: number, now: number, rng: R
   p.run = {
     lv,
     w: weekOf(now),
+    held: holding() || undefined,
     seed: Math.floor(rng() * 1e9),
     at: 0,
     slips: T.SLIPS,
@@ -189,11 +190,13 @@ export interface Over {
   safe: number;
 }
 
-/** The run in the best five of the week it set out in (its route is that week's). Its place there, or 0: a newer
- *  week has runs by now, or not good enough. */
+/** The run in the best five of the week it set out in (its route is that week's); set out on with the clock held, of
+ *  the week it is by now, its first stage having let the clock go on (X04). Its place there, or 0: a newer week has
+ *  runs by now, or not good enough. */
 function record(p: Rally, r: Run): number {
-  if (!r.pts || p.best.w > r.w) return 0;
-  if (p.best.w < r.w) p.best = { w: r.w, top: [] };
+  const w = r.held ? Math.max(r.w, weekOf(gameNow())) : r.w;
+  if (!r.pts || p.best.w > w) return 0;
+  if (p.best.w < w) p.best = { w, top: [] };
   const mine = { pts: r.pts, lv: r.lv, n: r.at };
   p.best.top = [...p.best.top, mine].sort((a, b) => b.pts - a.pts).slice(0, T.KEEP);
   return p.best.top.indexOf(mine) + 1;

@@ -11,6 +11,9 @@ export interface Run {
   lv: number;
   /** The week it set off in (src/weekly.ts): its route stays that week's to the end. */
   w: number;
+  /** X04: it set off with the clock held (src/clock.ts), so `w` was gone by already: it counts for the week it ends
+   *  in (./rules.ts `record`). */
+  held?: boolean;
   /** Decides what it is offered. Below 1e9. */
   seed: number;
   /** Stages behind it. */
@@ -74,6 +77,7 @@ function runOf(v: unknown, clear: number): Run | null {
   return Object.assign(v, {
     lv,
     w,
+    held: v.held === true || undefined,
     seed,
     at,
     slips,

@@ -1,6 +1,6 @@
 // X04: with no day left over the clock stays on the day it had seen (src/clock.ts), and everything that turns over
-// at midnight looks stuck. The title, the day's page and the streak's calendar say why; the league's page is in
-// lab/league.test.ts, the market's in lab/market.test.ts.
+// at midnight looks stuck. The title, the day's page, the week's and the streak's calendar say why; the league's page
+// is in lab/league.test.ts, the market's in lab/market.test.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { primeClock, resetClock } from '../clock';
 import { loadLate, tl } from '../i18n/late';
@@ -10,7 +10,7 @@ import { parseSave } from '../meta';
 vi.mock('./saveMark', () => ({ saveMark: () => {} }));
 
 const { dailyPage } = await import('./dailyPage');
-const { calendarHtml } = await import('./weekPage');
+const { calendarHtml, weekHtml } = await import('./weekPage');
 const { drawTitle } = await import('./titleCard');
 type On = Parameters<typeof drawTitle>[1];
 await loadLate();
@@ -51,6 +51,16 @@ describe('with the clock held', () => {
     hold();
     expect(calendarHtml(save)).toContain(tl('dayHeldWhy'));
     expect(calendarHtml(save)).not.toContain(tl('calTip'));
+  });
+
+  it('the week’s page says it in the place of its tip, and counts down to no Monday gone by', () => {
+    expect(weekHtml(save)).toContain(tl('wkTip'));
+    expect(weekHtml(save)).toMatch(/<div class="cuphead">[^<]*<small>[^<]*\d/);
+    expect(weekHtml(save)).not.toContain(tl('dayHeldWhy'));
+    hold();
+    expect(weekHtml(save)).toContain(tl('dayHeldWhy'));
+    expect(weekHtml(save)).not.toContain(tl('wkTip'));
+    expect(weekHtml(save)).not.toMatch(/<div class="cuphead">[^<]*<small>/);
   });
 
   it('the Race sign’s line on the title says what lets it go, and the race that is next once it has', async () => {

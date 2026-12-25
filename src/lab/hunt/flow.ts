@@ -1,7 +1,7 @@
 // G21: a hunt from its page into the race and back, the way the league's races go (src/lab/league/flow.ts). The
 // page's own chunk brings this and the race's bar in; how the result looks is handed in (`Show`).
 
-import { gameNow } from '../../clock';
+import { gameNow, holding } from '../../clock';
 import type { Free } from '../../free';
 import type { Save } from '../../meta';
 import type { SideCtx } from '../../sideRaces';
@@ -33,6 +33,8 @@ export interface On {
 /** Ride the week's next run. False: the game is elsewhere. */
 export function ride(save: Save, on: On): boolean {
   const { w: week, lv } = huntOf(save);
+  // X04: a run set out on while the clock is held (src/clock.ts) is what lets it go on: it is of the week it ends in
+  const held = holding();
   const { who, div } = BOSSES[bossIn(week)];
   const foes: string[] = [];
   foes[who - 1] = on.who;
@@ -44,7 +46,8 @@ export function ride(save: Save, on: On): boolean {
     bar.off();
     bar = null;
     const { score, bars, blows, bumps } = h;
-    const done = finish(c.save, { w: week, lv, score, bars, blows, bumps, falls }, gameNow());
+    const now = held ? Date.now() : gameNow();
+    const done = finish(c.save, { w: week, held, lv, score, bars, blows, bumps, falls }, now);
     sideOver(c, 'hunt', done, { w, falls }, on.show);
   };
   const f: Free = {

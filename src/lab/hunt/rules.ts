@@ -92,6 +92,8 @@ export interface Done {
 export interface Ran {
   /** The week it set off in, and the level it was ridden at. */
   w: number;
+  /** It set off with the clock held: it counts for the week of `now` (./flow.ts). */
+  held?: boolean;
   lv: number;
   score: number;
   bars: number;
@@ -100,15 +102,18 @@ export interface Ran {
   falls: number;
 }
 
-/** Count a run. It counts for the week it set off in, which it may have outlasted: that week's boss was ridden. */
+/** Count a run. It counts for the week it set off in, which it may have outlasted: that week's boss was ridden. Set
+ *  off with the clock held, it counts for the week it is, once the one gone by is settled; that week's boss pays. */
 export function finish(save: Save, e: Ran, now: number, rng: Rng = Math.random): Done {
   const p = huntOf(save);
   const b = bossIn(e.w);
   const score = Math.max(0, Math.floor(e.score) || 0);
   const cash = runPay(e.lv, BOSSES[b].div, score);
   if (cash) give(save, { cash }, 'hunt.run');
+  const to = e.held ? Math.max(e.w, weekOf(now)) : e.w;
+  if (to > e.w) turn(save, now, rng);
   const was = sumOf(p);
-  const mine = p.w === e.w && score > 0;
+  const mine = p.w === to && score > 0;
   const counts = mine && (p.top.length < KEEP || score > p.top[KEEP - 1]);
   if (mine) {
     p.top = [...p.top, score].sort((x, y) => y - x).slice(0, KEEP);
@@ -138,5 +143,7 @@ export const rules: Rules = {
   first(save: LabSave) {
     huntOf(save);
   },
-  settle: (save, f) => turn(save as Save, f.now) ?? undefined,
+  // a run of its own has turned the week already, and with the clock held `f.now` is from before it went on (X04)
+  settle: (save, f) =>
+    f.kind === 'hunt' && huntOf(save).w > weekOf(f.now) ? undefined : (turn(save as Save, f.now) ?? undefined),
 };

@@ -1,5 +1,5 @@
-// X04: the four places that say the clock is held (src/clock.ts), in every language and page size: the line on the
-// title's Race sign, the day's page, the streak's calendar and the league's page. The save has seen a day three days
+// X04: the five places that say the clock is held (src/clock.ts), in every language and page size: the line on the
+// title's Race sign, the day's page, the week's, the streak's calendar and the league's page. The save has seen a day three days
 // back and has none left over. A screen is bad when the words are missing, run out of their box or are cut short.
 //
 //   npm run build
@@ -44,6 +44,7 @@ async function take(tag, sel) {
   const p = await b.evaluate(`(() => {
     const e = ${sel};
     if (!e) return null;
+    e.scrollIntoView({ block: 'nearest' });
     const q = e.getBoundingClientRect();
     return { text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1, out: q.left < 0 || q.right > innerWidth, top: Math.round(q.top), h: Math.round(q.height) };
   })()`);
@@ -71,6 +72,7 @@ async function one(lang, view) {
   await take(`${tag}_title`, `document.getElementById('best')`);
   for (const [name, tile] of [
     ['daily', '#titleinfo .dailygo'],
+    ['week', '#titleinfo .wkgo'],
     ['calendar', '#titleinfo .calgo'],
   ]) {
     await c.press(name, tile);
