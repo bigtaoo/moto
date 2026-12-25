@@ -1,5 +1,5 @@
 // G08: the idle money is worked out from the save and the time, and no way of moving the clock pays more of it.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { gameNow, raced, resetClock, SPARE_DAYS } from '../../clock';
 import { parseSave, type Save } from '../../meta';
 import { fillPurse, healPurse, purse, takePurse } from './idle';
@@ -12,7 +12,11 @@ const T = Date.UTC(2026, 11, 24, 10);
 const saved = (sponsor: object, more: object = {}): Save =>
   parseSave(JSON.stringify({ v: 7, races: 30, played: 30, lab: { core: { played: 0 }, sponsor }, ...more }));
 
+afterEach(() => {
+  vi.useRealTimers();
+});
 beforeEach(() => {
+  vi.useFakeTimers({ now: T, toFake: ['Date'] }); // a new save looks at the day: the real one is past T
   resetClock();
 });
 
