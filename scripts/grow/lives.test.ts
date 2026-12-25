@@ -114,7 +114,7 @@ describe('what the races are held against', () => {
     const o = new Outcomes();
     const table = (a: Parameters<Outcomes['means']>[0]) => o.means(a);
     expect(season({ cls: 0, tier: 1 }, 1, table)).toEqual({ top3: 1, wins: 1 });
-    // C's first season: 51.5% at the recommended power, 63.7% at 1.03 of it, and no more past that
+    // C's first season: 51.5% at the recommended power, 67.5% at 1.03 of it, and no more past that
     const [low, mid, high, past] = [0.95, 0.99, 1.03, 2].map((p) => season({ cls: 1, tier: 0 }, p, table).top3);
     expect(low).toBeLessThan(1);
     expect(mid).toBeCloseTo((low + high) / 2, 6);
