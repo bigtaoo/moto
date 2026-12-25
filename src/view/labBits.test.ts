@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseSave } from '../meta';
 import type { Finish, RowModule, Shell } from '../lab/core/dept';
-import type { LabEnd } from '../lab/core/run';
+import type { LabEnd, Settled } from '../lab/core/run';
 import { onLazyFail } from '../lazy';
 
 const got = vi.hoisted(() => ({ rows: 0 }));
@@ -16,10 +16,15 @@ const { addLab } = await import('./labBits');
 /** As much of an element as the rows touch. */
 class El {
   className = '';
+  textContent = '';
+  attrs: Record<string, string> = {};
   children: El[] = [];
   constructor(public name = '') {}
   append(e: El): void {
     this.children.push(e);
+  }
+  setAttribute(k: string, v: string): void {
+    this.attrs[k] = v;
   }
   get childElementCount(): number {
     return this.children.length;
@@ -40,6 +45,9 @@ class El {
   }
 }
 vi.stubGlobal('document', { createElement: () => new El('box') });
+/** What waits for the page to be idle. */
+const idle: (() => void)[] = [];
+vi.stubGlobal('requestIdleCallback', (f: () => void) => idle.push(f));
 
 const card = (...names: string[]): El => Object.assign(new El(), { children: names.map((n) => new El(n)) });
 const drawn = (c: El): string =>
@@ -47,7 +55,7 @@ const drawn = (c: El): string =>
 const row = (m: RowModule['row']) => () => Promise.resolve({ row: m });
 const says = (name: string) => row(() => new El(name) as unknown as HTMLElement);
 
-function end(rows: [Shell['id'], Shell['row']][]): LabEnd {
+function end(rows: [Shell['id'], Shell['row']][]): Settled {
   return {
     save: parseSave(null),
     finish: { kind: 'cup' } as Finish,
@@ -72,6 +80,31 @@ describe('the lab on a results card', () => {
     expect(await put(card('h1', '.cashline'), null)).toBe('h1 .cashline');
     expect(await put(card('h1', '.cashline'), end([['archive', undefined]]))).toBe('h1 .cashline');
     expect(got.rows).toBe(0);
+  });
+
+  // X02: the first race has nothing to settle there, and the next one has
+  it('fetches the lab behind the first race’s card, once the page is idle and not before', async () => {
+    const { lab } = await import('../lab/core/run');
+    const ask = vi.spyOn(lab, 'preload').mockResolvedValue();
+    idle.length = 0;
+    await put(card('h1', '.cashline'), null);
+    expect([idle.length, ask.mock.calls.length]).toEqual([1, 0]);
+    idle[0]();
+    await vi.waitFor(() => expect(ask).toHaveBeenCalledTimes(1));
+    ask.mockRestore();
+  });
+
+  it('says that a race paid its base only, over the cash, with or without rows of those that are in (X02)', async () => {
+    const line = (c: El) =>
+      c.children.filter((e) => e.className === 'labbase').map((e) => [e.textContent, e.attrs.role]);
+    const [a, b, again] = [card('h1', '.cashline'), card('h1', '.cashline'), card('h1', '.cashline')];
+    expect(await put(a, { base: true, notes: [] })).toBe('h1 [] .cashline');
+    expect(await put(b, { ...end([['box', says('b')]]), base: true })).toBe('h1 [] [b] .cashline');
+    for (const c of [a, b]) {
+      expect(line(c)).toEqual([[expect.stringMatching(/\w/), 'status']]);
+    }
+    expect(await put(again, end([]))).toBe('h1 .cashline');
+    expect(line(again)).toEqual([]);
   });
 
   it('puts the rows in order, over the cash line or under the cup card’s plates', async () => {

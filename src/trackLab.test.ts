@@ -14,7 +14,8 @@ vi.mock('./funnel', async (real) => ({
   event: (n: string, p: Record<string, unknown>) => h.events.push([n, p]),
 }));
 
-const { liveMult, takeTrack } = await import('./liveTake');
+const { liveMult } = await import('./liveTake');
+const { takeTrack } = await import('./trackTake');
 const { labAt, payLab } = await import('./trackLab');
 
 /** A career with `tier` tiers behind it, `got` of them taken. */

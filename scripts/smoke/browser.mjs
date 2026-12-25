@@ -49,7 +49,8 @@ export class Browser {
   errors = [];
   /** The addresses the network refused because `block` said to (the Bridge and the collector among them). */
   refused = [];
-  /** S216: every script asked of our server, in order: `{ name, at }`, `at` in ms. Emptied by whoever counts. */
+  /** S216: every script asked of our server, in order: `{ name, at }`, `at` in ms. Emptied by whoever counts. X02:
+   *  `mark` is what stood behind a `?`, which only a check's own request has. */
   asked = [];
   /** S216: answer every script this many ms late. */
   delay = 0;
@@ -94,7 +95,7 @@ export class Browser {
       };
       if (extname(path) !== '.js') return send();
       const name = rel.slice(rel.lastIndexOf('/') + 1);
-      this.asked.push({ name, at: Date.now() });
+      this.asked.push({ name, at: Date.now(), mark: (req.url || '').split('?')[1] });
       if (this.hold?.test(name)) this.#held.push(send);
       else if (this.delay) setTimeout(send, this.delay);
       else send();

@@ -41,37 +41,69 @@ const MOST = 30_000;
  *  (a race asks for its words at every line). A tap always asks. Emptied by the player's own "try again". */
 export const cold = new Map<string, { n: number; until: number }>();
 
+/** X02: the chunks nobody has answered for in `LATE` ms. The browser keeps one request for all who import a chunk, so
+ *  asking again for one of these sends nothing. */
+const hung = new Set<string>();
+
+/** X02: the quiet fetches under way: all who ask for one share it, until the player lets go of it (`renew`). */
+const flying = new Map<string, Promise<unknown>>();
+
+/** Whether a chunk is `hung`: the next tap that needs a chunk lets go first. */
+export const stuck = (): boolean => hung.size > 0;
+
+/** X02: let go of every request under way, so that the next ask is a new one on the wire: `stop` is the only way to
+ *  end a hung import (docs/轮次, X02). What else was loading asks again by itself. For the player's own tap only. */
+export function renew(): void {
+  cold.clear();
+  flying.clear();
+  hung.clear();
+  globalThis.stop?.();
+}
+
 const wait = (ms: number): Promise<void> => new Promise((ok) => setTimeout(ok, ms));
 
 /** Fetch `imp` (a dynamic import, or several), once more if it fails; null if both fail, or in `LATE` ms.
  *  Never rejects. */
 export function load<T>(what: string, imp: () => Promise<T>, opts: LoadOpts = {}): Promise<T | null> {
   const loud = opts.loud ?? true;
+  if (loud && stuck()) renew();
+  const on = loud ? null : flying.get(what);
+  if (on) return on as Promise<T | null>;
   if (!loud && Date.now() < (cold.get(what)?.until ?? 0)) return Promise.resolve(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const got = imp()
-    .catch(() => {
-      cold.set(what, { n: cold.get(what)?.n ?? 0, until: Date.now() + LATE }); // one second attempt for all who ask
-      return wait(AGAIN).then(imp);
-    })
+    .catch(() => wait(AGAIN).then(imp))
     .then((m) => {
       cold.delete(what); // late or not
       return m;
+    })
+    .finally(() => {
+      clearTimeout(timer);
+      hung.delete(what);
     });
   const late = new Promise<never>((_, no) => {
-    timer = setTimeout(no, LATE);
+    timer = setTimeout(() => {
+      hung.add(what);
+      no();
+    }, LATE);
   });
-  return Promise.race([got, late])
-    .catch(() => {
-      const n = (cold.get(what)?.n ?? 0) + 1;
-      cold.set(what, { n, until: Date.now() + Math.min(MOST, REST * 2 ** (n - 1)) });
-      loadErrors.n++;
-      try {
-        failed(what, loud, opts.retry);
-      } catch {
-        // telling about it must not turn into the rejection this is here to stop
-      }
-      return null;
-    })
-    .finally(() => clearTimeout(timer));
+  const p = Promise.race([got, late]).catch(() => {
+    const n = (cold.get(what)?.n ?? 0) + 1;
+    cold.set(what, {
+      n,
+      until: Date.now() + Math.min(MOST, REST * 2 ** (n - 1)),
+    });
+    loadErrors.n++;
+    try {
+      failed(what, loud, opts.retry);
+    } catch {
+      // telling about it must not turn into the rejection this is here to stop
+    }
+    return null;
+  });
+  if (!loud) {
+    flying.set(what, p);
+    void p.then(() => flying.get(what) === p && flying.delete(what));
+  }
+  return p;
 }

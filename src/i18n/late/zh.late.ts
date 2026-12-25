@@ -436,5 +436,8 @@ export const LATE: LateTable = {
   freeEase: '车比赛道要求的越好，赔得越少。',
   // S216: a race above class D whose rules did not come
   labShort: '试验所没有加载出来，你这一档的比赛要用到它。请检查网络后再试。',
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: '试验所加载中…',
+  labBase: '试验所没有加载出来，这场按基础奖励结算。',
   ...NOTES,
 };

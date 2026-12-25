@@ -215,7 +215,8 @@ describe('the gear check in front of a new division (3.3.83)', () => {
   it('comes up once at each rung of the ladder, not once for the career', async () => {
     // its own copy of the module: `stoppedAt` is session state, and this is the one test that writes it
     vi.resetModules();
-    const { garageStop: stops, openGarage: open } = await import('./garageOpen');
+    const { garageStop: stops } = await import('./garageOpen');
+    const { openGarage: open } = await import('./garageShow');
     const save = parseSave(null);
     save.cash = 1_000_000;
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);

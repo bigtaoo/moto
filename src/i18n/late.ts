@@ -13,27 +13,28 @@ import { load } from '../lazy';
 
 export type { LateKey };
 
-type Loader = () => Promise<LateTable>;
+type Loader = () => Promise<{ LATE: LateTable }>;
 const MORE: Record<Lang, Loader> = {
-  en: () => import('./late/en.late').then((m) => m.LATE_EN),
-  zh: () => import('./late/zh.late').then((m) => m.LATE),
-  de: () => import('./late/de.late').then((m) => m.LATE),
-  fr: () => import('./late/fr.late').then((m) => m.LATE),
-  es: () => import('./late/es.late').then((m) => m.LATE),
-  it: () => import('./late/it.late').then((m) => m.LATE),
-  pt: () => import('./late/pt.late').then((m) => m.LATE),
-  pl: () => import('./late/pl.late').then((m) => m.LATE),
-  ru: () => import('./late/ru.late').then((m) => m.LATE),
-  ja: () => import('./late/ja.late').then((m) => m.LATE),
-  ko: () => import('./late/ko.late').then((m) => m.LATE),
-  vi: () => import('./late/vi.late').then((m) => m.LATE),
-  tr: () => import('./late/tr.late').then((m) => m.LATE),
-  th: () => import('./late/th.late').then((m) => m.LATE),
-  id: () => import('./late/id.late').then((m) => m.LATE),
+  en: () => import('./late/en.late'),
+  zh: () => import('./late/zh.late'),
+  de: () => import('./late/de.late'),
+  fr: () => import('./late/fr.late'),
+  es: () => import('./late/es.late'),
+  it: () => import('./late/it.late'),
+  pt: () => import('./late/pt.late'),
+  pl: () => import('./late/pl.late'),
+  ru: () => import('./late/ru.late'),
+  ja: () => import('./late/ja.late'),
+  ko: () => import('./late/ko.late'),
+  vi: () => import('./late/vi.late'),
+  tr: () => import('./late/tr.late'),
+  th: () => import('./late/th.late'),
+  id: () => import('./late/id.late'),
 };
 
 const TABLES: Partial<Record<Lang, LateTable>> = {};
-/** §3.3.216: what a race says, in English, from the lab's chunk (./late/spare.ts): read when no table is in. */
+/** Read when no table is in. §3.3.216: what a race says, in English, from the lab's chunk (./late/spare.ts); X02: the
+ *  garage's labels (./late/bare.ts). */
 export const spare: Partial<LateTable> = {};
 const pending = new Map<Lang, Promise<void>>();
 
@@ -44,7 +45,7 @@ export function loadLate(lang: Lang = getLang()): Promise<void> {
   if (!p) {
     // T02: through src/lazy.ts, quiet: tried once more, then counted and reported, and English stays
     p = load(`late.${lang}`, MORE[lang], { loud: false }).then((t) => {
-      if (t) TABLES[lang] = t;
+      if (t) TABLES[lang] = t.LATE;
       else {
         pending.delete(lang);
         if (lang !== 'en') return loadLate('en'); // §3.3.216: it stays only if it is here

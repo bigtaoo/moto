@@ -440,5 +440,8 @@ export const LATE: LateTable = {
   // S216: a race above class D whose rules did not come
   labShort:
     'El laboratorio no se ha cargado y una carrera de tu clase lo necesita. Revisa tu conexión e inténtalo de nuevo.',
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: 'Cargando el laboratorio…',
+  labBase: 'El laboratorio no se ha cargado: esta carrera solo paga el premio básico.',
   ...NOTES,
 };

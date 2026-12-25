@@ -437,8 +437,13 @@ export const LATE_EN = {
   freeEase: 'The better your ride is for a track, the less it pays.',
   // S216: a race above class D whose rules did not come
   labShort: 'The Crash Lab did not load, and a race in your class needs it. Check your connection and try again.',
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: 'The Crash Lab is loading…',
+  labBase: 'The Crash Lab did not load, so this race pays its basic prize only.',
   ...NOTES_EN,
 };
 
 export type LateKey = keyof typeof LATE_EN;
 export type LateTable = Record<LateKey, string>;
+/** Under the name the other languages' tables have (../late.ts). */
+export { LATE_EN as LATE };

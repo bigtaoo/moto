@@ -13,6 +13,7 @@ import type { WorldOpts } from './sim/types';
 import type { Save } from './meta';
 import type { Free, FreeEvent } from './free';
 import { gameNow } from './clock';
+import type { OverScreens } from './app/overScreens';
 
 /** The most heat a bribed race can reach (LAW.HEAT): T07 made it none, so every fine is the no-star one and the buggies never come sooner or keener for a fight. */
 export const PIT_HEAT = 0;
@@ -34,13 +35,12 @@ export interface RaceIn {
 /**
  * Filled in by the crash lab once its chunk and its departments' rules are here (src/app/overScreens.ts `lab`).
  * Until then, and while there is nothing to put in, a race is the one without a lab. `tier`: the season raced.
- * `go`: what a page of the lab leaves its place with (G10): the title card of the career as it now is, or the
- * career's next race. `fields`: what every telemetry event says of it (§3.3.209),
+ * `over`: what a page of the lab leaves its place through (G10, src/onward.ts). `fields`: what every telemetry event says of it (§3.3.209),
  * or with `start` what a race's first one says of its rivals besides (§3.3.219).
  */
 export const labHook: {
   block?: (save: Save, tier: number, race: RaceIn) => LabBlock | null;
-  go?: (ride: boolean) => void;
+  over?: OverScreens;
   fields?: (save: Save, start?: boolean) => Record<string, number>;
 } = {};
 

@@ -103,7 +103,10 @@ vi.mock('../view/audio', () => ({
   TITLE_TRACK: 'title',
 }));
 // once, with the lab's part in it: src/raceStore.test.ts
-vi.mock('../raceEnd', async () => ({ raceOver: (await import('../meta')).storeSave }));
+vi.mock('../raceEnd', async () => {
+  const { storeSave } = await import('../meta');
+  return { raceOver: async (s: Parameters<typeof storeSave>[0]) => (storeSave(s), { base: true, notes: [] }) };
+});
 vi.mock('../haptics', () => ({ buzz: () => undefined }));
 vi.mock('../view/icons', () => ({ icon: () => '' }));
 vi.mock('../platform', () => ({
@@ -122,6 +125,9 @@ vi.stubGlobal('addEventListener', (type: string, fn: (e: unknown) => void) => {
 });
 vi.stubGlobal('removeEventListener', (type: string, fn: (e: unknown) => void) => host.listeners.get(type)?.delete(fn));
 
+/** X02: what the lab made of the round, for the note at the foot. */
+const unpaid = vi.fn();
+
 const { LaunchMode } = await import('./launchMode');
 
 const key = (type: string, code: string) => {
@@ -136,7 +142,7 @@ function open() {
   const hide = { visible: true };
   const stage = { envNow: 'env0', setEnv: vi.fn() };
   const done = vi.fn();
-  const m = new LaunchMode(stage as never, hide as never, save, app as unknown as HTMLElement, done);
+  const m = new LaunchMode(stage as never, hide as never, save, app as unknown as HTMLElement, done, unpaid);
   const root = app.children[0];
   const l = () => (m as unknown as { l: { z: number } }).l;
   /** Let go just before the lip (the sweet spot) and play the round out, up to its card. */
@@ -153,6 +159,7 @@ function open() {
 }
 
 beforeEach(() => {
+  unpaid.mockClear();
   host.saved = 0;
   host.events.length = 0;
   host.ready = false;
@@ -172,7 +179,7 @@ describe('launch mode', () => {
     expect(host.events).toEqual([{ name: 'launch_start', data: { round: 1 } }]);
   });
 
-  it('plays a round to its card, pays it into the save once and keeps the best', () => {
+  it('plays a round to its card, pays it into the save once and keeps the best', async () => {
     const { root, save, play } = open();
     play();
     const card = root.querySelector('.lcard');
@@ -184,6 +191,8 @@ describe('launch mode', () => {
     expect(host.saved).toBe(1);
     expect(root.querySelector('.ld')?.textContent).toBe('unitM'); // the i18n mock returns the key; the metres go through t('unitM') (§3.3.120)
     expect(card?.querySelector('.double')).toBeNull(); // no ad ready, no offer
+    await Promise.resolve();
+    expect(unpaid.mock.calls).toEqual([[{ base: true, notes: [] }]]); // X02: its card has no rows to say it in
   });
 
   it('doubles the pay for an ad, once', async () => {

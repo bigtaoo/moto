@@ -17,6 +17,7 @@ import type { Host } from '../../lab/core/dept';
 import { power, recommended } from '../../lab/core/power';
 import { classOf } from '../../lab/core/price';
 import { lab } from '../../lab/core/run';
+import { onward } from '../../onward';
 import { ENDLESS } from '../../lab/licence/numbers';
 import {
   callOff,
@@ -181,7 +182,7 @@ export function open(host: Host): void {
   if (!body) return;
   const go = (ride: boolean): void => {
     page.close();
-    labHook.go?.(ride);
+    if (labHook.over) onward(labHook.over, ride);
   };
   const draw = (): void => {
     patch(body, bodyHtml(save));
@@ -240,6 +241,6 @@ export function ceremony(app: HTMLElement, save: Save, p: Promoted): void {
   if (b)
     b.onclick = () => {
       el.remove();
-      labHook.go?.(true);
+      if (labHook.over) onward(labHook.over, true);
     };
 }

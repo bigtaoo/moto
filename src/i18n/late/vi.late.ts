@@ -438,5 +438,8 @@ export const LATE: LateTable = {
   freeEase: 'Xe của bạn càng mạnh so với đường đua thì đường đó trả càng ít.',
   // S216: a race above class D whose rules did not come
   labShort: 'Viện va chạm chưa tải được, mà cuộc đua ở hạng của bạn cần có nó. Hãy kiểm tra kết nối và thử lại.',
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: 'Đang tải Viện va chạm…',
+  labBase: 'Viện va chạm chưa tải được: cuộc đua này chỉ trả thưởng cơ bản.',
   ...NOTES,
 };

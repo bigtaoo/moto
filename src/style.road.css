@@ -133,6 +133,12 @@
 }
 
 
+/* X02: the lab did not load, so the race paid without it (src/view/labBits.ts): on a plate of its own, as a door is */
+#results .labbase {
+  grid-column: 1; margin: 6px 0; padding: 6px 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 12px;
+  color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1.25; opacity: 1;
+}
+
 /* ---------- the event's score: a white plate with a flag and its unit ---------- */
 #results .score {
   display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 14px 6px; background: var(--paper); color: var(--ink);

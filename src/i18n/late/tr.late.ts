@@ -439,5 +439,8 @@ export const LATE: LateTable = {
   // S216: a race above class D whose rules did not come
   labShort:
     'Çarpışma laboratuvarı yüklenemedi ve sınıfındaki yarış için gerekli. Bağlantını kontrol et ve tekrar dene.',
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: 'Çarpışma laboratuvarı yükleniyor…',
+  labBase: 'Çarpışma laboratuvarı yüklenemedi: Bu yarış yalnızca temel ödülü verir.',
   ...NOTES,
 };

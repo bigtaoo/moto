@@ -6,12 +6,14 @@ import * as C from '../sim/config';
 import type { World } from '../sim/world';
 import type { SimEvent } from '../sim/types';
 import { Playback, type Replay } from '../sim/replay';
+import type { RaceRun } from '../app/race';
 import type { RaceView } from './scene';
 import type { Hud } from './hud';
 import { sfx } from './audio';
 import { t } from '../i18n';
 import { tl } from '../i18n/late';
 import { HIGHLIGHT } from '../moments';
+import * as funnel from '../funnel';
 
 /** The highlight playing on the race's view; `done` is called once, when it ends or is skipped. */
 export class Highlight {
@@ -22,6 +24,9 @@ export class Highlight {
   private playing = false;
   private over = false;
   private readonly tag: HTMLElement;
+  private readonly view: RaceView;
+  /** The race as it ended. */
+  private readonly was: World;
   private readonly skip = (e: Event) => {
     e.preventDefault();
     this.end(true);
@@ -29,11 +34,13 @@ export class Highlight {
 
   constructor(
     rep: Replay,
-    at: number,
-    private readonly view: RaceView,
+    race: RaceRun,
     private readonly hud: Hud,
-    private readonly done: (skipped: boolean) => void,
+    private readonly done: () => void,
   ) {
+    const at = race.moments.tick;
+    this.view = race.view;
+    this.was = race.world;
     this.pb = new Playback(rep);
     this.from = Math.max(0, at - HIGHLIGHT.before);
     this.to = Math.min(rep.end, at + HIGHLIGHT.after);
@@ -83,7 +90,10 @@ export class Highlight {
     removeEventListener('keydown', this.skip, true);
     this.tag.remove();
     this.hud.root.classList.remove('cine');
-    this.done(skipped);
+    this.view.cine = 0;
+    this.view.rebind(this.was);
+    funnel.event('highlight', { skipped });
+    this.done();
   }
 
   /** What an event looks like in the replay: the bodies and the hits, no call-outs or pay. */

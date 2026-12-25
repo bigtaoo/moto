@@ -8,6 +8,8 @@ import { parseSave } from '../meta';
 
 const h = vi.hoisted(() => ({
   log: [] as string[],
+  /** What each start asked the rules for: a race on a road of its own (`OverScreens.rules`). */
+  side: [] as boolean[],
   rules: null as null | Promise<void>,
   old: false,
   broken: false,
@@ -43,7 +45,8 @@ vi.mock('./overScreens', () => ({
     prefetch() {}
     lazy() {}
     lab() {}
-    rules() {
+    rules(side: boolean) {
+      h.side.push(side);
       return h.rules;
     }
     short(again: () => void) {
@@ -94,7 +97,7 @@ class Classes extends Set<string> {
 }
 
 function make() {
-  const app = { classList: new Classes(), inert: false };
+  const app = { classList: new Classes(), inert: false, dataset: {} };
   const d = new Director({
     app,
     titleEl: { classList: new Classes() },
@@ -152,7 +155,7 @@ describe('a start before the lab rules are in', () => {
     expect(app.inert).toBe(false);
   });
 
-  it('a shift waits too, a race on a road of its own does not', async () => {
+  it('a shift waits too, and so does a race on a road of its own (X02)', async () => {
     const a = make();
     const here = coming();
     a.d.flow.pick('shift');
@@ -163,15 +166,21 @@ describe('a start before the lab rules are in', () => {
     await time(0);
     expect(a.d.flow.screen).toBe('race');
 
-    coming();
-    const b = make();
-    b.d.flow.pick('daily');
-    b.d.startRace();
-    expect(b.d.flow.screen).toBe('race');
-    const c = make();
-    c.d.flow.free = { div: 0, tier: 0, stake: 0 } as Free;
-    c.d.startRace();
-    expect(c.d.flow.screen).toBe('race');
+    for (const pick of [
+      (d: InstanceType<typeof Director>) => d.flow.pick('daily'),
+      (d: InstanceType<typeof Director>) => (d.flow.free = { div: 0, tier: 0, stake: 0 } as Free),
+    ]) {
+      const { d } = make();
+      const come = coming();
+      h.side.length = 0;
+      pick(d);
+      d.startRace();
+      await time(500);
+      expect([d.flow.screen, h.side]).toEqual(['title', [true]]);
+      come();
+      await time(0);
+      expect(d.flow.screen).toBe('race');
+    }
   });
 
   // §3.3.216: refused or stalled, a class-C player raced class D's road for class D's pay without a word

@@ -440,5 +440,8 @@ export const LATE: LateTable = {
   freeEase: 'Makin unggul kendaraanmu di suatu trek, makin kecil bayarannya.',
   // S216: a race above class D whose rules did not come
   labShort: 'Lab Tabrak gagal dimuat, padahal balapan di kelasmu membutuhkannya. Periksa koneksi lalu coba lagi.',
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: 'Lab Tabrak sedang dimuat…',
+  labBase: 'Lab Tabrak gagal dimuat: balapan ini hanya memberi hadiah dasar.',
   ...NOTES,
 };

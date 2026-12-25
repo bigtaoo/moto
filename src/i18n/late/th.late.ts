@@ -437,5 +437,8 @@ export const LATE: LateTable = {
   freeEase: 'ยิ่งรถดีเกินสนามเท่าไร ยิ่งจ่ายน้อยลงเท่านั้น',
   // S216: a race above class D whose rules did not come
   labShort: 'โหลดแล็บทดสอบชนไม่สำเร็จ และการแข่งในคลาสของคุณต้องใช้แล็บนี้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: 'กำลังโหลดแล็บทดสอบชน…',
+  labBase: 'โหลดแล็บทดสอบชนไม่สำเร็จ การแข่งนี้จึงได้เฉพาะรางวัลพื้นฐาน',
   ...NOTES,
 };

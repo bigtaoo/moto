@@ -26,11 +26,24 @@ vi.mock('../i18n/late', () => ({
   tl: (k: string) => k,
 }));
 const cold = vi.hoisted(() => new Map<string, object>());
+/** As src/lazy.ts has it: a quiet fetch under way is shared, until `renew` lets go of it (src/lazy.test.ts). */
+const wire = vi.hoisted(() => ({ on: null as Promise<unknown> | null, renewed: 0 }));
 vi.mock('../lazy', () => ({
   cold,
+  renew: () => {
+    wire.renewed++;
+    cold.clear();
+    wire.on = null;
+  },
   load: () => {
+    if (wire.on) return wire.on;
     h.asks++;
-    return net();
+    const p = net();
+    wire.on = p;
+    void p.then(() => {
+      if (wire.on === p) wire.on = null;
+    });
+    return p;
   },
 }));
 
@@ -50,6 +63,8 @@ const settled = async (p: Promise<void> | null) => {
 
 beforeEach(() => {
   h.asks = 0;
+  wire.on = null;
+  wire.renewed = 0;
   note.said = [];
   h.whole = true;
   h.preload = () => Promise.resolve();
@@ -67,10 +82,14 @@ it('a player the lab does not count for yet waits for nothing, and asks for noth
 it('waits until every department has its rules in, one fetch for all who ask, and then never again', async () => {
   const { o, hook } = await over();
   let here = () => {};
+  let chunk = (_: unknown) => {};
   h.preload = () => new Promise<void>((r) => (here = r));
+  net = () => new Promise((r) => (chunk = r));
   o.lab();
   await vi.advanceTimersByTimeAsync(200);
   const p = o.rules();
+  expect(await settled(p)).toBe(false);
+  chunk(run); // the core is in, its departments' rules are not
   expect(await settled(p)).toBe(false);
   expect(hook.block).toBeUndefined();
   here();
@@ -109,30 +128,47 @@ it('a stalled fetch is waited for once, four seconds, and its rules still count 
   expect(await settled(p)).toBe(false);
   await vi.advanceTimersByTimeAsync(200);
   expect(await settled(p)).toBe(true);
+  const [asks, first] = [h.asks, here];
   expect(o.rules()).toBeNull(); // the next race does not sit through it again
-  here(run);
+  expect([wire.renewed, h.asks]).toEqual([1, asks + 1]); // X02: but it does ask, on a request of its own
+  first(run);
   await vi.advanceTimersByTimeAsync(0);
   expect(hook.block).toBe(block);
+});
+
+it('a race on a road of its own waits for them as well, and above class D it starts without them (X02)', async () => {
+  for (const reborn of [0, 2]) {
+    const { o, hook } = await over(60, reborn);
+    net = () => new Promise(() => {});
+    const p = o.rules(true);
+    expect(p).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(4100);
+    expect(await settled(p)).toBe(true);
+    expect(o.rules(true)).toBeNull(); // once
+    net = () => Promise.resolve(run);
+    wire.on = null;
+    expect(await settled(o.rules(true))).toBe(false); // asked again, not waited for
+    expect(hook.block).toBe(block);
+    wire.on = null;
+  }
 });
 
 it('above class D each start asks anew and waits its fill, and without them there is no race (§3.3.216)', async () => {
   const { o, hook } = await over(60, 1);
   net = () => new Promise(() => {});
   const again = () => {};
-  for (const _ of [1, 2]) {
+  for (const [n, fill] of [4000, 8000, 8000].entries()) {
     cold.set('lab', {}).set('labRules', {});
     const p = o.rules();
     expect([p === null, cold.size]).toEqual([false, 0]);
-    await vi.advanceTimersByTimeAsync(3900);
+    expect([wire.renewed, h.asks]).toEqual([n, n + 1]); // X02: "try again" is a request, each time
+    await vi.advanceTimersByTimeAsync(fill - 100);
     expect(await settled(p)).toBe(false);
     await vi.advanceTimersByTimeAsync(200);
     expect(await settled(p)).toBe(true);
     expect(o.short(again)).toBe(true);
   }
-  expect(note.said).toEqual([
-    [again, 'labShort'],
-    [again, 'labShort'],
-  ]);
+  expect(note.said).toEqual(Array(3).fill([again, 'labShort']));
   hook.block = block;
   expect(o.short(again)).toBe(false);
 });

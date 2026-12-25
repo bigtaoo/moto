@@ -56,10 +56,10 @@ describe('race-start prefetch (T02 item 6)', () => {
     vi.useRealTimers();
   });
 
-  it('leaves the crash lab alone until the race whose end opens it (§3.3.216)', async () => {
+  it("leaves the crash lab alone in a new player's first race, and has it for the one that opens it (§3.3.216, X02)", async () => {
     for (const [races, asked] of [
       [0, 0],
-      [2, 0],
+      [1, 1],
       [3, 1],
       [60, 1],
     ]) {

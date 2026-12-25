@@ -19,7 +19,7 @@ vi.mock('../../funnel', () => ({
 vi.mock('./pages', () => ({ setPage: (name: string, up: () => boolean) => h.pages.push([name, up]) }));
 
 const { Lab, shareOf } = await import('./run');
-const { openDept, readyLab } = await import('./open');
+const { openDept, readyLab, waitNote } = await import('./open');
 const { SHELLS } = await import('./registry');
 const { doorsOf } = await import('./doors');
 const { hasPart, part } = await import('./state');
@@ -179,10 +179,44 @@ describe('settling', () => {
     const heard = async () => (await lab.settle(old(0), 'cup', race, 1))?.notes.map((n) => n.note);
     expect(await heard()).toEqual(['ok']);
     expect(failed).toEqual([['labRules', false]]); // reported, nothing said to the player
+    expect(cold.has('labRules')).toBe(true); // left alone for a second by whoever only wants a mark (src/lazy.ts)
     up = true;
-    expect(await heard()).toEqual(['ok']); // not at once: a chunk that fails is left alone for a second (src/lazy.ts)
-    cold.clear();
-    expect(await heard()).toEqual(['here', 'ok']);
+    expect(await heard()).toEqual(['here', 'ok']); // X02: but a race's pay is not one to sit out a rest
+  });
+
+  // X02: what a race did not pay for want of the rules is said, and never made up for behind the card
+  it('marks a race an open department had no rules for, and the rules that come late pay only the next', async () => {
+    let up = false;
+    const settle = vi.fn((s: unknown) => give(s as Save, { cash: 10 }, 'box'));
+    const first = vi.fn((s: unknown) => give(s as Save, { cash: 500 }, 'box'));
+    const lab = new Lab([
+      make('box', { settle, first }, { rules: () => (up ? Promise.resolve({ rules: { settle, first } }) : gone()) }),
+      make('mods', {}),
+    ]);
+    const s = old(3);
+    s.cash = 0;
+    const cut = await lab.settle(s, 'daily', race, 1);
+    expect([cut?.base, s.cash, hasPart(s, 'box')]).toEqual([true, 0, false]);
+    up = true;
+    await lab.preload(true);
+    expect([lab.whole, s.cash, settle.mock.calls.length]).toEqual([true, 0, 0]);
+    for (const cash of [510, 520]) {
+      const e = await lab.settle(s, 'daily', race, 1);
+      expect([e?.base, s.cash]).toEqual([undefined, cash]); // the first pay is still owed, and paid once
+    }
+  });
+
+  // X02: races 2 and 3 settle in the bay only, so the others' rules are neither here nor there
+  it('is not short of a department that is still shut', async () => {
+    const lab = new Lab([make('box', { settle: () => 'ok' }), make('archive', {}, { rules: gone })]);
+    const s = old(0);
+    for (const [races, base] of [
+      [2, undefined],
+      [4, true],
+    ] as const) {
+      s.races = races;
+      expect((await lab.settle(s, 'cup', race, 1))?.base).toBe(base);
+    }
   });
 
   it('pays the bonus on race cash the departments add up to, as it stood when the race was run', async () => {
@@ -374,6 +408,34 @@ describe('a page', () => {
     up = { page: true, rules: true };
     expect(await openDept('box', s, app, undefined, lab)).toBe(true);
     expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  // X02: a slow page was a dark plate that said nothing for eight seconds
+  it('says that it is waiting while it is, and takes it back with the page, but not over a failure', async () => {
+    vi.useFakeTimers();
+    const said: string[] = [];
+    const [say, off] = [waitNote.say, waitNote.off];
+    waitNote.say = () => void said.push('wait');
+    waitNote.off = () => void said.push('off');
+    let page = (_: { open: () => void }) => {};
+    const lab = new Lab([make('box', {}, { page: () => new Promise((r) => (page = r)) })]);
+    const quick = openDept('box', old(8), app, undefined, lab);
+    await vi.advanceTimersByTimeAsync(300);
+    page({ open: () => {} });
+    await vi.advanceTimersByTimeAsync(0);
+    expect([await quick, said]).toEqual([true, []]); // too quick to be noticed
+    const slow = openDept('box', old(8), app, undefined, lab);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(said).toEqual(['wait']);
+    page({ open: () => {} });
+    await vi.advanceTimersByTimeAsync(0);
+    expect([await slow, said]).toEqual([true, ['wait', 'off']]);
+    said.length = 0;
+    const hung = openDept('box', old(8), app, undefined, lab);
+    await vi.advanceTimersByTimeAsync(9000);
+    expect([await hung, said, failed.length]).toEqual([false, ['wait', 'wait'], 1]);
+    [waitNote.say, waitNote.off] = [say, off];
+    vi.useRealTimers();
   });
 
   it('does not open without its rules', async () => {

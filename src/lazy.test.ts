@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cold, load, onLazyFail } from './lazy';
+import { cold, load, onLazyFail, renew, stuck } from './lazy';
 import { LazySlot } from './lazySlot';
 import { loadErrors } from './loadErrors';
 
@@ -106,6 +106,78 @@ describe('load under a bad network (§3.3.216)', () => {
     void load('book', failing(), quiet);
     await vi.advanceTimersByTimeAsync(600);
     expect(await load('book', () => Promise.resolve('book'))).toBe('book');
+  });
+});
+
+// X02: the browser keeps one request for all who import a chunk, so "try again" on a hung one asked for nothing
+describe('letting go of a hung chunk (X02)', () => {
+  const quiet = { loud: false };
+  /** The browser: one request for a chunk until it is answered or `stop` ends it. */
+  let requests: { answer: (m: string) => void; end: () => void }[];
+  let one: Promise<string> | null;
+  const chunk = () => {
+    one ??= new Promise<string>((ok, no) => {
+      requests.push({ answer: ok, end: () => no(new Error('stopped')) });
+    });
+    return one;
+  };
+  const stop = vi.fn(() => {
+    one = null;
+    requests[requests.length - 1]?.end();
+  });
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('stop', stop);
+    stop.mockClear();
+    requests = [];
+    one = null;
+    renew();
+    stop.mockClear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('a tap after the wait is given up sends a second request, and gets what that one brings', async () => {
+    const first = load('lab', chunk);
+    await vi.advanceTimersByTimeAsync(8100);
+    expect([await first, stuck(), requests.length]).toEqual([null, true, 1]);
+    let got: string | null | undefined;
+    void load('lab', chunk).then((m) => (got = m));
+    expect([stop.mock.calls.length, stuck(), requests.length]).toEqual([1, false, 2]);
+    requests[1].answer('rules');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(got).toBe('rules');
+  });
+
+  it('nobody but a player lets go: a quiet ask waits with the rest, and a tap with nothing hung stops nothing', async () => {
+    void load('lab', chunk, quiet);
+    void load('lab', chunk);
+    await vi.advanceTimersByTimeAsync(7000);
+    expect(stop).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(3000);
+    void load('lab', chunk, quiet);
+    expect([stop.mock.calls.length, requests.length]).toEqual([0, 1]);
+  });
+
+  it('a chunk that comes after its time is no longer hung', async () => {
+    void load('lab', chunk);
+    await vi.advanceTimersByTimeAsync(8100);
+    requests[0].answer('late');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(stuck()).toBe(false);
+    expect(await load('lab', chunk)).toBe('late');
+    expect(stop).not.toHaveBeenCalled();
+  });
+
+  it('quiet asks share the fetch under way, and it is told of once', async () => {
+    const told = vi.fn();
+    onLazyFail(told);
+    const all = Promise.all([1, 2, 3].map(() => load('labRules', chunk, quiet)));
+    await vi.advanceTimersByTimeAsync(8100);
+    expect([await all, told.mock.calls.length]).toEqual([[null, null, null], 1]);
+    onLazyFail(() => {});
   });
 });
 

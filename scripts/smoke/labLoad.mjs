@@ -1,10 +1,13 @@
 // S216: the crash lab under a network that refuses its rules, or never answers for them. Above class D such a race
 // used to be ridden on a class-D road for class-D pay without a word, and the lobby stood shut for eleven seconds.
 // Now the race waits at the title with a line that says why and a button that asks again, and the lobby opens without
-// the numbers and takes them in when they come.
+// the numbers and takes them in when they come. X02: a new player's first race does without the lab altogether; "try
+// again" on a stalled chunk is a second request; and a race of any kind that had to go without says so on its card.
 
-import { MORE, RACING, TITLE } from './checks.mjs';
+import { sleep } from './browser.mjs';
+import { MORE, PAGE, RACING, RESULTS, SUBPAGE, TITLE } from './checks.mjs';
 import { VETERAN } from './shim.mjs';
+import { toTitle } from './veteran.mjs';
 
 /** Class C, past every department's door. */
 const CLASS_C = JSON.stringify({
@@ -20,7 +23,8 @@ const NOTE = `!!document.querySelector('.loadnote.on button')`;
 const LOBBY_MS = 2000;
 const LOAD_ERR = (e) => /^log: Failed to load resource/.test(e) || /net::ERR_BLOCKED_BY_CLIENT/.test(e);
 
-async function without(b, c, how, off, on) {
+/** `again`: what must hold once "try again" has been pressed, before the network is back. */
+async function without(b, c, how, off, on, again) {
   const kind = `rules ${how}`;
   await b.cdp('Network.setCacheDisabled', { cacheDisabled: true });
   await off();
@@ -37,22 +41,75 @@ async function without(b, c, how, off, on) {
   await c.closePage(`${kind}: More`);
   await c.press(`${kind}: Race`, '#title button');
   await c.reach(`${kind}: Race says it again`, `${NOTE} && ${TITLE}`, { n: 2, tries: 900, real: 25 });
-  await on();
-  if (await c.press(`${kind}: try again`, '.loadnote.on button'))
+  if (!again) await on();
+  const had = b.asked.filter((a) => RULES.test(a.name)).length;
+  const pressed = await c.press(`${kind}: try again`, '.loadnote.on button');
+  if (again) await again(had);
+  if (again) await on();
+  if (pressed)
     await c.reach(`${kind}: the class-C race`, `${RACING} && !!__game.world.build`, { n: 10, tries: 400, real: 25 });
   await c.fact(`${kind}: the line is gone`, `!(${NOTE})`);
 }
 
-/** A new player on the road: the lab opens at the fourth race, and nothing of it is fetched before the first is over
- *  and settled (56 kB in eighteen requests until §3.3.216). */
+/** The scripts of the lab, by their file's name. */
+const LAB = /^(lab|\w+\.lab)/;
+/** In the page: the moment the results card is up, the entry script is asked for once more, so that the server's list
+ *  shows what had been asked for by then. Idle work that comes due while that one request is out waits for its answer,
+ *  or the two would race to the server. */
+const MARK_CARD = `(() => {
+  const src = document.querySelector('script[type=module][src]').src;
+  const card = document.querySelector('#results');
+  const idle = window.requestIdleCallback.bind(window);
+  let mark = null;
+  window.requestIdleCallback = (f, o) => idle((d) => (mark ? void mark.then(() => f(d)) : f(d)), o);
+  const seen = new MutationObserver(() => {
+    if (card.classList.contains('hidden')) return;
+    seen.disconnect();
+    mark = fetch(src + '?card', { cache: 'no-store' }).then((r) => r.arrayBuffer());
+  });
+  seen.observe(card, { attributes: true, attributeFilter: ['class'] });
+})()`;
+
+/** A new player's first race: nothing of the lab is asked for before its card is up (six chunks, 56.6 kB until X02),
+ *  and then it is, for the crate the second race opens with. */
 async function newcomer(b, c) {
+  const kind = 'no lab for a new player';
+  await b.cdp('Network.setCacheDisabled', { cacheDisabled: true });
   b.asked = [];
   await b.open('bot&lang=en&len=500', null);
-  if (!(await c.reach('no lab for a new player: racing', RACING, { n: 4, tries: 400, real: 25 }))) return;
-  await c.beats(60); // what the start fetches ahead, too
-  await c.fact('no lab for a new player: the race is still on', RACING);
-  const lab = b.asked.map((a) => a.name).filter((n) => /^(lab|\w+\.lab)/.test(n));
-  c.mark('no lab for a new player: none of its chunks asked for', b.asked.length > 0 && !lab.length, lab.join(' '));
+  if (!(await c.reach(`${kind}: racing`, RACING, { n: 4, tries: 400, real: 25 }))) return;
+  await b.evaluate(MARK_CARD);
+  const names = () => b.asked.map((a) => a.name);
+  if (!(await c.reach(`${kind}: its first card`, RESULTS, { n: 120, tries: 200, real: 2 }))) return;
+  const mark = () => b.asked.findIndex((a) => a.mark === 'card');
+  for (let i = 0; i < 100 && mark() < 0; i++) await sleep(20);
+  const before = names().slice(0, Math.max(0, mark()));
+  const lab = before.filter((n) => LAB.test(n));
+  c.mark(`${kind}: none of its chunks asked for before the card`, mark() > 0 && !lab.length, lab.join(' '));
+  await c.fact(`${kind}: and nothing said of it`, `!document.querySelector('#results .labbase') && !(${NOTE})`);
+  for (let i = 0; i < 200 && !names().some((n) => RULES.test(n)); i++) await sleep(25);
+  c.mark(
+    `${kind}: fetched behind the card`,
+    names().some((n) => RULES.test(n)),
+  );
+}
+
+/** The day's race with the rules refused: it runs, for its base pay, and its card says so. */
+async function daily(b, c) {
+  const kind = 'rules refused: daily';
+  await b.cdp('Network.setCacheDisabled', { cacheDisabled: true });
+  await b.block(['*/labRules-*']);
+  if (!(await toTitle(b, c, kind, VETERAN))) return;
+  await c.press(`${kind}: door`, '#titleinfo .dailygo');
+  if (!(await c.reach(`${kind}: page`, SUBPAGE))) return;
+  await c.press(`${kind}: race`, '.dracego', PAGE);
+  if (!(await c.reach(`${kind}: racing`, RACING, { n: 20, tries: 300 }))) return;
+  if (!(await c.reach(`${kind}: results`, RESULTS, { n: 120, tries: 200, real: 2 }))) return;
+  await c.reach(
+    `${kind}: the card says it paid the base only`,
+    `(() => { const e = document.querySelector('#results .labbase'); return !!e?.offsetParent && /\\w/.test(e.textContent); })()`,
+    { n: 2, tries: 400, real: 25 },
+  );
 }
 
 export async function labLoad(b, c) {
@@ -69,7 +126,10 @@ export async function labLoad(b, c) {
       'rules refused: the network did refuse them',
       b.refused.some((u) => /\/labRules-[^/]*\.js$/.test(u)),
     );
+    await daily(b, c);
+    await b.block([]);
     const n = b.asked.length;
+    const rules = () => b.asked.filter((a) => RULES.test(a.name)).length;
     await without(
       b,
       c,
@@ -78,6 +138,10 @@ export async function labLoad(b, c) {
         b.hold = RULES;
       },
       () => b.release(),
+      async (had) => {
+        for (let i = 0; i < 80 && rules() === had; i++) await sleep(25);
+        c.mark('rules stalled: "try again" is a second request', rules() > had, `${had}, then ${rules()}`);
+      },
     );
     c.mark(
       'rules stalled: they were asked for',

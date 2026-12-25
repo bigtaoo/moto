@@ -124,12 +124,12 @@ export class Director {
   /** From the title card into the race waiting behind it, built again first if the lab's numbers have moved. */
   readonly startRace = (): void => {
     if (!this.race.world || this.flow.screen !== 'title') return; // still booting, or already gone
-    const wait = this.flow.lab ? this.over.rules() : null;
+    const wait = this.over.rules(!this.flow.lab); // X02: a race of any kind
     if (!wait && (this.flow.side || !this.race.stale(this.save))) return this.enterRace();
     unlockAudio(); // inside the tap: the start itself comes after the cover is up
     this.cover.cut(() => {
       if (this.flow.screen !== 'title' || this.short(this.flow.chase)) return;
-      this.race.build(this.save);
+      if (this.flow.lab) this.race.build(this.save); // no other has the lab's numbers in it
       this.enterRace();
     }, wait);
   };
@@ -178,7 +178,7 @@ export class Director {
     // middle of -- and the garage stop now stands there too. The first ad waits until that race is behind them.
     // S16: and never once the player has bought them off (src/platformPay.ts `no_ads`)
     const from = this.flow.screen;
-    const wait = shift || this.flow.lab ? this.over.rules() : null;
+    const wait = this.over.rules(!shift && !this.flow.lab);
     this.cover.cut(() => {
       if (this.flow.screen !== from) return; // the race ended, or the page was left, while it waited; X04: nor a stake there is no cash for
       if (this.short(shift) || (placement === 'restart' && this.flow.staked(this.save)?.ok === false)) return;
@@ -425,7 +425,7 @@ export class Director {
     app: this.parts.app,
     pay: (paid, place) => {
       this.save.cash += paid;
-      void raceOver(this.save, 'online', { w: null, falls: 0, paid, place }); // G01
+      void raceOver(this.save, 'online', { w: null, falls: 0, paid, place }).then(this.over.unpaid); // G01
     },
   });
 

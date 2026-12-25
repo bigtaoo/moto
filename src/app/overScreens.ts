@@ -5,21 +5,19 @@
 
 import type { Stage } from '../view/stage';
 import type { Hud } from '../view/hud';
-import { openGarage } from '../view/garageOpen';
 import { MOTION } from '../view/motion';
 import type { World } from '../sim/world';
 import type { Replay } from '../sim/replay';
-import { HATS, BACKS } from '../shop';
 import type { RaceRun } from './race';
 import type { GameFlow, Over } from '../gameFlow';
 import type { Save } from '../meta';
 import type { shopActions } from '../shopping';
-import * as funnel from '../funnel';
-import { cold, load } from '../lazy';
+import { cold, load, renew } from '../lazy';
 import { tl, withLate } from '../i18n/late';
 import { LAB_FROM, labHook } from '../raceOpts';
 import type { Showcase } from '../view/showcase';
 import { loadNote, noteOff } from '../view/loadNote';
+import type { LabEnd } from '../lab/core/run';
 import { classOf } from '../lab/core/price';
 
 /** The extras: a chunk that fails leaves the player without them, quietly (the garage without its stand,
@@ -40,27 +38,21 @@ const highlight = () =>
   );
 
 /** G01: the crash lab's rules, there by the flag (src/raceEnd.ts `labEnd`). */
-const fetchLab = async () => {
+const lab = async (ask = false): Promise<void> => {
+  if (ask) cold.clear();
   const m = await load('lab', () => import('../lab/core/run'), { loud: false });
   if (!m) return;
-  await m.lab.preload();
+  await m.lab.preload(ask);
   // G03: and the race takes the player's numbers from it from now on. §3.3.209: once all of them are in, so
   // the hook being there is the same as the rules being in; a department that failed is asked for next time
   if (m.lab.whole) Object.assign(labHook, { block: m.block, fields: m.fields });
 };
-/** The one fetch under way, whoever asked for it first. */
-let coming: Promise<void> | null = null;
-const lab = (): Promise<void> => {
-  coming ??= fetchLab().finally(() => {
-    coming = null;
-  });
-  return coming;
-};
 /** §3.3.209: how long a race start waits for them, ms. Past it a class-D race is a bare one
  *  (src/raceOpts.ts), and one above class D does not start (`short`). */
 const RULES_WAIT = 4000;
-/** The fetch a start has already waited its fill for: a stalled one is not waited for at every race. */
-let stalled: Promise<void> | null = null;
+/** X02: a start has waited its fill in vain, and nothing has come since: the next asks on a new request (`renew`), and
+ *  only one that cannot do without waits for it again, twice as long, so that a slow line gets there. */
+let stalled = false;
 
 /** What the over-screens need from the Director. */
 export interface OverCtx {
@@ -84,8 +76,8 @@ export class OverScreens {
   /** A picker's or launch mode's chunk is on its way (S03: they and the garage load on first use). */
   private loading = false;
 
-  constructor(private readonly c: OverCtx) {
-    labHook.go = this.onward;
+  constructor(readonly c: OverCtx) {
+    labHook.over = this;
   }
 
   /** Run the frame of whatever is over the screen. False: nothing is (or it has nothing to draw). */
@@ -108,7 +100,8 @@ export class OverScreens {
     void podium();
     void highlight();
     // §3.3.216: from the race whose end opens the lab (its box, the doors on the card), not from a new player's first
-    if (this.c.save().races >= LAB_FROM - 1) void lab();
+    // X02: or in the background of the race that opens it, race 2 (src/raceEnd.ts `labCounts`)
+    if (!labHook.block && this.c.save().races >= 1) void lab();
     noteOff();
   }
 
@@ -118,22 +111,31 @@ export class OverScreens {
     if (this.c.save().races >= LAB_FROM) setTimeout(() => void lab(), 200);
   }
 
-  /** §3.3.209: what a race the lab counts in has to wait for before it is built; null when there is nothing. */
-  rules(): Promise<void> | null {
+  /** §3.3.209: what a race has to wait for before it is built; null when there is nothing. X02: every kind of race
+   *  the lab settles comes through here, also one its numbers do not count in (`side`): without the rules it would pay
+   *  its base only. Races 2 and 3, which only the crate bay settles, do not wait: they have the race to fetch in. */
+  rules(side = false): Promise<void> | null {
     const save = this.c.save();
     if (labHook.block || save.races < LAB_FROM) return null;
     // §3.3.216: above class D there is no race without them (`short`), so each start asks anew and waits its fill
-    const must = classOf(save) > 0;
-    if (must) cold.clear();
-    const p = lab();
-    if (p === stalled && !must) return null;
-    const late = new Promise<void>((done) => {
-      setTimeout(() => {
-        stalled = p;
+    const must = !side && classOf(save) > 0;
+    const again = stalled;
+    if (again) renew();
+    const p = lab(must || again);
+    if (again && !must) return null;
+    return new Promise((done) => {
+      const timer = setTimeout(
+        () => {
+          stalled = true;
+          done();
+        },
+        again ? 2 * RULES_WAIT : RULES_WAIT,
+      );
+      void p.then(() => {
+        clearTimeout(timer);
         done();
-      }, RULES_WAIT);
+      });
     });
-    return Promise.race([p, late]);
   }
 
   /** §3.3.216: the rules did not come, and the player's class is above D: a race without them is class D's road for
@@ -156,7 +158,7 @@ export class OverScreens {
     this.c.flow.leave(o);
   }
 
-  /** The garage over the card that asked for it, and the stop before a race (src/view/garageOpen.ts). */
+  /** The garage over the card that asked for it, and the stop before a race (src/view/garageShow.ts). */
   garage(acts: ReturnType<typeof shopActions>, back: () => void, from: 'results' | 'title' | 'stop'): void {
     const { flow, hud } = this.c;
     const screen = flow.screen;
@@ -176,11 +178,11 @@ export class OverScreens {
           () => flow.over === 'garage',
           () => g.redraw(),
         );
-      openGarage(g, this.c.save(), { ...acts, licence }, shut, from, screen);
+      g.enter(this.c.save(), { ...acts, licence }, shut, from, screen);
     });
   }
 
-  private leaveGarage(): void {
+  leaveGarage(): void {
     this.stand?.close();
     this.stand = null;
     this.drop('garage');
@@ -196,40 +198,15 @@ export class OverScreens {
     );
   }
 
-  /** G10: the licence office is done with the player: from wherever it was opened to the title card of the
-   *  career as it now is, or on into its next race. */
-  private readonly onward = (ride: boolean): void => {
-    const { flow, hud, app, titleEl } = this.c;
-    for (const p of app.querySelectorAll('.subpage')) p.remove();
-    if (flow.over === 'garage') {
-      this.leaveGarage();
-      hud.garage?.hide();
-      funnel.setScreen('title');
-    }
-    if (flow.screen !== 'title') {
-      hud.results.hide();
-      this.c.home();
-    } else {
-      this.c.race().build(this.c.save());
-      titleEl.classList.remove('hidden');
-      this.c.showTitle();
-    }
-    if (ride) this.c.start();
-  };
-
   /** The race's best moment played again before the results, if its chunk is in; `after` either way. */
   replay(rec: Replay, after: () => void): void {
     const race = this.c.race();
-    const w = race.world;
     void highlight().then((m) => {
       // fetched at the start, so this is a tick later; a race left meanwhile, or no chunk, skips it
       if (this.c.race() !== race || this.c.flow.screen !== 'results') return;
       if (!m) return after();
-      const cine = new m.Highlight(rec, race.moments.tick, race.view, this.c.hud, (skipped) => {
+      const cine = new m.Highlight(rec, race, this.c.hud, () => {
         this.drop('replay');
-        race.view.cine = 0;
-        race.view.rebind(w);
-        funnel.event('highlight', { skipped });
         after();
       });
       if (!this.put('replay', cine)) after();
@@ -243,39 +220,42 @@ export class OverScreens {
     void podium().then((m) => {
       if (this.c.flow.screen !== 'results') return;
       if (!m) return show();
-      const save = this.c.save();
-      const p = new m.Podium(
-        this.c.stage(),
-        this.c.race().view,
-        w,
-        HATS[save.hat.cur],
-        BACKS[save.back.cur],
-        this.c.hud,
-        () => {
-          this.drop('podium');
-          show();
-        },
-      );
+      const p = new m.Podium(this.c.stage(), this.c.race().view, w, this.c.save(), this.c.hud, () => {
+        this.drop('podium');
+        show();
+      });
       if (!this.put('podium', p)) show();
     });
   }
 
   /** Launch mode over the title card, once its chunk is in. */
   openLaunch(): void {
-    if (this.c.flow.over === 'launch') return;
     this.lazy(
       'launch',
       withLate(() => import('./launchMode')),
       this.onTitle,
       ({ LaunchMode }) => {
-        const m = new LaunchMode(this.c.stage(), this.c.race().view.group, this.c.save(), this.c.app, () => {
+        const home = () => {
           this.drop('launch');
           this.c.showTitle();
-        });
+        };
+        const m = new LaunchMode(
+          this.c.stage(),
+          this.c.race().view.group,
+          this.c.save(),
+          this.c.app,
+          home,
+          this.unpaid,
+        );
         this.put('launch', m);
       },
     );
   }
+
+  /** X02: a launch or a race online whose card has no place for it: told at the foot that it paid its base only. */
+  readonly unpaid = (e: LabEnd | null): void => {
+    if (e?.base) loadNote(undefined, tl('labBase'));
+  };
 
   /** The title card is up with nothing over it: what a picker that was waiting on its chunk asks before it opens. */
   readonly onTitle = (): boolean =>
@@ -289,6 +269,7 @@ export class OverScreens {
    */
   lazy<M>(what: string, chunk: () => Promise<M>, still: () => boolean, open: (m: M) => void): void {
     if (this.loading) return;
+    void this.rules(true); // X02: what a launch or a race online pays is the lab's to settle too (`unpaid`)
     this.loading = true;
     void load(what, withLate(chunk)).then((m) => {
       this.loading = false;

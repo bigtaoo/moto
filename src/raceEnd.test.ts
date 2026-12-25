@@ -28,6 +28,11 @@ vi.mock('./platform', async (orig) => ({
 
 const { labEnd, settleWorld } = await import('./raceEnd');
 const { lab } = await import('./lab/core/run');
+const { gapOf } = await import('./lab/core/gap');
+const { coreOf } = await import('./lab/core/state');
+// what a settlement fetches is here before it asks: a busy machine takes over a second to read it in, and since X02
+// the first race no longer waits for the lab meanwhile
+await import('./raceTally');
 
 /** A bot race run to the finish, with the save it should be paid into. */
 function raced(opts: ConstructorParameters<typeof World>[0] = { seed: 7 }): { w: World; save: Save } {
@@ -160,13 +165,71 @@ describe('the crash lab at the flag (G01)', () => {
   it('has its say after the race is paid, before the save is stored', async () => {
     host.saved.length = 0;
     const { w, save } = raced();
+    save.races = 1; // the race whose end opens the first door
     const res = settleWorld(save, w, 2);
     expect(host.saved.length).toBe(0);
     const before = JSON.stringify(save);
     const end = await res.lab;
-    if (lab.any) return expect(end?.finish).toMatchObject({ kind: 'cup', share: 1, falls: 2, place: res.place });
+    if (lab.any) return expect(end).toMatchObject({ finish: { kind: 'cup', share: 1, falls: 2, place: res.place } });
     // no department is built: nothing settled, nothing stored, the save as it was
     expect([end, host.saved.length, JSON.stringify(save)]).toEqual([null, 0, before]);
     expect(await labEnd(save, 'launch', { w: null, falls: 0, paid: 5 })).toBeNull();
+  });
+
+  // X02: a new player's first race fetches none of the lab
+  it('has no part in the first race, and leaves nothing out by it', async () => {
+    host.saved.length = 0;
+    const settle = vi.spyOn(lab, 'settle');
+    const { w, save } = raced();
+    const res = settleWorld(save, w, 2);
+    expect(await res.lab).toBeNull();
+    await vi.waitFor(() => expect(host.saved.length).toBe(1)); // the race and its counts are stored all the same
+    expect(settle).not.toHaveBeenCalled();
+    // what it would have come to: nothing (the shared record is filled in by whoever reads it first)
+    expect(coreOf(save).played).toBe(0);
+    const before = JSON.stringify(save);
+    const end = await lab.settle(save, 'cup', { w, falls: 2, paid: res.earned }, Date.now());
+    if (!end) throw new Error('not settled');
+    expect(end.notes.map((n) => n.shell.id)).toEqual(['core']); // the row of what is missing, which has nothing to say
+    expect(gapOf(lab, save, 'cup', end.finish.now)).toBeNull();
+    expect(JSON.stringify(save)).toBe(before);
+    settle.mockRestore();
+  });
+
+  // X02: the numbers of the audit were 580 against 3,517, and not a word about it
+  it('says so when the rules did not come, and pays no part of it later', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const full = lab.rules;
+    const { w, save } = raced();
+    save.races = 60;
+    Object.assign(lab, { rules: new Map() });
+    const net = vi.spyOn(lab, 'preload').mockResolvedValue();
+    const cut = await settleWorld(save, w, 0).lab;
+    expect(cut?.base).toBe(true);
+    expect(save.lab.box).toBeUndefined();
+    const purse = () => JSON.stringify([save.cash, save.show, save.lab]);
+    const paid = purse();
+    net.mockRestore();
+    Object.assign(lab, { rules: full }); // they come in after all: what was paid stays as it was
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(purse()).toBe(paid);
+    // and the next race is settled in full, once, by the same rules as anybody's
+    const one = raced({ seed: 11 }).w;
+    const end = await settleWorld(save, one, 0).lab;
+    expect(end?.base).toBeUndefined();
+    expect(end?.notes.map((n) => n.shell.id)).toContain('archive');
+    vi.useRealTimers();
+  });
+
+  it('gives the first crate with race 2, which opens the bay, and gives it once', async () => {
+    const { w, save } = raced();
+    await settleWorld(save, w, 0).lab;
+    expect(save.lab.box).toBeUndefined();
+    const end = await settleWorld(save, raced({ seed: 11 }).w, 0).lab;
+    expect(end?.base).toBeUndefined();
+    expect(end?.notes.map((n) => n.shell.id)).toContain('box');
+    expect(save.lab.box).toMatchObject({ have: { paper: 1 }, toward: 0 });
+    await settleWorld(save, raced({ seed: 12 }).w, 0).lab;
+    expect(save.lab.box).toMatchObject({ have: { paper: 1 }, toward: 1 }); // one race toward the next
   });
 });

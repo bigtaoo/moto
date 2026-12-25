@@ -21,7 +21,7 @@ import { coreWord, loadWords, wordsOf } from '../../i18n/lab';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { DeptId, Host, Shell, StripModule } from '../../lab/core/dept';
 import { seenOf } from '../../lab/core/doors';
-import { onPage, openDept, readyLab } from '../../lab/core/open';
+import { onPage, openDept, readyLab, waitNote } from '../../lab/core/open';
 import { power } from '../../lab/core/power';
 import { lab as game, type Lab } from '../../lab/core/run';
 import { coreOf } from '../../lab/core/state';
@@ -35,7 +35,7 @@ import { event } from '../../funnel';
 import { wireBoard } from '../board';
 import { fillLive, liveSoon } from '../liveSlot';
 import { fillMp } from '../mpSlot';
-import { noteOff } from '../loadNote';
+import { loadNote, noteOff } from '../loadNote';
 import { icon } from '../icons';
 import { scrollHint } from '../scrollHint';
 import { storeSeen } from '../storeSeen';
@@ -237,6 +237,9 @@ async function fetchLab(save: Save): Promise<void> {
     }),
   ]);
 }
+
+waitNote.say = () => loadNote(undefined, tl('labWait')); // X02: a department's plate that waits for its page
+waitNote.off = noteOff;
 
 /** T06: a screen of its own over the title (its Back, or the backdrop, closes it). */
 export async function openLobby(save: Save, on: TitleCardActions, redraw: () => void): Promise<void> {

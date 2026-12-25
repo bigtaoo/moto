@@ -439,5 +439,8 @@ export const LATE: LateTable = {
   freeEase: 'Чем лучше твой транспорт для трассы, тем меньше она платит.',
   // S216: a race above class D whose rules did not come
   labShort: 'Краш-лаб не загрузился, а без него гонку в твоём классе не начать. Проверь соединение и попробуй снова.',
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: 'Краш-лаб загружается…',
+  labBase: 'Краш-лаб не загрузился: за эту гонку только базовая награда.',
   ...NOTES,
 };

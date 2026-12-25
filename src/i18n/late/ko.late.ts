@@ -437,5 +437,8 @@ export const LATE: LateTable = {
   freeEase: '탈것이 코스에 비해 좋을수록 배당이 낮아진다.',
   // S216: a race above class D whose rules did not come
   labShort: '충돌 연구소를 불러오지 못했습니다. 내 급의 레이스에는 꼭 필요합니다. 연결을 확인하고 다시 시도하세요.',
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: '충돌 연구소를 불러오는 중…',
+  labBase: '충돌 연구소를 불러오지 못해 이번 레이스는 기본 보상만 지급됩니다.',
   ...NOTES,
 };

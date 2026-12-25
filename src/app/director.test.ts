@@ -97,7 +97,7 @@ vi.mock('./overScreens', () => ({
 }));
 vi.mock('../raceEnd', () => ({
   settleWorld: () => h.result,
-  raceOver: (_s: unknown, kind: string, e: { paid: number; place: number }) => {
+  raceOver: async (_s: unknown, kind: string, e: { paid: number; place: number }) => {
     h.saved++; // the one write (src/raceStore.test.ts)
     h.log.push(`lab ${kind} ${e.paid} ${e.place}`);
   },

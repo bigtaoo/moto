@@ -419,6 +419,6 @@ describe('the office', () => {
     const s = champion(0);
     expect(rules.dot?.(s, 1)).toBe(0);
     expect(rules.dot?.(make({ tier: 1 }), 1)).toBe(0);
-    expect(labHook.go).toBeUndefined();
+    expect(labHook.over).toBeUndefined();
   });
 });

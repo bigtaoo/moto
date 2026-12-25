@@ -440,5 +440,8 @@ export const LATE: LateTable = {
   // S216: a race above class D whose rules did not come
   labShort:
     "Le labo de crash n'a pas pu être chargé, et une course dans ta classe en a besoin. Vérifie ta connexion et réessaie.",
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: 'Le labo de crash se charge…',
+  labBase: "Le labo de crash n'a pas pu être chargé : cette course ne rapporte que la prime de base.",
   ...NOTES,
 };

@@ -40,6 +40,7 @@ function el(): El {
 vi.stubGlobal('document', { createElement: el, getElementById: () => ({}) });
 vi.mock('../patch', () => import('../patch.fake'));
 vi.mock('../audio', () => ({ sfx: { fanfare: () => h.fanfare++ } }));
+vi.mock('../../onward', () => ({ onward: (_: unknown, ride: boolean) => rode.push(ride) }));
 vi.mock('../../lab/core/open', () => ({
   openDept: (...a: unknown[]) => {
     h.opened.push(a);
@@ -65,10 +66,10 @@ beforeAll(async () => {
 beforeEach(() => {
   rode.length = 0;
   h.made.length = h.opened.length = h.closed = h.fanfare = 0;
-  labHook.go = (r) => rode.push(r);
+  labHook.over = {} as never;
 });
 afterEach(() => {
-  labHook.go = undefined;
+  labHook.over = undefined;
   vi.restoreAllMocks();
 });
 

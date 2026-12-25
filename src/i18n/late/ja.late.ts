@@ -437,5 +437,8 @@ export const LATE: LateTable = {
   freeEase: 'マシンがコースに対して強いほど、配当は下がる。',
   // S216: a race above class D whose rules did not come
   labShort: '衝突研究所を読み込めませんでした。今の級のレースには必要です。接続を確認してもう一度お試しください。',
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: '衝突研究所を読み込み中…',
+  labBase: '衝突研究所を読み込めなかったため、このレースは基本報酬のみです。',
   ...NOTES,
 };

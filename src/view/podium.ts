@@ -8,7 +8,8 @@
 
 import * as THREE from 'three';
 import type { World } from '../sim/world';
-import type { Hat } from '../shop';
+import { HATS, BACKS } from '../shop';
+import type { Save } from '../meta';
 import type { RaceView } from './scene';
 import type { Stage } from './stage';
 import type { Env } from './env';
@@ -75,13 +76,12 @@ export class Podium {
     this.end();
   };
 
-  /** `hat`, `back`: the player's own; `done` is called once, when it ends or is skipped. */
+  /** `save`: whose hat and back the player wears; `done` is called once, when it ends or is skipped. */
   constructor(
     private readonly stage: Stage,
     private readonly view: RaceView,
     w: World,
-    hat: Hat,
-    back: string,
+    save: Save,
     private readonly hud: Hud,
     private readonly done: () => void,
   ) {
@@ -95,8 +95,8 @@ export class Podium {
       if (r.thug || r.place < 1 || (r.place > 3 && i !== 0)) return;
       const src = view.riders[i];
       const v = new RiderView(src.body, src.ride, src.vehicle, src.mark);
-      v.dress(makeHat(r.boss ? 'crown' : i === 0 ? hat : 'none'));
-      if (i === 0) wearBack(v, back);
+      v.dress(makeHat(r.boss ? 'crown' : i === 0 ? HATS[save.hat.cur] : 'none'));
+      if (i === 0) wearBack(v, BACKS[save.back.cur]);
       if (r.place > 3) {
         this.miss = new PodiumMiss(v);
         this.len = MISS_S;

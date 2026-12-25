@@ -25,13 +25,22 @@ import { SPARE } from '../../i18n/late/spare';
 Object.assign(spare, SPARE);
 
 /** A race as the lab settled it: what each department had to say, in registry order. */
-export interface LabEnd {
+export interface Settled {
   save: Save;
   finish: Finish;
   notes: { shell: Shell; note: unknown }[];
   /** A row changed the save: store it (the view never does so itself, src/layers.test.ts). */
   changed: () => void;
+  /** X02: a department that is open had no rules here: the race paid its base, without that one's part. */
+  base?: boolean;
 }
+
+/** X02: a race with none of the lab's code in (src/raceEnd.ts `labEnd`). */
+export interface Unpaid {
+  base: true;
+  notes: [];
+}
+export type LabEnd = Settled | Unpaid;
 
 /** A race as its own settlement hands it over (src/raceEnd.ts `labEnd`). */
 export interface Ended {
@@ -98,19 +107,13 @@ export class Lab {
     return this.built.filter((s) => s.page && this.open(save, s.id, now));
   }
 
-  /** The rules on their way, whoever asked. */
-  private coming: Promise<unknown> | null = null;
-
   /** Fetch the rules of every department, quietly: one chunk (§3.3.216, vite.config.ts `labRules`), so one failure
-   *  and one rest after it (src/lazy.ts), which a tap (`ask`) does not sit out. What failed is asked for again the
-   *  next time. Never rejects. */
+   *  and one rest after it (src/lazy.ts), which a tap or a race's pay (`ask`) does not sit out. What failed
+   *  is asked for again the next time. Never rejects. */
   async preload(ask = false): Promise<void> {
     if (this.whole) return;
     if (ask) cold.delete('labRules');
-    this.coming ??= load('labRules', this.fetch, { loud: false }).finally(() => {
-      this.coming = null;
-    });
-    await this.coming;
+    await load('labRules', this.fetch, { loud: false });
   }
 
   /** Each department's rules count as they come, also when another's do not. */
@@ -164,9 +167,9 @@ export class Lab {
   }
 
   /** Settle a race: null when no department is built. The caller stores the save (src/raceEnd.ts `raceOver`). */
-  async settle(save: Save, kind: RaceKind, e: Ended, now: number): Promise<LabEnd | null> {
+  async settle(save: Save, kind: RaceKind, e: Ended, now: number): Promise<Settled | null> {
     if (!this.any) return null;
-    await this.preload();
+    await this.preload(true);
     this.enter(save, now);
     // as the player raced: before this race's levels and boxes add to it
     const sum = this.sum(save, now);
@@ -181,14 +184,15 @@ export class Lab {
       extra,
       data: Math.max(0, sum.data),
     };
-    const notes: LabEnd['notes'] = [];
+    const notes: Settled['notes'] = [];
     for (const shell of this.built) {
       if (!this.open(save, shell.id, now)) continue;
       const r = this.rules.get(shell.id);
       if (r) notes.push({ shell, note: this.guard(() => r.settle?.(save, finish)) });
       else if (!shell.rules) notes.push({ shell, note: undefined }); // nothing to settle, but it may have a row
     }
-    return { save, finish, notes, changed: () => storeSave(save) };
+    const base = this.built.some((s) => this.open(save, s.id, now) && !this.has(s.id));
+    return { save, finish, notes, changed: () => storeSave(save), ...(base && { base }) };
   }
 
   /** What each department adds to the player's numbers now, in registry order (G03 sums them). */

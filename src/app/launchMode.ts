@@ -13,6 +13,7 @@ import { PAINTS, HATS, BACKS } from '../shop';
 import { type Save, storeSave } from '../meta';
 import { countAd, doubleLeft } from '../adCap';
 import { raceOver } from '../raceEnd';
+import type { LabEnd } from '../lab/core/run';
 import { sfx, music, raceTrack, TITLE_TRACK } from '../view/audio';
 import { buzz } from '../haptics';
 import { t, money } from '../i18n';
@@ -43,13 +44,15 @@ export class LaunchMode {
   /** The race's look, put back on the way out. */
   private readonly env0;
 
-  /** `hide`: the race's view, put away while this runs; `done` is called after it has cleaned up. */
+  /** `hide`: the race's view, put away while this runs; `done` is called after it has cleaned up; `unpaid`
+   *  hears what the lab made of a round. */
   constructor(
     private readonly stage: Stage,
     private readonly hide: THREE.Object3D,
     private readonly save: Save,
     app: HTMLElement,
     private readonly done: () => void,
+    private readonly unpaid: (e: LabEnd | null) => void,
   ) {
     this.env0 = stage.envNow;
     this.root = document.createElement('div');
@@ -203,7 +206,7 @@ export class LaunchMode {
     const best = l.score > s.launchBest;
     s.cash += cash;
     s.launchBest = Math.max(s.launchBest, l.score);
-    void raceOver(s, 'launch', { w: null, falls: 0, paid: cash }); // G01: settled; its card has no rows
+    void raceOver(s, 'launch', { w: null, falls: 0, paid: cash }).then(this.unpaid); // G01: settled; its card has no rows
     sfx.coin();
     funnel.event('launch_end', { dist: Math.round(l.dist), smashed: l.smashed, score: l.score, cash, best });
     const el = document.createElement('div');

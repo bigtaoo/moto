@@ -5,7 +5,7 @@
 
 import type { Save } from '../../meta';
 import { storeSave } from '../../meta';
-import { load } from '../../lazy';
+import { load, renew, stuck } from '../../lazy';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
 import { gameNow } from '../../clock';
@@ -29,6 +29,25 @@ export function newsOpened(save: Save): void {
   const unread = readNews(save);
   if (unread) storeSave(save);
   event('news_open', { ver: NEWS_N, new: unread ? 1 : 0 });
+}
+
+/** X02: what says that a tap is still waiting, and takes it back: the view's (src/view/lab/lobbyPage.ts sets it). */
+export const waitNote = { say: () => {}, off: () => {} };
+
+/** `p`, with the note up from the first moment the wait can be noticed until it is through. */
+async function waiting<T>(p: Promise<T>): Promise<T> {
+  const say = (): void => {
+    waitNote.say();
+    shown = true;
+  };
+  let shown = false;
+  const first = setTimeout(say, 400);
+  const more = setInterval(say, 4000); // the note goes by itself after a while
+  const got = await p;
+  clearTimeout(first);
+  clearInterval(more);
+  if (shown && got) waitNote.off(); // or it says by now what went wrong (src/lazy.ts)
+  return got;
 }
 
 /** Open the page of `id` over `app`; `redraw` when it has changed the save. False: it has no page, is not
@@ -57,7 +76,7 @@ export async function openDept(
   // §3.3.216: the sign with the page, not after it
   const door = lab.shell('lobby')?.sign;
   const sign = door && !seenOf(save).includes(id) ? load('lab.sign', door, { loud: false }) : null;
-  const m = await load(`lab.${id}.page`, all);
+  const m = await waiting(load(`lab.${id}.page`, all));
   if (!m) return false;
   if (!lab.open(save, id, gameNow())) return false;
   // a page opened before the first race with the lab in: the departments' first pay comes first
@@ -84,6 +103,7 @@ export async function openDept(
 /** The lab as the lobby needs it: every department's rules in, if they come (`Lab.whole`), and those that open
  *  here for the first time given their part of the save. */
 export async function readyLab(save: Save, lab: Lab = game): Promise<Lab> {
+  if (stuck()) renew(); // X02: a tap
   await lab.preload(true);
   if (lab.enter(save, gameNow())) storeSave(save);
   return lab;

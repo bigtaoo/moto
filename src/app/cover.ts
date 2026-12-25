@@ -1,3 +1,6 @@
+import { t } from '../i18n';
+import { tl } from '../i18n/late';
+
 /**
  * §3.3.166: a race is built in about 100-250 ms on a phone (the road, the scenery, the riders' meshes). It
  * ran inside the tap, so the button stood still, its sound waited and the card hung on until the race was
@@ -14,6 +17,8 @@ export class Cover {
     const { app } = this;
     const c = app.classList;
     if (c.contains('cut')) return;
+    // X02: a wait says what it is for, after a moment, with a ring that turns (src/style.css `data-wait`)
+    if (wait) app.dataset.wait = tl('labWait') || t('lab');
     c.add('cut');
     let left = wait ? 2 : 1; // what is still to come: the paint, the wait
     const go = () => {
@@ -23,16 +28,17 @@ export class Cover {
         f();
       } finally {
         c.remove('cut');
+        if (wait) delete app.dataset.wait;
       }
     };
-    let t = 0;
+    let timer = 0;
     const drawn = () => {
-      if (!t) return; // the frame and the timer both came
-      clearTimeout(t);
-      t = 0;
+      if (!timer) return; // the frame and the timer both came
+      clearTimeout(timer);
+      timer = 0;
       go();
     };
-    t = +setTimeout(drawn, 250);
+    timer = +setTimeout(drawn, 250);
     requestAnimationFrame(() => setTimeout(drawn));
     app.inert = !!wait; // the cover lets taps through, and this one may stand for seconds
     wait?.then(go, go);

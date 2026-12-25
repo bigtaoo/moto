@@ -439,5 +439,8 @@ export const LATE: LateTable = {
   freeEase: 'Im lepsza maszyna jak na dany tor, tym mniej płaci.',
   // S216: a race above class D whose rules did not come
   labShort: 'Laboratorium się nie wczytało, a wyścig w twojej klasie go wymaga. Sprawdź połączenie i spróbuj ponownie.',
+  // X02: the cover while the lab loads; a race paid without it
+  labWait: 'Laboratorium się wczytuje…',
+  labBase: 'Laboratorium się nie wczytało: ten wyścig daje tylko podstawową nagrodę.',
   ...NOTES,
 };

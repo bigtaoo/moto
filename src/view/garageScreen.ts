@@ -18,6 +18,8 @@ import { isOpen } from '../opens';
 import type { Save } from '../meta';
 import { pitHtml, bindPit } from './pitTab';
 import { tl, lateReady, loadLate, type LateKey } from '../i18n/late';
+import { bareGarage } from '../i18n/late/bare';
+import { openGarage } from './garageShow';
 import { classLetter } from './licenceName';
 import { adTuneHtml, adRideHtml, bindAds } from './adButtons';
 import { tabHint } from './tabHint';
@@ -125,6 +127,9 @@ export class Garage {
   private save: Save | null = null;
   private on: GarageActions | null = null;
 
+  /** Over the card that asked for it (src/view/garageShow.ts). */
+  readonly enter = openGarage.bind(null, this);
+
   constructor(private readonly el: HTMLElement) {
     el.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('button[data-tab]');
@@ -208,6 +213,7 @@ export class Garage {
     const on = this.on;
     if (!save || !on) return;
     const card = this.el.querySelector('.card') as HTMLElement;
+    bareGarage();
     const names: Record<Tab, string> = {
       up: tl('upgrades'),
       rides: t('rides'),

@@ -9,6 +9,7 @@ import type { LabEnd } from '../../lab/core/run';
 
 /** The rows of `e` in a box, or null when no department has anything to say. */
 export async function makeRows(e: LabEnd): Promise<HTMLElement | null> {
+  if (!('finish' in e)) return null; // X02: a race the lab did not settle
   // a row may name another department's upgrade (Step.name), so all their words are in before any is drawn
   const words = Promise.all(['core' as const, ...e.notes.map((n) => n.shell.id)].map((id) => loadWords(id)));
   const mods = await Promise.all(

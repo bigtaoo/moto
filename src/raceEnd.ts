@@ -18,11 +18,12 @@ import type { RaceResult } from './view/results';
 import * as platform from './platform';
 import * as funnel from './funnel';
 import * as tele from './telemetry';
-import { load } from './lazy';
+import { cold, load } from './lazy';
 import { frameOf } from './rebirthGifts';
 import { doubleLeft } from './adCap';
 import { raceDay } from './tomorrow';
 import { gameNow, raced } from './clock';
+import { DEPT_AT } from './opens';
 import type { RaceKind } from './lab/core/dept';
 import type { Ended, LabEnd } from './lab/core/run';
 
@@ -62,15 +63,22 @@ export function raceOver(save: Save, kind: RaceKind, e: Ended, prof?: ProfCount)
   return end;
 }
 
+/** X02: whether anything of the lab is open to this save, so that a race has something to settle there: its first
+ *  door opens with race 2, and a new player's first race fetches none of it. */
+export const labCounts = (save: Save): boolean => save.races >= (DEPT_AT.box ?? 0);
+
 /**
  * G01: the crash lab's settlement, its departments in registry order (src/lab/core/run.ts), after the race
- * has been paid. Null: nothing built, or the chunk did not come; the race itself is settled either way.
+ * has been paid. Null: nothing to settle; the race itself is settled either way. X02: with the lab's code not in, the
+ * race has paid its base and no more, once and for all, and the card says so (`base`, src/view/labBits.ts).
  */
 export async function labEnd(save: Save, kind: RaceKind, e: Ended): Promise<LabEnd | null> {
   const now = gameNow();
   raced(); // §3.3.206: one more day the clock may come to
+  if (!labCounts(save)) return null;
+  cold.delete('lab'); // the rest after a failure is not worth a race's pay
   const m = await load('lab', () => import('./lab/core/run'), { loud: false });
-  return m ? m.lab.settle(save, kind, e, now) : null;
+  return m ? m.lab.settle(save, kind, e, now) : { base: true, notes: [] };
 }
 
 /** `falls`: times the player came off this race. */

@@ -47,6 +47,13 @@ html, body {
    that frame and the cover fades off the new race. Over every page in #app, under nothing the player can tap. */
 #app::after { content: ''; position: absolute; inset: 0; z-index: 90; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease-out; }
 #app.cut::after { opacity: 0.6; transition: none; }
+/* X02: a wait of more than a moment says what it is for */
+#app[data-wait]::after { content: attr(data-wait); display: grid; place-items: center; padding: 96px 24px 0; text-align: center; color: #0000; font-size: 18px; font-weight: 800; }
+#app.cut[data-wait]::after { opacity: 0.85; animation: wait 0.2s 0.5s forwards; }
+#app.cut[data-wait]::before { content: ''; position: absolute; inset: 0; margin: auto; z-index: 91; width: 36px; height: 36px; border: 4px solid; border-top-color: #0000; border-radius: 50%; color: #0000; animation: wait 0.2s 0.5s forwards, turn 1s linear infinite; }
+@keyframes wait { to { color: #fff; } }
+@keyframes turn { to { rotate: 1turn; } }
+.calm #app.cut[data-wait]::before { animation-duration: 0.2s, 6s; }
 #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
 /* a security shift: a side job next to the main button (the plate itself: style.signs.css) */
