@@ -184,8 +184,9 @@ export function open(host: Host): void {
       bench.scrollIntoView({ block: 'start' });
     },
     '.crhire': () => {
+      const had = save.cash;
       if (!buy(save, 'mate')) return;
-      event('pit_bought', { kind: 'mate' });
+      event('pit_bought', { kind: 'mate', price: had - save.cash, cash: save.cash, show: save.show });
       done(true);
     },
     '.crgo': () => {
