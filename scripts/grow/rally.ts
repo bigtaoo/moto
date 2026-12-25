@@ -71,7 +71,7 @@ export const rally: Dept = {
       m.back = Math.min(m.back, backFor(shown(s), m.playing));
       const { cls, tier } = cellOf(m.playing);
       const foe = rivalsAt(m.playing) / 1000 / (1 + MOD * m.stage);
-      return { weight: PART, cls, tier, div: (m.playing + m.stage) % 5, foe };
+      return { weight: PART, share: PART, cls, tier, div: (m.playing + m.stage) % 5, foe };
     },
     // The curse a player may take on is left out, both what it doubles and what it costs.
     pay: (s, o, place) => stagePay({ lv: own<Mine>(s, 'rally').playing, picks: [] } as unknown as Run, o.div, place),

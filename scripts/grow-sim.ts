@@ -12,6 +12,7 @@ import { lives, player, SEEDS_FULL } from './grow/lives';
 import { CLASS_NAMES, PER_HOUR, type State } from './grow/model';
 import { play } from './grow/play';
 import { classRows, lineRows, perHour } from './grow/rows';
+import { stale } from './grow/stamp';
 import { tableVersion } from './grow/table';
 import { SIM_VERSION } from '../src/sim/config';
 
@@ -98,6 +99,8 @@ function main(argv: string[]): void {
     wrong.push(
       `探针表是 SIM_VERSION ${tableVersion()} 量的，游戏现在是 ${SIM_VERSION}：重跑 npx tsx scripts/grow/measure.ts --all`,
     );
+
+  wrong.push(...stale());
 
   if (full) {
     for (const s of [l.short, l.hour, l.long, l.endless]) timetable(s);

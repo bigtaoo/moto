@@ -28,6 +28,8 @@ export interface Race {
   kind: Kind;
   /** Its length in full races: a rally stage 0.6, a tower floor 0.4. */
   weight: number;
+  /** What it counts for of a cup race in xp, data and boxes, as the game hands it over (`Finish.share`). */
+  share: number;
   cls: number;
   tier: number;
   div: number;
@@ -104,6 +106,7 @@ export interface Line {
 /** One run a side mode offers now. */
 export interface Offer {
   weight: number;
+  share: number;
   cls: number;
   tier: number;
   div: number;

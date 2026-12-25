@@ -44,8 +44,8 @@ function reward(s: State, n: number): void {
   if (g.boxes?.safe) give(s, '等级', { box: 'safe' });
 }
 
-/** A cup race is a whole one, everything else a half of its length (`Finish.share`; docs/养成系统方案.md §3.1). */
-export const xpOf = (r: Race): number => xpOfRace(r, r.cup ? 1 : 0.5 * r.weight);
+/** The rally and the tower hand over their length, and are a half of it here (src/lab/archive/rules.ts). */
+export const xpOf = (r: Race): number => xpOfRace(r, r.kind === 'rally' || r.kind === 'tower' ? r.share / 2 : r.share);
 
 export const archive: Dept = {
   dir: 'archive',

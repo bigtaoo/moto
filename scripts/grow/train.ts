@@ -56,7 +56,7 @@ export const train: Dept = {
     // the model's counts are already cut to the length of the race; the game's are not
     const whole = (n: number) => n / r.weight;
     const did: Done = { near: whole(r.near), ko: whole(r.kos), fall: whole(r.falls), stunt: whole(r.falls) * BOWLED };
-    const { cash, data } = payFor(gains[points(s)], did, r.weight, 1000 * bonus(s).data);
+    const { cash, data } = payFor(gains[points(s)], did, r.share, 1000 * bonus(s).data);
     earn(s, '特训', cash * PRICE[s.cls]);
     addData(s, data);
     const m = own<Mine>(s, 'train');

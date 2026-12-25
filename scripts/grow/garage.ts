@@ -5,6 +5,7 @@ import { upgradePrice } from '../../src/garageRules';
 import type { Save } from '../../src/meta';
 import { careerGear, SEASON_RIDES, UPGRADE_CAP, VEHICLES } from '../../src/sim/ladder';
 import { type Buy, type Dept, news, own, spend, type State } from './model';
+import { measured } from './stamp';
 
 /** The class each new ride and weapon unlocks in (§5.3). */
 export const NEW_RIDES = VEHICLES.slice(SEASON_RIDES).map((v) => v.cls ?? 0);
@@ -38,7 +39,7 @@ function upPrice(k: (typeof KEYS)[number], at: number, reborn: number, tier: num
 }
 
 /** Podiums a ride loses with none of a line on it that the ladder counts on: the `part` rows of the probe table. */
-const WITHOUT = { top: 0.75, steer: 0.09, hp: 0.06 };
+const WITHOUT = measured(58, 'scripts/grow/measure.ts', { top: 0.75, steer: 0.09, hp: 0.06 });
 
 /** Share of the podiums left with the upgrades that are on the bike; 1 with what the ladder counts on. */
 export function dressed(s: State): number {

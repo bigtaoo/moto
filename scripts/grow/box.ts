@@ -33,7 +33,7 @@ export const box: Dept = {
   open: (s) => s.cups >= (DEPT_AT.box ?? 0),
   race(s, r) {
     const m = own<Mine>(s, 'box');
-    m.toward += r.kind === 'free' ? SIDE_RACE : r.weight;
+    m.toward += r.share === 0.5 ? SIDE_RACE : r.share; // as src/lab/box/rules.ts
     if (m.toward < EVERY) return;
     m.toward -= EVERY;
     give(s, '箱子', { box: 'paper' });

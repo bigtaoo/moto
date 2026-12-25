@@ -11,9 +11,14 @@ import { CLASSES } from '../../src/sim/classes';
 import { DIVISIONS, PROMOTE, TIERS } from '../../src/sim/ladder';
 import { classUp } from './garage';
 import { bonus, type Dept, earn, give, leave, news, own, PRIZE, power, type Race, type State, strength } from './model';
+import { measured } from './stamp';
 import { cellPrize } from './pay';
 
-const EXAMINER = 7;
+const RIVALS = 7;
+/** How often the examiner is behind a rider in each place, all six exams of the bot together (./examRace.ts). */
+const AHEAD = measured(58, 'scripts/grow/examRace.ts', [1, 0.76, 0.56, 0.41, 0.31, 0.18, 0.09, 0]);
+/** The exam is passed in front of him, wherever that is (src/lab/licence/rules.ts). */
+export const passes = (place: number, u: number): boolean => u < AHEAD[place - 1];
 /** The game's own: past this much more strength than a cup asks for, one race settles it, for this share of the pay. */
 export const SKIP = { at: SKIP_AT, pay: SKIP_PAY };
 
@@ -55,7 +60,7 @@ const cupOf = (s: State): number => (s.cls + s.tier + s.div === 0 ? FIRST_CUP : 
 
 /** The rivals' places fall at random round a pecking order: the first of them is nearly always up there. */
 function score(s: State, m: Mine, place: number, last: boolean): void {
-  const order = Array.from({ length: EXAMINER }, (_, i) => ({ i, at: i + s.rng() * 9 })).sort((a, b) => a.at - b.at);
+  const order = Array.from({ length: RIVALS }, (_, i) => ({ i, at: i + s.rng() * 9 })).sort((a, b) => a.at - b.at);
   let next = 1;
   const by = last ? 2 : 1;
   m.pts[0] += POINTS[place - 1] * by;
@@ -141,7 +146,7 @@ export function mainRace(s: State, r: Race, one: string): void {
   const m = ladder(s);
   m.tries++;
   if (one === 'exam') {
-    if (r.place > 2) return;
+    if (!passes(r.place, s.rng())) return;
     m.exam = false;
     leave(s, foeOf(s.cls, 2));
     s.cls++;
@@ -166,7 +171,7 @@ export function mainRace(s: State, r: Race, one: string): void {
   if (!last) return;
   const rank = 1 + m.pts.filter((p, i) => i && p > m.pts[0]).length;
   m.race = 0;
-  m.pts = new Array(EXAMINER + 1).fill(0);
+  m.pts = new Array(RIVALS + 1).fill(0);
   if (rank > PROMOTE) return;
   earn(s, '杯赛', cupBonus(s, rank));
   give(s, '杯赛', { box: 'iron' });
@@ -183,7 +188,7 @@ export const LADDER: Dept = {
   start(s) {
     s.at.ladder = {
       race: 0,
-      pts: new Array(EXAMINER + 1).fill(0),
+      pts: new Array(RIVALS + 1).fill(0),
       gate: 0,
       exam: false,
       medals: {},

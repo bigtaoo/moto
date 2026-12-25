@@ -3,11 +3,14 @@
 
 import { stream } from '../../src/dice';
 import { steep } from '../../src/lab/core/build';
+import { CUP_RACES } from '../../src/cup';
+import { shareOf } from '../../src/lab/core/run';
+import { ROOKIE } from '../../src/sim/config';
 import { LAB_TOP } from '../../src/sim/classes';
 import { DIVISIONS } from '../../src/sim/ladder';
 import { BASE, DEPTS } from './depts';
 import { dressed } from './garage';
-import { FAIR, mainRace, next, watch } from './licence';
+import { FAIR, ladder, mainRace, next, watch } from './licence';
 import {
   bonus,
   type Buy,
@@ -90,7 +93,7 @@ function pick(s: State, open: Dept[]): Pick {
   const main: Pick = {
     kind: 'main',
     one: n.one,
-    offer: { weight: 1, cls: n.cls, tier: n.tier, div: n.div, foe: n.road },
+    offer: { weight: 1, share: shareOf('cup'), cls: n.cls, tier: n.tier, div: n.div, foe: n.road },
   };
   const rally = s.at.rally as { playing: number } | undefined;
   const modes = open.flatMap((d) => (d.mode ? [d.mode] : []));
@@ -125,6 +128,12 @@ function pick(s: State, open: Dept[]): Pick {
   return free;
 }
 
+/** Which race of its cup this is, from 0; a cup ridden again is at any of them. */
+function raceOf(s: State, p: Pick): number {
+  if (p.one || s.cups < ROOKIE.len.length) return -1;
+  return p.kind === 'main' ? ladder(s).race : Math.floor(s.rng() * CUP_RACES);
+}
+
 function ride(s: State, p: Pick): Race {
   const { cls, tier, div, foe, weight } = p.offer;
   const have = power(s);
@@ -153,13 +162,14 @@ function ride(s: State, p: Pick): Race {
   const paid = p.mode
     ? p.mode.pay(s, p.offer, place, ratio)
     : cup
-      ? cupPay({ cls, tier, div, plus, place, kos, shoves, grudge }) +
+      ? cupPay({ cls, tier, div, plus, place, kos, shoves, grudge, race: raceOf(s, p) }) +
         dailyPay(s.today, { tier, div, plus, place, kos, shoves, near, chain, grudge })
       : freePay(s.today, cellPrize(div, tier, plus), s.rng);
   return {
     kind: p.kind,
     one: p.one,
     weight,
+    share: p.kind === 'free' && !cup ? shareOf('shift') : p.offer.share,
     cls,
     tier,
     div,
