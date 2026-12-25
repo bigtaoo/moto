@@ -495,4 +495,8 @@ export const LATE: LateTable = {
   // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
   dayHeld: 'Nuevo día tras tu próxima carrera',
   dayHeldWhy: 'El calendario espera: han pasado demasiados días sin correr. Termina una carrera y se pondrá al día.',
+
+  // X01: a save that did not go through (src/view/saveNote.ts)
+  saveLost: 'Ahora mismo no se puede guardar. Si recargas o cierras el juego, pierdes lo que no se ha guardado.',
+  saveCopy: 'Tu progreso está guardado, pero su copia de seguridad no.',
 };

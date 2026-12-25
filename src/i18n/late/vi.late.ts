@@ -493,4 +493,8 @@ export const LATE: LateTable = {
   // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
   dayHeld: 'Ngày mới sau chặng đua tới',
   dayHeldWhy: 'Lịch đang chờ: đã quá nhiều ngày không đua. Hoàn thành một chặng là lịch theo kịp hôm nay.',
+
+  // X01: a save that did not go through (src/view/saveNote.ts)
+  saveLost: 'Hiện không lưu được. Nếu tải lại hoặc đóng game, bạn sẽ mất phần tiến trình chưa lưu.',
+  saveCopy: 'Tiến trình đã lưu, nhưng bản sao lưu thì chưa.',
 };

@@ -158,6 +158,85 @@ describe('a failed save write', () => {
   });
 });
 
+describe('what is owed after a failed write (X01)', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => vi.useRealTimers());
+
+  /** A Bridge whose storage refuses the keys in `down`. */
+  async function refusing(...keys: string[]) {
+    const down = new Set(keys);
+    const landed: [string, string][] = [];
+    const tried: string[] = [];
+    const g = await start({}, ([k], [v]) => {
+      tried.push(k);
+      return down.has(k) ? Promise.reject(new Error('busy')) : (landed.push([k, v]), Promise.resolve());
+    });
+    vi.useFakeTimers();
+    const told = vi.fn();
+    g.s.onWriteFailed = told;
+    g.s.onTrouble = vi.fn();
+    const { retrySave } = await import('./saveRetry');
+    return { s: g.s, down, landed, tried, told, retrySave };
+  }
+
+  it('a side slot is tried again like the save, tells the game, and never holds the save up', async () => {
+    const { s, down, landed, tried, told } = await refusing('save_bak');
+    s.slot('bak', 'a');
+    s.write('b');
+    await vi.advanceTimersByTimeAsync(10);
+    expect(landed).toEqual([['save', 'b']]);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(tried.filter((k) => k === 'save_bak').length).toBe(4);
+    expect([told.mock.calls, s.trouble]).toEqual([[['bak']], 'copy']);
+    // it goes again with the next save
+    down.clear();
+    s.write('c');
+    await vi.advanceTimersByTimeAsync(10);
+    expect([landed.slice(1), s.trouble]).toEqual([
+      [
+        ['save', 'c'],
+        ['save_bak', 'a'],
+      ],
+      null,
+    ]);
+    expect(s.onTrouble).toHaveBeenCalledTimes(2);
+  });
+
+  it('`retrySave` writes it at once, and says whether it went through', async () => {
+    const { s, down, landed, tried, retrySave } = await refusing('save');
+    s.write('a');
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(s.trouble).toBe('save');
+    const n = tried.length;
+    const no = retrySave();
+    await vi.advanceTimersByTimeAsync(200);
+    expect([await no, tried.length - n]).toEqual([false, 1]);
+    // in the middle of the next save's own retries: the wait is cut short
+    s.write('b');
+    await vi.advanceTimersByTimeAsync(1500);
+    down.clear();
+    const yes = retrySave();
+    await vi.advanceTimersByTimeAsync(200);
+    expect([await yes, landed, s.trouble]).toEqual([true, [['save', 'b']], null]);
+  });
+
+  it('a save on hold is never written again, by hand or by a retry already waiting', async () => {
+    const { s, down, landed, retrySave } = await refusing('save');
+    s.write('a');
+    await vi.advanceTimersByTimeAsync(20_000);
+    s.write('b'); // refused, and waiting for its second try
+    await vi.advanceTimersByTimeAsync(10);
+    s.hold();
+    down.clear();
+    const r = retrySave();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect([await r, landed]).toEqual([false, []]);
+  });
+});
+
 // T01 (§3.3.116): two copies of one save -- the mock's storage and our own, or a guest's and an account's
 // after a sign-in -- and which goes on. More races ever (`played`) wins; on a tie, the later write (`at`).
 // §3.3.216: without a Bridge the save is our own localStorage's, and a full or closed one was swallowed in silence
@@ -179,14 +258,15 @@ describe('a failed local write', () => {
     const s = new SaveStore();
     const told = vi.fn();
     s.onWriteFailed = told;
-    s.slot('bak', 'a'); // a side slot costs nothing, on either path
-    expect(told).not.toHaveBeenCalled();
+    // X01: a side slot goes the same way (it used to fail without a word), once each
+    s.slot('bak', 'a');
+    expect([told.mock.calls, s.trouble]).toEqual([[['bak']], 'copy']);
     s.write('b');
     s.write('c');
-    expect(told).toHaveBeenCalledTimes(1);
+    expect([told.mock.calls, s.trouble]).toEqual([[['bak'], ['save']], 'save']);
     full = false;
     s.write('d');
-    expect([kept, told.mock.calls.length]).toEqual([['d'], 1]);
+    expect([kept, told.mock.calls.length, s.trouble]).toEqual([['d', 'a'], 2, null]);
   });
 });
 

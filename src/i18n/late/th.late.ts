@@ -491,4 +491,8 @@ export const LATE: LateTable = {
   // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
   dayHeld: 'วันใหม่จะมาหลังแข่งสนามหน้า',
   dayHeldWhy: 'ปฏิทินหยุดรออยู่ เพราะผ่านไปหลายวันโดยไม่ได้แข่ง แข่งให้จบหนึ่งสนาม แล้ววันที่จะตามมาทันวันนี้',
+
+  // X01: a save that did not go through (src/view/saveNote.ts)
+  saveLost: 'ตอนนี้บันทึกไม่ได้ ถ้าโหลดใหม่หรือปิดเกม ความคืบหน้าที่ยังไม่ได้บันทึกจะหายไป',
+  saveCopy: 'บันทึกความคืบหน้าแล้ว แต่สำเนาสำรองยังไม่ได้บันทึก',
 };

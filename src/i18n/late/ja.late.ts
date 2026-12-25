@@ -493,4 +493,8 @@ export const LATE: LateTable = {
   dayHeld: '次のレース後に日付が進みます',
   dayHeldWhy:
     'カレンダーは止まっています。レースをしない日が続きすぎました。1戦走り終えると、今日の日付に追いつきます。',
+
+  // X01: a save that did not go through (src/view/saveNote.ts)
+  saveLost: '今はセーブできません。再読み込みしたりゲームを閉じたりすると、未保存の進行状況は失われます。',
+  saveCopy: '進行状況は保存済みですが、バックアップは保存できていません。',
 };

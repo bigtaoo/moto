@@ -494,4 +494,8 @@ export const LATE: LateTable = {
   // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
   dayHeld: 'Новый день — после гонки',
   dayHeldWhy: 'Календарь ждёт: слишком много дней прошло без гонок. Закончи одну, и он догонит сегодняшний день.',
+
+  // X01: a save that did not go through (src/view/saveNote.ts)
+  saveLost: 'Сейчас прогресс не сохраняется. Если обновить страницу или закрыть игру, несохранённое пропадёт.',
+  saveCopy: 'Прогресс сохранён, а его резервная копия — нет.',
 };

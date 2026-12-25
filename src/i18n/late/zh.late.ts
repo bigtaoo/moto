@@ -490,4 +490,8 @@ export const LATE: LateTable = {
   // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
   dayHeld: '再跑一场，日期才会往前走',
   dayHeldWhy: '日历停住了：太多天没有比赛。跑完一场，它就会追上今天。',
+
+  // X01: a save that did not go through (src/view/saveNote.ts)
+  saveLost: '进度暂时存不上。现在刷新或关掉游戏，还没存上的进度会丢。',
+  saveCopy: '进度存上了，但备份没存上。',
 };

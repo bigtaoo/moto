@@ -491,4 +491,8 @@ export const LATE: LateTable = {
   // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
   dayHeld: '다음 경기 후 날짜가 넘어갑니다',
   dayHeldWhy: '달력이 멈춰 있습니다. 경기 없이 지난 날이 너무 많습니다. 한 경기를 마치면 오늘 날짜로 맞춰집니다.',
+
+  // X01: a save that did not go through (src/view/saveNote.ts)
+  saveLost: '지금은 저장할 수 없어요. 새로고침하거나 게임을 닫으면 저장되지 않은 진행은 사라져요.',
+  saveCopy: '진행은 저장됐지만 백업은 저장되지 않았어요.',
 };

@@ -496,4 +496,8 @@ export const LATE: LateTable = {
   dayHeld: 'Neuer Tag nach dem nächsten Rennen',
   dayHeldWhy:
     'Der Kalender wartet: Zu viele Tage ohne Rennen sind vergangen. Fahr eins zu Ende, dann holt er bis heute auf.',
+
+  // X01: a save that did not go through (src/view/saveNote.ts)
+  saveLost: 'Speichern klappt gerade nicht. Beim Neuladen oder Schließen geht Ungespeichertes verloren.',
+  saveCopy: 'Dein Fortschritt ist gespeichert, nur die Sicherungskopie nicht.',
 };

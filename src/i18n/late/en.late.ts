@@ -492,6 +492,10 @@ export const LATE_EN = {
   // X04: the clock held for want of a race (src/clock.ts), on the title and on the pages of the day
   dayHeld: 'A new day comes after your next race',
   dayHeldWhy: 'The calendar is waiting: too many days went by without a race. Finish one and it catches up with today.',
+
+  // X01: a save that did not go through (src/view/saveNote.ts)
+  saveLost: 'Saving isn’t working right now. If you reload or close the game, unsaved progress is lost.',
+  saveCopy: 'Your progress is saved, but its backup copy isn’t.',
 };
 
 export type LateKey = keyof typeof LATE_EN;

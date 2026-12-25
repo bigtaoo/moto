@@ -136,8 +136,8 @@ export const saveReadLate = (had: boolean, tries: number, ms: number): void =>
   report('save_read_late', { had, tries, ms });
 /** The save was there but was not JSON: `restored` when the backup slot took its place, `len` its size. */
 export const saveCorrupt = (restored: boolean, len: number): void => report('save_corrupt', { restored, len });
-/** A save write ran out of retries (it goes again with the next save). */
-export const saveWriteFailed = (): void => report('save_write');
+/** A write ran out of retries (it goes again with the next save); X01: `what`, the save or one of its side slots. */
+export const saveWriteFailed = (what = 'save'): void => report('save_write', { what });
 /** A frame threw (the first of a streak; src/frameGuard.ts catches them, so the page's error listener doesn't). */
 export const frameThrew = (thrown: unknown): void => report('js_error', { ...errInfo(thrown), frame: true });
 /** The frame loop kept throwing and was stopped behind the crash screen (src/frameGuard.ts). */

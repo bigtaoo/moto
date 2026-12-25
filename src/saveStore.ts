@@ -5,6 +5,10 @@
 // three are Bridge storage keys -- Playgama 3.2.1 allows no other storage -- so a write that fails is tried
 // again through the Bridge, never parked in localStorage. Our own localStorage is only for runs without the
 // Bridge, or its local mock (an older save there).
+//
+// X01: each slot has a lane of its own (`Lane`), and all three fail the same way: tried again, then kept in hand
+// for the next save or the player's "try again" (src/saveRetry.ts), with `trouble` saying so until it lands
+// (src/view/saveMark.ts shows it).
 
 import { within } from './within';
 import type { Bridge } from './bridgeApi';
@@ -54,15 +58,85 @@ export function ahead(a: string | null, b: string | null): boolean {
   return pa > pb || (pa === pb && ta > tb);
 }
 
+/** One slot's writes, one at a time: an older text never lands after a newer one. */
+class Lane {
+  /** The newest text not written yet: waiting for the write in flight, or left over from one that failed. */
+  owed: string | null = null;
+  busy = false;
+  /** The last write ran out of retries, and nothing has landed since. */
+  failed = false;
+  private tries = 0;
+  private shut = false;
+  private wake = () => {};
+
+  constructor(
+    private send: (json: string) => Promise<unknown> | undefined,
+    private changed: () => void,
+  ) {}
+
+  put(json: string): void {
+    this.owed = json;
+    this.shut = false;
+    if (this.busy) return;
+    this.tries = 0;
+    void this.drain();
+  }
+
+  /** Try what is owed now, once: a wait between two tries is cut short, and a failure is the last one. */
+  again(): void {
+    if (!this.failed) return;
+    this.tries = WRITE_RETRY_MS.length;
+    this.wake();
+    if (!this.busy) void this.drain();
+  }
+
+  /** Let go of what is owed: it is never written, not even if the write in flight fails. */
+  stop(): void {
+    this.owed = null;
+    this.shut = true;
+  }
+
+  private mark(failed: boolean): void {
+    if (failed === this.failed) return;
+    this.failed = failed;
+    this.changed();
+  }
+
+  /** No wait in here before the first `send`, nor at all for our own storage, which answers at once. */
+  private async drain(): Promise<void> {
+    this.busy = true;
+    while (this.owed !== null) {
+      const json = this.owed;
+      this.owed = null;
+      let sent: Promise<unknown> | undefined;
+      try {
+        sent = this.send(json);
+        if (sent) await sent;
+        this.tries = 0;
+        this.mark(false);
+      } catch (e) {
+        console.warn('Storage write failed', e);
+        if (this.shut) break;
+        this.owed ??= json; // a newer text that came in meanwhile goes instead
+        if (!sent || this.tries >= WRITE_RETRY_MS.length) {
+          this.mark(true); // it goes with the next save
+          break;
+        }
+        const ms = WRITE_RETRY_MS[this.tries++];
+        await new Promise<void>((r) => {
+          this.wake = r;
+          setTimeout(r, ms);
+        });
+      }
+    }
+    this.busy = false;
+  }
+}
+
 export class SaveStore {
   private bridge: Bridge | null = null;
   /** False when the save could not be read this session: nothing is written over it. */
   private writable = true;
-  /** The newest snapshot waiting for the write in flight: writes go one at a time, so an older one never lands last. */
-  private queued: string | null = null;
-  private writing = false;
-  /** A write ran out of retries this session, or our own storage took none: `onWriteFailed` has been told, and is told once. */
-  private failed = false;
   /**
    * §3.3.131: the save could not be read at boot and is being read again behind the game: until that read
    * answers, the newest snapshot is kept here (`pending`) rather than written.
@@ -71,7 +145,32 @@ export class SaveStore {
   private pending: string | null = null;
   /** The last snapshot handed to `write` (src/accountSave.ts compares an account's copy with it). */
   last: string | null = null;
-  onWriteFailed = () => {};
+  /** A slot's write ran out of retries: once a session for each slot. */
+  onWriteFailed: (what: Slot | 'save') => void = () => {};
+  /** X01: `trouble` changed. */
+  onTrouble = () => {};
+  readonly main = this.lane('save', KEY, null);
+  readonly side = { bak: this.lane('bak', SLOT.bak, 'bak'), broken: this.lane('broken', SLOT.broken, 'broken') };
+
+  private lane(what: Slot | 'save', key: string, slot: Slot | null): Lane {
+    let told = false;
+    const l: Lane = new Lane(
+      (json) => {
+        const b = this.bridge;
+        // our own storage: full, or a private window's, throws here and is not tried again by itself (§3.3.216)
+        if (!b) return void localStorage.setItem(localKey(slot), json);
+        return (async () => within(b.storage.set([key], [json]), WRITE_MS, 'storage write'))();
+      },
+      () => {
+        if (l.failed && !told) {
+          told = true;
+          this.onWriteFailed(what);
+        }
+        this.onTrouble();
+      },
+    );
+    return l;
+  }
 
   /** The Bridge, once it is up (src/platform.ts); without one the save is our own localStorage's. */
   attach(b: Bridge | null): void {
@@ -106,7 +205,11 @@ export class SaveStore {
           await wait(400);
         }
       }
-      if (failed && !this.own()) return ((this.writable = false), { ok: false, data: null, backup: null });
+      if (failed && !this.own()) {
+        this.writable = false;
+        this.main.stop();
+        return { ok: false, data: null, backup: null };
+      }
     }
     if (!this.own()) return got ?? { ok: true, data: null, backup: null };
     let mine: SaveRead = { ok: true, data: null, backup: null };
@@ -172,6 +275,8 @@ export class SaveStore {
     this.writable = false;
     this.blind = false;
     this.pending = null;
+    this.main.stop();
+    this.side.bak.stop(); // the broken save's text still goes: it is set aside in just this case
   }
 
   write(json: string): void {
@@ -180,72 +285,28 @@ export class SaveStore {
       return;
     }
     this.last = json;
-    if (this.bridge) {
-      this.queued = json;
-      if (!this.writing) void this.drain();
-      return;
-    }
-    try {
-      localStorage.setItem(localKey(null), json);
-    } catch {
-      this.tell(); // full, or a private window: progress lasts for this page (§3.3.216)
-    }
+    this.main.put(json);
+    this.side.bak.again(); // X01: a copy that failed goes with the next save, as the save does
+    this.side.broken.again();
   }
 
-  /** One of the side slots, written once: they are not on the save's queue, and a failure there costs nothing. */
+  /** One of the side slots: a lane of its own, so it never holds up the save. */
   slot(slot: Slot, json: string): void {
-    const b = this.bridge;
-    if (!b) {
-      try {
-        localStorage.setItem(localKey(slot), json);
-      } catch {
-        /* private mode */
-      }
-      return;
-    }
-    const warn = (e: unknown) => console.warn(`Bridge storage ${slot} write failed`, e);
-    try {
-      within(b.storage.set([SLOT[slot]], [json]), WRITE_MS, 'storage write').catch(warn);
-    } catch (e) {
-      warn(e);
-    }
+    this.side[slot].put(json);
+  }
+
+  /**
+   * X01: what is not being kept. 'save': the progress since the last write that landed, gone on a reload.
+   * 'copy': the save is kept and its backup is not. A session that writes nothing has no say about copies.
+   */
+  get trouble(): 'save' | 'copy' | null {
+    if (this.main.failed) return 'save';
+    return this.writable && (this.side.bak.failed || this.side.broken.failed) ? 'copy' : null;
   }
 
   /** Resolves once no save write is in flight (S11: deleting the save reloads the page after it). */
   async settled(): Promise<void> {
-    while (this.writing) await wait(100);
-  }
-
-  /** The save is not being kept: the player is told once a session. */
-  private tell(): void {
-    if (!this.failed) {
-      this.failed = true;
-      this.onWriteFailed();
-    }
-  }
-
-  private async drain(): Promise<void> {
-    this.writing = true;
-    let tries = 0;
-    while (this.queued !== null) {
-      const json = this.queued;
-      this.queued = null;
-      try {
-        const b = this.bridge;
-        if (!b) throw new Error('Bridge gone'); // detached mid-queue: counted as a failed write, as before
-        await within(b.storage.set([KEY], [json]), WRITE_MS, 'storage write');
-        tries = 0;
-      } catch (e) {
-        console.warn('Bridge storage write failed', e);
-        this.queued ??= json; // a newer snapshot that came in meanwhile goes instead
-        if (tries >= WRITE_RETRY_MS.length) {
-          this.tell(); // out of retries: it goes with the next save
-          break;
-        }
-        await wait(WRITE_RETRY_MS[tries++]);
-      }
-    }
-    this.writing = false;
+    while (this.main.busy) await wait(100);
   }
 }
 

@@ -12,6 +12,7 @@
 //   portrait   a phone held upright, 390 × 844
 //   event      an event run to its results, on the week's event day (U03)
 //   blocked    two chunks the network will not give, then gives; the crash lab's rules refused and stalled
+//   saveFail   storage that refuses the save for two races, then takes it (X01)
 //   offline    no relay answers: the More page has no online door (T17)
 //   online     a relay of our own, and one race on it between this desktop and a phone (T17)
 //   dare       a friend's challenge link: the line that carries it, and the card it opens (§3.3.177)
@@ -31,6 +32,7 @@ import { Checks } from './smoke/checks.mjs';
 import { veteran } from './smoke/veteran.mjs';
 import { screens, store } from './smoke/screens.mjs';
 import { blocked, fresh, portrait } from './smoke/edges.mjs';
+import { saveFail } from './smoke/saveFail.mjs';
 import { offline, online } from './smoke/online.mjs';
 import { event } from './smoke/event.mjs';
 import { dare } from './smoke/dare.mjs';
@@ -43,7 +45,7 @@ const flag = (name) => {
 const DIR = resolve(argv[0] && !argv[0].startsWith('--') ? argv[0] : 'dist');
 const SHOTS = flag('shots') ? resolve(flag('shots')) : '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const RUNS = { veteran, screens, store, fresh, portrait, event, blocked, offline, online, dare };
+const RUNS = { veteran, screens, store, fresh, portrait, event, blocked, saveFail, offline, online, dare };
 const only = flag('only');
 if (only && !RUNS[only]) {
   console.error(`no run called ${only} (${Object.keys(RUNS).join(', ')})`);

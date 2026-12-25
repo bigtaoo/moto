@@ -496,4 +496,8 @@ export const LATE: LateTable = {
   dayHeld: 'Nuovo giorno dopo la prossima gara',
   dayHeldWhy:
     'Il calendario aspetta: sono passati troppi giorni senza gare. Finiscine una e tornerà alla data di oggi.',
+
+  // X01: a save that did not go through (src/view/saveNote.ts)
+  saveLost: 'Al momento non si può salvare. Se ricarichi o chiudi il gioco, perdi i progressi non salvati.',
+  saveCopy: 'I tuoi progressi sono salvati, ma la copia di riserva no.',
 };

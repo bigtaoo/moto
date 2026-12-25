@@ -17,6 +17,7 @@ import type { Save } from '../meta';
 import type { Unlocked } from '../rewards';
 import type { Free } from '../free';
 import { welcomeCheck, giftCheck } from './liveSlot';
+import { saveMark } from './saveMark';
 
 export interface TitleCardActions {
   /** Achievements the boot found won (an older save, a long streak): marked new on the card. */
@@ -127,6 +128,7 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   };
   info.innerHTML = titleInfo(save);
   wireCard(info, save, on, redraw);
+  saveMark(); // X01
   onSelling(redraw); // T13: the bag appears when the launch's catalog read finds something to sell
   void recheck(performance.now()); // §3.3.135: and a read that failed is tried again here, now and then
   // quietly, so the tap finds it there; X04: and it says on the Race sign that the clock is held

@@ -495,4 +495,8 @@ export const LATE: LateTable = {
   dayHeld: 'Hari baru setelah balapan berikutnya',
   dayHeldWhy:
     'Kalender menunggu: terlalu banyak hari lewat tanpa balapan. Selesaikan satu dan kalender menyusul ke hari ini.',
+
+  // X01: a save that did not go through (src/view/saveNote.ts)
+  saveLost: 'Saat ini kemajuan tidak bisa disimpan. Jika dimuat ulang atau ditutup, yang belum tersimpan akan hilang.',
+  saveCopy: 'Kemajuan tersimpan, tetapi salinan cadangannya belum.',
 };
