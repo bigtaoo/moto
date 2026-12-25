@@ -25,4 +25,8 @@ export const WORDS: Record<LobbyKey, string> = {
   spend: 'Belanjakan di sini dulu:',
   // S217
   nextDoor: 'Pintu berikutnya: balapan {n}',
+  // P12
+  powBare: 'Modal semua orang',
+  powWhy:
+    'Serangan dan pertahanan saling menguatkan. Tiap baris menunjukkan tambahan rata-ratanya, dan jumlahnya sama dengan kekuatanmu.',
 };

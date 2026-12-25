@@ -82,7 +82,7 @@ function deptParts(l: Lab, save: Save): string {
   const door = next ? `<p class="labdoor">${icon('lock')} ${w('nextDoor', { n: num(next) })}</p>` : '';
   const have = !ready
     ? ''
-    : `<p class="labhave"><span>${coreWord('power')} <b>${num(power(l, save, now))}</b></span><span>${coreWord('data')} <b>${num(coreOf(save).data)}</b></span></p>`;
+    : `<p class="labhave"><button class="powgo">${coreWord('power')} <b>${num(power(l, save, now))}</b></button><span>${coreWord('data')} <b>${num(coreOf(save).data)}</b></span></p>`;
   return `<section class="grp depts"><div class="cuphead">${w('depts')}</div>${have}<div class="labnext"></div><div class="labstrips"></div><div class="tiles mini">${plates}${door}</div></section>`;
 }
 
@@ -110,6 +110,10 @@ function wire(body: HTMLElement, save: Save, on: TitleCardActions, redraw: () =>
     void load('profile', () => Promise.all([import('../profilePage'), loadLate()])).then(
       (r) => r && on.onTitle() && r[0].openProfile(on.app, save),
     );
+  });
+  // P12: what the power is made of
+  btn('.powgo', () => {
+    void load('lab.power', () => import('./powerPage')).then((m) => m?.openPower(on.app, save));
   });
   // S14: the achievements are the first page of the book (src/view/bookPage.ts), in its own chunk
   btn('.achsgo', () => {

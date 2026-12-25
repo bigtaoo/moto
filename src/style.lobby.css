@@ -1,6 +1,9 @@
 /* G09: the crash lab's lobby (src/view/lab/lobbyPage.ts) and the sign in front of a department. */
 .labhave { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin: 0 2px 6px; font-size: 13px; font-weight: 700; }
 .labhave b { font-weight: 900; }
+/* P12: the power opens the page of what it is made of: words with a line under them, as high as a finger */
+.labhave > button.powgo { min-height: 44px; margin: -8px 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.labhave { align-items: center; }
 .labstrips:empty { display: none; }
 .labstrips { display: grid; gap: 6px; margin-bottom: 8px; }
 /* §3.3.210: the one line of the lobby's own: a blue sign to the next new door, then a white plate for the money */

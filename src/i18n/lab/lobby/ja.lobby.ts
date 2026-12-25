@@ -25,4 +25,8 @@ export const WORDS: Record<LobbyKey, string> = {
   spend: '次のお金はここに：',
   // S217
   nextDoor: '次の扉：{n}戦目',
+  // P12
+  powBare: 'だれもが持つ基本の力',
+  powWhy:
+    '攻撃と防御はたがいに効果を高め合います。各行は平均でどれだけ増やしているかを示し、合計があなたの戦力になります。',
 };

@@ -7,6 +7,7 @@
 //  - `faint`: a button that asks "Sure?" in words that do not stand out from it (X03, contrast.mjs);
 //  - `split`: a word is broken over two lines in its middle (not asked of the languages written without spaces);
 //  - it never opened.
+// P12: `power` and `odds` are the pages behind the lobby's power and the crates' own button.
 //
 //   npm run build
 //   node scripts/ui_audit/depts.mjs dist <outdir> [--lang de,zh] [--view 748x241] [--hours 5,20,50] [--only hunt]
@@ -22,6 +23,11 @@ import { auditArgs } from './flow.mjs';
 import { ShotBrowser, VIEWS } from './session.mjs';
 
 const REST = `document.getAnimations().forEach((a) => { try { a.finish(); } catch {} })`;
+/** A size asked for that is not one of the usual ones is a phone's. */
+const viewOf = (size) => {
+  const [w, h] = size.split('x').map(Number);
+  return VIEWS.find((v) => v.w === w && v.h === h) ?? { w, h, dsf: 2, mobile: true };
+};
 const PAGE = `[...document.querySelectorAll('.overlay')].at(-1)`;
 
 /** Read in the page: what is wrong with the page on top. */
@@ -128,8 +134,22 @@ async function one(lang, view, hours, save) {
     (await c.until(`!!(${MORE})`));
   if (!(await lobby())) return say(at, true, 'the lobby never opened');
   const all = await b.evaluate(`[...${MORE}.querySelectorAll('.dept')].map((e) => e.dataset.dept)`);
-  const ids = all.filter((id) => !flag('only') || flag('only').split(',').includes(id));
-  if (!ids.length) say(at, true, 'no departments in the lobby');
+  const wants = (id) => !flag('only') || flag('only').split(',').includes(id);
+  /** A page behind a button of the page on top; it is left again. */
+  const behind = async (id, sel, page) => {
+    const up = (await c.click(sel, PAGE)) && (await c.until(`${PAGE}.matches('${page}')`));
+    if (!up) return say(`${at}_${id}`, true, 'never opened');
+    await take(`${at}_${id}`);
+    if (!((await c.click('.back', PAGE)) && (await c.until(`!${PAGE}.matches('${page}')`))))
+      say(`${at}_${id}`, true, 'no way back');
+  };
+  const ids = all.filter((id) => wants(id) || (id === 'box' && wants('odds')));
+  if (wants('power')) {
+    await c.until(`!!${MORE}.querySelector('.powgo')`);
+    if (flag('only')) await take(`${at}_lobby`);
+    await behind('power', '.powgo', '.powpage');
+  }
+  if (!ids.length && !wants('power')) say(at, true, 'no departments in the lobby');
   for (const [i, id] of ids.entries()) {
     // the page's own way back to the lobby; a page without one gets the game loaded again
     const back = i && (await c.click('.back', PAGE)) && (await c.until(`${PAGE}.matches('.morepage')`, { tries: 40 }));
@@ -140,16 +160,16 @@ async function one(lang, view, hours, save) {
       (await c.until(`${PAGE}.matches('.signpage')`)) &&
       (await c.click('button.primary', PAGE)) &&
       (await c.until(`!${PAGE}.matches('.signpage, .morepage') && !!${PAGE}.querySelector('.card')`));
-    if (through) await take(`${at}_${id}`);
-    else say(`${at}_${id}`, true, 'never opened');
+    if (!through) say(`${at}_${id}`, true, 'never opened');
+    else if (wants(id)) await take(`${at}_${id}`);
+    if (through && id === 'box' && wants('odds')) await behind('odds', '.oddsgo', '.oddspage');
   }
 }
 
 try {
   await b.start();
   for (const lang of langs)
-    for (const v of VIEWS.filter((x) => sizes.includes(`${x.w}x${x.h}`)))
-      for (const [hours, save] of SAVES) await one(lang, v, hours, save);
+    for (const v of sizes.map(viewOf)) for (const [hours, save] of SAVES) await one(lang, v, hours, save);
 } finally {
   await b.quit();
 }

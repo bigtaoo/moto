@@ -25,4 +25,8 @@ export const WORDS: Record<LobbyKey, string> = {
   spend: 'Nên tiêu vào đây trước:',
   // S217
   nextDoor: 'Cửa tiếp theo: cuộc đua {n}',
+  // P12
+  powBare: 'Phần ai cũng có',
+  powWhy:
+    'Tấn công và phòng thủ làm nhau mạnh thêm. Mỗi dòng là phần nó góp trung bình, cộng lại đúng bằng lực chiến của bạn.',
 };

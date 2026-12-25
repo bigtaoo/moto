@@ -1,0 +1,18 @@
+/* P12: what the player's power is made of (src/view/lab/powerPage.ts). The number that opens it is the lobby's own
+   (style.lobby.css). */
+.powpage .pbody { display: grid; gap: 8px; align-content: start; }
+.powall { margin: 0; font-size: 30px; font-weight: 900; line-height: 1.1; text-align: center; }
+.powrows { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.powrows > li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; min-height: 44px; padding: 4px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); font-size: 14px; font-weight: 800; }
+.powrows > li > span { min-width: 0; overflow-wrap: anywhere; }
+.powrows > li > b { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.powpic { display: grid; place-items: center; width: 44px; height: 28px; }
+.powpic > .pic { display: contents; }
+.powpic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.powpic .ic { width: 22px; height: 22px; }
+.powbar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--panel); }
+.powbar > i { display: block; height: 100%; min-width: 3px; border-radius: 3px; background: var(--blue); }
+.powsay { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; }
+@media (orientation: landscape) and (min-width: 560px) {
+  .powrows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

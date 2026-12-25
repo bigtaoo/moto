@@ -25,4 +25,8 @@ export const WORDS: Record<LobbyKey, string> = {
   spend: 'Spendi prima qui:',
   // S217
   nextDoor: 'Prossima porta: gara {n}',
+  // P12
+  powBare: 'Quello che hanno tutti',
+  powWhy:
+    'Attacco e difesa si rafforzano a vicenda. Ogni riga mostra quanto aggiunge in media; tutte insieme fanno la tua potenza.',
 };

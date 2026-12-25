@@ -25,4 +25,7 @@ export const WORDS: Record<LobbyKey, string> = {
   spend: '钱先花在这：',
   // S217
   nextDoor: '下一扇门：第 {n} 场',
+  // P12
+  powBare: '人人都有的底子',
+  powWhy: '攻击和防御会互相放大。每一行是它平均带来的战力，加起来正好是你的战力。',
 };

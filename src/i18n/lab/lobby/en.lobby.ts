@@ -25,6 +25,10 @@ export const WORDS = {
   spend: 'Spend here next:',
   // S217
   nextDoor: 'Next door: race {n}',
+  // P12
+  powBare: 'What everybody has',
+  powWhy:
+    'Attack and defence make each other worth more. Each line shows what it adds on average, and together they make your power.',
 };
 
 export type LobbyKey = keyof typeof WORDS;

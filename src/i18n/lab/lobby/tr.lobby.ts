@@ -25,4 +25,8 @@ export const WORDS: Record<LobbyKey, string> = {
   spend: 'Parayı önce buraya harca:',
   // S217
   nextDoor: 'Sonraki kapı: {n}. yarış',
+  // P12
+  powBare: 'Herkeste olan',
+  powWhy:
+    'Saldırı ve savunma birbirini güçlendirir. Her satır ortalama ne kattığını gösterir; hepsi birlikte gücünü verir.',
 };
