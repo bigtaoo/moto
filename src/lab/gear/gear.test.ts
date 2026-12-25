@@ -280,10 +280,10 @@ describe('levels', () => {
     return s;
   };
 
-  it('come to about 4.91 million a slot, the class in it, and open cheap in every class', () => {
+  it('come to about 5.36 million a slot, the class in it, and open cheap in every class', () => {
     let sum = 0;
     for (let n = 1; n <= T.TOP_LEVEL; n++) sum += levelPrice(n);
-    expect(sum / 1e6).toBeCloseTo(4.91, 1);
+    expect(sum / 1e6).toBeCloseTo(5.36, 1);
     // §3.3.212: the first one a new licence brings is never dearer than the last one before it
     for (const top of T.LEVELS.slice(0, -1)) expect(levelPrice(top + 1)).toBeLessThan(levelPrice(top));
   });

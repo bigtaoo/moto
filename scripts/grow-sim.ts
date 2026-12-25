@@ -1,6 +1,9 @@
 // The growth simulator (G00, docs/养成系统方案.md §3.4): six players, 150 hours each and many times over, one life of
 // each on to 300 hours, without a picture and without a race. Reads scripts/grow/probe.tsv; no race is run here.
 //
+// A check goes red over the player it is about, the hour-a-day one for all but check 5; what the others go over is
+// printed as 只看 and stops nothing (§3.3.222).
+//
 //   npx tsx scripts/grow-sim.ts            the nine checks, 16 seeds (npm run check:grow)
 //   npx tsx scripts/grow-sim.ts --full     the same with 32 seeds, the timetable and the money; red is allowed
 //   npx tsx scripts/grow-sim.ts --full --from 33   other lives than those the prices were tuned on (seeds 33-64)
@@ -154,17 +157,22 @@ async function main(argv: string[]): Promise<void> {
 
   for (const { id, name, asked } of found.filter((v, i) => found.findIndex((x) => x.id === v.id) === i)) {
     const mine = found.filter((v) => v.id === id);
-    const ok = mine.every((v) => v.ok);
+    const ok = mine.every((v) => v.ok || !v.binds);
     console.log(asked ? `${ok ? '绿' : '红'}  ${id}. ${name}` : `先不算  ${id}. ${name}（部门没到齐）`);
-    for (const v of mine) console.log(`      ${v.ok ? '绿' : '红'} ${v.who}：${v.found.join('；')}`);
+    for (const v of mine) {
+      const how = v.binds ? (v.ok ? '绿' : '红') : `只看，${v.ok ? '没过线' : '过线'}`;
+      console.log(`      ${how}  ${v.who}：${v.found.join('；')}`);
+    }
   }
   for (const w of wrong) console.log(`红  ${w}`);
   const ids = (of: Verdict[]): number[] => [...new Set(of.map((v) => v.id))].sort();
-  const red = ids(found.filter((v) => v.asked && !v.ok));
+  const red = ids(found.filter((v) => v.asked && v.binds && !v.ok));
+  const seen = ids(found.filter((v) => v.asked && !v.binds && !v.ok));
+  const only = seen.length ? `；只看的玩家在第 ${seen.join('、')} 条过线，不拦` : '';
   const later = ids(found.filter((v) => !v.asked));
   const rest = later.length ? `，${later.length} 条等部门做出来再查（${later.join('、')}）` : '';
   console.log(
-    `check:grow：${has.size} 个部门，${CAST.length} 种玩家，${ids(found).length - later.length} 条查了，${red.length} 条红${rest}`,
+    `check:grow：${has.size} 个部门，${CAST.length} 种玩家，${ids(found).length - later.length} 条查了，${red.length} 条红${rest}${only}`,
   );
   if (wrong.length || (red.length && !full)) process.exit(1);
 }

@@ -72,13 +72,13 @@ describe('a run', () => {
     expect(rallyOf(s)).toMatchObject({ clear: 1, run: null });
   });
 
-  it('pays a stage 0.36 of its place’s prize in the level’s season', () => {
+  it('pays a stage 0.6 of its place’s prize in the level’s season', () => {
     const s = make();
     R.start(s, 1, 0, NOW);
     const { div } = routeOf(weekOf(NOW), 1)[0];
     const cash = s.cash;
     const d = ride(s, 2);
-    expect(d.cash).toBe(Math.round(PRIZE[1] * stage(div, cellOf(1).tier).prize * 0.36));
+    expect(d.cash).toBe(Math.round(PRIZE[1] * stage(div, cellOf(1).tier).prize * 0.6));
     expect(s.cash - cash).toBe(d.cash);
     expect(runOf(s).cash).toBe(d.cash);
     expect(R.stagePay(runOf(s), div, 8)).toBeLessThan(d.cash);

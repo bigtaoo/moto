@@ -1,6 +1,7 @@
 // The nine questions of docs/养成系统方案.md §3.4, asked of finished lives (G00): of every player there is, and of
-// every one of their lives (§3.3.220; it used to be one life of the hour-a-day player for most of them). A check
-// needs some departments to mean anything: a life lived without those (`--wave 1`) is not asked it.
+// every one of their lives (§3.3.220; it used to be one life of the hour-a-day player for most of them). Only the
+// player a check is about can turn it red: the hour-a-day one, or `only` (§3.3.222, judge.ts). A check needs some
+// departments to mean anything: a life lived without those (`--wave 1`) is not asked it.
 
 import type { Cast } from './lives';
 import { CLASS_NAMES, PER_HOUR, type State } from './model';

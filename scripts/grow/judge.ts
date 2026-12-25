@@ -2,7 +2,7 @@
 // there, and how many of the lives are over.
 
 import { CHECKS, type Mark } from './checks';
-import type { Cast } from './lives';
+import { type Cast, JUDGED } from './lives';
 
 export interface Verdict {
   id: number;
@@ -10,6 +10,8 @@ export interface Verdict {
   who: string;
   /** False: a department it needs is not built, so it is answered and not judged. */
   asked: boolean;
+  /** The check is about this player: over the limit turns it red. The others are answered and only looked at. */
+  binds: boolean;
   ok: boolean;
   /** One a mark. */
   found: string[];
@@ -40,6 +42,7 @@ export function judge(c: Cast, has: ReadonlySet<string>): Verdict[] {
       name: q.name,
       who: c.who,
       asked: q.needs.every((n) => has.has(n)),
+      binds: c.who === (q.only ?? JUDGED),
       ok: found.every((f) => f.ok),
       found: found.map((f) => f.line),
     };

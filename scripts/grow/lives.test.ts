@@ -8,7 +8,7 @@ import { tunePrice } from '../../src/tune';
 import type { Mark } from './checks';
 import { ALL } from './depts';
 import { judge, room } from './judge';
-import { CAST, type Cast } from './lives';
+import { CAST, type Cast, JUDGED } from './lives';
 import { type Buy, type State, watchAd } from './model';
 import { Outcomes } from './outcome';
 import { newToday } from './pay';
@@ -71,6 +71,20 @@ describe('the verdicts', () => {
     expect(line([good, good])).toMatch(/余 \d/);
     expect(line([good, bad])).toMatch(/✗.*余 -\d.*2 次里 1 次过线/);
     expect(two([good, bad])?.ok).toBe(false);
+  });
+
+  it('bind the player a check is about, and only look at the others', () => {
+    const bad = life(0, 400);
+    for (const e of bad.book.log) if (e.at > 100 && e.at < 112) e.gifts = 0;
+    const ask = (i: number) => judge({ who: CAST[i].name, perDay: 18, many: [bad], endless: bad }, HAS);
+    const two = (i: number) => ask(i).find((v) => v.id === 2);
+    expect(JUDGED).toBe('每天 1 小时');
+    expect([two(0)?.ok, two(0)?.binds]).toEqual([false, true]);
+    for (let i = 1; i < CAST.length; i++) expect([two(i)?.ok, two(i)?.binds]).toEqual([false, false]);
+    // every check binds exactly one player: the hour a day, and a quarter of an hour for check 5
+    const by = CAST.flatMap((_, i) => ask(i).flatMap((v) => (v.binds ? [[v.id, v.who] as const] : [])));
+    expect(by.map(([id]) => id).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(by.filter(([, name]) => name !== JUDGED)).toEqual([[5, '每天 15 分钟']]);
   });
 
   it('take the nearer limit', () => {

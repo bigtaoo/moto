@@ -18,8 +18,9 @@ export const OK = 3;
 export const HARDER = 1.1;
 /** Gear after these stages, one piece each. */
 export const GEAR_AT: readonly number[] = [4, 8];
-/** What a stage's prize is of a cup race's: its length, and a side mode pays six tenths (§3.1). */
-export const PAY = PART * 0.6;
+/** What a stage's prize is of a cup race's: its length. The other side modes pay six tenths of that (§3.1); a run is
+ *  eight stages in a row, and at six tenths they were hours in which nothing could be bought (§3.3.222). */
+export const PAY = PART;
 /** A fall's share of the ride, as in the career (src/tune.ts WEAR_PER_KO); `BITE` levels off at a wreck. */
 export const DENT = 0.06;
 export const BITE = 2;

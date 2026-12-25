@@ -14,6 +14,9 @@ export const CAST: readonly Omit<Player, 'races'>[] = [
   { name: '看满广告', perDay: PER_HOUR, ads: true },
   { name: '先买最贵的', perDay: PER_HOUR, dear: true },
 ];
+/** The one the checks hold to their limits, unless a check names another (§3.3.222). The other players are lived and
+ *  printed the same way, and stop nothing: the limits were written for this one. */
+export const JUDGED = CAST[0].name;
 /** The one the plan's tables are about (§3.2–3.6), an hour a day. */
 export const player = (races: number): Player => ({ ...CAST[0], races });
 
