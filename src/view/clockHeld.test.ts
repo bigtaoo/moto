@@ -6,6 +6,9 @@ import { primeClock, resetClock } from '../clock';
 import { loadLate, tl } from '../i18n/late';
 import { parseSave } from '../meta';
 
+// there is no storage here, and the note about that (X01) wants a page that can make elements
+vi.mock('./saveMark', () => ({ saveMark: () => {} }));
+
 const { dailyPage } = await import('./dailyPage');
 const { calendarHtml } = await import('./weekPage');
 const { drawTitle } = await import('./titleCard');
