@@ -36,6 +36,7 @@ import { saveFail } from './smoke/saveFail.mjs';
 import { offline, online } from './smoke/online.mjs';
 import { event } from './smoke/event.mjs';
 import { dare } from './smoke/dare.mjs';
+import { news } from './smoke/news.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (name) => {
@@ -45,7 +46,7 @@ const flag = (name) => {
 const DIR = resolve(argv[0] && !argv[0].startsWith('--') ? argv[0] : 'dist');
 const SHOTS = flag('shots') ? resolve(flag('shots')) : '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const RUNS = { veteran, screens, store, fresh, portrait, event, blocked, saveFail, offline, online, dare };
+const RUNS = { veteran, screens, store, fresh, portrait, event, blocked, saveFail, offline, online, dare, news };
 const only = flag('only');
 if (only && !RUNS[only]) {
   console.error(`no run called ${only} (${Object.keys(RUNS).join(', ')})`);
