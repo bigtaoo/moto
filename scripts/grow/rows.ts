@@ -5,12 +5,13 @@
 import { ladder } from './licence';
 import { CLASS_NAMES, PER_HOUR, PRICE, type State } from './model';
 
-/** Every wait for the next cup to become a fight. */
+/** Every wait for the next cup to become a fight, the one still going on at the end too. */
 export function walls(s: State): { at: number; wait: number; cls: number }[] {
-  const cups = ladder(s).cups;
-  return cups
+  const { cups, ready } = ladder(s);
+  const all = [...cups, { at: s.races, ready, cls: s.cls }];
+  return all
     .slice(1)
-    .map((c, i) => ({ at: cups[i].at, wait: Math.max(0, (c.ready < 0 ? c.at : c.ready) - cups[i].at), cls: c.cls }));
+    .map((c, i) => ({ at: all[i].at, wait: Math.max(0, (c.ready < 0 ? c.at : c.ready) - all[i].at), cls: c.cls }));
 }
 
 export interface Sinks {
@@ -95,7 +96,3 @@ export function lineRows(lives: State[]): { name: string; done: number; of: numb
 }
 export const perHour = (lives: State[], what: 'cards' | 'gear' | 'data'): number =>
   mean(lives.map((s) => ((at100(s).got[what] ?? 0) / at100(s).at) * PER_HOUR));
-
-/** The longest wait for a beatable cup from class B on in the first 100 hours, life by life. */
-export const longestWalls = (lives: State[]): number[] =>
-  lives.map((s) => Math.max(0, ...walls(s).map((w) => (w.cls >= 2 && w.at <= 100 * PER_HOUR ? w.wait : 0))) / PER_HOUR);

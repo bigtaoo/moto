@@ -6,14 +6,13 @@ import type { Save } from '../../src/meta';
 import { careerGear, SEASON_RIDES, UPGRADE_CAP, VEHICLES } from '../../src/sim/ladder';
 import { type Buy, type Dept, news, own, spend, type State } from './model';
 import { measured } from './stamp';
+import { upkeep } from './upkeep';
 
 /** The class each new ride and weapon unlocks in (§5.3). */
 export const NEW_RIDES = VEHICLES.slice(SEASON_RIDES).map((v) => v.cls ?? 0);
 export const NEW_WEAPONS = [1, 2, 3, 4, 5];
 /** Two roads with the second wave, three with the third (G18a, G18b). */
 const NEW_ROADS = [1, 2, 3, 4, 5];
-/** Weapons brought, repairs and the pit: a share of what the race paid (§3.6). */
-const UPKEEP = 0.12;
 
 interface Mine {
   rides: number;
@@ -78,7 +77,8 @@ export const GARAGE: Dept = {
   open: () => true,
   race(s, r) {
     const g = garage(s);
-    spend(s, '武器修车维修站', r.pay * UPKEEP);
+    if (r.cup)
+      spend(s, '武器修车维修站', upkeep({ cls: r.cls, tier: r.tier, div: r.div, plus: s.plus }, r.leg, r.downs));
     if (r.kind !== 'main') return;
     // a class's new things are spread over its seasons: the road with the second, the weapon with the third
     if (s.has.has('rides'))

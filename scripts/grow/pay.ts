@@ -55,8 +55,10 @@ export const cupPay = (r: CupRace): number =>
 export interface Today {
   daily: Daily;
   raced: boolean;
+  /** Ads watched, by slot. */
+  ads: Record<string, number>;
 }
-export const newToday = (day: number): Today => ({ daily: newDaily(day), raced: false });
+export const newToday = (day: number): Today => ({ daily: newDaily(day), raced: false, ads: {} });
 
 /** The day's challenges a cup race finished, and the first win. */
 export function dailyPay(t: Today, r: RaceStats & { tier: number; div: number; plus: number }): number {

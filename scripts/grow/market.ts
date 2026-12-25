@@ -5,7 +5,7 @@ import { climb } from '../../src/lab/core/climb';
 import * as T from '../../src/lab/market/table';
 import { DEPT_AT } from '../../src/opens';
 import { count, source } from '../../src/wardrobe';
-import { type Buy, type Dept, type Gift, give, own, PRICE, type State } from './model';
+import { type Buy, type Dept, type Gift, give, own, PRICE, type State, watchAd, watching } from './model';
 
 const OPENS = DEPT_AT.market ?? 30;
 /** Every look the garage sells. The show purse buys some of them too, which is left out: it only makes the stall
@@ -62,7 +62,18 @@ export const market: Dept = {
         },
       });
     });
-    if (!out.length)
+    if (!out.length && watching(s, 'market_draw'))
+      out.push({
+        sink: '集市',
+        cash: 0,
+        power: false,
+        rank: 0,
+        take: () => {
+          watchAd(s, 'market_draw');
+          m.sold = fresh();
+        },
+      });
+    else if (!out.length)
       out.push({
         sink: '集市',
         cash: climb(T.REDRAW * PRICE[s.cls], T.REDRAW_GROWS, m.paid, T.REDRAW_TOP),
