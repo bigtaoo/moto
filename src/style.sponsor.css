@@ -1,7 +1,7 @@
 /* G08: the sponsors: the purse (the lobby's strip and the top of their page, src/view/lab/sponsorPurse.ts), the board
    of contracts, the six signs, and the contracts' row on the results card. */
 .sppurse {
-  display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--paper);
+  display: flex; align-items: center; gap: 6px; padding: 8px; background: var(--paper);
   border: 3px solid var(--ink); border-radius: 12px; text-align: left;
 }
 .spsign { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--blue); color: var(--paper); }
@@ -12,8 +12,8 @@
 .spsum > b { font-size: 13px; font-weight: 900; line-height: 1.15; }
 .spsum > strong { font-size: 24px; font-weight: 900; line-height: 1.1; color: var(--green); }
 .spsum > small { font-size: 12px; font-weight: 700; line-height: 1.2; }
-.spgo { flex: none; display: flex; gap: 6px; }
-.spgo > .x2 { min-width: 56px; min-height: 44px; font-size: 14px; font-weight: 900; }
+.spgo { flex: none; display: flex; gap: 4px; }
+.spgo > .x2 { min-width: 48px; min-height: 44px; font-size: 14px; font-weight: 900; }
 .spgo .ic, .spswaps .ic { width: 12px; height: 12px; vertical-align: -1px; }
 @media (max-width: 420px) and (orientation: portrait), (max-height: 420px) {
   .spgo { flex-direction: column; gap: 4px; }

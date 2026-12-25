@@ -20,6 +20,8 @@ div.lablv, .lablv > summary { display: grid; grid-template-columns: auto minmax(
 .lablv > :is(p, ul) { grid-column: 1 / -1; margin: 2px 0 0; }
 .lablv > p { font-size: 13px; font-weight: 700; }
 /* §3.3.210: a pile of gifts, folded: the plate is the handle, with the best gift and how many more there are */
+/* the garage's `.up` is a flex row, and would lay the open list beside the head */
+details.lablv { display: block; }
 details.lablv > summary { width: 100%; min-height: 44px; box-sizing: border-box; cursor: pointer; list-style: none; }
 .lablv > summary::-webkit-details-marker { display: none; }
 .lablv > summary > .lvbest { grid-column: 1 / -1; display: flex; align-items: center; gap: 5px; margin: 2px 0 0; font-size: 13px; font-weight: 700; line-height: 1.15; opacity: 1; }

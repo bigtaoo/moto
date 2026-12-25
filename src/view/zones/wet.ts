@@ -142,7 +142,12 @@ export class Water {
       const k = u - n;
       const h = near[i % Math.max(1, near.length)];
       if (h) {
-        toWorld(h.cx + (dice(n, i, 1) - 0.5) * h.w * 0.7, 0.05, h.z + (h.len ?? 0) * (0.15 + 0.7 * dice(n, i, 2)), o.position);
+        toWorld(
+          h.cx + (dice(n, i, 1) - 0.5) * h.w * 0.7,
+          0.05,
+          h.z + (h.len ?? 0) * (0.15 + 0.7 * dice(n, i, 2)),
+          o.position,
+        );
         o.scale.setScalar(0.06 + 0.3 * k);
       } else o.scale.setScalar(0);
       o.updateMatrix();
