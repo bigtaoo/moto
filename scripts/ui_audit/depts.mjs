@@ -4,6 +4,7 @@
 //  - `over`: something on the page runs out of its box or off the card;
 //  - `font`: text under 11 px;
 //  - `<44`: a button is under 44 px high;
+//  - `faint`: a button that asks "Sure?" in words that do not stand out from it (X03, contrast.mjs);
 //  - `split`: a word is broken over two lines in its middle (not asked of the languages written without spaces);
 //  - it never opened.
 //
@@ -16,6 +17,7 @@ import { join, resolve } from 'node:path';
 import { sleep } from '../smoke/browser.mjs';
 import { Checks, MORE } from '../smoke/checks.mjs';
 import { toTitle } from '../smoke/veteran.mjs';
+import { faint } from './contrast.mjs';
 import { auditArgs } from './flow.mjs';
 import { ShotBrowser, VIEWS } from './session.mjs';
 
@@ -96,6 +98,7 @@ async function take(tag) {
   await b.evaluate(REST);
   await sleep(150);
   const p = await b.evaluate(`(${read})()`);
+  const pale = await b.evaluate(`(${faint})()`);
   await shot(tag);
   const more = await b.evaluate(
     `(() => { const e = [...${PAGE}.querySelectorAll('*')].find((x) => x.scrollHeight > x.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(x).overflowY)); if (!e) return false; e.scrollTop = 1e6; return true; })()`,
@@ -106,8 +109,8 @@ async function take(tag) {
   }
   say(
     tag,
-    p.over.length > 0 || p.font < 11 || p.small.length > 0 || p.split.length > 0,
-    `font ${p.font}  <44 ${p.small}  split ${p.split}  over ${p.over.join(' | ')}`,
+    p.over.length > 0 || p.font < 11 || p.small.length > 0 || p.split.length > 0 || pale.length > 0,
+    `font ${p.font}  <44 ${p.small}  faint ${pale}  split ${p.split}  over ${p.over.join(' | ')}`,
   );
 }
 function say(tag, wrong, what) {

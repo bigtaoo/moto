@@ -19,7 +19,48 @@ function starts(file: string): string[] {
   return [...new Set(names)].filter((n) => n && !SHARED.has(n));
 }
 
+/** How much a selector weighs: ids, classes, names. `:not()` and `:is()` weigh what the heaviest thing in them does. */
+function weight(sel: string): [number, number, number] {
+  const sum: [number, number, number] = [0, 0, 0];
+  const rest = sel.replace(/:(?:not|is|has)\(([^()]*)\)/g, (_, list: string) => {
+    const [most] = list.split(',').map(weight).sort(heavier).reverse();
+    most.forEach((n, i) => (sum[i] += n));
+    return '';
+  });
+  sum[0] += rest.match(/#[\w-]+/g)?.length ?? 0;
+  sum[1] += rest.match(/\.[a-z][\w-]*|\[[^\]]*\]|(?<!:):(?!:)[a-z-]+/gi)?.length ?? 0;
+  sum[2] += rest.match(/(?<![\w.#:[-])[a-z][\w-]*|::[a-z-]+/gi)?.length ?? 0;
+  return sum;
+}
+const heavier = (a: number[], b: number[]): number => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+
 describe('department stylesheets', () => {
+  // X03: the gear store's own look for its buttons outweighed the red, and "Sure?" was asked in white on white
+  it('nothing on a page outweighs the red of a button that asks "sure?"', () => {
+    const rules = readdirSync('src')
+      .filter((f) => /^style\..*css$/.test(f))
+      .flatMap((f) => {
+        const css = readFileSync(`src/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+        return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+          .filter(([, , what]) => /(^|[;\s])(background|background-color|color)\s*:/.test(what))
+          .flatMap(([, sel]) => sel.split(/,(?![^(]*\))/).map((s) => ({ f, sel: s.trim() })));
+      });
+    const red = rules.filter((r) => r.f === 'style.labpage.css' && r.sel.endsWith('button.sure'));
+    expect(red).toHaveLength(1);
+    const w = weight(red[0].sel);
+    expect(weight('.gearpage .gebench button:not(.primary)')).toEqual([0, 3, 1]);
+    // not on a page: the garage and the race's own screens, which go by an id; not the button: a tag of another name,
+    // an icon, a card of the daily page, what is drawn before or after it, and one that is dead
+    const over = rules.filter(
+      (r) =>
+        r !== red[0] &&
+        !/#|::|:disabled|\.(ic|dc)\b/.test(r.sel) &&
+        /(^|[\s>+~])(button)?([.:[][^\s>+~]*)?$/.test(r.sel) &&
+        heavier(weight(r.sel), w) >= 0,
+    );
+    expect(over).toEqual([]);
+  });
+
   it('no class of a department is dressed by another stylesheet too', () => {
     const files = readdirSync('src').filter((f) => /^style\..*css$|^style\.css$/.test(f));
     const by = new Map<string, string[]>();

@@ -12,7 +12,6 @@
 .rally :is(.ralv, .raquit, .raend) { min-height: 44px; margin: 0; padding: 6px 12px; cursor: pointer; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); box-shadow: 0 3px 0 var(--ink); color: var(--ink); font: inherit; font-size: 15px; font-weight: 900; }
 .rally :is(.ralv, .raquit, .raend):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 .rally .raquit { justify-self: center; box-shadow: none; border-width: 2px; font-size: 13px; }
-.rally .raquit.sure { background: var(--red); color: var(--paper); }
 .rally .ralv:disabled { opacity: 0.3; cursor: default; }
 
 /* the level */
