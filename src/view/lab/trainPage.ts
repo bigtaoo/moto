@@ -40,6 +40,7 @@ import { icon } from '../icons';
 import { focusOn, patch, taps } from '../patch';
 import { openPage } from '../subpage';
 import { short } from './short';
+import { sure } from './sure';
 import { nodeArt, treeArt } from './trainArt';
 
 const w = wordsOf<TrainKey>('train');
@@ -78,8 +79,6 @@ function gains(save: Save, at: Trained, kind: Kind, full: boolean): string {
 export interface View {
   tree: TreeId;
   node: number;
-  /** The button that takes every point back was pressed once. */
-  sure: boolean;
 }
 
 /** The first node of `tree` that takes a point, or its first. */
@@ -149,12 +148,12 @@ function see(save: Save, v: View, at: Trained, left: number): string {
   );
 }
 
-function washing(save: Save, v: View, at: Trained): string {
+function washing(save: Save, at: Trained): string {
   if (!spentAll(at)) return '';
   const cash = washCost(save, gameNow());
   const off = can(save, { cash }) ? '' : ' disabled';
   return (
-    `<div class="trwash"><button class="trback${v.sure ? ' sure' : ''}"${off}><span>${v.sure ? w('sure') : w('wash')}</span> ` +
+    `<div class="trwash"><button class="trback"${off}><span>${w('wash')}</span> ` +
     `<b>${money(cash)}</b>${short(save, cash)}</button><small>${w('washIs')}</small></div>`
   );
 }
@@ -166,7 +165,7 @@ export function bodyHtml(save: Save, v: View): string {
   return (
     `<div class="tntabs">${tabs(v, at)}</div>` +
     `<div class="tnbar"><b>${w('left', { n: num(left) })}</b><span>${w(`${v.tree}Is`)}</span></div>` +
-    `<div class="trmap">${map(v, at, left)}</div>${see(save, v, at, left)}${washing(save, v, at)}`
+    `<div class="trmap">${map(v, at, left)}</div>${see(save, v, at, left)}${washing(save, at)}`
   );
 }
 
@@ -181,7 +180,7 @@ export function open(host: Host): void {
   const body = page.el.querySelector<HTMLElement>('.pbody');
   if (!body) return;
   const tree = favourite(trained(save));
-  const v: View = { tree, node: start(trained(save), tree), sure: false };
+  const v: View = { tree, node: start(trained(save), tree) };
   /** Draw it again; `focus`: the button to leave a keyboard on, the first of them that is there. */
   const draw = (...focus: string[]): void => {
     patch(body, bodyHtml(save, v));
@@ -189,8 +188,6 @@ export function open(host: Host): void {
   };
   const tap = (b: HTMLButtonElement): void => {
     const { tree: to, node, learn: how } = b.dataset;
-    const was = v.sure;
-    v.sure = false;
     if (to) {
       v.tree = to as TreeId;
       v.node = start(trained(save), v.tree);
@@ -204,8 +201,9 @@ export function open(host: Host): void {
       if (learn(save, v.tree, v.node, how === 'all')) host.changed();
       return draw(`[data-learn="${how}"]`, '[data-learn]', `[data-node="${v.node}"]`);
     }
-    if (!was) v.sure = true;
-    else if (wash(save, gameNow())) {
+    // it costs more each time: asked like all that spends for good (X03)
+    if (!sure(b, `<b>${money(washCost(save, gameNow()))}</b>`, undefined, w('sure'))) return;
+    if (wash(save, gameNow())) {
       host.changed();
       v.node = start(trained(save), v.tree);
     }

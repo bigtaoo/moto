@@ -1,6 +1,6 @@
 // §3.3.217: a button that spends for good asks once more. The first tap turns it red and says so, with the price still on
-// it; the second does it; a tap on anything else, and it is what it was. The training ground's way back does it with
-// its own code. X03: a key held down is one press, not the second tap (Enter held for 1.5 s spent $23,130).
+// it; the second does it; a tap on anything else, and it is what it was. X03: a key held down is one press, not the
+// second tap (Enter held for 1.5 s spent $23,130).
 
 import '../../style.labpage.css';
 import { coreWord } from '../../i18n/lab';

@@ -73,7 +73,6 @@
 /* taking it all back */
 .trwash { display: grid; gap: 5px; margin-top: 10px; padding-bottom: 4px; }
 .trainpage .trback { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; width: 100%; min-height: 44px; margin: 0; line-height: 1.15; }
-.trback.sure { background: color-mix(in srgb, var(--red) 80%, var(--ink)); color: var(--paper); }
 .trback:disabled { opacity: 0.5; box-shadow: none; cursor: default; }
 .trwash small { font-size: 12px; font-weight: 700; line-height: 1.25; text-align: center; }
 

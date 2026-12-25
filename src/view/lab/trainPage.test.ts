@@ -11,11 +11,21 @@ import { free, rules, trained, washCost } from '../../lab/train/rules';
 import { GAIN, kindOf, NODES, SIZE, spentIn, treeGain, TREES } from '../../lab/train/tree';
 import { parseSave, type Save } from '../../meta';
 
-vi.stubGlobal('document', { createElement: (name: string) => ({ name, className: '', innerHTML: '' }) });
+vi.stubGlobal('document', {
+  createElement: (name: string) => ({ name, className: '', innerHTML: '' }),
+  addEventListener: () => {},
+  removeEventListener: () => {},
+});
 /** The page as `openPage` lays it: the buttons are read back out of what was drawn. */
 const h = vi.hoisted(() => ({ body: null as unknown as Body, none: false }));
+/** As much of a class list as src/view/lab/sure.ts asks for. */
+class Classes extends Set<string> {
+  contains = (c: string) => this.has(c);
+  remove = (c: string) => this.delete(c);
+}
 interface Btn {
   html: string;
+  innerHTML: string;
   dataset: Record<string, string>;
   onclick: () => void;
 }
@@ -38,6 +48,8 @@ vi.mock('../subpage', () => ({
           html: m[1],
           dataset: Object.fromEntries([...m[1].matchAll(/data-(\w+)="(\w+)"/g)].map((d) => [d[1], d[2]])),
           onclick: () => {},
+          innerHTML: '',
+          classList: new Classes(),
         }));
       },
       buttons: [],
@@ -75,7 +87,7 @@ const at = (lv: number, record?: unknown): Save => {
   return s;
 };
 const FULL = '3'.repeat(SIZE);
-const see = (s: Save, tree: (typeof TREES)[number], node: number, sure = false) => bodyHtml(s, { tree, node, sure });
+const see = (s: Save, tree: (typeof TREES)[number], node: number) => bodyHtml(s, { tree, node });
 
 describe('the page', () => {
   it('shows one tree, its twenty nodes and its three gates', () => {
@@ -194,13 +206,17 @@ describe('a visit', () => {
     give(s, { cash: 1e5 }, 'core.bonus');
     const seen = visit(s);
     const back = (b: Btn) => b.html.includes('trback');
-    press(back);
-    expect(h.body.innerHTML).toContain('Sure? Tap again');
-    press((b) => b.dataset.node === '1');
-    expect(h.body.innerHTML).not.toContain('Sure? Tap again');
-    press(back);
-    expect(seen.stored).toBe(0);
+    const says = () => h.body.buttons.find(back)?.innerHTML;
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(1000);
     const cost = washCost(s, Date.now());
+    press(back);
+    expect(says()).toMatch(/Sure\? Tap again.*\$/);
+    press((b) => b.dataset.node === '1');
+    expect(says()).not.toContain('Sure? Tap again');
+    press(back);
+    press(back); // in the same moment: one that slipped (X03)
+    expect(seen.stored).toBe(0);
+    clock.mockReturnValue(2000);
     const had = s.cash;
     press(back);
     expect(had - s.cash).toBe(cost);
