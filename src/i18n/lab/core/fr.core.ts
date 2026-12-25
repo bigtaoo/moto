@@ -15,4 +15,7 @@ export const WORDS: Record<CoreKey, string> = {
   sure: 'Sûr ? Touche encore',
   full: 'Amélioré au maximum',
   noAd: 'La pub n’est pas allée au bout : pas de récompense.',
+  // P12
+  most: 'Max. +{n}',
+  sureMany: 'En acheter {n} d’un coup ? Touche encore',
 };

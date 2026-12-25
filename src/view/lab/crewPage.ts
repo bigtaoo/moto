@@ -11,7 +11,7 @@ import { tl } from '../../i18n/late';
 import type { Host } from '../../lab/core/dept';
 import { coreOf } from '../../lab/core/state';
 import { crewOf, memberOf, postOf, waits } from '../../lab/crew/record';
-import { assign, basket, nameOf, raisable, raise, signable, starCost, starsAt } from '../../lab/crew/rules';
+import { assign, basket, nameOf, raisable, raise, signable, starCost, starsAhead, starsAt } from '../../lab/crew/rules';
 import { cardOf, CREW, CUP_CARDS, SETTLED } from '../../lab/crew/table';
 import { MOST_STARS } from '../../lab/mods/stars';
 import type { Save } from '../../meta';
@@ -20,6 +20,7 @@ import { BREAK_AT } from '../../feud';
 import { icon } from '../icons';
 import { focusOn, keepFocus, patch, taps } from '../patch';
 import { openPage } from '../subpage';
+import { bulkHtml, bulkOf } from './bulk';
 import { cardWord, portrait, starRow, supportLines, w, wingLines } from './crewArt';
 import { loadLines, openContract } from './crewSign';
 import { short } from './short';
@@ -99,6 +100,7 @@ function memberHtml(save: Save, id: number): string {
       ? `<div class="crcards"><span>${cardWord()} <b>${num(have)} / ${num(need)}</b></span><span class="crcost${save.cash < (cost.cash ?? 0) ? ' no' : ''}">${money(cost.cash ?? 0)}</span><i style="--p:${Math.min(1, have / need)}"></i></div>`
       : '') +
     `<button class="primary crgo"${why ? ` disabled>${why}` : `>${icon('star')} ${w('raise', { n: n + 1 })}`}</button>` +
+    bulkHtml((most) => starsAhead(save, id, most)) +
     (moves ? `<div class="crmoves">${moves}</div>` : '') +
     (out ? `<div class="crnote">${w('makeRoom', { name: nameOf(out) })}</div>` : '') +
     (id ? `<div class="crnote">${w('twin', { name: nameOf(id) })}</div>` : '')
@@ -192,6 +194,10 @@ export function open(host: Host): void {
     '.crgo': () => {
       if (raise(save, at)) done(false, starsAt(save, at));
     },
+    '.labbulk button': (b) => {
+      const n = bulkOf(b);
+      if (n && raise(save, at, n)) done(false, starsAt(save, at), '.labbulk button');
+    },
     '[data-post]': (b) => {
       const { sup } = crewOf(save);
       const to = b.dataset.post;
@@ -206,11 +212,11 @@ export function open(host: Host): void {
       }),
   });
   /** Something changed: `paid` for the coin's sound, where a star has a sound of its own. */
-  const done = (paid: boolean, fresh = 0): void => {
+  const done = (paid: boolean, fresh = 0, back = '.primary'): void => {
     if (paid) cue('coin');
     host.changed();
     draw(fresh);
-    keepFocus(body, '.primary', `.crtile[data-id="${at}"]`);
+    keepFocus(body, back, `.crtile[data-id="${at}"]`);
   };
   draw();
 }

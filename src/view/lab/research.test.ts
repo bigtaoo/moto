@@ -38,7 +38,7 @@ vi.mock('../subpage', () => ({
       },
       buttons: [],
       focused: [],
-      querySelectorAll: () => h.body.buttons,
+      querySelectorAll: (sel: string) => (sel === '.rsbuy' ? h.body.buttons : []),
       querySelector: (sel: string) => ({ focus: () => h.body.focused.push(sel) }),
     } as unknown as Body;
     return {

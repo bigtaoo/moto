@@ -65,6 +65,7 @@
   .modspage .mdhead, .modspage .mdcards, .modspage .mdgo { grid-column: 1; }
   .modspage .mdcards { margin-top: 3px; padding-bottom: 9px; }
   .modspage .mdbench .mdgo { margin-top: 5px; }
+  .modspage .mdbench > .labbulk { grid-column: 1; align-self: start; }
   .modspage .mdwhat { grid-area: 1 / 2 / -1 / 3; }
   .modspage .mdnums { margin-top: 0; }
   .modspage .mdtiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }

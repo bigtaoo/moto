@@ -19,6 +19,7 @@ import type { Save } from '../../meta';
 import { icon } from '../icons';
 import { focusOn, patch, taps } from '../patch';
 import { openPage } from '../subpage';
+import { bulkOf } from './bulk';
 import { pieceTile, setArt } from './gearArt';
 import { short } from './short';
 import { sure } from './sure';
@@ -140,9 +141,14 @@ function levels(save: Save, s: Store, slot: number): string {
   if (!next.n)
     return `${head}<button class="${main}" disabled>${w('classTop', { c: className(classOf(save)) })}</button>`;
   const button = (n: number, cash: number, cls: string): string =>
-    `<button class="${cls}" data-n="${n}"${save.cash < cash ? ' disabled' : ''}>${n === 1 ? w('up') : `+${n}`}<small>${money(cash)}</small>${short(save, cash)}</button>`;
+    `<button class="${cls}" data-n="${n}"${save.cash < cash ? ' disabled' : ''}>${n === 1 ? w('up') : cls.includes('geall') ? coreWord('most', { n: num(n) }) : `+${n}`}<small>${money(cash)}</small>${short(save, cash)}</button>`;
   const ten = R.levelsAhead(save, slot, R.AT_ONCE);
-  return `${head}<div class="gebuttons">${button(1, next.cash, main)}${ten.n > 1 ? button(ten.n, ten.cash, 'geup') : ''}</div>`;
+  // P12: as many as there is cash for, by the ten or, where they are too dear, in their place
+  const all = R.levelsFor(save, slot);
+  const less = all.n > 1 && all.n < ten.n;
+  const more = less || all.n > ten.n ? button(all.n, all.cost.cash ?? 0, 'geup geall') : '';
+  const several = `${ten.n > 1 && !less ? button(ten.n, ten.cash, 'geup') : ''}${more}`;
+  return `${head}<div class="gebuttons">${button(1, next.cash, main)}${several && `<div class="labbulk">${several}</div>`}</div>`;
 }
 
 /** The piece looked at. `fresh`: it has just been made. */
@@ -211,11 +217,11 @@ export function open(host: Host): void {
   const [bar, rail, bench, bag] = [...pane.children] as HTMLElement[];
 
   /** A button did its work: store it, show it. Focus stays with the button, or goes to the green one. */
-  const did = (to: R.At, fresh = false, back = '.primary'): void => {
+  const did = (to: R.At, fresh = false, ...back: string[]): void => {
     at = to;
     host.changed();
     draw(fresh);
-    focusOn(el, back, '.primary');
+    focusOn(el, ...(back.length ? back : ['.primary']));
     // back to the top, wherever the page was scrolled to: the next green button, and the piece just made under it
     if (fresh) pane.scrollTop = 0;
   };
@@ -250,14 +256,17 @@ export function open(host: Host): void {
       if (R.wear(save, R.numberAt(at))) did(`w${slot as number}`, true);
     },
     '.geup': (b) => {
-      const n = Number(b.dataset.n);
-      if (R.enhance(save, R.numberAt(at), n)) did(at, false, n === 1 ? '.geup' : '.geup:not([data-n="1"])');
+      const one = b.dataset.n === '1';
+      const n = one ? 1 : bulkOf(b);
+      // after several the focus never lands on the price of one more, which would buy at a press
+      if (n && R.enhance(save, R.numberAt(at), n))
+        did(at, false, ...(one ? ['.geup', '.primary'] : ['.geup:not([data-n="1"])', `[data-at="${at}"]`]));
     },
     '.geroll': (b) => {
       const p = R.pieceAt(storeOf(save), at);
       if (!p || !sure(b, `<small>${money(R.rollPrice(save, p))}</small>`)) return;
       const i = Number(b.dataset.i);
-      if (R.reroll(save, at, i)) did(at, false, `.geroll[data-i="${i}"]`);
+      if (R.reroll(save, at, i)) did(at, false, `.geroll[data-i="${i}"]`, '.primary');
     },
   });
   draw();

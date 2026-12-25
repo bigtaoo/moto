@@ -11,6 +11,7 @@ import { wordsOf } from '../../i18n/lab';
 import type { GearKey } from '../../i18n/lab/gear/en.gear';
 import type { Save } from '../../meta';
 import type { Add, Rules, Step } from '../core/dept';
+import { ahead, type Bulk } from '../core/bulk';
 import { climb } from '../core/climb';
 import { classOf, price } from '../core/price';
 import { hasPart } from '../core/state';
@@ -197,6 +198,13 @@ export function levelsAhead(save: Save, slot: number, n: number): { n: number; c
   let cash = 0;
   for (let k = 1; k <= up; k++) cash += levelPrice(lv + k);
   return { n: up, cash };
+}
+
+/** The next levels of `slot` there is cash for (P12); none for an empty one. */
+export function levelsFor(save: Save, slot: number): Bulk {
+  const { lv, worn } = storeOf(save);
+  const most = worn[slot] === null ? 0 : topLevel(save) - lv[slot];
+  return ahead(save, most, (k) => ({ cash: levelPrice(lv[slot] + k) }));
 }
 
 /** Buy `slot` its next `n` levels: all of them, or none and false. An empty slot takes none. */

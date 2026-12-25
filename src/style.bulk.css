@@ -1,0 +1,7 @@
+/* P12: several levels at once (src/view/lab/bulk.ts), under the button for one. Side by side only where each has the
+   room for "Buy 10 at once? Tap again". */
+.labbulk { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; margin-top: 6px; }
+.labbulk > .x2 { min-width: 0; min-height: 44px; margin: 0; padding: 4px 8px; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.labbulk > .x2 > span { display: block; }
+.labbulk small { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; font-size: 12px; font-weight: 800; }
+.labbulk small i { display: inline-flex; align-items: center; gap: 3px; font-style: normal; white-space: nowrap; }

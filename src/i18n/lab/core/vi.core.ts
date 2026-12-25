@@ -15,4 +15,7 @@ export const WORDS: Record<CoreKey, string> = {
   sure: 'Chắc chứ? Chạm lần nữa',
   full: 'Đã nâng tối đa',
   noAd: 'Quảng cáo chưa phát hết nên không có thưởng.',
+  // P12
+  most: 'Tối đa +{n}',
+  sureMany: 'Mua {n} cùng lúc? Chạm lần nữa',
 };

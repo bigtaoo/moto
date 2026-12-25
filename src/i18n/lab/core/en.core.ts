@@ -15,6 +15,9 @@ export const WORDS = {
   sure: 'Sure? Tap again',
   full: 'Fully upgraded',
   noAd: 'The ad did not play to the end, so there is no reward.',
+  // P12
+  most: 'Max +{n}',
+  sureMany: 'Buy {n} at once? Tap again',
 };
 
 export type CoreKey = keyof typeof WORDS;

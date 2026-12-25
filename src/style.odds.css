@@ -2,7 +2,7 @@
 .oddspage .pbody { display: grid; gap: 8px; align-content: start; }
 .oddspage ul { margin: 0; padding: 0; list-style: none; }
 .oddspage h3 { margin: 4px 0 0; }
-.oddssay { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; }
+.oddspage .oddssay { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; }
 .oddssay.owed { padding: 6px 10px; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper); }
 .oddskinds { display: grid; gap: 8px; }
 .oddskind { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 0 10px; align-items: center; padding: 6px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); }
@@ -12,7 +12,7 @@
 .oddspage li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.3; }
 .oddspage li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .oddspage li > b { flex: none; font-weight: 900; font-variant-numeric: tabular-nums; }
-.oddswho { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 2px 12px; }
+.oddswho { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 2px 12px; }
 .oddswho > li { min-height: 34px; border-bottom: 2px solid var(--panel); }
 .oddspic { display: grid; flex: none; place-items: center; width: 44px; height: 30px; }
 .oddspic > .pic { display: contents; }

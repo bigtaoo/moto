@@ -15,7 +15,7 @@ import { classOf } from '../../lab/core/price';
 import { lab } from '../../lab/core/run';
 import type { CardId } from '../../lab/core/state';
 import { type Extra, type Facts, factsOf, firstOf, type Line, type LineKey, type Trait } from '../../lab/mods/facts';
-import { plate, plateAdd, raise, starOf } from '../../lab/mods/rules';
+import { plate, plateAdd, platesAhead, raise, starOf, starsAhead } from '../../lab/mods/rules';
 import { MOST_STARS } from '../../lab/mods/stars';
 import { isRide, ITEMS, numberOf, PLATE, WEAPONS } from '../../lab/mods/table';
 import { armsShown, rideShown } from '../../garageRules';
@@ -29,6 +29,7 @@ import { shy } from './shy';
 import { loadRivals, rivals } from '../rivalsLoad';
 import { focusOn, patch, taps } from '../patch';
 import { openPage } from '../subpage';
+import { bulkHtml, bulkOf } from './bulk';
 import { fill, place } from '../thumbsLater';
 
 const w = wordsOf<ModsKey>('mods');
@@ -125,7 +126,7 @@ export function benchHtml(save: Save, f: Facts, gear: Gear | null, fresh = 0): s
   const is = plating(f) ? `<p class="mdnote">${w('plateIs', { n: one(PLATE.adds / 10) })}</p>` : '';
   return `<div class="mdhead">${picture(f.id)}<div><b>${nameOf(f.id, gear)}</b>${stars(f.stars, lit)}${plates}${tag ? `<em>${tag}</em>` : ''}</div></div>
     <div class="mdwhat"><ul class="mdnums${fresh ? ' fresh' : ''}">${f.lines.map(line).join('')}</ul>${is}${own(f.id)}${counts(save, f)}
-    <ul class="mdtraits">${f.traits.map((x) => trait(x, gear)).join('')}${f.extras.map(extra).join('')}</ul></div>${cards}${go}`;
+    <ul class="mdtraits">${f.traits.map((x) => trait(x, gear)).join('')}${f.extras.map(extra).join('')}</ul></div>${cards}${go}${bulkHtml((n) => (plating(f) ? platesAhead : starsAhead)(save, f.id, n))}`;
 }
 
 function tile(f: Facts, gear: Gear | null, on: boolean): string {
@@ -170,13 +171,20 @@ export function open(host: Host): void {
     patch(shelf, shelfHtml(save, at, gear));
     fill(body, PAINTS[save.paint.cur].ride);
   };
+  const did = (back: string): void => {
+    host.changed();
+    const f = factsOf(save, at);
+    draw(f.plates || f.stars);
+    focusOn(body, back, `.mdtile[data-id="${at}"]`);
+  };
   taps(body, {
     '.mdgo': () => {
-      if (!raise(save, at) && !plate(save, at)) return;
-      host.changed();
-      const f = factsOf(save, at);
-      draw(f.plates || f.stars);
-      focusOn(bench, '.mdgo');
+      if (raise(save, at) || plate(save, at)) did('.mdgo');
+    },
+    '.labbulk button': (b) => {
+      const n = bulkOf(b);
+      // the last star of all can bring plates: not a thing to put the focus on, no more than the next price is
+      if (n && (raise(save, at, n) || plate(save, at, n))) did('.labbulk button');
     },
     '.mdtile': (b) => {
       at = b.dataset.id as CardId;

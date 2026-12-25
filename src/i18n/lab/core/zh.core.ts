@@ -15,4 +15,7 @@ export const WORDS: Record<CoreKey, string> = {
   sure: '确定？再点一次',
   full: '已升满',
   noAd: '广告没有播完，这次没有奖励。',
+  // P12
+  most: '买到头 +{n}',
+  sureMany: '一次买 {n} 个？再点一次',
 };

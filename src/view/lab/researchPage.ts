@@ -13,7 +13,7 @@ import { power } from '../../lab/core/power';
 import { lab } from '../../lab/core/run';
 import { coreOf } from '../../lab/core/state';
 import { can } from '../../lab/core/wallet';
-import { basicsOf, buy, buyBasic, classNow, treeOf } from '../../lab/research/rules';
+import { basicsAhead, basicsOf, buy, buyBasic, classNow, levelsAhead, treeOf } from '../../lab/research/rules';
 import {
   basicAdd,
   basicCost,
@@ -39,6 +39,7 @@ import { deptIcon } from './deptIcons';
 import { icon, type IconName } from '../icons';
 import { focusOn, patch, taps } from '../patch';
 import { openPage } from '../subpage';
+import { bulkHtml, bulkOf } from './bulk';
 
 const w = wordsOf<ResearchKey>('research');
 const ICON: Record<Line, IconName> = { structure: 'user', drive: 'up', strike: 'burst', business: 'bag' };
@@ -97,11 +98,12 @@ function buyRow(
   cost: { cash: number; data: number },
 ): string {
   const ok = can(save, cost);
+  const more = bulkHtml((n) => (layer > LAYERS ? basicsAhead(save, line, n) : levelsAhead(save, line, layer, n)));
   return (
-    `<div class="rsrow${ok ? ' can' : ''}"><div class="rswhat"><b>${name} <small>${at}</small></b>` +
+    `<div class="rsrow${ok ? ' can' : ''}" data-line="${line}" data-layer="${layer}"><div class="rswhat"><b>${name} <small>${at}</small></b>` +
     `<div class="rsfx">${fx}</div>${ok ? '' : `<div class="rsshort">${short(save, cost)}</div>`}</div>` +
     `<button class="rsbuy" data-line="${line}" data-layer="${layer}"${ok ? '' : ' disabled'}>` +
-    `<span>${money(cost.cash)}</span><span>${deptIcon('research')} ${num(cost.data)}</span></button></div>`
+    `<span>${money(cost.cash)}</span><span>${deptIcon('research')} ${num(cost.data)}</span></button>${more}</div>`
   );
 }
 
@@ -144,7 +146,7 @@ function lineCard(save: Save, line: Line, tree: Tree, cls: number, capped: boole
     .map((n) => layerRow(save, line, tree, n, capped))
     .join('');
   return (
-    `<section class="rsline" data-line="${line}"><h3>${icon(ICON[line])} ${w(line)}</h3>` +
+    `<section class="rsline" data-line="${line}" tabindex="-1"><h3>${icon(ICON[line])} ${w(line)}</h3>` +
     `<p class="rsis">${w(`${line}Is`)}</p><div class="rscells" aria-hidden="true">${cells}</div>` +
     `${line === 'drive' && capped ? `<p class="rsis">${w('topMax')}</p>` : ''}${rows}${lockLine(line, tree, cls)}${finished(tree[line]) ? basicRow(save, line, tree) : ''}</section>`
   );
@@ -175,13 +177,29 @@ export function open(host: Host): void {
   const draw = (): void => {
     patch(body, bodyHtml(save));
   };
+  /** Buy the next `n` levels of what `d` names. */
+  const did = ({ line, layer }: DOMStringMap, n: number): boolean => {
+    const at = line as Line;
+    if (!(Number(layer) > LAYERS ? buyBasic(save, at, n) : buy(save, at, Number(layer), n))) return false;
+    host.changed();
+    draw();
+    return true;
+  };
   taps(body, {
+    '.labbulk button': (b) => {
+      const { line, layer } = (b.closest('.rsrow') as HTMLElement).dataset;
+      const n = bulkOf(b);
+      // never on the price of one more, which would buy at a press, nor on Back: on the line it was for
+      if (n && did({ line, layer }, n))
+        focusOn(
+          body,
+          `.rsrow[data-line="${line}"][data-layer="${layer}"] .labbulk button`,
+          `.rsline[data-line="${line}"]`,
+        );
+    },
     '.rsbuy': (b) => {
       const { line, layer } = b.dataset;
-      const at = line as Line;
-      if (!(Number(layer) > LAYERS ? buyBasic(save, at) : buy(save, at, Number(layer)))) return;
-      host.changed();
-      draw();
+      if (!did(b.dataset, 1)) return;
       // the same button again, for a keyboard; the layer may have been finished with this level
       focusOn(page.el, `.rsbuy[data-line="${line}"][data-layer="${layer}"]`, '.back');
     },

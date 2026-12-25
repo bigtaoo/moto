@@ -15,4 +15,7 @@ export const WORDS: Record<CoreKey, string> = {
   sure: 'Emin misin? Tekrar dokun',
   full: 'Tamamen yükseltildi',
   noAd: 'Reklam sonuna kadar oynamadı, bu yüzden ödül yok.',
+  // P12
+  most: 'Maks. +{n}',
+  sureMany: '{n} tane birden alınsın mı? Tekrar dokun',
 };

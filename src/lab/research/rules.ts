@@ -6,6 +6,7 @@ import { wordsOf } from '../../i18n/lab';
 import type { ResearchKey } from '../../i18n/lab/research/en.research';
 import type { Save } from '../../meta';
 import type { LabSave, Rules, Step } from '../core/dept';
+import { ahead, type Bulk } from '../core/bulk';
 import { classOf } from '../core/price';
 import { lab } from '../core/run';
 import { count, isRec, part } from '../core/state';
@@ -66,15 +67,29 @@ export interface Note {
   deeds: Deeds;
 }
 
-/** Buy the next level of layer `t`: false, and nothing taken, if it is locked, finished or too dear. */
-export function buy(save: LabSave, line: Line, t: number): boolean {
+/** The next levels of layer `t` there is cash and data for, `most` at most (P12); none if it is locked. */
+export function levelsAhead(save: LabSave, line: Line, t: number, most = LEVELS): Bulk {
   const l = treeOf(save)[line];
-  const r = levelsIn(l, t) + 1;
-  if (t < 1 || t > LAYERS || r > LEVELS || shut(l, t, classNow(save))) return false;
-  const cost = costOf(t, r);
-  if (!spend(save as Save, cost, 'research.buy')) return false;
-  part(save as Save, 'research')[line] = withLevel(l, t);
-  event('res_buy', { line, layer: t, level: r, ...cost });
+  const has = levelsIn(l, t);
+  const open = t >= 1 && t <= LAYERS && !shut(l, t, classNow(save));
+  return ahead(save as Save, open ? Math.min(most, LEVELS - has) : 0, (k) => costOf(t, has + k));
+}
+
+/** Buy the next `n` levels of layer `t`: false, and nothing taken, if it is locked, finished or too dear. */
+export function buy(save: LabSave, line: Line, t: number, n = 1): boolean {
+  const { n: got, cost } = levelsAhead(save, line, t, n);
+  if (!got || got < n || !spend(save as Save, cost, 'research.buy')) return false;
+  let l: readonly number[] = treeOf(save)[line];
+  for (let k = 0; k < n; k++) l = withLevel(l, t);
+  part(save as Save, 'research')[line] = l;
+  event('res_buy', {
+    line,
+    layer: t,
+    level: levelsIn(l, t),
+    cash: cost.cash ?? 0,
+    data: cost.data ?? 0,
+    ...(n > 1 && { n }),
+  });
   return true;
 }
 
@@ -82,15 +97,20 @@ export function buy(save: LabSave, line: Line, t: number): boolean {
 export const basicOpen = (save: LabSave, line: Line): boolean =>
   finished(treeOf(save)[line]) && basicsOf(save)[line] < MOST_BASIC;
 
-/** Buy the next level of a line's last node, or nothing and false. */
-export function buyBasic(save: LabSave, line: Line): boolean {
-  if (!basicOpen(save, line)) return false;
+/** The next levels of a line's last node there is cash and data for, `most` at most (P12). */
+export function basicsAhead(save: LabSave, line: Line, most = MOST_BASIC): Bulk {
+  const has = basicsOf(save)[line];
+  return ahead(save as Save, basicOpen(save, line) ? Math.min(most, MOST_BASIC - has) : 0, (k) => basicCost(has + k));
+}
+
+/** Buy the next `n` levels of a line's last node, or nothing and false. */
+export function buyBasic(save: LabSave, line: Line, n = 1): boolean {
+  const { n: got, cost } = basicsAhead(save, line, n);
+  if (!got || got < n || !spend(save as Save, cost, 'research.basic')) return false;
   const all = basicsOf(save);
-  const level = all[line] + 1;
-  const cost = basicCost(level);
-  if (!spend(save as Save, cost, 'research.basic')) return false;
+  const level = all[line] + n;
   part(save as Save, 'research').basic = { ...all, [line]: level };
-  event('res_buy', { line, layer: LAYERS + 1, level, ...cost });
+  event('res_buy', { line, layer: LAYERS + 1, level, cash: cost.cash ?? 0, data: cost.data ?? 0, ...(n > 1 && { n }) });
   return true;
 }
 

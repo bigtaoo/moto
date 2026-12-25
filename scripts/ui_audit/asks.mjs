@@ -10,6 +10,8 @@
 //   node scripts/ui_audit/asks.mjs dist <outdir> [--lang de,zh] [--view 748x241]
 //   node scripts/ui_audit/asks.mjs dist <outdir> --feel [--view 748x241]     what a held key, four seconds without a
 //                       tap and a tap on a page just come up do: English, the page sizes asked for
+//   node scripts/ui_audit/asks.mjs dist <outdir> --bulk [--lang de,zh] [--view 748x241]     only the buttons for
+//                       several levels at once (P12), which the first way of the three tries too
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -34,7 +36,7 @@ const RUN = (slips) =>
 
 const { dist, out, langs, sizes } = auditArgs(
   process.argv.slice(2),
-  'usage: node scripts/ui_audit/asks.mjs <dist> <outdir> [--lang de,zh] [--view 748x241] [--feel]',
+  'usage: node scripts/ui_audit/asks.mjs <dist> <outdir> [--lang de,zh] [--view 748x241] [--feel | --bulk]',
 );
 const life = ['--import', 'tsx', 'scripts/ui_audit/lives.ts', '20'];
 const SAVE = JSON.parse(execFileSync(process.execPath, life, { maxBuffer: 1e8 }))['20'];
@@ -154,6 +156,55 @@ async function noAd(id, button, said) {
   await b.block([]);
 }
 
+/** Several levels at once (P12): each page asks, and at the second tap takes what was written on the button, once; the
+ *  focus is then on the page, and not on a button that would buy one more at a press. */
+async function several() {
+  await b.evaluate(`(() => {
+    const { core, mods, gear } = __game.save.lab;
+    core.data = 1_000_000;
+    for (const k of 'rwm') for (let i = 0; i < 12; i++) if (k !== 'm' || i < 8) core.cards[k + i] = 2000;
+    mods.stars = {};
+    mods.plates = {};
+    gear?.lv?.fill(0);
+    __game.save.cash = 500_000_000;
+  })()`);
+  const over = '.labbulk button:last-child';
+  for (const [id, sel] of [
+    ['mods', over],
+    ['research', over],
+    ['crew', over],
+    ['gear', '.geup:not([data-n="1"]):not([disabled])'],
+  ]) {
+    if (!(await open(id, sel))) continue;
+    await ask(id, sel);
+    const [from, says] = JSON.parse(
+      await b.evaluate(
+        `JSON.stringify([${CASH}, (${PAGE}).querySelector('button.sure small')?.textContent.replace(/\\s/g, '') ?? ''])`,
+      ),
+    );
+    await c.beats(30); // past what counts as one tap that slipped, on the page's clock
+    await b.evaluate(`(${PAGE}).querySelector('button.sure')?.focus()`);
+    await c.click('button.sure', PAGE);
+    await c.beats(10);
+    const paid = from - (await b.evaluate(CASH));
+    // the price is written as each language writes it: its figures, in their order
+    const right = paid > 0 && says.replace(/\D/g, '').startsWith(String(paid));
+    step(`${id}: several cost what the button says`, right, `paid ${paid}, it said ${says}`);
+    const on = await b.evaluate(
+      `(() => { const e = document.activeElement; return (${PAGE}).contains(e) && !e.matches('.back, .mdgo, .crgo, .rsbuy, [data-n="1"]') ? '' : e.outerHTML.slice(0, 120); })()`,
+    );
+    step(`${id}: the focus is on no single price`, !on, on);
+    await cash(`${id}, bought`);
+    await b.evaluate(REST);
+    await shot(`${id}_bought`);
+    // the five stars bought, the plates come with both buttons, each with less room
+    const both = '.labbulk button:nth-last-child(2)';
+    if (id !== 'mods') continue;
+    step('mods: both buttons', await b.evaluate(HAS(both)), 'only one');
+    await ask('mods_both', both);
+  }
+}
+
 async function looks(lang, view) {
   if (!(await ride(lang, view))) return;
   // the results card's names of what opened
@@ -164,6 +215,7 @@ async function looks(lang, view) {
   step('results: what opened is 44 px high', high.length && high.every((h) => h >= 44), `${high}`);
   if (!(await c.resultsHome(at))) return;
 
+  if (bulk) return several();
   if (await gear()) {
     await cash('gear');
     await ask('gear', ROLL);
@@ -218,6 +270,7 @@ async function looks(lang, view) {
     const sat = await c.until('__game.save.cup.of === 1', { tries: 60 });
     step('licence: it is the next race', sat, 'the cup is not one race');
   }
+  await several();
 }
 
 /** Enter going down in the page, `repeat` for the ones a held key sends. */
@@ -287,6 +340,7 @@ async function feel(view) {
 }
 
 const only = process.argv.includes('--feel');
+const bulk = process.argv.includes('--bulk');
 try {
   await b.start();
   for (const lang of only ? ['en'] : langs)

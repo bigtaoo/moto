@@ -18,6 +18,10 @@
 .rscells u { position: absolute; inset: auto 0 0; background: repeating-linear-gradient(-45deg, var(--yellow) 0 3px, var(--ink) 3px 6px); }
 
 .rsrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 2px solid var(--panel); }
+/* P12: the buttons for several levels are a line of their own under what it says and its price */
+.rsrow:has(> .labbulk) { flex-wrap: wrap; }
+.rsrow:has(> .labbulk) > .rswhat { flex: 1 1 0; }
+.rsrow > .labbulk { flex: 1 0 100%; margin: 0 0 3px; }
 .rswhat { min-width: 0; font-size: 14px; }
 .rswhat > b { font-weight: 900; }
 .rswhat small { font-size: 12px; font-weight: 700; }

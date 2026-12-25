@@ -15,4 +15,7 @@ export const WORDS: Record<CoreKey, string> = {
   sure: '本当に？もう一度タップ',
   full: '強化は最大です',
   noAd: '広告が最後まで再生されなかったため、報酬はありません。',
+  // P12
+  most: '最大 +{n}',
+  sureMany: 'まとめて{n}個買う？もう一度タップ',
 };

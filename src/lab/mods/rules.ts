@@ -12,6 +12,7 @@ import type { ModsKey } from '../../i18n/lab/mods/en.mods';
 import type { Save } from '../../meta';
 import type { RaceIn } from '../../raceOpts';
 import type { Adds, ArmAdds, Rules, Step } from '../core/dept';
+import { ahead, type Bulk } from '../core/bulk';
 import { climb } from '../core/climb';
 import { classOf, price, priceAt } from '../core/price';
 import { type CardId, isRec, part } from '../core/state';
@@ -117,17 +118,22 @@ const next = (save: Save, id: CardId): boolean =>
 export const raisable = (save: Save, id: CardId): boolean =>
   next(save, id) && can(save, costOf(id, starsOf(save, id) + 1));
 
-/** Buy `id` its next star: all of the price, or nothing and false. The caller stores the save. */
-export function raise(save: Save, id: CardId): boolean {
-  if (!raisable(save, id)) return false;
-  const to = starsOf(save, id) + 1;
-  const cost = costOf(id, to);
-  if (!spend(save, cost, 'mods.star')) return false;
+/** The next stars of `id` there is cash and cards for, `most` at most (P12). */
+export function starsAhead(save: Save, id: CardId, most = MOST_STARS): Bulk {
+  const has = starsOf(save, id);
+  return ahead(save, next(save, id) ? Math.min(most, MOST_STARS - has) : 0, (k) => costOf(id, has + k));
+}
+
+/** Buy `id` its next `n` stars: all of them, or nothing and false. The caller stores the save. */
+export function raise(save: Save, id: CardId, n = 1): boolean {
+  const { n: got, cost } = starsAhead(save, id, n);
+  if (!got || got < n || !spend(save, cost, 'mods.star')) return false;
+  const to = starsOf(save, id) + n;
   const mine = part(save, 'mods');
   const stars = isRec(mine.stars) ? mine.stars : {};
   stars[id] = to;
   mine.stars = stars;
-  event('star_up', { id, to, cash: cost.cash ?? 0, cards: STAR_CARDS[to - 2] });
+  event('star_up', { id, to, cash: cost.cash ?? 0, cards: cost.cards?.[id] ?? 0, ...(n > 1 && { n }) });
   return true;
 }
 
@@ -139,17 +145,22 @@ export const plateable = (save: Save, id: CardId): boolean =>
 export const canPlate = (save: Save, id: CardId): boolean =>
   plateable(save, id) && can(save, plateCost(save, id, platesOf(save, id) + 1));
 
-/** Put one more plate on `id`: all of the price, or nothing and false. The caller stores the save. */
-export function plate(save: Save, id: CardId): boolean {
-  if (!canPlate(save, id)) return false;
-  const to = platesOf(save, id) + 1;
-  const cost = plateCost(save, id, to);
-  if (!spend(save, cost, 'mods.plate')) return false;
+/** The next plates on `id` there is cash and cards for, `most` at most (P12). */
+export function platesAhead(save: Save, id: CardId, most = MOST_PLATES): Bulk {
+  const has = platesOf(save, id);
+  return ahead(save, plateable(save, id) ? Math.min(most, MOST_PLATES - has) : 0, (k) => plateCost(save, id, has + k));
+}
+
+/** Put `n` more plates on `id`: all of them, or nothing and false. The caller stores the save. */
+export function plate(save: Save, id: CardId, n = 1): boolean {
+  const { n: got, cost } = platesAhead(save, id, n);
+  if (!got || got < n || !spend(save, cost, 'mods.plate')) return false;
+  const to = platesOf(save, id) + n;
   const mine = part(save, 'mods');
   const plates = isRec(mine.plates) ? mine.plates : {};
   plates[id] = to;
   mine.plates = plates;
-  event('plate_up', { id, to, cash: cost.cash ?? 0, cards: PLATE.cards });
+  event('plate_up', { id, to, cash: cost.cash ?? 0, cards: cost.cards?.[id] ?? 0, ...(n > 1 && { n }) });
   return true;
 }
 

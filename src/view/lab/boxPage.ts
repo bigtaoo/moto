@@ -38,8 +38,7 @@ export function open(host: Host): void {
   if (!body) return;
   // P12: always there, whatever the page is showing
   const odds = page.el.querySelector<HTMLElement>('.oddsgo');
-  if (odds)
-    odds.onclick = () => void load('box.odds', () => import('./oddsPage')).then((m) => m?.openOdds(host.app, save));
+  if (odds) odds.onclick = () => void load('odds', () => import('./oddsPage')).then((m) => m?.openOdds(host.app, save));
   const back = (): void => page.el.querySelector<HTMLElement>('.back')?.focus({ preventScroll: true });
   const head = (kind: BoxKind, how: 'opens' | 'open', line: string): string =>
     `<div class="boxhead">${crate(kind, how)}<b>${w(kind)}</b><p>${line}</p></div>`;

@@ -15,6 +15,7 @@ import { riderLabel } from '../../names';
 import { ROSTER } from '../../sim/config';
 import { VEHICLES } from '../../sim/ladder';
 import { foeNow, raceClass } from '../core/build';
+import { ahead, type Bulk } from '../core/bulk';
 import type { Add, Adds, Finish, LabSave, Rules, Step } from '../core/dept';
 import { price } from '../core/price';
 import { lab } from '../core/run';
@@ -90,15 +91,28 @@ export const raisable = (save: LabSave, id: number): boolean => {
   return memberOf(save, id) && n < MOST_STARS && can(save as Save, starCost(save, id, n + 1));
 };
 
-/** Buy `id` his next star. They are kept with the rides' and the weapons' (src/lab/mods/stars.ts). */
-export function raise(save: LabSave, id: number): boolean {
-  if (!raisable(save, id)) return false;
-  const to = starsAt(save, id) + 1;
-  const cost = starCost(save, id, to);
-  if (!spend(save as Save, cost, 'crew.star')) return false;
+/** The next stars of `id` there is cash and cards for, `most` at most (P12). */
+export function starsAhead(save: LabSave, id: number, most = MOST_STARS): Bulk {
+  const has = starsAt(save, id);
+  return ahead(save as Save, memberOf(save, id) ? Math.min(most, MOST_STARS - has) : 0, (k) =>
+    starCost(save, id, has + k),
+  );
+}
+
+/** Buy `id` his next `n` stars. They are kept with the rides' and the weapons' (src/lab/mods/stars.ts). */
+export function raise(save: LabSave, id: number, n = 1): boolean {
+  const { n: got, cost } = starsAhead(save, id, n);
+  if (!got || got < n || !spend(save as Save, cost, 'crew.star')) return false;
+  const to = starsAt(save, id) + n;
   const mods = part(save as Save, 'mods');
   mods.stars = { ...(isRec(mods.stars) ? mods.stars : {}), [cardOf(id)]: to };
-  event('star_up', { id: cardOf(id), to, cash: cost.cash ?? 0, cards: STAR_CARDS[to - 2] });
+  event('star_up', {
+    id: cardOf(id),
+    to,
+    cash: cost.cash ?? 0,
+    cards: cost.cards?.[cardOf(id)] ?? 0,
+    ...(n > 1 && { n }),
+  });
   return true;
 }
 

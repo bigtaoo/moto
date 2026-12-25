@@ -15,4 +15,7 @@ export const WORDS: Record<CoreKey, string> = {
   sure: '정말요? 한 번 더',
   full: '최대로 강화됨',
   noAd: '광고가 끝까지 재생되지 않아 보상이 없습니다.',
+  // P12
+  most: '최대 +{n}',
+  sureMany: '한 번에 {n}개 살까요? 한 번 더',
 };

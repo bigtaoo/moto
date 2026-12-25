@@ -15,4 +15,7 @@ export const WORDS: Record<CoreKey, string> = {
   sure: 'Yakin? Ketuk lagi',
   full: 'Sudah maksimal',
   noAd: 'Iklan tidak diputar sampai selesai, jadi tidak ada hadiah.',
+  // P12
+  most: 'Maks. +{n}',
+  sureMany: 'Beli {n} sekaligus? Ketuk lagi',
 };
