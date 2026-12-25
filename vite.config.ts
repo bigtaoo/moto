@@ -134,11 +134,12 @@ export default defineConfig({
               includeDependenciesRecursively: false,
             },
             // §3.3.216: the lab's scraps, which were a request each. What needs no rules (the lobby and the pages
-            // outside the lab read these); the departments' rows on a results card, always fetched together; and
-            // what the lobby asks for beside itself: the lines at its top and the sign before a new door
+            // outside the lab read these). The player's title reads the sponsors' rules: in here it shut the lobby
+            // whenever those did not come (§3.3.221). Then the departments' rows on a results card, always fetched
+            // together; and what the lobby asks for beside itself: the lines at its top and the sign before a new door
             {
               name: 'labShared',
-              test: /[\\/]src[\\/]view[\\/]lab[\\/](gapRow|labAd|playerTitle|rows|shy|weekEnds)\.ts$/,
+              test: /[\\/]src[\\/]view[\\/]lab[\\/](gapRow|labAd|rows|shy|weekEnds)\.ts$/,
               includeDependenciesRecursively: false,
             },
             {
