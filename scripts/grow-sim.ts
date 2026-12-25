@@ -67,7 +67,7 @@ function classTables({ who, many }: Cast): void {
   say(`\n${who}，${many.length} 个种子的平均：`);
   say(`  到达各档（小时）：${rows.map((r) => `${CLASS_NAMES[r.cls]} ${r.at.toFixed(1)}`).join('  ')}`);
   const top = rows[rows.length - 1];
-  say(`  ${CLASS_NAMES[top.cls]}档打完：${top.done.toFixed(1)} 小时（${many.length} 个里 ${top.lives} 个打完）`);
+  say(`  ${CLASS_NAMES[top.cls]}档打完：${top.lives ? top.done.toFixed(1) : '—'} 小时（${many.length} 个里 ${top.lives} 个打完）`);
   say(
     `  每小时：卡 ${perHour(many, 'cards').toFixed(0)}，装备 ${perHour(many, 'gear').toFixed(1)}，数据 ${perHour(many, 'data').toFixed(0)}`,
   );
