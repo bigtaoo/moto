@@ -35,6 +35,11 @@ function weight(sel: string): [number, number, number] {
 const heavier = (a: number[], b: number[]): number => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
 describe('department stylesheets', () => {
+  it('a department’s name on the results card is as tall as a finger wants (X03, 6)', () => {
+    const rule = /\.labnew button \{([^}]*)\}/.exec(readFileSync('src/style.lab.css', 'utf8'))?.[1] ?? '';
+    expect(Number(/min-height: (\d+)px/.exec(rule)?.[1])).toBeGreaterThanOrEqual(44);
+  });
+
   // X03: the gear store's own look for its buttons outweighed the red, and "Sure?" was asked in white on white
   it('nothing on a page outweighs the red of a button that asks "sure?"', () => {
     const rules = readdirSync('src')
