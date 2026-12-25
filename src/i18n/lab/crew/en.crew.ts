@@ -42,7 +42,6 @@ export const WORDS = {
   vs: 'Compared with this season’s rivals.',
   raise: 'Train to star {n}',
   lack: '{n} more {n|card|cards}',
-  full: 'All six stars',
   twin: 'On race days {name} still rides against you. This is his twin brother.',
   cardsHow:
     'Knock a signed rival off in a cup and the cup pays one of his cards, up to {n} a cup. The wingman earns one in every cup he rides.',
@@ -55,6 +54,8 @@ export const WORDS = {
   rowCards: 'Crew cards',
   stepSign: 'Sign {name}',
   stepStar: '{name}: star {n}',
+  // S217
+  makeRoom: 'Both support posts are taken: {name} makes room.',
 };
 
 export type CrewKey = keyof typeof WORDS;

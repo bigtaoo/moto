@@ -32,7 +32,6 @@ export const WORDS: Record<GearKey, string> = {
   slotLevel: 'Yuva seviyesi {n}',
   keeps: 'Ekipman değişse de seviye kalır.',
   classTop: '{c} için en üst seviye',
-  noCash: 'Yeterli para yok',
   empty: 'Burada henüz bir şey takılı değil.',
   bag: 'Sırt çantası',
   waiting: '{n} parça yer bekliyor',
@@ -52,4 +51,6 @@ export const WORDS: Record<GearKey, string> = {
   data: 'Çarpışma verisi',
   idle: 'Sponsor geliri, saat',
   step: '{name}: yuva seviyesi {n}',
+  // S217
+  dearer: 'Bu parçada her yenileme bir öncekinden %{n} daha pahalıdır.',
 };

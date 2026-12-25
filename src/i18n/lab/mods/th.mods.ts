@@ -15,7 +15,6 @@ export const WORDS: Record<ModsKey, string> = {
   lack: 'ขาดการ์ดอีก {n} ใบ',
   noCash: 'เงินไม่พอ',
   garageFirst: 'ซื้อที่โรงรถก่อน',
-  full: 'ติดดาวครบหกดวงแล้ว',
   more_magnet: 'ระยะเก็บอาวุธ +{n}%',
   more_two: 'เริ่มแข่งพร้อมกระทะสำรอง',
   more_swivel: 'ระยะฟาด +{n}%',

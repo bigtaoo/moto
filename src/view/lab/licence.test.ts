@@ -1,9 +1,11 @@
 // G10: what the licence office's page and its line on the results card say, and where their buttons lead.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cupRaces } from '../../cup';
+import { num } from '../../i18n';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
 import type { Finish, Host, RowCtx } from '../../lab/core/dept';
+import { recommended } from '../../lab/core/power';
 import { lab } from '../../lab/core/run';
 import { parseSave, type Save } from '../../meta';
 import { labHook } from '../../raceOpts';
@@ -36,6 +38,7 @@ function el(): El {
   return e;
 }
 vi.stubGlobal('document', { createElement: el, getElementById: () => ({}) });
+vi.mock('../patch', () => import('../patch.fake'));
 vi.mock('../audio', () => ({ sfx: { fanfare: () => h.fanfare++ } }));
 vi.mock('../../lab/core/open', () => ({
   openDept: (...a: unknown[]) => {
@@ -103,6 +106,8 @@ describe('the page', () => {
     s.cup.race = 2;
     expect(bodyHtml(s)).toContain('This drops the cup');
     expect(greens(bodyHtml(s))).toBe(1);
+    // §3.3.217: and what it costs to fail
+    expect(bodyHtml(s)).toContain('Failing costs nothing more');
     const p = show(s);
     p.body.buttons['.lcsit'].onclick?.();
     expect([cupRaces(s.cup), p.stored(), h.closed, rode]).toEqual([1, 1, 1, [true]]);
@@ -123,6 +128,9 @@ describe('the page', () => {
     officeOf(s).passed = true;
     const p = show(s);
     const html = p.body.innerHTML;
+    // §3.3.217: what the next class asks at its start, against what the player will have there
+    expect(html).toContain(num(recommended(3, 0)));
+    expect(s.reborn).toBe(2);
     for (const x of [
       'You keep',
       '$4,321',

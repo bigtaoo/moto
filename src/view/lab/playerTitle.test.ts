@@ -41,6 +41,21 @@ describe('the title', () => {
     expect(boardHtml(lines(), 0, true, titleOf(at(59)))).not.toContain('<small');
   });
 
+  it('is a sponsor’s face at the tenth level of reputation, after the archive’s (§3.3.217)', async () => {
+    const done = (n: number, lv = 1): Save => {
+      const s = at(lv);
+      s.lab.sponsor = { done: [0, n] };
+      return s;
+    };
+    expect(await loadTitle(done(54))).toBe(false);
+    expect(titleOf(done(54))).toBe('');
+    expect(await loadTitle(done(55))).toBe(true);
+    expect(titleOf(done(55))).toBe('The face of Klonk Helmets');
+    expect(profileHtml(done(55))).toContain('The face of Klonk Helmets');
+    expect(titleOf(done(55, 60))).toContain('Crash Legend');
+    expect(profileHtml(done(55, 60))).toMatch(/Crash Legend[\s\S]*<br>The face of Klonk Helmets/);
+  });
+
   it('heads the profile, and leaves it as it was below sixty', () => {
     expect(profileHtml(at(60)).indexOf('Crash Legend')).toBeLessThan(90);
     expect(profileHtml(at(59))).not.toContain('metitle');

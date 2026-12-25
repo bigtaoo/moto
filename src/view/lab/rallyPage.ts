@@ -10,7 +10,7 @@ import { gameNow } from '../../clock';
 import { cue } from '../../cues';
 import { stakes } from '../../free';
 import { money, num, ord, t } from '../../i18n';
-import { className, loadWords, wordsOf } from '../../i18n/lab';
+import { className, coreWord, loadWords, wordsOf } from '../../i18n/lab';
 import type { BoxKey } from '../../i18n/lab/box/en.box';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { RallyKey } from '../../i18n/lab/rally/en.rally';
@@ -32,6 +32,7 @@ import { weekOf } from '../../weekly';
 import { icon } from '../icons';
 import { loadRivals } from '../rivalsLoad';
 import { loadRoads } from '../sceneryLoad';
+import { armer } from '../arm';
 import { openPage } from '../subpage';
 import { crate } from './boxArt';
 import { pieceTile } from './gearArt';
@@ -159,6 +160,7 @@ function show(host: Host, after: After | null): void {
   let note = '';
   let over: R.Over | null = null;
   let lv = Math.min(LEVELS, rallyOf(save).clear + 1);
+  const arm = armer(after !== null);
   let rows: HTMLElement | null = null;
 
   if (after) {
@@ -216,7 +218,7 @@ function show(host: Host, after: After | null): void {
     if (await watch(save, 'rally_card', body, () => R.revive(save))) {
       note = w('saved');
       host.changed();
-    }
+    } else note = coreWord('noAd');
     draw();
   }
 
@@ -235,7 +237,7 @@ function show(host: Host, after: After | null): void {
     } else body.innerHTML = levelHtml(save, lv, bet);
     if (rows) body.querySelector('.rarows')?.replaceChildren(rows);
     wire(r);
-    body.querySelector<HTMLElement>('button.primary')?.focus({ preventScroll: true });
+    arm(body.querySelector<HTMLButtonElement>('button.primary'));
   }
 
   function wire(r: Run | null): void {

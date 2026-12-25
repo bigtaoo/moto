@@ -1,6 +1,5 @@
 // G08: the sponsors' page: the purse, the board of contracts and the six of them with how they think of the player.
 
-import { labAdLeft, adsToday } from '../../adCap';
 import { gameNow } from '../../clock';
 import { cue } from '../../cues';
 import { money, num } from '../../i18n';
@@ -26,17 +25,17 @@ import {
   SIGNS_AT,
   TOP_REP,
 } from '../../lab/sponsor/terms';
-import { rewardedReady } from '../../platform';
 import { SPONSOR_HATS, SPONSOR_PAINTS } from '../../wardrobe';
 import { icon } from '../icons';
 import { lookArt, lookName } from '../lookArt';
+import { keepFocus, patch, taps } from '../patch';
 import { openPage } from '../subpage';
-import { offer, watch } from './labAd';
-import { extraText, goalText, mark, NAMES, spbar, w } from './sponsorArt';
+import { adOpen, noAd, offer, watch } from './labAd';
+import { short } from './short';
+import { extraText, goalText, mark, spbar, w } from './sponsorArt';
+import { NAMES } from './sponsorNames';
 import { purseHtml, wirePurse } from './sponsorPurse';
-
-/** One free swap a day (design §5.5); the slot's own cap (src/adCap.ts) is wider. */
-const freeSwap = (save: LabSave): boolean => adsToday(save, 'deal_swap') < 1 && labAdLeft(save, 'deal_swap');
+import { sure } from './sure';
 
 function deal(save: LabSave, d: Deal, cost: number, free: boolean): string {
   const all = goalOf(d);
@@ -44,7 +43,7 @@ function deal(save: LabSave, d: Deal, cost: number, free: boolean): string {
     `<li class="spdeal">${mark(d.s)}<div><b>${goalText(d)}</b>` +
     `<span class="spprog">${spbar(d.p, all)}<em>${num(d.p)} / ${num(all)}</em></span>` +
     `<span class="sppay"><span class="spcash">${money(cashOf(save, d))}</span><span>${extraText(d)}</span></span></div>` +
-    `<div class="spswaps"><button class="x2" data-swap="${d.k}"${can(save, { cash: cost }) ? '' : ' disabled'}>${w('swap', { n: money(cost) })}</button>` +
+    `<div class="spswaps"><button class="x2" data-swap="${d.k}"${can(save, { cash: cost }) ? '' : ' disabled'}>${w('swap', { n: money(cost) })}${short(save, cost)}</button>` +
     (free ? `<button class="x2" data-free="${d.k}">${icon('play')} ${tl('adSwap')}</button>` : '') +
     '</div></li>'
   );
@@ -52,12 +51,12 @@ function deal(save: LabSave, d: Deal, cost: number, free: boolean): string {
 
 function board(save: LabSave, b: Board): string {
   const cost = swapCost(save, b);
-  const free = freeSwap(save) && rewardedReady();
+  const free = adOpen(save, 'deal_swap'); // one a day (design §5.5)
   if (free) offer('deal_swap');
   const empty = Math.max(0, contractSlots(save) - b.deals.length);
   return (
     `<div class="cuphead">${w('board')}</div><ul class="spboard">${b.deals.map((d) => deal(save, d, cost, free)).join('')}` +
-    `${`<li class="spdeal none">${w('tomorrow')}</li>`.repeat(empty)}</ul>` +
+    `${`<li class="spdeal none">${w('tomorrow')}</li>`.repeat(empty)}</ul>${noAd('deal_swap')}` +
     `<div class="spnote">${w('left', { n: num(BOARD.perDay - b.filled) })}</div>`
   );
 }
@@ -102,27 +101,27 @@ export function open(host: Host): void {
   page.el.classList.add('sponsorpage');
   const at = page.el.querySelector<HTMLElement>('.pbody');
   if (!at) return;
+  let up = false;
   const draw = (): void => {
-    at.innerHTML = body(save);
+    patch(at, body(save));
     wirePurse(at, host, draw);
-    for (const b of at.querySelectorAll<HTMLButtonElement>('[data-swap], [data-free]')) {
-      const { swap, free } = b.dataset;
-      b.onclick = () => {
-        if (free) {
-          void watch(save, 'deal_swap', at, () => freeSwap(save) && swapDeal(save, free as DealKind, true)).then(
-            (ok) => {
-              if (ok) cue('coin');
-              draw();
-              host.changed();
-            },
-          );
-        } else if (swapDeal(save, swap as DealKind)) {
-          cue('coin');
-          host.changed();
-          draw();
-        } else draw();
-      };
-    }
+    // what was taken is gone, with the button that took it; a contract swapped leaves its button to the next one
+    if (up) keepFocus(page.el, '[data-swap]', '.back');
+    up = true;
   };
+  const swapped = (ok: boolean): void => {
+    if (ok) cue('coin');
+    host.changed();
+    draw();
+  };
+  taps(at, {
+    '[data-free]': (b) => {
+      const k = b.dataset.free as DealKind;
+      void watch(save, 'deal_swap', at, () => swapDeal(save, k, true)).then(swapped);
+    },
+    '[data-swap]': (b) => {
+      if (sure(b, money(swapCost(save, boardAt(save, gameNow()))))) swapped(swapDeal(save, b.dataset.swap as DealKind));
+    },
+  });
   draw();
 }

@@ -28,13 +28,12 @@ import { load } from '../lazy';
 import { eventHtml, type EventResult, type EventActions } from './eventResults';
 import { addDay } from './dayBits';
 import { addLab } from './labBits';
+import { ARM_MS } from './arm';
 import { AutoNext } from './autoNext';
 import '../style.road.css';
 
 import type { RaceResult, ResultActions } from './results';
 
-/** How long the screen is up before a tap or key on it counts. */
-const ARM_MS = 600;
 /** U03: the money plate's figure counts up this long (calm motion: it is just there). */
 const ROLL_MS = 600;
 

@@ -15,7 +15,6 @@ export const WORDS: Record<TrainKey, string> = {
   left: 'แต้ม: {n}',
   need: 'ต้องลงในสายนี้อีก {n} แต้มก่อน',
   next: 'แต้มต่อไปที่เลเวล {n}',
-  full: 'เต็ม',
   train: 'ฝึก',
   fill: 'ฝึกจนเต็ม ({n})',
   wash: 'เอาแต้มคืนทั้งหมด',

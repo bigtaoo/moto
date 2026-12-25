@@ -101,7 +101,7 @@ async function one(lang, view, races) {
   await b.open(`lang=${lang}&fakeads`, SAVES[races], view);
   if (!(await c.until(`!!document.querySelector('#titleinfo .morego')`, { tries: 400, real: 30 })))
     return say(tag, true, 'no title card');
-  await c.until(`document.querySelector('#titleinfo .morego').matches('.has')`, { tries: 40 });
+  await c.until(`document.querySelector('#titleinfo .morego').matches('.has, .fresh')`, { tries: 40 });
   // whoever has been away is welcomed back on a page of its own first: past it, as the player goes
   await c.click('.back', `document.querySelector('.overlay.subpage') ?? document.createElement('i')`);
   await shot(`${tag}_title`);

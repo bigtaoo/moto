@@ -42,7 +42,6 @@ export const WORDS: Record<CrewKey, string> = {
   vs: '和本赛季的对手比。',
   raise: '练到 {n} 星',
   lack: '还差 {n} 张卡',
-  full: '六星已满',
   twin: '比赛日的{name}还是你的对手，这位是他的双胞胎兄弟。',
   cardsHow: '在杯赛里把签了约的对手拍下车，杯赛结束给一张他的卡，一个杯最多 {n} 张。僚机每跑一个杯得一张。',
   toWing: '让他当僚机',
@@ -54,4 +53,6 @@ export const WORDS: Record<CrewKey, string> = {
   rowCards: '队员卡',
   stepSign: '签下{name}',
   stepStar: '{name}：{n} 星',
+  // S217
+  makeRoom: '两个后勤岗位都满了：{name}会被换下。',
 };

@@ -30,7 +30,7 @@ const bench = (s: Save, id: CardId, fresh = 0): string => benchHtml(s, factsOf(s
 
 describe('the mod bay’s page', () => {
   beforeAll(async () => {
-    await loadWords('mods', 'en');
+    await Promise.all([loadWords('mods', 'en'), loadWords('core', 'en')]);
   });
 
   it.each(ITEMS)('%s: prints every number, now and then, and the price, at every star', (id) => {
@@ -60,7 +60,7 @@ describe('the mod bay’s page', () => {
     expect(why(make({}, { r1: 4 }, 0), 'r1')).toBeTruthy();
     expect(why(make({}, { r5: 4 }), 'r5')).toBeTruthy();
     expect(why(make({ r1: 6 }, { r1: 4 }), 'r1')).toBe('36 more cards');
-    expect(why(make({ r1: 6 }, { r1: 999 }, 1e6, [0, 1], { r1: 150 }), 'r1')).toBe('All six stars fitted');
+    expect(why(make({ r1: 6 }, { r1: 999 }, 1e6, [0, 1], { r1: 150 }), 'r1')).toBe('Fully upgraded');
     expect(why(make({}, { r1: 4 }), 'r1')).toBeNull();
   });
 

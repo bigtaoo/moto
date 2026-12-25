@@ -42,7 +42,6 @@ export const WORDS: Record<CrewKey, string> = {
   vs: 'So với đối thủ mùa này.',
   raise: 'Luyện lên sao {n}',
   lack: 'Còn thiếu {n} thẻ',
-  full: 'Đủ sáu sao',
   twin: 'Ngày đua, {name} vẫn là đối thủ của bạn. Đây là anh em sinh đôi của hắn.',
   cardsHow:
     'Hạ một đối thủ đã ký trong cúp, hết cúp nhận một thẻ của hắn, tối đa {n} thẻ mỗi cúp. Hộ vệ nhận một thẻ mỗi cúp có chạy.',
@@ -55,4 +54,6 @@ export const WORDS: Record<CrewKey, string> = {
   rowCards: 'Thẻ đội xe',
   stepSign: 'Ký {name}',
   stepStar: '{name}: sao {n}',
+  // S217
+  makeRoom: 'Cả hai vị trí hỗ trợ đã đủ: {name} sẽ nhường chỗ.',
 };

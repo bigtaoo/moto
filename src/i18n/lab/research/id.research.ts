@@ -24,7 +24,6 @@ export const WORDS: Record<ResearchKey, string> = {
   needLevels: 'Lapis {t}: {n} level lagi di lapis {u}',
   needClass: 'Lapis {t} terbuka di: {c}',
   topMax: 'Kecepatan sudah di batas kelasmu. Akselerasi dan kemudi masih naik.',
-  done: 'Kelima belas lapis selesai',
   // G22
   basic: 'Riset dasar',
   basicAt: 'level {n}',

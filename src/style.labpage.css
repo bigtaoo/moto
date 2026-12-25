@@ -1,0 +1,4 @@
+/* §3.3.217: what the departments' pages share: a button that asks once more, why one is dead, the ad that did not play. */
+.subpage button.sure { background: var(--red); color: var(--paper); }
+.labshort { display: block; font-size: 12px; font-weight: 700; line-height: 1.2; }
+.labnoad { margin: 6px 0; font-size: 13px; font-weight: 700; text-align: center; }

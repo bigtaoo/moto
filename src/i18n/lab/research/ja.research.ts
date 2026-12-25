@@ -24,7 +24,6 @@ export const WORDS: Record<ResearchKey, string> = {
   needLevels: '第{t}層：第{u}層をあと{n}レベル',
   needClass: '第{t}層の開放条件：{c}',
   topMax: '最高速はこの級の上限に到達。加速とハンドリングはまだ伸びる。',
-  done: '全15層コンプリート',
   // G22
   basic: '基礎研究',
   basicAt: 'レベル{n}',

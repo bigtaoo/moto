@@ -24,6 +24,7 @@ interface Body {
   buttons: Btn[];
   focused: string[];
 }
+vi.mock('../patch', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: () => {
     let html = '';

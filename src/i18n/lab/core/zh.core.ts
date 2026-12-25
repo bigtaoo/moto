@@ -11,4 +11,8 @@ export const WORDS: Record<CoreKey, string> = {
   // G03
   gapShort: '还差 {n}',
   gapWays: '最便宜的涨法：',
+  // S217
+  sure: '确定？再点一次',
+  full: '已升满',
+  noAd: '广告没有播完，这次没有奖励。',
 };

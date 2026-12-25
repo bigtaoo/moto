@@ -25,14 +25,14 @@ import {
 import { load } from '../../lazy';
 import type { Save } from '../../meta';
 import { classRoad } from '../../names';
-import type { WeaponKind } from '../../sim/config';
 import { rideName } from '../../rideText';
 import { icon } from '../icons';
 import { forcedTier } from '../quality';
-import { loadRivals, rivals } from '../rivalsLoad';
+import { loadRivals } from '../rivalsLoad';
+import { patch, taps } from '../patch';
 import { openPage } from '../subpage';
 import { gearLoad } from '../talk';
-import { rideThumb, weaponThumb } from '../thumbs';
+import { fill, place } from '../thumbsLater';
 import { featText, flatShelf, medal, plaques, trbar, w, weaponName } from './trophyArt';
 
 const head = (s: string): string => `<div class="cuphead">${s}</div>`;
@@ -57,7 +57,7 @@ function card(art: string, name: string, at: readonly number[], n: number): stri
   const next = at[lv];
   const from = lv ? at[lv - 1] : 0;
   return (
-    `<li class="trcard"><span class="trpic" data-art="${art}"></span><div><b>${name}</b>` +
+    `<li class="trcard">${place(art, 'trpic')}<div><b>${name}</b>` +
     `${next ? trbar(n - from, next - from) : trbar(1, 1)}<small>${next ? `${num(n)} / ${num(next)}` : num(n)}</small></div>` +
     `<b class="trlv${next ? '' : ' max'}">${num(lv)}</b></li>`
   );
@@ -111,17 +111,8 @@ function feats(save: LabSave, r: Room): string {
   return `<ul class="trlist">${FEATS.map(line).join('')}</ul>`;
 }
 
-/** The pictures, on the frame after the page is up: a model each, drawn once and kept. */
-function paint(at: HTMLElement): void {
-  for (const e of at.querySelectorAll<HTMLElement>('.trpic')) {
-    const id = e.dataset.art ?? '';
-    const k = id.slice(1);
-    // the four newer weapons are modelled in the rivals' chunk: asked for before it is in, a bat would be kept
-    const has = id[0] === 'r' || ['pan', 'bat', 'oil'].includes(k) || rivals()?.gear;
-    const pic = !has ? '' : id[0] === 'r' ? rideThumb(Number(k), 0xf2c230) : weaponThumb(k as WeaponKind);
-    e.innerHTML = pic || icon(id[0] === 'r' ? 'wrench' : 'bang');
-  }
-}
+/** What the rides are painted in here. */
+const YELLOW = 0xf2c230;
 
 /** The trophies as models, if this phone is up to it and nothing stops them; the drawn ones stay otherwise. They
  *  leave with the page. */
@@ -174,28 +165,27 @@ export function open(host: Host): void {
     };
   };
   const cups = (cls: number): void => {
-    at('.trcups').innerHTML = roads(save, read(save), cls);
-    for (const b of at('.trcups').querySelectorAll<HTMLButtonElement>('[data-cls]'))
-      b.onclick = () => cups(Number(b.dataset.cls));
+    patch(at('.trcups'), roads(save, read(save), cls));
   };
   const lists = (): void => {
     const r = read(save);
     const c = colOf({ col: save.col });
-    at('.trrides').innerHTML = rides(save, r);
-    at('.trarms').innerHTML = weapons(r, c, pay);
-    at('.trfeats').innerHTML = feats(save, r);
+    patch(at('.trrides'), rides(save, r));
+    patch(at('.trarms'), weapons(r, c, pay));
+    patch(at('.trfeats'), feats(save, r));
   };
   due();
+  taps(at('.trcups'), { '[data-cls]': (b) => cups(Number(b.dataset.cls)) });
   cups(classOf(save as Save));
   lists();
   at('.trbook').onclick = () =>
     void load('book', () => import('../bookPage')).then((m) => m?.openBook(app, save as Save, [], 'ride'));
-  requestAnimationFrame(() => page.el.isConnected && paint(body));
+  fill(body, YELLOW);
   models(save, page.el, at('.trstand'));
   // the four newer weapons are named in the rivals' words and modelled in their chunk
   void Promise.all([gearLoad(), loadRivals()]).then(() => {
     if (!page.el.isConnected) return;
     lists();
-    paint(body);
+    fill(body, YELLOW);
   });
 }

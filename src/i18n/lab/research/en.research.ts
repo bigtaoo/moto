@@ -24,7 +24,6 @@ export const WORDS = {
   needLevels: 'Layer {t}: {n} more {n|level|levels} in layer {u} first',
   needClass: 'Layer {t} opens at: {c}',
   topMax: 'Top speed is at the limit of your class. Pick-up and handling still grow.',
-  done: 'All fifteen layers done',
   // G22
   basic: 'Basic research',
   basicAt: 'level {n}',

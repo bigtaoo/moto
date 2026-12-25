@@ -5,7 +5,7 @@
 import { cue } from '../../cues';
 import { event } from '../../funnel';
 import { money, num } from '../../i18n';
-import { wordsOf } from '../../i18n/lab';
+import { coreWord, wordsOf } from '../../i18n/lab';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import { tl } from '../../i18n/late';
 import type { Host } from '../../lab/core/dept';
@@ -18,9 +18,11 @@ import type { Save } from '../../meta';
 import { buy, can, pitOf, price } from '../../pit';
 import { BREAK_AT } from '../../feud';
 import { icon } from '../icons';
+import { focusOn, keepFocus, patch, taps } from '../patch';
 import { openPage } from '../subpage';
 import { cardWord, portrait, starRow, supportLines, w, wingLines } from './crewArt';
 import { loadLines, openContract } from './crewSign';
+import { short } from './short';
 import { shy } from './shy';
 
 const JOB = { wing: 'wing', sup0: 'sup', sup1: 'sup' } as const;
@@ -35,7 +37,7 @@ export function postsHtml(save: Save, at: number): string {
   const booked = pitOf(save).mate === true;
   const hire = booked
     ? `<div class="crhired">${icon('user')} ${tl('booked')}</div>`
-    : `<button class="x2 crhire"${can(save, 'mate') ? '' : ' disabled'}><span>${w('hire')}</span> <b>${money(price(save, 'mate'))}</b></button>`;
+    : `<button class="x2 crhire"${can(save, 'mate') ? '' : ' disabled'}><span>${w('hire')}</span> <b>${money(price(save, 'mate'))}</b>${short(save, price(save, 'mate'))}</button>`;
   return `<div class="crposts">${post(wing, 'wing')}${sup.map((id) => post(id, 'sup')).join('')}</div>${hire}`;
 }
 
@@ -62,7 +64,7 @@ function feudHtml(save: Save, id: number): string {
 /** Why the next star cannot be had, or null. */
 export function lacking(save: Save, id: number): string | null {
   const n = starsAt(save, id);
-  if (n >= MOST_STARS) return w('full');
+  if (n >= MOST_STARS) return coreWord('full');
   const cost = starCost(save, id, n + 1);
   const need = cost.cards?.[cardOf(id)] ?? 0;
   const have = coreOf(save).cards[cardOf(id)] ?? 0;
@@ -88,6 +90,9 @@ function memberHtml(save: Save, id: number): string {
     !id || post === 'sup0' || post === 'sup1' ? '' : `<button class="x2" data-post="sup">${w('toSup')}</button>`,
     !id || !post ? '' : `<button class="x2" data-post="off">${w('rest')}</button>`,
   ].join('');
+  // both seats at the side taken: who gives one up for him
+  const { sup: seats } = crewOf(save);
+  const out = id && post !== 'sup0' && post !== 'sup1' && seats[0] && seats[1] ? seats[0] : 0;
   return (
     `<div class="crjobs">${sup}${wing}</div>` +
     (cost
@@ -95,6 +100,7 @@ function memberHtml(save: Save, id: number): string {
       : '') +
     `<button class="primary crgo"${why ? ` disabled>${why}` : `>${icon('star')} ${w('raise', { n: n + 1 })}`}</button>` +
     (moves ? `<div class="crmoves">${moves}</div>` : '') +
+    (out ? `<div class="crnote">${w('makeRoom', { name: nameOf(out) })}</div>` : '') +
     (id ? `<div class="crnote">${w('twin', { name: nameOf(id) })}</div>` : '')
   );
 }
@@ -161,55 +167,50 @@ export function open(host: Host): void {
     '<div class="crtop"></div><div class="crbench"></div><div class="crshelf"></div>',
   );
   el.classList.add('crewpage');
-  const [top, bench, shelf] = [...(el.querySelector('.pbody') as HTMLElement).children] as HTMLElement[];
+  const body = el.querySelector('.pbody') as HTMLElement;
+  const [top, bench, shelf] = [...body.children] as HTMLElement[];
   void loadLines();
 
-  const pick = (id: number): void => {
-    at = id;
-    draw();
-    bench.scrollIntoView({ block: 'start' });
-  };
   const draw = (fresh = 0): void => {
-    top.innerHTML = postsHtml(save, at);
-    bench.innerHTML = benchHtml(save, at, fresh);
-    shelf.innerHTML = tilesHtml(save, at);
-    for (const b of el.querySelectorAll<HTMLButtonElement>('.crpost[data-id], .crtile'))
-      b.onclick = () => {
-        pick(Number(b.dataset.id));
-        el.querySelector<HTMLButtonElement>(`.crtile[data-id="${at}"]`)?.focus({ preventScroll: true });
-      };
-    const on = (sel: string, f: (b: HTMLButtonElement) => void): void => {
-      for (const b of el.querySelectorAll<HTMLButtonElement>(sel)) b.onclick = () => f(b);
-    };
-    on('.crhire', () => {
+    patch(top, postsHtml(save, at));
+    patch(bench, benchHtml(save, at, fresh));
+    patch(shelf, tilesHtml(save, at));
+  };
+  taps(body, {
+    '.crpost[data-id], .crtile': (b) => {
+      at = Number(b.dataset.id);
+      draw();
+      focusOn(shelf, `.crtile[data-id="${at}"]`);
+      bench.scrollIntoView({ block: 'start' });
+    },
+    '.crhire': () => {
       const had = save.cash;
       if (!buy(save, 'mate')) return;
       event('pit_bought', { kind: 'mate', price: had - save.cash, cash: save.cash, show: save.show });
       done(true);
-    });
-    on('.crgo', () => {
+    },
+    '.crgo': () => {
       if (raise(save, at)) done(false, starsAt(save, at));
-    });
-    on('[data-post]', (b) => {
+    },
+    '[data-post]': (b) => {
       const { sup } = crewOf(save);
       const to = b.dataset.post;
       // a full support gives up the one who has been there the longest
       assign(save, at, to === 'wing' ? 'wing' : to === 'off' ? null : sup[0] && !sup[1] ? 'sup1' : 'sup0');
       done(false);
-    });
-    on('.crread', () =>
+    },
+    '.crread': () =>
       openContract(host, at, () => {
         done(true);
         bench.scrollIntoView({ block: 'start' }); // for when the sheet is put away
       }),
-    );
-  };
+  });
   /** Something changed: `paid` for the coin's sound, where a star has a sound of its own. */
   const done = (paid: boolean, fresh = 0): void => {
     if (paid) cue('coin');
     host.changed();
     draw(fresh);
+    keepFocus(body, '.primary', `.crtile[data-id="${at}"]`);
   };
   draw();
-  el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
 }

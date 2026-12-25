@@ -13,7 +13,7 @@ vi.mock('../../funnel', () => ({ event: () => {} }));
 vi.stubGlobal('document', { createElement: () => ({ className: '', innerHTML: '', onclick: null }) });
 
 const { loadWords } = await import('../../i18n/lab');
-const { best, marks, nextLine, tour } = await import('./lobbyNext');
+const { best, marks, nextDoor, nextLine, tour } = await import('./lobbyNext');
 await Promise.all([loadWords('lobby'), loadWords('core')]);
 
 const ALL: DeptId[] = ['archive', 'box', 'mods', 'research', 'sponsor', 'licence', 'gear'];
@@ -31,6 +31,12 @@ describe('the marks on the plates', () => {
   it('dot what waits in a department the player knows', () => {
     const one = (id: DeptId) => (id === 'box' ? 1 : 0);
     expect(lit(marks(ALL, ALL, one))).toEqual(['box has']);
+  });
+});
+
+describe('the last plate', () => {
+  it('names the race that opens the next door, and is not there once all are open', () => {
+    expect([4, 6, 24, 25, 59, 60, 400].map(nextDoor)).toEqual([6, 8, 25, 35, 60, 0, 0]);
   });
 });
 

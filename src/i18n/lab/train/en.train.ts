@@ -13,7 +13,6 @@ export const WORDS = {
   left: 'Points: {n}',
   need: '{n} more {n|point|points} in this tree first',
   next: 'Next point at level {n}',
-  full: 'Full',
   train: 'Train',
   fill: 'Fill up ({n})',
   wash: 'Take all points back',

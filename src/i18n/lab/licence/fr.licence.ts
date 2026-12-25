@@ -39,4 +39,6 @@ export const WORDS = {
   open: 'Ouvrir',
   // S11 (§3.3.211)
   skipFar: 'Seulement dans la plus haute division atteinte.',
+  // S217
+  ifFail: 'Un échec ne coûte rien de plus : pas de frais, et tu peux le repasser aussitôt.',
 };

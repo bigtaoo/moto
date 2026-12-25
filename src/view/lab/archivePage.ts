@@ -10,10 +10,11 @@ import { giftAt, TITLE_AT, XP } from '../../lab/archive/road';
 import { claim } from '../../lab/archive/rules';
 import type { Host, LabSave } from '../../lab/core/dept';
 import { classOf } from '../../lab/core/price';
+import { keepFocus, patch, taps } from '../patch';
 import { openPage } from '../subpage';
 import { gearLoad } from '../talk';
 import { bar, giftLines, lines, lootLines, w } from './archiveLoot';
-import { titleOf } from './playerTitle';
+import { levelTitle } from './playerTitle';
 
 /** Levels of the road shown past the player's own; the ones that give something of their own are listed
  *  however far off they are. */
@@ -37,7 +38,7 @@ function body(save: LabSave, got: Loot | null): string {
   const points = trainPoints(save);
   return (
     `<div class="lablv"><b class="lvn">${num(lv)}</b>` +
-    `<div class="lvhead"><span>${titleOf(save) || w('level', { n: num(lv) })}</span>` +
+    `<div class="lvhead"><span>${levelTitle(save) || w('level', { n: num(lv) })}</span>` +
     `<em>${w('xp', { n: num(have), m: num(cost) })}</em></div>${bar(0, have / cost, false)}</div>` +
     (held ? `<button class="primary lvclaim">${w('claim', { n: num(held) })}</button>` : '') +
     (got ? `<div class="lvgot"><h3>${w('got')}</h3><ul>${lines(lootLines(got, true))}</ul></div>` : '') +
@@ -57,15 +58,16 @@ export function open(host: Host): void {
   if (!at) return;
   let got: Loot | null = null;
   const draw = (): void => {
-    at.innerHTML = body(save, got);
-    const b = at.querySelector<HTMLButtonElement>('.lvclaim');
-    if (!b) return;
-    b.onclick = () => {
+    patch(at, body(save, got));
+  };
+  taps(at, {
+    '.lvclaim': () => {
       got = claim(save);
       if (got) host.changed();
       draw();
-    };
-  };
+      keepFocus(page.el, '.back'); // its button went with the gifts
+    },
+  });
   draw();
   // four of the weapons are named in the rivals' words
   void gearLoad().then(draw);

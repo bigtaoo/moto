@@ -26,11 +26,15 @@ import type { Save } from '../../meta';
 import { icon } from '../icons';
 import { lookArt, lookName } from '../lookArt';
 import { loadRivals } from '../rivalsLoad';
+import { keepFocus, patch, taps } from '../patch';
 import { openPage } from '../subpage';
+import { fill } from '../thumbsLater';
 import { crate, thingHtml, wantsRivals } from './boxArt';
 import { portrait } from './crewArt';
 import { pieceTile } from './gearArt';
-import { adOpen, offer, watch } from './labAd';
+import { adOpen, noAd, offer, watch } from './labAd';
+import { short } from './short';
+import { sure } from './sure';
 
 const w = wordsOf<MarketKey>('market');
 const place = wordsOf<LobbyKey>('lobby');
@@ -55,7 +59,7 @@ export function goodHtml(save: Save, g: Good): string {
     const what = `${gearWord(`q${p.q}` as GearKey)} · ${gearWord(SETS[p.set])}`;
     return plate(pieceTile(p.slot, p), `<span>${gearWord(SLOTS[p.slot])}</span><em>${what}</em>`);
   }
-  if (g.id[0] !== 'm') return thingHtml(save, { cards: { [g.id]: g.n } });
+  if (g.id[0] !== 'm') return thingHtml(save, { cards: { [g.id]: g.n } }, true);
   const id = Number(g.id[1]);
   const s = starsOf(save, g.id);
   const far = `${icon('star')}${s + 1} · ${num(coreOf(save).cards[g.id] ?? 0)} / ${num(STAR_CARDS[s - 1])}`;
@@ -71,7 +75,7 @@ function stallHtml(save: Save, s: Stock, i: number, just: boolean): string {
   const cash = costOf(save, i, g);
   const foot = s.sold.includes(i)
     ? `<strong class="mkgone${just ? ' just' : ''}">${w(free ? 'took' : 'gone')}</strong>`
-    : `<button class="${free ? 'primary' : 'x2'} mkbuy" data-i="${i}"${save.cash < cash ? ' disabled' : ''}>${free ? w('free') : money(cash)}</button>`;
+    : `<button class="${free ? 'primary' : 'x2'} mkbuy" data-i="${i}"${save.cash < cash ? ' disabled' : ''}>${free ? w('free') : money(cash)}${short(save, cash)}</button>`;
   return `<li class="mkstall${free ? ' free' : ''}${s.sold.includes(i) ? ' sold' : ''}"><div class="mkgood">${goodHtml(save, g)}</div>${foot}</li>`;
 }
 
@@ -82,13 +86,13 @@ export function marketHtml(save: Save, s: Stock, now: number, ad: boolean, just 
     : w('fresh', { n: num(Math.max(1, Math.ceil(((s.day + 1) * DAY - now) / 3_600_000))) });
   const cost = redrawCost(save, s);
   return (
-    `<div class="mktop"><span class="cashline"><b>${money(save.cash)}</b></span><span>${wait}</span></div>` +
+    `<div class="mktop">${wait}</div>` +
     `<ul class="mkstalls">${s.goods.map((_, i) => stallHtml(save, s, i, i === just)).join('')}</ul>` +
-    `<div class="mkmore"><button class="x2 mkdraw"${save.cash < cost ? ' disabled' : ''}>${w('redraw')} <b>${money(cost)}</b></button>${
+    `<div class="mkmore"><button class="x2 mkdraw"${save.cash < cost ? ' disabled' : ''}>${w('redraw')} <b>${money(cost)}</b>${short(save, cost)}</button>${
       ad
         ? `<button class="x2 mkad" aria-label="${w('redraw')} (${tl('watchAd')})">${icon('play')} ${w('redraw')}</button>`
         : ''
-    }</div><p class="mknote">${w('dearer')}</p>`
+    }</div>${noAd('market_draw')}<p class="mknote">${w('dearer')}</p>`
   );
 }
 
@@ -101,6 +105,8 @@ export function open(host: Host): void {
   const asked = new Set<string>();
   /** An ad is running: nothing is drawn under it, so nothing can be bought. */
   let busy = false;
+  /** What lies there, as it was drawn. */
+  let seen: Stock;
 
   /** Words and pictures of other departments, fetched when something on a stall wants them. */
   function fetchFor(s: Stock): void {
@@ -121,29 +127,31 @@ export function open(host: Host): void {
     if (fresh) host.changed(); // what was seen is what will be there after a reload
     const ad = adOpen(save, 'market_draw');
     if (ad) offer('market_draw');
-    body.innerHTML = marketHtml(save, stock, now, ad, just);
-    const done = (ok: boolean, i = -1): void => {
-      if (ok) cue('coin');
-      host.changed(); // also when it came to nothing: midnight may have put new goods there
-      draw(ok ? i : -1);
-      page.el.querySelector<HTMLElement>('.back')?.focus({ preventScroll: true });
-    };
-    body.querySelectorAll<HTMLButtonElement>('.mkbuy').forEach((b) => {
-      const i = Number(b.dataset.i);
-      b.onclick = () => done(buy(save, i, stock.goods[i]), i);
-    });
-    const again = body.querySelector<HTMLButtonElement>('.mkdraw');
-    if (again) again.onclick = () => done(redraw(save, stock));
-    const free = body.querySelector<HTMLButtonElement>('.mkad');
-    if (free)
-      free.onclick = async () => {
-        busy = true;
-        const ok = await watch(save, 'market_draw', body, () => redraw(save, stock, true));
-        busy = false;
-        done(ok);
-      };
+    seen = stock;
+    patch(body, marketHtml(save, stock, now, ad, just));
+    fill(body, 0xf2c230);
     fetchFor(stock);
   }
+  const done = (ok: boolean, i = -1): void => {
+    if (ok) cue('coin');
+    host.changed(); // also when it came to nothing: midnight may have put new goods there
+    draw(ok ? i : -1);
+    keepFocus(page.el, '.back');
+  };
+  taps(body, {
+    '.mkbuy': (b) => {
+      const i = Number(b.dataset.i);
+      done(buy(save, i, seen.goods[i]), i);
+    },
+    '.mkdraw': (b) => {
+      if (sure(b, `<b>${money(redrawCost(save, seen))}</b>`)) done(redraw(save, seen));
+    },
+    '.mkad': async () => {
+      busy = true;
+      const ok = await watch(save, 'market_draw', body, () => redraw(save, seen, true));
+      busy = false;
+      done(ok);
+    },
+  });
   draw();
-  page.el.querySelector<HTMLElement>('.back')?.focus({ preventScroll: true });
 }

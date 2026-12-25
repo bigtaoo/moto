@@ -2,6 +2,7 @@
 // spray off whoever rides through. The slate sky is daytime.ts's.
 
 import * as THREE from 'three';
+import type { Hazard, Rider } from '../../sim/types';
 import type { World } from '../../sim/world';
 import type { Env } from '../env';
 import type { Fx } from '../fx';
@@ -89,6 +90,19 @@ function pools(w: World, env: Env): THREE.BufferGeometry {
   return g;
 }
 
+/** The puddles near the player this frame. Kept, as everything `update` needs: it runs every frame, and an array and
+ *  thirty closures a frame were 3 kB for the collector (§3.3.218). */
+const near: Hazard[] = [];
+/** The `s`-th throw for ring `i` on its `n`-th time round, 0..1. */
+function dice(n: number, i: number, s: number): number {
+  const q = Math.sin(n * 12.9898 + i * 78.233 + s) * 43758.5453;
+  return q - Math.floor(q);
+}
+function inPool(r: Rider): boolean {
+  for (const h of near) if (r.z > h.z && r.z < h.z + (h.len ?? 0) && Math.abs(r.x - h.cx) < h.w / 2) return true;
+  return false;
+}
+
 /** One race's water: call `update` every frame. */
 export class Water {
   readonly group = new THREE.Group();
@@ -119,19 +133,21 @@ export class Water {
   update(w: World, dt: number, fx: Fx): void {
     this.t += dt;
     const me = mine(w);
-    const near = w.hazards.filter((h) => h.kind === 'puddle' && h.z > me.z - 12 && h.z < me.z + 70);
+    near.length = 0;
+    for (const h of w.hazards) if (h.kind === 'puddle' && h.z > me.z - 12 && h.z < me.z + 70) near.push(h);
     // the drops: each ring opens at a spot of its own, picked anew every time round
     for (let i = 0; i < RINGS; i++) {
       const u = this.t / RING_LIFE + i / RINGS;
       const n = Math.floor(u);
       const k = u - n;
-      const dice = (s: number) => {
-        const q = Math.sin(n * 12.9898 + i * 78.233 + s) * 43758.5453;
-        return q - Math.floor(q);
-      };
       const h = near[i % Math.max(1, near.length)];
       if (h) {
-        toWorld(h.cx + (dice(1) - 0.5) * h.w * 0.7, 0.05, h.z + (h.len ?? 0) * (0.15 + 0.7 * dice(2)), o.position);
+        toWorld(
+          h.cx + (dice(n, i, 1) - 0.5) * h.w * 0.7,
+          0.05,
+          h.z + (h.len ?? 0) * (0.15 + 0.7 * dice(n, i, 2)),
+          o.position,
+        );
         o.scale.setScalar(0.06 + 0.3 * k);
       } else o.scale.setScalar(0);
       o.updateMatrix();
@@ -145,7 +161,7 @@ export class Water {
     let wading = false;
     for (const r of w.riders) {
       if (r.state !== 'ride' || r.airT > 0 || Math.abs(r.z - me.z) > NEAR) continue;
-      if (!near.some((h) => r.z > h.z && r.z < h.z + (h.len ?? 0) && Math.abs(r.x - h.cx) < h.w / 2)) continue;
+      if (!inPool(r)) continue;
       if (r === me) wading = true;
       if (splash) fx.spray(r.x, r.z, r.speed, r.wet ? 6 : 3, Math.random, this.env.time === 'night');
     }

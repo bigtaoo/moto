@@ -39,6 +39,8 @@ export const WORDS = {
   open: 'Open',
   // S11 (§3.3.211)
   skipFar: 'Only at the furthest division you have reached.',
+  // S217
+  ifFail: 'Failing costs nothing more: no fee, and you can sit it again right away.',
 };
 
 export type LicenceKey = keyof typeof WORDS;

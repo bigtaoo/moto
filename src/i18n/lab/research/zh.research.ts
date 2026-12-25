@@ -24,7 +24,6 @@ export const WORDS: Record<ResearchKey, string> = {
   needLevels: '第 {t} 层：第 {u} 层再买 {n} 级',
   needClass: '第 {t} 层要求：{c}',
   topMax: '极速已到本档上限，加速和操控还能继续涨。',
-  done: '十五层全部完成',
   // G22
   basic: '基础研究',
   basicAt: '{n} 级',

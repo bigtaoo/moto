@@ -1,6 +1,7 @@
 // §3.3.213: the lab's ads, asked for one way: what is granted, what is counted against the day's cap, and when neither.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { adsToday, countAd, LAB_AD_CAP } from '../../adCap';
+import { loadWords } from '../../i18n/lab';
 import { parseSave } from '../../meta';
 
 const h = vi.hoisted(() => ({
@@ -10,7 +11,7 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock('../../funnel', () => ({ event: (n: string, d: unknown) => h.events.push([n, d]) }));
 vi.mock('../../platform', () => ({ rewardedReady: () => h.ready, showRewarded: () => h.ad() }));
-const { adOpen, offer, watch } = await import('./labAd');
+const { adOpen, noAd, offer, watch } = await import('./labAd');
 
 beforeEach(() => {
   h.ready = true;
@@ -53,6 +54,21 @@ describe('an ad of the lab', () => {
       expect(await watch(s, 'box_all', null, grant)).toBe(false);
     }
     expect([grant.mock.calls.length, adsToday(s, 'box_all')]).toEqual([0, 0]);
+  });
+
+  it('says beside its button that it did not play, once, and gives the buttons back (§3.3.217)', async () => {
+    await loadWords('core');
+    const s = parseSave(null);
+    const buttons = [{ disabled: false }, { disabled: true }];
+    h.ad = () => Promise.resolve(false);
+    await watch(s, 'market_draw', { querySelectorAll: () => buttons } as unknown as ParentNode, () => true);
+    expect(buttons.map((b) => b.disabled)).toEqual([false, true]);
+    expect(noAd('box_all')).toBe('');
+    expect(noAd('market_draw')).toMatch(/role="status">[^<]+</);
+    expect(noAd('market_draw')).toBe('');
+    h.ad = () => Promise.resolve(true);
+    await watch(s, 'market_draw', null, () => true);
+    expect(noAd('market_draw')).toBe('');
   });
 
   it('is not counted when there was nothing left to give, nor paid past the cap by a second one', async () => {

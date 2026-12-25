@@ -21,7 +21,7 @@ import { icon } from '../icons';
 import { loadRivals } from '../rivalsLoad';
 import { openPage } from '../subpage';
 import { crate, thingHtml, wantsRivals } from './boxArt';
-import { adOpen, offer, watch } from './labAd';
+import { adOpen, noAd, offer, watch } from './labAd';
 
 const w = wordsOf<BoxKey>('box');
 
@@ -46,7 +46,7 @@ export function open(host: Host): void {
     body.className = `boxes${now ? ' fresh' : ''}`;
     body.innerHTML = `${head(out.kind, now ? 'opens' : 'open', w('pick'))}<div class="boxthings">${plates.join('')}</div>${
       ad ? `<button class="x2 boxall">${icon('play')} ${w('all')}</button>` : ''
-    }`;
+    }${noAd('box_all')}`;
     body.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => {
       b.onclick = () => keep(out.kind, take(save, Number(b.dataset.pick)));
     });

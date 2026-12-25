@@ -24,7 +24,6 @@ export const WORDS: Record<ResearchKey, string> = {
   needLevels: 'Strato {t}: prima {n} {n|livello|livelli} in più nello strato {u}',
   needClass: 'Lo strato {t} si apre con: {c}',
   topMax: 'La velocità è al limite della tua classe. Ripresa e maneggevolezza crescono ancora.',
-  done: 'Tutti e quindici gli strati completi',
   // G22
   basic: 'Ricerca di base',
   basicAt: 'livello {n}',

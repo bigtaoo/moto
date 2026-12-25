@@ -96,11 +96,11 @@ export function wireCard(root: HTMLElement, save: Save, on: TitleCardActions, re
   });
 }
 
-/** G09: the dot on the lab's button when something waits behind one of its doors: the departments' own rules
+/** G09: the ring and the dot on the lab's button, as its doors have them: the departments' own rules
  *  say so, and those come in after the card is up. */
 async function labDot(save: Save, info: HTMLElement): Promise<void> {
   const m = await load('lab', () => import('../lab/core/run'), { loud: false });
-  if (await m?.lab.waiting(save, gameNow())) info.querySelector('.morego')?.classList.add('has');
+  info.querySelector('.morego')?.classList.add(...((await m?.lab.waiting(save, gameNow())) ?? []));
 }
 
 /** The title card for a returning player: where they stand, and what to go for. */

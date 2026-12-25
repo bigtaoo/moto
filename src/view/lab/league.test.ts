@@ -26,6 +26,14 @@ vi.mock('../lookArt', () => ({ lookName: () => 'Paint', swatch: (i: number) => `
 vi.mock('../sceneryLoad', () => ({ loadRoads: () => Promise.resolve() }));
 vi.mock('./lobbyPage', () => ({ closeLobby: () => h.lobby++ }));
 vi.mock('./rows', () => ({ makeRows: () => ({}) }));
+// §3.3.217: whether the page came by itself, at the end of a race; the wait is src/view/arm.test.ts's
+const late = vi.hoisted(() => [] as boolean[]);
+vi.mock('../arm', () => ({
+  armer: (l: boolean) => {
+    late.push(l);
+    return () => {};
+  },
+}));
 vi.mock('../subpage', () => ({ openPage: () => h.page }));
 
 interface Button {
@@ -176,6 +184,7 @@ describe('a race', () => {
     expect(s.cash).toBeGreaterThan(cash);
     expect([h.stored, body.rows]).toEqual([1, 1]);
     expect(body.innerHTML).toContain('lgdone ok');
+    expect(late.slice(-2)).toEqual([false, true]);
     expect(body.innerHTML).toContain('Ride race 2');
     // the rows stay when the board is opened
     button('lgall').onclick?.();

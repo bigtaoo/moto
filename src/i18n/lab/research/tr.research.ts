@@ -24,7 +24,6 @@ export const WORDS: Record<ResearchKey, string> = {
   needLevels: 'Katman {t}: önce katman {u} için {n} seviye daha',
   needClass: 'Katman {t} şununla açılır: {c}',
   topMax: 'Hız, sınıfının sınırında. Hızlanma ve kontrol hâlâ artıyor.',
-  done: 'On beş katmanın hepsi tamam',
   // G22
   basic: 'Temel araştırma',
   basicAt: 'seviye {n}',

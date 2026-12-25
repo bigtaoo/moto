@@ -15,7 +15,6 @@ export const WORDS: Record<ModsKey, string> = {
   lack: '{n} kart eksik',
   noCash: 'Yeterli para yok',
   garageFirst: 'Önce garajdan satın al',
-  full: 'Altı yıldız da takılı',
   more_magnet: 'Silah alma mesafesi +%{n}.',
   more_two: 'Yarışa yedek bir tavayla başlarsın.',
   more_swivel: 'Vuruş mesafesi +%{n}.',

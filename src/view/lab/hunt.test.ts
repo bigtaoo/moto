@@ -39,6 +39,14 @@ vi.mock('../sceneryLoad', () => ({
 }));
 vi.mock('./lobbyPage', () => ({ closeLobby: () => h.lobby++ }));
 vi.mock('./rows', () => ({ makeRows: () => ({}) }));
+// §3.3.217: whether the page came by itself, at the end of a race; the wait is src/view/arm.test.ts's
+const late = vi.hoisted(() => [] as boolean[]);
+vi.mock('../arm', () => ({
+  armer: (l: boolean) => {
+    late.push(l);
+    return () => {};
+  },
+}));
 vi.mock('../subpage', () => ({ openPage: () => h.page }));
 vi.mock('./huntBar', () => ({
   huntBar: (_: unknown, who: string, hp: number) => {
@@ -231,6 +239,7 @@ describe('a run', () => {
     rally().done(side(s), over(100), 0);
     expect(went.home).toBe(1);
     expect(huntOf(s).n).toBe(1);
+    expect(late.slice(-2)).toEqual([false, true]);
   });
 
   it('does not start from a page that was left, or while the game is elsewhere', async () => {

@@ -16,7 +16,6 @@ import { deptIcon } from './deptIcons';
 
 export const w = wordsOf<SponsorKey>('sponsor');
 
-export const NAMES = ['Mostly Tape', 'Klonk Helmets', 'Probably Fine', 'Soggy’s', 'Wobbly Bolt', 'Oof Foam'] as const;
 /** The plate each mark stands on. */
 const PLATE = ['#f2c14e', '#d7dde3', '#bfe0f0', '#fff1c9', '#f0b429', '#59d2c9'];
 const INK = 'stroke="#1b1b1b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';

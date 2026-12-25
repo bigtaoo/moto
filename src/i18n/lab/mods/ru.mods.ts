@@ -15,7 +15,6 @@ export const WORDS: Record<ModsKey, string> = {
   lack: 'Не хватает {n} {n|карты|карт}',
   noCash: 'Не хватает денег',
   garageFirst: 'Сначала купите в гараже',
-  full: 'Все шесть звёзд на месте',
   more_magnet: 'Дальность подбора +{n}%.',
   more_two: 'Вы стартуете с запасной сковородой.',
   more_swivel: 'Дальность удара +{n}%.',

@@ -15,7 +15,6 @@ export const WORDS: Record<TrainKey, string> = {
   left: 'Pontos: {n}',
   need: 'Antes, mais {n} {n|ponto|pontos} nesta árvore',
   next: 'Próximo ponto no nível {n}',
-  full: 'Cheio',
   train: 'Treinar',
   fill: 'Encher ({n})',
   wash: 'Pegar todos os pontos de volta',

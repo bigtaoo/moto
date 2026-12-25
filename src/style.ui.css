@@ -16,6 +16,14 @@
 .ghead { flex-wrap: wrap; }
 .ghead .back { order: 2; margin-left: auto; }
 .ghead .cashline { order: 3; width: 100%; text-align: left; }
+.ghead .labcash { order: 1; width: auto; margin: 0 0 0 auto; font-size: 15px; }
+.ghead:has(.labcash) .back { margin-left: 0; }
+/* no room for the three in a row: the cash goes under the name, so the head is as tall as Back in every language */
+@media (max-width: 480px) {
+  .overlay .card .ghead:has(.labcash) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
+  .ghead .labcash { justify-self: start; margin: 0; font-size: 14px; }
+  .ghead:has(.labcash) .back { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+}
 .back:active { transform: translateY(1px); }
 
 /* ---------- second-level pages ---------- */

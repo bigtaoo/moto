@@ -66,6 +66,7 @@ function make(html: string): El {
   } as unknown as El;
   return el;
 }
+vi.mock('../patch', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: (_: unknown, title: string, html: string) => {
     const body = make(html);

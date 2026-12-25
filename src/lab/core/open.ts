@@ -8,9 +8,9 @@ import { storeSave } from '../../meta';
 import { load } from '../../lazy';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
-import { money } from '../../i18n';
 import { gameNow } from '../../clock';
 import { event } from '../../funnel';
+import { Around } from './around';
 import type { DeptId } from './dept';
 import { doorsOf, seenOf } from './doors';
 import { setPage } from './pages';
@@ -60,19 +60,13 @@ export async function openDept(
   if (first) doorsOf(save).seen.push(id);
   if (paid || first) storeSave(save);
   event('lab_open', { dept: id, new: first ? 1 : 0 });
+  const around = new Around(app, save, redraw);
+  const changed = (): void => {
+    storeSave(save);
+    around.changed();
+  };
   const enter = (): void =>
-    m.open({
-      app,
-      save,
-      changed() {
-        storeSave(save);
-        // opened from a results card: the cash on it is what is in the pocket now
-        const cash = app.querySelector('.cashline > b');
-        if (cash) cash.textContent = money(save.cash);
-        redraw();
-      },
-      go: (to) => void openDept(to, save, app, redraw, lab),
-    });
+    around.open(() => m.open({ app, save, changed, go: (to) => void openDept(to, save, app, redraw, lab) }));
   onPage(id, app);
   if (s) s.sign(app, id, enter);
   else enter();

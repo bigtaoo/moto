@@ -14,11 +14,14 @@ import { lineOf, mainOf, type Piece, unpack } from '../../lab/gear/piece';
 import * as R from '../../lab/gear/rules';
 import { less, outfitAdd, setAdd, setCounts } from '../../lab/gear/stats';
 import { collect, roomOf, type Store, storeOf, waitingOf, wornOf } from '../../lab/gear/store';
-import { CHARM_AT, MERGE, SET_TIERS, SETS, SLOTS } from '../../lab/gear/table';
+import { CHARM_AT, MERGE, REROLL_GROWS, SET_TIERS, SETS, SLOTS } from '../../lab/gear/table';
 import type { Save } from '../../meta';
 import { icon } from '../icons';
+import { focusOn, patch, taps } from '../patch';
 import { openPage } from '../subpage';
 import { pieceTile, setArt } from './gearArt';
+import { short } from './short';
+import { sure } from './sure';
 
 const w = wordsOf<GearKey>('gear');
 type Key = Exclude<keyof Add, 'knack' | 'perk2'>;
@@ -108,7 +111,7 @@ function lines(save: Save, p: Piece): string {
   return p.lines
     .map(
       (l, i) =>
-        `<li class="geline"><span>${said(lineOf(l, p.q))}</span><button class="geroll" data-i="${i}"${off}>${w('again')}<small>${money(cash)}</small></button></li>`,
+        `<li class="geline"><span>${said(lineOf(l, p.q))}</span><button class="geroll" data-i="${i}"${off}>${w('again')}<small>${money(cash)}</small>${short(save, cash)}</button></li>`,
     )
     .join('');
 }
@@ -137,10 +140,9 @@ function levels(save: Save, s: Store, slot: number): string {
   if (!next.n)
     return `${head}<button class="${main}" disabled>${w('classTop', { c: className(classOf(save)) })}</button>`;
   const button = (n: number, cash: number, cls: string): string =>
-    `<button class="${cls}" data-n="${n}"${save.cash < cash ? ' disabled' : ''}>${n === 1 ? w('up') : `+${n}`}<small>${money(cash)}</small></button>`;
+    `<button class="${cls}" data-n="${n}"${save.cash < cash ? ' disabled' : ''}>${n === 1 ? w('up') : `+${n}`}<small>${money(cash)}</small>${short(save, cash)}</button>`;
   const ten = R.levelsAhead(save, slot, R.AT_ONCE);
-  const poor = save.cash < next.cash ? `<p class="genote">${w('noCash')}</p>` : '';
-  return `${head}${poor}<div class="gebuttons">${button(1, next.cash, main)}${ten.n > 1 ? button(ten.n, ten.cash, 'geup') : ''}</div>`;
+  return `${head}<div class="gebuttons">${button(1, next.cash, main)}${ten.n > 1 ? button(ten.n, ten.cash, 'geup') : ''}</div>`;
 }
 
 /** The piece looked at. `fresh`: it has just been made. */
@@ -166,7 +168,7 @@ export function benchHtml(save: Save, at: R.At, fresh = false): string {
   const wear = `<button class="${goal(s) ? '' : 'primary '}gewear">${w('wear')}</button>`;
   return `<div class="gehead${fresh ? ' fresh' : ''}">${pieceTile(slot, p, 'big')}<div><b>${w(SLOTS[slot])}</b>${tag(p)}${worn ? `<em class="geworn">${w('worn')}</em>` : ''}</div></div>
     <div class="gedo">${worn ? levels(save, s, slot) : ''}<div class="gebuttons">${worn ? '' : wear}${merge}</div></div>
-    <div class="gewhat"><ul class="genums">${mains(p, lv, next)}${lines(save, p)}</ul>${powerLine(save, more)}${setHtml(s, p)}</div>`;
+    <div class="gewhat"><ul class="genums">${mains(p, lv, next)}${lines(save, p)}</ul>${p.lines.length ? `<p class="genote">${w('dearer', { n: Math.round((REROLL_GROWS - 1) * 100) })}</p>` : ''}${powerLine(save, more)}${setHtml(s, p)}</div>`;
 }
 
 /** The backpack, the best first; what waits outside is a number until there is room. */
@@ -209,33 +211,28 @@ export function open(host: Host): void {
   const [bar, rail, bench, bag] = [...pane.children] as HTMLElement[];
 
   /** A button did its work: store it, show it. Focus stays with the button, or goes to the green one. */
-  const did = (to: R.At, fresh = false, back = ''): void => {
+  const did = (to: R.At, fresh = false, back = '.primary'): void => {
     at = to;
     host.changed();
     draw(fresh);
-    (
-      (back && el.querySelector<HTMLButtonElement>(`${back}:not(:disabled)`)) ||
-      el.querySelector<HTMLButtonElement>('.primary:not(:disabled)')
-    )?.focus({ preventScroll: true });
+    focusOn(el, back, '.primary');
     // back to the top, wherever the page was scrolled to: the next green button, and the piece just made under it
     if (fresh) pane.scrollTop = 0;
   };
-  const on = (sel: string, f: (b: HTMLButtonElement) => void): void => {
-    for (const b of el.querySelectorAll<HTMLButtonElement>(sel)) b.onclick = () => f(b);
-  };
-
   const draw = (fresh = false): void => {
-    bar.innerHTML = barHtml(save);
-    rail.innerHTML = railHtml(save, at);
-    bench.innerHTML = benchHtml(save, at, fresh);
-    bag.innerHTML = bagHtml(save, at);
-    on('[data-at]', (b) => {
+    patch(bar, barHtml(save));
+    patch(rail, railHtml(save, at));
+    patch(bench, benchHtml(save, at, fresh));
+    patch(bag, bagHtml(save, at));
+  };
+  taps(pane, {
+    '[data-at]': (b) => {
       at = b.dataset.at as R.At;
       draw();
-      el.querySelector<HTMLButtonElement>(`[data-at="${at}"]`)?.focus({ preventScroll: true });
+      focusOn(el, `[data-at="${at}"]`);
       if (at[0] === 'b') bench.scrollIntoView({ block: 'nearest' });
-    });
-    on('.gego', () => {
+    },
+    '.gego': () => {
       if (goal(storeOf(save)) === 'merge') {
         const got = R.mergeAll(save);
         if (got) did(got.at, true);
@@ -243,24 +240,25 @@ export function open(host: Host): void {
       }
       const slot = R.betters(storeOf(save))[0];
       if (R.wearBest(save)) did(`w${slot}`, true);
-    });
-    on('.gemerge', () => {
+    },
+    '.gemerge': () => {
       const got = R.mergeOne(save, at);
       if (got) did(got.at, true);
-    });
-    on('.gewear', () => {
+    },
+    '.gewear': () => {
       const slot = R.pieceAt(storeOf(save), at)?.slot;
       if (R.wear(save, R.numberAt(at))) did(`w${slot as number}`, true);
-    });
-    on('.geup', (b) => {
+    },
+    '.geup': (b) => {
       const n = Number(b.dataset.n);
       if (R.enhance(save, R.numberAt(at), n)) did(at, false, n === 1 ? '.geup' : '.geup:not([data-n="1"])');
-    });
-    on('.geroll', (b) => {
+    },
+    '.geroll': (b) => {
+      const p = R.pieceAt(storeOf(save), at);
+      if (!p || !sure(b, `<small>${money(R.rollPrice(save, p))}</small>`)) return;
       const i = Number(b.dataset.i);
       if (R.reroll(save, at, i)) did(at, false, `.geroll[data-i="${i}"]`);
-    });
-  };
+    },
+  });
   draw();
-  el.querySelector<HTMLButtonElement>('.back')?.focus({ preventScroll: true });
 }

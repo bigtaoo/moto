@@ -39,4 +39,6 @@ export const WORDS = {
   open: 'Öffnen',
   // S11 (§3.3.211)
   skipFar: 'Nur in der höchsten Liga, die du erreicht hast.',
+  // S217
+  ifFail: 'Durchfallen kostet sonst nichts: keine Gebühr, und du kannst sofort wieder antreten.',
 };

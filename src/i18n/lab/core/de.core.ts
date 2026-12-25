@@ -11,4 +11,8 @@ export const WORDS: Record<CoreKey, string> = {
   // G03
   gapShort: '{n} fehlen',
   gapWays: 'So wirst du am günstigsten stärker:',
+  // S217
+  sure: 'Sicher? Nochmal tippen',
+  full: 'Voll ausgebaut',
+  noAd: 'Die Werbung lief nicht bis zum Ende, daher gibt es keine Belohnung.',
 };

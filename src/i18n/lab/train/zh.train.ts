@@ -15,7 +15,6 @@ export const WORDS: Record<TrainKey, string> = {
   left: '点数：{n}',
   need: '这棵树还要先投 {n} 点',
   next: '下一点在 {n} 级',
-  full: '已满',
   train: '训练',
   fill: '点满（{n}）',
   wash: '收回全部点数',

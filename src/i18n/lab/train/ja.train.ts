@@ -15,7 +15,6 @@ export const WORDS: Record<TrainKey, string> = {
   left: 'ポイント：{n}',
   need: '先にこのツリーであと{n}ポイント',
   next: '次のポイントはレベル{n}',
-  full: '最大',
   train: '鍛える',
   fill: '最大まで（{n}）',
   wash: 'ポイントを全部戻す',

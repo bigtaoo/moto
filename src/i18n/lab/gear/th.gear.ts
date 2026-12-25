@@ -32,7 +32,6 @@ export const WORDS: Record<GearKey, string> = {
   slotLevel: 'เลเวลช่อง {n}',
   keeps: 'เปลี่ยนอุปกรณ์แล้วเลเวลยังอยู่',
   classTop: 'เลเวลสูงสุดของ{c}',
-  noCash: 'เงินไม่พอ',
   empty: 'ยังไม่ได้ใส่อะไรตรงนี้',
   bag: 'กระเป๋า',
   waiting: 'รอที่ว่าง {n} ชิ้น',
@@ -52,4 +51,6 @@ export const WORDS: Record<GearKey, string> = {
   data: 'ข้อมูลการชน',
   idle: 'เงินสปอนเซอร์ (ชั่วโมง)',
   step: '{name}: เลเวลช่อง {n}',
+  // S217
+  dearer: 'การสุ่มใหม่ของชิ้นนี้แพงขึ้นครั้งละ {n}%',
 };

@@ -32,7 +32,6 @@ export const WORDS: Record<GearKey, string> = {
   slotLevel: '位置等级 {n}',
   keeps: '换装备不掉等级。',
   classTop: '{c}的等级已满',
-  noCash: '钱不够',
   empty: '这里还没穿装备。',
   bag: '背包',
   waiting: '另有 {n} 件在等空位',
@@ -52,4 +51,6 @@ export const WORDS: Record<GearKey, string> = {
   data: '碰撞数据',
   idle: '赞助挂机上限（小时）',
   step: '{name}：位置 {n} 级',
+  // S217
+  dearer: '这件装备每重洗一次，下次贵 {n}%。',
 };

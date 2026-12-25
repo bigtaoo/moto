@@ -32,7 +32,6 @@ export const WORDS: Record<GearKey, string> = {
   slotLevel: '部位レベル{n}',
   keeps: '装備を替えてもレベルはそのまま。',
   classTop: '{c}の上限レベル',
-  noCash: 'お金が足りない',
   empty: 'まだ何も装備していない。',
   bag: 'バックパック',
   waiting: '空き待ち{n}個',
@@ -52,4 +51,6 @@ export const WORDS: Record<GearKey, string> = {
   data: '衝突データ',
   idle: 'スポンサー収入の蓄積時間',
   step: '{name}：部位レベル{n}',
+  // S217
+  dearer: 'この装備の引き直しは、1回ごとに{n}%高くなります。',
 };

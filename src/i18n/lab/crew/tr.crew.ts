@@ -42,7 +42,6 @@ export const WORDS: Record<CrewKey, string> = {
   vs: 'Bu sezonun rakiplerine göre.',
   raise: '{n}. yıldıza çalıştır',
   lack: '{n} kart eksik',
-  full: 'Altı yıldız tamam',
   twin: 'Yarış günü {name} hâlâ sana karşı sürer. Bu onun ikiz kardeşi.',
   cardsHow:
     'Sözleşmeli bir rakibi kupada devir, kupa sonunda onun bir kartı gelsin; kupa başına en çok {n}. Kanat adamı sürdüğü her kupada bir kart kazanır.',
@@ -55,4 +54,6 @@ export const WORDS: Record<CrewKey, string> = {
   rowCards: 'Ekip kartları',
   stepSign: 'Sözleşme: {name}',
   stepStar: '{name}: {n}. yıldız',
+  // S217
+  makeRoom: 'İki destek yeri de dolu: {name} yerini bırakır.',
 };

@@ -21,7 +21,8 @@ vi.mock('./pages', () => ({ setPage: (name: string, up: () => boolean) => h.page
 const { Lab, shareOf } = await import('./run');
 const { openDept, readyLab } = await import('./open');
 const { SHELLS } = await import('./registry');
-const { part } = await import('./state');
+const { doorsOf } = await import('./doors');
+const { hasPart, part } = await import('./state');
 const { give } = await import('./wallet');
 const { cold, onLazyFail } = await import('../../lazy');
 
@@ -237,7 +238,7 @@ describe('the lobby', () => {
     expect([first.mock.calls.length, h.saved]).toEqual([1, 1]);
   });
 
-  it('has a dot on the way in when something waits behind an open door, and only then', async () => {
+  it('marks the way in as the plates in it are marked: a ring for a new door, a dot behind a known one', async () => {
     let n = 0;
     const page = () => Promise.resolve({ open: () => {} });
     const lab = new Lab([
@@ -246,10 +247,25 @@ describe('the lobby', () => {
     ]);
     const s = old(8);
     s.races = 8;
-    expect(await lab.waiting(s, 1)).toBe(false);
-    n = 2;
-    expect(await lab.waiting(s, 1)).toBe(true);
+    expect(await lab.waiting(s, 1)).toEqual(['fresh']);
+    n = 2; // the plate has its ring and no dot yet, and so has the way in
+    expect(await lab.waiting(s, 1)).toEqual(['fresh']);
+    doorsOf(s).seen.push('box');
+    expect(await lab.waiting(s, 1)).toEqual(['has']);
     expect([lab.dot(s, 'box', 1), lab.dot(s, 'hunt', 1)]).toEqual([2, 0]);
+    n = 0;
+    expect(await lab.waiting(s, 1)).toEqual([]);
+  });
+
+  it('looks for the marks without making a part of the save: the first pay is still to come (§3.3.217)', async () => {
+    const first = vi.fn();
+    const dot = (s: Save): number => (part(s, 'box').n as number) ?? 1;
+    const lab = new Lab([make('box', { first, dot }, { page: () => Promise.resolve({ open: () => undefined }) })]);
+    const s = old(8);
+    s.races = 8;
+    expect(await lab.waiting(s, 1)).toEqual(['fresh']);
+    expect([hasPart(s, 'box'), hasPart(s, 'lobby')]).toEqual([false, false]);
+    expect([lab.enter(s, 1), first.mock.calls.length]).toEqual([true, 1]);
   });
 
   it('stores the save before it draws what a department changed', () => {

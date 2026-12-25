@@ -15,7 +15,6 @@ export const WORDS: Record<TrainKey, string> = {
   left: 'Điểm: {n}',
   need: 'Cần thêm {n} điểm ở nhánh này',
   next: 'Điểm tiếp theo ở cấp {n}',
-  full: 'Đầy',
   train: 'Tập',
   fill: 'Tập đầy ({n})',
   wash: 'Lấy lại toàn bộ điểm',
