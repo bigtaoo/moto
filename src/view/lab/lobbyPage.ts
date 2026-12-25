@@ -44,6 +44,7 @@ import { wireCard, type TitleCardActions } from '../titleCard';
 import { deptIcon } from './deptIcons';
 import { marks, nextDoor, nextLine } from './lobbyNext';
 import { moreParts } from './lobbyParts';
+import { newsDoor } from './newsDoor';
 
 const w = wordsOf<LobbyKey>('lobby');
 /** A department's name, in the player's language. */
@@ -192,6 +193,7 @@ export function refillLobby(save: Save, on: TitleCardActions, redraw: () => void
   body.innerHTML = `<div class="morebody">${lab ? deptParts(lab, save) : ''}${moreParts(save, ad)}</div>`;
   if (ad) tele.adOffer('streak_double');
   if (lab && ready) fillStrips(body, lab, save, on, redraw);
+  if (lab) newsDoor(body, save, on, redraw); // P15
   wire(body, save, on, redraw);
   fillLive(body, save, {
     app: on.app,
