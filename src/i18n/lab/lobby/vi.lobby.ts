@@ -29,4 +29,21 @@ export const WORDS: Record<LobbyKey, string> = {
   powBare: 'Phần ai cũng có',
   powWhy:
     'Tấn công và phòng thủ làm nhau mạnh thêm. Mỗi dòng là phần nó góp trung bình, cộng lại đúng bằng lực chiến của bạn.',
+  // P15
+  news: 'Có gì mới',
+  nwLab: 'Viện va chạm đã mở',
+  nwOpen: 'Đã mở cho bạn',
+  nwLater: 'Chưa mở',
+  nwRace: 'Mở ở cuộc đua {n}',
+  nwLevel: 'Mở khi Lưu trữ đạt cấp {n}',
+  nwSeason: 'Mở ở mùa {n}',
+  nwPaints: 'Màu sơn mới',
+  nwPaintsIs: 'Lưu trữ tặng thêm khi lên cấp.',
+  nwDareIs: 'Sau đua tự do hoặc cuộc đua hôm nay, sao chép kết quả để thách bạn bè.',
+  nwRides: 'Phương tiện mới',
+  nwRidesIs: 'Có trong gara khi hạng bằng lái đủ cao.',
+  nwArms: 'Vũ khí mới',
+  nwArmsIs: 'Nằm trên đường khi hạng bằng lái đủ cao.',
+  nwRoads: 'Đường đua mới',
+  nwRoadsIs: 'Mỗi hạng bằng lái mới thêm một đường vào mùa giải.',
 };

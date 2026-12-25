@@ -29,4 +29,21 @@ export const WORDS: Record<LobbyKey, string> = {
   powBare: 'だれもが持つ基本の力',
   powWhy:
     '攻撃と防御はたがいに効果を高め合います。各行は平均でどれだけ増やしているかを示し、合計があなたの戦力になります。',
+  // P15
+  news: '新しくなったこと',
+  nwLab: '衝突研究所ができた',
+  nwOpen: 'もう行ける場所',
+  nwLater: 'これから開く場所',
+  nwRace: '{n}戦目で開く',
+  nwLevel: '資料室レベル {n} で開く',
+  nwSeason: 'シーズン {n} で開く',
+  nwPaints: '新しい塗装',
+  nwPaintsIs: '資料室のレベルが上がると、もっともらえる。',
+  nwDareIs: 'フリーレースかデイリーのあと、結果をコピーして友だちに挑もう。',
+  nwRides: '新しい乗り物',
+  nwRidesIs: 'ライセンスの級が上がると、ガレージで買える。',
+  nwArms: '新しい武器',
+  nwArmsIs: 'ライセンスの級が上がると、道に落ちている。',
+  nwRoads: '新しいコース',
+  nwRoadsIs: 'ライセンスの級が上がるたび、シーズンに1つ増える。',
 };

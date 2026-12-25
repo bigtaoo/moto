@@ -29,6 +29,23 @@ export const WORDS = {
   powBare: 'What everybody has',
   powWhy:
     'Attack and defence make each other worth more. Each line shows what it adds on average, and together they make your power.',
+  // P15
+  news: 'What’s new',
+  nwLab: 'The Crash Lab is here',
+  nwOpen: 'Open to you now',
+  nwLater: 'Still to come',
+  nwRace: 'Opens at race {n}',
+  nwLevel: 'Opens at archive level {n}',
+  nwSeason: 'Opens in season {n}',
+  nwPaints: 'New paints',
+  nwPaintsIs: 'The archive hands out more of them as its level goes up.',
+  nwDareIs: 'After a free race or a daily, copy your result for a friend to beat.',
+  nwRides: 'New rides',
+  nwRidesIs: 'In the garage, once your licence class is high enough.',
+  nwArms: 'New weapons',
+  nwArmsIs: 'They lie on the road once your licence class is high enough.',
+  nwRoads: 'New roads',
+  nwRoadsIs: 'Each new licence class brings another one into the season.',
 };
 
 export type LobbyKey = keyof typeof WORDS;

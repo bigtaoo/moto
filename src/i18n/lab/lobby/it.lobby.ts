@@ -29,4 +29,21 @@ export const WORDS: Record<LobbyKey, string> = {
   powBare: 'Quello che hanno tutti',
   powWhy:
     'Attacco e difesa si rafforzano a vicenda. Ogni riga mostra quanto aggiunge in media; tutte insieme fanno la tua potenza.',
+  // P15
+  news: 'Novità',
+  nwLab: 'È arrivato il Crash Lab',
+  nwOpen: 'Già aperto per te',
+  nwLater: 'Ancora da aprire',
+  nwRace: 'Apre alla gara {n}',
+  nwLevel: 'Apre al livello {n} dell’Archivio',
+  nwSeason: 'Apre alla stagione {n}',
+  nwPaints: 'Vernici nuove',
+  nwPaintsIs: 'L’Archivio ne regala altre quando sale di livello.',
+  nwDareIs: 'Dopo una gara libera o quella del giorno, copia il risultato e sfida un amico.',
+  nwRides: 'Mezzi nuovi',
+  nwRidesIs: 'In garage, quando la tua classe di licenza basta.',
+  nwArms: 'Armi nuove',
+  nwArmsIs: 'Sulla strada, quando la tua classe di licenza basta.',
+  nwRoads: 'Strade nuove',
+  nwRoadsIs: 'Ogni nuova classe di licenza ne aggiunge una alla stagione.',
 };

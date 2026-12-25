@@ -12,7 +12,7 @@ import { gameNow } from '../../clock';
 import { event } from '../../funnel';
 import { Around } from './around';
 import type { DeptId } from './dept';
-import { doorsOf, seenOf } from './doors';
+import { doorsOf, NEWS_N, readNews, seenOf } from './doors';
 import { setPage } from './pages';
 import { lab as game, type Lab } from './run';
 
@@ -22,6 +22,13 @@ export function onPage(name: DeptId, app: HTMLElement): void {
   const up = app.getElementsByClassName('subpage');
   const under = up.length;
   setPage(`lab_${name}`, () => up.length > under);
+}
+
+/** P15: the "what's new" page is up (src/view/lab/newsPage.ts), and that is reading it. */
+export function newsOpened(save: Save): void {
+  const unread = readNews(save);
+  if (unread) storeSave(save);
+  event('news_open', { ver: NEWS_N, new: unread ? 1 : 0 });
 }
 
 /** Open the page of `id` over `app`; `redraw` when it has changed the save. False: it has no page, is not

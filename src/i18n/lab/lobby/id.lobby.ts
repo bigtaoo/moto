@@ -29,4 +29,21 @@ export const WORDS: Record<LobbyKey, string> = {
   powBare: 'Modal semua orang',
   powWhy:
     'Serangan dan pertahanan saling menguatkan. Tiap baris menunjukkan tambahan rata-ratanya, dan jumlahnya sama dengan kekuatanmu.',
+  // P15
+  news: 'Yang baru',
+  nwLab: 'Lab Tabrak sudah buka',
+  nwOpen: 'Sudah terbuka untukmu',
+  nwLater: 'Belum terbuka',
+  nwRace: 'Buka di balapan {n}',
+  nwLevel: 'Buka di level {n} Arsip',
+  nwSeason: 'Buka di musim {n}',
+  nwPaints: 'Cat baru',
+  nwPaintsIs: 'Arsip memberi lebih banyak saat levelnya naik.',
+  nwDareIs: 'Setelah balapan bebas atau harian, salin hasilmu dan tantang teman.',
+  nwRides: 'Kendaraan baru',
+  nwRidesIs: 'Ada di garasi kalau kelas lisensimu cukup.',
+  nwArms: 'Senjata baru',
+  nwArmsIs: 'Tergeletak di jalan kalau kelas lisensimu cukup.',
+  nwRoads: 'Jalan baru',
+  nwRoadsIs: 'Tiap kelas lisensi baru menambah satu ke musim.',
 };

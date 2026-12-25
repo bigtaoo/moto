@@ -25,6 +25,7 @@ export const LAB_EVENTS: ReadonlySet<string> = new Set([
   'lv_up',
   'market_buy',
   'market_draw',
+  'news_open',
   'plate_up',
   'rally_end',
   'rally_mod',

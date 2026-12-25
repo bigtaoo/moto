@@ -1,0 +1,99 @@
+/* P15: "what's new" (src/view/lab/newsPage.ts): a white plate for each thing, its button on the right. */
+.nwlist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.nwlist > .cuphead {
+  margin: 4px 0 0;
+}
+.nwlist > .nwver {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+}
+.nwrow {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  text-align: left;
+}
+.nwrow > .ic {
+  width: 24px;
+  height: 24px;
+}
+.nwrow > div {
+  min-width: 0;
+}
+.nwrow h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.nwrow p {
+  margin: 1px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.nwrow > .shift {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 14px;
+}
+/* on its side a card pins its plates to the second of its own two columns (style.landscape.css) */
+.newspage.overlay .nwrow > .shift {
+  grid-column: 3;
+}
+/* not open yet: flat and dashed, as the lobby's next door is, and nothing to press */
+.nwrow.nwshut {
+  border-style: dashed;
+  border-width: 2px;
+}
+.nwrow .nwwhen {
+  font-weight: 900;
+}
+.nwwhen .ic {
+  width: 12px;
+  height: 12px;
+}
+.nwrow ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.nwrow li {
+  padding: 1px 7px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 900;
+}
+.nwrow li small {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (orientation: landscape) and (min-width: 560px) {
+  .nwlist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nwlist > .cuphead,
+  .nwlist > .nwver {
+    grid-column: 1 / -1;
+  }
+}
