@@ -90,10 +90,13 @@ export default defineConfig({
               test: /[\\/]src[\\/]view[\\/](liveMore|eventPage)\.ts$/,
               includeDependenciesRecursively: false,
             },
-            // §3.3.174: the welcome back with its page, and the store's three modules, load together
+            // §3.3.174: the welcome back with its page, and the store's three modules, load together.
+            // §3.3.177: the streak gift's page and what both pages pay out with (liveTake) go in with the
+            // welcome back: the title card fetches one or the other from the same place (src/view/liveSlot.ts)
+            // and each imported the other's chunk already; 0.6 kB less, which paid for the challenge card
             {
               name: 'welcome',
-              test: /[\\/]src[\\/](view[\\/])?(welcomePage|welcome)\.ts$/,
+              test: /[\\/]src[\\/](view[\\/])?(welcomePage|welcome|giftPage|liveTake)\.ts$/,
               includeDependenciesRecursively: false,
             },
             {
@@ -150,6 +153,13 @@ export default defineConfig({
             {
               name: 'labHall',
               test: /[\\/]src[\\/]view[\\/]lab[\\/](signPage|sponsorPurse|sponsorStrip|trophyArt|trophyStrip)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
+            // §3.3.177: the card a challenge link opens rides in the ghost's chunk, which it needs anyway (the
+            // dared race is on the friend's road and its card says who won): 0.1 kB less than a chunk of its own
+            {
+              name: 'ghostRun',
+              test: /[\\/]src[\\/](netGhost|app[\\/](ghostRun|dareOffer)|view[\\/](ghostView|darePage))\.ts$/,
               includeDependenciesRecursively: false,
             },
             { name: 'app', tags: ['$initial'], test: /[\\/]src[\\/]/ },

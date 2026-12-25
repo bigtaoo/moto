@@ -50,7 +50,8 @@ export class ResultsScreen {
   private roll = 0;
   /** The result whose fireworks already went up (S13). */
   private boomed: RaceResult | null = null;
-  /** S19: the cup card's countdown to the next race; it waits while the total counts up and the beats run. */
+  /** S19: the cup card's countdown to the next race; it waits while the total counts up and the beats run,
+   *  and under a page. */
   private readonly auto: AutoNext;
   private rollEnd = 0;
   private races = 0;
@@ -60,7 +61,12 @@ export class ResultsScreen {
     this.hint.className = 'scrollhint';
     this.beats = new Beats(el);
     this.auto = new AutoNext(
-      () => !this.open || performance.now() < this.rollEnd || this.beats.busy,
+      // §3.3.177: nor while a page stands over the card (a friend's challenge, read without a tap)
+      () =>
+        !this.open ||
+        performance.now() < this.rollEnd ||
+        this.beats.busy ||
+        !!document.querySelector('.overlay.subpage'),
       () => this.again?.(),
       () => this.races,
     );
