@@ -22,6 +22,7 @@ import { rivals } from '../rivalsLoad';
 import { portrait } from './crewArt';
 import { pieceTile } from './gearArt';
 import { rideThumb, weaponThumb } from '../thumbs';
+import { place } from '../thumbsLater';
 
 const w = wordsOf<BoxKey>('box');
 
@@ -41,6 +42,13 @@ const artOf = (id: CardId): string => {
   const i = Number(id.slice(1));
   return id[0] === 'm' ? '' : id[0] === 'r' ? `r${i}` : `w${WEAPONS[i]}`;
 };
+
+/** A card's name, and its picture: a mate's own, or the place ../thumbsLater.ts fills (P12: the odds page). */
+export function cardFace(id: CardId): { pic: string; name: string } {
+  const { pic, name } = face(id, true);
+  const art = artOf(id);
+  return { pic: art ? place(art, 'pic') : pic, name };
+}
 
 function face(id: CardId, later: boolean): { pic: string; name: string } {
   const i = Number(id.slice(1));

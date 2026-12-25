@@ -20,4 +20,13 @@ export const WORDS: Record<BoxKey, string> = {
   byTitle: '赛季冠军',
   mine: '在用',
   soon: '下一个解锁',
+  // P12
+  odds: '开箱概率',
+  oddsNow: '下面是你现在的真实概率，会随着进度变化。',
+  whose: '卡片是谁的',
+  pity: '再开 {n} 个纸箱以内，必有一箱是「{name}」的卡。',
+  pitySure: '下一个纸箱必定是「{name}」的卡。',
+  quality: '装备品质',
+  eachSlot: '{n} 个位置，每个 {p}',
+  eachSet: '{n} 套装备，每套 {p}',
 };

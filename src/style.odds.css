@@ -1,0 +1,28 @@
+/* P12: the odds of the test crates (src/view/lab/oddsPage.ts), and the button to them under the crates' page. */
+.oddspage .pbody { display: grid; gap: 8px; align-content: start; }
+.oddspage ul { margin: 0; padding: 0; list-style: none; }
+.oddspage h3 { margin: 4px 0 0; }
+.oddssay { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.35; }
+.oddssay.owed { padding: 6px 10px; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper); }
+.oddskinds { display: grid; gap: 8px; }
+.oddskind { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 0 10px; align-items: center; padding: 6px 10px; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper); }
+.oddskind > i.crate { grid-row: 1 / span 2; width: 46px; height: 28px; margin: 12px 8px 2px; }
+.oddskind > i.crate > i { top: -11px; height: 11px; }
+.oddskind > h3 { margin: 0; font-size: 15px; font-weight: 900; }
+.oddspage li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.3; }
+.oddspage li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.oddspage li > b { flex: none; font-weight: 900; font-variant-numeric: tabular-nums; }
+.oddswho { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 2px 12px; }
+.oddswho > li { min-height: 34px; border-bottom: 2px solid var(--panel); }
+.oddspic { display: grid; flex: none; place-items: center; width: 44px; height: 30px; }
+.oddspic > .pic { display: contents; }
+.oddspic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.oddspic .ic { width: 22px; height: 22px; }
+.oddspic .crface { width: auto; height: 30px; }
+.oddsq { display: flex; flex-wrap: wrap; gap: 6px; }
+.oddsq > li { padding: 4px 10px; border: 3px solid var(--ink); border-left-width: 12px; border-left-color: var(--q); border-radius: 8px; background: var(--paper); }
+@media (orientation: landscape) and (min-width: 560px) {
+  .oddskinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .oddskind { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .oddskind > i.crate { grid-row: auto; }
+}

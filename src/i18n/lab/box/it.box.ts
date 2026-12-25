@@ -20,4 +20,13 @@ export const WORDS: Record<BoxKey, string> = {
   byTitle: 'Un titolo stagionale',
   mine: 'In uso',
   soon: 'Prossimo sblocco',
+  // P12
+  odds: 'Probabilità',
+  oddsNow: 'Queste sono le tue probabilità reali in questo momento. Cambiano con i tuoi progressi.',
+  whose: 'Di chi sono le carte',
+  pity: 'In una delle prossime {n} casse di cartone ci sono di sicuro carte per {name}.',
+  pitySure: 'Nella tua prossima cassa di cartone ci sono di sicuro carte per {name}.',
+  quality: 'Qualità dell’equipaggiamento',
+  eachSlot: 'Ognuno dei {n} posti: {p}',
+  eachSet: 'Ognuno dei {n} set: {p}',
 };

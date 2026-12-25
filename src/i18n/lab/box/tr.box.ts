@@ -20,4 +20,13 @@ export const WORDS: Record<BoxKey, string> = {
   byTitle: 'Sezon şampiyonluğu',
   mine: 'Kullanımda',
   soon: 'Sıradaki kilit',
+  // P12
+  odds: 'Olasılıklar',
+  oddsNow: 'Bunlar şu anki gerçek olasılıkların. İlerledikçe değişir.',
+  whose: 'Kartlar kimin',
+  pity: 'Sıradaki {n} karton kutudan birinde kesin {name} kartı var.',
+  pitySure: 'Sıradaki karton kutuda kesin {name} kartı var.',
+  quality: 'Ekipman kalitesi',
+  eachSlot: '{n} yuvanın her biri: {p}',
+  eachSet: '{n} setin her biri: {p}',
 };

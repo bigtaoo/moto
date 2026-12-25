@@ -20,4 +20,13 @@ export const WORDS: Record<BoxKey, string> = {
   byTitle: 'Chức vô địch mùa giải',
   mine: 'Đang dùng',
   soon: 'Sắp mở khóa',
+  // P12
+  odds: 'Tỉ lệ mở thùng',
+  oddsNow: 'Đây là tỉ lệ thật của bạn lúc này. Tỉ lệ thay đổi theo tiến độ.',
+  whose: 'Thẻ của ai',
+  pity: 'Trong {n} thùng giấy tiếp theo, chắc chắn có thẻ của {name}.',
+  pitySure: 'Thùng giấy tiếp theo chắc chắn có thẻ của {name}.',
+  quality: 'Chất lượng trang bị',
+  eachSlot: 'Mỗi vị trí trong {n} vị trí: {p}',
+  eachSet: 'Mỗi bộ trong {n} bộ: {p}',
 };

@@ -12,7 +12,7 @@ import { classOf } from '../core/price';
 import { grantPieces } from '../gear/grant';
 import { type Piece, unpack } from '../gear/piece';
 import { type Bay, bayOf, newSeed, type Out } from './bay';
-import { draw, type Env, rideCard, worth } from './draw';
+import { draw, dryAfter, type Env, rideCard, worth } from './draw';
 import { BEST_FIRST, EVERY, SIDE_RACE, titlePieces } from './table';
 import { titleGear } from './title';
 
@@ -74,8 +74,7 @@ export function take(save: Save, pick: number | 'all'): Purse[] | null {
   });
   const cards = out.things.find((t) => t.is === 'cards');
   const mine = cards?.id === rideCard(save);
-  // offered is enough, taken or not; one without cards says nothing about whose they are
-  if (cards && out.kind === 'paper') b.dry = mine ? 0 : b.dry + 1;
+  b.dry = dryAfter(save, b, out);
   b.have[out.kind]--;
   b.no++;
   b.out = null;

@@ -67,10 +67,25 @@ function filled(lines: readonly number[], q: number, rng: Rng): number[] {
   return out;
 }
 
+const dropsAt = (cls: number): number => DROPS[Math.min(DROPS.length - 1, Math.max(0, Math.floor(cls) || 0))];
+
+/** How likely `roll` is to give each quality in class `cls`, the ones it never gives left out (P12). */
+export function chances(cls: number): { q: number; p: number }[] {
+  const at = dropsAt(cls);
+  const low = Math.floor(at);
+  const up = at - low;
+  // `at` and a number under 1, rounded down: this quality or the next one
+  if (low >= BEST) return [{ q: BEST, p: 1 }];
+  return [
+    { q: low, p: 1 - up },
+    { q: low + 1, p: up },
+  ].filter((x) => x.p > 0);
+}
+
 /** A piece as content of licence class `cls` (0 to 6) drops it: any slot, any set. `sure`: of this quality at least,
  *  and for this slot. */
 export function roll(cls: number, rng: Rng = Math.random, sure?: { q: number; slot?: number }): Piece {
-  const at = DROPS[Math.min(DROPS.length - 1, Math.max(0, Math.floor(cls) || 0))];
+  const at = dropsAt(cls);
   const q = Math.min(BEST, Math.max(sure?.q ?? 0, Math.floor(at + rng())));
   const slot = sure?.slot ?? pick(rng, SLOTS.length);
   return { slot, set: pick(rng, SETS.length), q, lines: filled([], q, rng), washes: 0 };

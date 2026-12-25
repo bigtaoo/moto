@@ -16,6 +16,7 @@ import { EVERY } from '../../lab/box/table';
 import type { Host } from '../../lab/core/dept';
 import type { BoxKind } from '../../lab/core/state';
 import type { Purse } from '../../lab/core/wallet';
+import { load } from '../../lazy';
 import type { Save } from '../../meta';
 import { icon } from '../icons';
 import { loadRivals } from '../rivalsLoad';
@@ -27,10 +28,18 @@ const w = wordsOf<BoxKey>('box');
 
 export function open(host: Host): void {
   const save = host.save as Save;
-  const page = openPage(host.app, wordsOf<LobbyKey>('lobby')('box'), '<div class="boxes"></div>');
+  const page = openPage(
+    host.app,
+    wordsOf<LobbyKey>('lobby')('box'),
+    `<div class="boxes"></div><button class="oddsgo">${w('odds')}</button>`,
+  );
   page.el.classList.add('boxpage');
   const body = page.el.querySelector<HTMLElement>('.boxes');
   if (!body) return;
+  // P12: always there, whatever the page is showing
+  const odds = page.el.querySelector<HTMLElement>('.oddsgo');
+  if (odds)
+    odds.onclick = () => void load('box.odds', () => import('./oddsPage')).then((m) => m?.openOdds(host.app, save));
   const back = (): void => page.el.querySelector<HTMLElement>('.back')?.focus({ preventScroll: true });
   const head = (kind: BoxKind, how: 'opens' | 'open', line: string): string =>
     `<div class="boxhead">${crate(kind, how)}<b>${w(kind)}</b><p>${line}</p></div>`;

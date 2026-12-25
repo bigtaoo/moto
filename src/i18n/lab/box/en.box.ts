@@ -20,6 +20,15 @@ export const WORDS = {
   byTitle: 'A season title',
   mine: 'In use',
   soon: 'Next to unlock',
+  // P12
+  odds: 'Odds',
+  oddsNow: 'These are your real odds right now. They change as you progress.',
+  whose: 'Whose cards',
+  pity: 'Within the next {n} cardboard crates, one is sure to have cards for {name}.',
+  pitySure: 'Your next cardboard crate is sure to have cards for {name}.',
+  quality: 'Gear quality',
+  eachSlot: 'Each of the {n} slots: {p}',
+  eachSet: 'Each of the {n} sets: {p}',
 };
 
 export type BoxKey = keyof typeof WORDS;

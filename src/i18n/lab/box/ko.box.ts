@@ -20,4 +20,13 @@ export const WORDS: Record<BoxKey, string> = {
   byTitle: '시즌 우승',
   mine: '사용 중',
   soon: '다음 잠금 해제',
+  // P12
+  odds: '상자 확률',
+  oddsNow: '지금 나에게 적용되는 실제 확률이에요. 진행에 따라 바뀌어요.',
+  whose: '누구의 카드인가',
+  pity: "다음 종이 상자 {n}개 안에 '{name}' 카드가 반드시 나와요.",
+  pitySure: "다음 종이 상자에는 '{name}' 카드가 반드시 들어 있어요.",
+  quality: '장비 등급',
+  eachSlot: '부위 {n}곳: 각각 {p}',
+  eachSet: '세트 {n}종: 각각 {p}',
 };

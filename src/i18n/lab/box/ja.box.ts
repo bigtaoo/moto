@@ -20,4 +20,13 @@ export const WORDS: Record<BoxKey, string> = {
   byTitle: 'シーズン優勝',
   mine: '使用中',
   soon: '次に解放',
+  // P12
+  odds: '出現確率',
+  oddsNow: '今のあなたの実際の確率です。進み具合で変わります。',
+  whose: '誰のカードか',
+  pity: '次のダンボール箱{n}個以内に、「{name}」のカードが必ず出ます。',
+  pitySure: '次のダンボール箱には「{name}」のカードが必ず入っています。',
+  quality: '装備の品質',
+  eachSlot: '{n}か所の部位：それぞれ{p}',
+  eachSet: '{n}種類のセット：それぞれ{p}',
 };

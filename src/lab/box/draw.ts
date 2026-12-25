@@ -15,7 +15,7 @@ import { memberOf } from '../crew/record';
 import { cardOf, CREW } from '../crew/table';
 import { pack, roll } from '../gear/piece';
 import { plated, room } from '../mods/stars';
-import { type Bay, type Thing, WEAPONS } from './bay';
+import { type Bay, type Out, type Thing, WEAPONS } from './bay';
 import { CARDS, CASH, DATA, GEAR, MINE, PITY, SPARE } from './table';
 
 /** What the rest of the lab has to say about a crate. */
@@ -49,20 +49,44 @@ export function pool(save: Save): CardId[] {
   return [...rides, ...WEAPONS.slice(0, armsShown(save)).map((_, i): CardId => `w${i}`)];
 }
 
+/** Between whom a crate's cards are dealt: `whose` deals them, ./odds.ts says how likely each is (P12). */
+export interface Deal {
+  /** Has them for certain: the ride in use, when it is owed them and can take them. */
+  owed: CardId | null;
+  /** What is in use, each as likely as the other: the weapon, if there is one, and the ride. */
+  mine: readonly CardId[];
+  /** Everything with a star for them to go to, each as likely as the next. */
+  open: readonly CardId[];
+}
+export function dealt(save: Save, b: Pick<Bay, 'dry' | 'arm'>, kind: BoxKind, crew: readonly CardId[]): Deal {
+  const ride = rideCard(save);
+  const arm = save.carry ?? b.arm;
+  const w = arm ? WEAPONS.indexOf(arm) : -1;
+  return {
+    // owed until the ride in use can take them
+    owed: kind === 'paper' && b.dry >= PITY - 1 && takes(save, ride) ? ride : null,
+    mine: w >= 0 ? [`w${w}`, ride] : [ride],
+    open: [...pool(save), ...crew].filter((id) => takes(save, id)),
+  };
+}
+export const takes = (save: Save, id: CardId): boolean => room(save, id) > 0;
+
+/** Cardboard crates in a row without the ride's cards once `out`, now on the bench, is emptied. */
+export function dryAfter(save: Save, b: Bay, out: Out): number {
+  const cards = out.things.find((t) => t.is === 'cards');
+  // offered is enough, taken or not; one without cards says nothing about whose they are
+  return !cards || out.kind !== 'paper' ? b.dry : cards.id === rideCard(save) ? 0 : b.dry + 1;
+}
+
 /** Whose cards crate `b.no` has. What has a star to go to comes first, all of it: a plate waits until nothing has. */
 function whose(save: Save, b: Bay, kind: BoxKind, crew: readonly CardId[]): CardId {
   const roll = rolls(b.seed, b.no);
   const [chance, half, any] = [roll(), roll(), roll()]; // all three each time, so none shifts another
-  const takes = (id: CardId): boolean => room(save, id) > 0;
-  const ride = rideCard(save);
-  // owed until the ride in use can take them
-  if (kind === 'paper' && b.dry >= PITY - 1 && takes(ride)) return ride;
-  const arm = save.carry ?? b.arm;
-  const w = arm ? WEAPONS.indexOf(arm) : -1;
-  const mine: CardId = w >= 0 && half < 0.5 ? `w${w}` : ride;
-  if (chance < MINE && takes(mine)) return mine;
-  const open = [...pool(save), ...crew].filter(takes);
-  return open.length ? open[Math.floor(any * open.length)] : mine;
+  const { owed, mine, open } = dealt(save, b, kind, crew);
+  if (owed) return owed;
+  const own = mine[Math.floor(half * mine.length)];
+  if (chance < MINE && takes(save, own)) return own;
+  return open.length ? open[Math.floor(any * open.length)] : own;
 }
 
 /** The gear in crate `b.no`, and which of the cash (1) and the data (2) makes room for it. Its own numbers, so what
@@ -81,7 +105,8 @@ export function draw(save: Save, b: Bay, kind: BoxKind, env: Env): Thing[] {
   return things.map((x, i) => (i === at ? t : x));
 }
 
-function base(save: Save, b: Bay, kind: BoxKind, env: Env): Thing[] {
+/** The crate's three things before any gear takes the place of one. */
+export function base(save: Save, b: Bay, kind: BoxKind, env: Env): Thing[] {
   const size = CARDS[kind] / CARDS.paper;
   const cash: Thing = { is: 'cash', cash: price(save, CASH * size), data: 0 };
   const data: Thing = { is: 'data', cash: 0, data: DATA * size };
