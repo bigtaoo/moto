@@ -65,7 +65,7 @@ export const PRIZES: readonly Prize[] = [
 ];
 
 /** A side mode's share of a race's money (§3.2), for a run of FULL points or more. */
-export const PAY = 0.6;
+export const PAY = 0.5;
 export const FULL = LINES[0];
 
 /** The course: longer than anybody gets in the ninety seconds, so the whistle ends the run and never the line. */

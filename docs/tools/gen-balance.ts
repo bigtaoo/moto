@@ -18,6 +18,7 @@ import * as PIT from '../../src/pit';
 import { PIT_HEAT } from '../../src/raceOpts';
 // S14 and S16: importing wardrobe.ts pushes the later hats, paints and back items onto shop.ts' lists
 import * as W from '../../src/wardrobe';
+import '../../src/wardrobeMore';
 import * as WK from '../../src/weekly';
 import { CHAIN_LINKS } from '../../src/daily';
 import * as A2 from '../../src/ach2';

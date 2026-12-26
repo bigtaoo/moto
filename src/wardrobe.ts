@@ -70,7 +70,7 @@ const BACKS: Extra[] = [
 ];
 /** Paints 10..108: 15..20 are the progress track's, one a period (T11, src/season.ts); 21 and 22 a level's, 23..28
  *  the sponsors', 29..36 the league's, a group each; 37..108 the level's again, from the twenty-fifth on (§3.3.203,
- *  §3.3.212). */
+ *  §3.3.212), and src/wardrobeMore.ts has the rest of those. */
 const PAINTS: (S.Paint & { tier: number; rare: Rarity; src: Source })[] = [
   { body: 0x3a6fd8, ride: 0xf2c230, mark: 0xffffff, price: 2400, tier: 0, rare: 0, src: 'shop' },
   { body: 0x101418, ride: 0x39ff88, mark: 0x39ff88, price: 9000, tier: 1, rare: 1, src: 'shop' },
@@ -119,19 +119,18 @@ const LEVEL = `
   16302bb7ff4aff9b713 ffd6a5b5179e3a0ca33 3d0066ffe60000e5ff3 1f2d2be85d8affba083 c7f9cc22577aff006e3
   b08d2e7a1420fff6d52 708d23ff9ebbfffbe82
 `;
-for (const p of LEVEL.trim().split(/\s+/)) {
-  const [body, ride, mark] = [0, 6, 12].map((at) => Number.parseInt(p.slice(at, at + 6), 16));
-  PAINTS.push({ body, ride, mark, price: 0, tier: S.NOT_SOLD, rare: Number(p[18]) as Rarity, src: 'level' });
+/** Reads such a list onto the end of the paints: this one, and what src/wardrobeMore.ts brings. */
+export function levelPaints(words: string): void {
+  for (const p of words.trim().split(/\s+/)) {
+    const [body, ride, mark] = [0, 6, 12].map((at) => Number.parseInt(p.slice(at, at + 6), 16));
+    PAINTS.push({ body, ride, mark, price: 0, tier: S.NOT_SOLD, rare: Number(p[18]) as Rarity, src: 'level' });
+  }
 }
+levelPaints(LEVEL);
 /** The progress track's paints, in the order the periods give them out. */
 export const TRACK_PAINTS: readonly number[] = [15, 16, 17, 18, 19, 20];
-/** G04: the looks only the dummy's level gives, lowest level first. */
+/** G04: the hats only the dummy's level gives, lowest level first; its paints are in src/wardrobeMore.ts. */
 export const LEVEL_HATS: readonly number[] = [20, 21, 22];
-export const LEVEL_PAINTS: readonly number[] = [
-  21, 37, 70, 71, 38, 72, 39, 73, 40, 74, 41, 75, 42, 76, 43, 44, 77, 45, 78, 46, 79, 47, 80, 48, 22, 49, 50, 51, 52,
-  53, 81, 54, 55, 56, 107, 94, 82, 108, 83, 84, 85, 86, 87, 88, 95, 89, 96, 90, 97, 91, 98, 92, 99, 93, 100, 57, 101,
-  58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 102, 103, 104, 105, 106,
-];
 /** G08: the looks only a sponsor's reputation gives, in the sponsors' order (src/lab/sponsor/terms.ts). */
 export const SPONSOR_HATS: readonly number[] = [23, 24, 25, 26, 27, 28];
 export const SPONSOR_PAINTS: readonly number[] = [23, 24, 25, 26, 27, 28];
@@ -144,21 +143,18 @@ export const OLD = { paint: 10, hat: 7, back: 1 } as const;
 /** Rarity of the first screen's own things: paint 4-5 and hats 4-6 are the late-season goods. */
 const OLD_RARE = { paint: [0, 0, 0, 0, 1, 1, 3, 3, 3, 3], hat: [0, 0, 0, 0, 1, 1, 1], back: [0] } as const;
 
-let done = false;
-/** Push the new things onto src/shop.ts' lists (once; a second call does nothing). */
+/** Push what src/shop.ts' lists do not have yet onto them (a second call does nothing). */
 export function extend(): void {
-  if (done || S.PAINTS.length > OLD.paint) return;
-  done = true;
-  for (const p of PAINTS) {
+  for (const p of PAINTS.slice(S.PAINTS.length - OLD.paint)) {
     S.PAINTS.push({ body: p.body, ride: p.ride, mark: p.mark, price: p.price });
     S.PAINT_TIER.push(p.tier);
   }
-  for (const h of HATS) {
+  for (const h of HATS.slice(S.HATS.length - OLD.hat)) {
     S.HATS.push(h.name);
     S.HAT_PRICE.push(h.price);
     S.HAT_TIER.push(h.tier);
   }
-  for (const b of BACKS) {
+  for (const b of BACKS.slice(S.BACKS.length - OLD.back)) {
     S.BACKS.push(b.name);
     S.BACK_PRICE.push(b.price);
     S.BACK_TIER.push(b.tier);

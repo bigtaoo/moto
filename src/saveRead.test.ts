@@ -5,6 +5,7 @@ import { store } from './saveStore';
 import { cupRaces } from './cup';
 import * as S from './shop';
 import { count } from './wardrobe';
+import './wardrobeMore';
 
 // T01 (§3.3.116): what a save may hold is checked against what this build has, and a save from a newer
 // build keeps what this one does not know when it is written back.
@@ -25,7 +26,7 @@ describe('reading a save, at its edges (T01)', () => {
     expect(S.PAINTS.length).toBe(LOOKS.paint);
     const s = parseSave(
       raw({
-        paint: { cur: 14, owned: [14, 109, 199] },
+        paint: { cur: 14, owned: [14, 129, 199] },
         hat: { cur: 29, owned: [19, 29, 63] },
         back: { cur: 7, owned: [7, 8, 63] },
       }),

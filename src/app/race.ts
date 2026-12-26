@@ -28,7 +28,7 @@ import { sfx } from '../view/audio';
 import { Moments } from '../moments';
 import { Loop, newFeel, type Feel } from '../loop';
 import { bare, labHook, raceOpts, rideOf } from '../raceOpts';
-import { PAINTS, HATS, BACKS } from '../shop';
+import { PAINTS, HATS, BACKS, paintOf } from '../shop';
 import { cupRaces, isFinale, purseUp, riderName } from '../cup';
 import { sitting } from '../rebirthRule';
 import { REVENGE_PAY } from '../feud';
@@ -159,7 +159,7 @@ export class RaceRun {
     this.fed = [];
     this.recorder = new Recorder(opts);
     this.moments = new Moments();
-    const paint = PAINTS[save.paint.cur];
+    const paint = paintOf(save);
     // a cup race's place in the cup picks its time of day (T09); a free, daily or chase race goes by its seed
     const slot = flow.free || flow.daily || flow.chase ? -1 : save.cup.race;
     this.view = new RaceView(
@@ -228,7 +228,7 @@ export class RaceRun {
     const handles = new Map<number, number>();
     for (const [k, tag] of tags.entries()) if (tag != null) handles.set(seatRider(this.world, k).id, tag);
     setMe(seatRider(this.world, seat).id, handles);
-    const paint = PAINTS[save.paint.cur];
+    const paint = paintOf(save);
     this.view = new RaceView(
       this.p.stage(),
       this.world,

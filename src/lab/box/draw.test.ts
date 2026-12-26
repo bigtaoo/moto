@@ -56,9 +56,9 @@ describe('the three things', () => {
   it('have no cards while the mod bay is shut, and are still three different ones', () => {
     const s = at(1);
     expect(draw(s, bayOf(s), 'paper', SHUT)).toEqual([
-      { is: 'cash', cash: 500, data: 0 },
-      { is: 'data', cash: 0, data: 30 },
-      { is: 'mix', cash: 250, data: 15 },
+      { is: 'cash', cash: 900, data: 0 },
+      { is: 'data', cash: 0, data: 32 },
+      { is: 'mix', cash: 450, data: 16 },
     ]);
   });
 

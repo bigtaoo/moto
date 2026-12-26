@@ -16,8 +16,8 @@ export const KEEP = 10;
 export const UP = 5;
 export const DOWN = 5;
 export const DOWN_FROM = 3;
-/** A race's prize next to the cup's: a side mode pays six tenths (§3.1). */
-export const PAY = 0.6;
+/** A race's prize next to the cup's: a side mode pays half (§3.1). */
+export const PAY = 0.5;
 
 /** What a race is worth to a dummy level with its group, group by group, on the daily run's scale: what the bot makes
  *  there with the same power (scripts/grow/leagueRace.ts); and how much faster than its power that grows. */

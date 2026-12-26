@@ -4,7 +4,7 @@ import { loadWords } from '../../i18n/lab';
 import { type Piece, pack } from '../../lab/gear/piece';
 import * as R from '../../lab/gear/rules';
 import { storeOf, wornOf } from '../../lab/gear/store';
-import { SETS, SLOTS, TOP_LEVEL } from '../../lab/gear/table';
+import { LEVELS, LEVELS_WAS, SETS, SLOTS, TOP_LEVEL } from '../../lab/gear/table';
 import { parseSave, type Save } from '../../meta';
 import { VEHICLES } from '../../sim/ladder';
 
@@ -87,6 +87,17 @@ describe('the gear store’s page', () => {
     const cash = s.cash;
     R.enhance(s, 2, 1);
     expect(cash - s.cash).toBe(next.cash);
+  });
+
+  it('a slot kept past a cap that came down says it is at the top, and offers nothing (X05)', () => {
+    const cls = LEVELS.findIndex((n, i) => n < LEVELS_WAS[i]);
+    const s = make([piece(0, 1)], [], 1e9, [LEVELS_WAS[cls], 0, 0, 0, 0, 0]);
+    s.reborn = cls;
+    const html = benchHtml(s, 'w0');
+    expect(html).toContain(`Slot level ${LEVELS_WAS[cls]}`);
+    expect(html).toMatch(/<button class="primary geup" disabled>Top level[^<]+<\/button>/);
+    expect(count(html, 'geup')).toBe(1);
+    expect(html.replace(/<svg.*?<\/svg>/g, '')).not.toMatch(/data-n=|[-−]\d|NaN|undefined/);
   });
 
   it('says a worse piece is worse, in red', () => {

@@ -141,11 +141,12 @@ export const levelClass = (n: number): number => LEVELS.findIndex((top) => n <= 
 
 /**
  * What level `n` costs. Within a class it climbs from a tenth of its share to one and nine tenths, so a new
- * licence always brings levels within reach, and the class's total stays what it was (§3.3.212, §3.3.220).
+ * licence always brings levels within reach, and the class's total stays what it was (§3.3.212, §3.3.220). A dollar at
+ * least: the first of class D came to nothing at a base of $26, and could be had with an empty purse (§3.3.247).
  */
 export function levelPrice(n: number): number {
   const cls = levelClass(n);
   const from = cls ? LEVELS[cls - 1] : 0;
   const share = 0.1 + (1.8 * (n - from)) / (LEVELS[cls] - from);
-  return priceAt(((ENHANCE * n * (1 + n / 1000)) / 16) * share, cls);
+  return Math.max(1, priceAt(((ENHANCE * n * (1 + n / 1000)) / 16) * share, cls));
 }

@@ -45,6 +45,7 @@ export function filled(n: number): Trained {
   return Object.fromEntries(ORDER.map((id) => [id, fill()])) as Trained;
 }
 const gains = Array.from({ length: POINTS + 1 }, (_, n) => gainOf(filled(n)));
+const adds = gains.map(addOf);
 
 export const train: Dept = {
   dir: 'train',
@@ -65,7 +66,7 @@ export const train: Dept = {
     spend(s, '洗点', washBase(0) * PRICE[s.cls]);
   },
   power(s) {
-    const { attack = 0, defence = 0, top = 0 } = addOf(gains[points(s)]);
+    const { attack = 0, defence = 0, top = 0 } = adds[points(s)];
     return { atk: attack / 1000, def: defence / 1000, top: top / 1000 };
   },
   lines: (s) => [{ name: '特训（点）', done: points(s), of: POINTS }],

@@ -42,7 +42,7 @@ export function judge(c: Cast, has: ReadonlySet<string>): Verdict[] {
       name: q.name,
       who: c.who,
       asked: q.needs.every((n) => has.has(n)),
-      binds: c.who === (q.only ?? JUDGED),
+      binds: c.who === (q.only ?? JUDGED) || c.who === q.also,
       ok: found.every((f) => f.ok),
       found: found.map((f) => f.line),
     };

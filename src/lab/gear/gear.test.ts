@@ -78,7 +78,7 @@ describe('a piece', () => {
       expect(sum / 4000).toBeCloseTo(at, 1);
     }
     // a class nobody has heard of is the nearest there is
-    expect(roll(99, () => 0.5).q).toBe(3);
+    expect(roll(99, () => 0.5).q).toBe(2);
     expect(roll(-1, () => 0.5).q).toBe(0);
     expect(roll(Number.NaN, () => 0.5).q).toBe(0);
   });
@@ -203,7 +203,7 @@ describe('the backpack', () => {
     });
     const t = parseSave(JSON.stringify({ v: 7, lab: { gear: { worn: 4, bag: {}, lv: [-1, 1e9, 2.5, 7] } } }));
     expect(storeOf(t).bag).toEqual([]);
-    expect(storeOf(t).lv.every((n) => Number.isInteger(n) && n >= 0 && n <= T.LEVELS[0])).toBe(true);
+    expect(storeOf(t).lv.every((n) => Number.isInteger(n) && n >= 0 && n <= T.LEVELS_WAS[0])).toBe(true);
     expect(() => R.rules.next?.(t, 60)).not.toThrow();
   });
 });
@@ -280,12 +280,19 @@ describe('levels', () => {
     return s;
   };
 
-  it('come to about 5.36 million a slot, the class in it, and open cheap in every class', () => {
+  it('come to about 2.23 million a slot, the class in it, and open cheap in every class', () => {
     let sum = 0;
     for (let n = 1; n <= T.TOP_LEVEL; n++) sum += levelPrice(n);
-    expect(sum / 1e6).toBeCloseTo(5.36, 1);
+    expect(sum / 1e6).toBeCloseTo(2.23, 1);
     // §3.3.212: the first one a new licence brings is never dearer than the last one before it
     for (const top of T.LEVELS.slice(0, -1)) expect(levelPrice(top + 1)).toBeLessThan(levelPrice(top));
+  });
+
+  it('cost a dollar at the least, so none is free, and never less than the one before in a class (§3.3.247)', () => {
+    for (let n = 1; n <= T.TOP_LEVEL; n++) {
+      expect(levelPrice(n), `${n}`).toBeGreaterThanOrEqual(1);
+      if (n > 1 && !T.LEVELS.includes(n - 1)) expect(levelPrice(n), `${n}`).toBeGreaterThanOrEqual(levelPrice(n - 1));
+    }
   });
 
   it('each add something to see, on the commonest piece too (§3.3.212)', () => {
@@ -358,8 +365,8 @@ describe('through the lab', () => {
     const steps = R.rules.next?.(s, 25) ?? [];
     expect(steps.map((x) => x.key)).toEqual(['helmet.10', 'gloves.10']);
     expect(steps[0].cost.cash).toBe(R.levelsAhead(s, 0, 10).cash);
-    expect(steps[0].add).toEqual({ defence: 3.5 });
-    expect(R.rules.add?.(s, 25)).toEqual({ attack: 110, defence: 110 });
+    expect(steps[0].add.defence).toBeCloseTo(1.3, 9);
+    expect(R.rules.add?.(s, 25)).toEqual({ attack: 80, defence: 80 });
   });
 
   it('brings in what a race gave', () => {
@@ -376,8 +383,9 @@ describe('what the save may say (§3.3.206)', () => {
       JSON.stringify({ v: 7, reborn, races: 60, lab: { gear: { lv, top: T.TOP_LEVEL }, core: { played: 60, gear } } }),
     );
 
-  it('a slot stands no higher than the licence lets it', () => {
-    T.LEVELS.forEach((top, reborn) => {
+  it('a slot stands no higher than the licence lets it, or let it until X05', () => {
+    T.LEVELS_WAS.forEach((was, reborn) => {
+      const top = Math.max(was, T.LEVELS[reborn]);
       expect(storeOf(read(reborn, [T.TOP_LEVEL, 1e6, top, top - 1, 0, 3])).lv).toEqual([top, top, top, top - 1, 0, 3]);
     });
   });

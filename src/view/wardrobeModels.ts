@@ -1,6 +1,6 @@
 // S14: the new hats and the back items, built from parts and vertex-coloured like the first seven hats
 // (hats.ts) and the rivals' looks (looks.ts). Lazy: loading this adds the hats' builders to hats.ts and
-// pushes the new things onto src/shop.ts' lists (through ../wardrobe). The race gets it with the rivals'
+// pushes the new things onto src/shop.ts' lists (through ../wardrobeMore). The race gets it with the rivals'
 // chunk (rivalsLoad.ts); the garage, the title's dummy, the launch and the podium import it themselves.
 //
 // A hat's frame: y = 0 the crown of the head, the head's centre at y = -0.17, front +z (hats.ts).
@@ -8,7 +8,7 @@
 // the back at z = -0.15 (looks.ts).
 
 import * as THREE from 'three';
-import '../wardrobe';
+import '../wardrobeMore';
 import { MORE_HATS } from './hats';
 import { rbox, ball } from './rider';
 import type { RiderView } from './rider';

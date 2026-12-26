@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DOUBLE_CAP, LAB_AD_CAP } from '../../src/adCap';
 import { CUP_RACES } from '../../src/cup';
+import { steep } from '../../src/lab/core/build';
 import { parseSave } from '../../src/meta';
 import { armOpen, CARRY, carryPrice } from '../../src/shop';
 import { SIM_VERSION, type WeaponKind } from '../../src/sim/config';
@@ -81,10 +82,14 @@ describe('the verdicts', () => {
     expect(JUDGED).toBe('每天 1 小时');
     expect([two(0)?.ok, two(0)?.binds]).toEqual([false, true]);
     for (let i = 1; i < CAST.length; i++) expect([two(i)?.ok, two(i)?.binds]).toEqual([false, false]);
-    // every check binds exactly one player: the hour a day, and a quarter of an hour for check 5
+    // every check binds the hour a day, or a quarter of an hour for check 5; two bind the career alone as well
     const by = CAST.flatMap((_, i) => ask(i).flatMap((v) => (v.binds ? [[v.id, v.who] as const] : [])));
-    expect(by.map(([id]) => id).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(by.filter(([, name]) => name !== JUDGED)).toEqual([[5, '每天 15 分钟']]);
+    expect(by.filter(([, name]) => name === JUDGED).map(([id]) => id)).toEqual([1, 2, 3, 4, 6, 7, 8, 9]);
+    expect(by.filter(([, name]) => name !== JUDGED)).toEqual([
+      [5, '每天 15 分钟'],
+      [3, '只打生涯杯'],
+      [8, '只打生涯杯'],
+    ]);
   });
 
   it('take the nearer limit', () => {
@@ -128,10 +133,19 @@ describe('what the races are held against', () => {
     const o = new Outcomes();
     const table = (a: Parameters<Outcomes['means']>[0]) => o.means(a);
     expect(season({ cls: 0, tier: 1 }, 1, table)).toEqual({ top3: 1, wins: 1 });
-    // C's first season: 51.5% at the recommended power, 67.5% at 1.03 of it, and no more past that
-    const [low, mid, high, past] = [0.95, 0.99, 1.03, 2].map((p) => season({ cls: 1, tier: 0 }, p, table).top3);
-    expect(low).toBeLessThan(1);
+    // C's first season, over the rivals on its road (`HARD` in them): 51.5% on the podium at 0.608 of them, 65% at
+    // 0.76. The table times the season has to say the same, or the wrong thing is held against the wrong one.
+    const cell = { cls: 1, tier: 0 };
+    const said = (over: number, lab: number): number => {
+      const by = [0, 1, 2, 3, 4].map((div) => table({ ...cell, ratio: steep(over), lab, div, skill: 0.8 }).top3);
+      return ((100 * by.reduce((a, b) => a + b, 0)) / by.length) * season(cell, over, table).top3;
+    };
+    expect(said(0.608, 0)).toBeCloseTo(51.5, 0);
+    expect(said(0.76, 0)).toBeCloseTo(65, 0);
+    const [low, mid, high] = [0.608, 0.684, 0.76].map((p) => season(cell, p, table).top3);
     expect(mid).toBeCloseTo((low + high) / 2, 6);
-    expect(past).toBe(high);
+    // Under the first point and over the last one it stays at that point.
+    expect(season(cell, 0.1, table).top3).toBe(season(cell, 0.608, table).top3);
+    expect(season(cell, 9, table).top3).toBe(season(cell, 8, table).top3);
   });
 });

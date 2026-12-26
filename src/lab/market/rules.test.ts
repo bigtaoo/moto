@@ -12,6 +12,7 @@ import type { DeptId, Shell } from '../core/dept';
 import { coreOf } from '../core/state';
 import { memberOf } from '../crew/record';
 import { pool } from '../box/draw';
+import { pack } from '../gear/piece';
 import { room } from '../mods/stars';
 
 const sent = vi.hoisted(() => [] as { name: string; data: Record<string, unknown> }[]);
@@ -58,7 +59,7 @@ beforeEach(() => {
 describe('what is on the stalls', () => {
   it('is one of each kind, the first free', () => {
     const g = goods(saved());
-    expect(g.map((x) => x.k)).toEqual(['cards', 'cards', 'cards', 'gear', 'iron', 'look']);
+    expect(g.map((x) => x.k)).toEqual(['cards', 'cards', 'cards', 'cards', 'cards', 'look']);
     expect(g[FREE_AT]).toMatchObject({ n: FREE });
     expect(g[1]).toMatchObject({ n: LOT });
   });
@@ -102,7 +103,7 @@ describe('what is on the stalls', () => {
   });
 
   it('puts something else there while a department is shut', () => {
-    expect(goods(saved(), T, NO_GEAR).map((g) => g.k)).toEqual(['cards', 'cards', 'cards', 'cards', 'iron', 'look']);
+    expect(goods(saved(), T, NO_GEAR).map((g) => g.k)).toEqual(['cards', 'cards', 'cards', 'cards', 'cards', 'look']);
     expect(goods(saved(), T, NOTHING).map((g) => g.k)).toEqual(['cash', 'iron', 'iron', 'iron', 'iron', 'look']);
   });
 
@@ -110,17 +111,17 @@ describe('what is on the stalls', () => {
     for (let seed = 0; seed < 50; seed++) {
       const done = saved({ seed, from: 60 }, { carry: 'pan' }, { mods: { stars: { ...full, m0: 6 } } });
       const g = structuredClone(goods(done));
-      expect(g.map((x) => x.k)).toEqual(['cards', 'cards', 'cards', 'gear', 'iron', 'look']);
+      expect(g.map((x) => x.k)).toEqual(['cards', 'cards', 'cards', 'cards', 'cards', 'look']);
       const ids = g.flatMap((x) => (x.k === 'cards' ? [x.id] : []));
       // the ride in use and the weapon carried first: one that nobody uses has no use for a plate
       expect(ids.slice(0, 2)).toEqual(['r0', 'w0']);
-      expect(new Set(ids).size).toBe(3);
+      expect(new Set(ids).size).toBe(5);
       expect(goods(parseSave(JSON.stringify(done)))).toEqual(g);
       const had = coreOf(done).cards.w0 ?? 0;
       expect(buy(done, 1, g[1], T, ALL)).toBe(true);
       expect(coreOf(done).cards.w0).toBe(had + LOT);
       const again = redraw(done, visit(done, T, ALL).stock, true, T, ALL);
-      expect(again && goods(done).filter((x) => x.k === 'cards')).toHaveLength(3);
+      expect(again && goods(done).filter((x) => x.k === 'cards')).toHaveLength(5);
     }
   });
 
@@ -243,9 +244,20 @@ describe('taking what is there', () => {
     }
     expect(visit(s, T, ALL).stock.sold).toEqual([0, 1, 2, 3, 4, 5]);
     expect(visit(s, T, ALL).stock.goods).toEqual(g);
-    expect(coreOf(s).gear).toEqual([(g[3] as Extract<Good, { k: 'gear' }>).g]);
     expect(sent.filter((e) => e.name === 'market_buy')).toHaveLength(6);
     expect(sent[0].data).toMatchObject({ k: 'cards', at: 0, cash: 0, races: 60 });
+  });
+
+  it('hands over a piece of gear that lay there from before, or stood in for a look', () => {
+    const s = saved();
+    const { stock } = visit(s, T, ALL);
+    const piece: Good = { k: 'gear', g: pack({ slot: 0, set: 1, q: 2, lines: [], washes: 0 }) };
+    (s.lab.market as { goods: Good[] }).goods[3] = piece;
+    expect(visit(s, T, ALL).stock.goods).toEqual(stock.goods.map((x, i) => (i === 3 ? piece : x)));
+    const cash = s.cash;
+    expect(buy(s, 3, piece, T, ALL)).toBe(true);
+    expect(cash - s.cash).toBe(price(s, PRICE.gear));
+    expect(coreOf(s).gear).toEqual([piece.g]);
   });
 
   it('pays the free money when nothing takes cards', () => {
@@ -276,13 +288,13 @@ describe('taking what is there', () => {
 });
 
 describe('new goods today', () => {
-  it('goes up by a fifth, starts over the next day, and never brings the free stall back', () => {
+  it('goes up by three twentieths, starts over the next day, and never brings the free stall back', () => {
     const s = saved();
     const at = (now = T) => visit(s, now, ALL).stock;
     const first = structuredClone(at());
     buy(s, FREE_AT, first.goods[0], T, ALL);
     buy(s, 1, first.goods[1], T, ALL);
-    for (const times of [1, 1.2, 1.44, 1.728]) {
+    for (const times of [1, 1.15, 1.15 ** 2, 1.15 ** 3]) {
       expect(redrawCost(s, at())).toBe(price(s, REDRAW * times));
       expect(redraw(s, at(), false, T, ALL)).toBe(true);
       expect(at().sold).toEqual([FREE_AT]);
@@ -306,7 +318,7 @@ describe('new goods today', () => {
 
   it('is never free, however often it was paid for', () => {
     const s = saved({ seed: 1, from: 60, day: dayOf(T), paid: 1e9, draws: 1e9 });
-    expect(redrawCost(s, visit(s, T, ALL).stock)).toBeGreaterThan(1e9);
+    expect(redrawCost(s, visit(s, T, ALL).stock)).toBeGreaterThan(1e7);
   });
 });
 
