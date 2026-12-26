@@ -54,7 +54,6 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   trkPtsShort: 'bilet puanı',
   wbTitle: 'Tekrar hoş geldin',
   wbAway: '{n} gündür yoktun. İşte bir hediye.',
-  wbGoal: 'Hedefin',
   wbGoalLine: '{d} günde {n} yarış',
   wbGoalRow: 'Dönüş hedefi',
   wbTake: 'Hadi sür',

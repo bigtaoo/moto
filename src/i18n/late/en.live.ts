@@ -53,7 +53,6 @@ export const LIVE_EN = {
   trkPtsShort: 'pass points',
   wbTitle: 'Welcome back',
   wbAway: 'You were away {n} days. Here is a gift.',
-  wbGoal: 'Your goal',
   wbGoalLine: 'Ride {n} races in {d} days',
   wbGoalRow: 'Welcome-back goal',
   wbTake: "Let's ride",

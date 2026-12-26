@@ -54,7 +54,6 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   trkPtsShort: 'punti pass',
   wbTitle: 'Bentornato',
   wbAway: 'Sei stato via {n} giorni. Ecco un regalo.',
-  wbGoal: 'Il tuo obiettivo',
   wbGoalLine: 'Fai {n} gare in {d} giorni',
   wbGoalRow: 'Obiettivo di ritorno',
   wbTake: 'Si parte',

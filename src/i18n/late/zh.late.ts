@@ -439,5 +439,9 @@ export const LATE: LateTable = {
   // X02: the cover while the lab loads; a race paid without it
   labWait: '试验所加载中…',
   labBase: '试验所没有加载出来，这场按基础奖励结算。',
+  // P05: the return page and the look ahead at it (src/view/backPage.ts)
+  bkAll: '全部收下',
+  bkDaily: '新的每日挑战',
+  tmrLook: '明天回来有什么',
   ...NOTES,
 };

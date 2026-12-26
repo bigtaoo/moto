@@ -26,7 +26,9 @@ import { sfx } from './audio';
 import { addDare } from './dareCard';
 import { load } from '../lazy';
 import { eventHtml, type EventResult, type EventActions } from './eventResults';
-import { addDay } from './dayBits';
+import { addDay, addTomorrow } from './dayBits';
+import { backCode } from './liveSlot';
+import type { DayOut } from '../tomorrow';
 import { addLab } from './labBits';
 import { ARM_MS } from './arm';
 import { AutoNext } from './autoNext';
@@ -116,13 +118,26 @@ export class ResultsScreen {
     return true;
   }
 
+  /** The card's lines about the day, and from the session's third race the way to see what waits tomorrow (P05). */
+  private addDay(card: HTMLElement, d: DayOut | undefined, save: Save): void {
+    addDay(card, d);
+    addTomorrow(card, d, () => {
+      if (!this.armed) return;
+      this.auto.drop(); // a tap has stopped it already; a screen reader's click comes without one
+      const drawn = card.firstElementChild;
+      void backCode(true).then((m) =>
+        m?.ahead(save, this.el.parentElement ?? this.el, () => this.open && card.firstElementChild === drawn),
+      );
+    });
+  }
+
   /** A finished security shift. */
   showShift(r: ShiftResult, save: Save, on: ShiftActions): void {
     this.shownAt = performance.now();
     const card = this.el.querySelector('.card') as HTMLElement;
     this.el.classList.remove('road');
     card.innerHTML = shiftHtml(r, save);
-    addDay(card, r.day);
+    this.addDay(card, r.day, save);
     void addLab(card, r.lab);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
@@ -141,7 +156,7 @@ export class ResultsScreen {
     const can = save.cash >= r.stake;
     this.el.classList.remove('road');
     card.innerHTML = freeHtml(r, save, can);
-    addDay(card, r.day);
+    this.addDay(card, r.day, save);
     void addLab(card, r.lab);
     addDare(card, r.name);
     const guard = (f: () => void) => () => {
@@ -160,7 +175,7 @@ export class ResultsScreen {
     const card = this.el.querySelector('.card') as HTMLElement;
     this.el.classList.remove('road');
     card.innerHTML = dailyRaceHtml(r, save);
-    addDay(card, r.day);
+    this.addDay(card, r.day, save);
     void addLab(card, r.lab);
     addDare(card, r.name);
     const guard = (f: () => void) => () => {
@@ -178,7 +193,7 @@ export class ResultsScreen {
     const card = this.el.querySelector('.card') as HTMLElement;
     this.el.classList.remove('road');
     card.innerHTML = eventHtml(r, save);
-    addDay(card, r.day);
+    this.addDay(card, r.day, save);
     void addLab(card, r.lab);
     const guard = (f: () => void) => () => {
       if (this.armed) f();
@@ -205,7 +220,7 @@ export class ResultsScreen {
     const extra = `<div class="sub">${tl('dRaceTime', { n: res.time.toFixed(1) })}</div><div class="cashline">${t('cash')} <b>${money(save.cash)}</b>${save.show ? ` <em>${tl('showCash')} <b>${money(save.show)}</b></em>` : ''}</div><div class="tiles">${shiftOpen(save) ? shiftButton(save, 'shift shiftgo') : ''}${n >= NEW.home ? `<button class="shift home">${tl('toMenu')}</button>` : ''}</div>`;
     card.innerHTML = `<div class="head"><div class="post ${p < 4 ? `p${p}` : 'low'}"><div class="dia"><span>${t('place', { o: ord(p) }).replace(/\d+(st|nd|rd|th|re|e|\.º|º|\.|-е)?/, '<b>$&</b>')}</span></div></div>${more(res, d, n, extra)}</div><div class="side">${routeHtml(res.league)}<button class="primary again">${againLabel(res.league)}</button><div class="dayrow">${n >= NEW.double && res.double > 0 && !res.doubled ? `<button class="double"><span>${icon('play')} ${tl('double', { n: res.double })}</span><small>${tl('watchAd')}</small></button>` : ''}${garageButton(save)}</div></div>`;
     this.el.classList.add('road');
-    addDay(card, res.day);
+    this.addDay(card, res.day, save);
     void addLab(card, res.lab);
     const guard = (f: () => void) => () => {
       if (this.armed) f();

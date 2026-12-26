@@ -54,7 +54,6 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   trkPtsShort: 'poin pass',
   wbTitle: 'Selamat datang kembali',
   wbAway: 'Kamu pergi {n} hari. Ini hadiahnya.',
-  wbGoal: 'Targetmu',
   wbGoalLine: 'Balapan {n} kali dalam {d} hari',
   wbGoalRow: 'Target kembali',
   wbTake: 'Ayo balap',

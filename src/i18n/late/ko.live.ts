@@ -54,7 +54,6 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   trkPtsShort: '패스 포인트',
   wbTitle: '돌아온 걸 환영해요',
   wbAway: '{n}일 만이네요. 선물이에요.',
-  wbGoal: '목표',
   wbGoalLine: '{d}일 안에 레이스 {n}번',
   wbGoalRow: '복귀 목표',
   wbTake: '달리자',

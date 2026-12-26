@@ -1,8 +1,8 @@
-// T11 (§3.3.134): the first screen's only part of the progress track, the events and the welcome back --
-// two hooks that fetch the rest. `fillLive` draws the More page's T11 block (src/view/liveMore.ts) into the
-// slot src/view/title.ts leaves for it; `welcomeCheck` looks once a day whether a player back from three
-// days away has a gift waiting (src/view/welcomePage.ts). Neither fetches anything for a new player. S19
-// (§3.3.146) adds `giftCheck`: yesterday's race left tomorrow's gift for today (src/view/giftPage.ts).
+// T11 (§3.3.134): the first screen's only part of the progress track, the events and the return page -- two
+// hooks that fetch the rest. `fillLive` draws the More page's T11 block (src/view/liveMore.ts) into the slot
+// src/view/title.ts leaves for it; `backCheck` looks once a day whether something waits for a player who is
+// back (P05, src/view/backPage.ts: tomorrow's gift of S19, the welcome back and the rest, on one page).
+// Neither fetches anything for a new player.
 
 import { load } from '../lazy';
 import { withLate } from '../i18n/late';
@@ -39,22 +39,18 @@ export function fillLive(body: HTMLElement, save: Save, on: LiveActs): void {
   void liveMore().then((m) => m && slot.isConnected && m.drawLive(slot, save, on));
 }
 
-/** The title is up: once a day, see whether a welcome back is due. */
-export function welcomeCheck(save: Save, app: HTMLElement, redraw: () => void): void {
-  if (!welcomeOpen(save) || save.live.vis === dayOf(gameNow())) return;
-  void load(
-    'welcome',
-    withLate(() => import('./welcomePage')),
-    { loud: false },
-  ).then((m) => m?.welcome(save, app, redraw));
-}
+/** P05: the return page and the look ahead at it (src/view/backPage.ts), asked for by the title and by the results card's
+ *  line (src/view/dayBits.ts). */
+export const backCode = (loud: boolean) =>
+  load(
+    'back',
+    withLate(() => import('./backPage')),
+    { loud },
+  );
 
-/** S19 (§3.3.146): the title is up on a day tomorrow's gift is good (or went stale): fetch its page. */
-export function giftCheck(save: Save, app: HTMLElement, redraw: () => void): void {
-  if (!giftDue(save.tmr, dayOf(gameNow()))) return;
-  void load(
-    'gift',
-    withLate(() => import('./giftPage')),
-    { loud: false },
-  ).then((m) => m?.gift(save, app, redraw));
+/** The title is up on a day it has not been seen yet, or a gift is good or stale: see what waits. */
+export function backCheck(save: Save, app: HTMLElement, redraw: () => void, onTitle: () => boolean): void {
+  const day = dayOf(gameNow());
+  if (giftDue(save.tmr, day) || (welcomeOpen(save) && !((save.live.vis as number) >= day)))
+    void backCode(false).then((m) => m?.back(save, app, redraw, onTitle));
 }

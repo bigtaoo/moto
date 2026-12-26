@@ -1,6 +1,6 @@
 // S19 (§3.3.146): the day after race 1. Two things ride on every finished race (any kind but an online one):
 // - tomorrow's gift: the day's first race puts one up, shown on its results card and good on the next UTC
-//   day only, taken from the title (src/view/giftPage.ts) the next time the game is opened. It grows with the
+//   day only, taken from the title (src/view/backPage.ts) the next time the game is opened. It grows with the
 //   stage (the day multiplier) and with the streak it rides on (src/rewards.ts `visit`, the mend's days
 //   included), so it comes every day and is never a one-off. A day missed loses it; the next race gives a new one.
 // - the day's three races: the third finished race of the UTC day pays, once a day.
@@ -136,3 +136,6 @@ export function raceDay(save: Save, day: number, kind: RaceKind): DayOut {
   if (out.gift) funnel.event('gift_offer', { cash: out.gift.cash, n: out.gift.n, races: Math.min(save.races, 999) });
   return out;
 }
+
+/** Whole hours (at least 1) until the next UTC day, when the gift opens. */
+export const hoursToTomorrow = (now: number): number => 24 - (Math.floor(now / 3_600_000) % 24);

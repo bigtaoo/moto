@@ -1,5 +1,5 @@
 // The headless smoke test (S03; T03 split it into scripts/smoke/ and gave it the screens S11–S17 added):
-// the built game in headless Chrome, on a fake clock the script steps itself, in ten runs that each load
+// the built game in headless Chrome, on a fake clock the script steps itself, in runs that each load
 // the game afresh with a save of their own --
 //
 //   veteran    a veteran's race, its results, the garage, every door on the title card, the three side
@@ -15,6 +15,7 @@
 //   saveFail   storage that refuses the save for two races, then takes it (X01)
 //   offline    no relay answers: the More page has no online door (T17)
 //   online     a relay of our own, and one race on it between this desktop and a phone (T17)
+//   back       three races, the look ahead at tomorrow, and the day after: the return page pays once (P05)
 //   dare       a friend's challenge link: the line that carries it, and the card it opens (§3.3.177)
 //
 // It fails if the page throws, logs an error, misses a screen it should reach, or draws an all-black canvas.
@@ -37,6 +38,7 @@ import { offline, online } from './smoke/online.mjs';
 import { event } from './smoke/event.mjs';
 import { dare } from './smoke/dare.mjs';
 import { news } from './smoke/news.mjs';
+import { back } from './smoke/back.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (name) => {
@@ -46,7 +48,7 @@ const flag = (name) => {
 const DIR = resolve(argv[0] && !argv[0].startsWith('--') ? argv[0] : 'dist');
 const SHOTS = flag('shots') ? resolve(flag('shots')) : '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const RUNS = { veteran, screens, store, fresh, portrait, event, blocked, saveFail, offline, online, dare, news };
+const RUNS = { veteran, screens, store, fresh, portrait, event, blocked, saveFail, offline, online, dare, news, back };
 const only = flag('only');
 if (only && !RUNS[only]) {
   console.error(`no run called ${only} (${Object.keys(RUNS).join(', ')})`);

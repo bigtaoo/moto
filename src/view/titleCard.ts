@@ -16,7 +16,7 @@ import { stageName } from '../names';
 import type { Save } from '../meta';
 import type { Unlocked } from '../rewards';
 import type { Free } from '../free';
-import { welcomeCheck, giftCheck } from './liveSlot';
+import { backCheck } from './liveSlot';
 import { saveMark } from './saveMark';
 
 export interface TitleCardActions {
@@ -134,6 +134,5 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   // quietly, so the tap finds it there; X04: and it says on the Race sign that the clock is held
   if (save.races > 0) void lobbyCode(false).then((m) => m?.refillLobby(save, on, redraw));
   if (labOpen(save)) void labDot(save, info);
-  welcomeCheck(save, on.app, redraw);
-  giftCheck(save, on.app, redraw); // S19: tomorrow's gift, on the day it is good
+  backCheck(save, on.app, redraw, on.onTitle); // P05: what waited for them, once a day
 }

@@ -54,7 +54,6 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   trkPtsShort: 'điểm vé mùa',
   wbTitle: 'Chào mừng trở lại',
   wbAway: 'Bạn đã vắng {n} ngày. Tặng bạn một món quà.',
-  wbGoal: 'Mục tiêu',
   wbGoalLine: 'Đua {n} cuộc trong {d} ngày',
   wbGoalRow: 'Mục tiêu trở lại',
   wbTake: 'Lên đường',

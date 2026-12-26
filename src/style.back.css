@@ -1,0 +1,39 @@
+/* P05: the return page and the look ahead at it (src/view/backPage.ts), on top of the gift's box and its landscape grid
+   (style.gift.css). The rows with something to take stand over the button, the day's news under it. */
+.bkrows { display: flex; flex-direction: column; }
+.bkpage .dc.wk { flex-wrap: wrap; column-gap: 8px; }
+.bkpage .dc.wk > span { flex: 1 1 0; min-width: 0; gap: 0; text-align: left; overflow-wrap: anywhere; }
+.bkpage .dc.wk > span > small { font-size: 12px; opacity: 0.8; }
+.bkpage .dc.wk > b { white-space: nowrap; }
+.bkpage .bktwice { min-height: 44px; }
+.bkpage .bkidle.got { color: var(--green); }
+.bkday { margin-top: 8px; padding-top: 4px; border-top: 2px dashed var(--mute); }
+.bknote { margin: 6px 0 0; font-size: 12px; font-weight: 700; }
+/* what the league's place gives: the crates of its own page, at the size of a row */
+.bkprize { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; }
+.bkprize > b { font-size: 14px; }
+.bkprize i.crate { width: 84px; margin: 16px -46px -26px 0; transform: scale(0.45); transform-origin: 0 0; }
+.bkpage .wbgift p { text-align: center; }
+/* the one button is on the first screen however many rows there are: it waits at the page's lower edge until its own
+   place under them has scrolled up to it */
+.bkpage .pbody > .wbtake { position: sticky; bottom: 4px; z-index: 1; }
+/* a short phone held upright, on the day the league's week pays: its crates have the box's place, or the button hid them */
+@media (orientation: portrait) and (max-height: 720px) {
+  .bkpage .pbody:has(.bkprize) > .wbgift > .gbox { display: none; }
+}
+/* a short landscape phone: the box, the sum and the button in the left column, every row in the right one */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bkpage .pbody { grid-template-rows: auto 1fr; }
+  .bkpage .pbody > .bkrows { grid-column: 2; grid-row: 1; }
+  .bkpage .pbody > .bkrows.bkday { grid-row: 2; }
+  /* the left column stays while the rows scroll; a line of words takes the box's place, there is no room for both */
+  .bkpage .pbody > .wbgift { position: sticky; top: 0; align-self: start; }
+  .bkpage .pbody > .wbgift.bksaid > .gbox { display: none; }
+  .bkpage .pbody > .wbtake { grid-column: 1; grid-row: 1 / -1; align-self: end; }
+}
+/* the shortest phones on their side: the sum over the button, whatever the words are; no room for the box */
+@media (orientation: landscape) and (max-height: 300px) {
+  .bkpage .pbody > .wbgift > .gbox { display: none; }
+  .bkpage .wbgift p { margin: 0; font-size: 13px; line-height: 1.2; }
+  .bkpage .wbgift > b { font-size: 22px; line-height: 1.1; }
+}

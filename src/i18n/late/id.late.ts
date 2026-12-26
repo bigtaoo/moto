@@ -443,5 +443,9 @@ export const LATE: LateTable = {
   // X02: the cover while the lab loads; a race paid without it
   labWait: 'Lab Tabrak sedang dimuat…',
   labBase: 'Lab Tabrak gagal dimuat: balapan ini hanya memberi hadiah dasar.',
+  // P05: the return page and the look ahead at it (src/view/backPage.ts)
+  bkAll: 'Ambil semua',
+  bkDaily: 'Tantangan harian baru',
+  tmrLook: 'Yang menanti besok',
   ...NOTES,
 };

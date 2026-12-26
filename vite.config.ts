@@ -91,13 +91,12 @@ export default defineConfig({
               test: /[\\/]src[\\/]view[\\/](liveMore|eventPage)\.ts$/,
               includeDependenciesRecursively: false,
             },
-            // §3.3.174: the welcome back with its page, and the store's three modules, load together.
-            // §3.3.177: the streak gift's page and what both pages pay out with (liveTake) go in with the
-            // welcome back: the title card fetches one or the other from the same place (src/view/liveSlot.ts)
-            // and each imported the other's chunk already; 0.6 kB less, which paid for the challenge card
+            // P05: what a race and the More page pay by (the season's score, the welcome back, the ad's double) load
+            // together, and the return page, which needs them too, is a chunk of its own that no race fetches.
+            // §3.3.174: so do the store's three modules
             {
-              name: 'welcome',
-              test: /[\\/]src[\\/](view[\\/])?(welcomePage|welcome|giftPage|liveTake)\.ts$/,
+              name: 'season',
+              test: /[\\/]src[\\/](season|welcome|liveTake)\.ts$/,
               includeDependenciesRecursively: false,
             },
             {

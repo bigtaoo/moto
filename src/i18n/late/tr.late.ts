@@ -442,5 +442,9 @@ export const LATE: LateTable = {
   // X02: the cover while the lab loads; a race paid without it
   labWait: 'Çarpışma laboratuvarı yükleniyor…',
   labBase: 'Çarpışma laboratuvarı yüklenemedi: Bu yarış yalnızca temel ödülü verir.',
+  // P05: the return page and the look ahead at it (src/view/backPage.ts)
+  bkAll: 'Hepsini al',
+  bkDaily: 'Yeni günlük görevler',
+  tmrLook: 'Yarın seni ne bekliyor',
   ...NOTES,
 };

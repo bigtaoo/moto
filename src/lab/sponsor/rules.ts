@@ -85,9 +85,9 @@ function settle(save: LabSave, f: Finish): Note {
   return note;
 }
 
-/** Empty the purse, from the lobby or the page. What it paid. */
-export function take(save: LabSave, twice = false): number {
-  const now = gameNow();
+/** Empty the purse, from the lobby or the page, or as it stood at `now` (P05: the return page pays what it showed;
+ *  what came in since stays in it). What it paid. */
+export function take(save: LabSave, twice = false, now = gameNow()): number {
   const more = idleMore(save, now);
   const { hours } = purse(save, now, more);
   const cash = takePurse(save, now, more, twice);

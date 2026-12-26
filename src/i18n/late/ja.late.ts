@@ -440,5 +440,9 @@ export const LATE: LateTable = {
   // X02: the cover while the lab loads; a race paid without it
   labWait: '衝突研究所を読み込み中…',
   labBase: '衝突研究所を読み込めなかったため、このレースは基本報酬のみです。',
+  // P05: the return page and the look ahead at it (src/view/backPage.ts)
+  bkAll: 'すべて受け取る',
+  bkDaily: '新しいデイリーチャレンジ',
+  tmrLook: '明日のお楽しみ',
   ...NOTES,
 };

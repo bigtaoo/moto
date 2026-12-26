@@ -54,7 +54,6 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   trkPtsShort: 'очк. пропуска',
   wbTitle: 'С возвращением',
   wbAway: 'Тебя не было {n} {n|день|дня|дней}. Вот подарок.',
-  wbGoal: 'Твоя цель',
   wbGoalLine: '{n} {n|гонка|гонки|гонок} за {d} {d|день|дня|дней}',
   wbGoalRow: 'Цель возвращения',
   wbTake: 'Поехали',

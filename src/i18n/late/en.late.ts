@@ -440,6 +440,10 @@ export const LATE_EN = {
   // X02: the cover while the lab loads; a race paid without it
   labWait: 'The Crash Lab is loading…',
   labBase: 'The Crash Lab did not load, so this race pays its basic prize only.',
+  // P05: the return page and the look ahead at it (src/view/backPage.ts)
+  bkAll: 'Take all',
+  bkDaily: 'New daily challenges',
+  tmrLook: "What's waiting tomorrow",
   ...NOTES_EN,
 };
 

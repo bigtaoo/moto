@@ -443,5 +443,9 @@ export const LATE: LateTable = {
   // X02: the cover while the lab loads; a race paid without it
   labWait: 'Il Crash Lab si sta caricando…',
   labBase: 'Il Crash Lab non è stato caricato: questa gara paga solo il premio base.',
+  // P05: the return page and the look ahead at it (src/view/backPage.ts)
+  bkAll: 'Ritira tutto',
+  bkDaily: 'Nuove sfide del giorno',
+  tmrLook: 'Cosa ti aspetta domani',
   ...NOTES,
 };

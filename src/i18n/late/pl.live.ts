@@ -54,7 +54,6 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   trkPtsShort: 'pkt karnetu',
   wbTitle: 'Witaj z powrotem',
   wbAway: 'Nie było cię {n} dni. Oto prezent.',
-  wbGoal: 'Twój cel',
   wbGoalLine: '{n} {n|wyścig|wyścigi|wyścigów} w {d} {d|dzień|dni|dni}',
   wbGoalRow: 'Cel powrotu',
   wbTake: 'Jedziemy',

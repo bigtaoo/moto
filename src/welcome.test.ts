@@ -114,4 +114,19 @@ describe('the welcome back', () => {
     expect(dayOf(back)).toBe(dayOf(MON));
     expect(visit(s, back, 1)).toBeNull();
   });
+
+  it('a race run before the title was seen leaves the day to the title (P05)', () => {
+    const s = at(20);
+    visit(s, MON, 1);
+    const t = MON + 3 * DAY;
+    backRace(s, t, 1);
+    expect(liveOf(s, t).vis).toBe(dayOf(MON));
+    expect(visit(s, t, 1)?.cash).toBe(WB_CASH);
+    // who is too new for the welcome back, or was never seen, has the race note it
+    for (const n of [at(2), at(20)]) {
+      if (n.races === 2) liveOf(n, MON).vis = dayOf(MON);
+      backRace(n, t, 1);
+      expect(liveOf(n, t).vis).toBe(dayOf(t));
+    }
+  });
 });

@@ -54,7 +54,6 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   trkPtsShort: 'แต้มพาส',
   wbTitle: 'ยินดีต้อนรับกลับ',
   wbAway: 'คุณหายไป {n} วัน นี่คือของขวัญ',
-  wbGoal: 'เป้าหมายของคุณ',
   wbGoalLine: 'แข่ง {n} ครั้งใน {d} วัน',
   wbGoalRow: 'เป้าหมายต้อนรับกลับ',
   wbTake: 'ไปกันเลย',

@@ -440,5 +440,9 @@ export const LATE: LateTable = {
   // X02: the cover while the lab loads; a race paid without it
   labWait: '충돌 연구소를 불러오는 중…',
   labBase: '충돌 연구소를 불러오지 못해 이번 레이스는 기본 보상만 지급됩니다.',
+  // P05: the return page and the look ahead at it (src/view/backPage.ts)
+  bkAll: '모두 받기',
+  bkDaily: '새 일일 도전',
+  tmrLook: '내일 기다리는 것',
   ...NOTES,
 };

@@ -6,13 +6,9 @@ import { icon } from './icons';
 import { money } from '../i18n';
 import { tl } from '../i18n/late';
 import { gameNow } from '../clock';
-import { DAY_RACES, type DayOut } from '../tomorrow';
+import { event } from '../funnel';
+import { DAY_RACES, type DayOut, hoursToTomorrow } from '../tomorrow';
 import '../style.day.css';
-
-const DAY_MS = 86_400_000;
-
-/** Whole hours (at least 1) until the next UTC day, when the gift opens. */
-export const hoursToTomorrow = (now: number): number => Math.max(1, Math.ceil((DAY_MS - (now % DAY_MS)) / 3_600_000));
 
 /** The gift block's html for `d` ('' when this race put none up). */
 function giftHtml(d: DayOut, now: number): string {
@@ -50,4 +46,28 @@ export function addDay(card: HTMLElement, d: DayOut | undefined): void {
   const tiles = card.querySelector('.acts > .tiles');
   if (gift) tiles?.insertAdjacentHTML('beforebegin', `<div class="dayside">${gift}</div>`);
   if (goal) tiles?.insertAdjacentHTML('afterend', `<div class="dayside">${goal}</div>`);
+}
+
+/** P05: the races of any kind this page load has shown a card for (a card drawn again is the same race), and whether the
+ *  line has been reported. */
+const ridden = new WeakSet<DayOut>();
+let here = 0;
+let told = false;
+/** The line is on the cards from this race of the session on. */
+export const LOOK_FROM = 3;
+
+/** P05: "what's waiting tomorrow", a line that opens the look ahead (src/view/backPage.ts `ahead`). The cup card has it
+ *  twice and shows one (style.day.css): under the lab's rows, or on a short landscape phone in the row of plates. */
+export function addTomorrow(card: HTMLElement, d: DayOut | undefined, open: () => void): void {
+  if (d && !ridden.has(d)) {
+    ridden.add(d);
+    here++;
+  }
+  if (here < LOOK_FROM) return;
+  const html = `<button class="tmrgo">${icon('star')}<span>${tl('tmrLook')}</span>${icon('right')}</button>`;
+  for (const at of ['.dayrow', '.side', '.acts']) card.querySelector(at)?.insertAdjacentHTML('beforeend', html);
+  for (const b of card.querySelectorAll<HTMLButtonElement>('.tmrgo')) b.onclick = open;
+  if (told) return;
+  told = true;
+  event('tmr_see', { n: here });
 }

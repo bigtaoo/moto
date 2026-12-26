@@ -53,7 +53,6 @@ export const LIVE: Record<keyof typeof LIVE_EN, string> = {
   trkPtsShort: '进度轨积分',
   wbTitle: '欢迎回来',
   wbAway: '你离开了 {n} 天，送你一份礼物。',
-  wbGoal: '你的目标',
   wbGoalLine: '{d} 天内跑 {n} 场比赛',
   wbGoalRow: '回归目标',
   wbTake: '出发',
