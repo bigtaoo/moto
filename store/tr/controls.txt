@@ -1,3 +1,4 @@
-Dokunmatik: yön vermek için sola ve sağa sürükle, tokat atmak için dokun.
-Klavye: yön için sol/sağ ok veya A/D, vurmak için Boşluk veya J, fren için aşağı ok veya S, duraklatmak için P.
-Fare: yön vermek için sürükle, vurmak için tıkla.
+Dokunmatik: yön vermek için sola ve sağa sürükle, vurmak için dokun, dev yumruk için kıpırdatmadan basılı tut. FREN ve ALAY ekrandaki düğmelerdir.
+Klavye: yön için sol/sağ ok veya A/D, vurmak için Boşluk veya J (dev yumruk için basılı tut), fren için aşağı ok veya S, alay etmek için T, duraklatmak için P.
+Fare: yön vermek için sürükle, vurmak için tıkla, dev yumruk için kıpırdatmadan basılı tut.
+Oyun kumandası: yön için çubuk veya yön tuşları, vurmak için A (dev yumruk için basılı tut), fren için X veya tetik, alay etmek için B, duraklatmak için Start.

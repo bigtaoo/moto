@@ -6,14 +6,18 @@ what it wants that we do not have yet.
 
 ## Texts
 
-`<lang>/` holds one file per field, UTF-8. The languages are the seven the game is translated into: en, ru, es, pt, tr, de, fr.
+`<lang>/` holds one file per field, UTF-8, in each of the fifteen languages the game speaks (`CODES` in
+`src/i18n/index.ts`): en, zh, de, fr, es, it, pt, pl, ru, ja, ko, vi, tr, th, id. Rewritten in P02 (2026-12-26) for the
+rides, the roads and the lab of round three. `scripts/storeText.test.ts` goes red when a number, a key or a name in
+them no longer matches the code, when a language or a file is missing, or when a short description is too long. No
+native speaker has read the fourteen translations.
 
 | File | Field |
 |---|---|
 | `name.txt` | Title: `Dummy Brawl` in every language, the same as the in-game logo (Playgama 3.5.1) |
-| `short_description.txt` | One sentence, under 120 characters |
-| `description.txt` | The full description: the hook, five feature lines, the race length |
-| `controls.txt` | Touch, keyboard and mouse controls, as the game implements them (`src/view/input.ts`) |
+| `short_description.txt` | One sentence, at most 120 characters |
+| `description.txt` | The full description: the hook, seven feature lines, the race length |
+| `controls.txt` | Touch, keyboard, mouse and gamepad controls, as the game implements them (`src/view/input.ts`) |
 
 ## Covers
 
@@ -55,30 +59,36 @@ glance what the game is, which is dummies knocking each other off silly vehicles
 
 ## Screenshots
 
-`screenshots/` has nine real frames with the HUD: five landscape at 1920x1080 and four portrait at 1080x1920, one per road. The bot drove each race.
+`screenshots/` has nine real frames: five landscape at 1920x1080 and four portrait at 1080x1920. Seven are races the bot drove, with the HUD; two are pages of the crash lab. All in English. The 2026-12-26 re-shoot ([§3.3.248](../docs/轮次/3.3.241-250.md)) replaced all nine, under new names, to show the lab, four of the five new roads and the new rides:
 
-R1 ([§3.3.106](../docs/轮次/3.3.101-110.md), 2026-12-09) re-shot all nine, and the four covers from the same staged moment, so they show the wave-1 look: curves and hills, each road's sky and landmarks, weather, speed lines and skid marks. Same file names and sizes.
+| File | Road or page | Ride | Time of day | Moment |
+|---|---|---|---|---|
+| `landscape_1_meadow` | Rookie Meadow | Test Scooter | noon | A slap lands on a rival by the wall, comic star on the hit |
+| `landscape_2_funfair` | Dizzy Funfair | Inflatable Duck | noon | A dodgem comes past under the big wheel and the striped tent |
+| `landscape_3_harbour` | Crane Harbour | Hospital Bed | dusk | COUNTER! in a pack of four, a red car alongside, containers and a crane behind |
+| `landscape_4_lab` | The crash lab's front page | | | All fifteen departments, sponsor money to take, what to spend on next |
+| `landscape_5_airport` | Runway Nine | Luggage Trolley | noon | TRIPPED ON YOUR LUGGAGE! +$100, a rival thrown over a cement truck |
+| `portrait_1_meadow` | Rookie Meadow | Test Scooter | noon | A fight of five: one rider down, a bat coming in from the right |
+| `portrait_2_carpark` | Trolley Park | Shopping Cart | noon | INTO TRAFFIC! +$100 between two cars |
+| `portrait_3_lab` | The Workshop, in the crash lab | | | The shopping cart, ready for its fifth star |
+| `portrait_4_snow` | Frost Pass | Bumper Car | noon | INTO THE WALL! +$100 and a 3x KO chain |
 
-R5 ([§3.3.130](../docs/轮次/3.3.121-130.md), 2026-12-14) re-shot all nine for round two's time of day and camera moves.
+To make them again:
 
-The 2026-12-22 re-shoot ([§3.3.173](../docs/轮次/3.3.171-180.md)) took all nine again with the same script and settings, for the road-sign HUD (U01–U08) and the polish of §3.3.161–172. Each road and time of day is the one R5 used:
+```
+npm run build
+node scripts/store_shots.mjs dist                  all nine, into store/screenshots/, about a minute
+node scripts/store_shots.mjs dist --only L2,P3     some of them
+node scripts/store_shots.mjs dist --scout <dir>    a frame every 2.5 s of each race, to pick a moment
+node scripts/store_shots.mjs dist --scout <dir> --near   every 0.2 s round the moment picked
+```
 
-| File | Road, cup race | Time of day | Moment |
-|---|---|---|---|
-| `landscape_1_meadow_ko` | Rookie Meadow, race 1 | noon | Bat KO by the windmill, comic star on the hit |
-| `landscape_2_desert_pan` | Dust Bowl, race 3 | dusk | Two KOs at once under the low sun, two stars |
-| `landscape_3_autumn_brawl` | Maple Run, race 2 | morning | INTO TRAFFIC +$100, four riders thrown about among the cars, leaves falling |
-| `landscape_4_snow_knockoff` | Frost Pass, race 4 | night | Frying-pan KO into a 2x chain in the headlights, snow falling |
-| `landscape_5_dusk_traffic` | Neon Coast, race 1 | dusk | DODGED and KO between two cars, sun on the sea |
-| `portrait_1_meadow_ko` | Rookie Meadow, race 1 | noon | The same bat KO, portrait |
-| `portrait_2_desert_ko` | Dust Bowl, race 4 | night | KO by the street lamps, the rival flying off in a star |
-| `portrait_3_snow` | Frost Pass, race 1 | noon | INTO TRAFFIC +$100, a rival thrown onto a pickup |
-| `portrait_4_dusk_traffic` | Neon Coast, race 2 | night | KO beside the police car among headlights |
+- The same build gives the same pictures. Of two runs on 2026-12-26 seven files were identical byte for byte; the other two differed in 4 and 40 pixels, by one step of 255, which is the graphics card's rounding.
+- `SHOTS` at the top of the script says which road, ride, time of day and second each picture is. A race that starts on another road than the one named stops the script.
+- The lab pages, and the races of class C and up, use the save of a player the growth model has played for 40 or 60 hours (`scripts/ui_audit/lives.ts`). A change to the economy changes the numbers in those pictures, and a change to `src/sim` can change what happens at the chosen second: look at them again after either.
+- Look at each one at full size, and at 448 pixels wide, which is about what the catalog shows.
 
-They come from `scripts/store_shots.mjs`, which seeds the save's `cup.race` and `div`, lets the bot drive, and keeps a frame every
-2.5 s of race time. The first 5 s are left out because of the Playgama logo. The covers were left as they are,
-because the staged meadow at noon is the time of day a new player sees in race 1. The trailer was left too: its
-moments still play the same, and the hover trailer does not reach the catalog anyway.
+Earlier sets: [§3.3.106](../docs/轮次/3.3.101-110.md) (2026-12-09), [§3.3.130](../docs/轮次/3.3.121-130.md) (12-14), [§3.3.173](../docs/轮次/3.3.171-180.md) (12-22, the one on Playgama now). The covers and the trailers were left as they are: the staged meadow still looks like the game, and it is the road a new player sees first.
 
 ## Trailers
 
@@ -97,3 +107,36 @@ moments still play the same, and the hover trailer does not reach the catalog an
   - Dummy Brawl is already live in the catalog, so a console submit is auto-reviewed and published within seconds. It never reaches a moderator, and the trailer did not reach the catalog on 11-30.
   - A catalog update (`send_playgama_catalog_update`) does not carry the trailer either. Worse, it counts as the last submit, which locks the console's submit until the form changes again.
   - So upload the trailer and submit it before any catalog update. If it still does not show, ask Playgama support.
+
+## Putting it on Playgama (R12)
+
+Nothing here has been uploaded. The form was read, not changed, on 2026-12-26: it holds one title, one description and
+one how-to-play text, all in English, and has no place for the other languages. `store/<lang>/` for the other fourteen
+is kept for a platform that asks for them; if the console turns out to have a field per language, that is where they go
+(to be checked by whoever has the console open).
+
+Each step below changes the listing, so ask the user first, as the R12 card says.
+
+1. **Texts.** With `update_application_form`, or by hand in the console:
+
+   | Field of the form | From |
+   |---|---|
+   | Title (`title`) | `en/name.txt`; it already says this |
+   | Description (`description`) | the whole of `en/description.txt`. What is there now says six rides, five roads, and "back on your scooter a second later", which is not true |
+   | How to play (`howToPlayText`) | the sentence below, then the whole of `en/controls.txt`. The field asks for the aim of the game as well as the keys |
+   | Languages (`supportedLanguages`) | nothing to do. All sixteen codes are ticked: our fifteen languages, with Portuguese under two codes, `PT_PT` and `PT_BR` |
+   | Story (`story`), category, engine, devices, orientation | leave |
+
+   > Finish a cup in the top three to move up a division. Knock rivals off on the way for cash: slap them, shove them
+   > into traffic, or land on them off a ramp.
+
+   `short_description.txt` has no field on this form. It is for a platform that asks for one line.
+2. **Screenshots.** Upload the nine in the order `landscape_1` to `landscape_5`, then `portrait_1` to `portrait_4`, all
+   to the one Screenshots field: `start_media_upload` with kind `screenshot`, the PUT, then `confirm_media_upload`. The
+   tools can only add. The user then deletes the nine of 2026-12-23 in the console by hand; the list of their ids is in
+   the 12-23 19:08 row of [发布记录](../docs/发布记录.md).
+3. **Covers and videos.** Nothing: the ones in the form stay.
+4. **Send it.** `send_playgama_catalog_update` with the new build, after the user's yes to that question alone. It goes
+   to every player at once. Texts and pictures saved in the form go along with it.
+5. The catalog keeps old pictures: 28 were counted on 12-23, although the form had nine. Deleting them from the form does
+   not take them off the game page, and no tool here does; only Playgama can.

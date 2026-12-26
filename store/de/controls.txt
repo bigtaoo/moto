@@ -1,3 +1,4 @@
-Touch: nach links und rechts ziehen zum Lenken, tippen für eine Ohrfeige.
-Tastatur: Pfeil links/rechts oder A/D zum Lenken, Leertaste oder J zum Schlagen, Pfeil runter oder S zum Bremsen, P für Pause.
-Maus: ziehen zum Lenken, klicken zum Schlagen.
+Touch: nach links und rechts ziehen zum Lenken, tippen zum Schlagen, still gedrückt halten für einen Schwinger. BREMSE und HÖHNEN sind Knöpfe auf dem Bildschirm.
+Tastatur: Pfeil links/rechts oder A/D zum Lenken, Leertaste oder J zum Schlagen (halten für einen Schwinger), Pfeil runter oder S zum Bremsen, T zum Höhnen, P für Pause.
+Maus: ziehen zum Lenken, klicken zum Schlagen, still gedrückt halten für einen Schwinger.
+Gamepad: Stick oder Steuerkreuz zum Lenken, A zum Schlagen (halten für einen Schwinger), X oder eine Schultertaste zum Bremsen, B zum Höhnen, Start für Pause.

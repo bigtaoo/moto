@@ -1,3 +1,4 @@
-Táctil: arrastra a izquierda y derecha para girar, toca para dar un bofetón.
-Teclado: flechas izquierda/derecha o A/D para girar, Espacio o J para golpear, flecha abajo o S para frenar, P para pausar.
-Ratón: arrastra para girar, haz clic para golpear.
+Táctil: arrastra a izquierda y derecha para girar, toca para golpear, mantén pulsado sin moverte para un golpazo. FRENO y BURLA son botones en la pantalla.
+Teclado: flechas izquierda/derecha o A/D para girar, Espacio o J para golpear (mantén para un golpazo), flecha abajo o S para frenar, T para burlarte, P para pausar.
+Ratón: arrastra para girar, haz clic para golpear, mantén pulsado sin moverte para un golpazo.
+Mando: stick o cruceta para girar, A para golpear (mantén para un golpazo), X o un gatillo para frenar, B para burlarte, Start para pausar.
