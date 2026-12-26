@@ -8,7 +8,7 @@ import type { LabSave } from '../../lab/core/dept';
 import { rewardedReady, showRewarded } from '../../platform';
 
 /** Whether the button for `slot` can be there: an ad is ready, and today's cap is not spent. */
-export const adOpen = (save: LabSave, slot: LabAd): boolean => rewardedReady() && labAdLeft(save, slot);
+export const adOpen = (save: LabSave, slot: LabAd): boolean => rewardedReady(slot) && labAdLeft(save, slot);
 
 const offered = new Set<LabAd>();
 /** The button is on the page. `ad_offer` goes out once a session a slot, as src/adSlots.ts does; from here, because the

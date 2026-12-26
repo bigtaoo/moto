@@ -67,7 +67,7 @@ export function closeLobby(): void {
 
 /** The streak's double-up ad is on offer today. */
 const adUp = (save: Save): boolean =>
-  !save.streak.doubled && save.streak.pay > 0 && save.streak.day === today() && platform.rewardedReady();
+  !save.streak.doubled && save.streak.pay > 0 && save.streak.day === today() && platform.rewardedReady('streak_double');
 
 /** The departments: what the player has, and a plate for each door that is open. */
 function deptParts(l: Lab, save: Save): string {

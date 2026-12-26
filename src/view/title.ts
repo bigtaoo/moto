@@ -14,6 +14,7 @@ import { payOn } from '../platform';
 import { selling } from '../storeShelf';
 import { labOpen } from '../opens';
 import { examDue } from '../rebirthRule';
+import { deptOn } from '../remote';
 import { sysName } from './sysNames';
 import { bookHas, dailyTile, freshSys, todayPick, weekLeft } from './titleRules';
 
@@ -46,7 +47,7 @@ function today(save: Save): string {
 
 /** G10: the licence exam, on the card from the moment it is due (src/rebirthRule.ts). */
 const examButton = (save: Save): string =>
-  examDue(save)
+  examDue(save) && deptOn('licence')
     ? `<button class="shift examgo has"><span>${icon('up')} ${t('rbTitle')}</span><small>${t('rbTitleTip')}</small></button>`
     : '';
 

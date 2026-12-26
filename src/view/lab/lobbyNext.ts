@@ -14,6 +14,7 @@ import { power } from '../../lab/core/power';
 import type { Lab } from '../../lab/core/run';
 import type { Save } from '../../meta';
 import { DEPT_AT } from '../../opens';
+import { deptOn } from '../../remote';
 import { icon } from '../icons';
 import { deptIcon } from './deptIcons';
 import { price } from './gapRow';
@@ -53,8 +54,9 @@ export function tour(
 /** The race that opens the next door, or 0 when no more will by a count of races (the licence and the training ground
  *  go by rules of their own). */
 export function nextDoor(races: number): number {
-  const at = Object.values(DEPT_AT).filter((n) => n > races);
-  return at.length ? Math.min(...at) : 0;
+  const at = (Object.keys(DEPT_AT) as DeptId[]).filter(deptOn).map((id) => DEPT_AT[id] ?? 0);
+  const next = at.filter((n) => n > races);
+  return next.length ? Math.min(...next) : 0;
 }
 
 /** The step to spend on next: the first way up that takes cash and is in reach, or else the first of any. */

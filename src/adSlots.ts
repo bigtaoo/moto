@@ -25,7 +25,7 @@ export const CAP: Record<Slot, number> = { daily_swap: 1, week_step: 1, free_tun
 export const usedToday = (save: Save, slot: Slot): number => adsToday(save, slot);
 
 /** Whether to draw `slot`'s button at all: an ad can be shown and today's cap is not spent. */
-export const slotOpen = (save: Save, slot: Slot): boolean => rewardedReady() && usedToday(save, slot) < CAP[slot];
+export const slotOpen = (save: Save, slot: Slot): boolean => rewardedReady(slot) && usedToday(save, slot) < CAP[slot];
 
 /** `ad_offer` once a session per slot: a page redraws after every tap, and an offer is an offer. */
 const offered = new Set<Slot>();
@@ -41,7 +41,8 @@ export function offer(slot: Slot): void {
  * nothing, and the caller just redraws.
  */
 export async function watch(save: Save, slot: Slot, grant: () => boolean): Promise<boolean> {
-  if (!slotOpen(save, slot)) return false;
+  // P13: not `slotOpen`: a slot switched off since its button was drawn still pays
+  if (!rewardedReady() || usedToday(save, slot) >= CAP[slot]) return false;
   const ok = await showRewarded(slot).catch(() => false);
   if (!ok) return false;
   if (usedToday(save, slot) >= CAP[slot] || !grant()) return false;

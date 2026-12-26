@@ -159,7 +159,7 @@ export function settleWorld(save: Save, w: World, falls: number, bare?: boolean)
     mutator: extra ? w.mutator : null,
     pit: s.pit,
     // T13: and only while today's cap on it is not spent (src/adCap.ts)
-    double: s.earned > 0 && platform.rewardedReady() && doubleLeft(save, 'double_cash') ? s.earned : 0,
+    double: s.earned > 0 && platform.rewardedReady('double_cash') && doubleLeft(save, 'double_cash') ? s.earned : 0,
     doubled: false,
     day,
     lab,

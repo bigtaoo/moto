@@ -16,6 +16,7 @@ import { lab } from '../../lab/core/run';
 import type { Save } from '../../meta';
 import { stageName } from '../../names';
 import { DEPT_AT } from '../../opens';
+import { deptOn } from '../../remote';
 import { rideName } from '../../rideText';
 import { WEAPON } from '../../sim/config';
 import { VEHICLES } from '../../sim/ladder';
@@ -62,7 +63,7 @@ export function row(x: News, save: Save, gear: Gear | null): Row {
   const dept = 'dept' in x;
   const goods = !dept && x.goods ? named(x.goods, gear) : [];
   const go = dept ? x.dept : x.go;
-  const there = !!go && !!lab.shell(go)?.page && lab.open(save, go, now);
+  const there = !!go && deptOn(go) && !!lab.shell(go)?.page && lab.open(save, go, now);
   const open = dept ? there : goods.length === 0 || goods.some((g) => g.cls <= save.reborn);
   const art = dept ? deptIcon(x.dept) : icon(x.icon);
   const name = dept ? w(x.dept as LobbyKey) : x.name === 'dareMe' ? tl(x.name) : w(x.name);
@@ -83,7 +84,9 @@ export function newsBody(save: Save, gear: Gear | null): string {
   const part = (rows: Row[], head: LobbyKey): string =>
     rows.length ? `<div class="cuphead">${w(head)}</div>${rows.map((r) => r.html).join('')}` : '';
   return NEWS.map((v) => {
-    const rows = v.news.map((x) => row(x, save, gear));
+    // P13: a department switched off is no news: neither a way in nor a race that opens it
+    const rows = v.news.filter((x) => !('dept' in x) || deptOn(x.dept)).map((x) => row(x, save, gear));
+    if (!rows.length) return '';
     return `<p class="nwver">${w(v.name)}</p>${part(
       rows.filter((r) => r.open),
       'nwOpen',

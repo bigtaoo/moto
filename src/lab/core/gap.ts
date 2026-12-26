@@ -2,6 +2,7 @@
 // results card (src/view/lab/gapRow.ts). Pure, so the card can be drawn as often as it likes.
 
 import type { Save } from '../../meta';
+import { deptOn } from '../../remote';
 import type { DeptId, RaceKind, Step } from './dept';
 import { asked, power } from './power';
 import type { Lab } from './run';
@@ -50,7 +51,7 @@ export function waysOf(lab: Lab, save: Save, now: number): Way[] {
   const mine = power(lab, save, now);
   return lab
     .steps(save, now)
-    .filter(({ step }) => step.open)
+    .filter(({ id, step }) => step.open && deptOn(id)) // P13: nothing to spend on behind a door that is switched off
     .map(({ id, step }): Way => {
       return {
         id,

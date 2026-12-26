@@ -15,6 +15,7 @@ import { stageName } from '../names';
 import { rideBlurb, rideName, rideOpens, knackText } from '../rideText';
 import { UP_NAMES, stopPick, stopStack, tuneOpen, type GarageActions, type Tab } from './garage';
 import { isOpen } from '../opens';
+import { deptOn } from '../remote';
 import type { Save } from '../meta';
 import { pitHtml, bindPit } from './pitTab';
 import { tl, lateReady, loadLate, type LateKey } from '../i18n/late';
@@ -271,7 +272,7 @@ export class Garage {
     // prices carry in the pit) instead of the words, which stay on as the plates' names
     const purses = `<div class="gpurse"><b title="${t('cash')}">${money(save.cash)}</b>${isOpen(save, 'looks') ? `<b class="sh" title="${tl('showCash')}">${money(save.show)}</b>` : ''}</div>`;
     // G10: the way to the licence office from the last season on, and the class past D beside the name
-    const legend = save.tier === TIERS.length - 1 || save.reborn > 0;
+    const legend = (save.tier === TIERS.length - 1 || save.reborn > 0) && deptOn('licence');
     // in the class's metal from the third on (src/rebirthGifts.ts)
     const badge =
       save.reborn > 0 ? `<span class="rbadge m-${metalOf(save.reborn)}">${classLetter(save.reborn)}</span>` : '';

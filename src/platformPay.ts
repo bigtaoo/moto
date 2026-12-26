@@ -17,6 +17,7 @@ import { payHost } from './platform';
 import * as funnel from './funnel';
 import { storeSave, type Save } from './meta';
 import { STARTER, keepPaid, packCash } from './paidGoods';
+import { productOn } from './remote';
 import { check, owe, recheck, refused, type Check } from './payCheck';
 import { fromReceipt, isKnown, keysOf, payOnce, settled, sign } from './payBook';
 
@@ -133,7 +134,7 @@ const checked = (c: Check): { check?: Check } => (c === 'none' ? {} : { check: c
  */
 export async function catalog(): Promise<Prices | null> {
   const { bridge, fake } = payHost();
-  if (fake) return { ...FAKE_PRICE };
+  if (fake) return onSale(FAKE_PRICE);
   const pay = bridge?.payments;
   if (!pay?.isSupported) return null;
   const list = await soft<unknown[]>(Promise.resolve().then(() => pay.getCatalog()));
@@ -145,9 +146,14 @@ export async function catalog(): Promise<Prices | null> {
     if (isProduct(id) && (r.price || r.priceValue))
       out[id] = String(r.price ?? `${r.priceValue} ${r.priceCurrencyCode ?? ''}`.trim());
   }
-  // T13: in PRODUCTS order, whichever are priced; none and the store is not there (src/storeShelf.ts)
+  return onSale(out);
+}
+
+/** T13: in PRODUCTS order, whichever are priced; none and the store is not there (src/storeShelf.ts). P13: less those
+ *  switched off (src/remote.ts). Only the shelf asks: what was bought is paid out and restored all the same. */
+function onSale(priced: Prices): Prices | null {
   const sold: Prices = {};
-  for (const p of PRODUCTS) if (out[p]) sold[p] = out[p];
+  for (const p of PRODUCTS) if (priced[p] && productOn(p)) sold[p] = priced[p];
   return Object.keys(sold).length ? sold : null;
 }
 

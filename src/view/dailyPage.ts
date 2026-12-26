@@ -76,7 +76,7 @@ export function openDaily(app: HTMLElement, save: Save, race: () => void, again:
   const db = page.el.querySelector<HTMLButtonElement>('.dboardgo');
   if (db) db.onclick = () => openBoard(app, 'daily_points');
   // S16: swap a challenge for an ad (src/adSlots.ts), in a chunk of its own, only where ads are
-  if (rewardedReady())
+  if (rewardedReady('daily_swap'))
     void load('adButtons', () => import('./adButtons'), { loud: false }).then((m) =>
       m?.addSwaps(page.el, save, () => {
         if (page.el.isConnected) page.close(), again();

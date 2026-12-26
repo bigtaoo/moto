@@ -19,6 +19,7 @@ import { SHELLS } from './registry';
 import { coreOf, hasPart, part } from './state';
 import { give } from './wallet';
 import { DEPT_AT } from '../../opens';
+import { deptOn } from '../../remote';
 import { spare } from '../../i18n/late';
 import { SPARE } from '../../i18n/late/spare';
 
@@ -104,7 +105,7 @@ export class Lab {
 
   /** The departments with a page of their own that are open, in registry order: the lobby's plates. */
   doors(save: Save, now: number): Shell[] {
-    return this.built.filter((s) => s.page && this.open(save, s.id, now));
+    return this.built.filter((s) => s.page && deptOn(s.id) && this.open(save, s.id, now));
   }
 
   /** Fetch the rules of every department, quietly: one chunk (§3.3.216, vite.config.ts `labRules`), so one failure

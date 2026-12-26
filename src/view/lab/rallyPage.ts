@@ -230,7 +230,7 @@ function show(host: Host, after: After | null): void {
     if (!body) return;
     const r = rallyOf(save).run;
     if (r && r.at >= STAGES && !dry(r)) return finish();
-    if (r && dry(r) && !(R.canSave(save) && rewardedReady())) return finish();
+    if (r && dry(r) && !(R.canSave(save) && rewardedReady('rally_card'))) return finish();
     if (over) body.innerHTML = overHtml(over, done);
     else if (r) {
       const dealt = picking(r) && !r.offer.length;

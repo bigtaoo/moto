@@ -212,7 +212,7 @@ export class LaunchMode {
     const el = document.createElement('div');
     el.className = 'lcard card';
     // The same offer the race's results card makes: an ad for twice the round's pay, once.
-    let dbl = cash > 0 && platform.rewardedReady() && doubleLeft(s, 'launch_double'); // T13: a cap a day
+    let dbl = cash > 0 && platform.rewardedReady('launch_double') && doubleLeft(s, 'launch_double'); // T13: a cap a day
     let doubled = false;
     const draw = (): void => {
       el.innerHTML = `<h2>${t('launchGo')}</h2>

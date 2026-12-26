@@ -10,6 +10,7 @@ import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
 import { gameNow } from '../../clock';
 import { event } from '../../funnel';
+import { deptOn } from '../../remote';
 import { Around } from './around';
 import type { DeptId } from './dept';
 import { doorsOf, NEWS_N, readNews, seenOf } from './doors';
@@ -61,6 +62,12 @@ export async function openDept(
 ): Promise<boolean> {
   const page = lab.shell(id)?.page;
   if (!page) return false;
+  // P13: switched off since its button was drawn (the title's licence plate is up before the switches are in): the button
+  // goes, by the player's own tap
+  if (!deptOn(id)) {
+    redraw();
+    return false;
+  }
   const all = async () => {
     const [m] = await Promise.all([
       page(),

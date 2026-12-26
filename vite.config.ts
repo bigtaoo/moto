@@ -163,10 +163,11 @@ export default defineConfig({
               test: /[\\/]src[\\/](netGhost|app[\\/](ghostRun|dareOffer)|view[\\/](ghostView|darePage))\.ts$/,
               includeDependenciesRecursively: false,
             },
-            // P13: what waits until the game is up and the remote switches it fetches, one name on the first screen
+            // P13: what waits until the game is up and the fetch of the remote switches, one name on the first screen
+            // (what they say, src/remote.ts, is asked there: an ad's placement, the licence plate)
             {
               name: 'after',
-              test: /[\\/]src[\\/](remote|remoteLoad|app[\\/]afterReady)\.ts$/,
+              test: /[\\/]src[\\/](remoteLoad|app[\\/]afterReady)\.ts$/,
               includeDependenciesRecursively: false,
             },
             { name: 'app', tags: ['$initial'], test: /[\\/]src[\\/]/ },

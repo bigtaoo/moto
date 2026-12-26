@@ -145,8 +145,19 @@ switched off or moved. **No number can** (D9, the user, 12-25), the ads' daily c
 a file with a number where a switch belongs. The game asks once a session, after its title card is up, waits
 two seconds at most, and carries on as built when anything is wrong (`src/remoteLoad.ts`).
 
-**So far only the event dates are wired into the game.** `ads`, `products` and `depts` are read and checked, but
-nothing asks for them until P13's second part is in.
+What a switch does, and what it leaves alone:
+
+- **`ads`**: the button is not drawn, the ad between races is not asked for. One that was on the screen already
+  still plays and pays.
+- **`products`**: it is not in the store; with none left there is no store from the next title card on. What was
+  bought is still delivered and restored.
+- **`depts`**: no door in the lobby, no row on the results card, no mention elsewhere. The department goes on
+  underneath: its bonuses count, races settle in it, and the save is the one it would have been, so switching it
+  back on needs nothing. This closes a page that is broken; it does not stop a rule that pays too much. With
+  `licence` off the season's exam waits, and the player goes on racing where they are. The weekly ones (`rally`,
+  `tower`, `league`, `hunt`) keep turning over: a week they are shut is, to the player, a week not played.
+
+Nothing changes for a page that is open, and a session already past its title card keeps the switches it read.
 
 The file is `/home/deploy/dummy-brawl/data/config.json` on the box (`/data/config.json` in the container). Every
 key may be left out, and what is left out is as built:

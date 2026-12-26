@@ -8,6 +8,7 @@ import { collect } from './collect';
 import { within } from './within';
 import { store } from './saveStore';
 import { load } from './lazy';
+import { adOn } from './remote';
 import type { Bridge } from './bridgeApi';
 
 const params = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
@@ -178,7 +179,7 @@ function watchInterstitial(): void {
 /** A between-races ad; the Bridge decides whether one is due. */
 export function interstitial(placement: string): void {
   const b = bridge;
-  if (fake || !b) return;
+  if (fake || !b || !adOn(placement)) return;
   watchInterstitial();
   const ask = { placement, at: performance.now(), heard: false };
   adAsk = ask;
@@ -193,7 +194,10 @@ export function interstitial(placement: string): void {
   }, QUIET_MS);
 }
 
-export const rewardedReady = (): boolean => !rewardedBusy && (fake || !!bridge?.advertisement.isRewardedSupported);
+/** Whether an ad can be shown now. P13: with the placement's name, whether its button may be there: asked where one is
+ *  drawn, never at the tap (`showRewarded` leaves it out), so a button that is up when the answer comes in still pays. */
+export const rewardedReady = (placement?: string): boolean =>
+  !rewardedBusy && (fake || !!bridge?.advertisement.isRewardedSupported) && (!placement || adOn(placement));
 /** S16: in-app purchases here (src/platformPay.ts, a chunk of its own, reads the Bridge through `payHost`). */
 export const payOn = (): boolean => fake || !!bridge?.payments?.isSupported;
 export const payHost = (): { bridge: Bridge | null; fake: boolean } => ({ bridge, fake });

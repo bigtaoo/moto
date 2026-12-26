@@ -6,14 +6,18 @@ import '../../style.lab.css';
 import { load } from '../../lazy';
 import { loadWords } from '../../i18n/lab';
 import type { LabEnd } from '../../lab/core/run';
+import { deptOn } from '../../remote';
 
 /** The rows of `e` in a box, or null when no department has anything to say. */
 export async function makeRows(e: LabEnd): Promise<HTMLElement | null> {
   if (!('finish' in e)) return null; // X02: a race the lab did not settle
+  // P13: a department that is switched off has paid as ever, and says nothing: its row has a button to its page. Those
+  // without a page (`core`, `lobby`) have no switch
+  const notes = e.notes.filter(({ shell }) => !shell.page || deptOn(shell.id));
   // a row may name another department's upgrade (Step.name), so all their words are in before any is drawn
-  const words = Promise.all(['core' as const, ...e.notes.map((n) => n.shell.id)].map((id) => loadWords(id)));
+  const words = Promise.all(['core' as const, ...notes.map((n) => n.shell.id)].map((id) => loadWords(id)));
   const mods = await Promise.all(
-    e.notes.map(({ shell, note }) =>
+    notes.map(({ shell, note }) =>
       shell.row
         ? load(`lab.${shell.id}.row`, shell.row, { loud: false }).then((m) => m && { row: m.row, note })
         : Promise.resolve(null),
