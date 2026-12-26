@@ -84,7 +84,7 @@ export const ZH: Table = {
   hat5: '维京盔',
   hat6: '路锥',
   riding: '骑行中',
-  kmh: '公里/小时',
+  kmh: 'km/h',
   grip: '抓地',
   beaten: '已压过 {name}',
   broken: '{name} 被打服了！',

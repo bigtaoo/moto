@@ -1,6 +1,9 @@
 // What a slow or refusing network shows of the crash lab (X02), in the languages and page sizes asked for:
 //  - `wait`: the sheet over a race that waits for the lab's rules. Bad when it has no words, or its longest word is
 //    wider than the page;
+//  - `note`: the note over the title once the race gave up on them. Bad when it runs out of the page or is narrow
+//    with words on more lines than a wider one would need, its button is under 44 px or has two lines, or it lies over the button that
+//    races;
 //  - `base`: the line on the results card of a race that went without them. Bad when it is not there, runs out of its
 //    box, is set under 11 px, or lies over the button for the next race;
 //  - `garage`: the four tabs with both word chunks refused. Bad when a button or a row's name has no words.
@@ -34,10 +37,29 @@ function readWait() {
   return { ok: !!words && css.color === 'rgb(255, 255, 255)' && wide < innerWidth - 48, say: `${css.color} ${words}` };
 }
 
+function readNote() {
+  const e = document.querySelector('.loadnote.on');
+  if (!e) return { ok: false, say: 'no note' };
+  const r = e.getBoundingClientRect();
+  const a = e.querySelector('button').getBoundingClientRect();
+  const race = document.querySelector('#title .primary').getBoundingClientRect();
+  const out = r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight;
+  const hides = r.right > race.left && r.left < race.right && r.bottom > race.top && r.top < race.bottom;
+  const lines = document.createRange();
+  lines.selectNodeContents(e.firstChild);
+  const n = new Set([...lines.getClientRects()].map((q) => Math.round(q.top))).size;
+  const narrow = n > 2 && r.width < innerWidth * 0.8 && r.width < 500;
+  return {
+    ok: !out && !hides && !narrow && Math.min(a.width, a.height) >= 44 && a.height < 54,
+    say: `${Math.round(r.width)} wide, ${n} lines, button ${Math.round(a.height)}, out ${out} hides ${hides}`,
+  };
+}
+
 function readBase() {
   const p = document.querySelector('#results .labbase');
   if (!p) return { ok: false, say: 'no line' };
-  p.scrollIntoView({ block: 'nearest' });
+  // in the middle: `nearest` leaves it at the foot, where the button that floats over the rows lies on any line
+  p.scrollIntoView({ block: 'center' });
   const r = p.getBoundingClientRect();
   const n = document.querySelector('#results .again').getBoundingClientRect();
   const over = p.scrollWidth > p.clientWidth + 1 || r.left < -1 || r.right > innerWidth + 1;
@@ -87,9 +109,19 @@ async function wait(lang) {
   b.hold = /^labRules-/;
   await b.open(`bot&lang=${lang}&len=500`, CLASS_C, views[0]);
   const up = await c.until(`!!document.querySelector('#app.cut[data-wait]')`, { n: 1, tries: 200, real: 20 });
+  // the race gives up on the rules after some seconds of the real clock, and a busy machine needs longer for the sizes
+  await b.evaluate(`{ for (let i = +setTimeout(() => {}); i > 0; i--) clearTimeout(i); }`);
   await sleep(up ? 800 : 0); // the words come in after half a second
   if (up) await sized(`${lang}_wait`, readWait);
   else said(`${lang}_wait`, { ok: false, say: 'no sheet' });
+  // once more, with the rules held back until the race does give up on them
+  b.hold = null;
+  b.release();
+  b.hold = /^labRules-/;
+  await b.open(`bot&lang=${lang}&len=500`, CLASS_C, views[0]);
+  if (await c.until(`!!document.querySelector('.loadnote.on')`, { n: 1, tries: 600, real: 40 }))
+    await sized(`${lang}_note`, readNote);
+  else said(`${lang}_note`, { ok: false, say: 'no note' });
   b.hold = null;
   b.release();
 }

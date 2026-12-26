@@ -288,9 +288,10 @@
 @keyframes fold { to { transform: scaleY(0); opacity: 0; } }
 @keyframes league { 0% { opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
-/* The brake (U04): a blue round sign one size under the slap, the word inside it. */
+/* The brake (U04): a blue round sign, the word inside it. 64 and 58 px put the longer words on the white inner ring
+   (ru, de, ja, ko) and cut the Polish one (§3.3.254; scripts/ui_audit/hud.mjs measures it). */
 .brakebtn {
-  width: 64px; height: 64px; min-height: 0; padding: 0; font-size: 12px; letter-spacing: -0.01em; line-height: 1; white-space: nowrap;
+  width: 68px; height: 68px; min-height: 0; padding: 0; font-size: 12px; letter-spacing: -0.01em; line-height: 1; white-space: nowrap;
   display: none; align-items: center; justify-content: center; overflow: hidden;
 }
 .brakebtn.on { display: flex; }
@@ -319,8 +320,8 @@
   .place b::before { inset: 7px; }
   .prog { top: calc(max(8px, env(safe-area-inset-top)) + 52px); }
   .heat { top: calc(max(8px, env(safe-area-inset-top)) + 68px); }
-  .speedo { --d: 58px; }
-  .slap .ic { width: 64px; height: 64px; padding: 16px; } /* the brake beside the speed sign is one size down, 58 */
+  .speedo { --d: 58px; padding-bottom: 5px; } /* the unit clear of the red ring, where the disc is narrower (§3.3.254) */
+  .slap .ic { width: 64px; height: 64px; padding: 16px; } /* the brake beside the speed sign is the same size */
   /* a third of 241 px is the slap disc's own band: the incoming-car plate stands inward of it, not on it */
   .inc.l { left: calc(max(14px, env(safe-area-inset-left)) + 70px); }
   .inc.r { right: calc(max(14px, env(safe-area-inset-right)) + 70px); }
@@ -336,7 +337,7 @@
   /* static, so the second line hangs off the row (and the ellipsis cannot clip it), over the rail's middle
      for its six seconds -- everyone is still at the left end -- and clear of the road */
   .top .league small { top: calc(100% - 8px); z-index: 3; }
-  .brakebtn { width: 58px; height: 58px; font-size: 11px; bottom: max(14px, env(safe-area-inset-bottom)); left: calc(max(14px, env(safe-area-inset-left)) + 70px); }
+  .brakebtn { width: 64px; height: 64px; font-size: 11px; bottom: max(14px, env(safe-area-inset-bottom)); left: calc(max(14px, env(safe-area-inset-left)) + 70px); }
 }
 
 /* Calm motion (src/view/motion.ts: the system's reduce-motion, or the pause menu's screen-shake switch). */

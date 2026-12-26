@@ -138,7 +138,10 @@
   #garage.showcase .ride .thumb { grid-row: 1 / 5; width: 48px; height: 48px; margin: 0; }
   #garage.showcase .ride > :is(b, span, small) { grid-column: 2; }
   #garage.showcase .ride > i { grid-area: 1 / 3 / 5; max-width: 34vw; margin: 0; padding: 0; text-align: right; }
+  /* a price is a pill (style.ui.css), as wide as its own words: with no padding they lay on its edge (§3.3.254) */
+  #garage.showcase .ride.buy:not(:disabled) > i { padding: 1px 9px; justify-self: end; }
 }
 @media (max-width: 600px) {
   #garage.showcase .ride > i { grid-area: auto / 2; max-width: none; text-align: left; }
+  #garage.showcase .ride.buy:not(:disabled) > i { justify-self: start; }
 }

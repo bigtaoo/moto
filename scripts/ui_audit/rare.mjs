@@ -114,6 +114,8 @@ const take = async (tag, screen) => {
     fontEx: p.font?.text ?? '',
     green: p.green,
     greenEx: p.greenEx.join(' | '),
+    spill: p.spill,
+    spillEx: p.spillEx.join(' | '),
     small: p.small,
     smallEx: g.small.join(' | '),
     grey: g.n,
@@ -129,7 +131,7 @@ const take = async (tag, screen) => {
   }
   const ex = (v) => (v ? ` (${typeof v === 'string' ? v : JSON.stringify(v)})` : '');
   console.log(
-    `${tag.padEnd(28)} out ${row.out}${row.out ? ex(row.outEx) : ''}  squeezed ${row.squeezed}${row.squeezed ? ex(row.squeezedEx) : ''}  font ${row.font}${row.font < 11 ? ex(row.fontEx) : ''}  green ${row.green}${row.green > 1 ? ex(row.greenEx) : ''}  <44 ${row.small}${row.small ? ex(row.smallEx) : ''}  grey ${row.grey}${row.grey ? ex(row.greyEx) : ''}`,
+    `${tag.padEnd(28)} out ${row.out}${row.out ? ex(row.outEx) : ''}  squeezed ${row.squeezed}${row.squeezed ? ex(row.squeezedEx) : ''}  font ${row.font}${row.font < 11 ? ex(row.fontEx) : ''}  green ${row.green}${row.green > 1 ? ex(row.greenEx) : ''}  <44 ${row.small}${row.small ? ex(row.smallEx) : ''}  grey ${row.grey}${row.grey ? ex(row.greyEx) : ''}  spill ${row.spill}${row.spill ? ex(row.spillEx) : ''}`,
   );
 };
 const fail = (tag, why) => {
@@ -215,9 +217,9 @@ try {
 }
 for (const e of new Set(b.errors)) console.log(`PAGE ERROR ${e}`);
 writeFileSync(join(OUT, 'rare.json'), `${JSON.stringify(rows, null, 1)}\n`);
-const bad = rows.filter((x) => x.fail || x.out || x.squeezed || x.font < 11 || x.green > 1 || x.small);
+const bad = rows.filter((x) => x.fail || x.out || x.squeezed || x.font < 11 || x.green > 1 || x.small || x.spill);
 const sum = (k) => rows.reduce((s, x) => s + (x[k] ?? 0), 0);
 console.log(
-  `\n${rows.length} screens: out ${sum('out')}, squeezed ${sum('squeezed')}, font<11 ${rows.filter((x) => x.font < 11).length}, green>1 ${rows.filter((x) => x.green > 1).length}, <44 ${sum('small')}, grey ${sum('grey')}`,
+  `\n${rows.length} screens: out ${sum('out')}, squeezed ${sum('squeezed')}, font<11 ${rows.filter((x) => x.font < 11).length}, green>1 ${rows.filter((x) => x.green > 1).length}, <44 ${sum('small')}, grey ${sum('grey')}, words over an edge ${sum('spill')}`,
 );
 console.log(`${bad.length} bad screens${bad.length ? `: ${bad.map((x) => x.tag).join(' ')}` : ''}`);

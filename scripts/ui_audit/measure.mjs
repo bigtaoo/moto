@@ -1,7 +1,8 @@
 // The UI audit's ruler (U01, §3.3.149): the same walk as scripts/ui_audit_shots.mjs, but at each screen it
 // reads numbers off the page instead of taking a PNG -- the main button's box and whether it is on the first
 // screen, buttons out of reach, buttons under 44 px, the smallest text, text squeezed to one word a line,
-// text lying under something else, and whether the screen scrolls. What each number counts is in probe.mjs.
+// text lying under something else, words that run over the edge of their plate, and whether the screen
+// scrolls. What each number counts is in probe.mjs.
 //
 //   npm run build
 //   node scripts/ui_audit/measure.mjs dist <outdir> [--lang de,zh] [--view 1280x720,384x636]
@@ -53,18 +54,19 @@ function line(tag, screen, m) {
     `yellow ${m.yellow ?? '-'}`,
     `things ${m.things ?? '-'}`,
     `sub ${m.sub ?? '-'}`,
+    `spill ${m.spill}`,
     `unnamed ${m.unnamed ?? '-'}`,
   ].join('  ');
 }
 
 function table(rows) {
   const head =
-    '| size | screen | main button | in first screen | out of view | under 44 px | smallest text | one word a line | text under something | scrolls | solid green buttons | yellow buttons | things on the first screen | sub-line lines | buttons with no name |';
-  const out = [head, '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+    '| size | screen | main button | in first screen | out of view | under 44 px | smallest text | one word a line | text under something | scrolls | solid green buttons | yellow buttons | things on the first screen | sub-line lines | words over an edge | buttons with no name |';
+  const out = [head, '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
   for (const r of rows) {
     const p = r.primary;
     out.push(
-      `| ${r.tag} | ${r.screen} | ${p ? `${p.x},${p.y} ${p.w}×${p.h}` : '-'} | ${p ? (p.in ? 'yes' : '**no**') : '-'} | ${r.out ? `**${r.out}**` : 0} | ${r.small} | ${cell(fontCell(r.font))} | ${r.squeezed ? `**${r.squeezed}**` : 0} | ${r.overlap} | ${r.scroll ? 'yes' : ''} | ${r.green > 1 ? `**${r.green}**` : (r.green ?? '-')} | ${r.yellow ? `**${r.yellow}**` : (r.yellow ?? '-')} | ${r.things ?? '-'} | ${r.sub > 1 ? `**${r.sub}**` : (r.sub ?? '-')} | ${r.unnamed ? `**${r.unnamed}**` : (r.unnamed ?? '-')} |`,
+      `| ${r.tag} | ${r.screen} | ${p ? `${p.x},${p.y} ${p.w}×${p.h}` : '-'} | ${p ? (p.in ? 'yes' : '**no**') : '-'} | ${r.out ? `**${r.out}**` : 0} | ${r.small} | ${cell(fontCell(r.font))} | ${r.squeezed ? `**${r.squeezed}**` : 0} | ${r.overlap} | ${r.scroll ? 'yes' : ''} | ${r.green > 1 ? `**${r.green}**` : (r.green ?? '-')} | ${r.yellow ? `**${r.yellow}**` : (r.yellow ?? '-')} | ${r.things ?? '-'} | ${r.sub > 1 ? `**${r.sub}**` : (r.sub ?? '-')} | ${r.spill ? `**${r.spill}**` : 0} | ${r.unnamed ? `**${r.unnamed}**` : (r.unnamed ?? '-')} |`,
     );
   }
   return `${out.join('\n')}\n`;

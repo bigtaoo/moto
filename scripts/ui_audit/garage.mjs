@@ -179,12 +179,14 @@ const take = async (tag, screen, lang, upTab) => {
     allSmall: p.small,
     unnamed: p.unnamed,
     scroll: p.scroll,
+    spill: p.spill,
+    spillEx: p.spillEx,
   };
   rows.push(row);
   await shot(tag);
   const w = m.worst;
   console.log(
-    `${tag.padEnd(30)} prices ${String(m.now.prices).padStart(2)}  min ${w.minSide ?? '-'}  <44 ${m.now.small}/${w.small}${w.smallEx ? ` (${w.smallEx})` : ''}  cut ${m.now.cut}/${w.cut}${w.cutEx ? ` "${w.cutEx}"` : ''}  lines ${m.now.lines}/${w.lines}${m.now.rows !== null ? `  rows ${m.now.rows}/${w.rows}` : ''}${screen === 'store' ? `  card ${m.cardW}/${m.pageW}` : ''}  font ${p.font?.px}${w.with ? `  worst with "${w.with}"` : ''}`,
+    `${tag.padEnd(30)} prices ${String(m.now.prices).padStart(2)}  min ${w.minSide ?? '-'}  <44 ${m.now.small}/${w.small}${w.smallEx ? ` (${w.smallEx})` : ''}  cut ${m.now.cut}/${w.cut}${w.cutEx ? ` "${w.cutEx}"` : ''}  lines ${m.now.lines}/${w.lines}${m.now.rows !== null ? `  rows ${m.now.rows}/${w.rows}` : ''}${screen === 'store' ? `  card ${m.cardW}/${m.pageW}` : ''}  font ${p.font?.px}${w.with ? `  worst with "${w.with}"` : ''}${p.spill ? `  spill: ${p.spillEx.join(' | ')}` : ''}`,
   );
 };
 
@@ -239,11 +241,12 @@ const bad = rows.filter(
     r.fail ||
     r.worst.small ||
     r.worst.cut ||
+    r.spill ||
     (r.screen === 'up' && short(r) && r.worst.rows < 2) ||
     (r.screen === 'store' && short(r) && r.cardW < 0.8 * r.pageW),
 );
 console.log(
-  `\n${rows.length} screens, ${bad.length} with a price button under 44 px or its words cut, fewer than two whole`,
+  `\n${rows.length} screens, ${bad.length} with a price button under 44 px or words cut or over an edge, fewer than two whole`,
 );
 console.log(
   `upgrade rows at 748x241, or a narrow store there${bad.length ? `: ${bad.map((r) => r.tag).join(' ')}` : ''}`,

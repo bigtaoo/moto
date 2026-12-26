@@ -167,3 +167,8 @@ button.primary:is([data-a="back"], [data-m="no"])::after, .boardview button.prim
   .tiles:not(.scenes) .shift small { display: none; }
   .overlay .card .ghead { padding-block: 2px; }
 }
+/* 748 x 241: a page's board is 238 px with its list at 62vh, so the backdrop's 16 px above and below pushed its
+   foot off the screen and gave the page a second scroll around the list's own (§3.3.254) */
+@media (orientation: landscape) and (max-height: 300px) {
+  .overlay.subpage { padding-block: 0; }
+}

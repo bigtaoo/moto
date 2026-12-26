@@ -58,7 +58,7 @@ export const ID: Table = {
   air: 'MELAYANG!',
   stomped: 'MENGINJAK {name}! +${n}',
   landedOn: '{name} JATUH MENIMPAMU!',
-  place: 'peringkat {o}',
+  place: 'posisi {o}',
   prize: 'Hadiah (peringkat {o})',
   kos: 'Lawan jatuh × {n}',
   shoves: 'Ke lalu lintas atau tembok × {n}',

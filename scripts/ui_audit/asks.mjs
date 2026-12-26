@@ -133,14 +133,24 @@ async function cash(id) {
 }
 
 /** Tap `sel` once: it asks, and can be read. */
+let since = 0; // when the button was asked, on the real clock
+/** The question is taken back after four seconds of the real clock (src/view/lab/sure.ts); a busy machine takes longer
+ *  than that over a screenshot and thirty frames. True only then: a question gone sooner is a fault. */
+const lapsed = async () => Date.now() - since > 3500 && !(await b.evaluate(HAS('button.sure')));
+
 async function ask(id, sel) {
   await c.beats(30);
   const from = await b.evaluate(CASH);
   await b.evaluate(`(${PAGE}).querySelector(${JSON.stringify(sel)})?.scrollIntoView({ block: 'center' })`);
-  await c.click(sel, PAGE);
-  await b.evaluate(REST);
-  await sleep(120); // the button's own transition to red runs on the real clock
-  const why = (await b.evaluate(`(${asking})()`)) || (await b.evaluate(`(${faint})()`)).join();
+  let why = '';
+  for (let i = 0; i < 4; i++) {
+    since = Date.now();
+    await c.click(sel, PAGE);
+    await b.evaluate(REST);
+    await sleep(120); // the button's own transition to red runs on the real clock
+    why = (await b.evaluate(`(${asking})()`)) || (await b.evaluate(`(${faint})()`)).join();
+    if (!why || !(await lapsed())) break;
+  }
   step(`${id}: asks`, !why && from === (await b.evaluate(CASH)), why || 'one tap spent');
   await shot(id);
 }
@@ -189,12 +199,17 @@ async function several() {
   ]) {
     if (!(await open(id, sel))) continue;
     await ask(id, sel);
+    for (let i = 0; i < 4; i++) {
+      await c.beats(30); // past what counts as one tap that slipped, on the page's clock
+      if (!(await lapsed())) break;
+      since = Date.now();
+      await c.click(sel, PAGE);
+    }
     const [from, says] = JSON.parse(
       await b.evaluate(
         `JSON.stringify([${CASH}, (${PAGE}).querySelector('button.sure small')?.textContent.replace(/\\s/g, '') ?? ''])`,
       ),
     );
-    await c.beats(30); // past what counts as one tap that slipped, on the page's clock
     await b.evaluate(`(${PAGE}).querySelector('button.sure')?.focus()`);
     await c.click('button.sure', PAGE);
     await c.beats(10);
@@ -240,7 +255,9 @@ async function looks(lang, view) {
     const on = `(${PAGE}).contains(document.activeElement) && document.activeElement.matches('.mkgone[data-i="${i}"]')`;
     step('market: the focus stays on the stall', i && (await c.until(on, { tries: 20 })), `stall ${i}`);
     await cash('market, bought');
-    const note = await b.evaluate(`(${PAGE}).querySelector('.mknote').textContent`);
+    // the page is drawn a part to a frame (X06), the line under the stalls last
+    await c.until(HAS('.mknote'), { tries: 20 });
+    const note = await b.evaluate(`(${PAGE}).querySelector('.mknote')?.textContent ?? ''`);
     step('market: says a fifth', /20/.test(note), note);
     await ask('market', '.mkdraw');
   }

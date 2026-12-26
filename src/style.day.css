@@ -48,10 +48,12 @@
 /* the cup card: under the lab's rows; on a phone on its side in the row of plates, where the first screen ends */
 #results.road .dayrow > .tmrgo { display: none; }
 @media (orientation: landscape) and (max-height: 400px) {
+  /* the day's races in a row of plates: words and count only, the bars said the same and pushed the count over the
+     plate's edge (§3.3.254) */
+  #results.road .dayrow .day3 { justify-content: space-between; }
+  #results.road .dayrow .day3 i { display: none; }
+  #results.road .dayrow .day3 span { flex: 0 1 auto; min-width: 0; }
   #results.road .side > .tmrgo { display: none; }
   #results.road .dayrow > .tmrgo { display: flex; gap: 6px; padding: 4px 8px; font-size: 12px; }
   #results.road .dayrow > .tmrgo .ic:first-child { display: none; }
-  /* a fourth plate in the row: the day's races keep their words and count, the bars said the same */
-  #results.road .dayrow:has(> .tmrgo) .day3 { justify-content: space-between; }
-  #results.road .dayrow:has(> .tmrgo) .day3 i { display: none; }
 }

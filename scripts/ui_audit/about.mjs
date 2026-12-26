@@ -70,7 +70,7 @@ const WRONG = `(() => {
   if (!page?.querySelector('.about, .ablegal, .abtext')) return ['not there'];
   const card = page.querySelector('.card').getBoundingClientRect();
   const wrong = [];
-  if (card.left < 0 || card.right > innerWidth + 0.5 || card.top < -0.5 || card.bottom > innerHeight + 0.5) wrong.push('the card is off the screen');
+  if (card.left < 0 || card.right > innerWidth + 0.5 || card.top < -0.5 || card.bottom > innerHeight + 0.5) wrong.push('the card is off the screen: ' + [card.left, card.top, card.right, card.bottom].map((v) => v.toFixed(1)));
   for (const e of page.querySelectorAll('.card, .card *')) {
     if (e.closest('svg')) continue;
     const q = e.getBoundingClientRect();

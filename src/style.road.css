@@ -39,9 +39,11 @@
 #results.road .low .dia::before { background: var(--b) left 7px top 7px / 12px 12px no-repeat, var(--yellow); }
 #results.road .dia span {
   position: relative; max-width: 62%; text-align: center; line-height: 0.95; color: var(--ink);
-  font-size: var(--fs-label); font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; overflow-wrap: anywhere;
+  font-size: var(--fs-label); font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em;
 }
 #results.road .dia b { display: block; font-size: calc(var(--w) * 0.34); letter-spacing: -0.03em; white-space: nowrap; text-transform: none; }
+/* "5th" and "4-е" are three wide letters: at 0.34 they lay on the black line (§3.3.254) */
+#results.road .dia b:is(:lang(en), :lang(ru)) { font-size: calc(var(--w) * 0.29); }
 /* 1st: a chequered flag stuck on the sign's right point */
 #results.road .p1::after {
   content: ''; position: absolute; top: 8%; right: -4px; width: 34px; height: 24px; z-index: 1;
@@ -182,6 +184,7 @@
   #results.road .card .again { grid-column: 3; grid-row: 2; }
   #results.road .card .dayrow { grid-column: 1 / -1; grid-row: 3; }
   #results.road .post { --w: 120px; padding-bottom: 0; }
+  #results.road .dia span { letter-spacing: 0; } /* the longest word, "miejsce", clear of the black line */
   #results.road .post.low { margin-left: 8px; }
   #results.road .post::before { display: none; }
   .earn > b { font-size: 30px; }

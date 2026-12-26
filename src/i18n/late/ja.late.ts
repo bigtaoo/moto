@@ -316,7 +316,7 @@ export const LATE: LateTable = {
   topWin: '優勝者だけが昇格',
   topAgain: 'もう一度3位以内で突破',
   watchAd: '広告を見る',
-  double: '2倍にする：+${n}',
+  double: '2倍：+${n}',
   resume: '再開',
   adBonus: '広告ボーナス ×2',
   showCash: 'ショー賞金',

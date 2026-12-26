@@ -24,6 +24,9 @@
  *    holds two buttons or more is a board, not a thing: what is on it is counted instead.
  *  - `sub` (U05, §3.3.153): the lines the main button's sub-line runs to -- its `<small>`, or (the title before
  *    U05) the `.sub` line under it; 0 where it has none or it is empty;
+ *  - `spill` (§3.3.254): words that run out over the edge of the painted box they are written on (a plate, a
+ *    button; its edge is the inside of its frame), or that a box without an ellipsis cuts off. What a list scrolls away is not counted, nor what is
+ *    there for a screen reader only (a box of a pixel or two, or words indented out of their own box).
  *  - `unnamed`: buttons with no words in them and no aria-label or title -- a sign nobody can read out.
  */
 export function probe() {
@@ -62,12 +65,10 @@ export function probe() {
       fixed = cs.position === 'fixed';
       if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
       const c = e.getBoundingClientRect();
-      v = {
-        left: Math.max(v.left, c.left),
-        top: Math.max(v.top, c.top),
-        right: Math.min(v.right, c.right),
-        bottom: Math.min(v.bottom, c.bottom),
-      };
+      // each way on its own: the title's column cuts at its foot only (overflow: visible clip), and a plate
+      // that bobs (.nudge) may lean out of its side (§3.3.254)
+      if (cs.overflowX !== 'visible') v = { ...v, left: Math.max(v.left, c.left), right: Math.min(v.right, c.right) };
+      if (cs.overflowY !== 'visible') v = { ...v, top: Math.max(v.top, c.top), bottom: Math.min(v.bottom, c.bottom) };
     }
     return v;
   };
@@ -100,7 +101,9 @@ export function probe() {
   const subEl =
     pb && (pb.querySelector('small') ?? (pb.nextElementSibling?.matches('.sub') ? pb.nextElementSibling : null));
   let sub = 0;
-  if (subEl?.textContent.trim() && shows(subEl)) {
+  // the seconds of the results' countdown are indented out of their bar, for a screen reader only (§3.3.254)
+  const unseen = (cs) => cs.overflowX !== 'visible' && parseFloat(cs.textIndent) >= 100 && cs.textIndent.endsWith('%');
+  if (subEl?.textContent.trim() && shows(subEl) && !unseen(getComputedStyle(subEl))) {
     const rg = document.createRange();
     rg.selectNodeContents(subEl);
     const tops = [];
@@ -143,6 +146,8 @@ export function probe() {
 
   // ---- text: every shown text node, its words as boxes, gathered by the block that lays them out
   const blocks = new Map();
+  // words that go on in the next line with no hyphen to say so (overflow-wrap: anywhere on a narrow plate)
+  const broken = new Map();
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let font = null;
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -159,9 +164,89 @@ export function probe() {
       const range = document.createRange();
       range.setStart(n, m.index);
       range.setEnd(n, m.index + m[0].length);
-      const r = range.getClientRects()[0];
+      const [r, r2] = range.getClientRects();
       if (r && r.width > 0) blocks.get(blk).push(r);
+      if (
+        r2 &&
+        r2.top > r.top + r.height / 2 &&
+        /^[\p{L}\p{M}]+$/u.test(m[0]) &&
+        getComputedStyle(el).hyphens !== 'auto'
+      )
+        broken.set(blk, m[0]);
     }
+  }
+  // ---- words past the edge of the plate they are on, or cut without an ellipsis
+  const spillEx = [];
+  for (const [blk, ws] of blocks) {
+    let how = '';
+    for (let e = blk; e && e !== root && !how; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      const q = e.getBoundingClientRect();
+      if (q.width <= 2 || q.height <= 2 || cs.textOverflow === 'ellipsis' || unseen(cs)) break;
+      if (cs.display.startsWith('inline') && !cs.display.includes('-')) continue;
+      if (/auto|scroll/.test(cs.overflowX + cs.overflowY)) break;
+      // a rotated sign's box is not its edge
+      if (cs.transform !== 'none' && !/^matrix\(1, 0, 0, 1,/.test(cs.transform)) break;
+      const clips = cs.overflowX !== 'visible';
+      const rim =
+        cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+        cs.backgroundImage !== 'none' ||
+        parseFloat(cs.borderRightWidth) > 0;
+      if (!clips && !rim) continue;
+      // the edge is the inside of the frame, and of the second line a sign or a button draws inside it
+      const ring = [...cs.boxShadow.matchAll(/ 0px 0px 0px ([\d.]+)px inset/g)].map((m) => Number(m[1]));
+      // a pill's ends are round: words flush with them lie on the curve
+      const pill = parseFloat(cs.borderRightWidth) > 0 && parseFloat(cs.borderTopRightRadius) >= q.height / 2 ? 2.5 : 0;
+      const into = rim ? Math.max(0, ...ring) - 0.5 + pill : -1;
+      const right = q.right - parseFloat(cs.borderRightWidth) - into;
+      // the band down the left of your own row or seat is an inset shadow pushed sideways
+      const band = [...cs.boxShadow.matchAll(/ ([\d.]+)px 0px 0px 0px inset/g)].map((m) => Number(m[1]));
+      const left = q.left + parseFloat(cs.borderLeftWidth) + (rim ? Math.max(into, ...band.map((b) => b - 0.5)) : into);
+      const r = ws.find((w) => w.right > right || w.left < left);
+      const low = ws.find((w) => (w.top + w.bottom) / 2 > q.bottom || (w.top + w.bottom) / 2 < q.top);
+      if (r || low) how = clips ? 'cut' : 'over the edge';
+      if (rim) break;
+    }
+    if (broken.has(blk)) how = `"${broken.get(blk)}" broken in two`;
+    if (how) spillEx.push(`${words(blk.textContent)}: ${how}`);
+  }
+  // the hint inside an empty field has no box to read: its width is worked out in the field's own type
+  for (const f of root.querySelectorAll('input[placeholder]')) {
+    if (!shows(f) || f.value) continue;
+    const box = getComputedStyle(f);
+    const cs = getComputedStyle(f, '::placeholder');
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    pen.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+    const hint = cs.textTransform === 'uppercase' ? f.placeholder.toUpperCase() : f.placeholder;
+    const need = pen.measureText(hint).width;
+    const edges = ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'];
+    const room = f.getBoundingClientRect().width - edges.reduce((sum, k) => sum + parseFloat(box[k]), 0);
+    if (need > room + 0.5) spillEx.push(`${words(hint)}: hint ${Math.round(need - room)} px too long for its field`);
+  }
+  // the place sign is a square on its point, and hangs askew from the 4th place on: stood straight, no
+  // letter's corner may reach the black line inside its edge
+  for (const dia of root.querySelectorAll('.dia')) {
+    if (!shows(dia)) continue;
+    const was = dia.style.cssText;
+    dia.style.cssText += '; rotate: none; animation: none';
+    const q = dia.getBoundingClientRect();
+    const half = ((q.width * 0.708) / 2 - 8) * Math.SQRT2;
+    for (const blk of [...blocks.keys()].filter((e) => dia.contains(e)))
+      for (const n of blk.childNodes) {
+        if (n.nodeType !== 3 || !n.data.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        const cap = parseFloat(getComputedStyle(blk).fontSize) * 0.35;
+        const far = Math.max(
+          ...[...range.getClientRects()].map((r) => {
+            const dx = Math.max(q.left + q.width / 2 - r.left, r.right - q.left - q.width / 2);
+            return dx + Math.abs((r.top + r.bottom) / 2 - q.top - q.height / 2) + cap;
+          }),
+        );
+        if (far > half + 0.5) spillEx.push(`${words(n.data)}: ${Math.round(far - half)} px over the sign's line`);
+      }
+    dia.style.cssText = was;
   }
   const lines = new Map();
   let squeezed = 0;
@@ -259,7 +344,7 @@ export function probe() {
     layer: root.id || root.className,
     primary,
     out: out.length,
-    outEx: out.map((b) => words(b.textContent)),
+    outEx: out.map((b) => `${words(b.textContent)} ${Object.values(box(b.getBoundingClientRect()))}`),
     small: small.length,
     smallEx: small.map((b) => `${words(b.textContent) || b.className} ${b.offsetWidth}x${b.offsetHeight}`),
     font,
@@ -277,6 +362,8 @@ export function probe() {
     sub,
     subEx: sub ? words(subEl.textContent) : '',
     subCut: !!sub && subEl.scrollWidth > subEl.clientWidth + 1,
+    spill: spillEx.length,
+    spillEx,
     unnamed: unnamed.length,
     unnamedEx: unnamed.map((b) => b.className),
   };

@@ -2,6 +2,8 @@
 // the things the HUD card is judged on, at the countdown and a few seconds into the race:
 //  - `centre`: what shows inside the middle 40% x 40% of the page (the road ahead), by name;
 //  - `plates`: border width and corner radius of the top bar's plates and round signs;
+//  - `ring` (§3.3.254): the brake's word on its round sign, and the room inside the sign's white inner ring; the speed's
+//    unit on its own sign, whose red ring closes in under the number;
 //  - `font`: the smallest text that shows, and `buttons`: the short side of every button;
 //  - with --dump, every HUD element's box and computed style, for a before/after diff (`--diff a b`).
 // With --png it also saves a picture of each moment, and --races 2 rides on into the next race, taking a
@@ -93,7 +95,27 @@ export function hudProbe(dump) {
     const cs = getComputedStyle(el, sel === '.place b' ? '::before' : null);
     plates[sel] = { border: cs.borderTopWidth, radius: cs.borderTopLeftRadius, ...box(el.getBoundingClientRect()) };
   }
-  const out = { W, H, centre: [...centre].sort(), font, buttons, plates, clipped, row };
+  // a round sign clips nothing at its middle, so a word too long for it lies on the white ring (3.5 px in, and one
+  // clear pixel more)
+  const sign = document.querySelector('#hud .brakebtn');
+  let ring = null;
+  if (sign && shows(sign) && own(sign)) {
+    const range = document.createRange();
+    range.selectNodeContents(sign);
+    ring = { word: own(sign), w: range.getBoundingClientRect().width, room: sign.clientWidth - 9 };
+  }
+  const disc = document.querySelector('#hud .speedo');
+  let unit = null;
+  if (disc && shows(disc)) {
+    const q = disc.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(disc.querySelector('span'));
+    const r = range.getBoundingClientRect();
+    // the letters' own height is about 0.7 of the font's 11 px: how far their outer corner is from the middle
+    const far = Math.hypot(r.width / 2, Math.abs((r.top + r.bottom) / 2 - q.top - q.height / 2) + 11 * 0.35);
+    unit = { word: range.toString(), far, room: disc.clientWidth / 2 };
+  }
+  const out = { W, H, centre: [...centre].sort(), font, buttons, plates, clipped, row, ring, unit };
   if (dump) {
     const seenAt = new Map();
     out.dump = {};
@@ -207,6 +229,14 @@ async function moment(tag, at) {
   console.log(
     `   clipped: ${m.clipped.join(', ') || '-'}; pause ${m.row ? `${m.row.pause.join('x')}, ${m.row.right}px from the right` : '-'}`,
   );
+  if (m.ring)
+    console.log(
+      `   brake: ${m.ring.word} ${m.ring.w.toFixed(1)} of ${m.ring.room}${m.ring.w > m.ring.room ? '  ON THE RING' : ''}`,
+    );
+  if (m.unit)
+    console.log(
+      `   speed: ${m.unit.word} ${m.unit.far.toFixed(1)} of ${m.unit.room}${m.unit.far > m.unit.room ? '  ON THE RING' : ''}`,
+    );
 }
 
 // --worst: the widest top row the game can draw -- nine health pips, a seven-figure balance, a chase target

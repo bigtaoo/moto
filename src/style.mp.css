@@ -6,10 +6,11 @@
 .mpjoin { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
 .mpjoin .shift { margin: 0; flex: none; }
 .mpcode {
-  flex: 1 1 96px; min-width: 96px; font: inherit; font-size: 18px; font-weight: 900; letter-spacing: 2px; text-align: center;
+  flex: 1 1 106px; min-width: 96px; font: inherit; font-size: 18px; font-weight: 900; letter-spacing: 2px; text-align: center;
   border: 2px solid var(--ink); border-radius: 10px; padding: 4px 6px; background: var(--paper); color: var(--ink);
   min-height: 44px;
 }
+/* a basis of 106: where the hint needs more room than that (pt), "new room" goes to a row of its own */
 .mpcode::placeholder { font-size: 14px; font-weight: 700; letter-spacing: 0; opacity: 1; color: var(--steel); }
 .mperr { margin: 0; padding: 6px 8px; border-radius: 8px; background: var(--red); color: var(--paper); font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .mperr[hidden] { display: none; }
@@ -43,7 +44,7 @@
 .mppeople li .ic { width: 16px; height: 16px; }
 .mppeople li b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mppeople li small { font-size: 12px; font-weight: 700; color: var(--blue); }
-.mppeople li.me { box-shadow: inset 5px 0 0 var(--yellow), inset 7px 0 0 var(--ink); }
+.mppeople li.me { padding: 3px 1px 3px 8px; box-shadow: inset 5px 0 0 var(--yellow), inset 7px 0 0 var(--ink); }
 .mppeople li.ai { color: var(--steel); background: none; border: 2px dashed var(--steel); box-shadow: none; }
 .mppage .ptip { opacity: 1; }
 .mppage :is(.shift, .mproom) { min-height: 44px; }

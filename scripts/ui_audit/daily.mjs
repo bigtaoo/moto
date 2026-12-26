@@ -78,7 +78,7 @@ async function take(tag, screen) {
     writeFileSync(join(OUT, `${tag}_${screen}.png`), Buffer.from(data, 'base64'));
   }
   console.log(
-    `${tag.padEnd(14)} ${screen.padEnd(14)} out ${p.out}  1word ${p.squeezed}  font ${p.font?.px ?? '-'}  green ${p.green}  <44 ${p.small}${p.small ? ` (${p.smallEx.slice(0, 3).join(', ')})` : ''}  main ${p.primary ? (p.primary.in ? 'in' : 'OUT') : '-'}${p.squeezed ? `  "${p.squeezedEx}"` : ''}${p.out ? `  out: ${p.outEx}` : ''}`,
+    `${tag.padEnd(14)} ${screen.padEnd(14)} out ${p.out}  1word ${p.squeezed}  font ${p.font?.px ?? '-'}  green ${p.green}  <44 ${p.small}${p.small ? ` (${p.smallEx.slice(0, 3).join(', ')})` : ''}  main ${p.primary ? (p.primary.in ? 'in' : 'OUT') : '-'}${p.squeezed ? `  "${p.squeezedEx}"` : ''}${p.out ? `  out: ${p.outEx}` : ''}${p.spill ? `  spill: ${p.spillEx.join(' | ')}` : ''}`,
   );
 }
 const miss = (tag, screen, why) => {
@@ -209,11 +209,13 @@ try {
 }
 for (const e of new Set(b.errors)) console.log(`PAGE ERROR ${e}`);
 writeFileSync(join(OUT, 'daily.json'), `${JSON.stringify(rows, null, 1)}\n`);
-const bad = rows.filter((x) => x.fail || x.out || x.squeezed || (x.font?.px ?? 99) < 11 || x.green > 1 || x.small);
+const bad = rows.filter(
+  (x) => x.fail || x.out || x.squeezed || (x.font?.px ?? 99) < 11 || x.green > 1 || x.small || x.spill,
+);
 const sum = (k) => rows.reduce((n, x) => n + (x[k] ?? 0), 0);
 const minFont = Math.min(...rows.map((x) => x.font?.px ?? 99));
 const greens = rows.filter((x) => x.green > 1).length;
 console.log(
-  `\n${rows.length} screens, ${bad.length} bad: out ${sum('out')}, one word a line ${sum('squeezed')}, smallest text ${minFont} px, pages with two or more solid greens ${greens}, buttons under 44 px ${sum('small')}`,
+  `\n${rows.length} screens, ${bad.length} bad: out ${sum('out')}, one word a line ${sum('squeezed')}, smallest text ${minFont} px, pages with two or more solid greens ${greens}, buttons under 44 px ${sum('small')}, words over an edge ${sum('spill')}`,
 );
 if (bad.length) console.log(`bad: ${bad.map((x) => `${x.tag}_${x.screen}`).join(' ')}`);

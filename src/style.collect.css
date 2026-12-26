@@ -6,7 +6,7 @@
 .wkban > small { font-size: 12px; opacity: 0.9; }
 .wkban .shift { margin: 6px 0 0; width: 100%; }
 .wkban .tip { opacity: 0.75; margin-top: 4px; }
-.cuphead small { float: right; font-weight: 700; opacity: 0.7; font-size: 11px; }
+.cuphead small { float: right; margin-left: 10px; font-weight: 700; opacity: 0.7; font-size: 11px; }
 /* U01 (§3.3.149): the head holds its own float. On a narrow page "new week in 3 d 8 h" wraps to two lines,
    ran out under the head, and every task row beside it (a flex box, which keeps clear of floats) shrank to
    the 72 px left over -- "Fahre 3 / freie / Rennen / zum / Thema". */
@@ -204,7 +204,7 @@
 }
 .book .claim { font-size: 14px; }
 .book .claim button {
-  min-height: 44px; min-width: 44px; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink);
+  min-height: 44px; min-width: 44px; flex: none; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3.5px var(--ink);
 }
 .book .claim button:disabled { box-shadow: none; }
 .book .bk { font-size: 12px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }

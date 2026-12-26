@@ -107,8 +107,9 @@
 .subpage .ptip { margin: 0 0 8px; font-size: 13px; line-height: 1.35; opacity: 0.8; }
 /* The stake, as chips: a share of what the player has, so the bet keeps up with the career. */
 /* a grid, not a flex row: four chips of equal width, wrapping to a second row of equal ones rather than
-   leaving one stretched across it. Nowrap because 不押注 broke a character to a line at flex-basis 0. */
-.subpage .bets { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 6px; margin-bottom: 10px; }
+   leaving one stretched across it. Nowrap because 不押注 broke a character to a line at flex-basis 0. 100 px holds the longest words (de "Ohne
+   Einsatz" ran over a 72 px chip's edge, §3.3.254) and makes a phone's four a square, two by two. */
+.subpage .bets { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; margin-bottom: 10px; }
 .subpage .bet {
   white-space: nowrap; padding: 7px 4px; min-height: 44px; font: inherit; font-weight: 800; font-size: 14px;
   background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; cursor: pointer;
@@ -155,8 +156,8 @@
    and below nothing that must stay tappable: the button that asked stays live behind it. */
 .loadnote {
   position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40;
-  display: none; align-items: center; gap: 10px; max-width: 92vw; padding: 8px 12px; pointer-events: none;
+  display: none; align-items: center; gap: 10px; width: max-content; max-width: 92vw; padding: 6px 12px; pointer-events: none;
   background: var(--ink); color: var(--paper); border: 2px solid var(--paper); border-radius: 12px; font-size: 14px; font-weight: 800;
 }
 .loadnote.on { display: flex; }
-.loadnote button { pointer-events: auto; min-height: 36px; padding: 4px 12px; font: inherit; background: var(--paper); color: var(--green); font-weight: 900; border: 2px solid var(--paper); border-radius: 8px; cursor: pointer; }
+.loadnote button { flex: none; white-space: nowrap; pointer-events: auto; min-height: 44px; padding: 4px 12px; font: inherit; background: var(--paper); color: var(--green); font-weight: 900; border: 2px solid var(--paper); border-radius: 8px; cursor: pointer; }

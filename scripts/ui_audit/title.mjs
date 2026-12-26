@@ -84,7 +84,7 @@ try {
         }
         const p = m.primary;
         console.log(
-          `${tag.padEnd(24)} main ${p ? `${p.x},${p.y} ${p.w}x${p.h}${p.in ? '' : ' OUT'}` : '-'}  sub ${m.sub}${m.subCut ? ' CUT' : ''} "${m.subEx}"  unnamed ${m.unnamed}  <44 ${m.small}  font ${m.font?.px}  things ${m.things}${m.scroll ? '  SCROLLS' : ''}${m.worstCut?.length ? `  WORST CUT "${m.worstCut[0]}"` : ''}`,
+          `${tag.padEnd(24)} main ${p ? `${p.x},${p.y} ${p.w}x${p.h}${p.in ? '' : ' OUT'}` : '-'}  sub ${m.sub}${m.subCut ? ' CUT' : ''} "${m.subEx}"  unnamed ${m.unnamed}  <44 ${m.small}  font ${m.font?.px}  things ${m.things}${m.scroll ? '  SCROLLS' : ''}${m.worstCut?.length ? `  WORST CUT "${m.worstCut[0]}"` : ''}${m.spill ? `  SPILL ${m.spillEx.join(' | ')}` : ''}`,
         );
       }
     }
@@ -93,10 +93,12 @@ try {
 }
 for (const e of new Set(b.errors)) console.log(`PAGE ERROR ${e}`);
 const bad = rows.filter(
-  (r) => r.fail || !r.primary?.in || r.sub > 1 || r.subCut || r.worstCut?.length || r.unnamed || r.scroll,
+  (r) => r.fail || !r.primary?.in || r.sub > 1 || r.subCut || r.worstCut?.length || r.unnamed || r.scroll || r.spill,
 );
 writeFileSync(join(OUT, 'title.json'), `${JSON.stringify(rows, null, 1)}\n`);
 console.log(
   `\n${rows.length} cards, ${bad.length} with the main button off the first screen, a sub-line on two lines or cut short,`,
 );
-console.log(`a button with no name or a scroll${bad.length ? `: ${bad.map((r) => r.tag).join(' ')}` : ''}`);
+console.log(
+  `a button with no name, a scroll or words over an edge${bad.length ? `: ${bad.map((r) => r.tag).join(' ')}` : ''}`,
+);

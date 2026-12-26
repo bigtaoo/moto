@@ -29,6 +29,11 @@
   border: 2px solid var(--ink);
   border-radius: 8px;
 }
+/* the hint is a word, not a code: no capitals, or German's runs out of the field */
+.subpage .dare input::placeholder {
+  font-size: 14px;
+  text-transform: none;
+}
 .subpage .dmsg:empty {
   display: none;
 }

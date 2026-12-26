@@ -163,7 +163,7 @@ export const PL: Table = {
   mut_traffic: 'Godziny szczytu',
   mut_police: 'Obława ochrony',
   taunt: 'KPINA',
-  brake: 'HAMULEC',
+  brake: 'HAMUJ',
   replay: 'POWTÓRKA',
   launchGo: 'Wystrzel manekina',
   launchBest: 'Rekord: {n}',
@@ -219,7 +219,7 @@ export const PL: Table = {
   store: 'Sklep',
   // T02: a chunk that failed to load (src/view/loadNote.ts)
   loadFail: 'Nie udało się wczytać. Sprawdź połączenie i spróbuj ponownie.',
-  loadRetry: 'Spróbuj ponownie',
+  loadRetry: 'Ponów',
   // T05: a distance with its unit (src/view/hud.ts, src/app/launchMode.ts)
   unitM: '{n} m',
   // T06: the title card's More button and its "new" mark, the rebuild tile, the names the beat uses (§3.3.123)

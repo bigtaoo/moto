@@ -46,7 +46,7 @@
 .evride { --rim: inset 0 0 0 3px var(--green), inset 0 0 0 5px var(--paper); width: 100%; margin: 0 0 8px; color: var(--paper); background: var(--green); border-color: var(--ink); box-shadow: var(--rim), 0 3px 0 var(--ink); } /* the page's way on: a guide sign */
 .evpage .evboard .tl { padding: 2px 4px; }
 .evboard { margin: 6px 0; }
-.evboard .tl.me { border-radius: 2px; padding-left: 10px; font-weight: 900; box-shadow: inset 5px 0 0 var(--yellow), inset 7px 0 0 var(--ink); }
+.evboard .tl.me, .evpage .evboard .tl.me { border-radius: 2px; padding-left: 13px; font-weight: 900; box-shadow: inset 5px 0 0 var(--yellow), inset 7px 0 0 var(--ink); }
 
 /* U08 (§3.3.160): the event's results on a phone on its side (748 x 241) stood 388 px tall in two halves --
    now three: the score, the cash and the fold; what it paid over the board; the way on */

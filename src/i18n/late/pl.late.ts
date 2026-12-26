@@ -403,7 +403,7 @@ export const LATE: LateTable = {
   mpStarted: 'Ten wyścig już trwa.',
   mpNope: 'Nie ma pokoju z tym kodem.',
   mpBusy: 'Serwer jest zajęty. Spróbuj za minutę.',
-  mpRetry: 'Spróbuj ponownie',
+  mpRetry: 'Ponów',
   mpRefresh: 'Odśwież',
   mpMeters: '{n} m',
   // S19 (§3.3.146): tomorrow's gift, the day's three races, the next race's countdown
