@@ -20,7 +20,7 @@ import { MOST_STARS } from '../../lab/mods/stars';
 import { isRide, ITEMS, numberOf, PLATE, WEAPONS } from '../../lab/mods/table';
 import { armsShown, rideShown } from '../../garageRules';
 import type { Save } from '../../meta';
-import { PAINTS } from '../../shop';
+import { paintOf } from '../../shop';
 import { LAB_TOP } from '../../sim/classes';
 import { NEW_KINDS } from '../../sim/config';
 import { knackText, rideName } from '../../rideText';
@@ -176,7 +176,7 @@ export function open(host: Host): void {
       first: `[data-id="${at}"]`,
     }).then(() => {
       mark(shelf, at); // another may be looked at by now
-      fill(body, PAINTS[save.paint.cur].ride);
+      fill(body, paintOf(save).ride);
     });
   // a part to a frame, and what was pressed first; the shelf when the bench is there, and not along with it (X06)
   let due = false;
@@ -210,7 +210,7 @@ export function open(host: Host): void {
       at = b.dataset.id as CardId;
       look('.mdhead');
       mark(shelf, at);
-      fill(body, PAINTS[save.paint.cur].ride);
+      fill(body, paintOf(save).ride);
       focusOn(shelf, `[data-id="${at}"]`);
       toBench(bench);
     },

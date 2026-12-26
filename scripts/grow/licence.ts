@@ -44,9 +44,6 @@ interface Mine {
 export const FAIR = 0.9;
 export const ladder = (s: State): Mine => own<Mine>(s, 'ladder');
 
-/** The class whose road and weapons the probe's table for C and up was measured on (scripts/grow/measure.ts, `up`). */
-const TABLE_AT = 3;
-
 /** The rivals' multiplier in a cell. */
 export const foeOf = (cls: number, tier: number, plus = 0): number => (CLASSES[cls].foe[tier] / 1000) * ENDLESS ** plus;
 /** The player's strength over the rivals' in the cell the career is at. */
@@ -108,8 +105,7 @@ function forward(s: State, m: Mine, champion: boolean): void {
 /**
  * What the career has next: the examiner at the class above, or the cell it stands at. `foe` is what the page
  * recommends, `road` what the race puts there: every race but the exam has `hard` on top (src/lab/core/build.ts `foeNow`).
- * It is always the row of `TABLE_AT`: the rows of C, B and Legend also make up for the rain and the night of their own
- * roads, and the probe's table was measured on none of those.
+ * Every class has its own row there: what its road, weapons and rules make of the probe's table is in ./season.ts.
  */
 export function next(s: State): {
   foe: number;
@@ -128,7 +124,7 @@ export function next(s: State): {
   const foe = foeOf(s.cls, s.tier, s.plus);
   return {
     foe,
-    road: s.cls ? foe * hard(TABLE_AT, s.tier) : foe,
+    road: s.cls ? foe * hard(s.cls, s.tier) : foe,
     cls: s.cls,
     tier: s.tier,
     div: s.div,

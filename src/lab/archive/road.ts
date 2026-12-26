@@ -19,12 +19,12 @@ export const xpOf = (r: { place: number; kos: number; falls: number }, share: nu
   );
 
 const COST = [40, 60, 80, 100, 130, 160, 200, 240];
-const TOP_COST = 1200;
-/** From level `n` to the next: 40 more each time after the eighth, up to 1,200, and there is no last level. */
+const TOP_COST = 1000;
+/** From level `n` to the next: 40 more each time after the eighth, up to 1,000, and there is no last level. */
 export const costOf = (n: number): number =>
   COST[n - 1] ?? Math.min(TOP_COST, COST[COST.length - 1] + (n - COST.length) * 40);
 /** The first level that costs the most, and the xp it takes to stand on it. */
-const FLAT = 32;
+const FLAT = 27;
 const TO_FLAT = Array.from({ length: FLAT - 1 }, (_, i) => costOf(i + 1)).reduce((a, b) => a + b, 0);
 
 /** All the xp it takes to reach level `n` from the first. */
@@ -158,9 +158,10 @@ const LOOP = ['cash', 'cards', 'data', 'cash', 'iron', 'cards', 'data', 'cash', 
  *  the end, whatever its number: the paints before it keep their places. */
 const PAINT_FROM = 37;
 const PAINT_AT = [
-  25, 28, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 52, 53, 54, 55, 57, 58, 59, 99, 102, 105, 108, 111, 114, 117, 120,
-  123, 126, 129, 132, 135, 26, 27, 29, 32, 34, 36, 38, 42, 44, 46, 48, 56, 63, 65, 67, 69, 71, 73, 75, 79, 83, 87, 91,
-  95, 62, 77, 81, 85, 89, 93, 97, 101, 138, 141, 144, 147, 150, 61, 64,
+  25, 28, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 52, 53, 54, 55, 57, 58, 59, 97, 103, 105, 108, 111, 113, 117, 120,
+  123, 125, 126, 129, 131, 26, 27, 29, 32, 34, 36, 38, 42, 44, 46, 48, 56, 63, 65, 66, 67, 68, 69, 70, 72, 74, 81, 88,
+  93, 62, 71, 73, 78, 84, 91, 95, 100, 133, 136, 138, 140, 142, 61, 64, 145, 147, 150, 153, 156, 159, 162, 164, 167,
+  170, 172, 176, 180, 184, 188, 192, 196, 200, 204, 208,
 ];
 /** No look stands past this level. */
 export const LAST_LOOK = Math.max(...PAINT_AT);

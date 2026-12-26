@@ -7,7 +7,7 @@ import type { WeaponKind } from '../../sim/config';
 import type { CardId } from '../core/state';
 
 /** Cash of the second to the sixth star, for a thing that unlocked in class D. */
-export const STAR_CASH: readonly number[] = [400, 1500, 5000, 15000, 40000];
+export const STAR_CASH: readonly number[] = [250, 1000, 3250, 9750, 26000];
 
 /** G22, a plate past the sixth star: its cards, its cash in class D, what every plate puts on the price of the next,
  *  and what it is worth in permille -- a ride's defence, a weapon's attack. */

@@ -75,6 +75,8 @@ export const NOT_SOLD = 99;
 
 /** What the wardrobe rules read of a save. */
 export type WearSave = Pick<Save, 'paint' | 'hat' | 'back'>;
+/** The paint on the ride; the first one while the list is not all here yet (src/wardrobeMore.ts). */
+export const paintOf = (save: WearSave): Paint => PAINTS[save.paint.cur] ?? PAINTS[0];
 export type PaintState = 'on' | 'owned' | 'buy' | 'locked';
 export type Wardrobe = 'paint' | 'hat' | 'back';
 export const wearPrice = (k: Wardrobe, i: number) =>

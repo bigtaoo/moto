@@ -1,7 +1,8 @@
 // The nine questions of docs/养成系统方案.md §3.4, asked of finished lives (G00): of every player there is, and of
 // every one of their lives (§3.3.220; it used to be one life of the hour-a-day player for most of them). Only the
-// player a check is about can turn it red: the hour-a-day one, or `only` (§3.3.222, judge.ts). A check needs some
-// departments to mean anything: a life lived without those (`--wave 1`) is not asked it.
+// players a check is about can turn it red: the hour-a-day one, or `only` (§3.3.222), and the ones in `also`
+// (3.3.247, X05; judge.ts). A check needs some departments to mean anything: a life lived without those
+// (`--wave 1`) is not asked it.
 
 import type { Cast } from './lives';
 import { CLASS_NAMES, PER_HOUR, type State } from './model';
@@ -23,6 +24,8 @@ interface Check {
   needs: string[];
   /** The players the plan's own words are about, if not all of them. */
   only?: string;
+  /** Held to it as well, on top of the hour a day: the career and nothing else must not run dry or into a wall. */
+  also?: string;
   marks(c: Cast): Mark[][];
 }
 
@@ -176,6 +179,7 @@ export const CHECKS: readonly Check[] = [
     id: 3,
     name: '新东西：前 12 场每场一样，30 小时前每小时一样，100 小时前每 3 小时一样',
     needs: ['licence', 'gear', 'rally', 'tower', 'league', 'rides', 'roads'],
+    also: '只打生涯杯',
     marks: each(fresh),
   },
   {
@@ -207,6 +211,7 @@ export const CHECKS: readonly Check[] = [
     id: 8,
     name: 'B 档起，下一个杯最多等 2 小时就打得动',
     needs: ['licence', 'gear', 'research', 'mods'],
+    also: '只打生涯杯',
     marks: each(waits),
   },
   {

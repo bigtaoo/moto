@@ -1,28 +1,37 @@
 // G05: the test crates' numbers (docs/养成系统方案.md §5.2). The growth simulator reads the same table
 // (scripts/grow/box.ts). Money is in class D dollars and goes up with the class (src/lab/core/price.ts).
-import { TIERS } from '../../sim/ladder';
 import type { BoxKind } from '../core/state';
 
 /** Cards in one, all of one thing. The cash and the data beside them go up with this. */
-export const CARDS: Record<BoxKind, number> = { paper: 6, iron: 15, safe: 40 };
+export const CARDS: Record<BoxKind, number> = { paper: 4, iron: 10, safe: 25 };
 /** G12: pieces of gear in one, all alike, in the place of the cash or the data: three make a better one at once. */
 export const GEAR: Record<BoxKind, number> = { paper: 0, iron: 1, safe: 3 };
 /** ... and what a title won brings by itself: from class C on for the slot that needs it most and of a quality
  *  as high as the class, up to mythic (§3.3.212). A season's end is always a step up. */
 export const titleQuality = (cls: number): number => Math.min(5, cls);
-/** How many: two from class A on where the class has another season to come, because that one opens on a rival a third
- *  or more stronger (§3.3.220). `tier`: the season won. */
-export const titlePieces = (cls: number, tier: number): number => (cls >= 3 && tier < TIERS.length - 1 ? 2 : 1);
-/** ... and what a new licence brings, `cls` the class it is for: one from class A on. */
-export const licencePieces = (cls: number): number => (cls >= 3 ? 1 : 0);
+/** How many, by class and the season won: more where the next season opens on a rival a third or more stronger
+ *  (§3.3.220). They are the income that somebody who rides nothing but cups has as well as somebody who plays
+ *  everything, so most of what a class needs comes this way (X05). */
+export const TITLE_PIECES: readonly (readonly [number, number, number])[] = [
+  [1, 1, 1],
+  [1, 2, 3],
+  [3, 3, 2],
+  [5, 3, 3],
+  [4, 3, 2],
+  [2, 1, 1],
+  [2, 5, 6],
+];
+export const titlePieces = (cls: number, tier: number): number => TITLE_PIECES[cls][Math.min(2, Math.max(0, tier))];
+/** ... and what a new licence brings, `cls` the class it is for: one from class B on. */
+export const licencePieces = (cls: number): number => (cls >= 2 ? 1 : 0);
 /** The cash and the crash data in a cardboard one. */
-export const CASH = 500;
-export const DATA = 30;
+export const CASH = 900;
+export const DATA = 32;
 /** Full races a cardboard one takes. The first comes with the second race of a career. */
 export const EVERY = 3;
 /** What a race counts for that is half a race to everything else (`shareOf`, src/lab/core/run.ts). At a half, a player with an
  *  hour or more a day went longer than six races without a present (§3.3.212). */
-export const SIDE_RACE = 0.6;
+export const SIDE_RACE = 0.65;
 /** How often the cards are for the ride in use or the weapon carried, half each. */
 export const MINE = 0.12;
 /** One in every so many cardboard ones has cards for the ride in use. */

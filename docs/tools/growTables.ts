@@ -94,6 +94,6 @@ export const growTables = (): string[] => [
     ['档', '这一档的内容掉什么', '强化上限', '一个位置从上一档的上限强到这里'],
     CLASS_NAMES.map((c, i) => [c, drop(DROPS[i]), CAP[i], money(levels(i))]),
   ),
-  `强化每级让这个位置的主属性 +${pct(PER_LEVEL)}。掉的装备按 ${pct(USEFUL)} 用得上算。重洗一条词条 ${money(REROLL.cash)} × 档位价，同一件每洗一次贵 ${pct(REROLL.grow - 1)}。`,
+  `强化每级让这个位置的主属性 +${x(PER_LEVEL * 100, 2)}%。掉的装备按 ${pct(USEFUL)} 用得上算。重洗一条词条 ${money(REROLL.cash)} × 档位价，同一件每洗一次贵 ${pct(REROLL.grow - 1)}。`,
   '',
 ];

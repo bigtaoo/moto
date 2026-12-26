@@ -17,7 +17,7 @@ import { rideThumb } from './thumbs';
 import { rideName } from '../rideText';
 import { t, money } from '../i18n';
 import { tl, loadLate } from '../i18n/late';
-import { PAINTS } from '../shop';
+import { paintOf } from '../shop';
 import { catalog, purchase, restore, owns, PRODUCTS, type Product, type Prices, type Why } from '../platformPay';
 import { STARTER, isPack, packCash, type Pack } from '../paidGoods';
 import * as funnel from '../funnel';
@@ -68,7 +68,7 @@ function itemHtml(save: Save, id: Product, price: string, busy: boolean): string
       ? `<span class="ic">${NO_ADS_ART}</span>`
       : pack
         ? `<span class="coins n${pack.coins}">${COIN.repeat(pack.coins)}</span>`
-        : rideThumb(STARTER.ride, PAINTS[save.paint.cur].ride) + lookArt({ k: 'hat', i: STARTER.hat });
+        : rideThumb(STARTER.ride, paintOf(save).ride) + lookArt({ k: 'hat', i: STARTER.hat });
   const btn = got
     ? `<button class="x2" disabled>${tl('owned')}</button>`
     : `<button class="x2 buy" data-p="${id}"${busy ? ' disabled' : ''}>${price}</button>`;

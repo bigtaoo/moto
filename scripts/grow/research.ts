@@ -19,6 +19,7 @@ import {
   openLayers,
   withLevel,
 } from '../../src/lab/research/tree';
+import type { Add } from '../../src/lab/core/dept';
 import { addData, bonus, type Buy, type Dept, news, own, type State } from './model';
 
 /** The table's unit numbers, read off the rules (docs/tools/growTables.ts prints them). */
@@ -41,6 +42,30 @@ interface Mine {
 }
 const NONE: Record<Line, number> = { structure: 0, drive: 0, strike: 0, business: 0 };
 export const research = (s: State): Mine => own<Mine>(s, 'research');
+
+/** What the tree says of the levels as they stand: asked at every step of a life, and changed by a purchase alone. */
+interface Said {
+  add?: Add;
+  cls?: number;
+  open?: Record<Line, number[]>;
+  done?: Line[];
+}
+const known = new WeakMap<Mine, Said>();
+function said(m: Mine): Said {
+  let k = known.get(m);
+  if (!k) known.set(m, (k = {}));
+  return k;
+}
+const added = (m: Mine): Add => (said(m).add ??= allAdd(m.at, m.basic));
+const done = (m: Mine): Line[] => (said(m).done ??= LINES.filter((l) => finished(m.at[l])));
+function openIn(m: Mine, cls: number): Record<Line, number[]> {
+  const k = said(m);
+  if (!k.open || k.cls !== cls) {
+    k.cls = cls;
+    k.open = Object.fromEntries(LINES.map((l) => [l, openLayers(m.at[l], cls)])) as Record<Line, number[]>;
+  }
+  return k.open;
+}
 
 /** The class the layers go by: without the licence hall nobody leaves class D. */
 const cls = (s: State): number => (s.has.has('licence') ? s.cls : 0);
@@ -67,19 +92,20 @@ export const researchDept: Dept = {
   },
   power(s) {
     const m = research(s);
-    const { attack = 0, defence = 0, top = 0 } = allAdd(m.at, m.basic);
+    const { attack = 0, defence = 0, top = 0 } = added(m);
     return { atk: attack / 1000, def: defence / 1000, top: top / 1000 };
   },
   bonus(s) {
     const m = research(s);
-    const { cash = 0, data = 0, idle = 0, boxCards = 0 } = allAdd(m.at, m.basic);
+    const { cash = 0, data = 0, idle = 0, boxCards = 0 } = added(m);
     return { cash: cash / 1000, data: data / 1000, idleH: idle, cards: boxCards };
   },
   buys(s) {
     const m = research(s);
     const out: Buy[] = [];
+    const open = openIn(m, cls(s));
     for (const line of LINES)
-      for (const t of openLayers(m.at[line], cls(s)))
+      for (const t of open[line])
         out.push({
           sink: '研究',
           ...costOf(t, levelsIn(m.at[line], t) + 1),
@@ -90,11 +116,12 @@ export const researchDept: Dept = {
           rank: RANK[line],
           take: () => {
             m.at[line] = withLevel(m.at[line], t);
+            known.delete(m);
             news(s, `研究第 ${t} 层`);
           },
         });
     if (s.has.has('plating'))
-      for (const line of LINES.filter((k) => finished(m.at[k])))
+      for (const line of done(m))
         out.push({
           sink: '基础研究',
           ...basicCost(m.basic[line] + 1),
@@ -104,6 +131,7 @@ export const researchDept: Dept = {
           rank: RANK[line],
           take: () => {
             m.basic[line]++;
+            known.delete(m);
             news(s, `基础研究 ${line}`);
           },
         });

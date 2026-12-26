@@ -24,7 +24,7 @@ const LOBBY_MS = 2000;
 const LOAD_ERR = (e) => /^log: Failed to load resource/.test(e) || /net::ERR_BLOCKED_BY_CLIENT/.test(e);
 
 /** `again`: what must hold once "try again" has been pressed, before the network is back. */
-async function without(b, c, how, off, on, again) {
+export async function without(b, c, how, off, on, again) {
   const kind = `rules ${how}`;
   await b.cdp('Network.setCacheDisabled', { cacheDisabled: true });
   await off();

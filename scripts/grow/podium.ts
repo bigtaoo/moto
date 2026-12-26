@@ -197,7 +197,7 @@ async function main(argv: string[]): Promise<void> {
     const block = Math.sqrt(felt(c.atk / hard, foe) * felt(c.def / hard, foe)) / foe;
     console.log(
       `${CLASS_NAMES[c.cls]}${c.tier + 1}  power/table ${power.toFixed(2)}  HARD ${rows[c.cls][c.tier]}  ` +
-        `in the race x${block.toFixed(2)}  top ${(c.top / LAB_TOP[c.cls]).toFixed(2)}  podium ` +
+        `over the road ${(power / hard).toFixed(3)}  in the race x${block.toFixed(2)}  top ${(c.top / LAB_TOP[c.cls]).toFixed(2)}  podium ` +
         `${(100 * share).toFixed(1)}% ±${off.toFixed(1)}  wins ${((100 * sums[i].wins) / races).toFixed(1)}%  ` +
         `falls ${(sums[i].falls / races).toFixed(1)}  n ${races}`,
     );

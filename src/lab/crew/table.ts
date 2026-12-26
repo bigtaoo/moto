@@ -15,7 +15,7 @@ export const SETTLED = 3;
 /** The dummy's level Mate signs on at by himself. */
 export const MATE_AT = 8;
 /** What the first signature costs in class D, the second, and so on: each one has heard what the last one got. */
-export const SIGN_CASH: readonly number[] = [8_000, 10_000, 12_000, 14_000, 17_000, 20_000, 24_000];
+export const SIGN_CASH: readonly number[] = [2_700, 3_400, 4_100, 4_800, 5_800, 6_800, 8_200];
 
 /** Cards a new one brings along: what his second star asks for. */
 export const WELCOME = 4;

@@ -38,7 +38,7 @@ it('says who is on the road as a race begins (§3.3.219)', () => {
   expect(at({ tier: 1 }, 31)).toEqual({ foe_cls: 0, foe_x: 1.13, lab_races: 27 });
   expect(at({ reborn: 2, lab: { core: { played: 0 }, licence: { earned: 2 } } })).toMatchObject({
     foe_cls: 2,
-    foe_x: 2.26,
+    foe_x: 2.54,
   });
   // older than the lab: the old rivals for its first twelve races, and counted from the day the lab came
   expect(at({ lab: { core: { played: 195 } } })).toEqual({ foe_cls: -1, foe_x: 1, lab_races: 5 });

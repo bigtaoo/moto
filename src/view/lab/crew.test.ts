@@ -209,7 +209,7 @@ describe('the contract', () => {
   });
 
   it('says the price when it cannot be paid', () => {
-    expect(sheetHtml(career({ feuds: full(4) }, { cash: 5 }), 4, false)).toMatch(/disabled>.*\$8/);
+    expect(sheetHtml(career({ feuds: full(4) }, { cash: 5 }), 4, false)).toMatch(/disabled>.*\$2,700/);
   });
 });
 

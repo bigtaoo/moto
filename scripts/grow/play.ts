@@ -33,7 +33,9 @@ import { Outcomes } from './outcome';
 import { season } from './season';
 import { cellPrize, cupPay, dailyPay, freePay, newToday } from './pay';
 
-/** Share of the play that goes to the career's cups, class by class (§6.1); the modes split the rest. */
+/** Share of the play that goes to the career's cups, class by class (§6.1); the modes split the rest. An assumption,
+ *  not a measurement: nobody had played the classes above D when it was written down. Once the lab is live, the
+ *  report of P03 gives the real shares: put them here and tune again. */
 const MAIN = [0.97, 0.75, 0.44, 0.3, 0.22, 0.18, 0.2];
 /** Daily race, launcher, night shift, old cups again: hours of the hundred (§6.7), and how much of it is old cups. */
 const FREE = { share: 27, again: 0.5 };
@@ -205,12 +207,21 @@ export function choose(s: State, list: Buy[]): Buy | undefined {
   }
   return list.reduce<Buy | undefined>((a, c) => (c.cash <= has && c.cash > (a?.cash ?? -1) ? c : a), undefined);
 }
-const forSale = (s: State, open: Dept[]): Buy[] =>
-  open.flatMap((d) => d.buys?.(s) ?? []).filter((b) => (b.data ?? 0) <= s.data);
+/** What the departments ask, one list each. After one of `ALONE`, a price of its own department's is all that moved, so
+ *  only that list is asked for again: it is most of what a life buys. */
+const ALONE = new Set(['强化', '升级线', '研究']);
+function forSale(s: State, open: Dept[], lists: Buy[][], after?: Buy): Buy[] {
+  const only = after && ALONE.has(after.sink) ? lists.findIndex((l) => l.includes(after)) : -1;
+  open.forEach((d, i) => {
+    if (only < 0 || only === i) lists[i] = d.buys?.(s) ?? [];
+  });
+  return lists.flat().filter((b) => (b.data ?? 0) <= s.data);
+}
 
 function shop(s: State, open: Dept[], pay: number): { power: boolean; cheapest: number } {
   let got = false;
-  let list = forSale(s, open);
+  const lists: Buy[][] = [];
+  let list = forSale(s, open, lists);
   const goal = list.filter((b) => b.goal).sort((a, b) => a.cash - b.cash)[0];
   s.jar = goal ? Math.min(s.cash, s.jar + pay * PUT_BY) : 0;
   if (goal && s.jar >= goal.cash) {
@@ -218,7 +229,7 @@ function shop(s: State, open: Dept[], pay: number): { power: boolean; cheapest: 
     goal.take();
     s.jar = 0;
     got = true;
-    list = forSale(s, open);
+    list = forSale(s, open, lists);
   }
   for (let n = 0; n < 400 && list.length; n++) {
     const b = choose(s, list);
@@ -227,7 +238,7 @@ function shop(s: State, open: Dept[], pay: number): { power: boolean; cheapest: 
     s.data -= b.data ?? 0;
     b.take();
     got ||= b.power;
-    list = forSale(s, open);
+    list = forSale(s, open, lists, b);
   }
   const powers = list.filter((b) => b.power);
   return {
