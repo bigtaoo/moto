@@ -148,7 +148,8 @@ export class Session {
         this.tries = 0;
         this.hooks.back();
       }
-      if (m.type === 'over') this.done = true;
+      // §3.3.255: the race is over, so the socket goes, quietly; the relay takes only eight from an address
+      if (m.type === 'over') this.finish('lost', false);
       if (m.type === 'error' && !soft(m.code, this.racing)) this.finish(m.code);
       this.hooks.msg(m);
     };
@@ -206,10 +207,5 @@ export class Session {
       ws.close();
     }
     if (tell) this.hooks.end(why);
-  }
-
-  /** The race is over (the relay said so): close quietly. */
-  close(): void {
-    this.finish('lost', false);
   }
 }
