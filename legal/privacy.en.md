@@ -32,7 +32,7 @@ On a game site the save is kept in that site's storage, which may also hold a co
 While you play, the game sends batches of events to our server, dx.gamestao.com:
 
 - what happened in the game: screens opened, races started, finished and abandoned, crashes, what was bought, settings changed, offers of ads seen or declined
-- how it ran: frame rate, loading times, memory, errors. An error comes with a shortened message from which addresses and other long texts have been removed
+- how it ran: frame rate, loading times, memory, errors. An error comes with a shortened message, in which web addresses are cut down to a file name and mail addresses are blanked, and with where in the program it happened: names of functions and script files with line and column, up to eight steps back. The script files are mostly ours; if the error came from there, they are Playgama's, the game site's or those of a browser extension
 - the kind of device (phone, tablet, desktop; Android, iOS and so on; touch or not), its orientation, the language of the game and the version of the game
 - how far you are: stage of the career, number of the session (we stop counting at 20), days since the first one (we stop at 30)
 - the random player ID and a random number for this visit
@@ -72,23 +72,24 @@ Nobody is judged or treated differently by an automated decision that has legal 
 
 - play records on our server: 430 days, then the day's file is deleted
 - rides on the daily board: 7 days
-- backup copies of the play records: 30 days each
+- backup copies of the play records on our server: about 30 days each
+- a second backup copy of each day at Cloudflare, with the rides that were on the daily boards at the time: [[To be confirmed: how long. The code now says 430 days, as for the records themselves; the alternative is 30. This backup is not running yet.]]
 - [[To be confirmed: copies taken off the server to be analysed. The code sets no time limit for them. Proposed: 430 days, as on the server.]]
 - fingerprints of checked purchases: no time limit is set, and there is no backup copy of them. [[To be confirmed: how long they are needed.]]
 - the save on your device: until you delete it
 
 ## Who else receives something
 
-- Playgama: the game loads the Playgama Bridge from bridge.playgama.com on every start, on our own site too. Playgama therefore sees your IP address, and it receives the same game events as our server, without our player ID. If you buy something, it receives the purchase from our server to check it (see above). On game sites the Bridge also handles the save (which contains the ID), sign-in, leaderboards, ads and purchases. Playgama and the game site are responsible for what they do with that. [[Link to Playgama's privacy policy, to be confirmed.]]
+- Playgama: the game loads the Playgama Bridge from bridge.playgama.com on every start, on our own site too. Playgama therefore sees your IP address, and it receives the same game events as our server, without our player ID and, for errors, without the steps back. If you buy something, it receives the purchase from our server to check it (see above). On game sites the Bridge also handles the save (which contains the ID), sign-in, leaderboards, ads and purchases. Playgama and the game site are responsible for what they do with that. [[Link to Playgama's privacy policy, to be confirmed.]]
 - The game site you play on: it shows ads and takes payments under its own privacy policy. What reaches us of a purchase is described above.
-- Cloudflare: carries our website and the connection to our server. [[To be confirmed: the contract on data processing with Cloudflare, and what covers a transfer to the USA.]]
+- Cloudflare: carries our website and the connection to our server, and stores the second backup copy of the play records in a private storage (Cloudflare R2) that cannot be reached from the internet without our access. [[To be confirmed: in which region that storage lies; none is set so far.]] [[To be confirmed: the contract on data processing with Cloudflare, and what covers a transfer to the USA.]]
 - Hetzner: our server stands in its data centre in Helsinki, Finland. [[To be confirmed: the contract on data processing with Hetzner.]]
 
 ## Deleting your data
 
 In the game, under Settings, More settings, About, Your data:
 
-- "Delete my play records" tells our server to delete what it holds under your player ID. Rides on the daily board go at once. The play records go in the night after the current day has ended (UTC). Backup copies already made run out within 30 days. The fingerprints of checked purchases are not deleted by this button. [[To be confirmed: whether they may stay after a deletion request.]]
+- "Delete my play records" tells our server to delete what it holds under your player ID. Rides on the daily board go at once. The play records go in the night after the current day has ended (UTC). Backup copies already made stay until they run out: on our server after about 30 days, at Cloudflare [[To be confirmed: after 430 days, as the code has it now, or after 30]]. [[To be confirmed: what happens when we have to restore records from a backup. Those deleted since then come back with it, and so far no list is kept of who has to be deleted again.]] The fingerprints of checked purchases are not deleted by this button. [[To be confirmed: whether they may stay after a deletion request.]]
 - "Clear this device" replaces the save with an empty one and deletes the ghosts and the copies. Where the game site keeps a cloud copy, the empty save takes its place. What you bought with real money stays yours, except cash you got for it: that is part of the save and goes with it. The order numbers of the cash packs you have already been paid stay, in the empty save and in the note beside it, so that the game does not pay that cash again. The amounts are deleted, at the latest at the next start. A cash pack you paid for that had not reached you yet still does, at a later start. Scores on a leaderboard kept by the game site are not ours to delete: please ask the site.
 
 You can also write to {{email}}. Please add the player ID shown on that page: without it we cannot tell which records are yours.

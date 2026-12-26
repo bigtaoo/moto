@@ -19,6 +19,7 @@
 //   POST /g, GET /g     other players' daily runs, replayed before they are kept (ghosts.ts, T12)
 //   GET  /config        the game's switches and event dates: `config.json` in the data folder (P13)
 //   POST /iap            a purchase, checked with Playgama before the game gives it (iap.ts, P07)
+//   POST /forget        a player's own records deleted, by their ID (forget.ts, P10)
 //   GET  /ws?v=         real-time multiplayer: a WebSocket to the race relay (mpServer.ts, T15)
 //   GET  /ops/...       what the watcher outside asks (bearer EXPORT_TOKEN; ops.ts, P14)
 //   GET  /              one line saying what this is

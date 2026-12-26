@@ -32,7 +32,7 @@ Auf einer Spieleseite liegt der Spielstand im Speicher dieser Seite. Sie kann zu
 Während du spielst, schickt das Spiel Ereignisse in kleinen Paketen an unseren Server dx.gamestao.com:
 
 - was im Spiel geschah: geöffnete Seiten, begonnene, beendete und abgebrochene Rennen, Stürze, was gekauft wurde, geänderte Einstellungen, gesehene oder abgelehnte Werbeangebote
-- wie es lief: Bildrate, Ladezeiten, Speicher, Fehler. Zu einem Fehler gehört eine gekürzte Meldung, aus der Adressen und andere lange Texte entfernt sind
+- wie es lief: Bildrate, Ladezeiten, Speicher, Fehler. Zu einem Fehler gehört eine gekürzte Meldung, in der Webadressen auf einen Dateinamen gekürzt und E-Mail-Adressen unkenntlich gemacht sind, und die Stelle im Programm: Namen von Funktionen und Skriptdateien mit Zeile und Spalte, bis zu acht Schritte zurück. Die Skriptdateien sind meist unsere; kam der Fehler von dort, sind es die von Playgama, der Spieleseite oder einer Browser-Erweiterung
 - die Art des Geräts (Handy, Tablet, Computer; Android, iOS und so weiter; Touch oder nicht), seine Ausrichtung, die Sprache und die Version des Spiels
 - wie weit du bist: Stufe der Karriere, die wievielte Sitzung (wir zählen bis 20), Tage seit der ersten (wir zählen bis 30)
 - die zufällige Spieler-ID und eine Zufallszahl für diesen Besuch
@@ -72,23 +72,24 @@ Automatische Entscheidungen mit rechtlicher Wirkung für dich gibt es nicht.
 
 - Aufzeichnungen auf unserem Server: 430 Tage, dann wird die Datei des Tages gelöscht
 - Fahrten auf der Tagestafel: 7 Tage
-- Sicherungskopien der Aufzeichnungen: jeweils 30 Tage
+- Sicherungskopien der Aufzeichnungen auf unserem Server: jeweils rund 30 Tage
+- eine zweite Sicherungskopie jedes Tages bei Cloudflare, mit den Fahrten, die dann auf den Tagestafeln standen: [[Zu bestätigen: wie lange. Im Code stehen zurzeit 430 Tage, wie bei den Aufzeichnungen selbst; die Alternative sind 30. Diese Sicherung läuft noch nicht.]]
 - [[Zu bestätigen: Kopien, die zum Auswerten vom Server geholt werden. Der Code setzt dafür keine Frist. Vorschlag: 430 Tage wie auf dem Server.]]
 - Fingerabdrücke geprüfter Käufe: ohne festgelegte Frist, eine Sicherungskopie davon gibt es nicht. [[Zu bestätigen: wie lange sie gebraucht werden.]]
 - der Spielstand auf deinem Gerät: bis du ihn löschst
 
 ## Wer sonst etwas bekommt
 
-- Playgama: Bei jedem Start lädt das Spiel die Playgama Bridge von bridge.playgama.com, auch auf unserer eigenen Seite. Playgama sieht dadurch deine IP-Adresse und bekommt dieselben Spielereignisse wie unser Server, ohne unsere Spieler-ID. Wenn du etwas kaufst, bekommt es von unserem Server den Kauf zur Prüfung (siehe oben). Auf Spieleseiten kümmert sich die Bridge auch um den Spielstand (in dem die ID steht), Anmeldung, Ranglisten, Werbung und Käufe. Was damit geschieht, verantworten Playgama und die Spieleseite. [[Link zur Datenschutzerklärung von Playgama, zu bestätigen.]]
+- Playgama: Bei jedem Start lädt das Spiel die Playgama Bridge von bridge.playgama.com, auch auf unserer eigenen Seite. Playgama sieht dadurch deine IP-Adresse und bekommt dieselben Spielereignisse wie unser Server, ohne unsere Spieler-ID und bei Fehlern ohne die Schritte zurück. Wenn du etwas kaufst, bekommt es von unserem Server den Kauf zur Prüfung (siehe oben). Auf Spieleseiten kümmert sich die Bridge auch um den Spielstand (in dem die ID steht), Anmeldung, Ranglisten, Werbung und Käufe. Was damit geschieht, verantworten Playgama und die Spieleseite. [[Link zur Datenschutzerklärung von Playgama, zu bestätigen.]]
 - Die Spieleseite, auf der du spielst: Sie zeigt Werbung und nimmt Zahlungen nach ihrer eigenen Datenschutzerklärung an. Was uns von einem Kauf erreicht, steht oben.
-- Cloudflare: liefert unsere Webseite aus und leitet die Verbindung zu unserem Server. [[Zu bestätigen: Vertrag zur Auftragsverarbeitung mit Cloudflare und die Grundlage für eine Übermittlung in die USA.]]
+- Cloudflare: liefert unsere Webseite aus, leitet die Verbindung zu unserem Server und bewahrt die zweite Sicherungskopie der Aufzeichnungen in einem privaten Speicher (Cloudflare R2) auf, den ohne unseren Zugang niemand aus dem Internet erreicht. [[Zu bestätigen: in welcher Region dieser Speicher liegt; bisher ist keine festgelegt.]] [[Zu bestätigen: Vertrag zur Auftragsverarbeitung mit Cloudflare und die Grundlage für eine Übermittlung in die USA.]]
 - Hetzner: Unser Server steht in dessen Rechenzentrum in Helsinki, Finnland. [[Zu bestätigen: Vertrag zur Auftragsverarbeitung mit Hetzner.]]
 
 ## Deine Daten löschen
 
 Im Spiel unter Einstellungen, Weitere Einstellungen, Über das Spiel, Deine Daten:
 
-- "Meine Aufzeichnungen löschen" sagt unserem Server, dass er löschen soll, was er unter deiner Spieler-ID hat. Fahrten auf der Tagestafel verschwinden sofort. Die Aufzeichnungen verschwinden in der Nacht, nachdem der laufende Tag (UTC) vorbei ist. Schon gemachte Sicherungskopien laufen binnen 30 Tagen ab. Die Fingerabdrücke geprüfter Käufe löscht dieser Knopf nicht. [[Zu bestätigen: ob sie nach einem Löschwunsch bleiben dürfen.]]
+- "Meine Aufzeichnungen löschen" sagt unserem Server, dass er löschen soll, was er unter deiner Spieler-ID hat. Fahrten auf der Tagestafel verschwinden sofort. Die Aufzeichnungen verschwinden in der Nacht, nachdem der laufende Tag (UTC) vorbei ist. Schon gemachte Sicherungskopien bleiben, bis sie ablaufen: auf unserem Server nach rund 30 Tagen, bei Cloudflare [[Zu bestätigen: nach 430 Tagen, wie es zurzeit im Code steht, oder nach 30]]. [[Zu bestätigen: was geschieht, wenn wir Aufzeichnungen aus einer Sicherung zurückholen müssen. Seither Gelöschtes kommt damit zurück, und bisher führen wir keine Liste, wer noch einmal zu löschen ist.]] Die Fingerabdrücke geprüfter Käufe löscht dieser Knopf nicht. [[Zu bestätigen: ob sie nach einem Löschwunsch bleiben dürfen.]]
 - "Dieses Gerät leeren" ersetzt den Spielstand durch einen leeren und löscht die Geister und die Kopien. Hält die Spieleseite eine Kopie in der Cloud, tritt der leere Spielstand an ihre Stelle. Was du mit echtem Geld gekauft hast, bleibt dir, nur gekauftes Bargeld nicht: Das gehört zum Spielstand und verschwindet mit ihm. Die Bestellnummern der Bargeldpakete, die dir schon ausgezahlt wurden, bleiben im leeren Spielstand und in der Notiz daneben stehen, damit das Spiel dieses Bargeld nicht noch einmal auszahlt. Die Beträge werden gelöscht, spätestens beim nächsten Start. Ein Bargeldpaket, das du bezahlt hast und das noch nicht bei dir angekommen war, kommt bei einem späteren Start trotzdem an. Punkte auf einer Rangliste der Spieleseite können wir nicht löschen: Wende dich dafür bitte an die Seite.
 
 Du kannst auch an {{email}} schreiben. Gib dann bitte die Spieler-ID an, die auf jener Seite steht: Ohne sie wissen wir nicht, welche Aufzeichnungen deine sind.

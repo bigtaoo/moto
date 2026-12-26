@@ -41,6 +41,8 @@ is the whole of what `limits.ts` reads — nothing else can reach the port to se
 | `GET /g?v=&day=&near=` | one of that day's best runs, `{s, g}`: the lowest one above `near`, else the top. 204 when the day has none, 400 for a bad query |
 | `GET /ws?v=SIM_VERSION` | a WebSocket to the race relay (T15). 101, or 400 (no version, or not a WebSocket handshake), 429 (the address holds 8 sockets or opened 30 this minute), 503 (2000 sockets open, or this box's image predates the relay) |
 | `POST /iap` | a purchase to check, `{p, id, who, d}` (P07). 200 with `{"v": "ok" \| "bad" \| "used" \| "off" \| "late" \| "other"}` (below), 400 (not a purchase of ours), 413 (over 16 KB), 429 (over the minute's budget), 500 (the claim could not be written down), 503 (this box's image predates `iap.ts`) |
+| `POST /forget` | a player's own records deleted, `{uid}` (P10, below). 202 whether the ID is known or not, 400 (not an ID), 413 (over 200 bytes), 429 (five an hour per address, or over the minute's budget), 503 (2000 people waiting already, or this box's image predates `forget.ts`) |
+| `GET /ops/status`, `/ops/digest?day=`, `/ops/backup?day=` | for the watcher outside (P14, below). Bearer `EXPORT_TOKEN`; 503 when this box's image predates `ops.ts` |
 
 ### The ghost board (`/g`, T12)
 
@@ -90,11 +92,71 @@ DX_IAP_VERIFY_URL=https://playgama.com/api/bridge/v1/verify
   own budget.
 - **What is kept.** `COLLECT_DIR/iap/claims.ndjson`, a line per claim: hashes of Playgama's order number, of
   the token and of the player's anonymous id, the product and the time. The purchase, the order number, the id
-  and the address are neither kept nor logged. The file is what stops a replay, so do not delete it;
-  the nightly backup does not copy it. Losing it costs the replay check on old orders and nothing else.
+  and the address are neither kept nor logged. The file is what stops a replay, so do not delete it.
+  Neither backup copies it: "What no backup holds", below, says what losing it costs.
 - **A cash pack answered `used` for an honest player**: their save was lost between the claim and the
   spending, and they came back under a new id. The game keeps saying the store could not confirm it. Remove the
   line with that time and product from `claims.ndjson` and restart the collector.
+
+### Deleting a player's records (`/forget`, P10)
+
+The game's "Delete my play records" (Settings, More settings, About, Your data) sends `POST /forget` with the
+player's ID, and `forget.ts` takes that player out of what the collector keeps.
+
+**Who may ask.** Anybody who knows the ID. There is no login; the ID is eleven random characters drawn on the
+player's device, and this server never hands one out. The answer is the same `taken` for an ID nobody has seen. For
+somebody who writes a mail with their ID in it, send it yourself, from anywhere:
+
+```sh
+curl -s https://dx.gamestao.com/forget -d '{"uid":"<their ID>"}'
+```
+
+**What goes, and when.**
+
+| | |
+| --- | --- |
+| their rides on the ghost boards, `data/ghosts/` | at once, and once more with the night's pass |
+| their batches in `data/events-*.ndjson`, those a page sent before it knew the ID too (found by their session) | at the first look after midnight UTC. It looks every five minutes and touches only days that are over, so at 03:20 and 03:40, when the backups copy, yesterday is clean |
+
+It is done once. What comes in under the same ID on a later day, from a second device that still has the old save,
+stays until somebody asks again.
+
+**What is still owed** is in `data/forget.json`: `[{"uid":"…","day":"2026-12-26"}]`, the ID and the UTC day it was
+asked for on.
+
+- `[]`, or no file: nothing is owed.
+- An entry with today's date waits for midnight.
+- An entry with an earlier date, a quarter of an hour after midnight or after a start: the pass failed. `docker logs
+  dx-collector` has a line `forget: …` with the reason, and it tries again every five minutes. A backup made
+  meanwhile still has the player.
+- `forget: the journal cannot be read` in the log: the file is broken, it counts as empty, and the next request
+  writes over it. Copy it away first; the IDs in it can still be read by eye.
+
+**To see that it is done**: the log says `forget: 1 request(s), 12 batch(es) deleted`, and on the box, in
+`/home/deploy/dummy-brawl`, this names no file:
+
+```sh
+grep -rl '"uid":"<their ID>"' data
+```
+
+Before the night it still names the day files, and `forget.json`, which lets go of the ID last.
+
+**What it does not reach:**
+
+| | gone |
+| --- | --- |
+| the off-site copies in R2 (`server/watch/`), one archive a day with the ghost boards of that day in it | after `KEEP_DAYS` in `watch/rules.ts`, now **430 days**. How long it ought to be is for the owner to decide ("The off-site backup", below) |
+| `dx-backup`'s copies in `./backups` | after `DX_BACKUP_DAYS`, 30 (the file goes on the 31st or 32nd day) |
+| the fingerprints of checked purchases, `data/iap/claims.ndjson` | never. A hash of the ID is in every line, and without the line the pack could be claimed again. Whether it may stay after a request is an open question in `legal/` |
+| what was pulled off the box to be read or restored: `telemetry-archive/self/` (`scripts/telemetry-pull.ts`), the folder of `scripts/watch.mjs fetch` | when somebody deletes it |
+
+**After restoring a day from a backup, everybody who has asked since then has to be deleted again**, and nothing
+here says who that was: a finished request leaves no trace but the two numbers in the log, because the file lets go
+of the ID on purpose. Known are only the ones still in `forget.json` and the ones who wrote a mail. **This is a
+gap**: a list that could be played back after a restore does not exist. The IDs that are known go in again, either
+with the `curl` above (done the next night, five an hour per address), or all at once: while the collector is
+stopped for the restore, write them into `data/forget.json` as above, with yesterday's date and beside what is
+there already. The pass then runs within five minutes of the start. The file has to belong to `deploy`.
 
 ### The race relay (`/ws`, T15)
 
@@ -198,8 +260,8 @@ start.
 ## No build step
 
 Node 22.18+ runs TypeScript directly, stripping the types as it loads. There is no bundler, no
-`node_modules` in the image and nothing to build before a deploy: the fifteen files (`main.ts`, `index.ts`,
-`limits.ts`, `wire.ts`, `ghosts.ts`, `iap.ts`, the generated `verify.gen.ts`, and the relay's eight: `mpProtocol.ts`,
+`node_modules` in the image and nothing to build before a deploy: the eighteen files (`main.ts`, `index.ts`,
+`limits.ts`, `wire.ts`, `ghosts.ts`, `iap.ts`, `forget.ts`, `ops.ts`, `errorLog.ts`, the generated `verify.gen.ts`, and the relay's eight: `mpProtocol.ts`,
 `mpClock.ts`, `frameBroadcast.ts`, `lobby.ts`, `matchRoom.ts`, `roomManager.ts`, `wsock.ts`, `mpServer.ts`)
 are copied in as they are. That is why their imports name each other with the `.ts` extension, and why
 `server/tsconfig.json` sets `erasableSyntaxOnly` — an enum or a parameter property would typecheck
@@ -275,10 +337,10 @@ install the file on the box again).
 ## Deploying
 
 ```sh
-tar czf - -C server main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts mpProtocol.ts mpClock.ts frameBroadcast.ts lobby.ts matchRoom.ts roomManager.ts wsock.ts mpServer.ts iap.ts | ssh -i <deploy key> deploy@<COLLECTOR_DEPLOY_HOST>
+tar czf - -C server main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts mpProtocol.ts mpClock.ts frameBroadcast.ts lobby.ts matchRoom.ts roomManager.ts wsock.ts mpServer.ts iap.ts forget.ts ops.ts errorLog.ts | ssh -i <deploy key> deploy@<COLLECTOR_DEPLOY_HOST>
 ```
 
-The forced command is the only thing that key can run: it unpacks those fifteen files and nothing else,
+The forced command is the only thing that key can run: it unpacks those eighteen files and nothing else,
 checks the hashes and the `.env`, and restarts the containers — or exits 0 saying "unchanged" when the
 files are already there and all three containers are up. CI does the same thing in
 `.github/workflows/ci.yml`'s `deploy-collector` job, which stays switched off — and CI green —
@@ -355,13 +417,23 @@ the reason this is a file and not a database.
 
 `dx-backup` gzips the day before's file into `./backups` at 03:20 UTC and deletes the copies older
 than `DX_BACKUP_DAYS` (30). The live files are kept 430 days: `KEEP_DAYS` in `index.ts`, checked on
-the first batch of each UTC day, so there is no cron. Nothing is promised to anyone yet — the game has
-no privacy page — but a portal will ask for one, and a retention already kept is easier to write down
-than one we have to start keeping.
+the first batch of each UTC day, so there is no cron. The drafts of the privacy policy in `legal/` name these
+numbers: change one here and the page has to change with it. Nothing is promised to anyone yet, because no page
+is published.
 
 A day's file stops growing at 512 MB (`MAX_FILE`) and `POST /c` then answers 507: a flood cannot fill
 a disk three other games are on. `/health` answers 503 below 256 MB free, which is what the
 healthcheck is there to catch.
+
+### What no backup holds
+
+`dx-backup` copies the day's events file and nothing else; the off-site archive (below) takes the events, the ghost
+boards and `config.json`. Two files are in neither, and exist once, on this disk:
+
+| File | When the disk is lost |
+| --- | --- |
+| `data/iap/claims.ndjson` (`iap.ts`) | the record of which purchases have been claimed, and by whom, is gone. A purchase of a cash pack that was already used passes the check once more, for whoever brings it first. Honest players notice nothing: theirs is asked about again and claimed again. A new file starts with the next purchase; nothing else depends on the old one |
+| `data/forget.json` (`forget.ts`) | the requests of the day are gone. Those players were told it is taken care of, and their earlier days come back with the restore, with nothing left to say that they should go |
 
 ## The watcher: alerts, off-site backup, daily digest (P14)
 
@@ -422,15 +494,17 @@ from down and a full disk, the digest says what is missing, and there is no off-
 
 From 03:40 UTC every finished day the box has and the bucket `dummy-brawl-backups` has not is copied to
 `day/YYYY-MM-DD.tar.gz`, one a minute, so a gap or the whole history fills by itself. An archive holds that
-day's events and the ghost boards and `config.json` as they were when it was packed. R2 checks its SHA-256 on arrival.
+day's events and the ghost boards and `config.json` as they were when it was packed; `iap/` and `forget.json` are not
+in it ("What no backup holds", above). R2 checks its SHA-256 on arrival.
 Kept **430 days**, like the live files. The bucket is private and has to stay so (no r2.dev address, no
 custom domain): the events carry the players' anonymous ids. For the same reason an archive never goes into
 this repository or a GitHub artifact.
 
 **Open, for the owner to decide before the bucket is made**: `/forget` (P10) cleans the box before 03:40, so a day
 copied after it is clean, but days already in the bucket keep the player until they expire, and restoring one brings
-the player back. The draft privacy page says backups go after 30 days. Either `KEEP_DAYS` in `watch/rules.ts` becomes
-30, or the page says 430.
+the player back. The draft privacy page leaves the number open. The game itself already says 30 days to whoever deletes
+their records (`dtRecTip` in `src/i18n/about/`, 15 languages). Either `KEEP_DAYS` in `watch/rules.ts` becomes 30, or
+those texts say 430. Where the bucket lies is open too: `setup` names no region, and that cannot be changed later.
 
 `dx-backup` stays as it is: it is the quick copy for a file deleted by mistake, on the same disk.
 
@@ -448,7 +522,8 @@ rm -r /tmp/restore /tmp/restore.sh
 ```
 
 `restore.sh` reads every archive to its end before it writes anything, takes the boards and the config from the newest one, and
-never replaces a file that is there: a file that differs is kept, named, and the exit code is 3. After losing a
+never replaces a file that is there: a file that differs is kept, named, and the exit code is 3. Who asked to be deleted
+since the archive was made is back with it: "Deleting a player's records" says what to do, before the collector is started. After losing a
 disk, install the box first ("Installing it on the box"), then restore into the empty `data`. What is lost is at
 most the time since the last archive: today, and before 03:40 UTC yesterday too.
 
