@@ -46,4 +46,16 @@ export const WORDS: Record<LobbyKey, string> = {
   nwArmsIs: 'Liegen auf der Straße, sobald deine Lizenzklasse reicht.',
   nwRoads: 'Neue Strecken',
   nwRoadsIs: 'Jede neue Lizenzklasse bringt eine weitere in die Saison.',
+  // P15b
+  nwBack: 'Belohnungen auf einer Seite',
+  nwBackIs: 'Komm am nächsten Tag wieder: Alles, was wartet, steht auf einer Seite, mit einem Knopf für alles.',
+  nwOdds: 'Chancen der Testkisten',
+  nwOddsIs: 'Bei den Testkisten zeigt ein Knopf deine echten Chancen für alles, was drin ist.',
+  nwPow: 'Woraus deine Stärke besteht',
+  nwPowIs: 'Tippe oben im Labor auf deine Stärke und sieh, was jeder Teil bringt.',
+  nwMany: 'Mehrere Stufen auf einmal',
+  nwManyIs: 'Wenn es reicht, kaufst du fünf Stufen auf einmal oder so viele, wie du bezahlen kannst.',
+  nwData: 'Deine Daten',
+  nwDataIs:
+    'Vom Titel aus: Einstellungen, Weitere Einstellungen, Über das Spiel. Dort siehst du, was gespeichert ist, und kannst es löschen.',
 };

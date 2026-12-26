@@ -20,13 +20,17 @@ export async function news(b, c) {
   await c.reach('news: a dot on the door', DOT);
   if (!(await c.press('news: the door', '.newsgo', MORE)) || !(await c.reach('news: opens', SUBPAGE))) return;
   // its rows come some to a frame (X06)
-  await c.reach('news: everything is on it', `${ROWS}.length >= 20 && ${ROWS}.every((e) => e.textContent.trim())`);
+  await c.reach('news: everything is on it', `${ROWS}.length >= 25 && ${ROWS}.every((e) => e.textContent.trim())`);
   await c.fact('news: the archive has a button', `!!document.querySelector('[data-news=archive] button')`);
   await c.fact(
     'news: a shut one says when, and has no button',
     `/60/.test(document.querySelector('[data-news=hunt] .nwwhen').textContent) && !document.querySelector('.nwshut button')`,
   );
   await c.fact('news: the new weapons are named', `document.querySelectorAll('[data-news=arms] li').length === 5`);
+  await c.fact(
+    'news: the odds have a button to the crates',
+    `!!document.querySelector('[data-news=odds] [data-go=box]')`,
+  );
   await c.press('news: back', '.back', PAGE);
   await c.reach('news: the dot is gone', `!(${PAGE}) && ${NO_DOT}`);
   await c.reach('news: and in the save', `${READ} >= 1`);

@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
+import { CODES } from '../../i18n';
 import { GEAR } from '../../i18n/talk.en';
 import { SHELLS } from '../../lab/core/registry';
 import { NEWS_N } from '../../lab/core/doors';
@@ -53,6 +54,27 @@ describe('the news list', () => {
     expect(ids('roads')).toEqual(NEW_ROADS.map((_, i) => OLD_ROADS + i));
     const rides = VEHICLES.flatMap((v, i) => (v.cls !== undefined && v.cls <= 5 ? [i] : []));
     expect(ids('rides')).toEqual(rides);
+  });
+});
+
+describe('the rows of P15b', () => {
+  const NEW = ['back', 'odds', 'power', 'many', 'data'];
+
+  it('are open to everybody who can see the page, and only the odds have somewhere to go', () => {
+    const rows = NEW.map((id) => row(all.find((x) => x.id === id)!, at(4), GEAR));
+    expect(rows.every((r) => r.open)).toBe(true);
+    expect(rows.filter((r) => r.html.includes('<button')).map((r) => r.id)).toEqual(['odds']);
+    expect(rows[1].html).toContain('data-go="box"');
+  });
+
+  it('name the way to the data page as its buttons do, in every language', async () => {
+    for (const c of CODES) {
+      const lobby = (await import(`../../i18n/lab/lobby/${c}.lobby.ts`)).WORDS as Record<string, string>;
+      const about = (await import(`../../i18n/about/${c}.about.ts`)).ABOUT as Record<string, string>;
+      const words = Object.values(await import(`../../i18n/${c}.ts`))[0] as Record<string, string>;
+      for (const name of [words.settings, words.moreOpts, about.about]) expect(lobby.nwDataIs, c).toContain(name);
+      expect(lobby.nwData, c).toBe(about.dtTitle);
+    }
   });
 });
 
