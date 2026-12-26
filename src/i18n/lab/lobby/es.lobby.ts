@@ -46,4 +46,15 @@ export const WORDS: Record<LobbyKey, string> = {
   nwArmsIs: 'En la carretera, cuando tu clase de licencia alcance.',
   nwRoads: 'Carreteras nuevas',
   nwRoadsIs: 'Cada nueva clase de licencia suma una a la temporada.',
+  // P15b
+  nwBack: 'Recompensas en una página',
+  nwBackIs: 'Vuelve al día siguiente: todo lo que te espera está en una página y se recoge con un botón.',
+  nwOdds: 'Probabilidades de las cajas',
+  nwOddsIs: 'En las cajas hay un botón con tus probabilidades reales de cada cosa.',
+  nwPow: 'De qué se compone tu poder',
+  nwPowIs: 'Toca tu poder arriba en el laboratorio y mira lo que aporta cada parte.',
+  nwMany: 'Varios niveles a la vez',
+  nwManyIs: 'Si te alcanza, compra cinco niveles de golpe o todos los que puedas pagar.',
+  nwData: 'Tus datos',
+  nwDataIs: 'Desde el título: Ajustes, Más ajustes, Acerca de. Mira lo que se guarda y bórralo si quieres.',
 };

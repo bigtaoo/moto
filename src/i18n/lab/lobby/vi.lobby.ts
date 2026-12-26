@@ -46,4 +46,15 @@ export const WORDS: Record<LobbyKey, string> = {
   nwArmsIs: 'Nằm trên đường khi hạng bằng lái đủ cao.',
   nwRoads: 'Đường đua mới',
   nwRoadsIs: 'Mỗi hạng bằng lái mới thêm một đường vào mùa giải.',
+  // P15b
+  nwBack: 'Phần thưởng trên một trang',
+  nwBackIs: 'Hôm sau quay lại, mọi thứ đang chờ bạn nằm trên một trang, bấm một nút là nhận hết.',
+  nwOdds: 'Tỉ lệ mở thùng',
+  nwOddsIs: 'Trang Thùng thử có nút cho xem tỉ lệ thật của từng món bên trong.',
+  nwPow: 'Lực chiến gồm những gì',
+  nwPowIs: 'Chạm vào lực chiến ở đầu trang viện để xem mỗi phần góp bao nhiêu.',
+  nwMany: 'Lên nhiều cấp một lần',
+  nwManyIs: 'Nếu đủ, bạn có thể mua năm cấp một lần, hoặc mua hết mức trả nổi.',
+  nwData: 'Dữ liệu của bạn',
+  nwDataIs: 'Từ màn hình chính: Cài đặt, Cài đặt khác, Giới thiệu. Xem những gì được lưu và xóa nếu muốn.',
 };

@@ -45,4 +45,15 @@ export const WORDS: Record<LobbyKey, string> = {
   nwArmsIs: '执照档位够了，路上就会出现。',
   nwRoads: '新赛道',
   nwRoadsIs: '执照每升一档，赛季里就多一条。',
+  // P15b
+  nwBack: '奖励一页收完',
+  nwBackIs: '第二天回来，等着你的奖励都在一页上，点一下全部收下。',
+  nwOdds: '开箱概率',
+  nwOddsIs: '试验箱页面上有个按钮，点开能看到每样东西的真实概率。',
+  nwPow: '战力从哪来',
+  nwPowIs: '点试验所首页上方的战力，能看到每一项加了多少。',
+  nwMany: '一次升好几级',
+  nwManyIs: '攒够了可以一次买五级，或者能买多少买多少。',
+  nwData: '你的数据',
+  nwDataIs: '在标题页依次点“设置”“更多设置”“关于”，能看到存了什么，也能删掉。',
 };

@@ -46,6 +46,17 @@ export const WORDS = {
   nwArmsIs: 'They lie on the road once your licence class is high enough.',
   nwRoads: 'New roads',
   nwRoadsIs: 'Each new licence class brings another one into the season.',
+  // P15b
+  nwBack: 'Rewards on one page',
+  nwBackIs: 'Come back the next day, and all that waits for you is on one page, with one button to take it.',
+  nwOdds: 'Crate odds',
+  nwOddsIs: 'The crates have a button that shows your real odds for everything in them.',
+  nwPow: 'What your power is made of',
+  nwPowIs: 'Tap your power at the top of the lab to see what each part adds.',
+  nwMany: 'Several levels at once',
+  nwManyIs: 'With enough saved up, buy five levels in one go, or as many as you can pay for.',
+  nwData: 'Your data',
+  nwDataIs: 'From the title: Settings, More settings, About. See what is stored, and delete it if you like.',
 };
 
 export type LobbyKey = keyof typeof WORDS;

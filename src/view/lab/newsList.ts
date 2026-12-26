@@ -38,7 +38,8 @@ const depts = (...ids: DeptId[]): DeptNews[] => ids.map((dept) => ({ id: dept, d
 
 export const NEWS: readonly Version[] = [
   {
-    // everything after r65 (§3.3.176-229). The ride above class SS is left for the player to find
+    // everything after r65 (§3.3.176-250). The ride above class SS is left for the player to find, and the store's
+    // new doors and packs are not news: only some platforms sell anything, and the page is not there to sell
     n: 1,
     name: 'nwLab',
     news: [
@@ -73,6 +74,12 @@ export const NEWS: readonly Version[] = [
         line: 'nwRoadsIs',
         goods: { roads: [5, 6, 7, 8, 9] },
       },
+      // P15b: what the cards after §3.3.229 brought: P05, P12 (three) and P10 with P11
+      { id: 'back', icon: 'star', name: 'nwBack', line: 'nwBackIs' },
+      { id: 'odds', icon: 'target', name: 'nwOdds', line: 'nwOddsIs', go: 'box' },
+      { id: 'power', icon: 'burst', name: 'nwPow', line: 'nwPowIs' },
+      { id: 'many', icon: 'wrench', name: 'nwMany', line: 'nwManyIs' },
+      { id: 'data', icon: 'user', name: 'nwData', line: 'nwDataIs' },
     ],
   },
 ];

@@ -59,12 +59,20 @@ export interface Row {
   html: string;
 }
 
+/** The department a piece of news is about, or has its button for. */
+const about = (x: News): DeptId | undefined => ('dept' in x ? x.dept : x.go);
+
+const on = (x: News): boolean => {
+  const id = about(x);
+  return !id || deptOn(id);
+};
+
 /** One piece of news as a row: its icon, its name, a line, and a button if there is somewhere to go. */
 export function row(x: News, save: Save, gear: Gear | null): Row {
   const now = gameNow();
   const dept = 'dept' in x;
   const goods = !dept && x.goods ? named(x.goods, gear) : [];
-  const go = dept ? x.dept : x.go;
+  const go = about(x);
   const there = !!go && deptOn(go) && !!lab.shell(go)?.page && lab.open(save, go, now);
   const open = dept ? there : goods.length === 0 || goods.some((g) => g.cls <= save.reborn);
   const art = dept ? deptIcon(x.dept) : icon(x.icon);
@@ -86,8 +94,8 @@ export function newsBody(save: Save, gear: Gear | null): string {
   const part = (rows: Row[], head: LobbyKey): string =>
     rows.length ? `<div class="cuphead">${w(head)}</div>${rows.map((r) => r.html).join('')}` : '';
   return NEWS.map((v) => {
-    // P13: a department switched off is no news: neither a way in nor a race that opens it
-    const rows = v.news.filter((x) => !('dept' in x) || deptOn(x.dept)).map((x) => row(x, save, gear));
+    // P13: a department switched off is no news: neither a way in nor a race that opens it, nor what is in it
+    const rows = v.news.filter(on).map((x) => row(x, save, gear));
     if (!rows.length) return '';
     return `<p class="nwver">${w(v.name)}</p>${part(
       rows.filter((r) => r.open),

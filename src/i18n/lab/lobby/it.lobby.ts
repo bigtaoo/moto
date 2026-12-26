@@ -46,4 +46,16 @@ export const WORDS: Record<LobbyKey, string> = {
   nwArmsIs: 'Sulla strada, quando la tua classe di licenza basta.',
   nwRoads: 'Strade nuove',
   nwRoadsIs: 'Ogni nuova classe di licenza ne aggiunge una alla stagione.',
+  // P15b
+  nwBack: 'Premi in una pagina',
+  nwBackIs: 'Torna il giorno dopo: tutto quello che ti aspetta è in una pagina, con un solo pulsante per ritirarlo.',
+  nwOdds: 'Probabilità delle casse',
+  nwOddsIs: 'Nelle casse un pulsante mostra le tue probabilità reali per ogni cosa.',
+  nwPow: 'Da cosa nasce la tua potenza',
+  nwPowIs: 'Tocca la tua potenza in cima al Crash Lab e guarda quanto aggiunge ogni parte.',
+  nwMany: 'Più livelli alla volta',
+  nwManyIs: 'Se ti basta, compra cinque livelli in un colpo o tutti quelli che puoi pagare.',
+  nwData: 'I tuoi dati',
+  nwDataIs:
+    'Dal titolo: Impostazioni, Altre impostazioni, Informazioni. Guarda cosa viene salvato e cancellalo se vuoi.',
 };

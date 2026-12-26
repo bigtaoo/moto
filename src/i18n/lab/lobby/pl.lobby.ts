@@ -45,4 +45,16 @@ export const WORDS: Record<LobbyKey, string> = {
   nwArmsIs: 'Leżą na drodze, gdy masz odpowiednią klasę licencji.',
   nwRoads: 'Nowe drogi',
   nwRoadsIs: 'Każda nowa klasa licencji dodaje jedną do sezonu.',
+  // P15b
+  nwBack: 'Nagrody na jednej stronie',
+  nwBackIs: 'Wróć następnego dnia: wszystko, co czeka, jest na jednej stronie i odbierasz to jednym przyciskiem.',
+  nwOdds: 'Szanse w skrzyniach',
+  nwOddsIs: 'Przy skrzyniach jest przycisk, który pokazuje twoje prawdziwe szanse na każdą rzecz.',
+  nwPow: 'Z czego składa się moc',
+  nwPowIs: 'Dotknij swojej mocy u góry laboratorium i zobacz, ile dodaje każda część.',
+  nwMany: 'Kilka poziomów naraz',
+  nwManyIs: 'Jeśli cię stać, kup pięć poziomów naraz albo tyle, za ile możesz zapłacić.',
+  nwData: 'Twoje dane',
+  nwDataIs:
+    'Z ekranu tytułowego: Ustawienia, Więcej ustawień, O grze. Zobacz, co jest zapisane, i usuń to, jeśli chcesz.',
 };

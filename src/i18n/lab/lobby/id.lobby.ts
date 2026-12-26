@@ -46,4 +46,15 @@ export const WORDS: Record<LobbyKey, string> = {
   nwArmsIs: 'Tergeletak di jalan kalau kelas lisensimu cukup.',
   nwRoads: 'Jalan baru',
   nwRoadsIs: 'Tiap kelas lisensi baru menambah satu ke musim.',
+  // P15b
+  nwBack: 'Hadiah di satu halaman',
+  nwBackIs: 'Kembali besoknya, semua yang menunggumu ada di satu halaman, ambil dengan satu tombol.',
+  nwOdds: 'Peluang peti',
+  nwOddsIs: 'Di halaman Peti uji ada tombol yang menunjukkan peluangmu yang sebenarnya.',
+  nwPow: 'Isi kekuatanmu',
+  nwPowIs: 'Ketuk kekuatanmu di bagian atas lab untuk melihat tambahan tiap bagian.',
+  nwMany: 'Beberapa level sekaligus',
+  nwManyIs: 'Kalau cukup, beli lima level sekaligus atau sebanyak yang bisa kamu bayar.',
+  nwData: 'Datamu',
+  nwDataIs: 'Dari layar judul: Pengaturan, Pengaturan lain, Tentang. Lihat apa yang disimpan, dan hapus kalau mau.',
 };

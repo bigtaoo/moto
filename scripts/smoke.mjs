@@ -16,6 +16,7 @@
 //   saveFail   storage that refuses the save for two races, then takes it (X01)
 //   offline    no relay answers: the More page has no online door (T17)
 //   online     a relay of our own, and one race on it between this desktop and a phone (T17)
+//   news       the page of what is new, by its door in the lobby: every row, and the way in from one (P15)
 //   back       three races, the look ahead at tomorrow, and the day after: the return page pays once (P05)
 //   dare       a friend's challenge link: the line that carries it, and the card it opens (§3.3.177)
 //
