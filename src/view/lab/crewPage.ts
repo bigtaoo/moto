@@ -26,6 +26,7 @@ import { bulkHtml, bulkOf } from './bulk';
 import { cardWord, portrait, starRow, supportLines, w, wingLines } from './crewArt';
 import { loadLines, openContract } from './crewSign';
 import { mark, toBench } from './look';
+import { openShop, shopChip } from './shopChip';
 import { short } from './short';
 import { shy } from './shy';
 
@@ -41,7 +42,7 @@ export function postsHtml(save: Save, at: number): string {
   const booked = pitOf(save).mate === true;
   const hire = booked
     ? `<div class="crhired">${icon('user')} ${tl('booked')}</div>`
-    : `<button class="x2 crhire"${can(save, 'mate') ? '' : ' disabled'}><span>${w('hire')}</span> <b>${money(price(save, 'mate'))}</b>${short(save, price(save, 'mate'))}</button>`;
+    : `<div class="labpair"><button class="x2 crhire"${can(save, 'mate') ? '' : ' disabled'}><span>${w('hire')}</span> <b>${money(price(save, 'mate'))}</b>${short(save, price(save, 'mate'))}</button>${shopChip(save.cash < price(save, 'mate'))}</div>`;
   return `<div class="crposts">${post(wing, 'wing')}${sup.map((id) => post(id, 'sup')).join('')}</div>${hire}`;
 }
 
@@ -198,6 +199,7 @@ export function open(host: Host): void {
       event('pit_bought', { kind: 'mate', price: had - save.cash, cash: save.cash, show: save.show });
       done(true);
     },
+    '.labshop': () => openShop(host, () => void inTurn(body, [() => look(''), posts, tiles])),
     '.crgo': () => {
       if (raise(save, at)) done(false, starsAt(save, at));
     },

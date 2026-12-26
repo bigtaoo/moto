@@ -46,4 +46,15 @@ export const WORDS: Record<LobbyKey, string> = {
   nwArmsIs: 'Lisans sınıfın yetince yolda durur.',
   nwRoads: 'Yeni yollar',
   nwRoadsIs: 'Her yeni lisans sınıfı sezona bir tane daha ekler.',
+  // P15b
+  nwBack: 'Ödüller tek sayfada',
+  nwBackIs: 'Ertesi gün dön: seni bekleyen her şey tek sayfada, tek düğmeyle alınır.',
+  nwOdds: 'Kutu olasılıkları',
+  nwOddsIs: 'Test kutularındaki bir düğme, her şey için gerçek olasılıklarını gösterir.',
+  nwPow: 'Gücün nelerden oluşuyor',
+  nwPowIs: 'Laboratuvarın üstündeki gücüne dokun, her parçanın ne kattığını gör.',
+  nwMany: 'Tek seferde birkaç seviye',
+  nwManyIs: 'Yetiyorsa tek seferde beş seviye ya da ödeyebildiğin kadarını al.',
+  nwData: 'Verilerin',
+  nwDataIs: 'Başlık ekranından: Ayarlar, Diğer ayarlar, Hakkında. Nelerin saklandığını gör, istersen sil.',
 };

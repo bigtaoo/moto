@@ -1,0 +1,4 @@
+Touch: trascina a sinistra e a destra per sterzare, tocca per colpire, tieni premuto senza muoverti per un gancio. FRENO e SFOTTI sono pulsanti sullo schermo.
+Tastiera: frecce sinistra/destra o A/D per sterzare, Spazio o J per colpire (tieni premuto per un gancio), freccia giù o S per frenare, T per sfottere, P per la pausa.
+Mouse: trascina per sterzare, clicca per colpire, tieni premuto senza muoverti per un gancio.
+Gamepad: levetta o croce direzionale per sterzare, A per colpire (tieni premuto per un gancio), X o un grilletto per frenare, B per sfottere, Start per la pausa.

@@ -444,5 +444,8 @@ export const LATE: LateTable = {
   bkAll: 'すべて受け取る',
   bkDaily: '新しいデイリーチャレンジ',
   tmrLook: '明日のお楽しみ',
+  // P08: the two bigger cash packs (src/view/storePage.ts)
+  packMid: '現金ケース',
+  packBig: '現金金庫',
   ...NOTES,
 };

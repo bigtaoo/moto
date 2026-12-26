@@ -443,5 +443,8 @@ export const LATE: LateTable = {
   bkAll: '全部收下',
   bkDaily: '新的每日挑战',
   tmrLook: '明天回来有什么',
+  // P08: the two bigger cash packs (src/view/storePage.ts)
+  packMid: '现金箱',
+  packBig: '现金库',
   ...NOTES,
 };

@@ -41,6 +41,7 @@ import { focusOn, taps } from '../patch';
 import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
 import { one } from './figures';
+import { openShop, shopChip } from './shopChip';
 import { short } from './short';
 import { sure } from './sure';
 import { nodeArt, treeArt } from './trainArt';
@@ -154,8 +155,8 @@ function washing(save: Save, at: Trained): string {
   const cash = washCost(save, gameNow());
   const off = can(save, { cash }) ? '' : ' disabled';
   return (
-    `<div class="trwash"><button class="trback"${off}><span>${w('wash')}</span> ` +
-    `<b>${money(cash)}</b>${short(save, cash)}</button><small>${w('washIs')}</small></div>`
+    `<div class="trwash"><div class="labpair"><button class="trback"${off}><span>${w('wash')}</span> ` +
+    `<b>${money(cash)}</b>${short(save, cash)}</button>${shopChip(save.cash < cash)}</div><small>${w('washIs')}</small></div>`
   );
 }
 
@@ -210,6 +211,6 @@ export function open(host: Host): void {
     }
     draw('.trback', `[data-node="${v.node}"]`);
   };
-  taps(body, { button: tap });
+  taps(body, { '.labshop': () => openShop(host, draw), button: tap });
   draw();
 }

@@ -48,6 +48,7 @@ import { letters } from './letters';
 import { marks, nextDoor, nextLine } from './lobbyNext';
 import { moreParts } from './lobbyParts';
 import { newsDoor } from './newsDoor';
+import { starterLine, storeDoor } from './storeDoor';
 
 const w = wordsOf<LobbyKey>('lobby');
 /** A department's name, in the player's language. */
@@ -87,7 +88,7 @@ function deptParts(l: Lab, save: Save): string {
   const have = !ready
     ? ''
     : `<p class="labhave"><button class="powgo">${coreWord('power')} <b>${num(power(l, save, now))}</b></button><span>${coreWord('data')} <b>${num(coreOf(save).data)}</b></span></p>`;
-  return `<section class="grp depts"><div class="cuphead">${w('depts')}</div>${have}<div class="labnext"></div><div class="labstrips"></div><div class="tiles mini">${plates}${door}</div></section>`;
+  return `<section class="grp depts"><div class="cuphead">${w('depts')}</div>${have}<div class="labnext"></div><div class="shopline"></div><div class="labstrips"></div><div class="tiles mini">${plates}${door}</div></section>`;
 }
 
 /** Wire what only the lobby has; the card's own buttons are `wireCard`'s. */
@@ -221,11 +222,13 @@ export function refillLobby(save: Save, on: TitleCardActions, redraw: () => void
   root.insertAdjacentHTML('afterbegin', deptParts(l, save));
   if (ready) were(root);
   wireDepts(root, save, on, redraw);
+  starterLine(open.el, save, on, redraw); // P08
   drawn();
   soon(() => {
     if (!root.isConnected) return;
     drawMore(root, save, on, redraw);
     newsDoor(body, save, on, redraw); // P15
+    storeDoor(body, save, on, redraw); // P08
     if (ready) soon(() => root.isConnected && fillStrips(root, l, save, on, redraw));
   });
 }

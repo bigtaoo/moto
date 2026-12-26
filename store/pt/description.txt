@@ -1,11 +1,13 @@
-Bonecos de teste de colisão. Patinetes. Sem regras.
+Bonecos de teste. Patinetes. Sem regras.
 
-Corra com um bando de oito bonecos por uma estrada movimentada e vença de qualquer jeito. Dê um tapa no vizinho, empurre-o contra um carro, gire uma frigideira ou um taco de beisebol, salte das rampas e aterrisse na cabeça de alguém. Caiu? Em um segundo você está de volta ao patinete, mas a corrida não espera.
+Corra em um pelotão de 8 bonecos por uma estrada movimentada e vença de qualquer jeito. Dê um tapa em quem está ao lado, empurre-o na frente de um carro, voe de uma rampa e aterrisse na cabeça de alguém. Derrubaram você? Levante, sacuda a poeira e corra de volta para o seu veículo. O pelotão não espera.
 
-- Cinco copas em cinco estradas: campos verdes, um deserto, uma floresta de outono, uma serra nevada e uma costa neon ao entardecer.
-- Termine entre os três primeiros de uma copa para subir. Vença as cinco e repita nas temporadas Pro e Legend.
-- Rixas e arqui-inimigos: os pilotos lembram quem os derrubou. Seu arqui-inimigo caça você em toda corrida até ser derrotado de vez, e há uma recompensa pela cabeça dele.
-- Gaste os prêmios em velocidade máxima, controle e resistência, e desbloqueie seis veículos, de um patinete comum a algo provavelmente ilegal.
-- Desvie do trânsito, das obras e da segurança da estrada, e pegue os atalhos de terra se tiver coragem.
+- 12 veículos: um patinete, um carrinho de compras, uma cadeira de escritório, uma cama de hospital, um pato inflável e outras coisas que não deveriam estar na rua.
+- 10 estradas: campos verdes, um deserto, uma floresta de outono, uma serra nevada e uma costa neon. Suba de classe de licença e venha conhecer um porto, o estacionamento de um supermercado, uma pista de aeroporto, um parque de diversões e mais.
+- 12 armas: frigideira, galinha de borracha, placa de trânsito e outras. Bata em um rival armado de mãos vazias e você pode ficar com a dele.
+- 5 copas por temporada, 3 temporadas. Termine uma copa no top 3 para subir.
+- Laboratório: 15 setores que abrem conforme a carreira avança. Melhore veículos e armas, abra caixas, pesquise, treine seu boneco, contrate rivais para a sua equipe e suba a torre de colisão.
+- Rixas: os pilotos lembram quem os derrubou. Um deles vira seu nêmesis, com uma recompensa pela cabeça até você vencê-lo de vez.
+- Gaste os prêmios em velocidade, controle e resistência. Desvie do trânsito, das obras e da segurança da estrada, e pegue os atalhos de terra se tiver coragem.
 
-As corridas duram de dois a três minutos e sua carreira é salva automaticamente.
+As primeiras corridas são curtas; uma completa dura de 2 a 3 minutos. Sua carreira é salva automaticamente.

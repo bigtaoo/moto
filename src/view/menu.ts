@@ -168,6 +168,8 @@ export class Menu {
   private draw(): void {
     const card = this.el.querySelector('.card') as HTMLElement;
     const s = this.settings;
+    // P15b: the race's own menu is the one with too many rows for a square page (style.menu.css)
+    card.classList.toggle('racemenu', this.page === 'main' && this.mode === 'pause');
     const sw = (a: string, label: string, val: string, on = true) =>
       `<button class="opt ${on ? '' : 'off'}" data-a="${a}"><span>${label}</span><b>${val}</b></button>`;
     // U07a (§3.3.158): an on/off row is a switch (style.menu.css); the way back off a page is the round sign

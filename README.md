@@ -23,7 +23,7 @@ npm run dev
 | 命令 | 做什么 |
 |---|---|
 | `npm run check` | 提交前必须全过：前后端类型检查、lint（Biome）、平衡表是否过期、文件长度（≤ 500 行）、全部测试和覆盖率下限、正式构建、包体预算 |
-| `npm run smoke` | 构建之后跑：无头 Chrome 分六遍跑老玩家、S11–S17 的新界面、商店、新玩家前三局、竖屏、懒加载块拿不到（`scripts/smoke.mjs`，各遍在 `scripts/smoke/`）；`--only screens` 只跑一遍，`--shots 目录` 每个检查点存一张图，`CHROME=` 指定浏览器 |
+| `npm run smoke` | 构建之后跑：无头 Chrome 分十四遍跑，每遍各自重新载入：老玩家（`veteran`）、各个界面（`screens`）、商店（`store`、`shop`）、新玩家前几局（`fresh`）、竖屏（`portrait`）、活动赛（`event`）、懒加载块拿不到（`blocked`）、存档写不进去（`saveFail`）、联机断线和连上（`offline`、`online`）、挑战链接（`dare`）、新内容页（`news`）、第二天回来（`back`）（`scripts/smoke.mjs` 的 `RUNS`，各遍在 `scripts/smoke/`）；`--only screens` 只跑一遍，`--shots 目录` 每个检查点存一张图，`CHROME=` 指定浏览器 |
 | `npm test` | vitest；`src/sim/determinism.test.ts` 扫模拟层的禁用 API，`world.test.ts` 比黄金哈希 |
 | `npm run bot` / `first20` / `seasons` | 无头跑模拟：每局时长、名次、经济曲线、开局 20 秒 |
 | `npm run telemetry:pull` / `telemetry:trace` | 拉自己收集器的数据（存在 `telemetry-archive/`，不进 git）；按会话回放事件 |
@@ -45,6 +45,7 @@ npm run dev
 |---|---|
 | `src/sim/` | 确定性模拟，30 Hz 定步长，不碰 view / DOM / three |
 | `src/view/` | three.js 画面、HUD、菜单、输入、声音、画质分档 |
+| `src/lab/` | 碰撞试验所（养成）的规则：各部门、玩法和数值表；界面在 `src/view/lab/` |
 | `src/i18n/` | 15 种语言 |
 | `src/` 根下 | 流程：启动、生涯、比赛、存档、平台（Bridge）、自己的遥测 |
 | `scripts/` | 无头 bot、遥测工具、打包、商店素材录制 |
@@ -68,8 +69,9 @@ npm run dev
 | [docs/遥测事件.md](docs/遥测事件.md) | 每个埋点事件和字段 |
 | [docs/发布记录.md](docs/发布记录.md) | 每次上传的包、发布号、目录更新 |
 | [docs/轮次/](docs/轮次/README.md) | 每轮打磨的原始记录，按 `§3.3.xx` 编号查 |
-| [docs/全面升级方案.md](docs/全面升级方案.md) | 当前的施工计划：17 张会话卡 |
-| [docs/多人帧同步方案.md](docs/多人帧同步方案.md) | 将来联网的设想（等留存数据） |
+| [docs/全面升级方案.md](docs/全面升级方案.md) | 第一轮升级的施工计划：17 张会话卡，做完了 |
+| [docs/第三轮修复和商业化计划.md](docs/第三轮修复和商业化计划.md) | 当前的施工计划：30 张会话卡，开头是进度表 |
+| [docs/多人帧同步方案.md](docs/多人帧同步方案.md) | 实时多人的方案和进度（12-15 起在做） |
 | [docs/市场调研-2026-11.md](docs/市场调研-2026-11.md) | 平台和竞品调研 |
 | [docs/核心玩法与技术方案.md](docs/核心玩法与技术方案.md) | 旧的总文档，现在只是一张跳转索引 |
 

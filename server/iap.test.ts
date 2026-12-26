@@ -4,7 +4,8 @@ import { createServer, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PACK_ID, PRODUCTS } from '../src/platformPay.ts';
+import { PACK_IDS } from '../src/paidGoods.ts';
+import { PRODUCTS } from '../src/platformPay.ts';
 import { IAP_BODY, SPENT } from './iap.ts';
 import { collector, type Options } from './index.ts';
 
@@ -71,6 +72,7 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 
+const PACK_ID = 'cash_pack_small';
 const BUY = { id: PACK_ID, status: 'PAID', orderId: 'order-0001', jwt: 'head.body.signature-of-a-purchase' };
 const post = (o: Record<string, unknown> = {}): Promise<Response> =>
   fetch(`${base}/iap`, {
@@ -86,9 +88,19 @@ const verdict = async (o?: Record<string, unknown>): Promise<string> => {
 const claims = () => join(dir, 'iap', 'claims.ndjson');
 
 describe('the purchase check (P07)', () => {
-  it('knows the products the game sells, and which one is spent', () => {
+  it('knows the products the game sells, and which ones are spent', () => {
     expect(Object.keys(SPENT)).toEqual([...PRODUCTS]);
-    expect(PRODUCTS.filter((id) => SPENT[id])).toEqual([PACK_ID]);
+    expect(PRODUCTS.filter((id) => SPENT[id])).toEqual(PACK_IDS);
+  });
+
+  it('checks all three cash packs, each once, and no pack it does not know (P08)', async () => {
+    for (const [i, id] of PACK_IDS.entries()) {
+      const d = { ...BUY, id, orderId: `order-p08-${i}` };
+      reply = (res) => json(res, { success: true, orderId: d.orderId, productId: id });
+      expect(await verdict({ id, d })).toBe('ok');
+      expect(await verdict({ id, d, who: 'player2' })).toBe('used');
+    }
+    expect((await post({ id: 'cash_pack_huge' })).status).toBe(400);
   });
 
   it('passes a purchase Playgama stands by, asked the way the Bridge docs say', async () => {

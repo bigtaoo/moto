@@ -42,6 +42,7 @@ import { focusOn, taps } from '../patch';
 import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
 import { bulkHtml, bulkOf } from './bulk';
+import { openShop, shopChip } from './shopChip';
 
 const w = wordsOf<ResearchKey>('research');
 const ICON: Record<Line, IconName> = { structure: 'user', drive: 'up', strike: 'burst', business: 'bag' };
@@ -103,6 +104,8 @@ function buyRow(
   return (
     `<div class="rsrow${ok ? ' can' : ''}" data-line="${line}" data-layer="${layer}"><div class="rswhat"><b>${name} <small>${at}</small></b>` +
     `<div class="rsfx">${fx}</div>${ok ? '' : `<div class="rsshort">${short(save, cost)}</div>`}</div>` +
+    // not where data is wanting too: cash alone would not buy it
+    shopChip(save.cash < cost.cash && can(save, { data: cost.data })) +
     `<button class="rsbuy" data-line="${line}" data-layer="${layer}"${ok ? '' : ' disabled'}>` +
     `<span>${money(cost.cash)}</span><span>${deptIcon('research')} ${num(cost.data)}</span></button>${more}</div>`
   );
@@ -198,6 +201,7 @@ export function open(host: Host): void {
           `.rsline[data-line="${line}"]`,
         );
     },
+    '.labshop': () => openShop(host, draw),
     '.rsbuy': (b) => {
       const { line, layer } = b.dataset;
       if (!did(b.dataset, 1)) return;

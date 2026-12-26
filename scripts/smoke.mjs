@@ -8,6 +8,7 @@
 //              week page and its theme race, the book, settings page 2, the garage's looks, pit and
 //              licence office, the free picker's ghost and dare box, and no store where nothing is sold
 //   store      the same save where the host sells something (?fakeads): the store, and one thing bought
+//   shop       the same, by the other ways: the starter pack's line, the lobby's door, the bag beside a price (P08)
 //   fresh      a new player's title card and its More page after races 1 to 6 (T06: one new door a race)
 //   portrait   a phone held upright, 390 × 844
 //   event      an event run to its results, on the week's event day (U03)
@@ -15,6 +16,7 @@
 //   saveFail   storage that refuses the save for two races, then takes it (X01)
 //   offline    no relay answers: the More page has no online door (T17)
 //   online     a relay of our own, and one race on it between this desktop and a phone (T17)
+//   news       the page of what is new, by its door in the lobby: every row, and the way in from one (P15)
 //   back       three races, the look ahead at tomorrow, and the day after: the return page pays once (P05)
 //   dare       a friend's challenge link: the line that carries it, and the card it opens (§3.3.177)
 //
@@ -32,6 +34,7 @@ import { Browser, sleep } from './smoke/browser.mjs';
 import { Checks } from './smoke/checks.mjs';
 import { veteran } from './smoke/veteran.mjs';
 import { screens, store } from './smoke/screens.mjs';
+import { shop } from './smoke/shop.mjs';
 import { blocked, fresh, portrait } from './smoke/edges.mjs';
 import { saveFail } from './smoke/saveFail.mjs';
 import { offline, online } from './smoke/online.mjs';
@@ -48,7 +51,22 @@ const flag = (name) => {
 const DIR = resolve(argv[0] && !argv[0].startsWith('--') ? argv[0] : 'dist');
 const SHOTS = flag('shots') ? resolve(flag('shots')) : '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const RUNS = { veteran, screens, store, fresh, portrait, event, blocked, saveFail, offline, online, dare, news, back };
+const RUNS = {
+  veteran,
+  screens,
+  store,
+  shop,
+  fresh,
+  portrait,
+  event,
+  blocked,
+  saveFail,
+  offline,
+  online,
+  dare,
+  news,
+  back,
+};
 const only = flag('only');
 if (only && !RUNS[only]) {
   console.error(`no run called ${only} (${Object.keys(RUNS).join(', ')})`);

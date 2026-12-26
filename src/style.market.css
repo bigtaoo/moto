@@ -26,7 +26,8 @@
 .mkgone.just { animation: mkstamp 0.3s ease-out; }
 @keyframes mkstamp { from { transform: scale(1.7) rotate(-8deg); opacity: 0; } 70% { transform: scale(0.94); opacity: 1; } }
 .mkmore { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.mkmore > .x2 { flex: 1 1 auto; min-height: 44px; font-size: 14px; }
+.mkmore > .labpair { flex: 1 1 auto; }
+.mkmore .x2 { flex: 1 1 auto; min-height: 44px; font-size: 14px; }
 .mkmore .ic { width: 12px; height: 12px; vertical-align: -1px; }
 .mknote { margin: 6px 2px 2px; font-size: 12px; font-weight: 700; line-height: 1.3; }
 

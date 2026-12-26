@@ -1,0 +1,4 @@
+Sentuh: geser ke kiri dan kanan untuk mengemudi, ketuk untuk menampar, tekan dan tahan diam untuk pukulan keras. REM dan EJEK adalah tombol di layar.
+Keyboard: panah kiri/kanan atau A/D untuk mengemudi, Spasi atau J untuk menampar (tahan untuk pukulan keras), panah bawah atau S untuk mengerem, T untuk mengejek, P untuk jeda.
+Mouse: geser untuk mengemudi, klik untuk menampar, tekan dan tahan diam untuk pukulan keras.
+Gamepad: stik atau tombol arah untuk mengemudi, A untuk menampar (tahan untuk pukulan keras), X atau pelatuk untuk mengerem, B untuk mengejek, Start untuk jeda.

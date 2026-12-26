@@ -25,7 +25,16 @@
 .store .item .art { display: flex; gap: 4px; flex: none; }
 .store .item .art > * { width: 44px; height: 44px; margin: 0; flex: none; }
 .store .item .art .ic { display: grid; place-items: center; font-size: 30px; }
-.store .item .art .ic.coin { font-weight: 800; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); font-size: 26px; } /* T13: the cash pack */
+.store .item .art .ic.coin { font-weight: 800; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); font-size: 26px; font-style: normal; } /* T13: the cash pack */
+/* P08: the bigger packs are two coins and three, one over the other */
+.store .item .art .coins { display: grid; place-items: center; }
+.store .item .art .coins .ic { width: 44px; height: 44px; line-height: 1; }
+.store .item .art .coins:not(.n1) .ic { grid-area: 1 / 1; width: 28px; height: 28px; font-size: 16px; }
+.store .item .art .n2 .ic { translate: -7px -6px; }
+.store .item .art .n2 .ic + .ic { translate: 7px 6px; }
+.store .item .art .n3 .ic { translate: 0 -8px; }
+.store .item .art .n3 .ic + .ic { translate: -8px 7px; }
+.store .item .art .n3 .ic + .ic + .ic { translate: 8px 7px; }
 .store .item .txt { flex: 1 1 130px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .store .item small { font-size: 12px; opacity: 0.8; }
 .store .item button {

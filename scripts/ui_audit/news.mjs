@@ -100,11 +100,15 @@ async function one(lang, view, races, save) {
   await sleep(100);
   const p = await b.evaluate(`(${read})()`);
   await shot(tag);
-  await b.evaluate(
-    `document.querySelector('.newspage [data-news=roads]').scrollIntoView({ block: 'end' }); ${REST}; true`,
-  );
-  await sleep(60);
-  await shot(`${tag}_end`);
+  // the last row of the first block (in a long career the newest open ones), then the end of the list
+  for (const [end, row] of [
+    ['open', '[data-news=data]'],
+    ['end', '.nwlist > :last-child'],
+  ]) {
+    await b.evaluate(`document.querySelector('.newspage ${row}').scrollIntoView({ block: 'end' }); ${REST}; true`);
+    await sleep(60);
+    await shot(`${tag}_${end}`);
+  }
   const wrong =
     p.over.length > 0 || p.font < 11 || p.small.length > 0 || p.empty > 0 || p.plain > 0 || p.under > 0 || !plate;
   if (wrong) bad++;

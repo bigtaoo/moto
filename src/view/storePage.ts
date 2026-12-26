@@ -9,6 +9,7 @@
 // be a "ding" and an unchanged page); what is owned goes below what can still be bought; no ads is a screen
 // struck through, not the pause bars it used to borrow.
 // P07: a buy that gave nothing says so under the cash: whether it was charged, and whether it will still come.
+// P08: three cash packs, one coin, two and three; and `via`, the way the player came in, on the `iap` steps.
 
 import { openPage } from './subpage';
 import { lookArt, lookName } from './lookArt';
@@ -17,21 +18,12 @@ import { rideName } from '../rideText';
 import { t, money } from '../i18n';
 import { tl, loadLate } from '../i18n/late';
 import { paintOf } from '../shop';
-import {
-  catalog,
-  purchase,
-  restore,
-  owns,
-  PRODUCTS,
-  PACK_ID,
-  type Product,
-  type Prices,
-  type Why,
-} from '../platformPay';
-import { STARTER, packCash } from '../paidGoods';
+import { catalog, purchase, restore, owns, PRODUCTS, type Product, type Prices, type Why } from '../platformPay';
+import { STARTER, isPack, packCash, type Pack } from '../paidGoods';
 import * as funnel from '../funnel';
 import { cue } from '../cues';
 import type { Save } from '../meta';
+import type { Via } from './storeSeen';
 import '../style.store.css';
 
 /** No ads: a screen with a red stroke through it, drawn here so it stays out of the first screen's icon set. */
@@ -46,22 +38,36 @@ export function shelfOrder(save: Save, prices: Prices): Product[] {
   return [...sold.filter((id) => !owns(save, id)), ...sold.filter((id) => owns(save, id))];
 }
 
+/** The cash packs: what each is called, and the coins in its picture. */
+const PACK: Record<Pack, { name: 'packName' | 'packMid' | 'packBig'; coins: number }> = {
+  cash_pack_small: { name: 'packName', coins: 1 },
+  cash_pack_medium: { name: 'packMid', coins: 2 },
+  cash_pack_large: { name: 'packBig', coins: 3 },
+};
+const COIN = '<i class="ic coin">$</i>';
+
+/** What is in the starter pack. */
+const starterTip = (): string => `${rideName(STARTER.ride)} · ${money(STARTER.cash)} · ${lookName('hat', STARTER.hat)}`;
+
+/** P08: what the lobby's line says of the starter pack (./lab/storeDoor.ts); null where the catalog has no price
+ *  for it. */
+export async function starterSays(): Promise<{ tip: string; price: string } | null> {
+  const [c] = await Promise.all([catalog(), loadLate()]);
+  return c?.starter_pack ? { tip: starterTip(), price: c.starter_pack } : null;
+}
+
 /** What each product is called, what it gives, and its picture. */
 function itemHtml(save: Save, id: Product, price: string, busy: boolean): string {
   const got = owns(save, id);
-  const pack = id === PACK_ID;
-  const name = id === 'no_ads' ? tl('noAds') : pack ? tl('packName') : tl('starter');
+  const pack = isPack(id) ? PACK[id] : null;
+  const name = id === 'no_ads' ? tl('noAds') : pack ? tl(pack.name) : tl('starter');
   const tip =
-    id === 'no_ads'
-      ? tl('noAdsTip')
-      : pack
-        ? tl('packTip', { n: money(packCash(save)) })
-        : `${rideName(STARTER.ride)} · ${money(STARTER.cash)} · ${lookName('hat', STARTER.hat)}`;
+    id === 'no_ads' ? tl('noAdsTip') : isPack(id) ? tl('packTip', { n: money(packCash(save, id)) }) : starterTip();
   const art =
     id === 'no_ads'
       ? `<span class="ic">${NO_ADS_ART}</span>`
       : pack
-        ? `<span class="ic coin">$</span>`
+        ? `<span class="coins n${pack.coins}">${COIN.repeat(pack.coins)}</span>`
         : rideThumb(STARTER.ride, paintOf(save).ride) + lookArt({ k: 'hat', i: STARTER.hat });
   const btn = got
     ? `<button class="x2" disabled>${tl('owned')}</button>`
@@ -72,8 +78,8 @@ function itemHtml(save: Save, id: Product, price: string, busy: boolean): string
 /** P07: what is said when nothing was given. */
 const SAYS = { no: 'payNo', busy: 'payBusy', held: 'payHeld' } as const;
 
-/** Open the store over `app`; `changed` redraws the title once something was bought or given back. */
-export function openStore(app: HTMLElement, save: Save, changed: () => void): void {
+/** Open the store over `app`; `changed` redraws the page under it once something was bought or given back. */
+export function openStore(app: HTMLElement, save: Save, changed: () => void, via: Via = 'title'): void {
   let prices: Prices | null | undefined; // undefined: the catalog is still on its way
   let busy = false;
   let page: { el: HTMLElement; close: () => void } | null = null;
@@ -104,7 +110,7 @@ export function openStore(app: HTMLElement, save: Save, changed: () => void): vo
         busy = true;
         draw();
         const before = save.cash;
-        void purchase(save, b.dataset.p as Product, tell).then((ok) => {
+        void purchase(save, b.dataset.p as Product, tell, via).then((ok) => {
           busy = false;
           gain = save.cash - before;
           if (ok) cue('coin'), changed();
@@ -130,7 +136,7 @@ export function openStore(app: HTMLElement, save: Save, changed: () => void): vo
   void loadLate().then(draw);
   void catalog().then((c) => {
     prices = c;
-    for (const id of PRODUCTS) if (c?.[id] && !owns(save, id)) funnel.event('iap', { product: id, step: 'offer' });
+    for (const id of PRODUCTS) if (c?.[id] && !owns(save, id)) funnel.event('iap', { product: id, step: 'offer', via });
     draw();
   });
 }
