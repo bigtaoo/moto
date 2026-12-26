@@ -1,3 +1,4 @@
-Touch: drag left and right to steer, tap to slap.
-Keyboard: Left/Right arrows or A/D to steer, Space or J to slap, Down arrow or S to brake, P to pause.
-Mouse: drag to steer, click to slap.
+Touch: drag left and right to steer, tap to slap, press and hold still for a haymaker. BRAKE and TAUNT are buttons on the screen.
+Keyboard: Left/Right arrows or A/D to steer, Space or J to slap (hold for a haymaker), Down arrow or S to brake, T to taunt, P to pause.
+Mouse: drag to steer, click to slap, press and hold still for a haymaker.
+Gamepad: stick or d-pad to steer, A to slap (hold for a haymaker), X or a trigger to brake, B to taunt, Start to pause.

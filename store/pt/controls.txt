@@ -1,3 +1,4 @@
-Toque: arraste para a esquerda e a direita para virar, toque para dar um tapa.
-Teclado: setas esquerda/direita ou A/D para virar, Espaço ou J para bater, seta para baixo ou S para frear, P para pausar.
-Mouse: arraste para virar, clique para bater.
+Toque: arraste para a esquerda e a direita para virar, toque para bater, segure sem mover para um pancadão. FREIO e PROVOCAR são botões na tela.
+Teclado: setas esquerda/direita ou A/D para virar, Espaço ou J para bater (segure para um pancadão), seta para baixo ou S para frear, T para provocar, P para pausar.
+Mouse: arraste para virar, clique para bater, segure sem mover para um pancadão.
+Controle: analógico ou direcional para virar, A para bater (segure para um pancadão), X ou um gatilho para frear, B para provocar, Start para pausar.

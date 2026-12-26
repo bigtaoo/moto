@@ -1,11 +1,13 @@
 Crashtest-Dummys. Tretroller. Keine Regeln.
 
-Rase mit acht Dummys über einen vollen Highway und gewinne, egal wie. Verpass deinem Nachbarn eine Ohrfeige, schubs ihn vor ein vorbeifahrendes Auto, schwing eine Bratpfanne oder einen Baseballschläger, spring über Rampen und lande auf jemandes Kopf. Runtergeflogen? Eine Sekunde später stehst du wieder auf dem Roller, aber das Rennen wartet nicht.
+Rase in einem Feld von 8 Dummys über einen vollen Highway und gewinne, egal wie. Verpass deinem Nachbarn einen Schlag, schubs ihn vor ein vorbeifahrendes Auto, spring über eine Rampe und lande auf jemandes Kopf. Runtergeflogen? Aufrappeln, kurz schütteln und zurück zum Gefährt rennen. Das Feld wartet nicht.
 
-- Fünf Pokale auf fünf Strecken: grüne Wiesen, eine Wüste, Herbstwald, ein verschneiter Pass und eine Neonküste in der Abenddämmerung.
-- Fahr in einem Pokal unter die ersten drei, um aufzusteigen. Gewinn alle fünf und dann noch einmal in den Saisons Pro und Legend.
-- Fehden und Erzfeinde: Die Fahrer merken sich, wer sie abgeworfen hat. Dein Erzfeind jagt dich jedes Rennen, bis du ihn endgültig besiegst, und auf seinen Kopf ist ein Kopfgeld ausgesetzt.
-- Steck dein Preisgeld in Höchstgeschwindigkeit, Handling und Zähigkeit und schalte sechs Fahrzeuge frei, vom Standardroller bis zu etwas, das vermutlich verboten ist.
-- Weich dem Verkehr, Baustellen und der Highway-Security aus, und nimm die Schotterabkürzungen, wenn du dich traust.
+- 12 Fahrzeuge: ein Tretroller, ein Einkaufswagen, ein Bürostuhl, ein Krankenhausbett, eine Aufblasente und anderes, das auf keine Straße gehört.
+- 10 Strecken: grüne Wiesen, eine Wüste, Herbstwald, ein verschneiter Pass und eine Neonküste. Mit höherer Lizenzklasse kommen ein Hafen, ein Supermarktparkplatz, eine Startbahn, eine Kirmes und mehr dazu.
+- 12 Waffen: Bratpfanne, Gummihuhn, Straßenschild und mehr. Schlag mit leeren Händen einen bewaffneten Gegner, und mit etwas Glück gehört seine Waffe dir.
+- 5 Pokale pro Saison, 3 Saisons. Fahr in einem Pokal unter die besten 3, um aufzusteigen.
+- Crashlabor: 15 Abteilungen, die im Lauf deiner Karriere öffnen. Verbessere Fahrzeuge und Waffen, öffne Testkisten, forsche, trainiere deinen Dummy, hol Gegner in deine Crew und erklimme den Crashturm.
+- Fehden: Die Fahrer merken sich, wer sie umgehauen hat. Einer von ihnen wird dein Erzfeind, mit einem Kopfgeld, bis du ihn endgültig besiegst.
+- Steck dein Preisgeld in Tempo, Lenkung und Härte. Weich dem Verkehr, Baustellen und der Highway-Security aus, und nimm die Schotterabkürzungen, wenn du dich traust.
 
-Ein Rennen dauert zwei bis drei Minuten, deine Karriere wird automatisch gespeichert.
+Die ersten Rennen sind kurz, ein volles dauert 2 bis 3 Minuten. Deine Karriere wird automatisch gespeichert.

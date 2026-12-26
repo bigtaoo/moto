@@ -1,11 +1,13 @@
-Çarpışma testi mankenleri. Scooterlar. Kural yok.
+Çarpışma mankenleri. Scooterlar. Kural yok.
 
-Sekiz mankenden oluşan bir grupla kalabalık bir otoyolda yarış ve ne pahasına olursa olsun kazan. Yanındakine tokat at, geçen bir arabanın önüne it, tava ya da beyzbol sopası salla, rampalardan uç ve birinin kafasına kon. Düşersen bir saniye sonra scooterına geri dönersin ama yarış beklemez.
+8 mankenlik bir grupla kalabalık bir otoyolda yarış ve nasıl istersen öyle kazan. Yanındakine vur, onu geçen bir arabanın önüne it, rampadan uç ve birinin kafasına kon. Seni düşürdüler mi? Ayağa kalk, silkelen ve aracına geri koş. Grup beklemez.
 
-- Beş yolda beş kupa: yeşil çayırlar, bir çöl, sonbahar ormanı, karlı bir geçit ve gün batımında neon bir sahil.
-- Bir kupada ilk üçe girerek yüksel. Beşini de kazan, sonra Pro ve Legend sezonlarında tekrar yap.
-- Kinler ve baş düşmanlar: yarışçılar onları kimin düşürdüğünü unutmaz. Baş düşmanın, onu tamamen yenene kadar her yarışta peşindedir ve başına ödül konmuştur.
-- Ödül paranı en yüksek hıza, yol tutuşa ve dayanıklılığa harca; standart bir scooterdan muhtemelen yasa dışı bir şeye kadar altı araç aç.
-- Trafikten, yol çalışmalarından ve otoyol güvenliğinden kaç; cesaretin varsa toprak kestirmelere sap.
+- 12 araç: scooter, alışveriş arabası, ofis koltuğu, hastane yatağı, şişme ördek ve yolda hiç işi olmayan başka şeyler.
+- 10 yol: yeşil çayırlar, çöl, sonbahar ormanı, karlı geçit ve neon sahil. Lisans sınıfın yükseldikçe liman, market otoparkı, havaalanı pisti, lunapark ve daha fazlası gelir.
+- 12 silah: tava, lastik tavuk, trafik levhası ve daha fazlası. Ellerin boşken silahlı bir rakibe vur, onunki sana geçebilir.
+- Sezon başına 5 kupa, toplam 3 sezon. Yükselmek için kupayı ilk 3 içinde bitir.
+- Çarpışma Laboratuvarı: kariyerin ilerledikçe açılan 15 bölüm. Araçlarını ve silahlarını geliştir, test kutuları aç, araştırma yap, mankenini çalıştır, rakipleri ekibine al ve çarpma kulesine tırman.
+- Kinler: yarışçılar onları kimin düşürdüğünü unutmaz. İçlerinden biri baş düşmanın olur ve onu tamamen yenene kadar başında ödül vardır.
+- Ödül paranı hıza, kontrole ve dayanıklılığa harca. Trafikten, yol çalışmalarından ve otoyol güvenliğinden kaç; cesaretin varsa toprak kestirmelere sap.
 
-Yarışlar iki üç dakika sürer ve kariyerin otomatik olarak kaydedilir.
+İlk yarışlar kısadır; tam bir yarış 2 ila 3 dakika sürer. Kariyerin otomatik olarak kaydedilir.

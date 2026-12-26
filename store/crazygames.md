@@ -11,12 +11,14 @@ lays it out from `dist/`: it strips the one Playgama Bridge script tag, drops
 `playgama-bridge-config.json`, and refuses to pack at all unless `VITE_TELEMETRY` is actually inside
 a built `.js` (the Swarm Orbit lesson -- four packages once shipped collecting nothing).
 
+Measured on 2026-12-26 from round three's code (branch `lab-round-two`, `46a3fef`); measure again on the build that goes up.
+
 | CrazyGames asks | We are at |
 |---|---|
-| 50 MB total without the SDK (20 MB for the mobile homepage) | 1.1 MB |
-| 1500 files | 35 |
+| 50 MB total without the SDK (20 MB for the mobile homepage) | 2.8 MB (2,934,831 bytes) |
+| 1500 files | 279 |
 | relative paths only, never absolute | `./assets/...` in `index.html` |
-| loads and plays in desktop Chrome within 20 s, no errors | 0.3 s to `load`, no console errors |
+| loads and plays in desktop Chrome within 20 s, no errors | 0.3 s to `load`, no console errors (November's build; not measured again) |
 | default language English | `src/i18n/index.ts` falls back to `en` |
 
 ## Covers
@@ -36,7 +38,7 @@ wants; here it is only the first frame of the portrait trailer, cut down to 2:3.
 
 ## Texts
 
-`store/en/` -- the same four fields Playgama takes: `name.txt`, `short_description.txt`,
+`store/en/` -- the same four files as for Playgama: `name.txt`, `short_description.txt`,
 `description.txt`, `controls.txt`. English only: CrazyGames takes one listing.
 
 ## Preview videos
@@ -77,18 +79,22 @@ Two CrazyGames rules touch it, neither of them a ban:
   SDK, the game should add a Terms & Conditions and/or Privacy Policy notice to new players." What we
   send is a random session id, a random save id, the thirteen common fields and the funnel; the
   server stores no IP address, only the edge country, and there is no free-text field anywhere in the
-  wire format (`server/wire.ts`). That is not personal data, but the judgement is the reviewer's.
+  wire format (`server/wire.ts`). Since P14 an error also sends its stack, cut down to function names, script
+  names and line numbers. That is not personal data, but the judgement is the reviewer's. Drafts of a privacy
+  notice are in `legal/` (P10).
 - **Ads and login must go through their SDK.** We request neither.
 
 ## Basic, not Full
 
 Basic is a 7-21 day test: the SDK is optional, monetisation is off and ads are not allowed, which is
 exactly this package. Full would mean the CrazyGames SDK with its Gameplay start/stop events -- a
-change to `src/platform.ts`, not to `scripts/pack_crazygames.py`.
+change to `src/platform.ts`, not to `scripts/pack_crazygames.py`. It is by invitation, and card P18 waits for that
+(decision D11 in [the plan](../docs/第三轮修复和商业化计划.md)).
 
 ## Submitted
 
-Sent for review on 26.11.2026 -- game id 186303, build `0dff5d31`, Basic, awaiting review.
+Sent for review on 26.11.2026 -- game id 186303, build `0dff5d31`, Basic, awaiting review. What follows is what went up
+that day; the texts and the package here are newer and have not been sent.
 
 - **1 Upload**: `dist-cg/`, 35 files, orientation locked to BOTH at build time.
 - **2 QA**: all six requirement rows answered Yes, except the Terms & Conditions / Privacy Policy

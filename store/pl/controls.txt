@@ -1,0 +1,4 @@
+Dotyk: przeciągaj w lewo i w prawo, by skręcać, dotknij, by uderzyć, przytrzymaj bez ruchu na sierpowy. HAMULEC i KPINA to przyciski na ekranie.
+Klawiatura: strzałki w lewo/w prawo lub A/D, by skręcać, spacja lub J, by uderzyć (przytrzymaj na sierpowy), strzałka w dół lub S, by hamować, T, by zakpić, P – pauza.
+Mysz: przeciągaj, by skręcać, kliknij, by uderzyć, przytrzymaj bez ruchu na sierpowy.
+Pad: gałka lub krzyżak, by skręcać, A, by uderzyć (przytrzymaj na sierpowy), X lub spust, by hamować, B, by zakpić, Start – pauza.

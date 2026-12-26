@@ -1,3 +1,4 @@
-Tactile : glisse à gauche et à droite pour diriger, touche pour mettre une claque.
-Clavier : flèches gauche/droite ou A/D pour diriger, Espace ou J pour frapper, flèche bas ou S pour freiner, P pour la pause.
-Souris : fais glisser pour diriger, clique pour frapper.
+Tactile : glisse à gauche et à droite pour diriger, touche pour frapper, appuie sans bouger pour un gros coup. FREIN et PROVOC sont des boutons à l'écran.
+Clavier : flèches gauche/droite ou A/D pour diriger, Espace ou J pour frapper (maintiens pour un gros coup), flèche bas ou S pour freiner, T pour provoquer, P pour la pause.
+Souris : fais glisser pour diriger, clique pour frapper, appuie sans bouger pour un gros coup.
+Manette : stick ou croix pour diriger, A pour frapper (maintiens pour un gros coup), X ou une gâchette pour freiner, B pour provoquer, Start pour la pause.

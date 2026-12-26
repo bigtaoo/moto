@@ -1,11 +1,13 @@
-Des mannequins de crash-test. Des trottinettes. Aucune règle.
+Mannequins de crash-test. Trottinettes. Aucune règle.
 
-Fonce avec une meute de huit mannequins sur une autoroute bondée et gagne par tous les moyens. Mets une claque à ton voisin, pousse-le sous une voiture, brandis une poêle ou une batte de baseball, décolle des tremplins et atterris sur la tête de quelqu'un. Éjecté ? Tu remontes sur ta trottinette une seconde plus tard, mais la course n'attend pas.
+Fonce dans un peloton de 8 mannequins sur une autoroute bondée et gagne par tous les moyens. Mets une baffe à ton voisin, pousse-le devant une voiture, décolle d'un tremplin et atterris sur la tête de quelqu'un. Éjecté ? Relève-toi, secoue-toi et cours rejoindre ton engin. Le peloton n'attend pas.
 
-- Cinq coupes sur cinq routes : prairies verdoyantes, désert, forêt d'automne, col enneigé et côte néon au crépuscule.
-- Termine dans les trois premiers d'une coupe pour monter. Remporte les cinq, puis recommence dans les saisons Pro et Legend.
-- Rancunes et ennemis jurés : les pilotes se souviennent de qui les a fait tomber. Ton ennemi juré te traque à chaque course jusqu'à ce que tu le battes pour de bon, et sa tête est mise à prix.
-- Dépense tes gains en vitesse de pointe, maniabilité et robustesse, et débloque six engins, de la trottinette de base à quelque chose de sûrement illégal.
-- Évite la circulation, les travaux et la sécurité de l'autoroute, et prends les raccourcis en terre si tu l'oses.
+- 12 véhicules : une trottinette, un chariot de courses, une chaise de bureau, un lit d'hôpital, un canard gonflable et d'autres choses qui n'ont rien à faire sur une route.
+- 10 routes : prairies vertes, désert, forêt d'automne, col enneigé et côte néon. Monte en classe de licence pour découvrir un port, un parking de supermarché, une piste d'aéroport, une fête foraine et plus encore.
+- 12 armes : poêle, poulet en caoutchouc, panneau et d'autres. Frappe un rival armé quand tu as les mains vides et tu peux repartir avec la sienne.
+- 5 coupes par saison, 3 saisons. Termine une coupe dans le top 3 pour monter.
+- Labo de crash : 15 services qui ouvrent au fil de ta carrière. Améliore tes véhicules et tes armes, ouvre des caisses, fais de la recherche, entraîne ton mannequin, recrute des rivaux dans ton équipe et grimpe la tour de choc.
+- Rancunes : les pilotes se souviennent de qui les a fait tomber. L'un d'eux devient ta némésis, avec une prime sur sa tête jusqu'à ce que tu le battes pour de bon.
+- Dépense tes gains en vitesse, maniabilité et solidité. Évite la circulation, les travaux et la sécurité de l'autoroute, et prends les raccourcis en terre si tu l'oses.
 
-Une course dure deux à trois minutes et ta carrière est sauvegardée automatiquement.
+Les premières courses sont courtes ; une course complète dure 2 à 3 minutes. Ta carrière est sauvegardée automatiquement.
