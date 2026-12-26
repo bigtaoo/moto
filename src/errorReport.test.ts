@@ -37,6 +37,9 @@ vi.mock('./platform', () => ({
   },
   flushEarly: () => {},
 }));
+// not ./errStack itself: vitest gives the real module to whoever asks for a mock while it is still being fetched
+const stacks = vi.hoisted(() => [] as { kind: string; n: number; stack: string }[]);
+vi.mock('./collect', () => ({ collect: (_: string, d: (typeof stacks)[number]) => void stacks.push(d) }));
 vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
 const errs = await import('./errorReport');
@@ -96,6 +99,27 @@ describe('the error report', () => {
     expect(reports('frame_crash')[0].data).toMatchObject({ frames: 30 });
     expect(reports('board_cap')[0].data).toMatchObject({ board: 'weekly', score: 99_999, why: 'over' });
     expect(reports('boot_fail')).toHaveLength(1);
+  });
+
+  // P14: the report above went out at once and unchanged; the stack is an event of its own that follows it
+  it('sends the stack of what was thrown after its report, for the reports that went out', async () => {
+    await vi.waitFor(() => expect(stacks).toHaveLength(4));
+    expect(stacks.map(({ kind, n }) => `${kind} ${n}`)).toEqual([
+      'js_error 1',
+      'unhandled_rejection 1',
+      'js_error 2',
+      'frame_crash 1',
+    ]);
+    for (const s of stacks) expect(s.stack).toMatch(/errorReport\.test\.ts:\d+:\d+/);
+    expect(reports('js_error')[0].data).not.toHaveProperty('stack');
+    errs.frameThrew(new Error('third'));
+    errs.frameThrew(new Error('one too many'));
+    page.heard.get('unhandledrejection')!({ reason: 'a string has no stack' });
+    await vi.waitFor(() => expect(stacks).toHaveLength(5));
+    await new Promise((ok) => setImmediate(ok));
+    expect(stacks).toHaveLength(5);
+    expect(stacks[4]).toMatchObject({ kind: 'js_error', n: 3 });
+    expect(reports('js_error')).toHaveLength(3);
   });
 
   it('puts the boot stages on game_loaded and stops calling the boot slow', () => {

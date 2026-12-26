@@ -20,6 +20,7 @@
 //   GET  /config        the game's switches and event dates: `config.json` in the data folder (P13)
 //   POST /iap            a purchase, checked with Playgama before the game gives it (iap.ts, P07)
 //   GET  /ws?v=         real-time multiplayer: a WebSocket to the race relay (mpServer.ts, T15)
+//   GET  /ops/...       what the watcher outside asks (bearer EXPORT_TOKEN; ops.ts, P14)
 //   GET  /              one line saying what this is
 import {
   appendFileSync,
@@ -40,9 +41,11 @@ import type { GhostBoard, GhostOptions } from './ghosts.ts';
 import type { IapOptions } from './iap.ts';
 import type { Relay, RelayOptions } from './mpServer.ts';
 import type { Forget } from './forget.ts';
+import type { Ops, OpsOptions } from './ops.ts';
 
 type GhostModule = typeof import('./ghosts.ts');
 type RelayModule = typeof import('./mpServer.ts');
+type OpsModule = typeof import('./ops.ts');
 
 /** A day's file stops growing past this, so a flood cannot fill a disk three other games are on. */
 const MAX_FILE = 512 * 1024 * 1024;
@@ -86,6 +89,8 @@ export interface Options {
   relay?: RelayOptions & { load?: () => Promise<RelayModule> };
   /** P07: the purchase check (iap.ts), loaded the same way: an image from before it answers /iap with 503. */
   iap?: Partial<Omit<IapOptions, 'dir' | 'budget'>> & { load?: () => Promise<typeof import('./iap.ts')> };
+  /** P14: the watcher's questions, loaded the same way: an image from before P14 answers /ops/* with 503. */
+  ops?: Partial<Omit<OpsOptions, 'dir'>> & { load?: () => Promise<OpsModule> };
 }
 
 export function collector({
@@ -97,6 +102,7 @@ export function collector({
   ghosts = {},
   relay = {},
   iap = {},
+  ops = {},
 }: Options): Server {
   mkdirSync(dir, { recursive: true });
   const budget = new Budget(maxReqs);
@@ -128,6 +134,14 @@ export function collector({
   const iapReady = loadIap().then(
     (m) => new m.IapDesk({ ...iapOpts, dir, budget }),
     (e) => (console.warn(`no purchase check (/iap answers 503): ${String(e)}`), null),
+  );
+  const { load: loadOps = () => import('./ops.ts'), ...opsOpts } = ops;
+  let watch: Ops | null = null;
+  const opsReady = loadOps().then(
+    (m) => {
+      watch = new m.Ops({ ...opsOpts, dir });
+    },
+    (e) => console.warn(`no ops (/ops answers 503): ${String(e)}`),
   );
   const fileFor = (day: string): string => join(dir, `events-${day}.ndjson`);
 
@@ -363,6 +377,18 @@ export function collector({
     if (req.method === 'GET' && path === '/days') {
       if (!guarded(req, res)) return;
       return days(res);
+    }
+    if (req.method === 'GET' && path.startsWith('/ops/')) {
+      if (!guarded(req, res)) return;
+      void opsReady.then(() => {
+        if (!watch) return text(res, 503, 'no ops here\n');
+        return watch.handle(url, res).catch((e) => {
+          console.error(`${path}: ${String(e)}`);
+          if (res.headersSent) res.destroy();
+          else text(res, 500, 'sorry\n');
+        });
+      });
+      return;
     }
     if (req.method === 'GET' && path === '/') return text(res, 200, 'dummy brawl telemetry collector\n');
     text(res, 404, 'not found\n');

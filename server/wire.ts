@@ -50,6 +50,8 @@ export const LIMITS = {
   name: 64,
   /** No free text: the longest legitimate value is a gpu string, which we already cut client-side. */
   value: 96,
+  /** The one longer value: `stack` of `error_stack` (src/errStack.ts), which must also read as STACK. */
+  stack: 600,
 } as const;
 
 /** A batch as it is stored: what the client sent, plus what only the server can know. */
@@ -73,7 +75,14 @@ const NAME = /^[a-z][a-z0-9_]*$/;
 /** Ids are what `Math.random().toString(36)` makes. */
 const ID = /^[a-z0-9]+$/;
 
-function fields(v: unknown): Record<string, number | string | boolean> | undefined {
+/**
+ * A cleaned stack: at most eight `function file.js:line:column`, joined by ` < `. `?` is a file that is no script (the
+ * page itself, eval). Nothing else fits through: no address, no path, no query, no words.
+ */
+const FRAME = String.raw`(?:[\w$.]{1,32} )?(?:[\w.-]{1,48}\.m?[jt]s|\?):\d{1,7}:\d{1,7}`;
+const STACK = new RegExp(`^${FRAME}(?: < ${FRAME}){0,7}$`);
+
+function fields(v: unknown, name: string): Record<string, number | string | boolean> | undefined {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
   const out: Record<string, number | string | boolean> = {};
   let n = 0;
@@ -85,7 +94,10 @@ function fields(v: unknown): Record<string, number | string | boolean> | undefin
     if (typeof raw === 'number') {
       if (Number.isFinite(raw)) out[k] = raw;
     } else if (typeof raw === 'boolean') out[k] = raw;
-    else if (typeof raw === 'string' && raw.length <= LIMITS.value) out[k] = raw;
+    else if (typeof raw !== 'string') continue;
+    else if (name === 'error_stack' && k === 'stack') {
+      if (raw.length <= LIMITS.stack && STACK.test(raw)) out[k] = raw;
+    } else if (raw.length <= LIMITS.value) out[k] = raw;
   }
   return Object.keys(out).length ? out : undefined;
 }
@@ -99,7 +111,7 @@ function event(v: unknown): WireEvent | null {
   const t = int(o.t);
   if (i === null || t === null) return null;
   const s = typeof o.s === 'number' && Number.isFinite(o.s) ? Math.round(o.s * 100) / 100 : 0;
-  const d = fields(o.d);
+  const d = fields(o.d, e);
   return d ? { e, i, s, t, d } : { e, i, s, t };
 }
 

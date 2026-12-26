@@ -1,0 +1,28 @@
+{
+  // P14: the watcher (server/watch/worker.ts). Asks dx.gamestao.com how it is once a minute, mails the owner
+  // when it breaks and when it is back, copies each day to a private bucket and mails a daily digest.
+  // server/README.md, "The watcher", has the whole of it.
+  //
+  // Set up and deployed from the repo root, by the owner:   node scripts/watch.mjs setup
+  // It asks for the two secrets, ALERT_TO and EXPORT_TOKEN: they live in Cloudflare and never in this file.
+  "name": "dummy-brawl-watch",
+  "main": "../server/watch/worker.ts",
+  // the newest the pinned wrangler (4.118.0) can also run here, for the drill in server/README.md
+  "compatibility_date": "2026-08-01",
+  // no address of any kind: only the cron starts it
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    "SERVER": "https://dx.gamestao.com",
+    // any name at a domain Cloudflare's Email Service may send for
+    "MAIL_FROM": "watch@gamestao.com"
+  },
+  // on the free plan this sends to verified destination addresses only, which is all it has to do
+  "send_email": [{ "name": "EMAIL" }],
+  // private: no public address, no r2.dev, no custom domain. It holds the players' anonymous ids
+  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "dummy-brawl-backups" }],
+  "durable_objects": { "bindings": [{ "name": "WATCH", "class_name": "Watch" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Watch"] }],
+  "observability": { "enabled": true }
+}

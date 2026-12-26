@@ -4,15 +4,17 @@
 //   performance_sample window (src/telemetry.ts sends the sample and takes the window from here)
 // - where the boot is, from the first script line to ready: its stages go on game_loaded, and a page left
 //   before ready says which stage it got to
-// No messages beyond errInfo's short ones, no URLs, no stacks.
+// No messages beyond errInfo's short ones, no URLs. What was thrown also has its stack sent, cleaned, by a chunk
+// fetched for it (src/errStack.ts, P14).
 
 import { track, flushEarly } from './platform';
 import * as funnel from './funnel';
 import { loadErrors } from './loadErrors';
-import { errInfo } from './errInfo';
+import { errInfo, type Heard } from './errInfo';
+import { load } from './lazy';
 import type { Props } from './metrics';
 
-const now = () => performance.now();
+const now = () => Math.round(performance.now());
 
 type ErrKind =
   | 'js_error'
@@ -31,7 +33,8 @@ type ErrKind =
   | 'lazy_load';
 const reported = new Map<ErrKind, number>();
 /** Counts since the last performance_sample (the guide wants them per window). */
-const win = { js: 0, rej: 0, gl: 0, lt: 0, ltMs: 0, ltMax: 0, assets: loadErrors.n };
+const fresh = () => ({ js: 0, rej: 0, gl: 0, lt: 0, ltMs: 0, ltMax: 0, assets: loadErrors.n });
+const win = fresh();
 /** A player's race is on screen, unpaused: long tasks count only then, as the sample's window is the race's. */
 let racing = false;
 
@@ -43,7 +46,7 @@ export function countLongTasks(on: boolean): void {
 /** This window's counts, with the assets that failed in it; starts the next window. */
 export function takeWindow(): typeof win {
   const out = { ...win, assets: loadErrors.n - win.assets };
-  Object.assign(win, { js: 0, rej: 0, gl: 0, lt: 0, ltMs: 0, ltMax: 0, assets: loadErrors.n });
+  Object.assign(win, fresh());
   return out;
 }
 
@@ -58,6 +61,14 @@ export function report(kind: ErrKind, extra: Props = {}): void {
   track('error_report', { kind, screen: funnel.currentScreen(), stage, n: n + 1, ...extra });
 }
 
+/** Report something thrown: what it was at once, its stack as soon as the chunk that cleans it is here. */
+function threw(kind: ErrKind, thrown: unknown, extra?: Props, ev?: Heard): void {
+  const n = reported.get(kind) ?? 0;
+  report(kind, { ...errInfo(thrown, ev), ...extra });
+  if (n < 3 && thrown instanceof Error)
+    void load('errStack', () => import('./errStack'), { loud: false }).then((m) => m?.sendStack(kind, n + 1, thrown));
+}
+
 /** The canvas lost its WebGL context. */
 export function glLost(): void {
   win.gl++;
@@ -70,7 +81,7 @@ export function glLost(): void {
  * of the game's flow -- throws outside a browser, and none of it can be unit-tested (doc 3.3.32).
  */
 export const on = (ev: string, f: (e: never) => void, opts?: boolean | AddEventListenerOptions): void => {
-  if (typeof addEventListener === 'function') addEventListener(ev, f as EventListener, opts);
+  globalThis.addEventListener?.(ev, f as EventListener, opts);
 };
 
 on(
@@ -78,18 +89,18 @@ on(
   (e: ErrorEvent) => {
     if (e instanceof ErrorEvent) {
       win.js++;
-      report('js_error', errInfo(e.error, e.message, { file: e.filename, line: e.lineno, col: e.colno }));
+      threw('js_error', e.error, {}, e);
     }
   },
   true,
 );
 on('unhandledrejection', (e: PromiseRejectionEvent) => {
   win.rej++;
-  report('unhandled_rejection', errInfo(e.reason));
+  threw('unhandled_rejection', e.reason);
 });
 
 // long main-thread tasks (Chromium): counted only while racing, as the sample's window is the race's
-if (typeof PerformanceObserver === 'function' && PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
+if (globalThis.PerformanceObserver?.supportedEntryTypes?.includes('longtask')) {
   new PerformanceObserver((list) => {
     if (!racing) return;
     for (const e of list.getEntries()) {
@@ -97,21 +108,21 @@ if (typeof PerformanceObserver === 'function' && PerformanceObserver.supportedEn
       win.ltMs += e.duration;
       win.ltMax = Math.max(win.ltMax, e.duration);
     }
-  }).observe({ type: 'longtask', buffered: false });
+  }).observe({ type: 'longtask' });
 }
 
 // ---- boot --------------------------------------------------------------------------------------
 
 /** Where the boot is: script (this file ran), bridge (the Bridge is up), save (the save is read), ready. */
 let stage = 'script';
-const boot: Record<string, number> = { script_ms: Math.round(now()) };
+const boot: Record<string, number> = { script_ms: now() };
 
 export const bootStage = (): string => stage;
 
 /** The boot reached a stage; ms since the page started loading. */
 export function bootMark(to: 'bridge' | 'save'): void {
   stage = to;
-  boot[`${to}_ms`] = Math.round(now());
+  boot[`${to}_ms`] = now();
 }
 const slow = setTimeout(() => report('boot_slow'), 20_000);
 
@@ -119,7 +130,7 @@ const slow = setTimeout(() => report('boot_slow'), 20_000);
 export function bootDone(): void {
   stage = 'ready';
   clearTimeout(slow);
-  funnel.loaded({ ...boot, ready_ms: Math.round(now()) });
+  funnel.loaded({ ...boot, ready_ms: now() });
 }
 /** The browser has no WebGL: the game can't run here. */
 export function noWebgl(): void {
@@ -139,10 +150,9 @@ export const saveCorrupt = (restored: boolean, len: number): void => report('sav
 /** A write ran out of retries (it goes again with the next save); X01: `what`, the save or one of its side slots. */
 export const saveWriteFailed = (what = 'save'): void => report('save_write', { what });
 /** A frame threw (the first of a streak; src/frameGuard.ts catches them, so the page's error listener doesn't). */
-export const frameThrew = (thrown: unknown): void => report('js_error', { ...errInfo(thrown), frame: true });
+export const frameThrew = (thrown: unknown): void => threw('js_error', thrown, { frame: true });
 /** The frame loop kept throwing and was stopped behind the crash screen (src/frameGuard.ts). */
-export const frameCrashed = (thrown: unknown, frames: number): void =>
-  report('frame_crash', { ...errInfo(thrown), frames });
+export const frameCrashed = (thrown: unknown, frames: number): void => threw('frame_crash', thrown, { frames });
 /** A score past what a race can make was kept off the board (src/boardGuard.ts). */
 export const boardCapped = (board: string, score: number, why: string): void =>
   report('board_cap', { board, score, why });

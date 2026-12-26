@@ -186,7 +186,14 @@ function funnel(ps: Player[]): string[] {
 // ---- one line each -----------------------------------------------------------------------------
 
 /** Sent by the page or by the leaving, not by anything the player did. */
-const BACKGROUND = new Set(['session_end', 'performance_sample', 'quality_changed', 'board_write', 'error_report']);
+const BACKGROUND = new Set([
+  'session_end',
+  'performance_sample',
+  'quality_changed',
+  'board_write',
+  'error_report',
+  'error_stack',
+]);
 const abandoned = (e: WireEvent): boolean => e.e === 'progression_failed' && e.d?.reason === 'abandon';
 const deed = (e: WireEvent): boolean => !BACKGROUND.has(e.e) && !abandoned(e);
 

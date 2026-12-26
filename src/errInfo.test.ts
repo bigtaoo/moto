@@ -37,7 +37,9 @@ describe('error details', () => {
   });
 
   it('falls back to the event message and position when nothing with a stack was thrown', () => {
-    expect(errInfo(null, 'Script error.', { file: 'https://h/a/index-Q.js?x=1', line: 1, col: 5 })).toEqual({
+    expect(
+      errInfo(null, { message: 'Script error.', filename: 'https://h/a/index-Q.js?x=1', lineno: 1, colno: 5 }),
+    ).toEqual({
       msg: 'Script error.',
       at: 'index-Q.js:1:5',
     });

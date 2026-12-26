@@ -1,0 +1,30 @@
+12-24（UTC）来了 12 人，6 人碰到错误，7 人有任何一种报告（含卡顿、启动慢）。
+
+存档写失败：
+  主存档：2 人，2 次
+  备用的一份：1 人，1 次
+  坏存档另存：没有
+  同一局里每种只报一次，所以这是“碰到过”的次数，不是失败的总次数。
+
+新错误（前 14 天没见过）：
+  js_error: Cannot read properties of undefined (reading 'gear') — 3 人，4 次
+    在 app-x.js:1:2345
+    ← open garage-y.js:1:77
+    ← onclick ?:3:4
+  save_write — 1 人，1 次
+  save_write (bak) — 1 人，1 次
+  save_write (save) — 1 人，1 次
+  unhandled_rejection: … at [url] [mail] id # — 1 人，1 次
+
+老错误：
+  lazy_load (garage) — 1 人，1 次
+  stall — 1 人，1 次
+
+服务器：
+  过去一天没有故障
+  磁盘剩 …
+
+异地备份：
+  最新到 2026-12-24，一共 8 天
+
+这封信每天早上都会来。哪天没来，就是看门的程序自己停了，要去 Cloudflare 后台看 dummy-brawl-watch。

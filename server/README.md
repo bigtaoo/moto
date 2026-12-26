@@ -362,3 +362,112 @@ than one we have to start keeping.
 A day's file stops growing at 512 MB (`MAX_FILE`) and `POST /c` then answers 507: a flood cannot fill
 a disk three other games are on. `/health` answers 503 below 256 MB free, which is what the
 healthcheck is there to catch.
+
+## The watcher: alerts, off-site backup, daily digest (P14)
+
+`server/watch/` is a Cloudflare Worker, `dummy-brawl-watch`. It runs outside this box because a box that is
+down cannot say so. A cron starts it once a minute; it has no address of its own. Configured in
+`wrangler/watch.jsonc`, on the free plan, deployed by hand (`node scripts/watch.mjs deploy`), never by CI.
+
+| File | What is in it |
+|---|---|
+| `watch/worker.ts` | asks the box, copies the days, sends the mails |
+| `watch/rules.ts` | what counts as wrong, and when it is over |
+| `watch/mail.ts` | the words of the mails |
+| `ops.ts`, `errorLog.ts` | the box's side: `/ops/status`, `/ops/digest`, `/ops/backup` |
+| `restore.sh` | puts backups back into a data folder |
+
+### What it mails about
+
+| Fault | Begins | Is over |
+|---|---|---|
+| Down | `/ops/status` and `/health` fail three times, 30 s apart. The mail says which: 530 is the tunnel or the whole machine, 502 is the collector alone | answers for 3 minutes |
+| Disk | under 10% free, or the data folder takes no file, or `/health` says "no room" | 12.5% free for 10 minutes |
+| Errors | in the last 6 hours at least 3 people, at least 25% of those who came, and at least 3 times the share of the 7 days before | under 15%, or one person, or near the usual share, for 30 minutes |
+
+One mail when a fault begins and one when it is over. The wait before "over" doubles each time the same
+fault comes back within a day (4 hours at most), so a server going up and down all night is a few mails and
+not a hundred. A mail that could not be sent is tried again the next minute. From the stop to the mail is
+under three minutes at worst: one minute until the next look, 48 s of timeouts and 60 s of pauses.
+
+Slow frames, slow starts and a missing WebGL (`SOFT` in `errorLog.ts`) are in the digest and never raise an
+alarm. With 30 to 60 people a day the error alarm is as quick as three people running into the same trouble,
+which can be hours.
+
+The digest comes after 06:10 UTC, in Chinese: people, errors in numbers and words (new ones first), saves that
+could not be written by which copy (`save`, `bak`, `broken`), the day's faults, the disk, the backup. An error new
+that day comes with its stack when the client sent one (`error_stack`, function and script names only). No ids: `errorLog.ts`
+takes ids, addresses and mail addresses out before anything leaves the box. **A morning without it means the
+watcher itself is dead.** If the box gives no figures by 10:00 UTC the digest goes out and says so.
+
+### Setting it up (once, by the owner)
+
+1. In the Cloudflare dashboard: let the Email Service send for `gamestao.com`, add the address the alerts
+   go to as a destination address and click the link in the mail it sends, and turn R2 on (it asks for a payment
+   method; 10 GB are free and a day here is a few hundred kB).
+   If it says the domain already has other mail records, use its option for sending only.
+2. `npx wrangler login`, then `node scripts/watch.mjs setup`: makes the bucket, deploys, and asks for the
+   two secrets, `ALERT_TO` and `EXPORT_TOKEN` (the `DX_EXPORT_TOKEN` in the box's `.env`). They are typed into
+   wrangler and kept in Cloudflare, nowhere in this repo. The first digest comes within a quarter of an hour.
+3. Update the box: `Dockerfile` and `ci-deploy.sh` name `ops.ts` and `errorLog.ts`, and `forget.ts` (P10, `/forget`).
+   With P07's `iap.ts` that is eighteen files, and a deploy by hand has to send all eighteen: the list is `FILES`
+   in `ci-deploy.sh`. The same dance as T12, T15 and P07 and in the same order: merge, install the files by hand,
+   deploy again; if P07's has not been done yet, one pass does both. P14 itself changes nothing in the compose file
+   and puts no new secret on the box; the collector's memory limit stays 128 MB.
+
+Steps 2 and 3 go in either order. Until step 3 `/ops/*` answers 503 and the watcher uses `/health`: it knows up
+from down and a full disk, the digest says what is missing, and there is no off-site backup yet.
+
+### The off-site backup
+
+From 03:40 UTC every finished day the box has and the bucket `dummy-brawl-backups` has not is copied to
+`day/YYYY-MM-DD.tar.gz`, one a minute, so a gap or the whole history fills by itself. An archive holds that
+day's events and the ghost boards and `config.json` as they were when it was packed. R2 checks its SHA-256 on arrival.
+Kept **430 days**, like the live files. The bucket is private and has to stay so (no r2.dev address, no
+custom domain): the events carry the players' anonymous ids. For the same reason an archive never goes into
+this repository or a GitHub artifact.
+
+**Open, for the owner to decide before the bucket is made**: `/forget` (P10) cleans the box before 03:40, so a day
+copied after it is clean, but days already in the bucket keep the player until they expire, and restoring one brings
+the player back. The draft privacy page says backups go after 30 days. Either `KEEP_DAYS` in `watch/rules.ts` becomes
+30, or the page says 430.
+
+`dx-backup` stays as it is: it is the quick copy for a file deleted by mistake, on the same disk.
+
+### Restoring
+
+```sh
+# on a desk signed in to Cloudflare; without dates it is the last 30 days
+node scripts/watch.mjs fetch restore 2026-11-25 2026-12-24
+scp -r restore server/restore.sh blightbloom:/tmp/
+# on the box, as deploy
+cd /home/deploy/dummy-brawl && docker compose stop collector
+sh /tmp/restore.sh data /tmp/restore/*.tar.gz
+docker compose start collector
+rm -r /tmp/restore /tmp/restore.sh
+```
+
+`restore.sh` reads every archive to its end before it writes anything, takes the boards and the config from the newest one, and
+never replaces a file that is there: a file that differs is kept, named, and the exit code is 3. After losing a
+disk, install the box first ("Installing it on the box"), then restore into the empty `data`. What is lost is at
+most the time since the last archive: today, and before 03:40 UTC yesterday too.
+
+### The drills, as run on a desk (2026-12-25)
+
+`server/main.ts` as its own process on a made-up week (`watch/sample.ts`), and the Worker in `wrangler dev`, which runs
+Cloudflare's own runtime and writes a mail to a file instead of sending it.
+
+| Drill | What happened |
+|---|---|
+| Stop and start | process killed; mail "服务器连不上" after 71 s (up to a minute more live, for the next look). No second mail while it was down. Started again; mail "服务器恢复了" after 181 s, of which 180 are the calm it waits for |
+| Restore | 8 days copied to the local bucket in 8 looks; fetched with `wrangler r2 object get`; `restore.sh` into an empty folder: "restored 10 file(s)" in 4 s; all 10 the same byte for byte as the originals |
+| The same on Linux | the sixteen files of the image in `node:22.23.4-alpine` with 128 MB, as `node`: `/ops/status` and `/ops/backup` answer, one day restored with its own `sh`, the events file identical |
+
+Not tried yet, because they need the owner's account and yes: a real mail, the real bucket, the 530 and 502 of the
+real tunnel, and the same stop on the live box. To run the Worker here:
+
+```sh
+PORT=8787 COLLECT_DIR=<tmp> EXPORT_TOKEN=test node server/main.ts
+npx -y wrangler@4.118.0 dev -c wrangler/watch.jsonc --test-scheduled --var SERVER:http://127.0.0.1:8787 --var ALERT_TO:alerts@example.com --var EXPORT_TOKEN:test --port 8788
+curl "http://127.0.0.1:8788/__scheduled?cron=*"     # one look; the mail's text is in the file it names
+```

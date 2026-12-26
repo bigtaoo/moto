@@ -29,6 +29,34 @@ describe('parseBatch', () => {
     });
   });
 
+  // P14: the one value that may be longer than the rest, and only in the shape src/errStack.ts makes
+  it('takes a cleaned stack on error_stack, drops anything else there, and keeps the event', () => {
+    const read = (e: string, d: Record<string, unknown>) => {
+      const r = send({ ...good, evs: [{ e, i: 1, s: 1, t: 1, d: { kind: 'js_error', n: 1, ...d } }] });
+      return r.ok && r.batch.evs[0].d;
+    };
+    const frame = 'Shop.open index-Ab_1.js:1:23456';
+    const eight = Array(8).fill(frame).join(' < ');
+    expect(eight.length).toBeGreaterThan(LIMITS.value);
+    for (const stack of [frame, eight, '?:1:2', 'a-b.mjs:1:2 < f x.ts:3:4'])
+      expect(read('error_stack', { stack })).toEqual({ kind: 'js_error', n: 1, stack });
+    for (const stack of [
+      `${eight} < ${frame}`,
+      'https://x.test/index.js:1:2',
+      'f index.js?uid=ab12:1:2',
+      'f assets/index.js:1:2',
+      'tom@example.com:1:2',
+      'hello there',
+      `${frame}\n${frame}`,
+      `${'f'.repeat(700)}.js:1:2`,
+      '',
+    ])
+      expect(read('error_stack', { stack }), stack.slice(0, 40)).toEqual({ kind: 'js_error', n: 1 });
+    // nowhere else does a long value get in, not even under that name
+    expect(read('error_report', { stack: eight })).toEqual({ kind: 'js_error', n: 1 });
+    expect(read('error_stack', { msg: eight })).toEqual({ kind: 'js_error', n: 1 });
+  });
+
   it('refuses junk without throwing', () => {
     for (const [body, why] of [
       ['', 'not json'],

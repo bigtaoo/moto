@@ -5,3 +5,5 @@
 Dockerfile text eol=lf
 docker-compose.yml text eol=lf
 *.ts text eol=lf
+# Compared letter by letter in watch/worker.test.ts.
+watch/digest.sample.txt text eol=lf

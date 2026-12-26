@@ -13,7 +13,7 @@ const fileOf = (u: string): string =>
     .replace(/\/+$/, '')
     .split('/')
     .pop() || '?';
-const URL_RE = /\b(?:https?|blob|file|data|chrome-extension|moz-extension|safari-web-extension):\/{0,2}[^\s)'"<>]+/g;
+const URL_RE = /\b(?:https?|blob|file|data|[a-z-]+-extension):\/{0,2}[^\s)'"<>]+/g;
 
 /** Text with its URLs cut to file names, e-mail addresses blanked and its whitespace folded. */
 export function redact(text: string): string {
@@ -27,29 +27,28 @@ export function redact(text: string): string {
 /** The first frame of a stack (V8's `at f (url:1:2)` or Firefox and Safari's `f@url:1:2`), as `f file:1:2`. */
 export function firstFrame(stack: string | undefined): string | undefined {
   if (!stack) return undefined;
-  for (const line of stack.split('\n')) {
-    const m = /((?:[a-z-]+:\/\/)?[^\s()@]*?):(\d+):(\d+)\)?\s*$/i.exec(line.trim());
-    if (!m || !m[1]) continue;
-    const fn = /^at\s+(?:async\s+)?([^\s(]+)\s+\(/.exec(line.trim())?.[1] ?? /^([^@\s]+)@/.exec(line.trim())?.[1];
+  for (const raw of stack.split('\n')) {
+    const line = raw.trim();
+    const m = /([^\s()@]+?):(\d+):(\d+)\)?$/.exec(line);
+    if (!m) continue;
+    const fn = (/^at\s+(?:async\s+)?([^\s(]+)\s+\(/.exec(line) ?? /^([^@\s]+)@/.exec(line))?.[1];
     return `${fn ? `${fn.slice(0, 32)} ` : ''}${fileOf(m[1])}:${m[2]}:${m[3]}`.slice(0, AT);
   }
   return undefined;
 }
 
+/** What is read of an ErrorEvent. */
+export type Heard = Pick<ErrorEvent, 'message' | 'filename' | 'lineno' | 'colno'>;
+
 /**
- * The report's `msg` and `at` for something thrown. `message` is the event's own, when there is one (an
- * ErrorEvent's); `where` is the event's file and line, used when the thing thrown carries no stack.
+ * The report's `msg` and `at` for something thrown. `ev` is the ErrorEvent, when there is one: its message, and
+ * its file and line, used when the thing thrown carries no stack.
  */
-export function errInfo(
-  thrown: unknown,
-  message?: string,
-  where?: { file?: string; line?: number; col?: number },
-): { msg: string; at?: string } {
+export function errInfo(thrown: unknown, ev?: Heard): { msg: string; at?: string } {
   const e = thrown instanceof Error ? thrown : null;
-  const text = message || e?.message || (typeof thrown === 'string' ? thrown : '') || e?.name || typeof thrown;
+  const text = ev?.message || e?.message || (typeof thrown === 'string' ? thrown : '') || e?.name || typeof thrown;
   const msg = redact(text).slice(0, MSG);
   const at =
-    firstFrame(e?.stack) ??
-    (where?.file ? `${fileOf(where.file)}:${where.line ?? 0}:${where.col ?? 0}`.slice(0, AT) : undefined);
-  return at ? { msg, at } : { msg };
+    firstFrame(e?.stack) ?? (ev?.filename ? `${fileOf(ev.filename)}:${ev.lineno}:${ev.colno}`.slice(0, AT) : undefined);
+  return { msg, ...(at && { at }) };
 }

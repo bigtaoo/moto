@@ -18,10 +18,10 @@
 set -eu
 
 TARGET="$HOME/dummy-brawl"
-DOCKERFILE_SHA256=a063c39855f0ef3f9c1d2020b8c91f749fadd6602a45de920f0f8f38d09bd68d
+DOCKERFILE_SHA256=9bb044be9e82cf234babfe35f6e70f05c9c79587e8d8dac88e8b52c1fc7628fd
 COMPOSE_SHA256=31041795abf91c819da29aa2bd1fe23ee51e13a389ef90c18d108f4fdc32e7cb
 # the collector's own files, in the order CI packs them (the Dockerfile copies the same)
-FILES="main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts mpProtocol.ts mpClock.ts frameBroadcast.ts lobby.ts matchRoom.ts roomManager.ts wsock.ts mpServer.ts iap.ts"
+FILES="main.ts index.ts limits.ts wire.ts ghosts.ts verify.gen.ts mpProtocol.ts mpClock.ts frameBroadcast.ts lobby.ts matchRoom.ts roomManager.ts wsock.ts mpServer.ts iap.ts forget.ts ops.ts errorLog.ts"
 # the collector is ~35 KB of source and ~80 KB of bundled sim (verify.gen.ts); anything near this is not it
 MAX_PAYLOAD=1048576
 STAGE="$(mktemp -d)"
