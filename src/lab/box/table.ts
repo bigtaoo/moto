@@ -18,15 +18,15 @@ export const TITLE_PIECES: readonly (readonly [number, number, number])[] = [
   [3, 3, 2],
   [5, 3, 3],
   [4, 3, 2],
-  [1, 1, 2],
-  [6, 5, 5],
+  [2, 1, 1],
+  [2, 5, 6],
 ];
 export const titlePieces = (cls: number, tier: number): number => TITLE_PIECES[cls][Math.min(2, Math.max(0, tier))];
 /** ... and what a new licence brings, `cls` the class it is for: one from class B on. */
 export const licencePieces = (cls: number): number => (cls >= 2 ? 1 : 0);
 /** The cash and the crash data in a cardboard one. */
 export const CASH = 900;
-export const DATA = 36;
+export const DATA = 32;
 /** Full races a cardboard one takes. The first comes with the second race of a career. */
 export const EVERY = 3;
 /** What a race counts for that is half a race to everything else (`shareOf`, src/lab/core/run.ts). At a half, a player with an

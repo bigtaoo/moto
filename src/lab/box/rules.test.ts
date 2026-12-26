@@ -157,8 +157,8 @@ describe('the piece a title brings (§3.3.212)', () => {
       [3, 3, 2],
       [5, 3, 3],
       [4, 3, 2],
-      [1, 1, 2],
-      [6, 5, 5],
+      [2, 1, 1],
+      [2, 5, 6],
     ];
     for (const [cls, row] of counts.entries())
       for (const [tier, n] of row.entries()) {
@@ -250,7 +250,7 @@ describe('taking', () => {
     const s = await open();
     const cash = s.cash;
     expect(take(s, 'all')).toHaveLength(3);
-    expect([s.cash - cash, coreOf(s).data, Object.values(coreOf(s).cards)]).toEqual([900, 36, [4]]);
+    expect([s.cash - cash, coreOf(s).data, Object.values(coreOf(s).cards)]).toEqual([900, 32, [4]]);
     await Promise.resolve();
     expect(h.events.map(([n, m]) => [n, m.pick ?? m.src])).toEqual([
       ['box_open', 'all'],

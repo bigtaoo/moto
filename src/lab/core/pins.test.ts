@@ -42,7 +42,7 @@ describe('the seeded numbers', () => {
     const all = upTo(60, (no) =>
       (['paper', 'iron', 'safe'] as const).map((k) => draw(at(1), { seed: 77, no, dry: 0, arm: null } as Bay, k, env)),
     );
-    expect(mark(all)).toBe(60285295);
+    expect(mark(all)).toBe(182268159);
   });
 
   it('give the market what it gave', () => {

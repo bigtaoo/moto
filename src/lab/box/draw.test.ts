@@ -57,8 +57,8 @@ describe('the three things', () => {
     const s = at(1);
     expect(draw(s, bayOf(s), 'paper', SHUT)).toEqual([
       { is: 'cash', cash: 900, data: 0 },
-      { is: 'data', cash: 0, data: 36 },
-      { is: 'mix', cash: 450, data: 18 },
+      { is: 'data', cash: 0, data: 32 },
+      { is: 'mix', cash: 450, data: 16 },
     ]);
   });
 
