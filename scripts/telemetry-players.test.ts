@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { Stored, WireEvent } from '../server/wire.ts';
-import { began, byPlayer, playersReport, races, SHOPS, spent } from './telemetry-players.ts';
+import { began, byPlayer, cameBack, playersReport, races, SHOPS, spent, STAKES } from './telemetry-players.ts';
 import { sessions, type Fields, type Session } from './telemetry-read.ts';
 
 // §3.3.219: one line a player, on made-up sessions: how far, what was bought, and where they were last.
@@ -72,4 +72,53 @@ it('knows every purchase the shops send', () => {
     [...readFileSync(f, 'utf8').matchAll(/'([a-z]+_(?:purchased|chosen|bought|signed))'/g)].map((m) => m[1]),
   );
   expect([...new Set(said)].sort()).toEqual(Object.keys(SHOPS).sort());
+});
+
+// X07: a free race's stake, a mended streak and a rally's stake. What was put down is told whole and what came of it
+// beside it, so a player who wins it all back is not taken for one who never spent.
+const staker = made('c1', 'cat', 2, [
+  ['free_start', 1, { stake: 500, cash: 4500 }], // left half way: begun again below
+  ['free_start', 20, { stake: 500, cash: 4000 }],
+  ['free_end', 90, { stake: 500, paid: 900, place: 1 }],
+  ['free_start', 95, { stake: 0, cash: 4900 }],
+  ['free_end', 150, { stake: 0, paid: 0, place: 4 }],
+  ['streak_mend', 160, { via: 'cash', lost: 6, n: 7, cost: 1200, paid: 350 }],
+  ['streak_mend', 170, { via: 'ad', lost: 3, n: 4, cost: 0, paid: 250 }],
+  ['rally_start', 180, { lv: 2, stake: 2000, clear: 1 }],
+  ['wallet', 180, { src: 'rally.stake', cash: -2000, data: 0, cards: 0 }],
+  ['rally_end', 400, { lv: 2, won: 1, stake: 2000, back: 5000 }],
+  ['wallet', 400, { src: 'rally.clear', cash: 5000, data: 0, cards: 0 }],
+  ['wallet', 410, { src: 'market.buy', cash: -700, data: 0, cards: 3 }],
+]);
+
+it('tells each stake by itself, whole and once, and what came back beside it', () => {
+  expect(spent([staker])).toEqual({ 'free stake': 1000, 'streak mend': 1200, 'rally stake': 2000, market: 700 });
+  expect(cameBack([staker])).toEqual({ 'free stake': 900, 'streak mend': 350, 'rally stake': 5000 });
+  expect(cameBack([first, second])).toEqual({});
+  expect(playersReport([staker]).slice(2)).toEqual([
+    '                spent: rally stake 2000, streak mend 1200, free stake 1000, market 700',
+    '                back: rally stake 5000, free stake 900, streak mend 350',
+  ]);
+});
+
+it('knows every place the game takes cash, and reads fields those events have', () => {
+  const code = globSync('src/**/*.ts')
+    .map((f) => f.replace(/\\/g, '/'))
+    .filter((f) => !f.endsWith('.test.ts'))
+    .map((f) => [f, readFileSync(f, 'utf8')] as const);
+  // a line more here is cash the report does not see: give its event a place in SHOPS or STAKES, or send it by the wallet
+  const takes = code.map(([f, s]) => [f, (s.match(/\bcash\s*-=|\bsave\.cash\s*=[^=][^;]*-/g) ?? []).length] as const);
+  expect(Object.fromEntries(takes.filter(([, n]) => n))).toEqual({
+    'src/gameFlow.ts': 1, // free_start
+    'src/garageRules.ts': 2, // upgrade_purchased, ride_chosen
+    'src/lab/core/wallet.ts': 1, // wallet
+    'src/pit.ts': 2, // pit_bought, deal_signed
+    'src/shop.ts': 1, // weapon_bought (paints, hats and backs are paid from the show purse)
+    'src/streakMend.ts': 1, // streak_mend
+    'src/tune.ts': 2, // tune_bought, repair_bought
+  });
+  for (const [name, k] of Object.entries(STAKES)) {
+    const sent = code.map(([, s]) => s.match(new RegExp(`event\\('${name}', \\{([^}]*)\\}`))?.[1]).find(Boolean) ?? '';
+    for (const field of [k.out, k.back]) if (field) expect(sent, name).toMatch(new RegExp(`\\b${field}\\b`));
+  }
 });

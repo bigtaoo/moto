@@ -43,22 +43,57 @@ export const SHOPS: Readonly<Record<string, string>> = {
   deal_signed: 'pit',
 };
 
-/** What went out, by place: the shops above, and the lab's departments by their `wallet` (cash under the
- *  department's name, anything else beside it: `mods cards`). A source's sum in one event is already net. */
-export function spent(ss: Session[]): Record<string, number> {
-  const out: Record<string, number> = {};
-  const add = (k: string, n: number): void => {
-    if (n > 0) out[k] = (out[k] ?? 0) + n;
+/** Cash put down for a chance of more (X07), by the event that says so: `out` is the field with what was put down,
+ *  `back` the one with what came of it. A free race left half way has no `free_end`: its stake is gone. */
+export const STAKES: Readonly<Record<string, { place: string; out?: string; back?: string }>> = {
+  free_start: { place: 'free stake', out: 'stake' },
+  free_end: { place: 'free stake', back: 'paid' },
+  streak_mend: { place: 'streak mend', out: 'cost', back: 'paid' },
+  rally_start: { place: 'rally stake', out: 'stake' },
+  rally_end: { place: 'rally stake', back: 'back' },
+};
+
+/** The `wallet` source that `rally_start` has already told of. */
+const TOLD = 'rally.stake';
+
+function tally(): { sum: Record<string, number>; add: (k: string, n: number) => void } {
+  const sum: Record<string, number> = {};
+  return {
+    sum,
+    add: (k, n) => {
+      if (n > 0) sum[k] = (sum[k] ?? 0) + n;
+    },
   };
+}
+
+/** What came back of the stakes, by place. A streak mended for an ad cost nothing, so what it paid is not here. */
+export function cameBack(ss: Session[]): Record<string, number> {
+  const { sum, add } = tally();
+  for (const s of ss)
+    for (const e of s.evs) {
+      const k = STAKES[e.e];
+      const d = own(e);
+      if (k?.back && !(k.out && !Number(d[k.out]))) add(k.place, Number(d[k.back] ?? 0));
+    }
+  return sum;
+}
+
+/** What went out, by place: the shops and the stakes above, and the lab's departments by their `wallet` (cash under
+ *  the department's name, anything else beside it: `mods cards`). A source's sum in one event is already net; a stake
+ *  is told whole, and what came of it is `cameBack`. */
+export function spent(ss: Session[]): Record<string, number> {
+  const { sum, add } = tally();
   for (const s of ss)
     for (const e of s.evs) {
       const d = own(e);
       if (SHOPS[e.e]) add(SHOPS[e.e], Number(d.price ?? 0));
-      if (e.e !== 'wallet') continue;
+      const k = STAKES[e.e];
+      if (k?.out) add(k.place, Number(d[k.out] ?? 0));
+      if (e.e !== 'wallet' || d.src === TOLD) continue;
       const dept = String(d.src).split('.')[0];
       for (const [k, v] of Object.entries(d)) if (typeof v === 'number') add(k === 'cash' ? dept : `${dept} ${k}`, -v);
     }
-  return out;
+  return sum;
 }
 
 const day = (s: Session): string => new Date(began(s)).toISOString().slice(0, 10);
@@ -73,8 +108,13 @@ export function playersReport(all: Session[]): string[] {
       `  ${(last.uid ?? `(${last.sid})`).padEnd(12)}  ${String(ss.length).padStart(2)} sessions  ${days.padEnd(24)}  ` +
         `${String(races(ss)).padStart(3)} races  ${labMark(last).padEnd(13)}  last: ${ending(last)}`,
     );
-    const cost = Object.entries(spent(ss)).sort((a, b) => b[1] - a[1]);
-    if (cost.length) out.push(`                spent: ${cost.map(([k, n]) => `${k} ${n}`).join(', ')}`);
+    for (const [said, sums] of [
+      ['spent', spent(ss)],
+      ['back', cameBack(ss)],
+    ] as const) {
+      const list = Object.entries(sums).sort((a, b) => b[1] - a[1]);
+      if (list.length) out.push(`                ${said}: ${list.map(([k, n]) => `${k} ${n}`).join(', ')}`);
+    }
   }
   return out.length ? [`players (${players.length}), by the day they came`, ...out] : [];
 }

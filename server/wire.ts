@@ -42,9 +42,11 @@ export const LIMITS = {
   version: 32,
   events: 200,
   /**
-   * Every event carries the thirteen common fields (src/telemetry.ts) on top of its own, and
-   * `progression_started` already measures 26. Over the cap the rest are dropped without a word, so
-   * the cap sits well clear of the widest event; the body limit is what actually holds a batch down.
+   * Every event carries up to 17 common fields (src/telemetry.ts; the last three once the lab's rules are in)
+   * on top of its own. Over the cap the rest are dropped without a word, and the widest event is four short of
+   * it: `progression_failed` measures 60 at its fullest (src/telemetry.test.ts holds every event under the cap),
+   * so a new field there may need a higher cap first, on the server before the game. The body limit is what
+   * actually holds a batch down.
    */
   fields: 64,
   name: 64,
