@@ -447,5 +447,8 @@ export const LATE: LateTable = {
   bkAll: 'Ambil semua',
   bkDaily: 'Tantangan harian baru',
   tmrLook: 'Yang menanti besok',
+  // P08: the two bigger cash packs (src/view/storePage.ts)
+  packMid: 'Koper uang',
+  packBig: 'Brankas uang',
   ...NOTES,
 };

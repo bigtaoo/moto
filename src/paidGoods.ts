@@ -27,15 +27,20 @@ export function keepPaid(save: Save): boolean {
 }
 
 /**
- * T13 (§3.3.133): the small cash pack, a consumable (E6: one small pack, nothing else). It pays `wins` first
- * places at the player's own stage, rebuild multiplier and all (src/career.ts pays a race the same way), so
- * it is worth the same few races early and late: $1,200 at the first stage, about $13,000 at the last.
+ * T13 (§3.3.133): the cash packs, consumables; P08 (§3.3.250) made the one three. Each pays this many first
+ * places at the player's own stage, licence class and all (src/career.ts pays a race the same way), so it is
+ * worth the same races early and late: the small one $1,200 at the first stage, $12,960 at the last of class D,
+ * twelve times that at the last of SS (docs/平衡表.md has all three). The bigger the pack, the more cash a dollar
+ * buys, as long as the console prices the medium under 3.5 times the small and the large under 3.5 times the medium.
  * Cash cannot skip the climb: rides unlock by stage and upgrades are capped by season (src/sim/ladder.ts),
- * neither for sale. The starter pack's $5,000, ride and hat stay the better buy per dollar.
+ * neither for sale. For a new player the starter pack's $5,000, ride and hat stay the better buy.
  */
-export const PACK = { wins: 2 } as const;
+export const PACKS = { cash_pack_small: 2, cash_pack_medium: 7, cash_pack_large: 25 } as const;
+export type Pack = keyof typeof PACKS;
+export const PACK_IDS = Object.keys(PACKS) as Pack[];
+export const isPack = (id: unknown): id is Pack => PACK_IDS.includes(id as Pack);
 
-/** What one cash pack pays this save now, rounded to ten. */
-export const packCash = (save: Save): number =>
-  Math.round((PACK.wins * PRIZE[0] * stage(save.div, save.tier, save.endless).prize * rebornPay(save.reborn)) / 10) *
+/** What the cash pack `id` pays this save now, rounded to ten. */
+export const packCash = (save: Save, id: Pack): number =>
+  Math.round((PACKS[id] * PRIZE[0] * stage(save.div, save.tier, save.endless).prize * rebornPay(save.reborn)) / 10) *
   10;

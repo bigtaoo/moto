@@ -447,5 +447,8 @@ export const LATE: LateTable = {
   bkAll: 'Alles abholen',
   bkDaily: 'Neue tägliche Aufgaben',
   tmrLook: 'Das wartet morgen',
+  // P08: the two bigger cash packs (src/view/storePage.ts)
+  packMid: 'Geldkoffer',
+  packBig: 'Geldtresor',
   ...NOTES,
 };

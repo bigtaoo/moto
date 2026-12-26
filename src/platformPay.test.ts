@@ -1,4 +1,4 @@
-import { STARTER, packCash } from './paidGoods';
+import { PACK_IDS, STARTER, packCash } from './paidGoods';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // S16 (§3.3.113): the store over the Bridge's payments module, with a fake Bridge: a host without
@@ -97,6 +97,9 @@ describe('in-app purchases', () => {
     expect(Object.keys(all ?? {})).toEqual(['no_ads', 'starter_pack', 'cash_pack_small']); // PRODUCTS order
     expect(await sells(CATALOG.slice(0, 1))).toEqual({ no_ads: '1.99 USD' });
     expect(await sells([PACK])).toEqual({ cash_pack_small: '0.99 USD' });
+    // P08: a console with the bigger packs in it, one of them without a price
+    const big = [{ id: 'cash_pack_large', price: '7.99 USD' }, PACK, { id: 'cash_pack_medium', price: '' }];
+    expect(await sells(big)).toEqual({ cash_pack_small: '0.99 USD', cash_pack_large: '7.99 USD' });
     expect(await sells([])).toBeNull();
     expect(await sells([{ id: 'no_ads' }, { id: 'gold_bar', price: '9 USD' }])).toBeNull(); // unpriced, unknown
     expect(await sells({ not: 'a list' })).toBeNull();
@@ -156,7 +159,7 @@ describe('in-app purchases', () => {
     const sh = shelf();
     const { pp, save, iap } = await boot(sh.pay);
     const cash = save.cash;
-    const each = packCash(save);
+    const each = packCash(save, 'cash_pack_small');
     expect(each).toBeGreaterThan(0);
     expect(await pp.purchase(save, 'cash_pack_small')).toBe(true);
     expect(save.cash).toBe(cash + each);
@@ -176,14 +179,14 @@ describe('in-app purchases', () => {
     const { pp, save } = await boot(sh.pay);
     const cash = save.cash;
     expect(await pp.purchase(save, 'cash_pack_small')).toBe(true);
-    expect(save.cash).toBe(cash + packCash(save));
+    expect(save.cash).toBe(cash + packCash(save, 'cash_pack_small'));
     expect(save.mon.packDue).toBe(true);
     expect(sh.held).toEqual(['cash_pack_small']);
     expect(await pp.restore(save)).toEqual([]); // still failing: listed, marked, nothing paid
-    expect(save.cash).toBe(cash + packCash(save));
+    expect(save.cash).toBe(cash + packCash(save, 'cash_pack_small'));
     fail = false;
     expect(await pp.restore(save)).toEqual([]);
-    expect(save.cash).toBe(cash + packCash(save));
+    expect(save.cash).toBe(cash + packCash(save, 'cash_pack_small'));
     expect(sh.held).toEqual([]);
     expect(save.mon.packDue).toBeUndefined();
   });
@@ -200,7 +203,7 @@ describe('in-app purchases', () => {
     fail = false;
     expect(await pp.purchase(save, 'cash_pack_small')).toBe(true);
     expect(sh.buys()).toBe(2);
-    expect(save.cash).toBe(cash + packCash(save));
+    expect(save.cash).toBe(cash + packCash(save, 'cash_pack_small'));
     expect(sh.held).toEqual([]);
   });
 
@@ -209,7 +212,7 @@ describe('in-app purchases', () => {
     const { pp, save, iap } = await boot(sh.pay);
     const cash = save.cash;
     expect(await pp.restore(save)).toEqual(['cash_pack_small']);
-    expect(save.cash).toBe(cash + packCash(save));
+    expect(save.cash).toBe(cash + packCash(save, 'cash_pack_small'));
     expect(sh.spent).toEqual(['cash_pack_small']);
     expect(save.mon.packDue).toBeUndefined();
     expect(iap().map((d) => d.step)).toEqual(['restore', 'consume']);
@@ -223,5 +226,50 @@ describe('in-app purchases', () => {
     expect(await pp.restore(save)).toEqual([]);
     expect(save.mon.packDue).toBeUndefined();
     expect(save.cash).toBe(cash);
+  });
+
+  it('the three packs (P08): each its own cash, each spent as itself', async () => {
+    const sh = shelf();
+    const { pp, save } = await boot(sh.pay);
+    for (const id of PACK_IDS) {
+      const cash = save.cash;
+      expect(await pp.purchase(save, id)).toBe(true);
+      expect(save.cash).toBe(cash + packCash(save, id));
+      expect(pp.owns(save, id)).toBe(false);
+    }
+    expect(sh.spent).toEqual([...PACK_IDS]);
+    expect([save.mon.packDue, save.mon.due]).toEqual([undefined, undefined]);
+  });
+
+  it('without order numbers three unspent packs are still told apart: none paid twice, one stuck stops only itself', async () => {
+    let stuck: string[] = [...PACK_IDS];
+    const sh = shelf();
+    const spend = sh.pay.consume;
+    sh.pay.consume = (id) => (stuck.includes(id) ? Promise.reject(new Error('no')) : (spend?.(id) ?? Promise.reject()));
+    const { pp, save } = await boot(sh.pay);
+    for (const id of PACK_IDS) expect(await pp.purchase(save, id)).toBe(true); // one that waits does not stop another
+    const cash = save.cash;
+    expect(await pp.restore(save)).toEqual([]);
+    expect(await pp.purchase(save, 'cash_pack_medium')).toBe(false);
+    expect([save.cash, sh.buys(), sh.held.length]).toEqual([cash, 3, 3]);
+    stuck = ['cash_pack_medium'];
+    expect(await pp.restore(save)).toEqual([]);
+    expect(save.cash).toBe(cash);
+    expect(sh.held).toEqual(['cash_pack_medium']);
+    expect([save.mon.packDue, save.mon.due]).toEqual([undefined, { cash_pack_medium: [] }]);
+    expect(await pp.purchase(save, 'cash_pack_large')).toBe(true);
+    stuck = [];
+    await pp.restore(save);
+    expect([sh.held, save.mon.due]).toEqual([[], undefined]);
+  });
+
+  it('a bigger pack bought but never heard of is paid what it is worth, once', async () => {
+    const sh = shelf({ held: ['cash_pack_large'] });
+    const { pp, save, iap } = await boot(sh.pay);
+    const cash = save.cash;
+    expect(await pp.restore(save)).toEqual(['cash_pack_large']);
+    await pp.restore(save);
+    expect(save.cash).toBe(cash + packCash(save, 'cash_pack_large'));
+    expect(iap().map((d) => `${d.product}:${d.step}`)).toEqual(['cash_pack_large:restore', 'cash_pack_large:consume']);
   });
 });

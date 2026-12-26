@@ -92,6 +92,7 @@ vi.mock('../subpage', () => ({
 vi.mock('../../cues', () => ({ cue: (n: string) => h.sounds.push(n) }));
 vi.mock('../../funnel', () => ({ event: (n: string) => n !== 'wallet' && h.sent.push(n) }));
 vi.mock('../../platform', () => ({
+  payOn: () => false,
   rewardedReady: () => h.ads,
   showRewarded: () => (h.pays ? Promise.resolve(true) : Promise.reject(new Error('no ad'))),
 }));

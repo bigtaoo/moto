@@ -36,7 +36,8 @@
 .spcash { color: var(--green); font-weight: 900; }
 .sppay .ic, .spline .ic, .sphead .ic, .spcard .ic { width: 14px; height: 14px; vertical-align: -2px; }
 .spswaps { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
-.spswaps > .x2 { flex: 1 1 auto; min-height: 44px; }
+.spswaps > .labpair { flex: 1 1 auto; }
+.spswaps .x2 { flex: 1 1 auto; min-height: 44px; }
 .spdeal.none { display: grid; place-items: center; grid-template-columns: 1fr; min-height: 56px; border-style: dashed; background: none; font-size: 13px; font-weight: 700; text-align: center; }
 .spnote { margin: 6px 2px; font-size: 12px; font-weight: 700; line-height: 1.3; text-align: left; }
 .spcard { display: flex; gap: 10px; align-items: flex-start; }

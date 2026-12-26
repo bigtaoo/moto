@@ -34,6 +34,7 @@ import { openPage } from '../subpage';
 import { soon } from '../inTurn';
 import { fill } from '../thumbsLater';
 import { adOpen, noAd, offer, watch } from './labAd';
+import { openShop, shopChip } from './shopChip';
 import { short } from './short';
 import { extraText, goalText, mark, spbar, w } from './sponsorArt';
 import { NAMES } from './sponsorNames';
@@ -46,7 +47,7 @@ function deal(save: LabSave, d: Deal, cost: number, free: boolean): string {
     `<li class="spdeal">${mark(d.s)}<div><b>${goalText(d)}</b>` +
     `<span class="spprog">${spbar(d.p, all)}<em>${num(d.p)} / ${num(all)}</em></span>` +
     `<span class="sppay"><span class="spcash">${money(cashOf(save, d))}</span><span>${extraText(d)}</span></span></div>` +
-    `<div class="spswaps"><button class="x2" data-swap="${d.k}"${can(save, { cash: cost }) ? '' : ' disabled'}>${w('swap', { n: money(cost) })}${short(save, cost)}</button>` +
+    `<div class="spswaps"><div class="labpair"><button class="x2" data-swap="${d.k}"${can(save, { cash: cost }) ? '' : ' disabled'}>${w('swap', { n: money(cost) })}${short(save, cost)}</button>${shopChip(save.cash < cost)}</div>` +
     (free ? `<button class="x2" data-free="${d.k}">${icon('play')} ${tl('adSwap')}</button>` : '') +
     '</div></li>'
   );
@@ -121,6 +122,11 @@ export function open(host: Host): void {
     soon(() => draw('[data-swap]'));
   };
   taps(at, {
+    '.labshop': () =>
+      openShop(host, () => {
+        up = false; // the keyboard is in the store, on top: it stays there
+        draw();
+      }),
     '[data-free]': (b) => {
       const k = b.dataset.free as DealKind;
       void watch(save, 'deal_swap', at, () => swapDeal(save, k, true)).then(swapped);

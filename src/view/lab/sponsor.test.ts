@@ -20,6 +20,7 @@ vi.mock('../../funnel', () => ({
 }));
 vi.mock('../../cues', () => ({ cue: () => {} }));
 vi.mock('../../platform', () => ({
+  payOn: () => false,
   rewardedReady: () => h.ready,
   showRewarded: () => (h.ad ? Promise.resolve(true) : Promise.reject(new Error('no ad'))),
 }));

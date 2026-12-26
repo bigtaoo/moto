@@ -46,7 +46,7 @@ export async function forgetRecords(save: Save): Promise<boolean> {
 export function emptySave(save: Save): Save {
   const s = parseSave(null);
   for (const k of ['noAds', 'starter', 'packDue'] as const) if (save.mon[k]) s.mon[k] = true;
-  for (const k of ['paid', 'packFor'] as const) if (save.mon[k]) s.mon[k] = save.mon[k];
+  for (const k of ['paid', 'packFor', 'due'] as const) if (save.mon[k]) s.mon[k] = save.mon[k];
   strikeBook(s.mon);
   keepPaid(s);
   return s;

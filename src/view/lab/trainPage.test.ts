@@ -55,7 +55,8 @@ vi.mock('../subpage', () => ({
       },
       buttons: [],
       focused: [],
-      querySelectorAll: () => h.body.buttons,
+      querySelectorAll: (sel: string) =>
+        h.body.buttons.filter((b) => sel === 'button' || b.html.includes(sel.slice(1))),
       querySelector: (sel: string) => {
         const m = /^\[data-(\w+)(?:="(\w+)")?\]$/.exec(sel);
         const there = h.body.buttons.some((b) =>

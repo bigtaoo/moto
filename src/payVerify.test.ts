@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Save } from './meta';
+import type { Pack } from './paidGoods';
 
 // P07 (§3.3.235): a purchase checked by our own server before its goods are given, and a pack paid exactly once
 // whatever happens in between. A fake platform that keeps orders and storage, as Playgama's Bridge does, a fake
@@ -120,7 +121,7 @@ async function open(opts: { collector?: string } = {}) {
 }
 type Game = Awaited<ReturnType<typeof open>>;
 const settle = () => new Promise((ok) => setTimeout(ok, 5));
-const each = async (s: Save) => (await import('./paidGoods')).packCash(s);
+const each = async (s: Save, id: Pack = PACK) => (await import('./paidGoods')).packCash(s, id);
 const buy = (g: Game, id = PACK, why: string[] = []) => g.pp.purchase(g.save, id as never, (x) => why.push(x));
 
 describe('a purchase is checked by our server (P07)', () => {
@@ -372,5 +373,68 @@ describe('a pack is paid once (P07)', () => {
     g = await open();
     await g.launch();
     expect(w.spent).toEqual(['order-1', 'order-2']);
+  });
+});
+
+describe('the three cash packs (P08)', () => {
+  const TIERS = ['cash_pack_small', 'cash_pack_medium', 'cash_pack_large'] as const;
+
+  it('bought, then offline before any is spent: the next launch spends each and pays none again', async () => {
+    const g = await open();
+    w.noWrite = ['paid']; // no receipt, so nothing is spent
+    for (const id of TIERS) {
+      const cash = g.save.cash;
+      expect(await buy(g, id)).toBe(true);
+      expect(g.save.cash).toBe(cash + (await each(g.save, id)));
+    }
+    expect(w.held.length).toBe(3);
+    w.offline = true;
+    const dark = await open();
+    await dark.launch();
+    w.offline = false;
+    w.noWrite = [];
+    const back = await open();
+    // what the launch found while the network was gone is no reason to pay again
+    expect(await back.launch()).toEqual([]);
+    expect(back.save.cash).toBe(g.save.cash);
+    expect([w.held, w.spent]).toEqual([[], ['order-1', 'order-2', 'order-3']]);
+    expect([back.save.mon.packDue, back.save.mon.due]).toEqual([undefined, undefined]);
+  });
+
+  it('paid but the answer never came: each is given at the next launch, once, for what it is worth', async () => {
+    for (const id of TIERS) w.order(id);
+    const g = await open();
+    const cash = g.save.cash;
+    expect(await g.launch()).toEqual([...TIERS]);
+    let sum = 0;
+    for (const id of TIERS) sum += await each(g.save, id);
+    expect(g.save.cash).toBe(cash + sum);
+  });
+
+  it('spent, and the save with the cash lost: the receipt pays them back and says which they were', async () => {
+    const g = await open();
+    const old = w.stored[KEY];
+    for (const id of TIERS) await buy(g, id);
+    expect(w.held).toEqual([]);
+    if (old === undefined) delete w.stored[KEY];
+    else w.stored[KEY] = old;
+    const back = await open();
+    expect(await back.launch()).toEqual([...TIERS]);
+    expect(back.save.cash).toBe(g.save.cash);
+    expect(await (await open()).launch()).toEqual([]);
+  });
+
+  it('one refused holds back only its own kind', async () => {
+    const g = await open();
+    w.server = 'bad';
+    const why: string[] = [];
+    expect(await buy(g, 'cash_pack_large', why)).toBe(false);
+    w.server = 'ok';
+    const cash = g.save.cash;
+    expect(await buy(g, 'cash_pack_medium', why)).toBe(true);
+    expect(g.save.cash).toBe(cash + (await each(g.save, 'cash_pack_medium')));
+    expect(why).toEqual(['held']);
+    expect(w.spent).toEqual(['order-2']);
+    expect(w.held.map((x) => x.id)).toEqual(['cash_pack_large']);
   });
 });

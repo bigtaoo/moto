@@ -17,6 +17,13 @@ export async function screens(b, c) {
   // from the card and one broken screen is one red block
   const opened = async (name, door) => (await c.press(name, door)) && (await c.reach(`${name}: opens`, SUBPAGE));
   await c.fact('screens: no store where nothing is sold', `!document.querySelector('.storego')`);
+  // P08: nor the lobby's door, nor the starter pack's line
+  if (await c.press('screens: More', '#titleinfo .morego')) {
+    await c.reach('screens: the lobby', `!!document.querySelector('.morepage .dept')`);
+    await c.beats(60);
+    await c.fact('screens: no way to a store in it', `!document.querySelector('.shopgo, .shopline button')`);
+    await c.closePage('screens: More');
+  }
 
   // the profile and the streak's calendar
   if (await opened('profile', '#titleinfo .profgo')) {

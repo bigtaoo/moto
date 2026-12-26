@@ -12,7 +12,7 @@
 // answering, and the player has paid by then.
 //
 // Replay: an accepted purchase is claimed by the id that brought it, and the same one asking again is `ok`
-// (a lost answer is asked for again), while another id is `used` -- for the pack that is spent; the two
+// (a lost answer is asked for again), while another id is `used` -- for a pack, which is spent; the two
 // permanent products are given back on every device the player signs in on, so another id is no fraud there.
 //
 // Storage: COLLECT_DIR/iap/claims.ndjson, a line per claim: hashes of the order and of the id, the product and
@@ -36,6 +36,9 @@ export const SPENT: Readonly<Record<string, boolean>> = {
   no_ads: false,
   starter_pack: false,
   cash_pack_small: true,
+  // P08: the two bigger ones, spent the same way
+  cash_pack_medium: true,
+  cash_pack_large: true,
 };
 /** Purchases an address, and the whole server, may have checked in a minute. */
 const PER_ADDR = 10;

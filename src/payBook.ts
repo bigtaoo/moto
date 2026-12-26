@@ -8,7 +8,9 @@
 // that is left to pay it by. No receipt written, no spending.
 //
 // `mon.packDue` (T13) stays what it was, one paid and not yet spent, for the builds and the platforms without
-// order numbers; `mon.packFor` says which order it stands for.
+// order numbers; `mon.packFor` says which order it stands for. P08 (§3.3.250): those two are the small pack's; the
+// other packs' marks are in `mon.due`, by product, each with its order. The platform sells and spends by product, so
+// one pack waiting to be spent says nothing about the others.
 //
 // §3.3.241: bought cash goes with the save. Clearing the device or deleting the save keeps the orders in the book at
 // 0 (`strikeBook`), so the empty save knows they were paid; the receipt's amounts are struck to match (`strike`),
@@ -17,12 +19,18 @@
 
 import { payHost } from './platform';
 import { within } from './within';
+import { isPack, type Pack } from './paidGoods';
 import type { Save } from './meta';
+
+/** The pack that was sold alone until P08: a slip that names none is one of these. */
+const FIRST: Pack = 'cash_pack_small';
 
 /** One paid pack: what the platform calls the purchase, and the cash it gave. In the receipt also when. */
 interface Slip {
   k: string[];
   c: number;
+  /** Which pack, when it is not the small one. */
+  p?: string;
   t?: number;
 }
 
@@ -62,13 +70,39 @@ function book(save: Save, slip: Slip): void {
 
 const isPaid = (save: Save, keys: string[]): boolean => slips(save.mon.paid).some((s) => meets(s.k, keys));
 
+const dueOf = (save: Save): Record<string, unknown> => {
+  const d = save.mon.due;
+  return d && typeof d === 'object' && !Array.isArray(d) ? { ...(d as Record<string, unknown>) } : {};
+};
+
+/** The order of the pack `id` that is paid and not yet spent ([] when it has no number); null when there is none. */
+function waitingFor(save: Save, id: Pack): string[] | null {
+  if (id === FIRST) return save.mon.packDue === true ? strings(save.mon.packFor) : null;
+  const d = dueOf(save)[id];
+  return Array.isArray(d) ? strings(d) : null;
+}
+
+/** Whether a pack `id` is paid and not yet spent. */
+export const isDue = (save: Save, id: Pack): boolean => waitingFor(save, id) !== null;
+
+function setDue(save: Save, id: Pack, keys: string[]): void {
+  if (id !== FIRST) save.mon.due = { ...dueOf(save), [id]: keys };
+  else {
+    save.mon.packDue = true;
+    if (keys.length) save.mon.packFor = keys;
+    else delete save.mon.packFor;
+  }
+}
+
 /**
- * Whether the save has been paid the pack the platform calls `keys`: by the book, or because one is paid and not
+ * Whether the save has been paid the pack `id` the platform calls `keys`: by the book, or because one is paid and not
  * spent and the two cannot be told apart. The second is a save from before the book, or a platform that gives no
  * order numbers: its listing is taken for the paid one, as it always was.
  */
-export const isKnown = (save: Save, keys: string[]): boolean =>
-  isPaid(save, keys) || (save.mon.packDue === true && apart(strings(save.mon.packFor), keys));
+export function isKnown(save: Save, id: Pack, keys: string[]): boolean {
+  const due = waitingFor(save, id);
+  return isPaid(save, keys) || (!!due && apart(due, keys));
+}
 
 /** The cash packs in this save's book are gone with its cash: their orders stay in it, at 0. */
 export function strikeBook(mon: Save['mon']): void {
@@ -76,30 +110,34 @@ export function strikeBook(mon: Save['mon']): void {
   if (had.length) mon.paid = had.map((s) => ({ k: s.k, c: 0 }));
 }
 
-/** Pay a pack worth `cash` the platform calls `keys`, unless this save has been paid it. Whether it paid. */
-export function payOnce(save: Save, keys: string[], cash: number): boolean {
-  if (isKnown(save, keys)) {
+/** Pay a pack `id` worth `cash` the platform calls `keys`, unless this save has been paid it. Whether it paid. */
+export function payOnce(save: Save, id: Pack, keys: string[], cash: number): boolean {
+  const p = id === FIRST ? {} : { p: id };
+  if (isKnown(save, id, keys)) {
     if (keys.length && !isPaid(save, keys)) {
-      const due = [...strings(save.mon.packFor), ...keys]; // now it has a name
-      book(save, { k: due, c: 0 });
-      save.mon.packFor = due;
+      const due = [...(waitingFor(save, id) ?? []), ...keys]; // now it has a name
+      book(save, { k: due, c: 0, ...p });
+      setDue(save, id, due);
     }
     return false;
   }
   save.cash += cash;
-  save.mon.packDue = true;
-  if (keys.length) {
-    book(save, { k: keys, c: cash });
-    save.mon.packFor = keys;
-  } else delete save.mon.packFor;
+  setDue(save, id, keys);
+  if (keys.length) book(save, { k: keys, c: cash, ...p });
   return true;
 }
 
-/** The paid pack is spent on the platform: nothing is due any more. Whether there was a mark. */
-export function settled(save: Save): boolean {
-  if (save.mon.packDue !== true) return false;
-  delete save.mon.packDue;
-  delete save.mon.packFor;
+/** The paid pack `id` is spent on the platform: none of it is due any more. Whether there was a mark. */
+export function settled(save: Save, id: Pack): boolean {
+  if (!isDue(save, id)) return false;
+  if (id === FIRST) {
+    delete save.mon.packDue;
+    delete save.mon.packFor;
+    return true;
+  }
+  const { [id]: _, ...rest } = dueOf(save);
+  if (Object.keys(rest).length) save.mon.due = rest;
+  else delete save.mon.due;
   return true;
 }
 
@@ -154,19 +192,19 @@ export async function sign(save: Save, keys: string[][]): Promise<boolean> {
   return writeReceipt([...had, ...add.map((s) => ({ ...s, t }))].slice(-RECEIPTS));
 }
 
-/** Pay what the receipt has and this save does not know of. How many packs that was. */
-export async function fromReceipt(save: Save): Promise<number> {
+/** Pay what the receipt has and this save does not know of. Which packs that was. */
+export async function fromReceipt(save: Save): Promise<Pack[]> {
   const old = Date.now() / 1000 - RECEIPT_S;
   const had = (await readReceipt()) ?? [];
-  let n = 0;
+  const paid: Pack[] = [];
   for (const s of had) {
     if (!((s.t ?? 0) > old) || isPaid(save, s.k)) continue;
     save.cash += s.c;
-    book(save, { k: s.k, c: s.c });
-    if (s.c) n++;
+    book(save, { k: s.k, c: s.c, ...(isPack(s.p) ? { p: s.p } : {}) });
+    if (s.c) paid.push(isPack(s.p) ? s.p : FIRST);
   }
   await strike(save, had);
-  return n;
+  return paid;
 }
 
 /** One paying matter at a time: a purchase, a restore, a late check and clearing the device never cross each other. */
