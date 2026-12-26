@@ -338,11 +338,11 @@ describe('the wingman', () => {
 
 describe('the stars', () => {
   it('are paid in his cards and cash, and kept with the others', () => {
-    const s = make({ crew: { signed: [1], mate: true }, cards: { m1: 4 }, cash: 400 });
-    expect(starCost(s, 1, 2)).toEqual({ cash: 400, cards: { m1: 4 } });
+    const s = make({ crew: { signed: [1], mate: true }, cards: { m1: 4 }, cash: 250 });
+    expect(starCost(s, 1, 2)).toEqual({ cash: 250, cards: { m1: 4 } });
     expect(raise(s, 1)).toBe(true);
     expect([s.cash, starsOf(s, 'm1')]).toEqual([0, 2]);
-    expect(h.events).toContainEqual(['star_up', { id: 'm1', to: 2, cash: 400, cards: 4 }]);
+    expect(h.events).toContainEqual(['star_up', { id: 'm1', to: 2, cash: 250, cards: 4 }]);
     expect(raise(s, 1)).toBe(false);
     // a stranger's cards buy nothing, and there is no seventh
     expect(raisable(make({ cards: { m2: 99 } }), 2)).toBe(false);

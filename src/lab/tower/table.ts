@@ -11,9 +11,9 @@ export const FLOORS = 200;
 export const PER_CLASS = 28;
 /** Every so many floors a boss. */
 export const BOSS_EVERY = 10;
-/** A floor's length next to a cup race's, and what its prize is of one: a side mode pays six tenths (§3.1). */
+/** A floor's length next to a cup race's, and what its prize is of one: a side mode pays half (§3.1). */
 export const PART = 0.4;
-export const PAY = PART * 0.6;
+export const PAY = PART * 0.5;
 
 /** The second star: at most this many falls. */
 export const FALLS = 1;

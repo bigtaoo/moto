@@ -199,14 +199,14 @@ describe('the price', () => {
           expect(cards).toEqual({ [id]: STAR_CARDS[to - 2] });
           if (to > 2) expect(cash).toBeGreaterThan(costOf(id, to - 1, cls).cash as number);
         });
-    expect(STARS.map((to) => costOf('r1', to).cash)).toEqual([400, 1500, 5000, 15000, 40000]);
+    expect(STARS.map((to) => costOf('r1', to).cash)).toEqual([250, 1000, 3250, 9750, 26000]);
   });
 
   it('is taken whole, and the star is in the save', () => {
-    const s = make({ cash: 500, cards: { r1: 5 } });
+    const s = make({ cash: 350, cards: { r1: 5 } });
     expect(raise(s, 'r1')).toBe(true);
     expect([s.cash, coreOf(s).cards.r1, starsOf(s, 'r1')]).toEqual([100, 1, 2]);
-    expect(h.events).toContainEqual(['star_up', { id: 'r1', to: 2, cash: 400, cards: 4 }]);
+    expect(h.events).toContainEqual(['star_up', { id: 'r1', to: 2, cash: 250, cards: 4 }]);
     expect(starsOf(parseSave(JSON.stringify(s)), 'r1')).toBe(2);
     // one card and a hundred dollars are not another
     expect(raise(s, 'r1')).toBe(false);
@@ -214,9 +214,9 @@ describe('the price', () => {
   });
 
   it.each([
-    ['a card short', { cash: 400, cards: { r1: 3 } }],
-    ['a dollar short', { cash: 399, cards: { r1: 4 } }],
-    ['not in the garage', { cash: 400, cards: { r1: 4 }, owned: [0] }],
+    ['a card short', { cash: 250, cards: { r1: 3 } }],
+    ['a dollar short', { cash: 249, cards: { r1: 4 } }],
+    ['not in the garage', { cash: 250, cards: { r1: 4 }, owned: [0] }],
     ['at six stars', { stars: { r1: 6 } }],
   ])('is not taken %s', (_, has) => {
     const s = make(has);
@@ -228,7 +228,7 @@ describe('the price', () => {
   });
 
   it('takes one thing all the way up', () => {
-    const s = make({ cash: 61_900, cards: { w3: 424 } });
+    const s = make({ cash: 40_250, cards: { w3: 424 } });
     for (const to of STARS) {
       expect(raise(s, 'w3')).toBe(true);
       expect(starsOf(s, 'w3')).toBe(to);
@@ -246,7 +246,7 @@ describe('what the lab is told', () => {
     expect(rules.dot?.(make({ reborn: 0 }), 0)).toBe(19);
     expect(rules.dot?.(make({ owned: [0, 1], reborn: 0 }), 0)).toBe(9);
     expect(rules.dot?.(make({ cards: { r0: 4, r1: 3, w2: 19 }, stars: { w2: 2 } }), 0)).toBe(1);
-    expect(rules.dot?.(make({ cash: 399 }), 0)).toBe(0);
+    expect(rules.dot?.(make({ cash: 249 }), 0)).toBe(0);
     const all = Object.fromEntries(ITEMS.map((id) => [id, 6]));
     // G22: plates have a dot too, but of what is in use alone: the rest would hold it lit for ever
     expect(rules.dot?.(make({ stars: all }), 0)).toBe(2);

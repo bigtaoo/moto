@@ -42,7 +42,7 @@ describe('the seeded numbers', () => {
     const all = upTo(60, (no) =>
       (['paper', 'iron', 'safe'] as const).map((k) => draw(at(1), { seed: 77, no, dry: 0, arm: null } as Bay, k, env)),
     );
-    expect(mark(all)).toBe(2805380930);
+    expect(mark(all)).toBe(60285295);
   });
 
   it('give the market what it gave', () => {
@@ -52,7 +52,7 @@ describe('the seeded numbers', () => {
       40,
       (seed) => stockAt(at(1, { lab: { core: { played: 0 }, market: { seed, from: 60 } } }), day, lab).goods,
     );
-    expect(mark(all)).toBe(4265531067);
+    expect(mark(all)).toBe(3159929181);
   });
 
   it('give the rally, the league and the tower the week they gave', () => {
@@ -73,10 +73,10 @@ describe('the prices that grow', () => {
   it('are what they were', () => {
     const cls = upTo(7, (c) => at(c));
     expect(upTo(6, (n) => rollPrice(cls[2], { washes: n * 4 } as Piece))).toEqual([
-      1219, 2527, 5240, 10866, 22533, 46724,
+      2925, 7141, 17434, 42564, 103917, 253703,
     ]);
     expect(upTo(6, (n) => redrawCost(cls[2], { paid: n * 20 } as never))).toEqual([
-      2275, 87218, 3343730, 128190595, 4914519751, 30429410941,
+      325, 5319, 87056, 1424800, 23319036, 94338506,
     ]);
     expect(upTo(6, (n) => plateCash(cls[2], 1 + n * 20))).toEqual([
       13000, 212765, 3482226, 56991984, 932761432, 15266074859,
@@ -89,7 +89,7 @@ describe('the prices that grow', () => {
       upTo(120, (n) => redrawCost(s, { paid: n } as never)),
       upTo(200, (n) => plateCash(s, n + 1)),
     ]);
-    expect(mark([all, upTo(400, (n) => basicCost(n + 1)), upTo(30, (n) => swapPrice(1234, n))])).toBe(50806028);
+    expect(mark([all, upTo(400, (n) => basicCost(n + 1)), upTo(30, (n) => swapPrice(1234, n))])).toBe(3155325516);
   });
 });
 

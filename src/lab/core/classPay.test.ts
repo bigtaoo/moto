@@ -43,22 +43,22 @@ describe('above class D', () => {
     };
     const clear = () => tower.finish(s, { no: 29, week: 3000, tally: best, place: 1 }, () => 0.5);
     const first = clear();
-    expect(first).toMatchObject({ cash: 514 });
+    expect(first).toMatchObject({ cash: 428 });
     const { data } = coreOf(s);
     expect(data).toBe(25);
     clear();
     expect(coreOf(s).data).toBe(25);
-    expect(s.cash).toBe(1028);
+    expect(s.cash).toBe(856);
   });
 
   it('the league pays its groups by their class', () => {
     expect([0, 1, 2, 3, 4, 5, 6].map((g) => league.racePay(g, 0, 1))).toEqual([
-      720, 1224, 2016, 3600, 5904, 8640, 13_680,
+      600, 1020, 1680, 3000, 4920, 7200, 11_400,
     ]);
   });
 
   it('the hunt pays a boss by its class, a full score or part of one', () => {
-    expect([1, 4, 7, 19].map((lv) => hunt.runPay(lv, 0, 12_000))).toEqual([360, 612, 1008, 6840]);
-    expect(hunt.runPay(4, 0, 6000)).toBe(306);
+    expect([1, 4, 7, 19].map((lv) => hunt.runPay(lv, 0, 12_000))).toEqual([300, 510, 840, 5700]);
+    expect(hunt.runPay(4, 0, 6000)).toBe(255);
   });
 });

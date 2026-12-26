@@ -74,9 +74,9 @@ describe('cardboard crates', () => {
     const s = parseSave(null);
     await race(await race(s));
     for (let i = 0; i < 4; i++) await race(s, 'free');
-    expect([waiting(s), progress(s)]).toEqual([1, { left: 1, done: 2.4 }]);
+    expect([waiting(s), progress(s)]).toEqual([1, { left: 1, done: 2.6 }]);
     await race(s, 'free');
-    expect([waiting(s), progress(s)]).toEqual([2, { left: 3, done: 0 }]);
+    expect([waiting(s), progress(s)]).toEqual([2, { left: 3, done: 0.25 }]);
   });
 
   it('give an old career one to start with, not one for every race it ran', () => {
@@ -141,8 +141,7 @@ describe('the piece a title brings (§3.3.212)', () => {
 
   it('is as good as the class, up to mythic, and for the slot that needs it most', async () => {
     for (const cls of [1, 2, 3, 4, 5, 6]) {
-      const [p, ...more] = await won(cls, [3, 3, 1, 3, 0, 3]);
-      expect(more).toEqual([]);
+      const [p] = await won(cls, [3, 3, 1, 3, 0, 3]);
       expect(p.slot, `${cls}`).toBe(4);
       expect(p.q, `${cls}`).toBeGreaterThanOrEqual(Math.min(5, cls));
       expect(p.lines).toHaveLength(LINES_AT[p.q]);
@@ -151,17 +150,27 @@ describe('the piece a title brings (§3.3.212)', () => {
     expect((await won(2, [0, 0, 0, null, 0, 0]))[0].slot).toBe(3);
   });
 
-  it('is two from class A on while the class has another season to come, the second for the next slot (§3.3.220)', async () => {
-    for (const cls of [3, 4, 5, 6])
-      for (const tier of [0, 1]) {
+  it('is as many as the class and the season say, the second for the next slot (§3.3.220, §3.3.247)', async () => {
+    const counts = [
+      [1, 1, 1],
+      [1, 2, 3],
+      [3, 3, 2],
+      [5, 3, 3],
+      [4, 3, 2],
+      [1, 1, 2],
+      [6, 5, 5],
+    ];
+    for (const [cls, row] of counts.entries())
+      for (const [tier, n] of row.entries()) {
         const got = await won(cls, [6, 6, 1, 6, 0, 6], tier);
+        expect(got, `${cls} ${tier}`).toHaveLength(n);
+        if (!cls) continue; // any piece, for any slot
         expect(
-          got.map((p) => p.slot),
+          got.slice(0, 2).map((p) => p.slot),
           `${cls} ${tier}`,
-        ).toEqual([4, 2]);
+        ).toEqual([4, 2].slice(0, n));
         for (const p of got) expect(p.q).toBeGreaterThanOrEqual(Math.min(5, cls));
       }
-    for (const cls of [1, 2]) expect(await won(cls, [0, 0, 0, 0, 0, 0], 0)).toHaveLength(1);
   });
 
   it('is any piece in class D, and one at least of its class before the gear store opens', async () => {
@@ -226,22 +235,22 @@ describe('taking', () => {
     const [cards] = bayOf(s).out?.things ?? [];
     const cash = s.cash;
     expect(take(s, 0)).toHaveLength(1);
-    expect(coreOf(s).cards).toEqual({ [cards.id ?? '']: 6 });
+    expect(coreOf(s).cards).toEqual({ [cards.id ?? '']: 4 });
     expect([s.cash - cash, coreOf(s).data, waiting(s), bayOf(s).no]).toEqual([0, 0, 0, 1]);
     expect(take(s, 0)).toBeNull();
     await Promise.resolve();
     expect(h.events[0]).toEqual([
       'box_open',
-      { kind: 'paper', no: 0, pick: 'cards', id: cards.id, n: 6, mine: cards.id === 'r0' ? 1 : 0, left: 0 },
+      { kind: 'paper', no: 0, pick: 'cards', id: cards.id, n: 4, mine: cards.id === 'r0' ? 1 : 0, left: 0 },
     ]);
-    expect(h.events[1]).toEqual(['wallet', { src: 'box', cards: 6 }]);
+    expect(h.events[1]).toEqual(['wallet', { src: 'box', cards: 4 }]);
   });
 
   it('pays all three for the ad', async () => {
     const s = await open();
     const cash = s.cash;
     expect(take(s, 'all')).toHaveLength(3);
-    expect([s.cash - cash, coreOf(s).data, Object.values(coreOf(s).cards)]).toEqual([500, 30, [6]]);
+    expect([s.cash - cash, coreOf(s).data, Object.values(coreOf(s).cards)]).toEqual([900, 36, [4]]);
     await Promise.resolve();
     expect(h.events.map(([n, m]) => [n, m.pick ?? m.src])).toEqual([
       ['box_open', 'all'],
@@ -296,7 +305,7 @@ describe('a save that came in broken', () => {
     const cash = { is: 'cash', cash: 5, data: 0 };
     const good = {
       kind: 'paper',
-      things: [cash, { is: 'cards', cash: 0, data: 0, id: 'w3', n: 6 }, { ...cash, is: 'mix' }],
+      things: [cash, { is: 'cards', cash: 0, data: 0, id: 'w3', n: 4 }, { ...cash, is: 'mix' }],
     };
     const have = { paper: 1 };
     expect(read({ have, out: good }).out).toEqual(good);
@@ -304,7 +313,7 @@ describe('a save that came in broken', () => {
       { ...good, kind: 'gold' },
       { ...good, things: [cash, cash] },
       { ...good, things: [cash, cash, null] },
-      { ...good, things: [cash, cash, { is: 'cards', cash: 0, data: 0, id: 'x9', n: 6 }] },
+      { ...good, things: [cash, cash, { is: 'cards', cash: 0, data: 0, id: 'x9', n: 4 }] },
       { ...good, things: [cash, cash, { is: 'gear', cash: 0, data: 0 }] },
       { ...good, things: [cash, cash, { is: 'cash', cash: -5, data: 0 }] },
       { ...good, kind: 'iron' }, // none of those waiting

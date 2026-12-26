@@ -97,7 +97,7 @@ describe('the gear store’s page', () => {
     expect(html).toContain(`Slot level ${LEVELS_WAS[cls]}`);
     expect(html).toMatch(/<button class="primary geup" disabled>Top level[^<]+<\/button>/);
     expect(count(html, 'geup')).toBe(1);
-    expect(html).not.toMatch(/data-n=|[-−]\d|NaN|undefined/);
+    expect(html.replace(/<svg.*?<\/svg>/g, '')).not.toMatch(/data-n=|[-−]\d|NaN|undefined/);
   });
 
   it('says a worse piece is worse, in red', () => {

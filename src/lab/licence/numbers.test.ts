@@ -27,12 +27,12 @@ describe('the licence’s numbers', () => {
   it('are these', () => {
     expect(HARD).toEqual([
       [1, 1, 1],
-      [1.4, 1.25, 1.1],
-      [1.1, 1.03, 0.9],
-      [1.2, 1.15, 1],
-      [1.2, 1.15, 1],
-      [1.2, 1.15, 1],
-      [1.1, 1.04, 0.92],
+      [1.25, 1.42, 1.12],
+      [1.24, 1.13, 1.1],
+      [1.3, 1.21, 1.26],
+      [1.31, 1.22, 1.17],
+      [1.28, 1.37, 1.37],
+      [1.3, 1.3, 1.27],
     ]);
     expect([ENDLESS, MET, SKIP_AT]).toEqual([1.08, 0.95, 1.3]);
   });
@@ -41,25 +41,25 @@ describe('the licence’s numbers', () => {
     const foes = [0, 1, 2, 3, 4, 5, 6].map((c) => [0, 1, 2].map((t) => Math.round(foeNow(at(c, t), c, t))));
     expect(foes).toEqual([
       [1000, 1130, 1270],
-      [2002, 2025, 2002],
-      [2255, 2318, 2295],
-      [3480, 3737, 3750],
-      [5100, 5463, 5500],
-      [7260, 7820, 7700],
-      [9295, 9984, 10_120],
+      [1788, 2300, 2038],
+      [2542, 2542, 2805],
+      [3770, 3933, 4725],
+      [5568, 5795, 6435],
+      [7744, 9316, 10_549],
+      [10_985, 12_480, 13_970],
     ]);
-    expect(Math.round(foeNow(at(6, 2, { endless: 2 }), 6, 2))).toBe(11_804);
+    expect(Math.round(foeNow(at(6, 2, { endless: 2 }), 6, 2))).toBe(16_295);
   });
 
   it('let a career held back up at 0.95 of them, and a cup be skipped at 1.3 times the recommended', () => {
-    expect(Math.round(metAt(at(2, 0), 2))).toBe(2142);
+    expect(Math.round(metAt(at(2, 0), 2))).toBe(2415);
     expect(skipPower(at(1, 0))).toBe(1767);
   });
 
   it('are what the race is really given: power 2500 against class B’s first season', () => {
     const b = blockOf(lab, at(2, 0), 0, 1);
     expect(b?.cls).toBe(2);
-    // 2050, the sim's own number for them, times 2500/2255 to the fifth
-    expect(b?.build?.dealt).toBe(3433);
+    // 2050, the sim's own number for them, times 2500/2542 to the fifth
+    expect(b?.build?.dealt).toBe(1886);
   });
 });

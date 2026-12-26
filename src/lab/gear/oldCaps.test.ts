@@ -53,7 +53,7 @@ describe('levels bought under the caps before X05', () => {
 
   it('there are classes whose cap came down', () => {
     expect(lowered.length).toBeGreaterThan(0);
-    expect(T.LEVELS.at(-1)).toBe(T.TOP_LEVEL);
+    expect(T.LEVELS[T.LEVELS.length - 1]).toBe(T.TOP_LEVEL);
   });
 
   it.each(lowered)('class $cls: past the cap no more is sold, and nothing is paid', ({ cls, was }) => {

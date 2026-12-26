@@ -78,7 +78,7 @@ describe('a piece', () => {
       expect(sum / 4000).toBeCloseTo(at, 1);
     }
     // a class nobody has heard of is the nearest there is
-    expect(roll(99, () => 0.5).q).toBe(3);
+    expect(roll(99, () => 0.5).q).toBe(2);
     expect(roll(-1, () => 0.5).q).toBe(0);
     expect(roll(Number.NaN, () => 0.5).q).toBe(0);
   });
@@ -280,12 +280,19 @@ describe('levels', () => {
     return s;
   };
 
-  it('come to about 5.36 million a slot, the class in it, and open cheap in every class', () => {
+  it('come to about 2.23 million a slot, the class in it, and open cheap in every class', () => {
     let sum = 0;
     for (let n = 1; n <= T.TOP_LEVEL; n++) sum += levelPrice(n);
-    expect(sum / 1e6).toBeCloseTo(5.36, 1);
+    expect(sum / 1e6).toBeCloseTo(2.23, 1);
     // §3.3.212: the first one a new licence brings is never dearer than the last one before it
     for (const top of T.LEVELS.slice(0, -1)) expect(levelPrice(top + 1)).toBeLessThan(levelPrice(top));
+  });
+
+  it('cost a dollar at the least, so none is free, and never less than the one before in a class (§3.3.247)', () => {
+    for (let n = 1; n <= T.TOP_LEVEL; n++) {
+      expect(levelPrice(n), `${n}`).toBeGreaterThanOrEqual(1);
+      if (n > 1 && !T.LEVELS.includes(n - 1)) expect(levelPrice(n), `${n}`).toBeGreaterThanOrEqual(levelPrice(n - 1));
+    }
   });
 
   it('each add something to see, on the commonest piece too (§3.3.212)', () => {
@@ -358,8 +365,8 @@ describe('through the lab', () => {
     const steps = R.rules.next?.(s, 25) ?? [];
     expect(steps.map((x) => x.key)).toEqual(['helmet.10', 'gloves.10']);
     expect(steps[0].cost.cash).toBe(R.levelsAhead(s, 0, 10).cash);
-    expect(steps[0].add).toEqual({ defence: 3.5 });
-    expect(R.rules.add?.(s, 25)).toEqual({ attack: 110, defence: 110 });
+    expect(steps[0].add.defence).toBeCloseTo(1.3, 9);
+    expect(R.rules.add?.(s, 25)).toEqual({ attack: 80, defence: 80 });
   });
 
   it('brings in what a race gave', () => {

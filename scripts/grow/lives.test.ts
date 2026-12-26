@@ -133,19 +133,19 @@ describe('what the races are held against', () => {
     const o = new Outcomes();
     const table = (a: Parameters<Outcomes['means']>[0]) => o.means(a);
     expect(season({ cls: 0, tier: 1 }, 1, table)).toEqual({ top3: 1, wins: 1 });
-    // C's first season, over the rivals on its road (`HARD` in them): 51.5% on the podium at 0.679 of them, 67.5% at
-    // 0.736. The table times the season has to say the same, or the wrong thing is held against the wrong one.
+    // C's first season, over the rivals on its road (`HARD` in them): 51.5% on the podium at 0.608 of them, 65% at
+    // 0.76. The table times the season has to say the same, or the wrong thing is held against the wrong one.
     const cell = { cls: 1, tier: 0 };
     const said = (over: number, lab: number): number => {
       const by = [0, 1, 2, 3, 4].map((div) => table({ ...cell, ratio: steep(over), lab, div, skill: 0.8 }).top3);
       return ((100 * by.reduce((a, b) => a + b, 0)) / by.length) * season(cell, over, table).top3;
     };
-    expect(said(0.679, 0)).toBeCloseTo(51.5, 0);
-    expect(said(0.736, 0.65)).toBeCloseTo(67.5, 0);
-    const [low, mid, high] = [0.679, 0.7075, 0.736].map((p) => season(cell, p, table).top3);
+    expect(said(0.608, 0)).toBeCloseTo(51.5, 0);
+    expect(said(0.76, 0)).toBeCloseTo(65, 0);
+    const [low, mid, high] = [0.608, 0.684, 0.76].map((p) => season(cell, p, table).top3);
     expect(mid).toBeCloseTo((low + high) / 2, 6);
     // Under the first point and over the last one it stays at that point.
-    expect(season(cell, 0.1, table).top3).toBe(season(cell, 0.634, table).top3);
+    expect(season(cell, 0.1, table).top3).toBe(season(cell, 0.608, table).top3);
     expect(season(cell, 9, table).top3).toBe(season(cell, 8, table).top3);
   });
 });
