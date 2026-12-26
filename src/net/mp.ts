@@ -202,7 +202,6 @@ export class Mp implements NetDrive {
         this.end = m.reason;
         if (m.reason === 'desync') this.keepReport(m.tick);
         this.tell({ kind: 'over', reason: m.reason, tick: m.tick });
-        this.session.close();
         // a finished race plays on to its end on screen; one that came apart is left at once, and one that
         // ran out of time goes to its results (T17) as a finish would, whatever the picture is doing
         if (m.reason === 'desync') this.later(0);

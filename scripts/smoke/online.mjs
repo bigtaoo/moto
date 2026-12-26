@@ -210,6 +210,8 @@ export async function online(b, c) {
       const now = await x.evaluate(CASH);
       k.mark(`${who}: paid into its own save`, now > cash, `${cash} -> ${now}`);
       await k.fact(`${who}: back on the title under it`, `__game.state === 'title'`);
+      // §3.3.255: the relay takes eight sockets from an address, so a race that kept its own would use them up
+      await k.fact(`${who}: no connection left open`, '__sockets.every((s) => s.readyState > 1)');
     }
     await pc.fact('online phone: results fit across', NO_SIDEWAYS);
   } finally {
