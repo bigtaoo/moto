@@ -6,6 +6,7 @@ import { identify, newPlayerId, telemetryUrl } from './collect';
 import { platformKv } from './ghostStore';
 import { parseSave, storeSave, type Save } from './meta';
 import { keepPaid } from './paidGoods';
+import { inLine, strike, strikeBook } from './payBook';
 import { live } from './platform';
 import { store } from './saveStore';
 import { within } from './within';
@@ -38,10 +39,15 @@ export async function forgetRecords(save: Save): Promise<boolean> {
   return true;
 }
 
-/** A save with nothing in it but what was paid for with real money and is not used up. */
+/**
+ * A save with nothing in it but what was paid for with real money and is not used up; and the orders of the cash
+ * packs, without their cash, so that no launch takes one for a purchase that never arrived (src/payBook.ts).
+ */
 export function emptySave(save: Save): Save {
   const s = parseSave(null);
   for (const k of ['noAds', 'starter', 'packDue'] as const) if (save.mon[k]) s.mon[k] = true;
+  for (const k of ['paid', 'packFor'] as const) if (save.mon[k]) s.mon[k] = save.mon[k];
+  strikeBook(s.mon);
   keepPaid(s);
   return s;
 }
@@ -82,6 +88,20 @@ async function clearSides(): Promise<void> {
  * False: something would not go; the game plays on with the save it has.
  */
 export async function clearDevice(save: Save): Promise<boolean> {
+  try {
+    // a pack being paid just now is in the save before it goes, or comes after; an open purchase window is not waited for
+    await within(
+      inLine(async () => {}),
+      ASK_MS,
+      'purchases',
+    );
+  } catch {
+    return false;
+  }
+  return inLine(() => clear(save));
+}
+
+async function clear(save: Save): Promise<boolean> {
   if (store.off || store.trouble) return false;
   try {
     await store.settled();
@@ -90,7 +110,8 @@ export async function clearDevice(save: Save): Promise<boolean> {
     console.warn('clearing the device failed', e);
     return false;
   }
-  storeSave(emptySave(save));
+  const empty = emptySave(save);
+  storeSave(empty);
   const mine = store.last;
   await store.settled();
   if (store.main.failed || store.last !== mine) {
@@ -98,6 +119,7 @@ export async function clearDevice(save: Save): Promise<boolean> {
     return false;
   }
   store.hold(); // nothing the page still has in hand goes over it
+  await strike(empty); // not before the save is gone: until then the receipt may have to pay it back
   if (live()) clearOwn(true); // a save from before the Bridge; without one the empty save is there
   return true;
 }

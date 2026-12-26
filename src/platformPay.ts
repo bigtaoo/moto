@@ -19,7 +19,7 @@ import { storeSave, type Save } from './meta';
 import { STARTER, keepPaid, packCash } from './paidGoods';
 import { productOn } from './remote';
 import { check, owe, recheck, refused, type Check } from './payCheck';
-import { fromReceipt, isKnown, keysOf, payOnce, settled, sign } from './payBook';
+import { fromReceipt, inLine, isKnown, keysOf, payOnce, settled, sign } from './payBook';
 
 export type Product = 'no_ads' | 'starter_pack' | 'cash_pack_small';
 export const PRODUCTS: readonly Product[] = ['no_ads', 'starter_pack', 'cash_pack_small'];
@@ -100,14 +100,6 @@ async function spendPacks(save: Save, got: unknown[]): Promise<void> {
   settled(save);
   storeSave(save);
   funnel.event('iap', { product: PACK_ID, step: 'consume' });
-}
-
-/** P07: one paying matter at a time: a purchase, a restore and a late check never cross each other. */
-let line: Promise<unknown> = Promise.resolve();
-function inLine<T>(fn: () => Promise<T>): Promise<T> {
-  const next = line.then(fn);
-  line = next.catch(() => {});
-  return next;
 }
 
 /** P07: the platform lists a pack the check refused. */

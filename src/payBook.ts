@@ -9,6 +9,11 @@
 //
 // `mon.packDue` (T13) stays what it was, one paid and not yet spent, for the builds and the platforms without
 // order numbers; `mon.packFor` says which order it stands for.
+//
+// §3.3.241: bought cash goes with the save. Clearing the device or deleting the save keeps the orders in the book at
+// 0 (`strikeBook`), so the empty save knows they were paid; the receipt's amounts are struck to match (`strike`),
+// or a save from before the purchase that came back would be paid them. What is not in the book never arrived, and
+// is left alone on both.
 
 import { payHost } from './platform';
 import { within } from './within';
@@ -65,6 +70,12 @@ const isPaid = (save: Save, keys: string[]): boolean => slips(save.mon.paid).som
 export const isKnown = (save: Save, keys: string[]): boolean =>
   isPaid(save, keys) || (save.mon.packDue === true && apart(strings(save.mon.packFor), keys));
 
+/** The cash packs in this save's book are gone with its cash: their orders stay in it, at 0. */
+export function strikeBook(mon: Save['mon']): void {
+  const had = slips(mon.paid);
+  if (had.length) mon.paid = had.map((s) => ({ k: s.k, c: 0 }));
+}
+
 /** Pay a pack worth `cash` the platform calls `keys`, unless this save has been paid it. Whether it paid. */
 export function payOnce(save: Save, keys: string[], cash: number): boolean {
   if (isKnown(save, keys)) {
@@ -104,6 +115,29 @@ async function readReceipt(): Promise<Slip[] | null> {
   }
 }
 
+/** Store the receipt. Whether it was written. */
+async function writeReceipt(next: Slip[]): Promise<boolean> {
+  const st = payHost().bridge?.storage;
+  if (!st) return false;
+  try {
+    await within(st.set([RECEIPT], [JSON.stringify(next)]), STORE_MS, 'receipt write');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Strike from the receipt what this save's book has at 0 (`strikeBook`). `had`: the receipt as just read. A write
+ * that fails is made up for by the next launch (`fromReceipt`); until then the book alone keeps them from being paid.
+ */
+export async function strike(save: Save, had?: Slip[] | null): Promise<void> {
+  const now = had ?? (await readReceipt()) ?? [];
+  const gone = slips(save.mon.paid).filter((s) => !s.c);
+  const next = now.map((s) => (s.c && gone.some((g) => meets(g.k, s.k)) ? { ...s, c: 0 } : s));
+  if (next.some((s, i) => s !== now[i])) await writeReceipt(next);
+}
+
 /**
  * Put the paid packs `keys` name on the receipt. True: it is safe to spend them, because they are on it now, or
  * because there is nothing to write (no order number) or nowhere to (a host without storage).
@@ -117,24 +151,28 @@ export async function sign(save: Save, keys: string[][]): Promise<boolean> {
   const add = mine.filter((s) => !had.some((h) => meets(h.k, s.k)));
   if (!add.length) return true;
   const t = Math.round(Date.now() / 1000);
-  const next = [...had, ...add.map((s) => ({ ...s, t }))].slice(-RECEIPTS);
-  try {
-    await within(st.set([RECEIPT], [JSON.stringify(next)]), STORE_MS, 'receipt write');
-    return true;
-  } catch {
-    return false;
-  }
+  return writeReceipt([...had, ...add.map((s) => ({ ...s, t }))].slice(-RECEIPTS));
 }
 
 /** Pay what the receipt has and this save does not know of. How many packs that was. */
 export async function fromReceipt(save: Save): Promise<number> {
   const old = Date.now() / 1000 - RECEIPT_S;
+  const had = (await readReceipt()) ?? [];
   let n = 0;
-  for (const s of (await readReceipt()) ?? []) {
+  for (const s of had) {
     if (!((s.t ?? 0) > old) || isPaid(save, s.k)) continue;
     save.cash += s.c;
     book(save, { k: s.k, c: s.c });
     if (s.c) n++;
   }
+  await strike(save, had);
   return n;
+}
+
+/** One paying matter at a time: a purchase, a restore, a late check and clearing the device never cross each other. */
+let line: Promise<unknown> = Promise.resolve();
+export function inLine<T>(fn: () => Promise<T>): Promise<T> {
+  const next = line.then(fn);
+  line = next.catch(() => {});
+  return next;
 }

@@ -6,6 +6,7 @@
 import { parseSave, storeSave, type Save } from './meta';
 import * as funnel from './funnel';
 import { keepPaid } from './paidGoods';
+import { strikeBook } from './payBook';
 
 /** Kept and reported, the same as src/settings.ts does it. */
 function kept(save: Save, name: string, value: string | boolean): void {
@@ -51,6 +52,7 @@ export const changeMore = {
   /**
    * Every bit of progress gone: a fresh save, with KEEP carried over, is stored over it. T01: what the store
    * sold stays, goods included, and so do today's ad counts (`mon`); only a ride lent for the next race goes.
+   * The cash of the packs goes too, for good (§3.3.241): the launch right after this strikes it from the receipt.
    */
   wipe: (s: Save): Save => {
     const fresh = parseSave(null) as unknown as Record<string, unknown>;
@@ -58,6 +60,7 @@ export const changeMore = {
     const f = fresh as unknown as Save;
     f.mon = { ...s.mon };
     delete f.mon.trial;
+    strikeBook(f.mon);
     keepPaid(f);
     kept(f, 'wipe', true);
     return f;
