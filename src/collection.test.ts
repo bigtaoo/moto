@@ -11,7 +11,6 @@ import {
   ASTRO,
   JETPACK,
   LEVEL_HATS,
-  LEVEL_PAINTS,
   LEAGUE_PAINTS,
   SPONSOR_HATS,
   SPONSOR_PAINTS,
@@ -23,6 +22,7 @@ import {
   owns,
   extend,
 } from './wardrobe';
+import { LEVEL_PAINTS } from './wardrobeMore';
 import { PAINTS, HATS, BACKS, NOT_SOLD, wearTier, wear } from './shop';
 import { parseSave, type Save } from './meta';
 import { World } from './sim/world';
@@ -69,9 +69,9 @@ describe('the save keeps the collection safely', () => {
 });
 
 describe('the wardrobe', () => {
-  it('has 29 hats, 109 paints and 8 back items, old indices first', () => {
+  it('has 29 hats, 129 paints and 8 back items, old indices first', () => {
     expect(HATS.length).toBe(29);
-    expect(PAINTS.length).toBe(109);
+    expect(PAINTS.length).toBe(129);
     expect(BACKS.length).toBe(8);
     expect(count('hat')).toBe(29);
     expect(HATS[0]).toBe('none');

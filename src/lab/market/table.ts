@@ -1,9 +1,12 @@
 // G15: the flea market's numbers (docs/养成系统方案.md §5.9). Prices are class D's; src/lab/core/price.ts takes them
 // up with the licence. The growth model reads this very table (scripts/grow/market.ts).
 
-/** What each of the six stalls is for, in the order they stand. The first one is free. */
-export const STALLS = ['free', 'cards', 'cards', 'gear', 'iron', 'look'] as const;
-export type Stall = (typeof STALLS)[number];
+export type Stall = 'free' | 'cards' | 'gear' | 'iron' | 'look';
+/** What each of the six stalls is for, in the order they stand. The first one is free. Neither gear nor the
+ *  crate has a stall of its own since X05: they stand in where there is nothing else to sell. Who empties the
+ *  stalls before paying for new goods saved up for the one dear stall with nothing else to buy there, and that was
+ *  the wait before a cup. Small lots of cards leave something to buy in every purse. */
+export const STALLS: readonly Stall[] = ['free', 'cards', 'cards', 'cards', 'cards', 'look'];
 export const FREE_AT = STALLS.indexOf('free');
 
 /** Cards on the free stall, and what one is worth there while the mod bay is shut and nothing takes cards. */

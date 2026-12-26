@@ -1,7 +1,8 @@
 // The gear store: six slots, seven qualities, three make one of the next (docs/养成系统方案.md §5.6), by the game's
 // own numbers and rules (src/lab/gear). What falls is still the plan's guess: G12 builds the rally it falls in.
 
-import { levelPrice as priceOf, lineOf, mainOf, rollLine, WASHES } from '../../src/lab/gear/piece';
+import * as P from '../../src/lab/gear/piece';
+import { rollLine, WASHES } from '../../src/lab/gear/piece';
 import { setAdd } from '../../src/lab/gear/stats';
 import * as T from '../../src/lab/gear/table';
 import { DEPT_AT } from '../../src/opens';
@@ -19,7 +20,19 @@ export const DROPS = T.DROPS;
 export const USEFUL = 0.6;
 /** Enhancement of a slot: how far each class lets it go, what level n costs, what a level adds. */
 export const CAP = T.LEVELS;
-export const levelPrice = priceOf;
+/** A function of whole numbers, answered once for each: a life asks these a million times. */
+function once<A extends number[], T>(f: (...a: A) => T): (...a: A) => T {
+  const kept = new Map<number, T>();
+  return (...a) => {
+    const key = a.reduce((n, x) => 1000 * n + x, 0);
+    let v = kept.get(key);
+    if (v === undefined) kept.set(key, (v = f(...a)));
+    return v;
+  };
+}
+export const levelPrice = once(P.levelPrice);
+const lineOf = once(P.lineOf);
+const mainOf = once(P.mainOf);
 export const PER_LEVEL = T.PER_LEVEL / 1000;
 /** Rewriting a line of a piece, in class D; each time on the same piece costs this much more (a knob of M4). */
 export const REROLL = { cash: T.REROLL, grow: T.REROLL_GROWS };

@@ -110,6 +110,27 @@ export const LOOKS_EN = {
   paint106: 'Glacier Lily',
   paint107: 'Brass Band',
   paint108: 'Pickle Jar',
+  // X05
+  paint109: 'Airbag',
+  paint110: 'Skid Mark',
+  paint111: 'Popcorn',
+  paint112: 'Old Penny',
+  paint113: 'Jellyfish',
+  paint114: 'Disco Ball',
+  paint115: 'Cactus Flower',
+  paint116: 'Night Shift',
+  paint117: 'Blood Orange',
+  paint118: 'Chess Set',
+  paint119: 'Poison Frog',
+  paint120: 'Wedding Cake',
+  paint121: 'Vampire Cape',
+  paint122: 'Sunken Treasure',
+  paint123: 'Meteor',
+  paint124: 'Emerald',
+  paint125: 'Nebula',
+  paint126: 'Phoenix',
+  paint127: 'Black Ice',
+  paint128: 'Hall of Fame',
 };
 
 export type LooksTable = Record<keyof typeof LOOKS_EN, string>;

@@ -8,7 +8,8 @@
  * is to be followed by races won, not by two hours short of the next one. On the roads of today that is 46 to 70 at
  * the recommended power and 74 to 86 as a career gets there (§3.3.214, scripts/grow/podium.ts). The rows of C, B and
  * Legend are for their own roads and rules (G18a): rain makes the rivals fall more than the player, night brings
- * the batons in twos. The growth simulator reads class A's row only: change another one and measure with podium.ts.
+ * the batons in twos. The growth simulator reads every row (3.3.247, X05): a stiffer one makes its cups longer there too.
+ * The podium at the recommended power is not among its checks: measure that with podium.ts, and keep it over 35.
  */
 export const HARD: readonly (readonly [number, number, number])[] = [
   [1, 1, 1],

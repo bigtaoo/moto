@@ -1,8 +1,8 @@
 // The growth simulator (G00, docs/养成系统方案.md §3.4): six players, 150 hours each and many times over, one life of
 // each on to 300 hours, without a picture and without a race. Reads scripts/grow/probe.tsv; no race is run here.
 //
-// A check goes red over the player it is about, the hour-a-day one for all but check 5; what the others go over is
-// printed as 只看 and stops nothing (§3.3.222).
+// A check goes red over the players it is about: the hour-a-day one for all but check 5, and for 3 and 8 the one who
+// races the career and nothing else as well. What the others go over is printed as 只看 and stops nothing (§3.3.222).
 //
 //   npx tsx scripts/grow-sim.ts            the nine checks, 16 seeds (npm run check:grow)
 //   npx tsx scripts/grow-sim.ts --full     the same with 32 seeds, the timetable and the money; red is allowed

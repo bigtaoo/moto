@@ -16,7 +16,7 @@ import { rideThumb } from './thumbs';
 import { rideName } from '../rideText';
 import { t, money } from '../i18n';
 import { tl, loadLate } from '../i18n/late';
-import { PAINTS } from '../shop';
+import { paintOf } from '../shop';
 import {
   catalog,
   purchase,
@@ -62,7 +62,7 @@ function itemHtml(save: Save, id: Product, price: string, busy: boolean): string
       ? `<span class="ic">${NO_ADS_ART}</span>`
       : pack
         ? `<span class="ic coin">$</span>`
-        : rideThumb(STARTER.ride, PAINTS[save.paint.cur].ride) + lookArt({ k: 'hat', i: STARTER.hat });
+        : rideThumb(STARTER.ride, paintOf(save).ride) + lookArt({ k: 'hat', i: STARTER.hat });
   const btn = got
     ? `<button class="x2" disabled>${tl('owned')}</button>`
     : `<button class="x2 buy" data-p="${id}"${busy ? ' disabled' : ''}>${price}</button>`;

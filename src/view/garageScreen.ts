@@ -7,7 +7,7 @@ import { icon } from './icons';
 import { t, money } from '../i18n';
 import { UPGRADE_MAX, UPGRADE_CAP, VEHICLES, TIERS, type Vehicle } from '../sim/ladder';
 import { rideShown, rideState, upgradeLock, upgradePrice, type UpKey } from '../garageRules';
-import { PAINTS } from '../shop';
+import { paintOf } from '../shop';
 import { tunePrice, repairPrice, WEAR_AT, TUNE_MAX } from '../tune';
 import { shopHtml, bindShop } from './shop';
 import { rideThumb } from './thumbs';
@@ -116,7 +116,7 @@ function ridesHtml(save: Save): string {
             : locked(rideOpens(v, save.reborn));
     const off = st === 'riding' || st === 'locked' || (st === 'buy' && save.cash < v.price);
     // the ride in the player's own paint, so the card shows the thing they would be riding (3.3.66)
-    return `<button class="ride ${st}" data-v="${i}" ${off ? 'disabled' : ''}>${rideThumb(i, PAINTS[save.paint.cur].ride)}
+    return `<button class="ride ${st}" data-v="${i}" ${off ? 'disabled' : ''}>${rideThumb(i, paintOf(save).ride)}
       <b>${rideName(i)}</b><span>${statLine(v)}</span><small>${rideBlurb(i)}</small>${knack(v)}<i>${label}</i></button>`;
   }).join('');
   return `<div class="rides">${cards}</div>`;

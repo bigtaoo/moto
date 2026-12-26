@@ -1,8 +1,9 @@
 // G04: the road itself: what a race is worth, what a level costs, and that no level on it is empty.
 import { describe, expect, it } from 'vitest';
 import { HATS, PAINTS } from '../../shop';
-import { LEVEL_HATS, LEVEL_PAINTS } from '../../wardrobe';
-import { costOf, type Gift, giftAt, newXp, standAt, totalTo, xpOf } from './road';
+import { LEVEL_HATS } from '../../wardrobe';
+import { LEVEL_PAINTS } from '../../wardrobeMore';
+import { costOf, type Gift, giftAt, LAST_LOOK, newXp, standAt, totalTo, xpOf } from './road';
 
 const cards = (g: Gift): number => g.cards ?? 0;
 
@@ -24,13 +25,13 @@ describe('xp', () => {
 });
 
 describe('levels', () => {
-  it('cost what the design says, up to 1,200, without a last one', () => {
+  it('cost what the design says, up to 1,000, without a last one', () => {
     expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(costOf)).toEqual([40, 60, 80, 100, 130, 160, 200, 240, 280, 320]);
-    expect([31, 32, 33, 5000].map(costOf)).toEqual([1160, 1200, 1200, 1200]);
+    expect([26, 27, 28, 5000].map(costOf)).toEqual([960, 1000, 1000, 1000]);
   });
 
   it('stand where their xp puts them, at any height', () => {
-    for (const n of [1, 2, 9, 31, 32, 33, 60, 400]) {
+    for (const n of [1, 2, 9, 26, 27, 28, 60, 400]) {
       expect(standAt(totalTo(n)), `${n}`).toEqual({ lv: n, have: 0, cost: costOf(n) });
       if (n > 1) expect(standAt(totalTo(n) - 1), `${n}`).toMatchObject({ lv: n - 1, have: costOf(n - 1) - 1 });
     }
@@ -70,7 +71,9 @@ describe('the road', () => {
   });
 
   it('gives each of its looks once, and only looks kept for it', () => {
-    const looks = Array.from({ length: 200 }, (_, n) => giftAt(n, 0).look).filter((l) => l !== undefined);
+    // a level twice in the list would lose the later look: the count says there is none
+    const looks = Array.from({ length: LAST_LOOK + 1 }, (_, n) => giftAt(n, 0).look).filter((l) => l !== undefined);
+    expect(looks).toHaveLength(LEVEL_HATS.length + 94);
     expect(looks.filter((l) => l.k === 'hat').map((l) => l.i)).toEqual([...LEVEL_HATS]);
     expect(looks.filter((l) => l.k === 'paint').map((l) => l.i)).toEqual([...LEVEL_PAINTS]);
     for (const l of looks) expect((l.k === 'hat' ? HATS : PAINTS)[l.i]).toBeDefined();

@@ -14,14 +14,15 @@ export const CAST: readonly Omit<Player, 'races'>[] = [
   { name: '看满广告', perDay: PER_HOUR, ads: true },
   { name: '先买最贵的', perDay: PER_HOUR, dear: true },
 ];
-/** The one the checks hold to their limits, unless a check names another (§3.3.222). The other players are lived and
- *  printed the same way, and stop nothing: the limits were written for this one. */
+/** The one the checks hold to their limits, unless a check names another (§3.3.222); checks 3 and 8 hold the one who
+ *  races the career and nothing else as well (3.3.247, X05). The other players are lived and printed the same way,
+ *  and stop nothing: the limits were written for this one. */
 export const JUDGED = CAST[0].name;
 /** The one the plan's tables are about (§3.2–3.6), an hour a day. */
 export const player = (races: number): Player => ({ ...CAST[0], races });
 
-/** How many lives each: eight were seen to move a class's ratio by 0.05, so a commit takes 16 (19 s became
- *  31 on 11 cores) and the plan's own tables 32. */
+/** How many lives each: eight were seen to move a class's ratio by 0.05, so a commit takes 16 (26 s on 11
+ *  cores, timed 2026-12-26 with nothing else heavy running) and the plan's own tables 32. */
 export const SEEDS = 16;
 export const SEEDS_FULL = 32;
 /** 150 hours each, so that every one of them ends its Legend class. */

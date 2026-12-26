@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import type { WeaponKind } from '../sim/config';
 import type { Save } from '../meta';
-import { PAINTS, HATS, BACKS } from '../shop';
+import { HATS, BACKS, paintOf } from '../shop';
 import type { Stage } from './stage';
 import type { Env } from './env';
 import { RiderView, rbox, TARGET } from './rider';
@@ -144,7 +144,7 @@ export class Showcase {
       this.free(this.rider.root);
     }
     const s = this.save;
-    const paint = PAINTS[s.paint.cur] ?? PAINTS[0];
+    const paint = paintOf(s);
     this.rider = new RiderView(paint.body, paint.ride, s.garage.cur, paint.mark);
     this.rider.dress(makeHat(HATS[s.hat.cur]));
     wearBack(this.rider, BACKS[s.back.cur]);

@@ -16,7 +16,8 @@ import {
   freeCarry,
   type Wardrobe,
 } from '../shop';
-import { LEVEL_PAINTS, rarity, source } from '../wardrobe';
+import { rarity, source } from '../wardrobe';
+import { LEVEL_PAINTS } from '../wardrobeMore';
 import { weaponThumb } from './thumbs';
 import { lookArt, lookName } from './lookArt';
 import { NEW_KINDS, type WeaponKind } from '../sim/config';
@@ -93,7 +94,7 @@ export function shopHtml(save: Save): string {
   // the promotions' paints show from the last season on, locked until the class that gives them (S13, G10)
   const late = save.tier === TIERS.length - 1 || save.reborn > 0;
   // T11: a progress-track paint only shows once owned -- it is a period's prize, not a goal on the rack. Of the
-  // level's seventy-four only the next one waits there (§3.3.203): a wall of locks is no goal either
+  // level's ninety-four only the next one waits there (§3.3.203): a wall of locks is no goal either
   const next = LEVEL_PAINTS.find((i) => !save.paint.owned.includes(i));
   const paints = looks(save, 'paint', PAINTS.length, (i) => {
     if (PAINTS[i].reborn && !late) return true;
