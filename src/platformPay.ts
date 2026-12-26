@@ -12,19 +12,20 @@
 // The catalog may price only some products: the store sells those, and with none it is not there at all.
 // P07 (§3.3.235): a purchase is checked by our own server before its goods are given (src/payCheck.ts), a pack is
 // paid once per order of the platform's, and spent only once that is written down (src/payBook.ts).
+// P08 (§3.3.250): two more packs, `cash_pack_medium` and `cash_pack_large`, paid and spent as the small one is, each
+// on its own: the platform sells and spends by product, so one that waits or is held back stops only itself. Until
+// the console has them the catalog does not price them, and they are simply not on the shelf.
 
 import { payHost } from './platform';
 import * as funnel from './funnel';
 import { storeSave, type Save } from './meta';
-import { STARTER, keepPaid, packCash } from './paidGoods';
+import { PACK_IDS, STARTER, isPack, keepPaid, packCash, type Pack } from './paidGoods';
 import { productOn } from './remote';
 import { check, owe, recheck, refused, type Check } from './payCheck';
-import { fromReceipt, inLine, isKnown, keysOf, payOnce, settled, sign } from './payBook';
+import { fromReceipt, inLine, isDue, isKnown, keysOf, payOnce, settled, sign } from './payBook';
 
-export type Product = 'no_ads' | 'starter_pack' | 'cash_pack_small';
-export const PRODUCTS: readonly Product[] = ['no_ads', 'starter_pack', 'cash_pack_small'];
-/** T13: the one consumable. */
-export const PACK_ID = 'cash_pack_small';
+export type Product = 'no_ads' | 'starter_pack' | Pack;
+export const PRODUCTS: readonly Product[] = ['no_ads', 'starter_pack', ...PACK_IDS];
 /** The store's price list: the products the catalog prices, in `PRODUCTS` order. */
 export type Prices = Partial<Record<Product, string>>;
 /** How long to wait on the catalog or the purchase list before calling the store closed. */
@@ -33,7 +34,13 @@ const READ_MS = 8000;
  *  purchase that goes through after it is given back by `restore` on the next launch. */
 export const PAY_MS = 180_000;
 /** A faked run's catalog (dev builds and `?fakeads` on the mock platform), so the page can be played. */
-const FAKE_PRICE: Record<Product, string> = { no_ads: '$2.99', starter_pack: '$4.99', cash_pack_small: '$0.99' };
+const FAKE_PRICE: Record<Product, string> = {
+  no_ads: '$2.99',
+  starter_pack: '$4.99',
+  cash_pack_small: '$0.99',
+  cash_pack_medium: '$2.99',
+  cash_pack_large: '$7.99',
+};
 
 /** `p`, or null after `ms` or on a rejection. */
 function soft<T>(p: Promise<T>, ms = READ_MS): Promise<T | null> {
@@ -55,9 +62,9 @@ const idOf = (x: unknown): unknown =>
     ? ((x as Record<string, unknown>).id ?? (x as Record<string, unknown>).productId)
     : undefined;
 
-/** Whether the save already has what `id` gives. The cash pack is never owned: it can be bought again. */
+/** Whether the save already has what `id` gives. A cash pack is never owned: it can be bought again. */
 export function owns(save: Save, id: Product): boolean {
-  if (id === PACK_ID) return false;
+  if (isPack(id)) return false;
   return id === 'no_ads' ? save.mon.noAds === true : save.mon.starter === true;
 }
 
@@ -66,7 +73,8 @@ export function owns(save: Save, id: Product): boolean {
  * goes with the first grant only; its ride and hat come back whenever they are missing (src/paidGoods.ts).
  */
 export function grant(save: Save, id: Product, keys: string[] = []): boolean {
-  if (id === PACK_ID) return payPack(save, keys);
+  // T13: `keys` is what the platform calls the purchase (src/payBook.ts)
+  if (isPack(id)) return payOnce(save, id, keys, packCash(save, id));
   if (id === 'no_ads') {
     if (owns(save, id)) return false;
     save.mon.noAds = true;
@@ -80,30 +88,27 @@ export function grant(save: Save, id: Product, keys: string[] = []): boolean {
   return keepPaid(save) || first;
 }
 
-/** T13: pay one cash pack: `keys` is what the platform calls the purchase (src/payBook.ts). Whether it paid. */
-const payPack = (save: Save, keys: string[]): boolean => payOnce(save, keys, packCash(save));
-
 /**
- * T13: spend the paid packs `got` on the platform; the mark goes once the platform says they are spent. P07: not
+ * T13: spend the paid packs `got`, all of them `id`, on the platform; the mark goes once the platform says they are spent. P07: not
  * before the receipt is written, or a save lost after this would leave nothing to pay the pack by.
  */
-async function spendPacks(save: Save, got: unknown[]): Promise<void> {
+async function spendPacks(save: Save, id: Pack, got: unknown[]): Promise<void> {
   const pay = payHost().bridge?.payments;
   if (!got.length || !pay?.consumePurchase) return;
   if (!(await sign(save, got.map(keysOf)))) return;
   // without order numbers one at a time, as only one of them was paid
   const n = Math.max(1, got.filter((x) => keysOf(x).length).length);
   for (let i = 0; i < n; i++) {
-    const r = await soft(Promise.resolve().then(() => pay.consumePurchase?.(PACK_ID)));
+    const r = await soft(Promise.resolve().then(() => pay.consumePurchase?.(id)));
     if (r === null) return; // failed or no answer: still listed, spent on the next launch
   }
-  settled(save);
+  settled(save, id);
   storeSave(save);
-  funnel.event('iap', { product: PACK_ID, step: 'consume' });
+  funnel.event('iap', { product: id, step: 'consume' });
 }
 
-/** P07: the platform lists a pack the check refused. */
-let packHeld = false;
+/** P07: the packs the platform lists one of that the check refused. */
+const packHeld = new Set<Pack>();
 
 /** P07: a purchase or a purchase list that failed is looked into as soon as the network is back, once. */
 let waiting = false;
@@ -156,26 +161,31 @@ function onSale(priced: Prices): Prices | null {
  */
 export type Why = 'no' | 'busy' | 'held';
 
+/** What a buy's events carry beside the step. */
+type From = Record<string, string>;
+
 /**
  * Buy `id`: the platform's own purchase window, then the goods, saved. Resolves whether it went through;
  * a cancel, a failure or no store at all just resolves false and changes nothing. `tell` hears why.
+ * P08: `via`, the way into the store the player took, goes on its events.
  */
-export function purchase(save: Save, id: Product, tell?: (why: Why) => void): Promise<boolean> {
-  funnel.event('iap', { product: id, step: 'start' });
-  return inLine(() => buy(save, id, tell));
+export function purchase(save: Save, id: Product, tell?: (why: Why) => void, via?: string): Promise<boolean> {
+  const from: From = via ? { via } : {};
+  funnel.event('iap', { product: id, step: 'start', ...from });
+  return inLine(() => buy(save, id, tell, from));
 }
 
-async function buy(save: Save, id: Product, tell?: (why: Why) => void): Promise<boolean> {
+async function buy(save: Save, id: Product, tell: ((why: Why) => void) | undefined, from: From): Promise<boolean> {
   const { bridge, fake } = payHost();
   const fail = (why: string, say: Why = 'no'): false => {
-    funnel.event('iap', { product: id, step: 'fail', why });
+    funnel.event('iap', { product: id, step: 'fail', why, ...from });
     tell?.(say);
     return false;
   };
   if (fake) {
-    funnel.event('iap', { product: id, step: 'done' });
+    funnel.event('iap', { product: id, step: 'done', ...from });
     if (grant(save, id)) {
-      settled(save); // the mock platform has nothing to spend
+      if (isPack(id)) settled(save, id); // the mock platform has nothing to spend
       storeSave(save);
     }
     return true;
@@ -184,10 +194,12 @@ async function buy(save: Save, id: Product, tell?: (why: Why) => void): Promise<
   if (!pay?.isSupported) return fail('shut');
   // T13: a pack paid but not spent yet blocks buying another: settle it first (spent, or found already
   // spent), and if it still stands, do not open a purchase that would be paid and never given
-  // P07: nor one while a pack stands refused: the platform spends by product, and could spend the wrong one
-  if (id === PACK_ID && (packHeld || save.mon.packDue === true)) await giveBack(save);
-  if (id === PACK_ID && packHeld) return fail('held', 'held');
-  if (id === PACK_ID && save.mon.packDue === true) return fail('busy', 'busy');
+  // P07: nor one while the same pack stands refused: the platform spends by product, and could spend the wrong one
+  if (isPack(id)) {
+    if (packHeld.has(id) || isDue(save, id)) await giveBack(save);
+    if (packHeld.has(id)) return fail('held', 'held');
+    if (isDue(save, id)) return fail('busy', 'busy');
+  }
   let late = true;
   // T01: a window that never answers is a failure, not a store stuck for the session
   const got = await soft(
@@ -204,15 +216,15 @@ async function buy(save: Save, id: Product, tell?: (why: Why) => void): Promise<
   }
   const c = owns(save, id) ? 'none' : await check(save, id, got);
   if (refused(c)) {
-    if (id === PACK_ID) packHeld = true;
+    if (isPack(id)) packHeld.add(id);
     return fail(c, 'held');
   }
-  funnel.event('iap', { product: id, step: 'done', ...checked(c) });
+  funnel.event('iap', { product: id, step: 'done', ...checked(c), ...from });
   if (grant(save, id, keysOf(got))) {
     owe(save, id, got, c);
     storeSave(save);
   }
-  if (id === PACK_ID) await spendPacks(save, [got]);
+  if (isPack(id)) await spendPacks(save, id, [got]);
   return true;
 }
 
@@ -249,30 +261,31 @@ async function giveBack(save: Save, tell?: (why: Why) => void): Promise<Product[
     if (!back.includes(id)) back.push(id);
     funnel.event('iap', { product: id, step: 'restore', ...more });
   };
-  if ((await fromReceipt(save)) > 0) gave(PACK_ID, { from: 'receipt' });
-  const packs: unknown[] = [];
+  for (const id of new Set(await fromReceipt(save))) gave(id, { from: 'receipt' });
+  const packs = new Map<Pack, unknown[]>();
   let held = false;
-  packHeld = false;
+  packHeld.clear();
   for (const got of list) {
     const id = idOf(got);
     if (!isProduct(id)) continue;
-    if (id === PACK_ID) packs.push(got);
+    if (isPack(id)) packs.set(id, [...(packs.get(id) ?? []), got]);
     // a pack paid already and a thing owned are not asked about again; `grant` still puts back a lost ride
-    const known = id === PACK_ID ? isKnown(save, keysOf(got)) : owns(save, id);
+    const known = isPack(id) ? isKnown(save, id, keysOf(got)) : owns(save, id);
     const c = known ? 'none' : await check(save, id, got);
     if (refused(c)) {
       held = true;
-      if (id === PACK_ID) packHeld = true;
+      if (isPack(id)) packHeld.add(id);
       funnel.event('iap', { product: id, step: 'fail', why: c });
     } else if (grant(save, id, keysOf(got))) {
       owe(save, id, got, c);
       gave(id, checked(c));
     }
   }
-  if (!packs.length) settled(save);
+  for (const id of PACK_IDS) if (!packs.has(id)) settled(save, id);
   if (back.length || JSON.stringify(save.mon) !== was) storeSave(save);
   if (held) tell?.('held');
-  // `consumePurchase` takes a product, not an order: with a pack held back it could spend that one, so none is
-  if (!packHeld) await spendPacks(save, packs);
+  // `consumePurchase` takes a product, not an order: with a pack held back it could spend that one, so none of its
+  // kind is
+  for (const [id, of] of packs) if (!packHeld.has(id)) await spendPacks(save, id, of);
   return back;
 }

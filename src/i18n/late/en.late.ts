@@ -444,6 +444,9 @@ export const LATE_EN = {
   bkAll: 'Take all',
   bkDaily: 'New daily challenges',
   tmrLook: "What's waiting tomorrow",
+  // P08: the two bigger cash packs (src/view/storePage.ts)
+  packMid: 'Cash case',
+  packBig: 'Cash vault',
   ...NOTES_EN,
 };
 

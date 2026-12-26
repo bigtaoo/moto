@@ -35,6 +35,7 @@ import { crate, thingHtml, wantsRivals } from './boxArt';
 import { portrait } from './crewArt';
 import { pieceTile } from './gearArt';
 import { adOpen, noAd, offer, watch } from './labAd';
+import { openShop, shopChip } from './shopChip';
 import { short } from './short';
 import { sure } from './sure';
 
@@ -90,10 +91,11 @@ export function marketHtml(save: Save, s: Stock, now: number, ad: boolean, just 
     ? w('held')
     : w('fresh', { n: num(Math.max(1, Math.ceil(((s.day + 1) * DAY - now) / 3_600_000))) });
   const cost = redrawCost(save, s);
+  const dear = Math.max(cost, ...s.goods.map((g, i) => (s.sold.includes(i) ? 0 : costOf(save, i, g))));
   return (
     `<div class="mktop">${wait}</div>` +
     `<ul class="mkstalls">${s.goods.map((_, i) => stallHtml(save, s, i, i === just)).join('')}</ul>` +
-    `<div class="mkmore"><button class="x2 mkdraw"${save.cash < cost ? ' disabled' : ''}>${w('redraw')} <b>${money(cost)}</b>${short(save, cost)}</button>${
+    `<div class="mkmore"><div class="labpair"><button class="x2 mkdraw"${save.cash < cost ? ' disabled' : ''}>${w('redraw')} <b>${money(cost)}</b>${short(save, cost)}</button>${shopChip(save.cash < dear)}</div>${
       ad
         ? `<button class="x2 mkad" aria-label="${w('redraw')} (${tl('watchAd')})">${icon('play')} ${w('redraw')}</button>`
         : ''
@@ -159,6 +161,7 @@ export function open(host: Host): void {
     '.mkdraw': (b) => {
       if (sure(b, `<b>${money(redrawCost(save, seen))}</b>`)) done(redraw(save, seen));
     },
+    '.labshop': () => openShop(host, draw),
     '.mkad': async () => {
       busy = true;
       const ok = await watch(save, 'market_draw', body, () => redraw(save, seen, true));

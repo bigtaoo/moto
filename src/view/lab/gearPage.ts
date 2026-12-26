@@ -25,6 +25,7 @@ import { bulkOf } from './bulk';
 import { most, one } from './figures';
 import { pieceTile, setArt } from './gearArt';
 import { mark, toBench } from './look';
+import { openShop, shopChip } from './shopChip';
 import { short } from './short';
 import { sure } from './sure';
 
@@ -149,7 +150,8 @@ function levels(save: Save, s: Store, slot: number): string {
   const less = all.n > 1 && all.n < ten.n;
   const more = less || all.n > ten.n ? button(all.n, all.cost.cash ?? 0, 'geup geall') : '';
   const several = `${ten.n > 1 && !less ? button(ten.n, ten.cash, 'geup') : ''}${more}`;
-  return `${head}<div class="gebuttons">${button(1, next.cash, main)}${several && `<div class="labbulk">${several}</div>`}</div>`;
+  const bag = shopChip(save.cash < (ten.n > 1 && !less ? ten.cash : next.cash));
+  return `${head}<div class="gebuttons">${button(1, next.cash, main)}${bag}${several && `<div class="labbulk">${several}</div>`}</div>`;
 }
 
 /** The piece looked at. `fresh`: it has just been made. */
@@ -175,7 +177,7 @@ export function benchHtml(save: Save, at: R.At, fresh = false): string {
   const wear = `<button class="${goal(s) ? '' : 'primary '}gewear">${w('wear')}</button>`;
   return `<div class="gehead${fresh ? ' fresh' : ''}">${pieceTile(slot, p, 'big')}<div><b>${w(SLOTS[slot])}</b>${tag(p)}${worn ? `<em class="geworn">${w('worn')}</em>` : ''}</div></div>
     <div class="gedo">${worn ? levels(save, s, slot) : ''}<div class="gebuttons">${worn ? '' : wear}${merge}</div></div>
-    <div class="gewhat"><ul class="genums">${mains(p, lv, next)}${lines(save, p)}</ul>${p.lines.length ? `<p class="genote">${w('dearer', { n: Math.round((REROLL_GROWS - 1) * 100) })}</p>` : ''}${powerLine(save, more)}${setHtml(s, p)}</div>`;
+    <div class="gewhat"><ul class="genums">${mains(p, lv, next)}${lines(save, p)}</ul>${p.lines.length ? `<div class="labpair"><p class="genote">${w('dearer', { n: Math.round((REROLL_GROWS - 1) * 100) })}</p>${shopChip(save.cash < R.rollPrice(save, p))}</div>` : ''}${powerLine(save, more)}${setHtml(s, p)}</div>`;
 }
 
 /** The backpack, the best first; what waits outside is a number until there is room. */
@@ -258,6 +260,7 @@ export function open(host: Host): void {
       const slot = R.betters(storeOf(save))[0];
       if (R.wearBest(save)) did(`w${slot}`, true);
     },
+    '.labshop': () => openShop(host, () => void inTurn(pane, [look, top, slots, store])),
     '.gemerge': () => {
       const got = R.mergeOne(save, at);
       if (got) did(got.at, true);

@@ -101,6 +101,12 @@
     },
     {
       "id": "cash_pack_small"
+    },
+    {
+      "id": "cash_pack_medium"
+    },
+    {
+      "id": "cash_pack_large"
     }
   ]
 }

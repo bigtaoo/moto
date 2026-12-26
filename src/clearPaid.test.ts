@@ -132,6 +132,22 @@ describe.each(['clear', 'wipe'] as const)('cash that went with the save stays go
     expect(await launches()).toEqual([0, 0, 0]);
   });
 
+  it('nor the bigger packs, paid and not yet spent: they are spent, not paid again, and sold again (P08)', async () => {
+    const { g } = await bought();
+    w.noSpend = true;
+    expect(await g.buy('cash_pack_medium')).toBe(true);
+    expect(await g.buy('cash_pack_large')).toBe(true);
+    await g.store.settled();
+    await g[how]();
+    w.noSpend = false;
+    expect(await launches()).toEqual([0, 0, 0]);
+    expect(w.held).toEqual([]);
+    const next = await open();
+    await next.launch();
+    expect(await next.buy('cash_pack_large')).toBe(true);
+    expect(next.save.cash).toBeGreaterThan(0);
+  });
+
   it('not when the receipt could be neither read, written nor deleted while it went', async () => {
     const { g } = await bought();
     w.no = { get: ['paid'], set: ['paid'], delete: ['paid'] };

@@ -36,6 +36,12 @@ export function newsOpened(save: Save): void {
   event('news_open', { ver: NEWS_N, new: unread ? 1 : 0 });
 }
 
+/** P08: the starter pack's line has had its one visit to the lobby (src/view/lab/storeDoor.ts). */
+export function starterTold(save: Save): void {
+  save.mon.starterTold = true;
+  storeSave(save);
+}
+
 /** X02: what says that a tap is still waiting, and takes it back: the view's (src/view/lab/lobbyPage.ts sets it). */
 export const waitNote = { say: () => {}, off: () => {} };
 

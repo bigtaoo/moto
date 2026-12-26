@@ -446,5 +446,8 @@ export const LATE: LateTable = {
   bkAll: 'Hepsini al',
   bkDaily: 'Yeni günlük görevler',
   tmrLook: 'Yarın seni ne bekliyor',
+  // P08: the two bigger cash packs (src/view/storePage.ts)
+  packMid: 'Para çantası',
+  packBig: 'Para kasası',
   ...NOTES,
 };

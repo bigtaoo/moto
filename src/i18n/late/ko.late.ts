@@ -444,5 +444,8 @@ export const LATE: LateTable = {
   bkAll: '모두 받기',
   bkDaily: '새 일일 도전',
   tmrLook: '내일 기다리는 것',
+  // P08: the two bigger cash packs (src/view/storePage.ts)
+  packMid: '현금 가방',
+  packBig: '현금 금고',
   ...NOTES,
 };

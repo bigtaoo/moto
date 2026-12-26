@@ -14,7 +14,7 @@ const off = (kind: 'ads' | 'products', ids: readonly string[]) => ({
   events: new Map(),
   [kind]: new Map(ids.map((id) => [id, false] as const)),
 });
-const CATALOG = ['no_ads', 'starter_pack', 'cash_pack_small'].map((id) => ({
+const CATALOG = ['no_ads', 'starter_pack', 'cash_pack_small', 'cash_pack_medium', 'cash_pack_large'].map((id) => ({
   id,
   price: '1 USD',
   priceValue: 1,
