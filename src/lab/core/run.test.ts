@@ -15,6 +15,7 @@ vi.mock('../../meta', async (orig) => ({
 vi.mock('../../funnel', () => ({
   event: (name: string) => h.events.push(name),
   onLeave: () => {},
+  currentScreen: () => '', // errorReport's 20 s boot timer asks, when a busy machine takes that long over this file
 }));
 vi.mock('./pages', () => ({ setPage: (name: string, up: () => boolean) => h.pages.push([name, up]) }));
 
