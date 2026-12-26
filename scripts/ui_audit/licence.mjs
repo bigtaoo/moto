@@ -103,6 +103,7 @@ let n = 0;
 
 async function take(tag, sel, green, both = false) {
   await b.evaluate('document.fonts.ready.then(() => true)');
+  await c.whole(); // it is drawn a part to a frame (X06)
   await c.beats(10);
   await b.evaluate(REST);
   await sleep(150);

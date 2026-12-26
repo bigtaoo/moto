@@ -30,6 +30,9 @@ import { icon } from '../icons';
 import { lookName, swatch } from '../lookArt';
 import { loadRoads } from '../sceneryLoad';
 import { armer } from '../arm';
+import { after as soon } from '../inTurn';
+import { tap } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
 import { crate } from './boxArt';
 import { pieceTile } from './gearArt';
@@ -140,7 +143,9 @@ const wayIn = (loud: boolean) =>
 export function open(host: Host): void {
   void wayIn(false); // there by the time the button is tapped
   // the gear's and the looks' words are other chunks' (src/lab/core/open.ts fetches a page's own)
-  void Promise.all([loadWords('gear'), loadLate(), loadTitle(host.save as Save)]).then(() => show(host, null));
+  void Promise.all([loadWords('gear'), loadLate(), loadTitle(host.save as Save)]).then(() =>
+    soon(() => show(host, null)),
+  );
 }
 
 function show(host: Host, after: After | null): void {
@@ -185,12 +190,18 @@ function show(host: Host, after: After | null): void {
 
   function draw(): void {
     if (!body) return;
-    body.innerHTML = leagueHtml(save, last, after?.done ?? null, all);
-    if (rows) body.querySelector('.lgrows')?.replaceChildren(rows);
+    const html = leagueHtml(save, last, after?.done ?? null, all);
+    void patchParts(body, html, { lists: '.lginfo', first: all ? '.lgboard' : '', each: wire });
     purse(page.el, save);
+    arm(body.querySelector<HTMLButtonElement>('.lggo'));
+  }
+
+  function wire(): void {
+    if (!body) return;
+    if (rows) body.querySelector('.lgrows')?.replaceChildren(rows);
     const go = body.querySelector<HTMLButtonElement>('.lggo');
-    if (go) {
-      go.onclick = async () => {
+    if (go)
+      tap(go, async () => {
         go.disabled = true;
         const m = await wayIn(true);
         if (page.el.isConnected === false) return; // left while it came
@@ -202,15 +213,14 @@ function show(host: Host, after: After | null): void {
         if (!off) return draw();
         page.close();
         m?.[1].closeLobby();
-      };
-      arm(go);
-    }
+      });
     const more = body.querySelector<HTMLButtonElement>('.lgall');
     if (more)
-      more.onclick = () => {
+      tap(more, () => {
         all = true;
         draw();
-      };
+      });
   }
-  draw();
+  if (after) draw();
+  else soon(draw); // the page itself is one task, and what is on it the next (X06)
 }

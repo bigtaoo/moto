@@ -112,6 +112,7 @@ function say(tag, wrong, what) {
 
 /** The page on top, at rest: its picture, and what is wrong with it. */
 async function read(tag) {
+  await c.whole(); // it is drawn a part to a frame (X06)
   await b.evaluate(REST);
   await sleep(150);
   const p = await b.evaluate(`(${result})()`);

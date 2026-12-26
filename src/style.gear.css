@@ -127,3 +127,6 @@
   .gearpage .gewhat { grid-area: 1 / 2 / -1 / 3; }
   .gearpage .genums { margin-top: 0; }
 }
+
+/* X06: layers of their own (style.labpage.css) */
+:is(.gebench, .gerail, .gebag) { will-change: transform; }

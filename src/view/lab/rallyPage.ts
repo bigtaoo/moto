@@ -34,7 +34,11 @@ import { icon } from '../icons';
 import { loadRivals } from '../rivalsLoad';
 import { loadRoads } from '../sceneryLoad';
 import { armer } from '../arm';
+import { after as soon } from '../inTurn';
+import { tap } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
+import { fill } from '../thumbsLater';
 import { crate } from './boxArt';
 import { pieceTile } from './gearArt';
 import { closeLobby } from './lobbyPage';
@@ -144,7 +148,7 @@ export function overHtml(o: R.Over, after: R.Done | null): string {
 
 export function open(host: Host): void {
   // the gear's, the crates' and the knacks' words are other chunks' (src/lab/core/open.ts fetches a page's own)
-  void Promise.all([loadWords('gear'), loadWords('box'), loadLate()]).then(() => show(host, null));
+  void Promise.all([loadWords('gear'), loadWords('box'), loadLate()]).then(() => soon(() => show(host, null)));
 }
 
 function show(host: Host, after: After | null): void {
@@ -154,8 +158,8 @@ function show(host: Host, after: After | null): void {
   page.el.classList.add('rallypage');
   const body = page.el.querySelector<HTMLElement>('.rally');
   if (!body) return;
-  const on = <T extends HTMLElement>(sel: string, f: (b: T) => void): void => {
-    for (const b of body.querySelectorAll<T>(sel)) b.onclick = () => f(b);
+  const on = <T extends HTMLButtonElement>(sel: string, f: (b: T) => void): void => {
+    for (const b of body.querySelectorAll<T>(sel)) tap(b, () => f(b));
   };
   let done = after?.done ?? null;
   let bet = 0;
@@ -231,34 +235,35 @@ function show(host: Host, after: After | null): void {
     const r = rallyOf(save).run;
     if (r && r.at >= STAGES && !dry(r)) return finish();
     if (r && dry(r) && !(R.canSave(save) && rewardedReady('rally_card'))) return finish();
-    if (over) body.innerHTML = overHtml(over, done);
+    const paint = (html: string): void =>
+      void patchParts(body, html, { lists: '.rainfo', each: () => wire(r) }).then(() => fill(body, 0));
+    if (over) paint(overHtml(over, done));
     else if (r) {
       const dealt = picking(r) && !r.offer.length;
-      body.innerHTML = runHtml(save, r, done, note);
+      paint(runHtml(save, r, done, note));
       if (dealt) host.changed(); // what was offered is what will be there after a reload
       if (dry(r)) offer('rally_card');
-    } else body.innerHTML = levelHtml(save, lv, bet);
+    } else paint(levelHtml(save, lv, bet));
     purse(page.el, save);
-    if (rows) body.querySelector('.rarows')?.replaceChildren(rows);
-    wire(r);
     arm(body.querySelector<HTMLButtonElement>('button.primary'));
   }
 
   function wire(r: Run | null): void {
-    on<HTMLButtonElement>('.ralv', (b) => {
+    if (rows) body?.querySelector('.rarows')?.replaceChildren(rows);
+    on('.ralv', (b) => {
       lv += Number(b.dataset.d);
       bet = 0;
       draw();
     });
-    on<HTMLButtonElement>('.bet', (b) => {
+    on('.bet', (b) => {
       bet = Number(b.dataset.b);
       draw();
     });
-    on<HTMLButtonElement>('.rago', (b) => {
+    on('.rago', (b) => {
       if (!r && !R.start(save, lv, bet, gameNow())) return draw();
       go(b);
     });
-    on<HTMLButtonElement>('.ramod', (b) => {
+    on('.ramod', (b) => {
       if (!R.pick(save, Number(b.dataset.mod))) return draw();
       done = null;
       note = '';
@@ -281,7 +286,8 @@ function show(host: Host, after: After | null): void {
     });
   }
 
-  draw();
+  if (after) draw();
+  else soon(draw); // the page itself is one task, and what is on it the next (X06)
   // the newer weapons and the knacks are named and drawn once the rivals' chunk is in
   void loadRivals().then(() => {
     if (body.querySelector('.ramod, .rachip')) draw();

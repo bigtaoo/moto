@@ -358,6 +358,7 @@ describe('a page', () => {
     const lab = new Lab([make('lobby', {}, { sign }), make('box', {}, { page: () => new Promise((r) => (page = r)) })]);
     const s = old(8);
     const up = openDept('box', s, app, undefined, lab);
+    await new Promise((r) => setTimeout(r)); // the tap's own task first (X06)
     expect([sign.mock.calls.length, Object.keys(s.lab)]).toEqual([1, ['core']]);
     page({ open: () => {} });
     expect(await up).toBe(true);
@@ -422,13 +423,13 @@ describe('a page', () => {
     const quick = openDept('box', old(8), app, undefined, lab);
     await vi.advanceTimersByTimeAsync(300);
     page({ open: () => {} });
-    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(50); // X06: the page is opened in several tasks
     expect([await quick, said]).toEqual([true, []]); // too quick to be noticed
     const slow = openDept('box', old(8), app, undefined, lab);
     await vi.advanceTimersByTimeAsync(500);
     expect(said).toEqual(['wait']);
     page({ open: () => {} });
-    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(50);
     expect([await slow, said]).toEqual([true, ['wait', 'off']]);
     said.length = 0;
     const hung = openDept('box', old(8), app, undefined, lab);

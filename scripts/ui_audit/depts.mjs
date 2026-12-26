@@ -100,6 +100,7 @@ const shot = async (tag) => {
 };
 async function take(tag) {
   await b.evaluate('document.fonts.ready.then(() => true)');
+  const whole = await c.whole();
   await c.beats(60); // the trophies are still coming down on their shelf before that
   await b.evaluate(REST);
   await sleep(150);
@@ -111,12 +112,14 @@ async function take(tag) {
   );
   if (more) {
     await c.beats(4);
+    await sleep(100); // the strip that says there is more goes a task later (X06)
+    await c.beats(4);
     await shot(`${tag}_end`);
   }
   say(
     tag,
-    p.over.length > 0 || p.font < 11 || p.small.length > 0 || p.split.length > 0 || pale.length > 0,
-    `font ${p.font}  <44 ${p.small}  faint ${pale}  split ${p.split}  over ${p.over.join(' | ')}`,
+    !whole || p.over.length > 0 || p.font < 11 || p.small.length > 0 || p.split.length > 0 || pale.length > 0,
+    `font ${p.font}  <44 ${p.small}  faint ${pale}  split ${p.split}  over ${p.over.join(' | ')}${whole ? '' : '  never at rest'}`,
   );
 }
 function say(tag, wrong, what) {

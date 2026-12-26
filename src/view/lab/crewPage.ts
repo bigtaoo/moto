@@ -18,11 +18,14 @@ import type { Save } from '../../meta';
 import { buy, can, pitOf, price } from '../../pit';
 import { BREAK_AT } from '../../feud';
 import { icon } from '../icons';
+import { inTurn, soon } from '../inTurn';
 import { focusOn, keepFocus, patch, taps } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
 import { bulkHtml, bulkOf } from './bulk';
 import { cardWord, portrait, starRow, supportLines, w, wingLines } from './crewArt';
 import { loadLines, openContract } from './crewSign';
+import { mark, toBench } from './look';
 import { short } from './short';
 import { shy } from './shy';
 
@@ -173,17 +176,21 @@ export function open(host: Host): void {
   const [top, bench, shelf] = [...body.children] as HTMLElement[];
   void loadLines();
 
-  const draw = (fresh = 0): void => {
-    patch(top, postsHtml(save, at));
-    patch(bench, benchHtml(save, at, fresh));
-    patch(shelf, tilesHtml(save, at));
-  };
+  const posts = (): void => patch(top, postsHtml(save, at));
+  // a part to a frame, and what was pressed first (X06)
+  const look = (first: string, fresh = 0): void =>
+    void patchParts(bench, benchHtml(save, at, fresh), { lists: '.crjobs', first });
+  // another may be looked at before the last of them is there
+  const tiles = (): void =>
+    void patchParts(shelf, tilesHtml(save, at), { lists: '.crtiles', few: 2 }).then(() => mark(shelf, String(at)));
   taps(body, {
     '.crpost[data-id], .crtile': (b) => {
       at = Number(b.dataset.id);
-      draw();
+      look('.crhead');
+      mark(top, String(at));
+      mark(shelf, String(at));
       focusOn(shelf, `.crtile[data-id="${at}"]`);
-      bench.scrollIntoView({ block: 'start' });
+      toBench(bench);
     },
     '.crhire': () => {
       const had = save.cash;
@@ -208,15 +215,17 @@ export function open(host: Host): void {
     '.crread': () =>
       openContract(host, at, () => {
         done(true);
-        bench.scrollIntoView({ block: 'start' }); // for when the sheet is put away
+        toBench(bench); // for when the sheet is put away
       }),
   });
   /** Something changed: `paid` for the coin's sound, where a star has a sound of its own. */
   const done = (paid: boolean, fresh = 0, back = '.primary'): void => {
     if (paid) cue('coin');
     host.changed();
-    draw(fresh);
-    keepFocus(body, back, `.crtile[data-id="${at}"]`);
+    soon(() => {
+      void inTurn(body, [() => look('.primary', fresh), posts, tiles]);
+      keepFocus(body, back, `.crtile[data-id="${at}"]`);
+    });
   };
-  draw();
+  soon(() => void inTurn(body, [posts, () => look('.crhead'), tiles]));
 }

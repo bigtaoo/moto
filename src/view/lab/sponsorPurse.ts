@@ -14,6 +14,7 @@ import { firstPrize, reps } from '../../lab/sponsor/record';
 import { idleMore, take } from '../../lab/sponsor/rules';
 import { idlePay } from '../../lab/sponsor/terms';
 import { icon } from '../icons';
+import { tap } from '../patch';
 import { deptIcon } from './deptIcons';
 import { adOpen, noAd, offer, watch } from './labAd';
 
@@ -60,13 +61,13 @@ export function wirePurse(el: HTMLElement, host: Host, redraw: () => void): void
   const take1 = el.querySelector<HTMLButtonElement>('.sptake');
   const take2 = el.querySelector<HTMLButtonElement>('.sptwice');
   if (take1)
-    take1.onclick = () => {
+    tap(take1, () => {
       just = take(save);
       if (just) cue('coin');
       done();
-    };
+    });
   if (take2)
-    take2.onclick = () => {
+    tap(take2, () => {
       // the plain one is dead under the ad too: what is taken while it runs cannot be doubled
       void watch(save, 'idle_double', el, () => {
         just = take(save, true);
@@ -75,5 +76,5 @@ export function wirePurse(el: HTMLElement, host: Host, redraw: () => void): void
         if (ok) cue('coin');
         done();
       });
-    };
+    });
 }

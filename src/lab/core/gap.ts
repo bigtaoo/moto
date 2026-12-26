@@ -3,8 +3,10 @@
 
 import type { Save } from '../../meta';
 import { deptOn } from '../../remote';
-import type { DeptId, RaceKind, Step } from './dept';
-import { asked, power } from './power';
+import type { Adds, DeptId, RaceKind, Step } from './dept';
+import { total } from './build';
+import { asked, power, powerOf } from './power';
+import { classOf } from './price';
 import type { Lab } from './run';
 import { coreOf, type CardId } from './state';
 import type { Purse } from './wallet';
@@ -48,7 +50,10 @@ export function shortOf(save: Save, p: Purse): number {
 
 /** Every step on sale that raises power: those in reach first, then the least short; the cheapest of each first. */
 export function waysOf(lab: Lab, save: Save, now: number): Way[] {
-  const mine = power(lab, save, now);
+  // every department is asked once, not again for each step (X06)
+  const adds: Adds[] = lab.adds(save, now).map((a) => a.add);
+  const cls = classOf(save);
+  const mine = powerOf(total(adds), cls);
   return lab
     .steps(save, now)
     .filter(({ id, step }) => step.open && deptOn(id)) // P13: nothing to spend on behind a door that is switched off
@@ -56,7 +61,7 @@ export function waysOf(lab: Lab, save: Save, now: number): Way[] {
       return {
         id,
         step,
-        after: power(lab, save, now, step.add),
+        after: powerOf(total([...adds, step.add ?? {}]), cls),
         short: shortOf(save, step.cost),
       };
     })

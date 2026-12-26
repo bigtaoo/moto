@@ -9,6 +9,7 @@ import { load, renew, stuck } from '../../lazy';
 import { loadWords } from '../../i18n/lab';
 import { loadLate } from '../../i18n/late';
 import { gameNow } from '../../clock';
+import { fill, num } from '../../i18n';
 import { event } from '../../funnel';
 import { deptOn } from '../../remote';
 import { Around } from './around';
@@ -16,6 +17,9 @@ import type { DeptId } from './dept';
 import { doorsOf, NEWS_N, readNews, seenOf } from './doors';
 import { setPage } from './pages';
 import { lab as game, type Lab } from './run';
+
+/** X06: a task to itself for what follows. */
+const apart = (): Promise<void> => new Promise((r) => setTimeout(r));
 
 /** The page about to be laid over `app` is the player's screen, `lab_<name>`, until no more pages are up than now
  *  (§3.3.209). */
@@ -68,23 +72,34 @@ export async function openDept(
     redraw();
     return false;
   }
+  await apart(); // the tap itself is done with
   const all = async () => {
-    const [m] = await Promise.all([
-      page(),
-      loadWords('core'),
-      loadWords('lobby'),
-      loadWords(id),
-      loadLate(),
-      lab.preload(true),
-    ]);
+    // to ask for a chunk costs time by itself, and each is asked for in a task of its own (X06)
+    const more: Promise<unknown>[] = [];
+    const ask = <T>(p: Promise<T>): Promise<T> => {
+      p.catch(() => {}); // `Promise.all` is what hears of it
+      more.push(p);
+      return p;
+    };
+    const m = ask(page());
+    for (const words of ['core', 'lobby', id] as const) {
+      await apart();
+      ask(loadWords(words));
+    }
+    await apart();
+    ask(loadLate());
+    await apart();
+    ask(lab.preload(true));
+    await Promise.all(more);
     if (!lab.has(id)) throw new Error(`lab.${id}`); // `preload` is quiet, and this page cannot do without
-    return m;
+    return await m;
   };
   // §3.3.216: the sign with the page, not after it
   const door = lab.shell('lobby')?.sign;
   const sign = door && !seenOf(save).includes(id) ? load('lab.sign', door, { loud: false }) : null;
   const m = await waiting(load(`lab.${id}.page`, all));
   if (!m) return false;
+  await apart(); // the chunks have just been run
   if (!lab.open(save, id, gameNow())) return false;
   // a page opened before the first race with the lab in: the departments' first pay comes first
   const paid = lab.enter(save, gameNow());
@@ -92,6 +107,15 @@ export async function openDept(
   const s = first ? await sign : null; // the page opens without its sign if that did not come
   if (first) doorsOf(save).seen.push(id);
   if (paid || first) storeSave(save);
+  await apart();
+  // what every page asks for first, and costs the most the first time: the way numbers and plurals are written here, and
+  // all that is on in the lab. Each in a task of its own, before the page's own (X06)
+  num(0);
+  await apart();
+  fill('{n|a|b}', { n: 0 });
+  await apart();
+  lab.adds(save, gameNow());
+  await apart();
   event('lab_open', { dept: id, new: first ? 1 : 0 });
   const around = new Around(app, save, redraw);
   const changed = (): void => {
@@ -99,11 +123,11 @@ export async function openDept(
     around.changed();
   };
   const enter = (): void =>
-    around.open(() => m.open({ app, save, changed, go: (to) => void openDept(to, save, app, redraw, lab) }));
+    around.open(() => m.open({ app, save, changed, go: (to) => void openDept(to, save, app, redraw, lab) }), first);
   onPage(id, app);
-  if (s) s.sign(app, id, enter);
+  // the first time its ring goes: drawn when the page goes
+  if (s) around.open(() => s.sign(app, id, enter), first, true);
   else enter();
-  if (first) redraw(); // its ring goes
   return true;
 }
 

@@ -6,6 +6,9 @@ import '../../style.lobby.css';
 import { wordsOf } from '../../i18n/lab';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { DeptId } from '../../lab/core/dept';
+import { drawn } from '../drawn';
+import { after } from '../inTurn';
+import { tap } from '../patch';
 import { openPage } from '../subpage';
 import { deptIcon } from './deptIcons';
 
@@ -22,9 +25,22 @@ export function sign(app: HTMLElement, id: DeptId, enter: () => void): void {
   page.el.classList.add('signpage');
   const b = page.el.querySelector<HTMLButtonElement>('.signgo');
   if (!b) return;
-  b.onclick = () => {
-    page.close();
+  let went = false;
+  tap(b, () => {
+    if (went) return;
+    went = true;
     enter();
-  };
-  b.focus({ preventScroll: true });
+    // the sign goes from under the page, not before it: a page may wait for its words, and between the two the browser
+    // would draw what is under them both for one frame (X06)
+    let left = 20;
+    const gone = (): void => {
+      if (left-- && page.el.isConnected && !page.el.nextElementSibling?.matches('.subpage')) after(gone);
+      else {
+        page.el.remove();
+        drawn(); // the focus is on its way to the page
+      }
+    };
+    after(gone);
+  });
+  drawn(b);
 }

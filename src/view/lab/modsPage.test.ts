@@ -10,6 +10,8 @@ import { ITEMS } from '../../lab/mods/table';
 import { parseSave, type Save } from '../../meta';
 
 vi.mock('../thumbs', () => ({ rideThumb: () => '', weaponThumb: () => '' }));
+vi.mock('../inTurn', () => import('../patch.fake'));
+vi.mock('../patchParts', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({ openPage: () => ({}) }));
 
 const { benchHtml, lacking, shelfHtml, shown } = await import('./modsPage');

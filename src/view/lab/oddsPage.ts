@@ -14,6 +14,8 @@ import { oddsOf, owedIn, whoseOdds } from '../../lab/box/odds';
 import { BOX_KINDS } from '../../lab/core/state';
 import { SETS, SLOTS } from '../../lab/gear/table';
 import type { Save } from '../../meta';
+import { soon } from '../inTurn';
+import { patchParts } from '../patchParts';
 import { loadRivals } from '../rivalsLoad';
 import { scrollHint } from '../scrollHint';
 import { openPage } from '../subpage';
@@ -73,16 +75,23 @@ function gear(save: Save, now: number): string {
 }
 
 export function openOdds(app: HTMLElement, save: Save): void {
-  const page = openPage(app, w('odds'), oddsHtml(save, gameNow()));
+  const page = openPage(app, w('odds'), '');
   page.el.classList.add('oddspage');
   const body = page.el.querySelector('.pbody') as HTMLElement;
-  fill(body, 0xf2c230);
+  // X06: a crate or a card to a frame
+  const draw = (): void =>
+    void patchParts(body, oddsHtml(save, gameNow()), { lists: '.oddskinds, .oddswho', few: 2 }).then(() =>
+      fill(body, 0xf2c230),
+    );
   scrollHint(page.el);
-  // the newer weapons' names and models come with the rivals' chunk
-  if (!whoseOdds(save, bayOf(save), 'iron', envOf(save, gameNow())).some((x) => wantsRivals(x.id))) return;
-  void loadRivals().then(() => {
-    if (!page.el.isConnected) return;
-    body.innerHTML = oddsHtml(save, gameNow());
-    fill(body, 0xf2c230);
+  soon(() => {
+    draw();
+    // the newer weapons' names and models come with the rivals' chunk
+    soon(() => {
+      if (!whoseOdds(save, bayOf(save), 'iron', envOf(save, gameNow())).some((x) => wantsRivals(x.id))) return;
+      void loadRivals().then(() => {
+        if (page.el.isConnected) draw();
+      });
+    });
   });
 }

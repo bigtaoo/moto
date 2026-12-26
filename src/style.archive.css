@@ -38,7 +38,8 @@ details.lablv > :is(p, ul) { margin: 0 10px 8px; }
 .lablv > ul, .lvgot ul, .lvroad ul { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 0; padding: 0; list-style: none; }
 :is(.lablv, .lvgot, .lvroad) ul > li { display: inline-flex; align-items: center; gap: 5px; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.15; }
 :is(.lablv, .lvgot, .lvroad) ul > li > .ic { flex: none; width: 16px; height: 16px; }
-:is(.lablv, .lvgot, .lvroad) ul > li > :is(.sw, img) { flex: none; width: 24px; height: 24px; margin: 0; }
+:is(.lablv, .lvgot, .lvroad) ul > li > :is(.sw, [data-art]) { flex: none; width: 24px; height: 24px; margin: 0; }
+:is(.lablv, .lvgot, .lvroad) [data-art] > * { display: block; width: 100%; height: 100%; margin: 0; }
 .coin {
   flex: none; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
   background: var(--ink); color: var(--paper); font-style: normal; font-size: 11px; font-weight: 900;

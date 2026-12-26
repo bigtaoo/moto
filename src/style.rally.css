@@ -109,7 +109,7 @@
   .racrates i.crate { margin-top: 14px; }
   .rally:has(.raoffer) { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .ralead:has(.raoffer) { grid-template-columns: 1fr auto; }
-  .ralead:has(.raoffer) > :not(.rahead, .rastate) { grid-column: 1 / -1; }
+  .ralead:has(.raoffer) > :is(.radone, .ranote, .rasay, .raoffer) { grid-column: 1 / -1; }
   .ralead:has(.raoffer) .rahead { justify-content: start; }
   .radone ~ .rasay { display: none; }
   .raoffer { grid-template-columns: repeat(3, minmax(0, 1fr)); }

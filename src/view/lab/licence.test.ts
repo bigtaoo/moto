@@ -47,6 +47,8 @@ vi.mock('../../lab/core/open', () => ({
     return Promise.resolve(true);
   },
 }));
+vi.mock('../patchParts', () => import('../patch.fake'));
+vi.mock('../inTurn', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: () => {
     const body = el();

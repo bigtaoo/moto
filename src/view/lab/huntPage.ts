@@ -38,6 +38,9 @@ import { ROSTER } from '../../sim/config';
 import { icon } from '../icons';
 import { loadRoads } from '../sceneryLoad';
 import { armer } from '../arm';
+import { after as soon } from '../inTurn';
+import { tap } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
 import { pieceTile } from './gearArt';
 import { poster, rail } from './huntArt';
@@ -129,7 +132,7 @@ const roads = (p: Hunt): Promise<void> => loadRoads(BOSSES[bossIn(p.w)].road ===
 export function open(host: Host): void {
   void wayIn(false); // there by the time the button is tapped
   // the late words are another chunk's (src/lab/core/open.ts fetches a page's own)
-  void Promise.all([loadWords('core'), loadLate()]).then(() => show(host, null));
+  void Promise.all([loadWords('core'), loadLate()]).then(() => soon(() => show(host, null)));
 }
 
 function show(host: Host, after: After | null): void {
@@ -171,12 +174,17 @@ function show(host: Host, after: After | null): void {
 
   function draw(): void {
     if (!body) return;
-    body.innerHTML = huntHtml(save, last, after?.done ?? null);
-    if (rows) body.querySelector('.hurows')?.replaceChildren(rows);
+    void patchParts(body, huntHtml(save, last, after?.done ?? null), { lists: '.huinfo', each: wire });
     purse(page.el, save);
+    arm(body.querySelector<HTMLButtonElement>('.hugo'));
+  }
+
+  function wire(): void {
+    if (!body) return;
+    if (rows) body.querySelector('.hurows')?.replaceChildren(rows);
     const go = body.querySelector<HTMLButtonElement>('.hugo');
     if (!go) return;
-    go.onclick = async () => {
+    tap(go, async () => {
       go.disabled = true;
       const [m] = await Promise.all([wayIn(true), roads(huntOf(save))]);
       if (!page.el.isConnected) return; // left while it came
@@ -192,8 +200,8 @@ function show(host: Host, after: After | null): void {
       if (!off) return draw();
       page.close();
       m?.[2].closeLobby();
-    };
-    arm(go);
+    });
   }
-  draw();
+  if (after) draw();
+  else soon(draw); // the page itself is one task, and what is on it the next (X06)
 }

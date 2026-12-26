@@ -1,7 +1,7 @@
 // G12: how the rally's things look: a mod's plate, the eight stages, the repair slips. The weapons are the garage's own
 // pictures, the gear and the crates their departments'; the rest is drawn with the interface's icons.
 
-import { getLang, t } from '../../i18n';
+import { t } from '../../i18n';
 import { wordsOf } from '../../i18n/lab';
 import type { GearKey } from '../../i18n/lab/gear/en.gear';
 import type { RallyKey } from '../../i18n/lab/rally/en.rally';
@@ -15,7 +15,7 @@ import { knackText } from '../../rideText';
 import type { WeaponKind } from '../../sim/config';
 import { icon } from '../icons';
 import { rivals } from '../rivalsLoad';
-import { weaponThumb } from '../thumbs';
+import { most } from './figures';
 import { shy } from './shy';
 
 const w = wordsOf<RallyKey>('rally');
@@ -29,8 +29,8 @@ function weaponName(k: WeaponKind): string {
 
 /** A number of an Add as the player reads it, with its sign: permille as percent, top speed as km/h. */
 export function signed(key: string, n: number): string {
-  const f = new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1, signDisplay: 'always' });
-  return key === 'top' ? `${f.format(n * 0.0036)} ${t('kmh')}` : `${f.format(n / 10)}%`;
+  const f = (x: number): string => most(x, 1, 'always');
+  return key === 'top' ? `${f(n * 0.0036)} ${t('kmh')}` : `${f(n / 10)}%`;
 }
 
 const LINES = [
@@ -56,17 +56,14 @@ export function linesOf(a: Add): { text: string; bad: boolean }[] {
   });
 }
 
-/** A mod's picture, name and what it does. */
-export function face(m: Mod): { pic: string; name: string; does: string } {
+/** A mod's picture, name and what it does. `art`: the picture is ../thumbsLater.ts's to put in. */
+export function face(m: Mod): { pic: string; art?: string; name: string; does: string } {
   const perk = m.add?.perk2;
   if (perk) {
     const k = knackText(perk, rivals()?.talk.gearText()?.perk);
     return { pic: icon('star'), name: k?.[0] ?? '', does: k?.[1] ?? '' };
   }
-  if (m.weapon) {
-    const pic = rivals()?.gear ? weaponThumb(m.weapon) : '';
-    return { pic: pic || icon('bang'), name: weaponName(m.weapon), does: w('armed') };
-  }
+  if (m.weapon) return { pic: icon('bang'), art: `w${m.weapon}`, name: weaponName(m.weapon), does: w('armed') };
   if (m.curse)
     return {
       pic: icon('skull'),
@@ -89,7 +86,7 @@ export function face(m: Mod): { pic: string; name: string; does: string } {
 /** One of the three on offer. */
 export function offerHtml(m: Mod, i: number): string {
   const f = face(m);
-  return `<button class="ramod ${m.curse ? 'curse' : m.kind}" data-mod="${i}"><i class="rapic">${f.pic}</i><b>${f.name}</b><small>${f.does}</small></button>`;
+  return `<button class="ramod ${m.curse ? 'curse' : m.kind}" data-mod="${i}"><i class="rapic"${f.art ? ` data-art="${f.art}"` : ''}>${f.pic}</i><b>${f.name}</b><small>${f.does}</small></button>`;
 }
 
 /** What the run has picked up, small. */

@@ -86,9 +86,10 @@
    The profile's two lines are in style.ui.css. */
 
 /* ---------- small print: solid, at least 12 px ---------- */
-.pbody:is(:has(> .wkban), :has(> .cals), :has(> .trows), :has(> .book)) .ptip { opacity: 1; color: var(--ink); }
-.pbody:is(:has(> .wkban), :has(> .cals), :has(> .trows)) .cuphead { opacity: 1; color: var(--blue); }
-.pbody:is(:has(> .wkban), :has(> .cals), :has(> .trows)) .cuphead small {
+.pbody > :is(.wkban, .cals, .trows) ~ .ptip, .pbody > .book .ptip { opacity: 1; color: var(--ink); }
+.pbody > :is(.wkban, .trkhead) ~ .cuphead, .pbody > .wkban ~ * .cuphead, .pbody > .cuphead:has(~ .cals) { opacity: 1; color: var(--blue); }
+.pbody > :is(.wkban, .trkhead) ~ .cuphead small, .pbody > .wkban ~ * .cuphead small,
+.pbody > .cuphead:has(~ .cals) small {
   opacity: 1; font-size: 12px; color: var(--ink);
 }
 
@@ -107,35 +108,35 @@
    One blue line down the left, a dot on it per row: white ringed in blue ahead, blue with a white tick once
    taken. On the event (goals in order) the next one to reach is a yellow dot: where you are. Always one
    column, so the line is one road and not two. */
-.pbody:has(> .wkban) > .daily { display: flex; flex-direction: column; gap: 0; padding: 0; }
+.pbody > .wkban ~ .daily { display: flex; flex-direction: column; gap: 0; padding: 0; }
 /* each row carries its stretch of road: the first from its dot down, the last down to its dot */
-.pbody:has(> .wkban) > .daily > .dc.wk {
+.pbody > .wkban ~ .daily > .dc.wk {
   position: relative; min-height: 36px; padding: 4px 0 8px 30px;
   background: linear-gradient(var(--blue), var(--blue)) 11px 0 / 4px 100% no-repeat;
 }
-.pbody:has(> .wkban) > .daily > .dc.wk:first-child { background-position: 11px 15px; }
-.pbody:has(> .wkban) > .daily > .dc.wk:last-child { background-size: 4px 15px; }
-.pbody:has(> .wkban) > .daily > .dc.wk:only-child { background: none; }
-.pbody:has(> .wkban) > .daily > .dc.wk::before {
+.pbody > .wkban ~ .daily > .dc.wk:first-child { background-position: 11px 15px; }
+.pbody > .wkban ~ .daily > .dc.wk:last-child { background-size: 4px 15px; }
+.pbody > .wkban ~ .daily > .dc.wk:only-child { background: none; }
+.pbody > .wkban ~ .daily > .dc.wk::before {
   content: ""; position: absolute; left: 4px; top: 6px; width: 18px; height: 18px; box-sizing: border-box;
   border-radius: 50%; background: var(--paper); border: 3px solid var(--blue);
 }
-.pbody:has(> .wkban) > .daily > .dc.done::before {
+.pbody > .wkban ~ .daily > .dc.done::before {
   width: 22px; height: 22px; top: 4px; left: 2px; background: var(--blue); border-color: var(--paper);
   box-shadow: 0 0 0 2px var(--blue);
 }
-.pbody:has(> .wkban) > .daily > .dc.done::after {
+.pbody > .wkban ~ .daily > .dc.done::after {
   content: ""; position: absolute; left: 10px; top: 8px; width: 5px; height: 10px; border: solid var(--paper);
   border-width: 0 3px 3px 0; transform: rotate(45deg);
 }
 .evpage .daily > .dc.wk:not(.done):is(:first-child, .done + *)::before {
   background: var(--yellow); border-color: var(--ink);
 }
-.pbody:has(> .wkban) > .daily > .dc.done span { opacity: 1; text-decoration: none; }
-.pbody:has(> .wkban) > .daily > .dc.wk > small { font-size: 12px; opacity: 1; font-weight: 700; color: var(--green); }
-.pbody:has(> .wkban) > .daily .bar { background: var(--panel); box-shadow: inset 0 0 0 1px var(--ink); }
-.pbody:has(> .wkban) > .daily .bar > i { background: var(--blue); }
-.pbody:has(> .wkban) > .daily .x2 { min-height: 44px; }
+.pbody > .wkban ~ .daily > .dc.done span { opacity: 1; text-decoration: none; }
+.pbody > .wkban ~ .daily > .dc.wk > small { font-size: 12px; opacity: 1; font-weight: 700; color: var(--green); }
+.pbody > .wkban ~ .daily .bar { background: var(--panel); box-shadow: inset 0 0 0 1px var(--ink); }
+.pbody > .wkban ~ .daily .bar > i { background: var(--blue); }
+.pbody > .wkban ~ .daily .x2 { min-height: 44px; }
 .wkprize small, .wkprize em { font-size: 12px; opacity: 1; }
 
 /* ---------- the route: the track's thirty tiers ----------

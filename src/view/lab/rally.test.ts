@@ -35,7 +35,7 @@ vi.mock('../../meta', async (real) => ({
   ...(await real<typeof import('../../meta')>()),
   storeSave: (s: Save) => h.stored.push(JSON.stringify(s)),
 }));
-vi.mock('../thumbs', () => ({ rideThumb: () => '', weaponThumb: () => '' }));
+vi.mock('../thumbsLater', () => ({ fill: () => {} }));
 vi.mock('../rivalsLoad', () => ({ rivals: () => null, loadRivals: () => Promise.resolve() }));
 vi.mock('./lobbyPage', () => ({ closeLobby: () => {} }));
 vi.mock('./rows', () => ({ makeRows: () => ({}) }));
@@ -50,6 +50,9 @@ vi.mock('../arm', () => ({
 /** Its own test is ./sure.test.ts: here the second tap is the one that does it. */
 let asked = 0;
 vi.mock('./sure', () => ({ sure: () => ++asked % 2 === 0 }));
+vi.mock('../inTurn', () => import('../patch.fake'));
+vi.mock('../patch', () => import('../patch.fake'));
+vi.mock('../patchParts', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({ openPage: () => h.page }));
 
 interface Button {

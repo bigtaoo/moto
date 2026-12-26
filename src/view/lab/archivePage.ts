@@ -10,9 +10,11 @@ import { giftAt, TITLE_AT, XP } from '../../lab/archive/road';
 import { claim } from '../../lab/archive/rules';
 import type { Host, LabSave } from '../../lab/core/dept';
 import { classOf } from '../../lab/core/price';
-import { keepFocus, patch, taps } from '../patch';
+import { keepFocus, taps } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
 import { gearLoad } from '../talk';
+import { fill } from '../thumbsLater';
 import { bar, giftLines, lines, lootLines, w } from './archiveLoot';
 import { levelTitle } from './playerTitle';
 
@@ -58,7 +60,7 @@ export function open(host: Host): void {
   if (!at) return;
   let got: Loot | null = null;
   const draw = (): void => {
-    patch(at, body(save, got));
+    void patchParts(at, body(save, got), { lists: '.lvroad' }).then(() => fill(at, 0));
   };
   taps(at, {
     '.lvclaim': () => {

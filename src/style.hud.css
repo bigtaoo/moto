@@ -265,10 +265,11 @@
 #app:not(.racing) #hud:not(.cine) { visibility: hidden; }
 /* Same one level up: a card over a running race (pause, how-to) left the HUD around its edges --
    the cash pill came out sliced by the card's right border. Any open card hides it. */
-#app:has(.overlay:not(.hidden)) #hud:not(.cine) { visibility: hidden; }
+/* No `:has()` on what holds the pages: a tap in one of them would style half the game again (X06, css.test.ts). */
+.overlay:not(.hidden) ~ #hud:not(.cine), #hud:not(.cine):has(~ .overlay:not(.hidden)) { visibility: hidden; }
 /* The sound key floats above the cards (z 20) and landed on whatever was in their top right -- a
    daily star, a ride in the garage strip, untappable under it. The cards carry their own switch. */
-#app:has(.overlay:not(.hidden)) .mutebtn, #app:has(.lcard) .mutebtn { display: none; }
+.overlay:not(.hidden) ~ .mutebtn, .mutebtn:has(~ .overlay:not(.hidden)), .mutebtn:has(~ .launch .lcard) { display: none; }
 #hud.away { display: none; }
 .replaytag {
   position: absolute; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); opacity: 0; pointer-events: none;

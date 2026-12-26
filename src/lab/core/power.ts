@@ -26,6 +26,13 @@ export function powerOf(t: Total, cls: number): number {
 export const power = (lab: Lab, save: Save, now: number, more: Adds = {}): number =>
   powerOf(total([...lab.adds(save, now).map((a) => a.add), more]), classOf(save));
 
+/** The power now, and with `more` on top: what a page says next to a price. The departments are asked once (X06). */
+export function powers(lab: Lab, save: Save, now: number, more: Adds): [was: number, will: number] {
+  const adds: Adds[] = lab.adds(save, now).map((a) => a.add);
+  const cls = classOf(save);
+  return [powerOf(total(adds), cls), powerOf(total([...adds, more]), cls)];
+}
+
 /** Recommended is a little under level: there the bot is on the podium about every other race. */
 export const LEVEL = 0.95;
 

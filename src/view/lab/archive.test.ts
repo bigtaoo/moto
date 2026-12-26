@@ -9,7 +9,7 @@ const h = vi.hoisted(() => ({ body: null as unknown, button: null as unknown, na
 vi.mock('../patch', () => import('../patch.fake'));
 vi.mock('../../funnel', () => ({ event: () => {} }));
 vi.mock('../lookArt', () => ({
-  lookArt: () => '<img alt="">',
+  lookPlace: () => '<span data-art="hparty"></span>',
   lookName: (k: string, i: number) => `${k} ${i}`,
 }));
 vi.mock('../talk', () => ({
@@ -19,6 +19,8 @@ vi.mock('../talk', () => ({
     return Promise.resolve(null);
   },
 }));
+vi.mock('../thumbsLater', () => ({ fill: () => {} }));
+vi.mock('../patchParts', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: () => ({ el: { classList: { add: () => {} }, querySelector: () => h.body }, close: () => {} }),
 }));

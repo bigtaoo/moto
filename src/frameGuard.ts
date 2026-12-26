@@ -6,6 +6,10 @@
 /** Frames in a row that threw before the game gives up: half a second at 60 fps. */
 export const CRASH_FRAMES = 30;
 
+/** X06, both put here by src/view/drawn.ts once there has been a page: `skip` says at the head of a frame that it is not
+ *  the scene's, and `drawn` is told of what is drawn from outside the view (src/lab/core/around.ts). */
+export const turns: { skip?: () => boolean; drawn?: () => void } = {};
+
 export interface FrameGuard {
   /** Throws caught so far in the current streak. */
   readonly streak: number;
@@ -27,7 +31,7 @@ export function guardFrames(
     if (state.stopped) return;
     raf(frame);
     try {
-      step(now);
+      if (!turns.skip?.()) step(now);
       state.streak = 0;
     } catch (e) {
       if (state.streak++ === 0) {

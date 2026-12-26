@@ -70,3 +70,6 @@
   .modspage .mdnums { margin-top: 0; }
   .modspage .mdtiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+
+/* X06: layers of their own (style.labpage.css) */
+:is(.mdbench, .mdshelf, .mdtiles) { will-change: transform; }

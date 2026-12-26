@@ -32,7 +32,7 @@
 @keyframes lfade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes lpop { 0% { opacity: 1; transform: translate(-50%, 0) scale(1.3); } 100% { opacity: 0; transform: translate(-50%, -50px) scale(1); } }
 /* the launch card is the race card's case: its own HUD (distance, meter, the X) steps out behind it */
-.launch:has(.lcard) > :not(.lcard) { visibility: hidden; }
+.launch:has(.lcard) > :is(.lx, .lhud, .lmeter, .lhint, .ljudge, .lpop) { visibility: hidden; }
 .lcard { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 32px); max-width: 340px; }
 .lcard .st { margin-top: 4px; }
 .lbest { margin: 10px 0 0; font-weight: 800; }

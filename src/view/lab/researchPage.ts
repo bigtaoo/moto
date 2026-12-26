@@ -3,7 +3,7 @@
 // it costs. A line ends with the one thing the next layer waits for. The rules are in src/lab/research/.
 
 import '../../style.research.css';
-import { getLang, money, num, t } from '../../i18n';
+import { money, num, t } from '../../i18n';
 import { className, coreWord, wordsOf } from '../../i18n/lab';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { ResearchKey } from '../../i18n/lab/research/en.research';
@@ -36,15 +36,16 @@ import {
 import type { Save } from '../../meta';
 import { LAB_TOP } from '../../sim/classes';
 import { deptIcon } from './deptIcons';
+import { one } from './figures';
 import { icon, type IconName } from '../icons';
-import { focusOn, patch, taps } from '../patch';
+import { focusOn, taps } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
 import { bulkHtml, bulkOf } from './bulk';
 
 const w = wordsOf<ResearchKey>('research');
 const ICON: Record<Line, IconName> = { structure: 'user', drive: 'up', strike: 'burst', business: 'bag' };
 
-const one = (n: number): string => new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1 }).format(n);
 const pct = (n: number): string => `+${one(n / 10)}%`;
 const kmh = (n: number): string => `+${one((n / 1000) * 3.6)}`;
 
@@ -174,15 +175,15 @@ export function open(host: Host): void {
   page.el.classList.add('respage');
   const body = page.el.querySelector<HTMLElement>('.pbody');
   if (!body) return;
-  const draw = (): void => {
-    patch(body, bodyHtml(save));
+  const draw = (first = ''): void => {
+    void patchParts(body, bodyHtml(save), { lists: '.rslines', first });
   };
   /** Buy the next `n` levels of what `d` names. */
   const did = ({ line, layer }: DOMStringMap, n: number): boolean => {
     const at = line as Line;
     if (!(Number(layer) > LAYERS ? buyBasic(save, at, n) : buy(save, at, Number(layer), n))) return false;
     host.changed();
-    draw();
+    draw(`[data-line="${line}"]`);
     return true;
   };
   taps(body, {

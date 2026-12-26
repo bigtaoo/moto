@@ -27,9 +27,12 @@ import {
 } from '../../lab/sponsor/terms';
 import { SPONSOR_HATS, SPONSOR_PAINTS } from '../../wardrobe';
 import { icon } from '../icons';
-import { lookArt, lookName } from '../lookArt';
-import { keepFocus, patch, taps } from '../patch';
+import { lookName, lookPlace } from '../lookArt';
+import { keepFocus, taps } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
+import { soon } from '../inTurn';
+import { fill } from '../thumbsLater';
 import { adOpen, noAd, offer, watch } from './labAd';
 import { short } from './short';
 import { extraText, goalText, mark, spbar, w } from './sponsorArt';
@@ -66,9 +69,9 @@ function gift(s: number, lv: number): string {
   if (lv >= TOP_REP) return `<span class="spface">${icon('star')} ${w('face', { name: NAMES[s] })}</span>`;
   const [at, art, name] =
     lv < REP_GIFT.paint
-      ? [REP_GIFT.paint, lookArt({ k: 'paint', i: SPONSOR_PAINTS[s] }), lookName('paint', SPONSOR_PAINTS[s])]
+      ? [REP_GIFT.paint, lookPlace({ k: 'paint', i: SPONSOR_PAINTS[s] }), lookName('paint', SPONSOR_PAINTS[s])]
       : lv < REP_GIFT.hat
-        ? [REP_GIFT.hat, lookArt({ k: 'hat', i: SPONSOR_HATS[s] }), lookName('hat', SPONSOR_HATS[s])]
+        ? [REP_GIFT.hat, lookPlace({ k: 'hat', i: SPONSOR_HATS[s] }), lookName('hat', SPONSOR_HATS[s])]
         : [REP_GIFT.title, icon('star'), w('face', { name: NAMES[s] })];
   return `<span class="spgift"><b>${num(at)}</b>${art}<span>${name}</span></span>`;
 }
@@ -102,9 +105,12 @@ export function open(host: Host): void {
   const at = page.el.querySelector<HTMLElement>('.pbody');
   if (!at) return;
   let up = false;
-  const draw = (): void => {
-    patch(at, body(save));
-    wirePurse(at, host, draw);
+  const draw = (first = ''): void => {
+    void patchParts(at, body(save), {
+      lists: '.spcards, .spboard',
+      first,
+      each: () => wirePurse(at, host, () => draw()),
+    }).then(() => fill(at, 0));
     // what was taken is gone, with the button that took it; a contract swapped leaves its button to the next one
     if (up) keepFocus(page.el, '[data-swap]', '.back');
     up = true;
@@ -112,7 +118,7 @@ export function open(host: Host): void {
   const swapped = (ok: boolean): void => {
     if (ok) cue('coin');
     host.changed();
-    draw();
+    soon(() => draw('[data-swap]'));
   };
   taps(at, {
     '[data-free]': (b) => {
@@ -123,5 +129,5 @@ export function open(host: Host): void {
       if (sure(b, money(swapCost(save, boardAt(save, gameNow()))))) swapped(swapDeal(save, b.dataset.swap as DealKind));
     },
   });
-  draw();
+  soon(draw);
 }

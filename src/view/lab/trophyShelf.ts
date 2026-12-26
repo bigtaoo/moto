@@ -2,8 +2,13 @@
 // (../toon.ts). It has a WebGL context of its own, for as long as the page is up: nothing here is shared with the
 // race, so closing it frees all of it. It is drawn when something changed and not otherwise -- the trophies drop
 // in, one that is tapped turns once, and between those there is no frame asked for.
+// X06: it is made a step a frame (the context, each trophy, the shaders), so that no one of them holds a tap up; until
+// it has been drawn whole the page keeps the flat shelf it has.
 
 import * as THREE from 'three';
+import { drawn } from '../drawn';
+import { mark, once, whenFree } from '../gpuFree';
+import { after } from '../inTurn';
 import { reached, TROPHY_AT } from '../../lab/trophy/table';
 import { isSoftware } from '../quality';
 import { ball, rbox } from '../rider';
@@ -107,30 +112,55 @@ interface Move {
 const height = (t: number): number => (t < 0.6 ? 1.1 * (1 - (t / 0.6) ** 2) : 0.4 * (t - 0.6) * (1 - t) * 4);
 const ease = (t: number): number => t * t * (3 - 2 * t);
 
+const ratio = (): number => Math.min(2, window.devicePixelRatio || 1);
+
+/** A canvas with its context on it, which costs as much as the renderer: a task of its own, before `mount` (X06). */
+export type Bare = { canvas: HTMLCanvasElement; context: WebGL2RenderingContext };
+export function bare(at: HTMLElement): Bare | null {
+  const canvas = document.createElement('canvas');
+  // the size `resize` will ask for: to size it later is one more wait for the graphics card
+  canvas.width = Math.floor(at.clientWidth * ratio());
+  canvas.height = Math.floor(at.clientHeight * ratio());
+  const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
+  return context && { canvas, context };
+}
+
 /**
- * Put the shelf into `at`. Returns what takes it down again, or null where there is no WebGL to draw it with (or only
- * a processor pretending: `soft` lets that through, for the screenshots). `lost` is called if the browser takes the
- * context away.
+ * Put the shelf into `at`, in place of what is there once it can be drawn. Returns what takes it down again, or null
+ * where there is no WebGL to draw it with (or only a processor pretending: `soft` lets that through, for the
+ * screenshots). `lost` is called if the browser takes the context away.
  */
-export function mount(at: HTMLElement, lv: number, soft: boolean, lost: () => void): (() => void) | null {
+export function mount(
+  at: HTMLElement,
+  lv: number,
+  soft: boolean,
+  lost: () => void,
+  on: Bare | null = null,
+): (() => void) | null {
   let gl: THREE.WebGLRenderer;
   try {
-    gl = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, ...on });
   } catch {
     return null;
   }
+  const ctx = gl.getContext() as WebGL2RenderingContext;
   const free = (): void => {
     gl.dispose();
-    gl.forceContextLoss();
-    gl.domElement.remove();
+    // to give the context back is to wait for all that was asked of it
+    once(mark(ctx), () => {
+      gl.forceContextLoss();
+      gl.domElement.remove();
+    });
   };
-  const ctx = gl.getContext();
   const info = ctx.getExtension('WEBGL_debug_renderer_info');
   if (!soft && isSoftware(String(ctx.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : ctx.RENDERER) ?? ''))) {
     free();
     return null;
   }
-  gl.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  // the first drawing asks for this one, and to be told is to wait for the graphics card: here it is free
+  ctx.getExtension('EXT_texture_filter_anisotropic');
+  gl.setPixelRatio(ratio());
+  gl.debug.checkShaderErrors = import.meta.env.DEV; // to ask for them is to wait for the graphics card
   const scene = new THREE.Scene();
   const sun = new THREE.DirectionalLight(0xffffff, 2.2);
   sun.position.set(3, 5, 4);
@@ -140,19 +170,12 @@ export function mount(at: HTMLElement, lv: number, soft: boolean, lost: () => vo
   ramp.needsUpdate = true;
   const mat = toonMaterial({ vertexColors: true, gradientMap: ramp });
   const got = reached(TROPHY_AT, lv);
-  const all = TROPHIES.map((_, i) => {
-    const m = new THREE.Mesh(build(i, i < got), mat);
-    m.position.x = (i - (TROPHIES.length - 1) / 2) * GAP;
-    m.rotation.y = -0.25;
-    scene.add(m);
-    return m;
-  });
+  const all: THREE.Mesh[] = [];
   const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 100);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const moves: (Move | null)[] = all.map((_, i) =>
-    calm || i >= got ? null : { from: performance.now() + i * STAGGER, span: DROP, turn: false },
-  );
+  const moves: (Move | null)[] = TROPHIES.map(() => null);
   let frame = 0;
+  let up = false;
   let down = false;
 
   const stop = (): void => {
@@ -160,11 +183,14 @@ export function mount(at: HTMLElement, lv: number, soft: boolean, lost: () => vo
     down = true;
     cancelAnimationFrame(frame);
     size.disconnect();
-    for (const m of all) m.geometry.dispose();
-    mat.dispose();
-    ramp.dispose();
     gl.domElement.removeEventListener('webglcontextlost', gone);
-    free();
+    // not in the tap that closes the page
+    whenFree(() => {
+      for (const m of all) m.geometry.dispose();
+      mat.dispose();
+      ramp.dispose();
+      free();
+    });
   };
   const gone = (): void => {
     stop();
@@ -191,10 +217,10 @@ export function mount(at: HTMLElement, lv: number, soft: boolean, lost: () => vo
     if (moves.some(Boolean)) ask();
   };
   const ask = (): void => {
-    if (!frame && !down) frame = requestAnimationFrame(draw);
+    if (up && !frame && !down) frame = requestAnimationFrame(draw);
   };
   /** The five fill the width, whatever the box's shape. */
-  const fit = (): void => {
+  const resize = (): void => {
     const { clientWidth: x, clientHeight: y } = at;
     if (!x || !y) return;
     gl.setSize(x, y, false);
@@ -206,7 +232,7 @@ export function mount(at: HTMLElement, lv: number, soft: boolean, lost: () => vo
     cam.updateProjectionMatrix();
     ask();
   };
-  const size = new ResizeObserver(fit);
+  const size = new ResizeObserver(resize);
   gl.domElement.addEventListener('webglcontextlost', gone);
   gl.domElement.addEventListener('click', (e) => {
     const r = gl.domElement.getBoundingClientRect();
@@ -215,7 +241,40 @@ export function mount(at: HTMLElement, lv: number, soft: boolean, lost: () => vo
     moves[i] = { from: performance.now(), span: TURN, turn: true };
     ask();
   });
-  at.append(gl.domElement);
-  size.observe(at);
+  /** One more trophy, or after the last the shaders for them all; then the shelf is there and they drop in. */
+  const make = (): void => {
+    if (down) return;
+    if (!at.isConnected) return stop();
+    const i = all.length;
+    if (i < TROPHIES.length) {
+      const m = new THREE.Mesh(build(i, i < got), mat);
+      m.position.x = (i - (TROPHIES.length - 1) / 2) * GAP;
+      m.rotation.y = -0.25;
+      scene.add(m);
+      all.push(m);
+      after(make); // a task of its own: the scene may be drawn in the next frame
+      return;
+    }
+    const show = (): void => {
+      if (down) return;
+      if (!at.isConnected) return stop();
+      up = true;
+      const now = performance.now();
+      if (!calm) for (let k = 0; k < got; k++) moves[k] = { from: now + k * STAGGER, span: DROP, turn: false };
+      at.replaceChildren(gl.domElement);
+      size.observe(at);
+      drawn(); // the first of its frames is the long one: the scene leaves that to it
+    };
+    // drawn once where nobody sees it: the models go to the graphics card then, and not in the page's frame
+    const unseen = (): void => {
+      if (down) return;
+      resize();
+      gl.render(scene, cam);
+      once(mark(ctx), show);
+    };
+    // the shaders are asked what is in them at the first drawing, so not before they can answer
+    void gl.compileAsync(scene, cam).then(() => once(mark(ctx), unseen));
+  };
+  after(make);
   return stop;
 }

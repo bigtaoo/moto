@@ -46,6 +46,15 @@ async function round(sel, n, first) {
   // the smoke's shim steps `performance.now` by hand: an event is stamped by the browser itself
   const clock = () => new Event('t').timeStamp;
   const rest = () => new Promise((r) => setTimeout(r, 30));
+  // a page answers a tap in a task of its own (X06, src/view/patch.ts): here at once, for the time it takes
+  const press = (b) => {
+    const real = window.setTimeout;
+    const put = [];
+    window.setTimeout = (f, ms, ...a) => (ms ? real(f, ms, ...a) : put.push(() => f(...a)));
+    b.click();
+    window.setTimeout = real;
+    for (const f of put) f();
+  };
   const script = [];
   const layout = [];
   const nodes = [];
@@ -63,7 +72,7 @@ async function round(sel, n, first) {
     });
     seen.observe(page(), { childList: true, subtree: true });
     let t = clock();
-    b.click();
+    press(b);
     let took = clock() - t;
     if (b.isConnected && b.classList.contains('sure')) {
       await new Promise((r) => setTimeout(r, 450));
@@ -72,7 +81,7 @@ async function round(sel, n, first) {
       const now = performance.now;
       const say = (value) => Object.defineProperty(performance, 'now', { value, configurable: true });
       say(() => now.call(performance) + 1000);
-      b.click();
+      press(b);
       say(now);
       took += clock() - t;
     }

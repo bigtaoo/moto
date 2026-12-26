@@ -41,6 +41,7 @@ import { PAINTS } from '../../shop';
 import { TIERS } from '../../sim/ladder';
 import { sfx } from '../audio';
 import { icon } from '../icons';
+import { soon } from '../inTurn';
 import { keepFocus, patch, taps } from '../patch';
 import { openPage } from '../subpage';
 import { deptIcon } from './deptIcons';
@@ -214,7 +215,7 @@ export function open(host: Host): void {
       ceremony(host.app, save, p);
     },
   });
-  draw();
+  soon(draw); // the page itself is one task, and what is on it the next (X06)
 }
 
 /** One class up: the new plate stamps down over the old one, then what came with it lands line by line, and what

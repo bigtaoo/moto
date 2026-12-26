@@ -39,9 +39,12 @@ import { loadNote, noteOff } from '../loadNote';
 import { icon } from '../icons';
 import { scrollHint } from '../scrollHint';
 import { storeSeen } from '../storeSeen';
+import { drawn } from '../drawn';
+import { soon } from '../inTurn';
 import { openPage } from '../subpage';
 import { wireCard, type TitleCardActions } from '../titleCard';
 import { deptIcon } from './deptIcons';
+import { letters } from './letters';
 import { marks, nextDoor, nextLine } from './lobbyNext';
 import { moreParts } from './lobbyParts';
 import { newsDoor } from './newsDoor';
@@ -135,6 +138,10 @@ function wire(body: HTMLElement, save: Save, on: TitleCardActions, redraw: () =>
     };
   }
   wireBoard(body, on.app);
+}
+
+/** Each department's plate opens it. */
+function wireDepts(body: HTMLElement, save: Save, on: TitleCardActions, redraw: () => void): void {
   for (const b of body.querySelectorAll<HTMLButtonElement>('.dept'))
     b.onclick = () => {
       const id = b.dataset.dept as Shell['id'];
@@ -147,7 +154,8 @@ function wire(body: HTMLElement, save: Save, on: TitleCardActions, redraw: () =>
     };
 }
 
-/** The lobby's own line, then the departments', over the plates. */
+/** The lobby's own line, then the departments', over the plates: each in a task of its own (X06). What stood in their
+ *  places before stays there meanwhile. */
 function fillStrips(body: HTMLElement, l: Lab, save: Save, on: TitleCardActions, redraw: () => void): void {
   const box = body.querySelector('.labstrips');
   const host: Host = {
@@ -157,17 +165,30 @@ function fillStrips(body: HTMLElement, l: Lab, save: Save, on: TitleCardActions,
     go: (id) => void openDept(id, save, on.app, redraw),
   };
   const slot = body.querySelector('.labnext');
-  void nextLine(l, host, gameNow()).then((el) => el && slot?.replaceChildren(el));
-  for (const { id } of l.doors(save, gameNow()))
-    try {
-      const el = strips.get(id)?.strip(host);
-      if (el) box?.append(el);
-    } catch (e) {
-      // reported by the window's handler (src/errorReport.ts); the lobby stands without that line
-      queueMicrotask(() => {
-        throw e;
+  soon(() => {
+    if (!slot?.isConnected) return;
+    const lines: HTMLElement[] = [];
+    for (const { id } of l.doors(save, gameNow()))
+      try {
+        const el = strips.get(id)?.strip(host);
+        if (el) lines.push(el);
+      } catch (e) {
+        // reported by the window's handler (src/errorReport.ts); the lobby stands without that line
+        queueMicrotask(() => {
+          throw e;
+        });
+      }
+    box?.replaceChildren(...lines);
+    drawn();
+    soon(() => {
+      if (!slot.isConnected) return;
+      void nextLine(l, host, gameNow()).then((el) => {
+        slot.replaceChildren(...(el ? [el] : []));
+        drawn();
+        letters(body);
       });
-    }
+    });
+  });
 }
 
 /** X04: with the clock held (src/clock.ts) the Race sign's one line says what lets it go, in place of the race
@@ -189,13 +210,42 @@ export function refillLobby(save: Save, on: TitleCardActions, redraw: () => void
   }
   const body = open.el.querySelector<HTMLElement>('.pbody');
   if (!body) return;
+  const root = body.querySelector<HTMLElement>('.morebody') ?? document.createElement('div');
+  root.className = 'morebody';
+  if (!root.isConnected) body.replaceChildren(root);
+  if (!lab) return void drawMore(root, save, on, redraw);
+  const l = lab;
+  // X06: the departments first and the rest a task later, each laid out on its own; what stood there stays meanwhile
+  const were = stood(root, ['.labnext', '.labstrips']);
+  root.querySelector('.depts')?.remove();
+  root.insertAdjacentHTML('afterbegin', deptParts(l, save));
+  if (ready) were(root);
+  wireDepts(root, save, on, redraw);
+  drawn();
+  soon(() => {
+    if (!root.isConnected) return;
+    drawMore(root, save, on, redraw);
+    newsDoor(body, save, on, redraw); // P15
+    if (ready) soon(() => root.isConnected && fillStrips(root, l, save, on, redraw));
+  });
+}
+
+/** What stands in the places `at` now; the answer puts it back there after they were written again. */
+function stood(root: HTMLElement, at: string[]): (root: HTMLElement) => void {
+  const were = at.map((s) => [s, [...(root.querySelector(s)?.childNodes ?? [])]] as const);
+  return (to) => were.forEach(([s, was]) => to.querySelector(s)?.append(...was));
+}
+
+/** The lower part of the page: what the More page held. */
+function drawMore(root: HTMLElement, save: Save, on: TitleCardActions, redraw: () => void): void {
   const ad = adUp(save);
-  body.innerHTML = `<div class="morebody">${lab ? deptParts(lab, save) : ''}${moreParts(save, ad)}</div>`;
+  const were = stood(root, ['.liveslot', '.trkslot']);
+  for (const g of root.querySelectorAll(':scope > .grp:not(.depts)')) g.remove();
+  root.insertAdjacentHTML('beforeend', moreParts(save, ad));
+  were(root);
   if (ad) tele.adOffer('streak_double');
-  if (lab && ready) fillStrips(body, lab, save, on, redraw);
-  if (lab) newsDoor(body, save, on, redraw); // P15
-  wire(body, save, on, redraw);
-  fillLive(body, save, {
+  wire(root, save, on, redraw);
+  fillLive(root, save, {
     app: on.app,
     onTitle: on.onTitle,
     ride: (f) => {
@@ -204,10 +254,11 @@ export function refillLobby(save: Save, on: TitleCardActions, redraw: () => void
     },
     redraw,
   });
-  fillMp(body, () => {
+  fillMp(root, () => {
     closeLobby();
     on.online();
   });
+  drawn();
 }
 
 /** The lab's rules, words and strips, when it is open to this save, all at once. */

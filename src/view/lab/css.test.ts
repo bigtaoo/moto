@@ -34,6 +34,15 @@ function weight(sel: string): [number, number, number] {
 }
 const heavier = (a: number[], b: number[]): number => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
+/** Every selector of the game's stylesheets. */
+const selectors = (): string[] =>
+  readdirSync('src')
+    .filter((f) => /^style\..*css$|^style\.css$/.test(f))
+    .flatMap((f) => {
+      const css = readFileSync(`src/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      return [...css.matchAll(/([^{}]+)\{/g)].flatMap(([, sel]) => sel.split(/,(?![^(]*\))/).map((s) => s.trim()));
+    });
+
 describe('department stylesheets', () => {
   it('a department’s name on the results card is as tall as a finger wants (X03, 6)', () => {
     const rule = /\.labnew button \{([^}]*)\}/.exec(readFileSync('src/style.lab.css', 'utf8'))?.[1] ?? '';
@@ -64,6 +73,24 @@ describe('department stylesheets', () => {
         heavier(weight(r.sel), w) >= 0,
     );
     expect(over).toEqual([]);
+  });
+
+  // X06: the browser keeps one list of what to style again for all `:has()` rules together. With a `*` or a lone `:not()`
+  // under one of them that list is everything, and a tap on any page styled the whole game anew: 40 ms at 4x
+  it('what stands under a `:has()` is named: never `*` or only `:not()`', () => {
+    const any = selectors().filter((s) => /:has\(.*[\s>+~](\*|:not\([^()]*\))(::?[a-z-]+)?$/.test(s));
+    expect(any).toEqual([]);
+  });
+
+  // X06: and what holds a page is never asked about on behalf of something in it: every tap on the page puts something
+  // in or takes it out, and the browser then styles whatever any `:has()` rule names, 150 to 200 elements of it
+  it('no page is asked what it `:has()` for the sake of what is in it', () => {
+    const asks = selectors().filter(
+      (s) =>
+        /(#app|\.overlay|\.card|\.pbody|\.ghead)[^\s>+~]*:has\((?:[^()]|\([^()]*\))*\)\)*\s*[\s>+~]\s*[^\s]/.test(s) &&
+        !/^(\.licpage|\.bkpage|#results|#garage)/.test(s),
+    );
+    expect(asks).toEqual(['#app > .overlay:has(~ .subpage) > .card']); // about its neighbours, not what is in it
   });
 
   it('no class of a department is dressed by another stylesheet too', () => {

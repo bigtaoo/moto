@@ -48,7 +48,8 @@
 .spcard.shut > .spmark { filter: grayscale(1); }
 .spgift, .spface { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; }
 .spgift > b { flex: none; display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 12px; }
-.spgift > :is(.sw, img) { flex: none; width: 24px; height: 24px; margin: 0; }
+.spgift > :is(.sw, [data-art]) { flex: none; width: 24px; height: 24px; margin: 0; }
+.spgift > [data-art] > * { display: block; width: 100%; height: 100%; margin: 0; }
 .spface { padding: 3px 8px; border-radius: 8px; background: var(--yellow); justify-self: start; }
 
 /* the results card */

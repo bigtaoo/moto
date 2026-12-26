@@ -10,8 +10,16 @@ const gl = vi.hoisted(() => ({
   freed: [] as string[],
   scene: null as unknown,
 }));
+vi.mock('../gpuFree', () => ({
+  mark: () => () => true,
+  once: (_: unknown, f: () => void) => f(),
+  whenFree: (f: () => void) => f(),
+}));
+vi.mock('../drawn', () => ({ drawn: () => {} }));
+vi.mock('../inTurn', () => ({ after: (f: () => void) => void requestAnimationFrame(f) }));
 vi.mock('three', async (real) => {
   class WebGLRenderer {
+    debug = {};
     domElement = new Canvas();
     constructor() {
       if (!gl.works) throw new Error('no WebGL');
@@ -19,6 +27,9 @@ vi.mock('three', async (real) => {
     getContext = () => ({ getExtension: () => null, getParameter: () => gl.name, RENDERER: 1 });
     setPixelRatio(): void {}
     setSize(): void {}
+    /** The shaders are ready at once here. */
+    // biome-ignore lint/suspicious/noThenProperty: a promise that does not wait, so a test can count frames
+    compileAsync = () => ({ then: (f: () => void) => f() });
     render(scene: unknown): void {
       gl.scene = scene;
       gl.draws++;
@@ -85,7 +96,7 @@ const box = () => {
   const at = { clientWidth: 500, clientHeight: 130, isConnected: true, canvas: null as Canvas | null };
   return {
     ...at,
-    append: (c: Canvas) => (at.canvas = c),
+    replaceChildren: (c: Canvas) => (at.canvas = c),
     get canvas() {
       return at.canvas;
     },
@@ -104,6 +115,29 @@ beforeEach(() => {
 });
 
 describe('the shelf', () => {
+  it('is made a trophy a frame, and takes the place of the flat one only when it is whole (X06)', () => {
+    const { at, stop } = put(50);
+    const drawn = gl.draws;
+    for (let i = 0; i < 5; i++) {
+      expect(frames).toHaveLength(1);
+      frames.shift()?.(now);
+      expect(at.canvas).toBeNull();
+    }
+    expect(gl.draws).toBe(drawn);
+    frames.shift()?.(now);
+    expect(at.canvas).not.toBeNull();
+    stop?.();
+  });
+
+  it('lets go of a shelf that is only half made', () => {
+    const { at, stop } = put(50);
+    for (let i = 0; i < 3; i++) frames.shift()?.(now);
+    stop?.();
+    expect(gl.freed.sort()).toEqual(['canvas', 'context', 'observer', 'renderer']);
+    expect(settle()).toBe(0);
+    expect(at.canvas).toBeNull();
+  });
+
   it('draws while a trophy moves and then stops asking for frames', () => {
     const { at, stop } = put(20);
     expect(settle()).toBeLessThan(60);
@@ -142,6 +176,7 @@ describe('the shelf', () => {
     expect(gl.freed).toContain('context');
     const lost = vi.fn();
     const b = put(50, lost);
+    settle();
     b.at.canvas?.heard.webglcontextlost({ clientX: 0 });
     expect(lost).toHaveBeenCalledOnce();
     expect(settle()).toBe(0);

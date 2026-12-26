@@ -83,6 +83,7 @@ function asking() {
 }
 
 async function shot(name) {
+  if (!(await c.whole())) step(`${name}: all of it is there`, false, 'never at rest'); // the pictures come last (X06)
   const { data } = await b.cdp('Page.captureScreenshot', { format: 'png', fromSurface: true });
   writeFileSync(join(OUT, `${at}_${name}.png`), Buffer.from(data, 'base64'));
 }
@@ -104,12 +105,23 @@ async function open(id, sel) {
   return up;
 }
 
+/** `n` frames one by one, with room for what each of them puts off to a task of its own. */
+async function frames(n) {
+  for (let i = 0; i < n; i++) {
+    await c.beats(1);
+    await sleep(10);
+  }
+}
+
 /** The gear's page, on a piece with a line to draw again: it opens on the lowest worn, which may have none. */
 async function gear() {
   if (!(await open('gear', '.gepiece, [data-at]'))) return false;
+  await frames(20); // its parts come one to a frame (X06), the bag last
   const n = await b.evaluate(`(${PAGE}).querySelectorAll('[data-at]').length`);
-  for (let i = 0; i < n && !(await b.evaluate(HAS(ROLL))); i++)
+  for (let i = 0; i < n && !(await b.evaluate(HAS(ROLL))); i++) {
     await b.evaluate(`(${PAGE}).querySelectorAll('[data-at]')[${i}].click()`);
+    await frames(8); // it is drawn over several frames (X06)
+  }
   const has = await b.evaluate(HAS(ROLL));
   step('gear: a line to draw again', has, 'on no piece');
   return has;
@@ -200,7 +212,8 @@ async function several() {
     // the five stars bought, the plates come with both buttons, each with less room
     const both = '.labbulk button:nth-last-child(2)';
     if (id !== 'mods') continue;
-    step('mods: both buttons', await b.evaluate(HAS(both)), 'only one');
+    // the page is drawn a part to a frame (X06)
+    step('mods: both buttons', await c.until(HAS(both), { tries: 20 }), 'only one');
     await ask('mods_both', both);
   }
 }
@@ -306,6 +319,7 @@ async function feel(view) {
     await letGo();
     await enter();
     await letGo();
+    await sleep(100); // the page answers in a task of its own (src/view/patch.ts)
     step('a second press does it', await b.evaluate(`!(${same}) && !${sure}`), 'not spent');
     const now = await b.evaluate(CASH);
     await c.beats(30);

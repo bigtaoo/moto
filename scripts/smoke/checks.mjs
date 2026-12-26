@@ -74,6 +74,25 @@ export class Checks {
     return false;
   }
 
+  /** Until nothing more comes on the page on top: a page is drawn a part to a frame, and its pictures after that
+   *  (X06). A look at it before then is a look at half of it. False if it never came to rest, or a picture never came:
+   *  the graphics card can keep one waiting for half a second, and nothing on the page moves meanwhile. */
+  async whole() {
+    let was = '';
+    let same = 0;
+    for (let i = 0; i < 400; i++) {
+      await this.beats(1);
+      await sleep(10);
+      const [is, wait] = await this.b.evaluate(
+        `(() => { const p = [...document.querySelectorAll('.overlay.subpage')].at(-1); return [p?.innerHTML ?? '', p ? [...p.querySelectorAll('[data-art]')].filter((e) => !e.querySelector('img')).length : 0]; })()`,
+      );
+      same = is === was && !wait ? same + 1 : 0;
+      was = is;
+      if (same >= 15) return true;
+    }
+    return false;
+  }
+
   /** A fact about the page, checked once: pass or fail under `name`. */
   async fact(name, expr) {
     let ok = false;

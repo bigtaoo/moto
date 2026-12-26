@@ -70,10 +70,11 @@
   .overlay.subpage .tiles.scenes { grid-column: auto; grid-template-columns: repeat(3, 1fr); }
   /* the week: its banner and prize on the left, the six tasks down the right */
   .overlay.subpage .pbody:has(> .wkban) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
-  .overlay.subpage .pbody:has(> .wkban) > * { grid-column: 1; }
-  .overlay.subpage .pbody:has(> .wkban) > .cuphead { grid-column: 2; grid-row: 1; }
-  .overlay.subpage .pbody:has(> .wkban) > .daily { grid-column: 2; grid-row: 2 / span 9; display: block; }
-  .overlay.subpage .pbody:has(> .wkban) > .wkban { grid-row: 1 / span 2; }
+  /* the banner is the first thing on it. Not `:has(…) > *`: see css.test.ts (X06) */
+  .overlay.subpage .pbody > .wkban, .overlay.subpage .pbody > .wkban ~ * { grid-column: 1; }
+  .overlay.subpage .pbody > .wkban ~ .cuphead { grid-column: 2; grid-row: 1; }
+  .overlay.subpage .pbody > .wkban ~ .daily { grid-column: 2; grid-row: 2 / span 9; display: block; }
+  .overlay.subpage .pbody > .wkban { grid-row: 1 / span 2; }
 }
 
 /* the garage's tabs keep their names on one line: in a long language the row scrolls instead of wrapping */

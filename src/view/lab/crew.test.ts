@@ -60,13 +60,16 @@ function make(html: string): El {
     },
     querySelectorAll: (sel: string) => el.all(sel),
     querySelector: (sel: string) => (sel === '.pbody' ? el : (el.all(sel)[0] ?? null)),
-    classList: { add: () => {} },
+    classList: { add: () => {}, contains: () => false, toggle: () => {} },
+    hasAttribute: () => false,
     scrollIntoView: () => {},
     focus: () => {},
   } as unknown as El;
   return el;
 }
 vi.mock('../patch', () => import('../patch.fake'));
+vi.mock('../inTurn', () => import('../patch.fake'));
+vi.mock('../patchParts', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: (_: unknown, title: string, html: string) => {
     const body = make(html);
@@ -76,6 +79,7 @@ vi.mock('../subpage', () => ({
     return { el: body, close: () => (page.closed = true) };
   },
 }));
+vi.stubGlobal('requestAnimationFrame', () => 0);
 vi.mock('../../cues', () => ({ cue: (n: string) => h.sounds.push(n) }));
 vi.mock('../../funnel', () => ({ event: (...a: unknown[]) => h.said.push(a) }));
 

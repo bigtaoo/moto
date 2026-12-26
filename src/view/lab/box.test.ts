@@ -33,6 +33,9 @@ vi.mock('../rivalsLoad', () => ({
     return Promise.resolve();
   },
 }));
+vi.mock('../patch', () => import('../patch.fake'));
+vi.mock('../patchParts', () => import('../patch.fake'));
+vi.mock('../inTurn', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: () => ({
     el: { classList: { add: () => {} }, querySelector: (s: string) => (s === '.boxes' ? h.body : null) },

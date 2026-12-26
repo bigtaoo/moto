@@ -27,6 +27,9 @@ import { weekOf } from '../../weekly';
 import { icon } from '../icons';
 import { loadRoads } from '../sceneryLoad';
 import { armer } from '../arm';
+import { after as soon } from '../inTurn';
+import { tap } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
 import { crate } from './boxArt';
 import { pieceTile } from './gearArt';
@@ -143,7 +146,7 @@ const wayIn = (loud: boolean) =>
 export function open(host: Host): void {
   void wayIn(false); // there by the time the button is tapped
   // the gear's words are another chunk's (src/lab/core/open.ts fetches a page's own)
-  void Promise.all([loadWords('gear'), loadLate()]).then(() => show(host, null));
+  void Promise.all([loadWords('gear'), loadLate()]).then(() => soon(() => show(host, null)));
 }
 
 function show(host: Host, after: After | null): void {
@@ -153,8 +156,8 @@ function show(host: Host, after: After | null): void {
   page.el.classList.add('towerpage');
   const body = page.el.querySelector<HTMLElement>('.tower');
   if (!body) return;
-  const on = <T extends HTMLElement>(sel: string, f: (b: T) => void): void => {
-    for (const b of body.querySelectorAll<T>(sel)) b.onclick = () => f(b);
+  const on = <T extends HTMLButtonElement>(sel: string, f: (b: T) => void): void => {
+    for (const b of body.querySelectorAll<T>(sel)) tap(b, () => f(b));
   };
   const week = (): number => weekOf(gameNow());
   const upNext = (): number => R.nextFloor(towerOf(save), week()) ?? FLOORS + WEEKLY;
@@ -210,23 +213,29 @@ function show(host: Host, after: After | null): void {
     draw();
   }
 
-  function draw(): void {
+  function draw(first = ''): void {
     if (!body) return;
     void loadRoads(floorOf(no, week()).cls); // the roads of the floor's licence (G18a)
     const lead = done ? overHtml(done, R.nextFloor(towerOf(save), week())) : floorHtml(save, no, week());
-    body.innerHTML = `${lead}<div class="toinfo"><div class="torows"></div>${towerHtml(save, block, no, week())}</div>`;
-    if (rows && done) body.querySelector('.torows')?.replaceChildren(rows);
+    const info = `<div class="toinfo"><div class="torows"></div>${towerHtml(save, block, no, week())}</div>`;
+    void patchParts(body, lead + info, { lists: '.toinfo', first, each: wire });
     purse(page.el, save);
-    on('.towin', (b) => look(Number(b.dataset.no)));
-    on('.tolift', (b) => {
-      block += Number(b.dataset.d);
-      draw();
-    });
-    on<HTMLButtonElement>('.togo', (b) => void go(b));
-    on('.toon', () => look(upNext()));
     arm(body.querySelector<HTMLButtonElement>('button.primary'));
   }
 
-  draw();
+  function wire(): void {
+    if (!body) return;
+    if (rows && done) body.querySelector('.torows')?.replaceChildren(rows);
+    on('.towin', (b) => look(Number(b.dataset.no)));
+    on('.tolift', (b) => {
+      block += Number(b.dataset.d);
+      draw('.tolift');
+    });
+    on('.togo', (b) => void go(b));
+    on('.toon', () => look(upNext()));
+  }
+
+  if (after) draw();
+  else soon(draw); // the page itself is one task, and what is on it the next (X06)
   if (done?.v.stars) cue('coin');
 }

@@ -4,6 +4,7 @@
 
 import '../../style.labpage.css';
 import { coreWord } from '../../i18n/lab';
+import { drawn } from '../drawn';
 
 /** Two taps nearer than this are one that slipped. */
 export const SLIP_MS = 350;
@@ -29,6 +30,7 @@ function calm(): void {
   if (!a?.b.classList.contains('sure')) return;
   a.b.classList.remove('sure');
   a.b.innerHTML = a.was;
+  drawn();
 }
 const elsewhere = (e: Event): void => {
   if (!asked?.b.contains(e.target as Node)) calm();
@@ -46,6 +48,7 @@ export function sure(b: HTMLElement, price = '', now = performance.now(), words 
   asked = { b, was: b.innerHTML, at: now };
   b.classList.add('sure');
   b.innerHTML = `<span>${words}</span> ${price}`;
+  drawn();
   document.addEventListener('click', elsewhere, true);
   document.addEventListener('keydown', held, true);
   timer = setTimeout(calm, ASK_MS);

@@ -9,6 +9,7 @@ import type { Host } from '../../lab/core/dept';
 import { nameOf, sign, signable, signCost } from '../../lab/crew/rules';
 import { load } from '../../lazy';
 import type { Save } from '../../meta';
+import { tap } from '../patch';
 import { openPage } from '../subpage';
 import { hand, portrait, w } from './crewArt';
 
@@ -51,7 +52,7 @@ export function openContract(host: Host, id: number, then: () => void): void {
   const body = el.querySelector('.pbody') as HTMLElement;
   const go = body.querySelector<HTMLButtonElement>('.crsign');
   if (go)
-    go.onclick = () => {
+    tap(go, () => {
       if (!sign(save, id)) return;
       then();
       body.innerHTML = sheetHtml(save, id, true);
@@ -59,6 +60,6 @@ export function openContract(host: Host, id: number, then: () => void): void {
       if (!work) return;
       work.onclick = close;
       work.focus({ preventScroll: true });
-    };
+    });
   go?.focus({ preventScroll: true });
 }

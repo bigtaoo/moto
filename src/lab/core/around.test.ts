@@ -9,6 +9,7 @@ const stage = () => {
   const plates: { className: string; innerHTML: string }[] = [];
   const pages: object[] = [];
   let gone = (): void => {};
+  for (const wait of ['requestAnimationFrame', 'setTimeout']) vi.stubGlobal(wait, (f: () => void) => f());
   vi.stubGlobal('document', { createElement: () => ({ className: '', innerHTML: '' }) });
   vi.stubGlobal(
     'MutationObserver',
@@ -67,8 +68,26 @@ describe('round a page', () => {
     st.page.isConnected = false;
     st.gone();
     expect(redraw).toHaveBeenCalledTimes(1);
-    // a department without a page of its own on the screen: at once
+    // what the tap that opened it changed was put off as well (X06)
+    st.page.isConnected = true;
+    st.pages.length = 0;
+    a.open(() => st.pages.push(st.page), true, true);
+    expect(redraw).toHaveBeenCalledTimes(1);
+    st.page.isConnected = false;
+    st.gone();
+    expect(redraw).toHaveBeenCalledTimes(2);
+    // a page that came up later than its `open`: found at the first change, and the same from there (X06)
+    st.pages.length = 0;
+    a.open(() => {});
+    st.page.isConnected = true;
+    st.pages.push(st.page);
     a.changed();
     expect(redraw).toHaveBeenCalledTimes(2);
+    st.page.isConnected = false;
+    st.gone();
+    expect(redraw).toHaveBeenCalledTimes(3);
+    // a department without a page of its own on the screen: at once
+    a.changed();
+    expect(redraw).toHaveBeenCalledTimes(4);
   });
 });

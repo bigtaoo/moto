@@ -26,10 +26,32 @@ export function patch(el: El, html: string): void {
   el.innerHTML = html;
   wire();
 }
+/** A promise that does not wait: what comes when a page is drawn whole comes at once too. */
+export const done = {
+  // biome-ignore lint/suspicious/noThenProperty: that is the point of it
+  then(f?: () => void) {
+    f?.();
+    return done;
+  },
+} as unknown as Promise<void>;
+/** ./patchParts.ts: every part at once. */
+export function patchParts(el: El, html: string, how?: { each?: () => void }): Promise<void> {
+  patch(el, html);
+  how?.each?.();
+  return done;
+}
+/** ./inTurn.ts: every step at once. */
+export function inTurn(_: unknown, steps: readonly (() => void)[]): Promise<void> {
+  for (const s of steps) s();
+  return Promise.resolve();
+}
+export const after = (f: () => void): void => f();
+export const soon = after;
 export function taps(el: El, on: On): void {
   wired.push({ el, on });
   wire();
 }
+export const tap = (b: Btn, f: () => void): void => void (b.onclick = f);
 export function focusOn(el: El, ...sels: string[]): void {
   for (const s of sels) {
     const b = el.querySelector(s);

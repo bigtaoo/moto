@@ -87,7 +87,7 @@
   .overlay.licpage .pbody { max-height: calc(100vh - 92px); }
   .licpage .pbody:has(.lctake) > .lcstrip { display: none; }
   .licpage .lccard:has(.lctake) { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: center; }
-  .licpage .lccard:has(.lctake) > * { grid-column: 1 / 3; }
+  .licpage .lccard:has(.lctake) > :is(.lctwo, .lcsmall, .lcasks) { grid-column: 1 / 3; }
   .licpage .lccard:has(.lctake) > h3 { grid-area: 1 / 1; }
   .licpage .lccard > .lcfoot { position: relative; grid-area: 1 / 2; display: flex; align-items: center; gap: 10px; padding: 0 0 6px; border: 0; }
   .lcfoot > p { flex: 1 1 auto; max-width: 160px; }

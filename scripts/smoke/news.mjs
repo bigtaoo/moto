@@ -19,7 +19,8 @@ export async function news(b, c) {
   if (!(await more(c, 'news'))) return;
   await c.reach('news: a dot on the door', DOT);
   if (!(await c.press('news: the door', '.newsgo', MORE)) || !(await c.reach('news: opens', SUBPAGE))) return;
-  await c.fact('news: everything is on it', `${ROWS}.length >= 20 && ${ROWS}.every((e) => e.textContent.trim())`);
+  // its rows come some to a frame (X06)
+  await c.reach('news: everything is on it', `${ROWS}.length >= 20 && ${ROWS}.every((e) => e.textContent.trim())`);
   await c.fact('news: the archive has a button', `!!document.querySelector('[data-news=archive] button')`);
   await c.fact(
     'news: a shut one says when, and has no button',
@@ -31,7 +32,7 @@ export async function news(b, c) {
   await c.reach('news: and in the save', `${READ} >= 1`);
 
   await c.press('news: the door again', '.newsgo', MORE);
-  await c.reach('news: opens again', SUBPAGE);
+  await c.reach('news: opens again', `${SUBPAGE} && !!document.querySelector('[data-news=archive] button')`);
   await c.press('news: go to the archive', '[data-news=archive] button', PAGE);
   await c.reach('news: the archive', `document.querySelectorAll('.overlay.subpage:not(.morepage)').length > 1`);
 

@@ -35,7 +35,10 @@
 #garage .card .ghead h2 { background: var(--blue); border-radius: 10px; padding: 1px 10px; }
 /* a page over a screen puts the screen away: one board at a time, not one stacked on the other (the
    settings from the title are the pause card, which lives in the HUD, not a page) */
-#app > .overlay:has(~ .subpage), #app:has(#paused:not(.hidden)) > #title { visibility: hidden; }
+#app > .overlay:has(~ .subpage), #title:has(~ #paused:not(.hidden)) { visibility: hidden; }
+/* what is on it is not styled, laid out or painted while it is away, and its place and its scroll are kept (X06) */
+.overlay > .card { contain-intrinsic-size: auto none; }
+#app > .overlay:has(~ .subpage) > .card { content-visibility: hidden; }
 
 /* ---------- green guide sign: the main button ---------- */
 button.primary {
@@ -61,7 +64,7 @@ button.primary:disabled:active { transform: none; box-shadow: var(--rim), 0 5px 
    way back's blue, not the way on's green; so does the pause card's Resume when the title opened it as the
    settings (view/menu.ts: there it reads Back) */
 button.primary:is([data-a="back"], [data-m="no"]), .boardview button.primary,
-#app:has(#title:not(.hidden)) #paused button.primary[data-a="resume"] {
+#title:not(.hidden) ~ #paused button.primary[data-a="resume"] {
   --rim: inset 0 0 0 3px var(--blue), inset 0 0 0 5px var(--paper); background: var(--blue); padding-inline: 16px;
 }
 button.primary:is([data-a="back"], [data-m="no"])::after, .boardview button.primary::after { display: none; }

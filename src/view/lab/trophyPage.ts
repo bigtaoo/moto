@@ -27,9 +27,12 @@ import type { Save } from '../../meta';
 import { classRoad } from '../../names';
 import { rideName } from '../../rideText';
 import { icon } from '../icons';
+import { drawn } from '../drawn';
+import { whenFree } from '../gpuFree';
+import { after, inTurn, soon } from '../inTurn';
 import { forcedTier } from '../quality';
 import { loadRivals } from '../rivalsLoad';
-import { patch, taps } from '../patch';
+import { patch, tap, taps } from '../patch';
 import { openPage } from '../subpage';
 import { gearLoad } from '../talk';
 import { fill, place } from '../thumbsLater';
@@ -121,21 +124,34 @@ function models(save: LabSave, page: HTMLElement, at: HTMLElement): void {
   if (forced === null ? save.quality === 'low' : forced < 2) return;
   void load('lab.trophy.shelf', () => import('./trophyShelf'), { loud: false }).then((m) => {
     if (!m || !page.isConnected) return;
-    const flat = at.innerHTML;
-    at.innerHTML = '';
-    const back = (): void => {
-      at.innerHTML = flat;
-    };
-    const stop = m.mount(at, standing(save).lv, forced !== null, back);
-    if (!stop) return back();
-    const gone = new MutationObserver(() => {
-      if (page.isConnected) return;
-      gone.disconnect();
-      stop();
-    });
-    if (page.parentNode) gone.observe(page.parentNode, { childList: true });
+    const flat = [...at.childNodes];
+    after(() =>
+      whenFree(() => {
+        const on = page.isConnected ? m.bare(at) : null;
+        if (!on) return;
+        after(() =>
+          whenFree(() => {
+            if (!page.isConnected) return on.context.getExtension('WEBGL_lose_context')?.loseContext();
+            const stop = m.mount(at, standing(save).lv, forced !== null, () => at.replaceChildren(...flat), on);
+            if (!stop) return;
+            const gone = new MutationObserver(() => {
+              if (page.isConnected) return;
+              gone.disconnect();
+              stop();
+            });
+            if (page.parentNode) gone.observe(page.parentNode, { childList: true });
+          }),
+        );
+      }),
+    );
   });
 }
+
+/** A step of the page, and the scene leaves the frame after it alone. */
+const shown = (step: () => void) => (): void => {
+  step();
+  drawn();
+};
 
 export function open(host: Host): void {
   const { app, save } = host;
@@ -146,11 +162,7 @@ export function open(host: Host): void {
   if (catchUp(save)) host.changed();
   const pay = money(price(save as Save, MASTER_CASH));
   const { lv } = standing(save);
-  body.innerHTML =
-    `${top(save)}<div class="trdue"></div><div class="trshelf"><div class="trstand">${flatShelf(lv)}</div>${plaques(lv)}</div>` +
-    `<div class="trnote mid">${w('shelf')}</div>${head(tl('bkRide'))}<div class="trnote">${w('rideHow', { n: pay })}</div>` +
-    `<div class="trrides"></div><div class="trarms"></div>${head(w('roads'))}<div class="trcups"></div>` +
-    `${head(tl('bkAch'))}<div class="trfeats"></div><button class="x2 trbook">${w('book')}</button>`;
+  body.innerHTML = `${top(save)}<div class="trdue"></div><div class="trshelf"><div class="trstand">${flatShelf(lv)}</div></div>`;
   const at = (cls: string): HTMLElement => body.querySelector<HTMLElement>(cls) as HTMLElement;
 
   const due = (): void => {
@@ -158,34 +170,45 @@ export function open(host: Host): void {
     at('.trdue').innerHTML = owe ? owed(save, owe) : '';
     const b = at('.trdue').querySelector<HTMLButtonElement>('.trtake');
     if (!b) return;
-    b.onclick = () => {
+    tap(b, () => {
       const paid = claim(save);
-      at('.trdue').innerHTML = paid ? `<div class="trowe got"><b>${w('took', { n: money(paid) })}</b></div>` : '';
       if (paid) host.changed();
-    };
+      soon(() => {
+        at('.trdue').innerHTML = paid ? `<div class="trowe got"><b>${w('took', { n: money(paid) })}</b></div>` : '';
+        drawn();
+      });
+    });
   };
   const cups = (cls: number): void => {
     patch(at('.trcups'), roads(save, read(save), cls));
   };
-  const lists = (): void => {
+  // the page is long: what is under the shelf comes in the frame after it, and then a list a frame (X06)
+  const under = (): void => {
+    at('.trshelf').insertAdjacentHTML('beforeend', plaques(lv));
+    body.insertAdjacentHTML(
+      'beforeend',
+      `<div class="trnote mid">${w('shelf')}</div>${head(tl('bkRide'))}<div class="trnote">${w('rideHow', { n: pay })}</div>` +
+        `<div class="trrides"></div><div class="trarms"></div>${head(w('roads'))}<div class="trcups"></div>` +
+        `${head(tl('bkAch'))}<div class="trfeats"></div><button class="x2 trbook">${w('book')}</button>`,
+    );
+    taps(at('.trcups'), { '[data-cls]': (b) => cups(Number(b.dataset.cls)) });
+    at('.trbook').onclick = () =>
+      void load('book', () => import('../bookPage')).then((m) => m?.openBook(app, save as Save, [], 'ride'));
+  };
+  const lists = (): (() => void)[] => {
     const r = read(save);
-    const c = colOf({ col: save.col });
-    patch(at('.trrides'), rides(save, r));
-    patch(at('.trarms'), weapons(r, c, pay));
-    patch(at('.trfeats'), feats(save, r));
+    return [
+      () => patch(at('.trrides'), rides(save, r)),
+      () => patch(at('.trarms'), weapons(r, colOf({ col: save.col }), pay)),
+      () => patch(at('.trfeats'), feats(save, r)),
+      () => fill(body, YELLOW),
+    ];
   };
   due();
-  taps(at('.trcups'), { '[data-cls]': (b) => cups(Number(b.dataset.cls)) });
-  cups(classOf(save as Save));
-  lists();
-  at('.trbook').onclick = () =>
-    void load('book', () => import('../bookPage')).then((m) => m?.openBook(app, save as Save, [], 'ride'));
-  fill(body, YELLOW);
-  models(save, page.el, at('.trstand'));
   // the four newer weapons are named in the rivals' words and modelled in their chunk
-  void Promise.all([gearLoad(), loadRivals()]).then(() => {
-    if (!page.el.isConnected) return;
-    lists();
-    fill(body, YELLOW);
-  });
+  const arms = Promise.all([gearLoad(), loadRivals()]);
+  void inTurn(page.el, [() => {}, under, ...lists(), () => cups(classOf(save as Save))].map(shown))
+    .then(() => models(save, page.el, at('.trstand')))
+    .then(() => arms)
+    .then(() => inTurn(page.el, lists().map(shown)));
 }

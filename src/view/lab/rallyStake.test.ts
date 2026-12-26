@@ -18,8 +18,10 @@ vi.mock('../../platform', async (real) => ({
   ...(await real<typeof import('../../platform')>()),
   rewardedReady: () => false,
 }));
-vi.mock('../thumbs', () => ({ rideThumb: () => '', weaponThumb: () => '' }));
+vi.mock('../thumbsLater', () => ({ fill: () => {} }));
 vi.mock('../rivalsLoad', () => ({ rivals: () => null, loadRivals: () => Promise.resolve() }));
+vi.mock('../patch', () => import('../patch.fake'));
+vi.mock('../patchParts', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({ openPage: () => null }));
 for (const css of ['rally', 'gear', 'box']) vi.doMock(`../../style.${css}.css`, () => ({}));
 

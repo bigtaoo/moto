@@ -24,10 +24,12 @@ import { FREE_AT, REDRAW_GROWS } from '../../lab/market/table';
 import { MOST_STARS, STAR_CARDS, starsOf } from '../../lab/mods/stars';
 import type { Save } from '../../meta';
 import { icon } from '../icons';
-import { lookArt, lookName } from '../lookArt';
+import { artOf, lookName, swatch } from '../lookArt';
 import { loadRivals } from '../rivalsLoad';
-import { keepFocus, patch, taps } from '../patch';
+import { keepFocus, taps } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
+import { soon } from '../inTurn';
 import { fill } from '../thumbsLater';
 import { crate, thingHtml, wantsRivals } from './boxArt';
 import { portrait } from './crewArt';
@@ -42,8 +44,9 @@ const boxWord = wordsOf<BoxKey>('box');
 const gearWord = wordsOf<GearKey>('gear');
 const DAY = 86_400_000;
 
-const plate = (art: string, say: string): string =>
-  `<span class="boxart">${art}</span><span class="boxsay">${say}</span>`;
+/** `later`: the picture is ../thumbsLater.ts's to put in. */
+const plate = (art: string, say: string, later = ''): string =>
+  `<span class="boxart"${later ? ` data-art="${later}"` : ''}>${art}</span><span class="boxsay">${say}</span>`;
 
 /** What lies on a stall: its picture, how much of what, and what it is for. */
 export function goodHtml(save: Save, g: Good): string {
@@ -51,7 +54,8 @@ export function goodHtml(save: Save, g: Good): string {
   if (g.k === 'iron') return plate(crate('iron', 'shut'), `<span>${boxWord('iron')}</span><em>${place('box')}</em>`);
   if (g.k === 'look') {
     const look = { k: g.w, i: g.i };
-    return plate(lookArt(look) || icon('star'), `<span>${lookName(g.w, g.i)}</span><em>${t('garage')}</em>`);
+    const pic = g.w === 'paint' ? swatch(g.i) : '';
+    return plate(pic, `<span>${lookName(g.w, g.i)}</span><em>${t('garage')}</em>`, artOf(look));
   }
   if (g.k === 'gear') {
     const p = unpack(g.g);
@@ -111,14 +115,17 @@ export function open(host: Host): void {
 
   /** Words and pictures of other departments, fetched when something on a stall wants them. */
   function fetchFor(s: Stock): void {
+    const late: Promise<void>[] = [];
     const want = (what: string, get: () => Promise<void>): void => {
       if (asked.has(what)) return;
       asked.add(what);
-      void get().then(() => busy || draw());
+      late.push(get());
     };
     if (s.goods.some((g) => g.k === 'iron')) want('box', () => loadWords('box'));
     if (s.goods.some((g) => g.k === 'gear')) want('gear', () => loadWords('gear'));
     if (s.goods.some((g) => g.k === 'cards' && wantsRivals(g.id))) want('rivals', loadRivals);
+    // one draw for all of them: each draws the whole page again
+    if (late.length) void Promise.all(late).then(() => busy || draw());
   }
 
   function draw(just = -1): void {
@@ -129,16 +136,20 @@ export function open(host: Host): void {
     const ad = adOpen(save, 'market_draw');
     if (ad) offer('market_draw');
     seen = stock;
-    patch(body, marketHtml(save, stock, now, ad, just));
-    fill(body, 0xf2c230);
+    void patchParts(body, marketHtml(save, stock, now, ad, just), {
+      lists: '.mkstalls',
+      first: just < 0 ? '.mkdraw' : `[data-i="${just}"]`,
+    }).then(() => fill(body, 0xf2c230));
     fetchFor(stock);
   }
   const done = (ok: boolean, i = -1): void => {
     if (ok) cue('coin');
     host.changed(); // also when it came to nothing: midnight may have put new goods there
-    draw(ok ? i : -1);
-    // never on Back, which would leave, nor on the next price, which would buy (X03)
-    keepFocus(page.el, i < 0 ? '.mkdraw' : `.mkgone[data-i="${i}"]`, '.back');
+    soon(() => {
+      draw(ok ? i : -1);
+      // never on Back, which would leave, nor on the next price, which would buy (X03)
+      keepFocus(page.el, i < 0 ? '.mkdraw' : `.mkgone[data-i="${i}"]`, '.back');
+    });
   };
   taps(body, {
     '.mkbuy': (b) => {
@@ -155,5 +166,9 @@ export function open(host: Host): void {
       done(ok);
     },
   });
-  draw();
+  // what lies there is made up in one task, and drawn in the next (X06)
+  soon(() => {
+    if (visit(save, gameNow()).fresh) host.changed();
+    soon(draw);
+  });
 }

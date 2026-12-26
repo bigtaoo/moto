@@ -14,7 +14,7 @@ import type { BoxKind, CardId } from '../../lab/core/state';
 import { WEAPON, type WeaponKind } from '../../sim/config';
 import type { Look } from '../../wardrobe';
 import { icon } from '../icons';
-import { lookArt, lookName } from '../lookArt';
+import { lookName, lookPlace } from '../lookArt';
 import { rideName } from '../../rideText';
 import { gearText } from '../talk';
 import { deptIcon } from './deptIcons';
@@ -55,9 +55,9 @@ const mark = (m: NonNullable<Gift['mark']>): Line =>
     : m === 'gear'
       ? { art: deptIcon('gear'), text: w('gear', { n: 10 }) }
       : { art: deptIcon('trophy'), text: w('title') };
-/** `shown`: with its picture. The results card goes without, a thumbnail opens a second WebGL context. */
+/** `shown`: with a place for its picture (../thumbsLater.ts). The results card goes without, a thumbnail opens a second WebGL context. */
 const look = (l: Look, shown: boolean): Line => ({
-  art: (shown || l.k === 'paint' ? lookArt(l) : '') || icon('star'),
+  art: (shown || l.k === 'paint' ? lookPlace(l) : '') || icon('star'),
   text: lookName(l.k, l.i),
 });
 

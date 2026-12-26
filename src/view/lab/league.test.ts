@@ -37,6 +37,9 @@ vi.mock('../arm', () => ({
     return () => {};
   },
 }));
+vi.mock('../inTurn', () => import('../patch.fake'));
+vi.mock('../patch', () => import('../patch.fake'));
+vi.mock('../patchParts', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({ openPage: () => h.page }));
 
 interface Button {

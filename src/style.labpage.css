@@ -2,5 +2,8 @@
 /* X03: named by the whole way down to it, for a department's own buttons are dressed by three classes; and the red a
    shade darker than elsewhere: white on --red is 3.7 to 1, which is not enough for words of 13 px. */
 .overlay.subpage .card button.sure { background: color-mix(in srgb, var(--red) 80%, var(--ink)); color: var(--paper); }
+/* X06: what is scrolled is a layer of its own, and so is what a tap draws again (at the end of a page's own file): the
+   browser paints that much and no more */
+.subpage .pbody { will-change: scroll-position; }
 .labshort { display: block; font-size: 12px; font-weight: 700; line-height: 1.2; }
 .labnoad { margin: 6px 0; font-size: 13px; font-weight: 700; text-align: center; }

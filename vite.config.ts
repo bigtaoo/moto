@@ -169,6 +169,13 @@ export default defineConfig({
               test: /[\\/]src[\\/](remoteLoad|app[\\/]afterReady)\.ts$/,
               includeDependenciesRecursively: false,
             },
+            // X06: a page over the scene and how it is drawn, a part to a frame: together wherever there is a page, and
+            // the first screen lists one name for them and not eight
+            {
+              name: 'page',
+              test: /[\\/]src[\\/]view[\\/](arm|drawn|gpuFree|inTurn|patch|patchParts|scrollHint|subpage|lab[\\/]look)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
             { name: 'app', tags: ['$initial'], test: /[\\/]src[\\/]/ },
           ],
         },

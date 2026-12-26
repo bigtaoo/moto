@@ -94,6 +94,7 @@ async function one(lang, view, races, save) {
     return console.log(`BAD  ${tag} the page never opened`);
   }
   await b.evaluate('document.fonts.ready.then(() => true)');
+  await c.whole(); // it is drawn a part to a frame (X06)
   await c.beats(6);
   await b.evaluate(REST);
   await sleep(100);

@@ -10,6 +10,7 @@ vi.mock('../../funnel', () => ({ event: () => {} }));
 vi.mock('../thumbs', () => ({ rideThumb: () => '', weaponThumb: () => '' }));
 vi.mock('../talk', () => ({ gearText: () => null, gearLoad: () => Promise.resolve() }));
 vi.mock('../rivalsLoad', () => ({ rivals: () => null, loadRivals: () => Promise.resolve() }));
+vi.mock('../patchParts', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: () => ({
     el: { classList: { add: (c: string) => (h.cls = c) }, querySelector: () => h.body, isConnected: true },
@@ -30,6 +31,9 @@ class Box {
   set innerHTML(x: string) {
     this.#html = x;
     this.kids.clear();
+  }
+  insertAdjacentHTML(_: string, x: string): void {
+    this.#html += x;
   }
   #kid(key: string): Box {
     const k = this.kids.get(key) ?? new Box();
@@ -54,7 +58,9 @@ class Box {
 }
 vi.stubGlobal('document', { createElement: () => new Box() });
 vi.stubGlobal('location', { search: '?quality=0' });
-vi.stubGlobal('requestAnimationFrame', () => 0);
+const frames: (() => void)[] = [];
+vi.stubGlobal('requestAnimationFrame', (f: () => void) => frames.push(f));
+vi.stubGlobal('setTimeout', (f: () => void) => f());
 
 const { loadLate } = await import('../../i18n/late');
 const { loadWords } = await import('../../i18n/lab');
@@ -81,6 +87,8 @@ const page = (save: Save): Box => {
   const box = new Box();
   h.body = box;
   open(hostOf(save));
+  // a list a frame
+  while (frames.length) frames.shift()?.();
   expect(box.all).not.toMatch(/undefined|NaN|\{\w/);
   return box;
 };

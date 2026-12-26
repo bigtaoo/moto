@@ -12,6 +12,7 @@ let asked = 0;
 /** Its own test is ./sure.test.ts: here the second tap is the one that does it. */
 vi.mock('./sure', () => ({ sure: () => ++asked % 2 === 0 }));
 vi.mock('../patch', () => import('../patch.fake'));
+vi.mock('../inTurn', () => import('../patch.fake'));
 vi.mock('../../funnel', () => ({
   event: (name: string, data: { placement?: string }) => {
     if (name === 'ad_offer') h.offers.push(data.placement ?? '');
@@ -23,11 +24,13 @@ vi.mock('../../platform', () => ({
   showRewarded: () => (h.ad ? Promise.resolve(true) : Promise.reject(new Error('no ad'))),
 }));
 vi.mock('../lookArt', () => ({
-  lookArt: () => '<img alt="">',
+  lookPlace: () => '<span data-art="hparty"></span>',
   lookName: (k: string, i: number) => `${k} ${i}`,
   swatch: () => '<i></i>',
 }));
 vi.mock('../talk', () => ({ gearText: () => null }));
+vi.mock('../thumbsLater', () => ({ fill: () => {} }));
+vi.mock('../patchParts', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: () => ({ el: { classList: { add: () => {} }, querySelector: () => h.body }, close: () => {} }),
 }));

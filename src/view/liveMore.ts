@@ -14,6 +14,8 @@ import { goalOn, WB_RACES } from '../welcome';
 import { dayOf } from '../metrics';
 import { gameNow } from '../clock';
 import { load } from '../lazy';
+import { drawn } from './drawn';
+import { soon } from './inTurn';
 import type { Save } from '../meta';
 import type { LiveActs } from './liveSlot';
 import '../style.live.css';
@@ -76,6 +78,14 @@ export function liveHtml(save: Save, now = gameNow()): string {
 
 /** Draw the block into `slot`, the track's plate into the More page's last group, and wire both. */
 export function drawLive(slot: HTMLElement, save: Save, on: LiveActs): void {
+  soon(() => {
+    if (!slot.isConnected) return;
+    draw(slot, save, on);
+    drawn(); // X06: in a task of its own, and the scene leaves the frame to it
+  });
+}
+
+function draw(slot: HTMLElement, save: Save, on: LiveActs): void {
   const root = slot.closest<HTMLElement>('.morebody') ?? slot;
   const now = gameNow();
   slot.innerHTML = liveHtml(save, now);

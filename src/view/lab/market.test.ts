@@ -80,6 +80,8 @@ vi.mock('../patch', async () => ({
   ...(await import('../patch.fake')),
   keepFocus: (_: unknown, ...to: string[]) => h.kept.push(to[0]),
 }));
+vi.mock('../patchParts', () => import('../patch.fake'));
+vi.mock('../inTurn', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: (_: unknown, title: string, html: string) => {
     const page = { title, body: make(html) };
@@ -152,7 +154,7 @@ describe('the flea market page', () => {
     expect(goodHtml(s, { k: 'cards', id: 'm3', n: 3 })).toMatch(/crface[\s\S]*\+3[\s\S]*Dent[\s\S]*0 \/ 4/);
     expect(goodHtml(s, { k: 'iron' })).toContain('Iron crate');
     expect(goodHtml(s, { k: 'look', w: 'paint', i: 2 })).toMatch(/class="sw"[\s\S]*Garage/);
-    expect(goodHtml(s, { k: 'look', w: 'hat', i: 2 })).toContain('<svg');
+    expect(goodHtml(s, { k: 'look', w: 'hat', i: 2 })).toMatch(/data-art="h\w+"[\s\S]*Garage/);
     expect(goodHtml(s, { k: 'cash' })).toContain('$');
     const g = pack({ slot: 0, set: 1, q: 2, lines: [], washes: 0 });
     expect(goodHtml(s, { k: 'gear', g })).toMatch(/gtile q2[\s\S]*Helmet[\s\S]*Rare · Kitchen/);

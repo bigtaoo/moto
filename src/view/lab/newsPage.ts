@@ -22,6 +22,8 @@ import { WEAPON } from '../../sim/config';
 import { VEHICLES } from '../../sim/ladder';
 import { CLASS_ROADS } from '../../sim/roads';
 import { icon } from '../icons';
+import { taps } from '../patch';
+import { patchParts } from '../patchParts';
 import { scrollHint } from '../scrollHint';
 import { openPage } from '../subpage';
 import { deptIcon } from './deptIcons';
@@ -99,10 +101,12 @@ export function newsBody(save: Save, gear: Gear | null): string {
 
 /** Open it over `app`, with everything it is written with in already (src/view/lab/newsDoor.ts). */
 export function openNews(app: HTMLElement, save: Save, gear: Gear | null, redraw: () => void): void {
-  const { el } = openPage(app, w('news'), `<div class="nwlist">${newsBody(save, gear)}</div>`);
+  const { el } = openPage(app, w('news'), '');
   el.classList.add('newspage');
+  const body = el.querySelector('.pbody') as HTMLElement;
+  taps(body, { '[data-go]': (b) => void openDept(b.dataset.go as DeptId, save, app, redraw) });
+  // X06: some rows to a frame
+  void patchParts(body, `<div class="nwlist">${newsBody(save, gear)}</div>`, { lists: '.nwlist', few: 3 });
   scrollHint(el);
   newsOpened(save);
-  for (const b of el.querySelectorAll<HTMLButtonElement>('[data-go]'))
-    b.onclick = () => void openDept(b.dataset.go as DeptId, save, app, redraw);
 }

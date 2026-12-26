@@ -22,6 +22,7 @@ interface Body {
   focused: string[];
 }
 vi.mock('../patch', () => import('../patch.fake'));
+vi.mock('../patchParts', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({
   openPage: () => {
     let html = '';

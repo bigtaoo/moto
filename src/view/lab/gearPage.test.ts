@@ -8,6 +8,8 @@ import { SETS, SLOTS, TOP_LEVEL } from '../../lab/gear/table';
 import { parseSave, type Save } from '../../meta';
 import { VEHICLES } from '../../sim/ladder';
 
+vi.mock('../inTurn', () => import('../patch.fake'));
+vi.mock('../patchParts', () => import('../patch.fake'));
 vi.mock('../subpage', () => ({ openPage: () => ({}) }));
 
 const { bagHtml, barHtml, benchHtml, goal, parts, railHtml, shown } = await import('./gearPage');

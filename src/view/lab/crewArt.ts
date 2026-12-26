@@ -3,7 +3,7 @@
 // For the page, the contract and the results card's row.
 
 import '../../style.crew.css';
-import { getLang, num, t } from '../../i18n';
+import { num, t } from '../../i18n';
 import { coreWord, wordsOf } from '../../i18n/lab';
 import type { CrewKey } from '../../i18n/lab/crew/en.crew';
 import type { Add } from '../../lab/core/dept';
@@ -11,6 +11,7 @@ import { supportOf, wingPower } from '../../lab/crew/rules';
 import type { Save } from '../../meta';
 import { ROSTER } from '../../sim/config';
 import { icon } from '../icons';
+import { one } from './figures';
 
 export const w = wordsOf<CrewKey>('crew');
 
@@ -84,8 +85,6 @@ export const starRow = (n: number, most: number, fresh = 0): string =>
     { length: most },
     (_, i) => `<i class="${i < n ? 'on' : ''}${i + 1 === fresh ? ' fresh' : ''}">${icon('star')}</i>`,
   ).join('')}</span>`;
-
-const one = (n: number): string => new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1 }).format(n);
 
 const LABEL: Partial<Record<keyof Add, () => string>> = {
   attack: () => w('attack'),

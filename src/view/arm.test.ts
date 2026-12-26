@@ -1,10 +1,16 @@
 // §3.3.217: a page that comes up by itself at the end of a race does not take the tap or key the ride left behind.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ARM_MS, armer } from './arm';
+import { yields } from './drawn';
 
 const button = () => ({ disabled: false, isConnected: true, focus: vi.fn() });
 type B = ReturnType<typeof button>;
 const el = (b: B) => b as unknown as HTMLButtonElement;
+/** How often `b` was given the focus, once the next frame is drawn (./drawn.ts). */
+const focused = (b: B): number => {
+  yields();
+  return b.focus.mock.calls.length;
+};
 
 /** What the document listens with, and the element the focus is on. */
 const heard = new Set<(e: unknown) => void>();
@@ -50,9 +56,9 @@ describe('the main button of a page over a race that is over', () => {
     const b = button();
     armer(true)(el(b));
     vi.advanceTimersByTime(ARM_MS - 1);
-    expect([b.disabled, b.focus.mock.calls.length]).toEqual([true, 0]);
+    expect([b.disabled, focused(b)]).toEqual([true, 0]);
     vi.advanceTimersByTime(1);
-    expect([b.disabled, b.focus.mock.calls.length]).toEqual([false, 1]);
+    expect([b.disabled, focused(b)]).toEqual([false, 1]);
   });
 
   it('counts from when the page came up, not from each time it is drawn', () => {
@@ -63,14 +69,14 @@ describe('the main button of a page over a race that is over', () => {
     a.isConnected = false;
     arm(el(b));
     vi.advanceTimersByTime(200);
-    expect([a.focus.mock.calls.length, b.disabled, b.focus.mock.calls.length]).toEqual([0, false, 1]);
+    expect([focused(a), b.disabled, focused(b)]).toEqual([0, false, 1]);
     arm(el(c));
-    expect([c.disabled, c.focus.mock.calls.length]).toEqual([false, 1]);
+    expect([c.disabled, focused(c)]).toEqual([false, 1]);
   });
 
   it('has the focus at once on a page the player opened', () => {
     const b = button();
     armer(false)(el(b));
-    expect([b.disabled, b.focus.mock.calls.length]).toEqual([false, 1]);
+    expect([b.disabled, focused(b)]).toEqual([false, 1]);
   });
 });

@@ -136,3 +136,6 @@ button.crpost { cursor: pointer; }
   .contract .crink > span { height: 42px; }
   .contract .crhand { height: 40px; width: 120px; }
 }
+
+/* X06: layers of their own (style.labpage.css) */
+:is(.crbench, .crtop, .crshelf) { will-change: transform; }

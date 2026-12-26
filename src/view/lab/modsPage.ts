@@ -10,7 +10,7 @@ import { className, coreWord, wordsOf } from '../../i18n/lab';
 import { loadLate, tl } from '../../i18n/late';
 import type { ModsKey } from '../../i18n/lab/mods/en.mods';
 import type { Host } from '../../lab/core/dept';
-import { power } from '../../lab/core/power';
+import { powers } from '../../lab/core/power';
 import { classOf } from '../../lab/core/price';
 import { lab } from '../../lab/core/run';
 import type { CardId } from '../../lab/core/state';
@@ -25,9 +25,13 @@ import { LAB_TOP } from '../../sim/classes';
 import { NEW_KINDS } from '../../sim/config';
 import { knackText, rideName } from '../../rideText';
 import { icon } from '../icons';
+import { one } from './figures';
+import { mark, toBench } from './look';
 import { shy } from './shy';
 import { loadRivals, rivals } from '../rivalsLoad';
-import { focusOn, patch, taps } from '../patch';
+import { soon } from '../inTurn';
+import { focusOn, taps } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
 import { bulkHtml, bulkOf } from './bulk';
 import { fill, place } from '../thumbsLater';
@@ -47,7 +51,6 @@ function nameOf(id: CardId, gear: Gear | null): string {
 
 const picture = (id: CardId): string => place(isRide(id) ? `r${numberOf(id)}` : `w${WEAPONS[numberOf(id)].kind}`);
 
-const one = (n: number): string => new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1 }).format(n);
 /** A line's number as the player reads it: permille as percent, thousandths of a m/s as km/h. */
 export const shown = (key: LineKey, n: number): string =>
   key === 'top' ? `+${one(n * 0.0036)} ${t('kmh')}` : `+${one(n / 10)}%`;
@@ -102,7 +105,7 @@ function counts(save: Save, f: Facts): string {
   if (!f.used) return `<p class="mdnote">${w(isRide(f.id) ? 'whenRidden' : 'whenPacked')}</p>`;
   const now = gameNow();
   const add = plating(f) ? plateAdd(f.id) : f.need ? starOf(f.id, f.stars + 1) : {};
-  const [was, will] = [power(lab, save, now), power(lab, save, now, add)];
+  const [was, will] = powers(lab, save, now, add);
   const cls = classOf(save);
   const capped = isRide(f.id) && lab.sum(save, now).top + (add.top ?? 0) > LAB_TOP[cls];
   return (
@@ -166,16 +169,33 @@ export function open(host: Host): void {
   const body = el.querySelector('.pbody') as HTMLElement;
   const [bench, shelf] = [...body.children] as HTMLElement[];
 
+  const tiles = (): void =>
+    void patchParts(shelf, shelfHtml(save, at, gear), {
+      lists: '.mdtiles',
+      few: 4,
+      first: `[data-id="${at}"]`,
+    }).then(() => {
+      mark(shelf, at); // another may be looked at by now
+      fill(body, PAINTS[save.paint.cur].ride);
+    });
+  // a part to a frame, and what was pressed first; the shelf when the bench is there, and not along with it (X06)
+  let due = false;
+  const look = (first: string, fresh = 0): void =>
+    void patchParts(bench, benchHtml(save, factsOf(save, at), gear, fresh), { lists: '.mdwhat', first }).then(() => {
+      if (due) tiles();
+      due = false;
+    });
   const draw = (fresh = 0): void => {
-    patch(bench, benchHtml(save, factsOf(save, at), gear, fresh));
-    patch(shelf, shelfHtml(save, at, gear));
-    fill(body, PAINTS[save.paint.cur].ride);
+    due = true;
+    look('.mdgo', fresh);
   };
   const did = (back: string): void => {
     host.changed();
     const f = factsOf(save, at);
-    draw(f.plates || f.stars);
-    focusOn(body, back, `.mdtile[data-id="${at}"]`);
+    soon(() => {
+      draw(f.plates || f.stars);
+      focusOn(body, back, `.mdtile[data-id="${at}"]`);
+    });
   };
   taps(body, {
     '.mdgo': () => {
@@ -188,13 +208,14 @@ export function open(host: Host): void {
     },
     '.mdtile': (b) => {
       at = b.dataset.id as CardId;
-      draw();
+      look('.mdhead');
+      mark(shelf, at);
+      fill(body, PAINTS[save.paint.cur].ride);
       focusOn(shelf, `[data-id="${at}"]`);
-      // the bench is over the tiles on a phone: bring it back into view
-      bench.scrollIntoView({ block: 'start' });
+      toBench(bench);
     },
   });
-  draw();
+  soon(draw);
   if (gear) return;
   // the newest weapons' names and the knacks are the rivals' words (src/view/talk.ts), a chunk of their own
   // and the licence classes' rides are late words (G17)

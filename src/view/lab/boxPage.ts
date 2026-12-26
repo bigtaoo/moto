@@ -18,9 +18,14 @@ import type { BoxKind } from '../../lab/core/state';
 import type { Purse } from '../../lab/core/wallet';
 import { load } from '../../lazy';
 import type { Save } from '../../meta';
+import { drawn } from '../drawn';
+import { soon } from '../inTurn';
 import { icon } from '../icons';
+import { tap } from '../patch';
+import { patchParts } from '../patchParts';
 import { loadRivals } from '../rivalsLoad';
 import { openPage } from '../subpage';
+import { fill } from '../thumbsLater';
 import { crate, thingHtml, wantsRivals } from './boxArt';
 import { adOpen, noAd, offer, watch } from './labAd';
 
@@ -37,41 +42,50 @@ export function open(host: Host): void {
   const body = page.el.querySelector<HTMLElement>('.boxes');
   if (!body) return;
   // P12: always there, whatever the page is showing
-  const odds = page.el.querySelector<HTMLElement>('.oddsgo');
-  if (odds) odds.onclick = () => void load('odds', () => import('./oddsPage')).then((m) => m?.openOdds(host.app, save));
-  const back = (): void => page.el.querySelector<HTMLElement>('.back')?.focus({ preventScroll: true });
+  const odds = page.el.querySelector<HTMLButtonElement>('.oddsgo');
+  if (odds) tap(odds, () => void load('odds', () => import('./oddsPage')).then((m) => m?.openOdds(host.app, save)));
+  const back = (): void => drawn(page.el.querySelector<HTMLElement>('.back'));
   const head = (kind: BoxKind, how: 'opens' | 'open', line: string): string =>
     `<div class="boxhead">${crate(kind, how)}<b>${w(kind)}</b><p>${line}</p></div>`;
+
+  /** Draw the page, a crate or a thing to a frame (X06); `now`: all of it anew, for it plays as it comes. */
+  function paint(html: string, now: boolean, each?: () => void): Promise<void> {
+    if (!body) return Promise.resolve();
+    body.className = `boxes${now ? ' fresh' : ''}`;
+    if (now) body.textContent = '';
+    return patchParts(body, html, { lists: '.boxthings, .boxfrom', each }).then(() => fill(body, 0xf2c230));
+  }
 
   /** The crate on the bench and its three things; `now`: it opens before the player's eyes. */
   function choose(out: Out, now: boolean): void {
     if (!body) return;
     const { no } = bayOf(save);
     const ad = adOpen(save, 'box_all');
-    const plates = out.things.map(
-      (t, i) => `<button class="opt boxthing" data-pick="${i}">${thingHtml(save, worth(save, t))}</button>`,
-    );
-    body.className = `boxes${now ? ' fresh' : ''}`;
-    body.innerHTML = `${head(out.kind, now ? 'opens' : 'open', w('pick'))}<div class="boxthings">${plates.join('')}</div>${
-      ad ? `<button class="x2 boxall">${icon('play')} ${w('all')}</button>` : ''
-    }${noAd('box_all')}`;
-    body.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => {
-      b.onclick = () => keep(out.kind, take(save, Number(b.dataset.pick)));
-    });
-    const all = body.querySelector<HTMLButtonElement>('.boxall');
-    if (all) all.onclick = () => void all3(out);
+    const plates = (): string[] =>
+      out.things.map(
+        (t, i) => `<button class="opt boxthing" data-pick="${i}">${thingHtml(save, worth(save, t), true)}</button>`,
+      );
+    const html = (): string =>
+      `${head(out.kind, now ? 'opens' : 'open', w('pick'))}<div class="boxthings">${plates().join('')}</div>${
+        ad ? `<button class="x2 boxall">${icon('play')} ${w('all')}</button>` : ''
+      }${noAd('box_all')}`;
+    const wire = (): void => {
+      for (const b of body.querySelectorAll<HTMLButtonElement>('[data-pick]'))
+        tap(b, () => keep(out.kind, take(save, Number(b.dataset.pick))));
+      const all = body.querySelector<HTMLButtonElement>('.boxall');
+      if (all) tap(all, () => void all3(out));
+    };
+    const there = paint(html(), now, wire);
     if (ad) offer('box_all');
     back();
     const late: Promise<unknown>[] = [];
     if (out.things.some((t) => t.id && wantsRivals(t.id))) late.push(loadRivals());
     if (out.things.some((t) => t.g !== undefined)) late.push(loadWords('gear'));
     if (late.length)
-      void Promise.all(late).then(
+      void Promise.all([there, ...late]).then(
         () => {
-          // their pictures and names came late: only the plates still waiting for a tap are drawn again
-          const at = body.querySelectorAll<HTMLElement>('[data-pick]');
-          if (bayOf(save).no === no && at.length)
-            out.things.forEach((t, i) => (at[i].innerHTML = thingHtml(save, worth(save, t))));
+          // their pictures and names came late: only the plates still waiting for a tap change
+          if (bayOf(save).no === no && body.querySelector('[data-pick]')) void paint(html(), now, wire);
         },
         () => {},
       );
@@ -93,15 +107,24 @@ export function open(host: Host): void {
     if (!body || !paid) return;
     host.changed();
     cue('coin');
+    soon(() => kept(kind, paid));
+  }
+
+  function kept(kind: BoxKind, paid: Purse[]): void {
+    if (!body) return;
     const left = waiting(save);
-    body.className = 'boxes';
-    body.innerHTML = `${head(kind, 'open', w('got'))}<div class="boxthings">${paid
-      .map((p) => `<div class="boxthing got">${thingHtml(save, p)}</div>`)
+    const html = `${head(kind, 'open', w('got'))}<div class="boxthings">${paid
+      .map((p) => `<div class="boxthing got">${thingHtml(save, p, true)}</div>`)
       .join('')}</div>${left ? `<button class="primary boxnext">${w('next', { n: left })}</button>` : way()}`;
-    const next = body.querySelector<HTMLButtonElement>('.boxnext');
-    if (!next) return back();
-    next.onclick = show;
-    next.focus({ preventScroll: true });
+    back();
+    let was: HTMLElement | null = null;
+    void paint(html, false, () => {
+      const next = body.querySelector<HTMLButtonElement>('.boxnext');
+      if (!next || next === was) return;
+      was = next;
+      tap(next, show);
+      drawn(next);
+    });
   }
 
   const way = (): string => {
@@ -115,16 +138,18 @@ export function open(host: Host): void {
     const came = collect(save);
     const b = bench(save, envOf(save, gameNow()));
     if (came || b?.fresh) host.changed(); // what was seen is what will be there after a reload
-    if (b) return choose(b.out, true);
+    if (b) return soon(() => choose(b.out, true));
     const from: [BoxKind, string][] = [
       ['paper', w('byRaces', { n: EVERY })],
       ['iron', w('byCup')],
       ['safe', w('byTitle')],
     ];
-    body.className = 'boxes';
-    body.innerHTML = `${way()}<p class="boxhow">${w('how')}</p><ul class="boxfrom">${from
-      .map(([k, s]) => `<li>${crate(k, 'shut')}<span><b>${w(k)}</b>${s}</span></li>`)
-      .join('')}</ul>`;
+    void paint(
+      `${way()}<p class="boxhow">${w('how')}</p><ul class="boxfrom">${from
+        .map(([k, s]) => `<li>${crate(k, 'shut')}<span><b>${w(k)}</b>${s}</span></li>`)
+        .join('')}</ul>`,
+      false,
+    );
     back();
   }
 

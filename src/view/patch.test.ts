@@ -1,46 +1,10 @@
-// §3.3.218: a page is changed, not made again. There is no DOM in these tests: a few lines of one stand in.
+// §3.3.218: a page is changed, not made again.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { keepFocus, match } from './patch';
+import { yields } from './drawn';
+import { el, type N, said } from './dom.fake';
+import { keepFocus, match, taps } from './patch';
 
-class N {
-  childNodes: N[] = [];
-  nodeValue: string | null = null;
-  at = new Map<string, string>();
-  constructor(
-    readonly nodeName: string,
-    readonly nodeType = 1,
-  ) {}
-  get attributes(): { name: string; value: string }[] {
-    return [...this.at].map(([name, value]) => ({ name, value }));
-  }
-  getAttribute = (k: string): string | null => this.at.get(k) ?? null;
-  hasAttribute = (k: string): boolean => this.at.has(k);
-  setAttribute = (k: string, v: string): void => void this.at.set(k, v);
-  removeAttribute = (k: string): void => void this.at.delete(k);
-  isEqualNode = (n: N): boolean => said(this) === said(n);
-  querySelector = (): N | null => find(this);
-  appendChild = (n: N): void => void this.childNodes.push(n);
-  removeChild = (n: N): void => void this.childNodes.splice(this.childNodes.indexOf(n), 1);
-  replaceChild = (n: N, old: N): void => void this.childNodes.splice(this.childNodes.indexOf(old), 1, n);
-}
-const text = (s: string): N => Object.assign(new N('#text', 3), { nodeValue: s });
-const el = (name: string, at: Record<string, string>, ...kids: (N | string)[]): N => {
-  const n = new N(name);
-  for (const [k, v] of Object.entries(at)) n.setAttribute(k, v);
-  n.childNodes = kids.map((k) => (typeof k === 'string' ? text(k) : k));
-  return n;
-};
-/** The one question the module asks: a `fresh` or `just` anywhere below. */
-const find = (n: N): N | null =>
-  n.childNodes.reduce<N | null>(
-    (got, k) => got ?? (/\b(fresh|just)\b/.test(k.at.get('class') ?? '') ? k : find(k)),
-    null,
-  );
-const said = (n: N): string =>
-  n.nodeType === 3
-    ? (n.nodeValue as string)
-    : `<${[n.nodeName, ...n.attributes.map((a) => `${a.name}=${a.value}`).sort()].join(' ')}>${n.childNodes.map(said).join('')}</>`;
-const run = (live: N, next: N): void => match(live as unknown as Node, next as unknown as Node);
+const run = (live: N, next: N): boolean => match(live as unknown as Node, next as unknown as Node);
 
 const tile = (id: string, on: boolean, n: string): N =>
   el('button', { 'data-id': id, ...(on ? { class: 'on' } : {}) }, el('img', { src: `data:${id}` }), el('b', {}, n));
@@ -96,13 +60,39 @@ describe('the keyboard', () => {
     const on: string[] = [];
     const page = {
       contains: () => true,
-      querySelector: (s: string) => (s.startsWith('.buy') ? null : { focus: () => on.push(s) }),
+      querySelector: (s: string) => (s.startsWith('.buy') ? null : { focus: () => on.push(s), isConnected: true }),
     } as unknown as HTMLElement;
     vi.stubGlobal('document', { activeElement: { disabled: false } });
     keepFocus(page, '.back');
     expect(on).toEqual([]);
     vi.stubGlobal('document', { activeElement: { disabled: true } });
     keepFocus(page, '.buy', '.back');
+    expect(on).toEqual([]);
+    yields(); // in the next frame, before it is drawn
     expect(on).toEqual(['.back:not(:disabled)']);
+  });
+});
+
+describe('a tap', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('is answered in a task of its own, unless its button is gone or dead by then', () => {
+    const tasks: (() => void)[] = [];
+    vi.stubGlobal('setTimeout', (f: () => void) => tasks.push(f));
+    let press = (_: object): void => {};
+    const page = { addEventListener: (_: string, f: typeof press) => (press = f), contains: () => true };
+    const did = vi.fn();
+    taps(page as unknown as HTMLElement, { buy: did });
+    const b = { matches: (s: string) => s === 'buy', isConnected: true, disabled: false };
+    const tap = (): void => press({ target: { closest: () => b } });
+    tap();
+    expect(did).not.toHaveBeenCalled();
+    tasks.shift()?.();
+    expect(did).toHaveBeenCalledTimes(1);
+    for (const now of [{ isConnected: false }, { disabled: true }]) {
+      tap();
+      Object.assign(b, { isConnected: true, disabled: false }, now);
+      tasks.shift()?.();
+    }
+    expect(did).toHaveBeenCalledTimes(1);
   });
 });

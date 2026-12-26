@@ -29,6 +29,17 @@ const el: object = {
   },
 };
 vi.mock('../subpage', () => ({ openPage: () => ({ el, close: () => {} }) }));
+// a part at a time, and in turns, all at once (X06)
+vi.mock('../patchParts', async () => {
+  const { done } = await import('../patch.fake');
+  return {
+    patchParts: (_: unknown, html: string) => {
+      h.html += html;
+      return done;
+    },
+  };
+});
+vi.mock('../inTurn', () => import('../patch.fake'));
 vi.mock('../thumbs', () => ({ rideThumb: () => '', weaponThumb: () => '' }));
 vi.mock('../thumbsLater', async (real) => ({ ...(await real<object>()), fill: () => {} }));
 vi.mock('../../cues', () => ({ cue: () => {} }));

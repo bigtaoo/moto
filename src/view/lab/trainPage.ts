@@ -4,7 +4,7 @@
 
 import '../../style.train.css';
 import { gameNow } from '../../clock';
-import { getLang, money, num, t } from '../../i18n';
+import { money, num, t } from '../../i18n';
 import { coreWord, wordsOf } from '../../i18n/lab';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { TrainKey } from '../../i18n/lab/train/en.train';
@@ -37,8 +37,10 @@ import {
 import type { Save } from '../../meta';
 import { LAB_TOP } from '../../sim/classes';
 import { icon } from '../icons';
-import { focusOn, patch, taps } from '../patch';
+import { focusOn, taps } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
+import { one } from './figures';
 import { short } from './short';
 import { sure } from './sure';
 import { nodeArt, treeArt } from './trainArt';
@@ -48,7 +50,6 @@ const TREE: Record<TreeId, TrainKey> = { ride: 'tRide', fight: 'tFight', stunt: 
 /** The small nodes that take a sentence; the big ones all have one, `<kind>Is`. */
 const TELL: Partial<Record<Kind, TrainKey>> = { bounce: 'bounceIs', stunt: 'stuntsAre' };
 
-const one = (n: number): string => new Intl.NumberFormat(getLang(), { maximumFractionDigits: 1 }).format(n);
 /** The class the top speed is held by: D until there is a licence hall (G10). */
 const classNow = (save: Save): number => (lab.shell('licence') ? classOf(save) : 0);
 
@@ -183,7 +184,7 @@ export function open(host: Host): void {
   const v: View = { tree, node: start(trained(save), tree) };
   /** Draw it again; `focus`: the button to leave a keyboard on, the first of them that is there. */
   const draw = (...focus: string[]): void => {
-    patch(body, bodyHtml(save, v));
+    void patchParts(body, bodyHtml(save, v), { lists: '.trmap', first: focus[0] });
     focusOn(body, ...focus);
   };
   const tap = (b: HTMLButtonElement): void => {

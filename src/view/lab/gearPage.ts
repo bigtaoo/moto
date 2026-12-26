@@ -3,11 +3,11 @@
 // backpack. All of it is read from src/lab/gear, the same the race is given.
 
 import { gameNow } from '../../clock';
-import { getLang, money, num, t } from '../../i18n';
+import { money, num, t } from '../../i18n';
 import { className, coreWord, listed, wordsOf } from '../../i18n/lab';
 import type { GearKey } from '../../i18n/lab/gear/en.gear';
 import type { Add, Host } from '../../lab/core/dept';
-import { power } from '../../lab/core/power';
+import { powers } from '../../lab/core/power';
 import { classOf } from '../../lab/core/price';
 import { lab } from '../../lab/core/run';
 import { lineOf, mainOf, type Piece, unpack } from '../../lab/gear/piece';
@@ -17,19 +17,20 @@ import { collect, roomOf, type Store, storeOf, waitingOf, wornOf } from '../../l
 import { CHARM_AT, MERGE, REROLL_GROWS, SET_TIERS, SETS, SLOTS } from '../../lab/gear/table';
 import type { Save } from '../../meta';
 import { icon } from '../icons';
+import { after, inTurn, soon } from '../inTurn';
 import { focusOn, patch, taps } from '../patch';
+import { patchParts } from '../patchParts';
 import { openPage } from '../subpage';
 import { bulkOf } from './bulk';
+import { most, one } from './figures';
 import { pieceTile, setArt } from './gearArt';
+import { mark, toBench } from './look';
 import { short } from './short';
 import { sure } from './sure';
 
 const w = wordsOf<GearKey>('gear');
 type Key = Exclude<keyof Add, 'knack' | 'perk2'>;
 
-const most = (n: number, digits: number): string =>
-  new Intl.NumberFormat(getLang(), { maximumFractionDigits: digits }).format(n);
-const one = (n: number): string => most(n, 1);
 /** A number as the player reads it: permille as percent, thousandths of a m/s as km/h, hours as they are. */
 export function shown(key: string, n: number): string {
   if (key === 'top') return `+${one(n * 0.0036)} ${t('kmh')}`;
@@ -129,7 +130,7 @@ function setHtml(s: Store, p: Piece): string {
 }
 
 const powerLine = (save: Save, more: Add): string => {
-  const [was, will] = [power(lab, save, gameNow()), power(lab, save, gameNow(), more)];
+  const [was, will] = powers(lab, save, gameNow(), more);
   return `<p class="gepower"><span>${coreWord('power')}</span><b>${turn(num(was), num(will), will < was)}</b></p>`;
 };
 
@@ -220,23 +221,33 @@ export function open(host: Host): void {
   const did = (to: R.At, fresh = false, ...back: string[]): void => {
     at = to;
     host.changed();
-    draw(fresh);
-    focusOn(el, ...(back.length ? back : ['.primary']));
-    // back to the top, wherever the page was scrolled to: the next green button, and the piece just made under it
-    if (fresh) pane.scrollTop = 0;
+    soon(() => {
+      mark(rail, at, 'at');
+      void inTurn(pane, [() => look(fresh, '.gedo'), top, slots, store]);
+      focusOn(el, ...(back.length ? back : ['.primary']));
+      // back to the top, wherever the page was scrolled to: the next green button, and the piece just made under it
+      if (fresh) after(() => (pane.scrollTop = 0));
+    });
   };
-  const draw = (fresh = false): void => {
-    patch(bar, barHtml(save));
-    patch(rail, railHtml(save, at));
-    patch(bench, benchHtml(save, at, fresh));
-    patch(bag, bagHtml(save, at));
-  };
+  const top = (): void => patch(bar, barHtml(save));
+  const slots = (): void => patch(rail, railHtml(save, at));
+  // the head and the buttons, then what it does: a part to a frame, and what was pressed first (X06)
+  let due = true; // on opening, what is owned comes after the bench and not along with it
+  const look = (fresh = false, first = '.gehead'): void =>
+    void patchParts(bench, benchHtml(save, at, fresh), { lists: '.gewhat', first }).then(() => {
+      if (due) store();
+      due = false;
+    });
+  // another piece may be looked at before the last of them is there
+  const store = (): void =>
+    void patchParts(bag, bagHtml(save, at), { lists: '.gegrid', few: 6 }).then(() => mark(bag, at, 'at'));
   taps(pane, {
     '[data-at]': (b) => {
       at = b.dataset.at as R.At;
-      draw();
+      look();
+      for (const e of [rail, bag]) mark(e, at, 'at');
       focusOn(el, `[data-at="${at}"]`);
-      if (at[0] === 'b') bench.scrollIntoView({ block: 'nearest' });
+      if (at[0] === 'b') toBench(bench, 'nearest');
     },
     '.gego': () => {
       if (goal(storeOf(save)) === 'merge') {
@@ -269,5 +280,10 @@ export function open(host: Host): void {
       if (R.reroll(save, at, i)) did(at, false, `.geroll[data-i="${i}"]`, '.primary');
     },
   });
-  draw();
+  const places = (): void =>
+    void patchParts(rail, railHtml(save, at), { few: 3 }).then(() => {
+      mark(rail, at, 'at');
+      look();
+    });
+  soon(() => void inTurn(pane, [top, places]));
 }
