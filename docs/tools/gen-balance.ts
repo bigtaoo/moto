@@ -445,7 +445,7 @@ for (const [k, c] of Object.entries(CAP.DOUBLE_CAP)) p(row(`\`${k}\``, c, dbl[k 
 p(
   row('`streak_double`', 1, '连登奖励翻倍：连登每天只发一次，翻倍跟着它（`streak.doubled`），不另计数'),
   '',
-  `内购五件（T13 三件，P08 加两档现金包）：\`no_ads\`（永久，去掉插屏，激励位照旧）、\`starter_pack\`（永久，${L.VEHICLES[PAY.STARTER.ride].name} 一辆、${money(PAY.STARTER.cash)} 现金、帽子 ${S.HATS[PAY.STARTER.hat]}）和三档现金包 \`cash_pack_small\`、\`cash_pack_medium\`、\`cash_pack_large\`（消耗品，可反复买：发一次现金就在平台上消耗掉，消耗过的不恢复）。价格由各平台后台定，游戏只读目录（Playgama 现在前三件是 $2.99 / $4.99 / $0.99；中、大两档还没建，建议 $2.99 / $7.99）。店里只列平台目录里标了价的；一件都没有就不出商店入口。`,
+  `内购五件（T13 三件，P08 加两档现金包）：\`no_ads\`（永久，去掉插屏，激励位照旧）、\`starter_pack\`（永久，${L.VEHICLES[PAY.STARTER.ride].name} 一辆、${money(PAY.STARTER.cash)} 现金、帽子 ${S.HATS[PAY.STARTER.hat]}）和三档现金包 \`cash_pack_small\`、\`cash_pack_medium\`、\`cash_pack_large\`（消耗品，可反复买：发一次现金就在平台上消耗掉，消耗过的不恢复）。价格由各平台后台定，游戏只读目录（Playgama 现在五件依次是 $2.99 / $4.99 / $0.99 / $2.99 / $7.99）。店里只列平台目录里标了价的；一件都没有就不出商店入口。`,
   '',
   `现金包 = 场数（${PAY.PACK_IDS.map((id) => PAY.PACKS[id]).join(' / ')}）× 冠军奖金（${money(C.PRIZE[0])}）× 本站奖金倍数 × 执照档倍数，取整到 10（\`src/paidGoods.ts\` 的 \`packCash\`），也就是本站这么多场第一的钱，跟着进度和执照涨，到哪一档都值同样多场。档越大每一块钱买到的越多：按上面的价，每美元 ${PAY.PACK_IDS.map((id) => (PAY.PACKS[id] / PACK_USD[id]).toFixed(2)).join(' / ')} 场第一。买不到进度：车按站解锁，改装按赛季封顶。按标价每美元算，新手包（第一站约 ${money(Math.round((L.VEHICLES[PAY.STARTER.ride].price + PAY.STARTER.cash) / 4.99))}/美元，还带帽子）比三档现金包（第一站约 ${PAY.PACK_IDS.map((id) => money(Math.round(packAt(id, 0, 0, 0) / PACK_USD[id]))).join(' / ')} 每美元）都划算。`,
   '',
