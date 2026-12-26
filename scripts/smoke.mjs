@@ -32,16 +32,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Browser, sleep } from './smoke/browser.mjs';
 import { Checks } from './smoke/checks.mjs';
-import { veteran } from './smoke/veteran.mjs';
-import { screens, store } from './smoke/screens.mjs';
-import { shop } from './smoke/shop.mjs';
-import { blocked, fresh, portrait } from './smoke/edges.mjs';
-import { saveFail } from './smoke/saveFail.mjs';
-import { offline, online } from './smoke/online.mjs';
-import { event } from './smoke/event.mjs';
-import { dare } from './smoke/dare.mjs';
-import { news } from './smoke/news.mjs';
-import { back } from './smoke/back.mjs';
+import { RUNS } from './smoke/runs.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (name) => {
@@ -51,22 +42,6 @@ const flag = (name) => {
 const DIR = resolve(argv[0] && !argv[0].startsWith('--') ? argv[0] : 'dist');
 const SHOTS = flag('shots') ? resolve(flag('shots')) : '';
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const RUNS = {
-  veteran,
-  screens,
-  store,
-  shop,
-  fresh,
-  portrait,
-  event,
-  blocked,
-  saveFail,
-  offline,
-  online,
-  dare,
-  news,
-  back,
-};
 const only = flag('only');
 if (only && !RUNS[only]) {
   console.error(`no run called ${only} (${Object.keys(RUNS).join(', ')})`);
