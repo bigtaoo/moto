@@ -28,8 +28,10 @@ export interface Gap {
   ways: Way[];
 }
 
-/** Behind by a fifth, a rival takes the player down in one hit or two (docs/养成系统方案.md §4.3). The line is there
- *  a little before that: a legend season met with nothing bought is at 0.83 (R10), and it is who it is for. */
+/** The share of the power asked for under which the gap is spoken of. A rival's blow counts by the fifth power of how
+ *  far behind the player is (`steep`): 2.9 times over at this line and 3.9 times a fifth behind (docs/养成系统方案.md
+ *  §4.3). Here a bat or a pan already takes a full bar in one blow and a bare hand in two; a fifth behind, the bare
+ *  hand does it in about one. Class D's third season met with nothing bought is at 0.83: that is who it is for. */
 const BEHIND = 0.85;
 const WAYS = 3;
 /** The career's races; in the others power counts for nothing and is not spoken of. */
