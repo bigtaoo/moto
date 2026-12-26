@@ -102,7 +102,10 @@ export function towerHtml(save: Save, block: number, at: number, week: number): 
     return `<button class="tolift${d < 0 ? ' dn' : ''}" data-d="${d}" aria-label="${name}"${to < 0 || to > top ? ' disabled' : ''}>${icon('up')}</button>`;
   };
   const now = gameNow();
-  const sign = ten ? weekEnds(week, now) : `${num(from)}–${num(from + BOSS_EVERY - 1)}`;
+  // with the clock held no time is said: the ten floors' own name stands there
+  const sign = ten
+    ? weekEnds(week, now) || w('week', { n: `<span>1–${num(BOSS_EVERY)}</span>` })
+    : `${num(from)}–${num(from + BOSS_EVERY - 1)}`;
   return `<div class="tobuild"><div class="tosign">${arrow(-1)}<b>${sign}</b>${arrow(1)}</div>${windowsHtml(tw, block, at, R.nextFloor(tw, week), week)}</div>
     <div class="tototal"><b>${icon('star')} ${num(have)} / ${num(FLOORS * 3)}</b>${
       c

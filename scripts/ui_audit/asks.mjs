@@ -270,7 +270,8 @@ async function looks(lang, view) {
     step('archive: the focus stays on the page', await c.until(on, { tries: 20 }), 'nothing has it');
     await shot('archive');
   }
-  // the season is won and the examiner waits
+  await several();
+  // the season is won and the examiner waits; last, as its lower class shuts layers of the research tree
   await b.evaluate(`Object.assign(__game.save, { tier: 2, div: 4, reach: 4, endless: 1, reborn: 1 })`);
   if (await open('licence', '.lccard .lcsit')) {
     const says = `(() => { const e = (${PAGE}).querySelector('.lcsit'); e.scrollIntoView({ block: 'center' });
@@ -283,7 +284,6 @@ async function looks(lang, view) {
     const sat = await c.until('__game.save.cup.of === 1', { tries: 60 });
     step('licence: it is the next race', sat, 'the cup is not one race');
   }
-  await several();
 }
 
 /** Enter going down in the page, `repeat` for the ones a held key sends. */

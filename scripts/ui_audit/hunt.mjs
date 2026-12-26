@@ -73,6 +73,9 @@ function bar() {
 function result() {
   const page = [...document.querySelectorAll('.overlay')].at(-1);
   const card = page.querySelector('.card').getBoundingClientRect();
+  // a gear tile's set badge hangs over its corner on purpose (as in ./depts.mjs)
+  const badge = document.head.appendChild(document.createElement('style'));
+  badge.textContent = '.gtile .gset { display: none !important; }';
   const seen = [...page.querySelectorAll('.card *')].filter((e) => e.getClientRects().length && !e.closest('svg'));
   const over = seen.filter((e) => {
     const q = e.getBoundingClientRect();
@@ -80,13 +83,15 @@ function result() {
       (e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) || q.right > card.right + 1 || q.left < card.left - 1
     );
   });
-  return {
+  const says = {
     over: over.map((e) => `${e.tagName}.${e.className}:${e.textContent.slice(0, 40)}`),
     font: Math.min(...seen.map((e) => Number.parseFloat(getComputedStyle(e).fontSize))),
     small: [...page.querySelectorAll('button')].filter((e) => e.getBoundingClientRect().height < 43.5).length,
     green: page.querySelectorAll('button.primary').length,
     off: page.querySelector('.huoff')?.textContent ?? '',
   };
+  badge.remove();
+  return says;
 }
 
 const { dist, out, langs, sizes, flag } = auditArgs(

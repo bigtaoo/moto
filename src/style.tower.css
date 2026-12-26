@@ -39,6 +39,7 @@
 .tobuild { display: grid; gap: 6px; padding: 6px; border: 3px solid var(--ink); border-radius: 12px 12px 4px 4px; background: var(--orange); }
 .tosign { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; text-align: center; }
 .tosign b { justify-self: center; padding: 1px 14px; border: 2px solid var(--ink); border-radius: 6px; background: var(--ink); color: var(--yellow); font-size: 16px; font-weight: 900; }
+.tosign span { white-space: nowrap; }
 .tolift { min-height: 44px; margin: 0; padding: 0; cursor: pointer; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); }
 .tolift .ic { margin: 0; }
 .tolift.dn .ic { transform: rotate(180deg); }

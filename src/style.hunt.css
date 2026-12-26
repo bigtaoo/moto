@@ -75,8 +75,8 @@
   .huhead b { font-size: 18px; }
   .hulv { font-size: 13px; }
   .hupower { padding: 1px 8px; }
-  .huruns { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: center; }
-  .huruns > b { padding: 2px; font-size: 15px; }
+  .huruns { grid-template-columns: repeat(3, minmax(min-content, 1fr)) auto; align-items: center; gap: 5px; }
+  .huruns > b { padding: 2px; font-size: 14px; }
   .huruns span { grid-column: auto; }
   .huruns span b { font-size: 16px; }
   .hudone { grid-template-columns: auto auto; padding: 2px 9px; }
