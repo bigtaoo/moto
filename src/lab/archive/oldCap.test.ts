@@ -64,6 +64,24 @@ describe('a career from before the lower cap', () => {
     expect([levelOf(again), waiting(again), payAll(again)]).toEqual([now, 0, null]);
   });
 
+  // src/accountSave.ts keeps one copy whole and never adds two up, so either one has been paid once
+  it('is paid the same on another device, whether that has the copy from before or the one from after', () => {
+    const paid = old(100);
+    const before = JSON.stringify(paid);
+    payAll(paid);
+    const other = parseSave(before);
+    payAll(other);
+    const carried = parseSave(JSON.stringify(paid));
+    expect(payAll(carried)).toBeNull();
+    for (const s of [other, carried])
+      expect([s.cash, levelOf(s), waiting(s), [...s.paint.owned].sort()]).toEqual([
+        paid.cash,
+        levelOf(paid),
+        0,
+        [...paid.paint.owned].sort(),
+      ]);
+  });
+
   it('never stands lower than it did, on any level', () => {
     for (let n = 1; n <= 400; n++) expect(totalTo(n), `${n}`).toBeLessThanOrEqual(was(n));
   });

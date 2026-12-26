@@ -36,6 +36,9 @@ export const TOP_LEVEL = 400;
 export const TOP_LEVEL_WAS = 100;
 /** How far each licence class lets a slot go. */
 export const LEVELS = [40, 100, 175, 240, 310, 380, TOP_LEVEL];
+/** ... and how far it let one go until X05. What a career had bought by then it keeps (./store.ts); it buys no more
+ *  until its class lets it go past that. */
+export const LEVELS_WAS = [40, 100, 175, 240, 310, 380, TOP_LEVEL];
 /** Level n costs a sixteenth of this times n, up to 1.4 times that at the top, at the price of the class the level is
  *  in; and a tenth of it at the first of a class's levels, 1.9 times at its last (./piece.ts `levelPrice`). */
 export const ENHANCE = 72;

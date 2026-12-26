@@ -203,7 +203,7 @@ describe('the backpack', () => {
     });
     const t = parseSave(JSON.stringify({ v: 7, lab: { gear: { worn: 4, bag: {}, lv: [-1, 1e9, 2.5, 7] } } }));
     expect(storeOf(t).bag).toEqual([]);
-    expect(storeOf(t).lv.every((n) => Number.isInteger(n) && n >= 0 && n <= T.LEVELS[0])).toBe(true);
+    expect(storeOf(t).lv.every((n) => Number.isInteger(n) && n >= 0 && n <= T.LEVELS_WAS[0])).toBe(true);
     expect(() => R.rules.next?.(t, 60)).not.toThrow();
   });
 });
@@ -376,8 +376,9 @@ describe('what the save may say (§3.3.206)', () => {
       JSON.stringify({ v: 7, reborn, races: 60, lab: { gear: { lv, top: T.TOP_LEVEL }, core: { played: 60, gear } } }),
     );
 
-  it('a slot stands no higher than the licence lets it', () => {
-    T.LEVELS.forEach((top, reborn) => {
+  it('a slot stands no higher than the licence lets it, or let it until X05', () => {
+    T.LEVELS_WAS.forEach((was, reborn) => {
+      const top = Math.max(was, T.LEVELS[reborn]);
       expect(storeOf(read(reborn, [T.TOP_LEVEL, 1e6, top, top - 1, 0, 3])).lv).toEqual([top, top, top, top - 1, 0, 3]);
     });
   });

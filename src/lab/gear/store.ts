@@ -9,14 +9,14 @@ import { classOf } from '../core/price';
 import { count, hasPart, part } from '../core/state';
 import { takeGear } from '../core/wallet';
 import { fused, pack, type Piece, type Rng, unpack } from './piece';
-import { BAG, BEST, LEVELS, MERGE, SLOTS, TOP_LEVEL, TOP_LEVEL_WAS, WAITING } from './table';
+import { BAG, BEST, LEVELS, LEVELS_WAS, MERGE, SLOTS, TOP_LEVEL, TOP_LEVEL_WAS, WAITING } from './table';
 
 export interface Store {
   /** By slot; not counted in the backpack. */
   worn: (number | null)[];
   /** Oldest first; those past `roomOf` wait. */
   bag: number[];
-  /** By slot; no higher than the licence class lets a slot go (`LEVELS`). */
+  /** By slot; no higher than the licence class lets a slot go (`LEVELS`), or did when it was bought (`LEVELS_WAS`). */
   lv: number[];
   /** How many levels a slot had when `lv` was written: none said, a hundred (§3.3.212). */
   top: number;
@@ -31,7 +31,8 @@ export function storeOf(save: Save): Store {
   p.worn = SLOTS.map((_, i) => (unpack(worn[i])?.slot === i ? worn[i] : null));
   p.bag = pieces(p.bag);
   const times = p.top === TOP_LEVEL ? 1 : TOP_LEVEL / TOP_LEVEL_WAS;
-  p.lv = SLOTS.map((_, i) => Math.min(LEVELS[classOf(save)], (count(lv[i]) ?? 0) * times));
+  const cls = classOf(save);
+  p.lv = SLOTS.map((_, i) => Math.min(Math.max(LEVELS[cls], LEVELS_WAS[cls]), (count(lv[i]) ?? 0) * times));
   p.top = TOP_LEVEL;
   return p as unknown as Store;
 }
