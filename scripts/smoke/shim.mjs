@@ -65,10 +65,12 @@ export const shim = (save, run) => `(() => {
   navigator.sendBeacon = () => true;
   // T17: the relay too (Network.setBlockedURLs does not stop a WebSocket); the game reads a throw as "no relay"
   const WS0 = window.WebSocket;
+  window.__sockets = []; // §3.3.255: every one the page opened, for the check that a finished race leaves none open
   window.WebSocket = class extends WS0 {
     constructor(u, p) {
       if (ours(u)) throw new DOMException('offline in the smoke test', 'SecurityError');
       super(u, p);
+      window.__sockets.push(this);
     }
   };
 })();`;
