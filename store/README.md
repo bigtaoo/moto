@@ -59,18 +59,18 @@ glance what the game is, which is dummies knocking each other off silly vehicles
 
 ## Screenshots
 
-`screenshots/` has nine real frames: five landscape at 1920x1080 and four portrait at 1080x1920. Seven are races the bot drove, with the HUD; two are pages of the crash lab. All in English. The 2026-12-26 re-shoot ([§3.3.248](../docs/轮次/3.3.241-250.md)) replaced all nine, under new names, to show the lab, four of the five new roads and the new rides:
+`screenshots/` has nine real frames: five landscape at 1920x1080 and four portrait at 1080x1920. Seven are races the bot drove, with the HUD; two are pages of the crash lab. All in English. The 2026-12-26 re-shoot ([§3.3.248](../docs/轮次/3.3.241-250.md)) replaced all nine, under new names, to show the lab, four of the five new roads and the new rides. Six of them were taken again on 12-27, after the growth curve changed (X05): both lab pages, and the four races that use a grown player's save:
 
 | File | Road or page | Ride | Time of day | Moment |
 |---|---|---|---|---|
 | `landscape_1_meadow` | Rookie Meadow | Test Scooter | noon | A slap lands on a rival by the wall, comic star on the hit |
-| `landscape_2_funfair` | Dizzy Funfair | Inflatable Duck | noon | A dodgem comes past under the big wheel and the striped tent |
-| `landscape_3_harbour` | Crane Harbour | Hospital Bed | dusk | COUNTER! in a pack of four, a red car alongside, containers and a crane behind |
+| `landscape_2_funfair` | Dizzy Funfair | Inflatable Duck | noon | INTO THE WALL! +$100: a rival flies over a security car, a dodgem alongside, the striped tent behind |
+| `landscape_3_harbour` | Crane Harbour | Hospital Bed | dusk | INTO TRAFFIC! +$100: a baseball bat puts a rival into an orange car, containers and a crane behind |
 | `landscape_4_lab` | The crash lab's front page | | | All fifteen departments, sponsor money to take, what to spend on next |
-| `landscape_5_airport` | Runway Nine | Luggage Trolley | noon | TRIPPED ON YOUR LUGGAGE! +$100, a rival thrown over a cement truck |
+| `landscape_5_airport` | Runway Nine | Luggage Trolley | noon | INTO TRAFFIC! +$100 and a 4x KO chain: a rival thrown over an airport car |
 | `portrait_1_meadow` | Rookie Meadow | Test Scooter | noon | A fight of five: one rider down, a bat coming in from the right |
-| `portrait_2_carpark` | Trolley Park | Shopping Cart | noon | INTO TRAFFIC! +$100 between two cars |
-| `portrait_3_lab` | The Workshop, in the crash lab | | | The shopping cart, ready for its fifth star |
+| `portrait_2_carpark` | Trolley Park | Shopping Cart | noon | INTO THE WALL! +$100, a frying pan in hand, two more rivals ahead |
+| `portrait_3_lab` | The Workshop, in the crash lab | | | The baguette, ready for its fifth star |
 | `portrait_4_snow` | Frost Pass | Bumper Car | noon | INTO THE WALL! +$100 and a 3x KO chain |
 
 To make them again:
@@ -83,9 +83,9 @@ node scripts/store_shots.mjs dist --scout <dir>    a frame every 2.5 s of each r
 node scripts/store_shots.mjs dist --scout <dir> --near   every 0.2 s round the moment picked
 ```
 
-- The same build gives the same pictures. Of two runs on 2026-12-26 seven files were identical byte for byte; the other two differed in 4 and 40 pixels, by one step of 255, which is the graphics card's rounding.
+- The same build gives the same pictures. Of two runs on 2026-12-27 six files were identical byte for byte; the other three differed in 4, 12 and 15 pixels, by one step of 255, which is the graphics card's rounding.
 - `SHOTS` at the top of the script says which road, ride, time of day and second each picture is. A race that starts on another road than the one named stops the script.
-- The lab pages, and the races of class C and up, use the save of a player the growth model has played for 40 or 60 hours (`scripts/ui_audit/lives.ts`). A change to the economy changes the numbers in those pictures, and a change to `src/sim` can change what happens at the chosen second: look at them again after either.
+- The lab pages, and the races of class C and up, use the save of a player the growth model has played for 32, 52 or 60 hours (`scripts/ui_audit/lives.ts`), always in the first season: later seasons put other names on the roads. A change to the economy changes the numbers in those pictures, and a change to `src/sim` can change what happens at the chosen second: look at them again after either.
 - Look at each one at full size, and at 448 pixels wide, which is about what the catalog shows.
 
 Earlier sets: [§3.3.106](../docs/轮次/3.3.101-110.md) (2026-12-09), [§3.3.130](../docs/轮次/3.3.121-130.md) (12-14), [§3.3.173](../docs/轮次/3.3.171-180.md) (12-22, the one on Playgama now). The covers and the trailers were left as they are: the staged meadow still looks like the game, and it is the road a new player sees first.

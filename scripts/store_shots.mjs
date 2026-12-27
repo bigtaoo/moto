@@ -36,12 +36,12 @@ const ONLY = flag('only').split(',').filter(Boolean);
  */
 const SHOTS = [
   { id: 'L1', file: 'landscape_1_meadow', road: 'Rookie Meadow', cls: 0, div: 0, r: 0, ride: 0, at: 12.5 },
-  { id: 'L2', file: 'landscape_2_funfair', road: 'Dizzy Funfair', cls: 4, hours: 60, div: 0, r: 0, ride: 10, at: 26.2 },
-  { id: 'L3', file: 'landscape_3_harbour', road: 'Crane Harbour', cls: 3, hours: 40, div: 2, r: 2, ride: 8, at: 4.8 },
-  { id: 'L4', file: 'landscape_4_lab', dept: '', hours: 60 },
-  { id: 'L5', file: 'landscape_5_airport', road: 'Runway Nine', cls: 3, hours: 40, div: 0, r: 0, ride: 7, at: 30.4 },
+  { id: 'L2', file: 'landscape_2_funfair', road: 'Dizzy Funfair', cls: 4, hours: 52, div: 0, r: 0, ride: 10, at: 17.4 },
+  { id: 'L3', file: 'landscape_3_harbour', road: 'Crane Harbour', cls: 3, hours: 32, div: 2, r: 2, ride: 8, at: 5 },
+  { id: 'L4', file: 'landscape_4_lab', dept: '', hours: 52 },
+  { id: 'L5', file: 'landscape_5_airport', road: 'Runway Nine', cls: 3, hours: 32, div: 0, r: 0, ride: 7, at: 5.2 },
   { id: 'P1', file: 'portrait_1_meadow', road: 'Rookie Meadow', cls: 0, div: 0, r: 0, ride: 0, at: 9.4 },
-  { id: 'P2', file: 'portrait_2_carpark', road: 'Trolley Park', cls: 3, hours: 40, div: 1, r: 0, ride: 1, at: 37.5 },
+  { id: 'P2', file: 'portrait_2_carpark', road: 'Trolley Park', cls: 3, hours: 32, div: 1, r: 0, ride: 1, at: 19 },
   { id: 'P3', file: 'portrait_3_lab', dept: 'mods', hours: 60 },
   { id: 'P4', file: 'portrait_4_snow', road: 'Frost Pass', cls: 0, div: 3, r: 0, ride: 9, at: 27.7 },
 ];
@@ -65,6 +65,8 @@ function looks(s) {
 const save = (s) =>
   JSON.stringify({
     ...(s.hours ? lives()[s.hours] : { races: 40, played: 40, reborn: s.cls }),
+    // the first season, wherever the model has got to: from the second on the rivals and the road's name are others
+    tier: 0,
     div: s.div,
     reach: s.div,
     carry: s.carry,
