@@ -37,8 +37,13 @@ export function chooseSave(read: { ok: boolean; data: string | null; backup: str
   // over the backup on its first write
   if (read.data === null && bak?.ok) return { save: bak.save, off: false, restored: true, corrupt: false };
   if (main.ok) {
+    // §3.3.257: a page of r65 still open wrote over it, without the lab: the backup's, if it is the same player's
+    // (r65 is the only version with none). The backup then stays until a save with the lab is written.
+    const lab = '"lab":';
+    const lost = bak?.ok && bak.save.uid === main.save.uid && read.backup?.includes(lab) && !read.data?.includes(lab);
+    if (lost) main.save.lab = bak.save.lab;
     // T01: the backup only moves forward: a main save written before it (`at`) does not go over it
-    const newer = !bak?.ok || main.save.at >= bak.save.at;
+    const newer = !lost && (!bak?.ok || main.save.at >= bak.save.at);
     const backup = read.data && read.data !== read.backup && newer ? read.data : undefined;
     return { save: main.save, off: false, restored: false, corrupt: false, ...(backup ? { backup } : {}) };
   }
