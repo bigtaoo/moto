@@ -14,6 +14,7 @@ import { gameNow } from '../../clock';
 import type { LabBlock, RaceIn } from '../../raceOpts';
 import { blockOf, total, type Total } from './build';
 import { doorsOf } from './doors';
+import { keepOwned } from './owned';
 import { fieldsOf, FieldsSaid, startOf } from './fields';
 import { SHELLS } from './registry';
 import { coreOf, hasPart, part } from './state';
@@ -157,7 +158,7 @@ export class Lab {
   /** Give each department that finds no part of its own its first one, with the pay for the races run before
    *  the lab (`Rules.first`). True: the save has changed. */
   enter(save: Save, now: number): boolean {
-    let changed = false;
+    let changed = keepOwned(save); // §3.3.257: what r65 dropped comes back before anything counts it
     for (const [id, r] of this.in(save, now)) {
       if (id === 'core' || !r.first || hasPart(save, id)) continue;
       changed = true;
