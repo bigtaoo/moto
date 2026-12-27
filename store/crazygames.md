@@ -11,12 +11,12 @@ lays it out from `dist/`: it strips the one Playgama Bridge script tag, drops
 `playgama-bridge-config.json`, and refuses to pack at all unless `VITE_TELEMETRY` is actually inside
 a built `.js` (the Swarm Orbit lesson -- four packages once shipped collecting nothing).
 
-Measured on 2026-12-26 from round three's code (branch `lab-round-two`, `46a3fef`); measure again on the build that goes up.
+Measured on 2026-12-27 from round three's code with X05 in it (branch `lab-round-two`, `e743faa`); measure again on the build that goes up.
 
 | CrazyGames asks | We are at |
 |---|---|
-| 50 MB total without the SDK (20 MB for the mobile homepage) | 2.8 MB (2,934,831 bytes) |
-| 1500 files | 279 |
+| 50 MB total without the SDK (20 MB for the mobile homepage) | 2.8 MB (2,961,404 bytes) |
+| 1500 files | 281 |
 | relative paths only, never absolute | `./assets/...` in `index.html` |
 | loads and plays in desktop Chrome within 20 s, no errors | 0.3 s to `load`, no console errors (November's build; not measured again) |
 | default language English | `src/i18n/index.ts` falls back to `en` |
