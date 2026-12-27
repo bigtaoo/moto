@@ -57,6 +57,8 @@ export class GameFlow {
   hostPaused = false;
   /** The WebGL context is gone: nothing runs until it is back. */
   glLost = false;
+  /** §3.3.261: the game is being played in another tab (src/app/onePage.ts). */
+  away = false;
   /** The world whose race was settled: a race pays out once, whatever happens after. */
   private settled: World | null = null;
   /** Every move, after it is made (and the boot's first screen). */
@@ -76,9 +78,9 @@ export class GameFlow {
   get side(): boolean {
     return this.kind !== 'cup';
   }
-  /** Nothing steps: one of the three pauses holds. */
+  /** Nothing steps: one of the four pauses holds. */
   get stopped(): boolean {
-    return this.paused || this.hostPaused || this.glLost;
+    return this.paused || this.hostPaused || this.glLost || this.away;
   }
 
   /** Move to `to`: false, and nothing changes, when the table has no such move. */

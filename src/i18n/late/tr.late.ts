@@ -450,4 +450,7 @@ export const LATE: LateTable = {
   packMid: 'Para çantası',
   packBig: 'Para kasası',
   ...NOTES,
+  // 3.3.261
+  awayNote: 'Oyun başka bir sekmede açık. İlerlemen orada güvende.',
+  awayHere: 'Burada oyna',
 };

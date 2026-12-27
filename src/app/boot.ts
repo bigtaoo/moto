@@ -30,6 +30,10 @@ import { need } from '../view/dom';
 /** How long the first race waits for the scenery chunk (S07), in ms. */
 const SCENERY_WAIT = 2500;
 
+/** How long the boot waits for the code that shares the save between two tabs (§3.3.261), in ms. Later than that it
+ *  joins the running game. */
+const PEN_WAIT = 3000;
+
 /** What the boot is handed by main.ts. */
 export interface BootParts {
   canvas: HTMLCanvasElement;
@@ -44,6 +48,10 @@ export interface BootParts {
 export async function boot(d: Director, b: BootParts): Promise<void> {
   const { canvas, params, localize, bot } = b;
   const { app, titleEl, hud } = d.parts;
+  // §3.3.261: one page of the game at a time writes the save; without the chunk every page does, as before
+  const penCode = () => import('./onePage');
+  const onePage = load('onePage', penCode, { loud: false });
+  const penReady = Promise.race([onePage, new Promise<null>((ok) => setTimeout(ok, PEN_WAIT, null))]);
   await platform.initPlatform();
   errs.bootMark('bridge');
   // §3.3.145: the platform's loading bar, at each step below; game_ready takes it to 100
@@ -93,6 +101,8 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
       );
     });
   }
+  const pen = await penReady;
+  await pen?.takePen(d);
   const read = await loadSave(); // src/saveBoot.ts: a broken save is set aside, the backup slot kept fresh
   const save = (d.save = read.save);
   // the player's own pick beats the platform's language; ?lang=xx beats both (3.3.38)
@@ -118,6 +128,14 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   // a save that couldn't be read is left alone: this session plays on a fresh one and writes nothing
   if (!read.off) storeSave(save);
   else hud.flash(t('savesOff'), 'warn');
+  // later than `load` waits as well: the game may have hours to go, and the chunk still counts when it lands
+  if (!pen)
+    void onePage
+      .then((m) => m ?? penCode())
+      .then(
+        (m) => m.takePen(d, true),
+        () => {}, // not to be had: every page writes, as before
+      );
   setMuted('host', !platform.audioEnabled());
   setMuted('player', save.muted);
   setChannel('music', !save.musicOff);

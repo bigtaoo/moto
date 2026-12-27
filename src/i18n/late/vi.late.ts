@@ -449,4 +449,7 @@ export const LATE: LateTable = {
   packMid: 'Vali tiền',
   packBig: 'Két tiền',
   ...NOTES,
+  // 3.3.261
+  awayNote: 'Trò chơi đang mở ở một thẻ khác. Tiến trình của bạn vẫn an toàn ở đó.',
+  awayHere: 'Chơi ở đây',
 };

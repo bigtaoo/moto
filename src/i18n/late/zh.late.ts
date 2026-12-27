@@ -447,4 +447,7 @@ export const LATE: LateTable = {
   packMid: '现金箱',
   packBig: '现金库',
   ...NOTES,
+  // 3.3.261
+  awayNote: '游戏已经在另一个标签页里打开了，进度都在那边。',
+  awayHere: '在这里玩',
 };

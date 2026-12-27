@@ -72,6 +72,17 @@ describe('clearing the device', () => {
     expect(json).not.toContain(was.uid);
   };
 
+  // 3.3.261
+  it('does not say it is done when another tab took the save over in the middle of it', async () => {
+    const taken = vi.fn();
+    const g = await start('playgama', {}, { delete: async () => taken() });
+    const was = g.cloud.save;
+    taken.mockImplementation(() => g.store.hush(true));
+    expect(await g.clear.clearDevice(g.save)).toBe(false);
+    expect(taken).toHaveBeenCalled();
+    expect(g.cloud.save).toBe(was);
+  });
+
   it('leaves one key on a platform: a save with nothing but what was paid for; and writes no more', async () => {
     const { own, cloud, save, store, meta, clear } = await start('playgama');
     own.setItem('dummy-brawl-v1', '{"played":50}'); // from before the Bridge

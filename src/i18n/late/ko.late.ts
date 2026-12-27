@@ -448,4 +448,7 @@ export const LATE: LateTable = {
   packMid: '현금 가방',
   packBig: '현금 금고',
   ...NOTES,
+  // 3.3.261
+  awayNote: '게임이 다른 탭에서 열려 있습니다. 진행 상황은 그쪽에 저장되어 있습니다.',
+  awayHere: '여기서 플레이',
 };

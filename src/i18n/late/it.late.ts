@@ -451,4 +451,7 @@ export const LATE: LateTable = {
   packMid: 'Valigetta di soldi',
   packBig: 'Cassaforte di soldi',
   ...NOTES,
+  // 3.3.261
+  awayNote: "Il gioco è aperto in un'altra scheda. I tuoi progressi sono al sicuro lì.",
+  awayHere: 'Gioca qui',
 };

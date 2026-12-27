@@ -450,4 +450,7 @@ export const LATE: LateTable = {
   packMid: 'Кейс денег',
   packBig: 'Сейф денег',
   ...NOTES,
+  // 3.3.261
+  awayNote: 'Игра открыта в другой вкладке. Весь прогресс сохранён там.',
+  awayHere: 'Играть здесь',
 };
