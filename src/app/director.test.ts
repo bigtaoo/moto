@@ -126,7 +126,7 @@ vi.mock('../view/audio', () => ({
   music: (t: unknown) => h.music.push(t),
   raceTrack: () => 'race',
   shiftTrack: () => 'shift',
-  TITLE_TRACK: 'title',
+  titleTrack: () => 'title',
 }));
 vi.mock('../platform', () => ({
   interstitial: (p: string) => h.log.push(`ad:${p}`),

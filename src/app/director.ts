@@ -10,7 +10,7 @@ import type { Hud } from '../view/hud';
 import { drawTitle } from '../view/titleCard';
 import { garageStop } from '../view/garageOpen';
 import { menuSettings } from '../view/wiring';
-import { sfx, unlockAudio, hold, music, raceTrack, shiftTrack, TITLE_TRACK } from '../view/audio';
+import { sfx, unlockAudio, hold, music, raceTrack, shiftTrack, titleTrack } from '../view/audio';
 import { MOTION } from '../view/motion';
 import { LazySlot } from '../lazySlot';
 import { RaceRun, ghostHook } from './race';
@@ -114,7 +114,7 @@ export class Director {
     const save = this.save;
     music(
       s !== 'race'
-        ? TITLE_TRACK
+        ? titleTrack(save.races)
         : this.flow.chase
           ? shiftTrack(this.flow.shifts)
           : raceTrack(save.div, save.tier, save.cup.race, isFinale(save.cup)),

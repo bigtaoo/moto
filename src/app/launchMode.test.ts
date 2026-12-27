@@ -100,7 +100,7 @@ vi.mock('../view/audio', () => ({
   sfx: { coin: () => undefined },
   music: (t: unknown) => host.music.push(t),
   raceTrack: () => 'race',
-  TITLE_TRACK: 'title',
+  titleTrack: () => 'title',
 }));
 // once, with the lab's part in it: src/raceStore.test.ts
 vi.mock('../raceEnd', async () => {

@@ -14,7 +14,7 @@ import { type Save, storeSave } from '../meta';
 import { countAd, doubleLeft } from '../adCap';
 import { raceOver } from '../raceEnd';
 import type { LabEnd } from '../lab/core/run';
-import { sfx, music, raceTrack, TITLE_TRACK } from '../view/audio';
+import { sfx, music, raceTrack, titleTrack } from '../view/audio';
 import { buzz } from '../haptics';
 import { t, money } from '../i18n';
 import { tl } from '../i18n/late';
@@ -260,7 +260,7 @@ export class LaunchMode {
     this.stage.setEnv(this.env0);
     this.titleEl?.classList.remove('hidden');
     this.hudEl?.classList.remove('away');
-    music(TITLE_TRACK);
+    music(titleTrack(this.save.races));
     this.done();
   }
 }

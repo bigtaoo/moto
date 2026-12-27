@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { compose, Renderer, TARGET_RMS, PEAK_CEIL, WHISTLE_FROM, ARP_FROM } from './composer';
+import { LOBBY_TUNES } from './audio';
 
 describe('race tunes made in code', () => {
   it('is the same tune for the same seed, and a different one for another', () => {
@@ -76,7 +77,7 @@ describe('race tunes made in code', () => {
       ...Array.from({ length: 60 }, (_, seed) => ({ seed })), // the cups' races
       ...Array.from({ length: 15 }, (_, seed) => ({ seed, boss: true })),
       ...Array.from({ length: 8 }, (_, n) => ({ seed: 900 + n })), // the security shifts
-      { seed: 777 }, // the lobby
+      ...Array.from({ length: LOBBY_TUNES }, (_, n) => ({ seed: 777 + n })), // the lobby
     ];
     for (const t of tunes) {
       const s = compose(t);

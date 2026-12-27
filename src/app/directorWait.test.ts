@@ -77,7 +77,7 @@ vi.mock('../view/audio', () => ({
   music: () => undefined,
   raceTrack: () => 'race',
   shiftTrack: () => 'shift',
-  TITLE_TRACK: 'title',
+  titleTrack: () => 'title',
 }));
 vi.mock('../platform', () => ({ interstitial: () => undefined, lifecycle: () => undefined }));
 vi.mock('../telemetry', () => ({

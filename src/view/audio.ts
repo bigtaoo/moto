@@ -11,8 +11,24 @@ import { buffers, decode, forget, late, prepare, type BedName, type Track } from
 import { effects } from './voices';
 import { load } from '../lazy';
 
-/** The lobby's tune: one seed, so it is the same each time the player comes back to it. */
-export const TITLE_TRACK: Track = 'gen777';
+/** The lobby's tunes, gen777 to gen784: seeds no race, boss or shift uses. */
+const LOBBY = 777;
+export const LOBBY_TUNES = 8;
+const isLobby = (t: Track | null) => !!t && +t.slice(3) >= LOBBY && +t.slice(3) < LOBBY + LOBBY_TUNES;
+/** Where this visit to the game started in them (null: not asked yet), and how many it has heard and left since. */
+const lobby = { first: null as number | null, left: 0 };
+
+/**
+ * The lobby's tune, results card included: the next of the eight each time the player comes back from a
+ * race, a shift or a launch (`music` counts), and the same one for as long as they stay. One that never got
+ * to sound is not used up: a new player's first tap is often Race itself. A page load starts from the races
+ * behind the save, so a new player's first is gen777, the one the user picked by ear (§3.3.256), and a
+ * returning one does not open on the same tune every day.
+ */
+export function titleTrack(races: number): Track {
+  lobby.first ??= races;
+  return `gen${LOBBY + ((lobby.first + lobby.left) % LOBBY_TUNES)}`;
+}
 
 /** 3.3.74: 0.32 was set against a tune squashed to an RMS of 0.27. The band is normalised to a peak
  *  instead, which leaves it quieter on the bus, so the bus gives that back. Same loudness as before,
@@ -191,6 +207,7 @@ export function music(track: Track | null): void {
   if (playing) {
     const old = playing;
     playing = null;
+    if (isLobby(old.track) && !isLobby(track)) lobby.left++;
     if (ctx) {
       old.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
       old.src.stop(ctx.currentTime + 0.8);
