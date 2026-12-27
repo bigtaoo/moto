@@ -210,7 +210,7 @@ try {
 for (const e of new Set(b.errors)) console.log(`PAGE ERROR ${e}`);
 writeFileSync(join(OUT, 'daily.json'), `${JSON.stringify(rows, null, 1)}\n`);
 const bad = rows.filter(
-  (x) => x.fail || x.out || x.squeezed || (x.font?.px ?? 99) < 11 || x.green > 1 || x.small || x.spill,
+  (x) => x.fail || !x.font || x.out || x.squeezed || (x.font?.px ?? 99) < 11 || x.green > 1 || x.small || x.spill,
 );
 const sum = (k) => rows.reduce((n, x) => n + (x[k] ?? 0), 0);
 const minFont = Math.min(...rows.map((x) => x.font?.px ?? 99));

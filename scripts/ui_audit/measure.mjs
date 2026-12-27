@@ -12,6 +12,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { sleep } from '../smoke/browser.mjs';
 import { auditArgs, runAudit } from './flow.mjs';
 import { probe } from './probe.mjs';
 import { SCREENS, Session } from './session.mjs';
@@ -22,7 +23,13 @@ class MeasureSession extends Session {
 
   async shot(screen) {
     await this.settle();
-    const m = await this.b.evaluate(`(${probe})()`);
+    let m = await this.b.evaluate(`(${probe})()`);
+    // a page fades in, in real time: on a busy machine it may still have no word to read, and reading nothing is
+    // not finding nothing wrong
+    for (let i = 0; i < 40 && !m.font; i++) {
+      await sleep(250);
+      m = await this.b.evaluate(`(${probe})()`);
+    }
     this.rows.push({ tag: this.tag, screen, ...m });
     this.done.add(screen);
     this.skipped.delete(screen);
@@ -88,4 +95,8 @@ const order = (r) => SCREENS.indexOf(r.screen);
 const rows = sessions.flatMap((s) => [...s.rows].sort((a, b) => order(a) - order(b)));
 writeFileSync(join(OUT, 'measure.json'), `${JSON.stringify(rows, null, 1)}\n`);
 writeFileSync(join(OUT, 'measure.md'), table(rows));
-console.log(`\n${rows.length} screens measured; ${join(OUT, 'measure.md')}`);
+const empty = rows.filter((r) => !r.font).map((r) => `${r.tag} ${r.screen}`);
+console.log(
+  `\n${rows.length} screens measured, ${empty.length} with nothing to read ${empty.join(', ')}; ${join(OUT, 'measure.md')}`,
+);
+if (empty.length) process.exitCode = 1;

@@ -209,6 +209,7 @@
 .book .claim button:disabled { box-shadow: none; }
 .book .bk { font-size: 12px; background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
 .book .bk small, .book .rare { font-size: 12px; }
+.book .bk .rare { font-size: 11px; letter-spacing: -0.02em; } /* "Легендарный" ran out of its card (§3.3.254) */
 .book .bk.no { background: var(--panel); box-shadow: inset 0 0 0 2px var(--steel); }
 .book .bk.no b { opacity: 1; color: var(--steel); }
 .book .ac { opacity: 1; color: var(--steel); flex-wrap: wrap; }

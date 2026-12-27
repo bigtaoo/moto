@@ -14,7 +14,7 @@
 //                       several levels at once (P12), which the first way of the three tries too
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { sleep } from '../smoke/browser.mjs';
 import { Checks } from '../smoke/checks.mjs';
@@ -37,6 +37,10 @@ const RUN = (slips) =>
 const { dist, out, langs, sizes } = auditArgs(
   process.argv.slice(2),
   'usage: node scripts/ui_audit/asks.mjs <dist> <outdir> [--lang de,zh] [--view 748x241] [--feel | --bulk]',
+);
+/** How much dearer the market's new goods get every time, in percent: what the page has to say. */
+const DEARER = Math.round(
+  (Number(/REDRAW_GROWS = ([\d.]+)/.exec(readFileSync('src/lab/market/table.ts', 'utf8'))[1]) - 1) * 100,
 );
 const life = ['--import', 'tsx', 'scripts/ui_audit/lives.ts', '20'];
 const SAVE = JSON.parse(execFileSync(process.execPath, life, { maxBuffer: 1e8 }))['20'];
@@ -258,7 +262,7 @@ async function looks(lang, view) {
     // the page is drawn a part to a frame (X06), the line under the stalls last
     await c.until(HAS('.mknote'), { tries: 20 });
     const note = await b.evaluate(`(${PAGE}).querySelector('.mknote')?.textContent ?? ''`);
-    step('market: says a fifth', /20/.test(note), note);
+    step(`market: says ${DEARER}% dearer`, note.match(/\d+/)?.[0] === String(DEARER), note);
     await ask('market', '.mkdraw');
   }
   if (await open('sponsor', '[data-swap]:not([disabled])')) await ask('sponsor', '[data-swap]:not([disabled])');

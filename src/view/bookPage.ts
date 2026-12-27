@@ -27,6 +27,7 @@ import { loadRivals, rivals } from './rivalsLoad';
 import type { Gear } from '../i18n/talk.en';
 import '../style.collect.css';
 import { need } from './dom';
+import { shy } from './lab/shy';
 import { tabHint } from './tabHint';
 
 const CARRY: Record<string, LateKey> = { pan: 'carryPan', bat: 'carryBat', oil: 'carryOil' };
@@ -38,7 +39,7 @@ const big = (i: Parameters<typeof icon>[0]): string => `<span class="ic-big">${i
 
 /** A card: its picture (drawn after the tab opens, from `art`), its name, and a line under it. */
 const card = (e: Entry, art: string, name: string, under = ''): string =>
-  `<div class="bk${e.got ? '' : ' no'}" data-art="${art}"><span class="pic"></span><b>${e.got ? name : '???'}</b>${under}</div>`;
+  `<div class="bk${e.got ? '' : ' no'}" data-art="${art}"><span class="pic"></span><b>${e.got ? shy(name) : '???'}</b>${under}</div>`;
 
 const rareTag = (l: Look): string => {
   const r = rarity(l.k, l.i);

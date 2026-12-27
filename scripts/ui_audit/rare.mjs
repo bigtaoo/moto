@@ -217,7 +217,9 @@ try {
 }
 for (const e of new Set(b.errors)) console.log(`PAGE ERROR ${e}`);
 writeFileSync(join(OUT, 'rare.json'), `${JSON.stringify(rows, null, 1)}\n`);
-const bad = rows.filter((x) => x.fail || x.out || x.squeezed || x.font < 11 || x.green > 1 || x.small || x.spill);
+const bad = rows.filter(
+  (x) => x.fail || x.out || x.squeezed || x.font < 11 || x.font === 99 || x.green > 1 || x.small || x.spill,
+);
 const sum = (k) => rows.reduce((s, x) => s + (x[k] ?? 0), 0);
 console.log(
   `\n${rows.length} screens: out ${sum('out')}, squeezed ${sum('squeezed')}, font<11 ${rows.filter((x) => x.font < 11).length}, green>1 ${rows.filter((x) => x.green > 1).length}, <44 ${sum('small')}, grey ${sum('grey')}, words over an edge ${sum('spill')}`,

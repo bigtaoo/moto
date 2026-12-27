@@ -195,8 +195,10 @@ export function probe() {
       if (!clips && !rim) continue;
       // the edge is the inside of the frame, and of the second line a sign or a button draws inside it
       const ring = [...cs.boxShadow.matchAll(/ 0px 0px 0px ([\d.]+)px inset/g)].map((m) => Number(m[1]));
-      // a pill's ends are round: words flush with them lie on the curve
-      const pill = parseFloat(cs.borderRightWidth) > 0 && parseFloat(cs.borderTopRightRadius) >= q.height / 2 ? 2.5 : 0;
+      // a pill's ends are round: words flush with them lie on the curve; on a round sign the word crosses the middle,
+      // where the curve is upright, and the room is the one hud.mjs gives it
+      const round = parseFloat(cs.borderRightWidth) > 0 && parseFloat(cs.borderTopRightRadius) >= q.height / 2;
+      const pill = !round ? 0 : Math.abs(q.width - q.height) < 1 ? 1.5 : 2.5;
       const into = rim ? Math.max(0, ...ring) - 0.5 + pill : -1;
       const right = q.right - parseFloat(cs.borderRightWidth) - into;
       // the band down the left of your own row or seat is an inset shadow pushed sideways
