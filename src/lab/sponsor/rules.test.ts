@@ -18,8 +18,8 @@ const weekly = vi.hoisted(() => [] as Record<string, unknown>[]);
 vi.mock('../../funnel', () => ({
   event: (name: string, data: Record<string, unknown>) => sent.push({ name, data }),
 }));
-vi.mock('../../weekly', async (real) => {
-  const m = await real<typeof import('../../weekly')>();
+vi.mock('../../weekPay', async (real) => {
+  const m = await real<typeof import('../../weekPay')>();
   return {
     ...m,
     scoreWeek: (...a: Parameters<typeof m.scoreWeek>) => {

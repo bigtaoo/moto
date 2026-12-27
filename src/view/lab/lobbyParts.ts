@@ -19,7 +19,8 @@ import { boardButton } from '../board';
 import { stageName } from '../../names';
 import { isOpen } from '../../opens';
 import { mendable } from '../../streakMend';
-import { bookHas, freshSys } from '../titleRules';
+import { freshSys } from '../titleRules';
+import { bookHas } from '../../book';
 import { dailyButton } from '../title';
 
 /** The button into the dummy launch, once it's open. U07a (§3.3.158): its name only, like every More plate. */

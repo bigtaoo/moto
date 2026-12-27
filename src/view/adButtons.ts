@@ -11,7 +11,8 @@ import { slotOpen, offer, watch, swapDaily, stepTask, freeTune, lendRide, trialR
 import { rideState, type UpKey } from '../garageRules';
 import { VEHICLES } from '../sim/ladder';
 import { TUNE_MAX } from '../tune';
-import { weekRows, weekStep } from '../weekly';
+import { weekRows } from '../weekly';
+import { weekStep } from '../weekPay';
 import { colOf } from '../col';
 import { rows } from '../daily';
 import { mendNow, mendable } from '../streakMend';

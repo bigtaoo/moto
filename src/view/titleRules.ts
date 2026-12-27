@@ -8,7 +8,6 @@ import { dailyRaceOpen } from '../dailyRace';
 import { isOpen, openedBy, type Sys } from '../opens';
 import { colOf } from '../col';
 import { weekRows } from '../weekly';
-import { PAGES, pageDone } from '../book';
 
 /** Today's challenges: how many are done, and whether today's race is still to ride. */
 export function dailyTile(save: Save): { done: number; of: number; race: boolean } {
@@ -33,13 +32,6 @@ export function todayPick(save: Save): Today {
   if (!isOpen(save, 'week')) return null;
   const w = weekLeft(save);
   return w.done < w.of ? 'week' : null;
-}
-
-/** A finished page of the book whose prize has not been taken. */
-export function bookHas(save: Save): boolean {
-  if (!isOpen(save, 'book')) return false;
-  const c = colOf(save);
-  return PAGES.some((p) => !c.book.includes(p) && pageDone(save, c, p));
 }
 
 /** The systems that live on the More page (the rest are the garage's tabs, or the card's own today tile). */

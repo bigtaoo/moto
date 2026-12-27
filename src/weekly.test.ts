@@ -1,20 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import {
-  weekOf,
-  weekEnd,
-  tasksFor,
-  weeklyFor,
-  newWeekly,
-  readWeekly,
-  weekRows,
-  scoreWeek,
-  prizeFor,
-  WGOALS,
-  PER_WEEK,
-  WEEK_PAY,
-  PRIZE_SHOW,
-  type WeekRace,
-} from './weekly';
+import { weekOf, weekEnd, tasksFor, weeklyFor, newWeekly, readWeekly, weekRows, WGOALS, PER_WEEK } from './weekly';
+import { scoreWeek, prizeFor, WEEK_PAY, PRIZE_SHOW, type WeekRace } from './weekPay';
 import { EPIC, owns, extend } from './wardrobe';
 import { MUTATORS, weeklyMutator } from './sim/fun';
 import type { WearSave } from './shop';

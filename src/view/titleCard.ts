@@ -132,7 +132,11 @@ export function drawTitle(save: Save, on: TitleCardActions): void {
   onSelling(redraw); // T13: the bag appears when the launch's catalog read finds something to sell
   void recheck(performance.now()); // §3.3.135: and a read that failed is tried again here, now and then
   // quietly, so the tap finds it there; X04: and it says on the Race sign that the clock is held
-  if (save.races > 0) void lobbyCode(false).then((m) => setTimeout(() => m?.refillLobby(save, on, redraw))); // X06: a task of its own
+  if (save.races > 0)
+    void lobbyCode(false).then((m) => {
+      m?.bookDot(save, info);
+      setTimeout(() => m?.refillLobby(save, on, redraw)); // X06: a task of its own
+    });
   if (labOpen(save)) void labDot(save, info);
   backCheck(save, on.app, redraw, on.onTitle); // P05: what waited for them, once a day
 }
