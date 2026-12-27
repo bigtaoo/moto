@@ -10,7 +10,8 @@
 // (100 ms a batch) and the client's playback and silence watch read performance.now().
 
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -46,7 +47,7 @@ export async function relay(port) {
     async stop() {
       p.kill();
       if (p.exitCode === null) await new Promise((r) => p.on('exit', r));
-      rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+      await rm(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); // not `rmSync`: see Browser.quit
     },
   };
 }
