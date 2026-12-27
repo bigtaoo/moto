@@ -448,6 +448,9 @@ export const LATE_EN = {
   packMid: 'Cash case',
   packBig: 'Cash vault',
   ...NOTES_EN,
+  // 3.3.261
+  awayNote: 'The game is open in another tab. Your progress is safe there.',
+  awayHere: 'Play here',
 };
 
 export type LateKey = keyof typeof LATE_EN;

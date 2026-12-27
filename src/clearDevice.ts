@@ -110,6 +110,7 @@ async function clear(save: Save): Promise<boolean> {
     console.warn('clearing the device failed', e);
     return false;
   }
+  if (store.off) return false; // §3.3.261: another tab took the save over meanwhile
   const empty = emptySave(save);
   storeSave(empty);
   const mine = store.last;

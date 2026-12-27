@@ -43,6 +43,9 @@ const store = (): void => {
   owed = null;
 };
 if (typeof window !== 'undefined') window.addEventListener('pagehide', store);
+let owing: Promise<unknown> = Promise.resolve();
+/** §3.3.261: once the last race is stored with all of its counts (a page about to stop writing, src/pen.ts). */
+export const paidUp = (): Promise<unknown> => owing;
 /** The longest the pay waits for the counts, whose chunks are there by the flag but for a bad network, ms. */
 const OWED_MS = 1000;
 
@@ -55,7 +58,7 @@ export function raceOver(save: Save, kind: RaceKind, e: Ended, prof?: ProfCount)
   owed = save;
   const end = labEnd(save, kind, e);
   const late = setTimeout(store, OWED_MS);
-  void Promise.allSettled([end, e.w && tally(save, e.w, e.falls, prof)]).then(() => {
+  owing = Promise.allSettled([end, e.w && tally(save, e.w, e.falls, prof)]).then(() => {
     clearTimeout(late);
     owed = save;
     store();

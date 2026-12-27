@@ -12,6 +12,9 @@ const h = vi.hoisted(() => ({
   log: [] as string[],
   payload: undefined as string | undefined,
   fetched: [] as string[],
+  /** What `load` gives for the code that shares the save between two tabs. */
+  pen: (_get: () => Promise<unknown>): Promise<unknown> => Promise.resolve(null),
+  took: [] as boolean[],
 }));
 
 vi.mock('../saveStore', async (orig) => {
@@ -66,7 +69,14 @@ vi.mock('../lazy', () => ({
   // what waits until the game is up is really run (src/app/afterReady.ts); the rest is only noted
   load: (what: string, get: () => Promise<unknown>) => {
     h.fetched.push(what);
+    if (what === 'onePage') return h.pen(get);
     return what === 'after' ? get() : Promise.resolve(null);
+  },
+}));
+vi.mock('./onePage', () => ({
+  takePen: (_d: unknown, late = false) => {
+    h.took.push(late);
+    return Promise.resolve();
   },
 }));
 vi.mock('../remoteLoad', () => ({
@@ -138,6 +148,8 @@ beforeEach(() => {
   h.log.length = 0;
   h.payload = undefined;
   h.fetched.length = 0;
+  h.pen = (get) => get();
+  h.took.length = 0;
 });
 
 describe('boot', () => {
@@ -216,5 +228,30 @@ describe('boot', () => {
     expect(h.log.filter((x) => x === 'remote')).toHaveLength(1);
     expect(h.log.indexOf('gameReady')).toBeGreaterThan(-1);
     expect(h.log.indexOf('remote')).toBeGreaterThan(h.log.indexOf('gameReady'));
+  });
+
+  it('takes the pen for the save once, before the save is read (§3.3.261)', async () => {
+    const { d, b } = parts();
+    await boot(d as never, b as never);
+    await vi.waitFor(() => expect(h.log).toContain('remote'));
+    expect(h.took).toEqual([false]);
+  });
+
+  it('starts without the code for that, and takes the pen when it lands, given up on or not (§3.3.261)', async () => {
+    let land = (_m: unknown): void => {};
+    h.pen = () => new Promise((ok) => (land = ok));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const { d, b } = parts();
+      const up = boot(d as never, b as never);
+      await vi.advanceTimersByTimeAsync(10_000);
+      await up;
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(h.log).toContain('bootDone');
+    expect(h.took).toEqual([]);
+    land(null); // what `load` says when it has waited long enough
+    await vi.waitFor(() => expect(h.took).toEqual([true]));
   });
 });

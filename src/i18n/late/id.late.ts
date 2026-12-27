@@ -451,4 +451,7 @@ export const LATE: LateTable = {
   packMid: 'Koper uang',
   packBig: 'Brankas uang',
   ...NOTES,
+  // 3.3.261
+  awayNote: 'Game sedang terbuka di tab lain. Progresmu aman di sana.',
+  awayHere: 'Main di sini',
 };

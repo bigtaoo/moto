@@ -268,8 +268,26 @@ export class SaveStore {
   }
 
   get off(): boolean {
-    return !this.writable;
+    return !this.writable || this.quiet;
   }
+  /** §3.3.261: another page of the game has the pen (src/pen.ts), and this one writes nothing. */
+  private quiet = false;
+  /** Told of every save handed to the storage. */
+  onWrite = (_json: string): void => {};
+
+  /** Write nothing until told otherwise; a write still being tried again is let go of. */
+  hush(on: boolean): void {
+    this.quiet = on;
+    if (!on) return;
+    this.main.stop();
+    this.side.bak.stop();
+  }
+
+  /** The save as the storage has it now; null when there is none, or it could not be read. */
+  async peek(): Promise<string | null> {
+    return (await this.load()).data;
+  }
+
   /** Write nothing to the save for the rest of this session (a save that could not be read, and no backup). */
   hold(): void {
     this.writable = false;
@@ -280,19 +298,21 @@ export class SaveStore {
   }
 
   write(json: string): void {
+    if (this.quiet) return;
     if (!this.writable) {
       if (this.blind) this.pending = json;
       return;
     }
     this.last = json;
     this.main.put(json);
+    this.onWrite(json);
     this.side.bak.again(); // X01: a copy that failed goes with the next save, as the save does
     this.side.broken.again();
   }
 
   /** One of the side slots: a lane of its own, so it never holds up the save. */
   slot(slot: Slot, json: string): void {
-    this.side[slot].put(json);
+    if (!this.quiet) this.side[slot].put(json);
   }
 
   /**

@@ -39,6 +39,11 @@ export class Tab {
     this.ws = ws;
     this.origin = origin;
     ws.onmessage = (e) => this.#message(JSON.parse(e.data));
+    // a tab that is gone answers nothing more: whoever still waits must hear so, not wait for good
+    ws.onclose = () => {
+      for (const w of this.#waiting.values()) w.bad(new Error('the tab is closed'));
+      this.#waiting.clear();
+    };
     this.c = new Checks(this, false);
   }
 
@@ -83,6 +88,7 @@ export class Tab {
 
   cdp(method, params = {}) {
     return new Promise((ok, bad) => {
+      if (this.ws.readyState !== WebSocket.OPEN) return bad(new Error('the tab is closed'));
       const id = ++this.#nextId;
       this.#waiting.set(id, { ok, bad });
       this.ws.send(JSON.stringify({ id, method, params }));
@@ -115,6 +121,20 @@ export class Tab {
       await new Promise((r) => setTimeout(r, 10));
     }
     throw new Error('the empty page never came');
+  }
+
+  /** Hold back every request whose address has `part` in it, until `free`. */
+  async holdBack(part) {
+    await this.cdp('Fetch.enable', { patterns: [{ urlPattern: `*${part}*` }] });
+  }
+  async free() {
+    await this.cdp('Fetch.disable');
+  }
+
+  /** Closed, as the player closes it. The socket often goes before the answer to `Page.close`: that is closed too. */
+  async close() {
+    const gone = new Promise((ok) => this.ws.addEventListener('close', ok));
+    await Promise.race([gone, this.cdp('Page.close')]).catch(() => {});
   }
 
   /** Everything the origin keeps, by key. */
