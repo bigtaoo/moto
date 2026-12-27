@@ -18,9 +18,9 @@ import { coreOf } from '../../lab/core/state';
 import { nameOf } from '../../lab/crew/rules';
 import { unpack } from '../../lab/gear/piece';
 import { SETS, SLOTS } from '../../lab/gear/table';
-import { buy, costOf, freeCash, redraw, redrawCost, visit } from '../../lab/market/rules';
+import { buy, costOf, freeCash, redraw, redrawCost, redrawGrows, visit } from '../../lab/market/rules';
 import type { Good, Stock } from '../../lab/market/stock';
-import { FREE_AT, REDRAW_GROWS } from '../../lab/market/table';
+import { FREE_AT } from '../../lab/market/table';
 import { MOST_STARS, STAR_CARDS, starsOf } from '../../lab/mods/stars';
 import type { Save } from '../../meta';
 import { icon } from '../icons';
@@ -99,7 +99,7 @@ export function marketHtml(save: Save, s: Stock, now: number, ad: boolean, just 
       ad
         ? `<button class="x2 mkad" aria-label="${w('redraw')} (${tl('watchAd')})">${icon('play')} ${w('redraw')}</button>`
         : ''
-    }</div>${noAd('market_draw')}<p class="mknote">${w('dearer', { n: num(Math.round((REDRAW_GROWS - 1) * 100)) })}</p>`
+    }</div>${noAd('market_draw')}<p class="mknote">${w('dearer', { n: num(Math.round((redrawGrows(save) - 1) * 100)) })}</p>`
   );
 }
 

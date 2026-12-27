@@ -19,7 +19,7 @@ import {
   costOf,
   counted,
   dataFor,
-  finished,
+  deepEnough,
   LAYERS,
   LEVELS,
   levelsIn,
@@ -95,7 +95,7 @@ export function buy(save: LabSave, line: Line, t: number, n = 1): boolean {
 
 /** Whether a line's last node can be bought but for its price. */
 export const basicOpen = (save: LabSave, line: Line): boolean =>
-  finished(treeOf(save)[line]) && basicsOf(save)[line] < MOST_BASIC;
+  deepEnough(treeOf(save)[line]) && basicsOf(save)[line] < MOST_BASIC;
 
 /** The next levels of a line's last node there is cash and data for, `most` at most (P12). */
 export function basicsAhead(save: LabSave, line: Line, most = MOST_BASIC): Bulk {

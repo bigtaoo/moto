@@ -233,13 +233,18 @@ describe('the flea market page', () => {
   });
 
   it('says by how much new goods get dearer, as they do, in every language (X03, 7)', async () => {
-    const s = career();
-    const { stock: now } = visit(s, T);
-    const first = redrawCost(s, now);
-    const grows = redrawCost(s, { ...now, paid: now.paid + 1 }) / first;
-    expect(grows).toBeCloseTo(REDRAW_GROWS, 1);
-    const n = `${Math.round((REDRAW_GROWS - 1) * 100)}`;
-    expect(marketHtml(s, now, T, false)).toContain(`Costs ${n}% more each time`);
+    for (const [reborn, n] of [
+      [0, 15],
+      [5, 15],
+      [6, 17],
+    ]) {
+      const s = career();
+      s.reborn = reborn;
+      const { stock: now } = visit(s, T);
+      const grows = redrawCost(s, { ...now, paid: now.paid + 1 }) / redrawCost(s, now);
+      expect(grows).toBeCloseTo(REDRAW_GROWS[reborn], 2);
+      expect(marketHtml(s, now, T, false)).toContain(`Costs ${n}% more each time`);
+    }
     for (const [path, m] of Object.entries(WORDS)) {
       expect(m.dearer, path).toMatch(/\{n\}\s?%|%\{n\}/);
       expect(m.dearer.replace('{n}', ''), path).not.toMatch(/\d/);

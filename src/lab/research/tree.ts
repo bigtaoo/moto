@@ -95,7 +95,7 @@ export const lineAdd = (line: Line, l: Levels): Add =>
 export const treeAdd = (tree: Tree): Add => LINES.reduce<Add>((sum, k) => plus(sum, lineAdd(k, tree[k])), {});
 
 /**
- * G22, basic research: past a line's last layer, one node without an end. A level of layer t is worth half a percent
+ * G22, basic research: beside a line's last layers, one node without an end. A level of layer t is worth half a percent
  * times t, and so the node goes on from there: its first five levels are a sixteenth layer (whose fifth would cost
  * 15 x 16 x 5 = 1200 data by the tree's own rule), the next five a seventeenth. Only the cash grows, and hardly:
  * at 6 % a level (§5.4's first number) the node stood still by the 180th hour. It starts at what the tree's last
@@ -132,13 +132,16 @@ export function basicAdd(line: Line, n: number): Add {
   return { attack: Math.floor(power / 2), defence: Math.ceil(power / 2) };
 }
 
-/** Whether every level of a line's fifteen layers is bought, and its last node open. */
-export const finished = (l: Levels): boolean =>
-  Array.from({ length: LAYERS }, (_, i) => levelsIn(l, i + 1)).every((n) => n >= LEVELS);
+/** Layers of a line that are bought in full before its last node opens. It was all fifteen, and who buys the cheapest
+ *  thing first never filled the last two: nothing was left to grow by from the 170th hour on (§3.3.259). */
+export const BASIC_AT = 13;
+/** Whether a line's last node is open. */
+export const deepEnough = (l: Levels): boolean =>
+  Array.from({ length: BASIC_AT }, (_, i) => levelsIn(l, i + 1)).every((n) => n >= LEVELS);
 
 /** What the tree adds with its last nodes. */
 export const allAdd = (tree: Tree, basic: Basics): Add =>
-  LINES.reduce<Add>((sum, k) => plus(sum, finished(tree[k]) ? basicAdd(k, basic[k]) : {}), treeAdd(tree));
+  LINES.reduce<Add>((sum, k) => plus(sum, deepEnough(tree[k]) ? basicAdd(k, basic[k]) : {}), treeAdd(tree));
 
 /** `l` with one level more in layer `t`. */
 export const withLevel = (l: Levels, t: number): number[] =>

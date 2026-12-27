@@ -80,6 +80,9 @@ describe('the prices that grow', () => {
     expect(upTo(6, (n) => redrawCost(cls[2], { paid: n * 20 } as never))).toEqual([
       325, 5319, 87056, 1424800, 23319036, 94338506,
     ]);
+    expect(upTo(6, (n) => redrawCost(cls[6], { paid: n * 20 } as never))).toEqual([
+      2500, 57764, 1334672, 30838391, 712539506, 3425055126,
+    ]);
     expect(upTo(6, (n) => plateCash(cls[2], 1 + n * 20))).toEqual([
       13000, 212765, 3482226, 56991984, 932761432, 15266074859,
     ]);
@@ -91,7 +94,9 @@ describe('the prices that grow', () => {
       upTo(120, (n) => redrawCost(s, { paid: n } as never)),
       upTo(200, (n) => plateCash(s, n + 1)),
     ]);
-    expect(mark([all, upTo(400, (n) => basicCost(n + 1)), upTo(30, (n) => swapPrice(1234, n))])).toBe(3155325516);
+    // §3.3.259, on purpose: new goods get 17% dearer each time in Legend, 15% everywhere else. It was 3155325516, and
+    // still is with that one class put back to 15%.
+    expect(mark([all, upTo(400, (n) => basicCost(n + 1)), upTo(30, (n) => swapPrice(1234, n))])).toBe(432592946);
   });
 });
 

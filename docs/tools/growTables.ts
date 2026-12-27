@@ -6,6 +6,7 @@ import { FAIR, SKIP } from '../../scripts/grow/licence';
 import { CLASS_NAMES, PRICE, PRIZE } from '../../scripts/grow/model';
 import { FOR_CURRENT, PER_STAR, PLATE, STAR_CARDS, STAR_CASH, TOP_PER_STAR } from '../../scripts/grow/mods';
 import { BASIC, CASH, DATA, GAIN, LAYER_CLASS, PURSE, TOP_PER_LAYER } from '../../scripts/grow/research';
+import { BASIC_AT } from '../../src/lab/research/tree';
 import { CLASSES, LAB_TOP } from '../../src/sim/classes';
 
 const row = (...c: (string | number)[]): string => `| ${c.join(' | ')} |`;
@@ -82,7 +83,7 @@ export const growTables = (): string[] => [
       `+${x(TOP_PER_LAYER)} m/s`,
     ]),
   ),
-  `四条线都是这个价。点满以后是基础研究，接着第 ${LAYER_CLASS.length} 层往下算：第一级 +${pct(BASIC.gain)}（动力线攻、防各一半，经营线是现金和数据各 +${pct(PURSE)}），每五级多 0.5 个百分点，${BASIC.data.toLocaleString('en-US')} 数据加 ${money(BASIC.cash)} × 传奇档的档位价，一级比一级贵 ${pct(BASIC.grow - 1)}。`,
+  `四条线都是这个价。第 ${BASIC_AT} 层点满以后就开基础研究（§3.3.259 以前要 15 层全满），接着第 ${LAYER_CLASS.length} 层往下算：第一级 +${pct(BASIC.gain)}（动力线攻、防各一半，经营线是现金和数据各 +${pct(PURSE)}），每五级多 0.5 个百分点，${BASIC.data.toLocaleString('en-US')} 数据加 ${money(BASIC.cash)} × 传奇档的档位价，一级比一级贵 ${pct(BASIC.grow - 1)}。`,
   '',
   '### 装备',
   '',

@@ -76,7 +76,7 @@ export const market: Dept = {
     else if (!out.length)
       out.push({
         sink: '集市',
-        cash: climb(T.REDRAW * PRICE[s.cls], T.REDRAW_GROWS, m.paid, T.REDRAW_TOP),
+        cash: climb(T.REDRAW * PRICE[s.cls], T.REDRAW_GROWS[s.cls], m.paid, T.REDRAW_TOP),
         power: false,
         rank: 2.5,
         take: () => {

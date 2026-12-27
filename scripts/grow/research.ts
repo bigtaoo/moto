@@ -8,7 +8,7 @@ import {
   basicCost,
   costOf,
   dataFor,
-  finished,
+  deepEnough,
   LAYER_CLASS,
   LAYERS,
   LEVELS,
@@ -57,7 +57,7 @@ function said(m: Mine): Said {
   return k;
 }
 const added = (m: Mine): Add => (said(m).add ??= allAdd(m.at, m.basic));
-const done = (m: Mine): Line[] => (said(m).done ??= LINES.filter((l) => finished(m.at[l])));
+const done = (m: Mine): Line[] => (said(m).done ??= LINES.filter((l) => deepEnough(m.at[l])));
 function openIn(m: Mine, cls: number): Record<Line, number[]> {
   const k = said(m);
   if (!k.open || k.cls !== cls) {
