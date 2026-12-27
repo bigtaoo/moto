@@ -4,7 +4,8 @@
 
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createReadStream, existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { shim } from './shim.mjs';
@@ -258,10 +259,12 @@ export class Browser {
       chrome.kill();
       if (chrome.exitCode === null) await new Promise((r) => chrome.on('exit', r));
     }
+    // Chrome's child processes hold files in the profile for a moment after it has gone. Not `rmSync`: on
+    // Windows Node 26's gives up on the first EPERM whatever `maxRetries` says, and runs left ~40 MB behind.
     try {
-      if (this.#profile) rmSync(this.#profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
-    } catch {
-      /* the OS will */
+      if (this.#profile) await rm(this.#profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+    } catch (e) {
+      console.warn(`the Chrome profile is still there (${e.code ?? e.message}): ${this.#profile}`);
     }
   }
 }
