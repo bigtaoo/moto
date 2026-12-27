@@ -19,7 +19,7 @@ import {
   basicCost,
   basicStep,
   costOf,
-  finished,
+  deepEnough,
   LAYERS,
   LEVELS,
   levelsIn,
@@ -117,7 +117,7 @@ function layerRow(save: Save, line: Line, tree: Tree, layer: number, capped: boo
   return buyRow(save, line, layer, w('layer', { t: layer }), `${r}/${LEVELS}`, fx, costOf(layer, r + 1));
 }
 
-/** The line's last node (G22), once its fifteen layers are done: the same row, and it never fills up. */
+/** The line's last node (G22), once enough layers are full: the same row, and it never fills up. */
 function basicRow(save: Save, line: Line, tree: Tree): string {
   const n = basicsOf(save)[line];
   const at = w('basicAt', { n: num(n) });
@@ -152,7 +152,7 @@ function lineCard(save: Save, line: Line, tree: Tree, cls: number, capped: boole
   return (
     `<section class="rsline" data-line="${line}" tabindex="-1"><h3>${icon(ICON[line])} ${w(line)}</h3>` +
     `<p class="rsis">${w(`${line}Is`)}</p><div class="rscells" aria-hidden="true">${cells}</div>` +
-    `${line === 'drive' && capped ? `<p class="rsis">${w('topMax')}</p>` : ''}${rows}${lockLine(line, tree, cls)}${finished(tree[line]) ? basicRow(save, line, tree) : ''}</section>`
+    `${line === 'drive' && capped ? `<p class="rsis">${w('topMax')}</p>` : ''}${rows}${lockLine(line, tree, cls)}${deepEnough(tree[line]) ? basicRow(save, line, tree) : ''}</section>`
   );
 }
 

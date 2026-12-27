@@ -90,6 +90,18 @@ describe('the page', () => {
     expect(bodyHtml(s)).toContain('Fully upgraded');
   });
 
+  it('sells basic research beside the last two layers, once thirteen are full (§3.3.259)', () => {
+    const s = fresh({ strike: Array(13).fill(5), drive: [...Array(12).fill(5), 4] }, { cash: 1e9, data: 1e5 });
+    s.reborn = 6;
+    const html = bodyHtml(s);
+    expect(html.match(/Basic research/g)).toHaveLength(1);
+    expect(html).toContain('data-line="strike" data-layer="14"');
+    expect(html).toContain('data-line="strike" data-layer="16"');
+    // in the class before, the layer that is shut still says why
+    s.reborn = 5;
+    expect(bodyHtml(s)).toContain('Layer 14 opens at: Legend');
+  });
+
   it('sells basic research under a finished line, and never stops (G22)', () => {
     vi.spyOn(lab, 'shell').mockReturnValue({ id: 'licence' } as Shell);
     const s = fresh({ strike: Array(15).fill(5), basic: { strike: 5 } }, { cash: 1e9, data: 1e5 });

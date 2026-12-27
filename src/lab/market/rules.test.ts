@@ -22,7 +22,7 @@ vi.mock('../../funnel', async (real) => ({
 }));
 
 const { buy, costOf, freeCash, redraw, redrawCost, rules, visit } = await import('./rules');
-const { FREE, FREE_AT, LOT, PRICE, REDRAW, STALLS } = await import('./table');
+const { FREE, FREE_AT, LOT, PRICE, REDRAW, REDRAW_GROWS, STALLS } = await import('./table');
 type Good = import('./stock').Good;
 
 const DAY = 86_400_000;
@@ -303,6 +303,20 @@ describe('new goods today', () => {
     expect(at().goods.slice(1)).not.toEqual(first.goods.slice(1));
     expect(redrawCost(s, at(T + DAY))).toBe(price(s, REDRAW));
     expect(sent[sent.length - 1]).toMatchObject({ name: 'market_draw', data: { ad: 0, n: 4 } });
+  });
+
+  it('goes up a little faster in the Legend class, and the first time costs what it did (§3.3.259)', () => {
+    const grows = (reborn: number): number => {
+      const s = saved(undefined, { cash: 1e9, reborn });
+      const { stock } = visit(s, T, ALL);
+      expect(redrawCost(s, stock)).toBe(price(s, REDRAW));
+      return redrawCost(s, { ...stock, paid: 10 }) / redrawCost(s, stock);
+    };
+    for (let cls = 0; cls < REDRAW_GROWS.length; cls++) {
+      expect(grows(cls), String(cls)).toBeCloseTo((cls === 6 ? 1.17 : 1.15) ** 10, 2);
+    }
+    // endless seasons are Legend still
+    expect(grows(9)).toBeCloseTo(1.17 ** 10, 2);
   });
 
   it('costs nothing for an ad, and leaves the price alone', () => {

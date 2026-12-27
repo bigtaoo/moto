@@ -166,13 +166,24 @@ describe('basic research (G22)', () => {
     return s;
   };
 
-  it('opens on its own line, when the last level of its fifteen layers is bought', () => {
-    const s = far({ drive: [...Array(14).fill(5), 4] });
+  it('opens on its own line, when the last level of its thirteenth layer is bought', () => {
+    const s = far({ drive: [...Array(12).fill(5), 4] });
     expect(LINES.map((k) => basicOpen(s, k))).toEqual([true, false, true, true]);
     expect(buyBasic(s, 'drive')).toBe(false);
-    expect(buy(s, 'drive', 15)).toBe(true);
+    expect(buy(s, 'drive', 13)).toBe(true);
     expect(buyBasic(s, 'drive')).toBe(true);
     expect(basicsOf(s)).toEqual({ structure: 0, drive: 1, strike: 0, business: 0 });
+  });
+
+  it('stands beside the last two layers, which are still for sale, and takes nothing from them (§3.3.259)', () => {
+    const s = far({ strike: Array(13).fill(5) });
+    const was = rules.add?.(s, 1)?.attack ?? 0;
+    expect(buyBasic(s, 'strike')).toBe(true);
+    expect(buy(s, 'strike', 14)).toBe(true);
+    expect(treeOf(s).strike).toEqual([...Array(13).fill(5), 1]);
+    expect(rules.add?.(s, 1)?.attack).toBe(was + 80 + 70);
+    const keys = (rules.next?.(s, 1) ?? []).map((x) => x.key);
+    expect(keys).toEqual(expect.arrayContaining(['strike.14', 'strike.basic']));
   });
 
   it('takes the price, adds the level and says so, and leaves the layers alone', () => {

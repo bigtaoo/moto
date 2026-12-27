@@ -1,5 +1,5 @@
 // G15: the flea market (docs/养成系统方案.md §5.9): six stalls a day, the first one free, the others for cash at the
-// price of the player's class, and new goods for money that costs a fifth more each time, or once a day for
+// price of the player's class, and new goods for money that cost more each time, or once a day for
 // an ad. What it sells it makes itself, like every department. It only ever takes cash: it buys nothing back, takes
 // no cards, gear or crash data for anything, and sells no crash data (docs/不做清单.md).
 
@@ -10,7 +10,7 @@ import { give as giveLook } from '../../wardrobe';
 import { newSeed } from '../box/bay';
 import type { LabSave, Rules } from '../core/dept';
 import { climb } from '../core/climb';
-import { price } from '../core/price';
+import { classOf, price } from '../core/price';
 import { type Lab, lab } from '../core/run';
 import { part } from '../core/state';
 import { give, type Source, spend } from '../core/wallet';
@@ -71,9 +71,12 @@ export function buy(save: Save, i: number, shown: Good, now = gameNow(), l: Lab 
   return true;
 }
 
+/** How much dearer new goods get each time, at the player's class. */
+export const redrawGrows = (save: LabSave): number => REDRAW_GROWS[classOf(save as Save)];
+
 /** What new goods cost now. */
 export const redrawCost = (save: LabSave, s: Stock): number =>
-  price(save as Save, climb(REDRAW, REDRAW_GROWS, s.paid, REDRAW_TOP));
+  price(save as Save, climb(REDRAW, redrawGrows(save), s.paid, REDRAW_TOP));
 
 /** New goods on the five stalls that cost money: paid for, or free for an ad watched (`ad`), which leaves the price
  *  where it is. `shown` is the market as the page had it. False, and nothing moved: the money is short, or the day

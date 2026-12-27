@@ -12,18 +12,19 @@ import { recommended } from '../core/power';
 import {
   allAdd,
   BASIC,
+  BASIC_AT,
   basicAdd,
   basicCost,
   basicStep,
   costOf,
   counted,
   dataFor,
+  deepEnough,
   type Deeds,
   LAYER_CLASS,
   LAYERS,
   LEVELS,
   LINES,
-  finished,
   lineAdd,
   MOST,
   MOST_BASIC,
@@ -201,8 +202,16 @@ describe('basic research (G22)', () => {
       }
   });
 
-  it('counts for a finished line only', () => {
-    expect([full, full.slice(1), [...full.slice(1), 4], []].map(finished)).toEqual([true, false, false, false]);
+  it('counts for a line whose first thirteen layers are full (§3.3.259)', () => {
+    const deep = full.slice(0, BASIC_AT);
+    expect(BASIC_AT).toBe(13);
+    expect([full, deep, [...deep, 3, 1]].map(deepEnough)).toEqual([true, true, true]);
+    expect([deep.slice(1), [...deep.slice(1), 4], [4, ...full.slice(1)], []].map(deepEnough)).toEqual(
+      Array(4).fill(false),
+    );
+    const some = { structure: deep, drive: full.slice(0, 12), strike: [], business: [] };
+    const more = allAdd(some, { structure: 1, drive: 9, strike: 9, business: 9 });
+    expect(more).toEqual({ ...treeAdd(some), defence: 2275 + 80, wingDefence: 2275 + 80 });
     const tree = { structure: full, drive: [], strike: full, business: [] };
     const basics = { structure: 2, drive: 5, strike: 0, business: 7 };
     const [was, is] = [treeAdd(tree), allAdd(tree, basics)];
