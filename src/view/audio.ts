@@ -21,7 +21,11 @@ export const TITLE_TRACK: Track = 'gen777';
  *  measured -- so it moves whenever the band changes. 3.3.75 levelled the kick against the snare, which
  *  lets the peak normalisation push the whole tune up again, so this fell a second time (0.53 -> 0.45).
  *  §3.3.156: the user asked for the music at half its default, so 0.45 -> 0.225 (-6 dB). This one is taste:
- *  the slider's 100% is now half as loud as before, for every save, and the effects stay where they were. */
+ *  the slider's 100% is now half as loud as before, for every save, and the effects stay where they were.
+ *  §3.3.256: the piccolo rests six bars in eight, so a tune's RMS fell from 0.187 to 0.124 (-3.6 dB over
+ *  all 84) -- and this number did not move, on purpose. There is less playing, not the same band turned
+ *  down: the normalisation gain moved by +0.25 dB on average, so the drums and the banjo are as loud as
+ *  they were. Giving the 3.6 dB back here would turn the drums up by that much, which nobody asked for. */
 const MUSIC_VOL = 0.225;
 const SFX_VOL = 0.75;
 

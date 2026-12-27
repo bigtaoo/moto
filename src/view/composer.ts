@@ -1,4 +1,4 @@
-// Race music made in code: a 16-bar loop per seed (a lead, a bass, an arpeggio and drums), so a three-hour
+// Race music made in code: a 16-bar loop per seed (a lead, a banjo and drums), so a three-hour
 // career doesn't run on three tracks and nothing more is downloaded. Built from safe parts: a known chord
 // loop, a lead that lands on chord tones on the beat and steps through the scale between, a motif that comes
 // back, and a second half that climbs. `compose` is the score; `Renderer` turns it into samples a slice at a
@@ -9,10 +9,16 @@
 // Then: "the accent is too strong" -- and, once they had heard the parts separately, "it's the tuba". It
 // was: beats 1 and 3 peaked 5.3 dB over 2 and 4, and a ladder of five renders put the blame on the
 // oom-pah bounce rather than the tuba's volume. They chose the end of the ladder, so the tuba is gone.
+// 3.3.256: "annoying, or cloying" -- the fifth complaint, and the first four had all gone to timbre and
+// level. Measured over all 84 tunes the piccolo was sounding for 81% of the loop and never rested longer
+// than 0.41 s, with only drums under it for twelve bars of sixteen: a tune that is always in front. A
+// ladder of four renders changed that one thing (76% / 38% / 20% / none) and they chose 20%: the piccolo
+// plays the two bars that close each half and rests the other six, and a banjo strums the off-beats
+// underneath so that the rest is not a drum solo.
 
 import { stream } from '../dice';
 
-type Voice = 'lead' | 'arp' | 'kick' | 'snare' | 'hat';
+type Voice = 'lead' | 'arp' | 'strum' | 'kick' | 'snare' | 'hat';
 export interface Note {
   v: Voice;
   at: number;
@@ -54,6 +60,17 @@ const RHYTHMS = [
 /** Drum bars in sixteenths: k kick, s snare, h hat, x snare and hat. Sparse first, busy last: the loop's
  *  first half draws from the calm end (3.3.68), so there is somewhere for the second half to go. */
 const BEATS = ['k...s...k...s...', 'k.h.s...k.h.s.h.', 'k.h.s.h.k.hkx.h.', 'k.h.s.hkk.h.s.hh', 'k.hhs.h.k.k.s.h.'];
+
+/** Of each half's eight bars, the first the piccolo plays: it has the last two and rests the other six. */
+export const WHISTLE_FROM = 6;
+/** The bar the banjo's arpeggio starts in; until then it strums. */
+export const ARP_FROM = 12;
+/** The strum's two notes as [scale steps over the chord's root, velocity]: the third and the fifth. The
+ *  arpeggio plays at 0.5. */
+const STRUM: readonly (readonly [number, number])[] = [
+  [2, 0.34],
+  [4, 0.28],
+];
 
 export interface TuneOpts {
   seed: number /** a boss race: faster and in minor */;
@@ -102,6 +119,10 @@ export function compose({ seed, boss }: TuneOpts): Song {
     const ch = chordAt(bi);
     const lift = bi >= 8 ? 2 : 0;
     const t0 = bi * bar;
+    // 3.3.256: the whole line is still written, so the bars that are played are note for note the ones
+    // they always were (each note is placed by the one before it) -- but only the two bars that close
+    // each half are played. Six bars of rest in every eight.
+    const whistle = bi % 8 >= WHISTLE_FROM;
     let k = 0;
     for (let i = 0; i < 8; i++) {
       if (!m.rh[i]) continue;
@@ -127,13 +148,14 @@ export function compose({ seed, boss }: TuneOpts): Song {
       }
       d = best;
       prev = deg(d);
-      notes.push({
-        v: 'lead',
-        at: t0 + i * eighth,
-        len: (end ? 8 - i : j - i) * eighth * (end ? 0.9 : 0.82),
-        midi: prev,
-        vel: end ? 0.9 : i % 4 === 0 ? 1.0 : 0.8,
-      });
+      if (whistle)
+        notes.push({
+          v: 'lead',
+          at: t0 + i * eighth,
+          len: (end ? 8 - i : j - i) * eighth * (end ? 0.9 : 0.82),
+          midi: prev,
+          vel: end ? 0.9 : i % 4 === 0 ? 1.0 : 0.8,
+        });
       if (end) break;
     }
     // No bass. The circus band had a tuba playing oom-pah on the quarters, and that bounce is what the
@@ -141,10 +163,11 @@ export function compose({ seed, boss }: TuneOpts): Song {
     // taking the tuba out was the only version of less that they liked. It costs the low end -- until the
     // banjo arrives at bar 12 there is a piccolo and drums and nothing underneath -- which is the trade
     // they chose after hearing both. `git show 8ecdb08^:src/view/tune.ts` (this file's name until §3.3.120)
-    // has the tuba if it is ever wanted.
+    // has the tuba if it is ever wanted. (3.3.256: the banjo is there from bar 0 now, but up in its own
+    // octave and off the beat. There is still nothing low, and nothing added on 1 and 3.)
     // arpeggio over the climb: chord tones up in sixteenths. It used to run from bar 8, which put
     // sixteenths under the lead for half of every loop; four bars make it the lift it was meant to be.
-    if (bi >= 12)
+    if (bi >= ARP_FROM)
       for (let i = 0; i < 16; i++) {
         const d = ch + [0, 2, 4, 7][i % 4];
         notes.push({ v: 'arp', at: t0 + (i * eighth) / 2, len: eighth * 0.4, midi: deg(d, root + 12), vel: 0.5 });
@@ -160,6 +183,12 @@ export function compose({ seed, boss }: TuneOpts): Song {
       // the hat is a woodblock now, and a woodblock on the sixteenth off-beats is a rattle: only on eighths.
       if ((ch2 === 'h' || ch2 === 'x') && i % 2 === 0) notes.push({ v: 'hat', at, len: 0.04, midi: 0, vel: 0.55 });
     }
+    // 3.3.256: the banjo's strum on every "and" until its arpeggio takes over: the chord's third and
+    // fifth, quieter than the arpeggio. Never on a beat -- the accent the player disliked sat on 1 and 3.
+    if (bi < ARP_FROM)
+      for (const i of [1, 3, 5, 7])
+        for (const [up, vel] of STRUM)
+          notes.push({ v: 'strum', at: t0 + i * eighth, len: eighth * 0.4, midi: deg(ch + up, root + 12), vel });
   }
   notes.sort((x, y) => x.at - y.at);
   return { bpm, secs: bar * 16, notes };
@@ -172,7 +201,7 @@ const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
  *  so the gap between these two numbers *is* the accent the player kept hearing: at 0.6 against 0.3 the odd
  *  beats peaked 5.9 dB over the even ones, averaged over all 84 tunes. Levelling the two is a fader move,
  *  not a rewrite -- the melody and the patterns are untouched, the beat just stops leaning. See 3.3.75. */
-const GAIN: Record<Voice, number> = { lead: 0.2, arp: 0.12, kick: 0.36, snare: 0.38, hat: 0.15 };
+const GAIN: Record<Voice, number> = { lead: 0.2, arp: 0.12, strum: 0.12, kick: 0.36, snare: 0.38, hat: 0.15 };
 
 /** Straight through under 0.7, rounded over it towards a 0.94 ceiling: a peak limiter rather than a
  *  shaper on everything. */
@@ -249,7 +278,7 @@ export class Renderer {
   /** How long a voice sounds past the note it was written: a plucked string rings, a struck thing is over
    *  almost at once, a blown one stops when the player stops. */
   private span(nt: Note): number {
-    if (nt.v === 'arp') return Math.max(nt.len, 0.38); // the banjo rings past the note it was written
+    if (nt.v === 'arp' || nt.v === 'strum') return Math.max(nt.len, 0.38); // the banjo rings past the note it was written
     // each drum runs until its own decay is 40 dB down; a flat 0.2 s spent a third of the render on a
     // woodblock that had been silent for 120 ms of it
     if (nt.v === 'kick') return 0.2;
@@ -282,7 +311,8 @@ export class Renderer {
           v *= Math.min(1, t / 0.02) * (t < nt.len ? 1 : Math.max(0, 1 - (t - nt.len) / 0.05));
           break;
         }
-        case 'arp': {
+        case 'arp':
+        case 'strum': {
           // banjo: a plucked string whose filter closes as it dies
           ph += f / sr;
           if (ph >= 1) ph -= 1;

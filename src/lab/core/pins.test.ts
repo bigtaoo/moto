@@ -65,7 +65,9 @@ describe('the seeded numbers', () => {
   it('give the day its twist, the event its road and the band its tune', () => {
     expect(mark(upTo(200, (d) => dailyMutator(20800 + d)))).toBe(2051420903);
     expect(mark(upTo(100, (w) => eventOf(2900 + w)))).toBe(3626408547);
-    expect(mark(upTo(12, (seed) => compose({ seed, boss: seed % 2 === 1 })))).toBe(1908679054);
+    // §3.3.256, on purpose: the piccolo rests six bars in eight and the banjo strums under it. It was 1908679054;
+    // the bars that are still played are note for note what they were (checked against the old code, all 84 tunes).
+    expect(mark(upTo(12, (seed) => compose({ seed, boss: seed % 2 === 1 })))).toBe(3982722255);
   });
 });
 
