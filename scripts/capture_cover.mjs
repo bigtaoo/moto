@@ -11,7 +11,8 @@
 
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -282,7 +283,7 @@ server.close();
 chrome.kill();
 await new Promise((r) => chrome.on('exit', r));
 try {
-  rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
-} catch {
-  /* the OS will */
+  await rm(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); // not `rmSync`: see Browser.quit
+} catch (e) {
+  console.warn(`the Chrome profile is still there (${e.code ?? e.message}): ${profile}`);
 }
