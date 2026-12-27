@@ -49,10 +49,10 @@ describe('the tour', () => {
   });
 });
 
-const way = (id: DeptId, cost: Step['cost'], short: number): Way => ({
+const way = (id: DeptId, cost: Step['cost'], short: number, after = 1040): Way => ({
   id,
   step: { key: id, name: () => `The ${id}`, cost, add: {}, open: true },
-  after: 1040,
+  after,
   short,
 });
 
@@ -68,7 +68,7 @@ describe('where the money goes', () => {
     go.length = 0;
   });
 
-  it('is the first way up that cash buys today, and the first of any kind when none is', () => {
+  it('is a way up that cash buys today, and the first of any kind when none is', () => {
     const [data, dear, cheap] = [
       way('research', { data: 10 }, 0),
       way('gear', { cash: 900 }, 0.4),
@@ -80,6 +80,15 @@ describe('where the money goes', () => {
     expect(best(lab(ALL), save, 1)).toBe(data);
     h.ways = [];
     expect(best(lab(ALL), save, 1)).toBeNull();
+  });
+
+  it('is the most power for the cash, not the cheapest; of two alike the cheaper; never one out of reach', () => {
+    const cheap = way('mods', { cash: 100 }, 0, 1001);
+    const worth = way('gear', { cash: 200, data: 5 }, 0, 1030);
+    const same = way('licence', { cash: 400 }, 0, 1060);
+    const far = way('research', { cash: 600 }, 0.2, 1900);
+    h.ways = [cheap, worth, same, far];
+    expect(best(lab(ALL), save, 1)).toBe(worth);
   });
 
   it('says the step, the power it leads to and the price, and a tap goes to the department', async () => {

@@ -1,8 +1,8 @@
 // §3.3.210: the one thing the lobby asks for, on the line over the departments. A career older than the lab
 // finds a dozen doors open at once, each with a ring and most with a dot: one of them is ringed, the next in the
 // registry's order, and a blue sign names it until four have been through. From then on the line says
-// where the money goes next: the first step of the results card's gap (src/lab/core/gap.ts), its price and
-// the power it leads to. Both are read from what is there already; nothing is stored for them.
+// where the money goes next: of the steps in reach (src/lab/core/gap.ts) the one that raises power most for its
+// cash (§3.3.260), its price and the power it leads to. Both are read from what is there already; nothing is stored for them.
 
 import { num } from '../../i18n';
 import { coreWord, loadWords, wordsOf } from '../../i18n/lab';
@@ -59,10 +59,21 @@ export function nextDoor(races: number): number {
   return next.length ? Math.min(...next) : 0;
 }
 
-/** The step to spend on next: the first way up that takes cash and is in reach, or else the first of any. */
+/** The step to spend on next: of those that take cash and are in reach the one with the most power for the cash, the
+ *  cheaper of two alike; or else the first of any. The cheapest is a poor buy late on: from 70 hours the same cash
+ *  gave 5 to 25 times the power elsewhere (§3.3.260). */
 export function best(lab: Lab, save: Save, now: number): Way | null {
   const ways = waysOf(lab, save, now);
-  return ways.find((x) => !x.short && x.step.cost.cash) ?? ways[0] ?? null;
+  const mine = power(lab, save, now);
+  let top: Way | null = null;
+  let most = 0;
+  for (const x of ways) {
+    const { cash } = x.step.cost;
+    if (x.short || !cash) continue;
+    const gain = (x.after - mine) / cash;
+    if (gain > most) [top, most] = [x, gain];
+  }
+  return top ?? ways[0] ?? null;
 }
 
 /** The line, or null when there is nothing to say. Waits for the words of the department it names. */
