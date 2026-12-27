@@ -4,7 +4,7 @@
 // the title's dummy and the garage all wait for it before they draw a look. Old indices never move: a save
 // keeps what it owns.
 //
-// Rarity: common and rare are sold for show money; epic only comes from the weekly tasks (src/weekly.ts);
+// Rarity: common and rare are sold for show money; epic only comes from the weekly tasks (src/weekPay.ts);
 // legendary only from the book (src/book.ts), an achievement (src/ach2.ts) or a promotion (src/rebirth.ts).
 // G04: a few of every rarity come from the dummy's level instead (src/lab/archive/road.ts), and are never sold.
 
@@ -176,7 +176,7 @@ export function source(k: S.Wardrobe, i: number): Source {
 /** How many of kind `k` there are. */
 export const count = (k: S.Wardrobe): number => (k === 'paint' ? S.PAINTS : k === 'hat' ? S.HATS : S.BACKS).length;
 
-/** The epic looks, in the order the weeks give them out (src/weekly.ts). */
+/** The epic looks, in the order the weeks give them out (src/weekPay.ts). */
 export const EPIC: readonly Look[] = [
   { k: 'hat', i: 14 },
   { k: 'back', i: 4 },

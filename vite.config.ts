@@ -86,6 +86,14 @@ export default defineConfig({
               test: /[\\/]src[\\/]view[\\/](looks|talk|gear)\.ts$/,
               includeDependenciesRecursively: false,
             },
+            // §3.3.262: every look there is, what draws them, and the two things that hand them out or count them (the
+            // week's prize, the book): none of it is needed before a first race is drawn, and a boot already waits
+            // for what draws them (rivalsLoad.ts), so this is that request, bigger, and not one more
+            {
+              name: 'wardrobe',
+              test: /[\\/]src[\\/](wardrobe|wardrobeMore|weekPay|book|ach2|view[\\/]wardrobeModels)\.ts$/,
+              includeDependenciesRecursively: false,
+            },
             {
               name: 'eventPages',
               test: /[\\/]src[\\/]view[\\/](liveMore|eventPage)\.ts$/,

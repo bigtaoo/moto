@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { parseSave } from '../meta';
 import { DAILY_RACE_AT } from '../dailyRace';
 import { OPEN_AT } from '../opens';
-import { bookHas, freshSys, todayPick } from './titleRules';
+import { freshSys, todayPick } from './titleRules';
 import { colOf } from '../col';
-import { entries } from '../book';
+import { bookHas, entries } from '../book';
 
 // T06: the title card's one thing for today, its dots and its "new" mark.
 

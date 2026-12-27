@@ -107,7 +107,6 @@ vi.mock('../sideRaces', () => ({
   finishDaily: () => h.log.push('finishDaily'),
   finishShift: () => h.log.push('finishShift'),
 }));
-vi.mock('../shopping', () => ({ shopActions: () => ({}) }));
 vi.mock('../view/titleCard', () => ({ drawTitle: () => h.log.push('title') }));
 vi.mock('../view/garageOpen', () => ({ garageStop: () => h.stop }));
 vi.mock('../view/wiring', () => ({ menuSettings: () => ({}) }));

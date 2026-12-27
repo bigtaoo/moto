@@ -16,7 +16,7 @@ import { labOpen } from '../opens';
 import { examDue } from '../rebirthRule';
 import { deptOn } from '../remote';
 import { sysName } from './sysNames';
-import { bookHas, dailyTile, freshSys, todayPick, weekLeft } from './titleRules';
+import { dailyTile, freshSys, todayPick, weekLeft } from './titleRules';
 
 /** Sound, graphics and how to play, off the road: the pause menu used to be the only way in.
  *  3.3.67: a corner icon rather than a tile -- settings is not a place the player is meant to go next,
@@ -52,11 +52,12 @@ const examButton = (save: Save): string =>
     : '';
 
 /** T06: the way to the More page, from race 4 the crash lab's lobby (G09); it names the system this race opened
- *  if that is in there, and carries a dot when something in there does (a department's: src/view/titleCard.ts). */
+ *  if that is in there, and carries a dot when something in there does (put on by src/view/titleCard.ts once the code that
+ *  knows is there: the departments' and the book's). */
 function moreButton(save: Save): string {
   const s = freshSys(save);
   const tip = s ? t('moreNew', { name: sysName(s) }) : t('moreTip');
-  return `<button class="shift morego${bookHas(save) ? ' has' : ''}${s ? ' fresh' : ''}"><span>${icon('dots')} ${t(labOpen(save) ? 'lab' : 'more')}</span><small>${tip}</small></button>`;
+  return `<button class="shift morego${s ? ' fresh' : ''}"><span>${icon('dots')} ${t(labOpen(save) ? 'lab' : 'more')}</span><small>${tip}</small></button>`;
 }
 
 /** The returning player's card, as HTML for #titleinfo. U05 (§3.3.153): one row of plates under Race, and in

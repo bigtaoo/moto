@@ -220,7 +220,16 @@ describe('the gear check in front of a new division (3.3.83)', () => {
     const save = parseSave(null);
     save.cash = 1_000_000;
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
-    const see = () => open(new Garage(fakeOverlay().el), save, acts(), () => {}, 'stop', 'results');
+    const see = () =>
+      open(
+        new Garage(fakeOverlay().el),
+        save,
+        () => {},
+        () => {},
+        () => {},
+        'stop',
+        'results',
+      );
     expect(stops(save)).toBe(true); // the rookie's first upgrade
     see();
     expect(stops(save)).toBe(false); // seen it, this rung

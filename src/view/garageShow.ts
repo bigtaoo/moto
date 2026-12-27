@@ -4,18 +4,21 @@ import { buyable, gearGap, upLevels } from './garage';
 import { stopAt } from './garageOpen';
 import type { Garage } from './garageScreen';
 import * as funnel from '../funnel';
-import type { shopActions } from '../shopping';
+import { shopActions } from '../shopActions';
+import type { Unlocked } from '../rewards';
 import type { Save } from '../meta';
 
 /**
  * The garage over the card that asked for it; `back` puts that card up again when it closes (3.3.40).
  * `from` says which way in it was (analytics, 3.3.62); `stop`: it stands before the next race, and `back`
- * starts that race. `screen` is the funnel's screen to go back to.
+ * starts that race. `screen` is the funnel's screen to go back to, and `got` hears of the achievements a purchase
+ * won (owning every ride ..).
  */
 export function openGarage(
   g: Garage,
   save: Save,
-  acts: ReturnType<typeof shopActions> & { licence?: () => void },
+  got: (won: Unlocked[]) => void,
+  licence: () => void,
   back: () => void,
   from: 'results' | 'title' | 'stop',
   screen: string,
@@ -36,7 +39,8 @@ export function openGarage(
   });
   funnel.setScreen('garage');
   g.show(save, {
-    ...acts,
+    ...shopActions(save, () => g.redraw(), got),
+    licence,
     next: from === 'stop',
     close: () => {
       funnel.event('garage_closed', {

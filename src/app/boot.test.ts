@@ -70,7 +70,7 @@ vi.mock('../lazy', () => ({
   load: (what: string, get: () => Promise<unknown>) => {
     h.fetched.push(what);
     if (what === 'onePage') return h.pen(get);
-    return what === 'after' ? get() : Promise.resolve(null);
+    return what === 'after' || what === 'bot' ? get() : Promise.resolve(null);
   },
 }));
 vi.mock('./onePage', () => ({
@@ -163,6 +163,18 @@ describe('boot', () => {
     expect(hidden.has('hidden')).toBe(true);
     expect(d.save).toBeNull();
     expect(frame).not.toHaveBeenCalled();
+  });
+
+  it('only ?bot fetches the rider that plays by itself, and has it before the first race is built (§3.3.262)', async () => {
+    const { botHook } = await import('./race');
+    const { d, b } = parts();
+    await boot(d as never, b as never);
+    expect([h.fetched.includes('bot'), botHook.ride]).toEqual([false, undefined]);
+    let had: unknown;
+    d.race.build = () => ((had = botHook.ride), 0);
+    await boot(d as never, { ...b, bot: true } as never);
+    expect(h.fetched).toContain('bot');
+    expect(had).toBeTypeOf('function');
   });
 
   it("builds the first race behind the card, frees its button and starts a new player's first race", async () => {

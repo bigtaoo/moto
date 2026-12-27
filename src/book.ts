@@ -5,7 +5,8 @@
 
 import { storeSave, type Save } from './meta';
 import * as funnel from './funnel';
-import type { Col, SeenKind } from './col';
+import { colOf, type Col, type SeenKind } from './col';
+import { isOpen } from './opens';
 import { ACH_IDS } from './rewards';
 import { ACH2_IDS } from './ach2';
 import { NEW_KINDS, ROSTER, WEAPON } from './sim/config';
@@ -107,6 +108,14 @@ export function bookCount(save: Save, c: Col): { n: number; all: number } {
 }
 
 export const pageDone = (save: Save, c: Col, p: Page): boolean => entries(save, c, p).every((e) => e.got);
+
+/** A finished page of the book whose prize has not been taken: the dot on its door, and on the title's way to it
+ *  (src/view/lab/lobbyPage.ts `bookDot`; §3.3.262: not in titleRules.ts, for the book knows every look there is). */
+export function bookHas(save: Save): boolean {
+  if (!isOpen(save, 'book')) return false;
+  const c = colOf(save);
+  return PAGES.some((p) => !c.book.includes(p) && pageDone(save, c, p));
+}
 
 /** Take a finished page's prize, once: false if the page is not finished or was already paid. */
 export function claimPage(save: Save, c: Col, p: Page): boolean {

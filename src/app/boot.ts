@@ -25,6 +25,7 @@ import { loadRoads, loadScenery } from '../view/sceneryLoad';
 import { loadScreenFx } from '../view/screenFxLoad';
 import { loadRivals } from '../view/rivalsLoad';
 import type { Director } from './director';
+import { botHook } from './race';
 import { need } from '../view/dom';
 
 /** How long the first race waits for the scenery chunk (S07), in ms. */
@@ -164,6 +165,8 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
     Promise.all([sceneryReady, fxReady, rivalsReady, loadRoads(save.reborn, save.races)]),
     new Promise((ok) => setTimeout(ok, SCENERY_WAIT)),
   ]);
+  // ?bot: the rider the capture scripts watch, waited for in full: a race it joins late is another race
+  if (bot) botHook.ride = (await load('bot', () => import('../sim/bot'), { loud: false }))?.botInput;
   platform.loadProgress(65);
   d.race.build(save);
   platform.loadProgress(75);

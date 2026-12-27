@@ -59,7 +59,8 @@ vi.mock('../lazy', () => ({
   },
 }));
 
-import { RaceRun, ghostHook } from './race';
+import { RaceRun, botHook, ghostHook } from './race';
+import { botInput } from '../sim/bot';
 import { netOpts } from '../net/opts';
 import { seatRider } from '../sim/seats';
 import { me } from '../view/me';
@@ -190,6 +191,7 @@ describe('RaceRun', () => {
     vi.useFakeTimers();
     try {
       h.throwOn = 'crash';
+      botHook.ride = botInput; // as a ?bot boot does (§3.3.262)
       const { run, overs } = make(parseSave(null), true);
       for (let i = 0; i < 400 * TICK_HZ && overs() === 0; i++) step(run);
       expect(overs()).toBe(1);

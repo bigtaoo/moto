@@ -20,6 +20,7 @@ import { PIT_HEAT } from '../../src/raceOpts';
 import * as W from '../../src/wardrobe';
 import '../../src/wardrobeMore';
 import * as WK from '../../src/weekly';
+import * as WP from '../../src/weekPay';
 import { CHAIN_LINKS } from '../../src/daily';
 import * as A2 from '../../src/ach2';
 import * as BK from '../../src/book';
@@ -397,11 +398,11 @@ p('## 周任务（S14）', '');
 const wk0 = dayMult(L.stage(0, 0).prize);
 const wk1 = dayMult(L.stage(L.DIVISIONS.length - 1, L.TIERS.length - 1).prize);
 p(
-  `每个 UTC 周（周一到周一）${WK.PER_WEEK} 个任务，其中一个总是 \`theme\`（本周主题自由赛）。每个任务做完付 ${WK.WEEK_PAY} × 当前站的日倍数（\`dayMult\` = √奖金倍数；第一站 ×${n(wk0)}，最后一站 ×${n(wk1)}，即 ${money(WK.WEEK_PAY * wk0)} 到 ${money(WK.WEEK_PAY * wk1)}）。六个都做完给本周的史诗外观（\`EPIC\`，共 ${W.EPIC.length} 件，按周轮流；已全有就改发 ${money(WK.PRIZE_SHOW)} 表演奖金）。看广告推进一格（S16）：目标的 1/5，向上取整。`,
+  `每个 UTC 周（周一到周一）${WK.PER_WEEK} 个任务，其中一个总是 \`theme\`（本周主题自由赛）。每个任务做完付 ${WP.WEEK_PAY} × 当前站的日倍数（\`dayMult\` = √奖金倍数；第一站 ×${n(wk0)}，最后一站 ×${n(wk1)}，即 ${money(WP.WEEK_PAY * wk0)} 到 ${money(WP.WEEK_PAY * wk1)}）。六个都做完给本周的史诗外观（\`EPIC\`，共 ${W.EPIC.length} 件，按周轮流；已全有就改发 ${money(WP.PRIZE_SHOW)} 表演奖金）。看广告推进一格（S16）：目标的 1/5，向上取整。`,
   '',
 );
 p(...head('任务', '目标', '看广告推进一格'));
-for (const [k, g] of Object.entries(WK.WGOALS)) p(row(`\`${k}\``, g, WK.weekStep(k as WK.WKind)));
+for (const [k, g] of Object.entries(WK.WGOALS)) p(row(`\`${k}\``, g, WP.weekStep(k as WK.WKind)));
 p('', `连击类（\`chain\`）一次要连续 ${CHAIN_LINKS} 环以上。`, '');
 
 p('## 成就（S14 分级）', '');

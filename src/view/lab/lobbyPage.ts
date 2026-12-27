@@ -12,6 +12,7 @@
 // whose department's rules are still on their way is dim and has no mark, and a tap on it asks for them aloud
 // (`openDept`). What comes later is drawn in then.
 
+import { bookHas } from '../../book';
 import '../../style.lobby.css';
 import { load } from '../../lazy';
 import { gameNow, holding } from '../../clock';
@@ -199,6 +200,12 @@ function sayHeld(on: TitleCardActions): void {
     const best = document.getElementById('best');
     if (best && on.onTitle() && holding()) best.textContent = tl('dayHeld');
   });
+}
+
+/** §3.3.262: the title's way in here has the dot when a finished page of the book has a prize: that rule reads every
+ *  look in the game, so it is asked once this code is there. The departments' dot is src/view/titleCard.ts `labDot`. */
+export function bookDot(save: Save, info: ParentNode): void {
+  if (bookHas(save)) info.querySelector('.morego')?.classList.add('has');
 }
 
 /** Draw the page's body (again, when the card is drawn again under it). */

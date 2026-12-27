@@ -4,7 +4,6 @@
 
 import './style.css';
 import * as C from './sim/config';
-import { botInput } from './sim/bot';
 import { worldAt } from './view/road';
 import { Controls, controlKind, riderBounds } from './view/input';
 import { Hud } from './view/hud';
@@ -14,6 +13,7 @@ import { installIconCss } from './view/icons';
 import { blocker } from './view/blocker';
 import { Director } from './app/director';
 import { boot } from './app/boot';
+import { botHook } from './app/race';
 import { debugParams, loopback } from './debugParams';
 import * as funnel from './funnel';
 import * as errs from './errorReport';
@@ -181,7 +181,9 @@ if (import.meta.env.DEV || BOT)
       get save() {
         return d.save;
       },
-      botInput,
+      get botInput() {
+        return botHook.ride;
+      },
       platform,
       coach,
       startCoach,
