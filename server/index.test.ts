@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import type { AddressInfo } from 'node:net';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { type AddressInfo, connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { collector, type Options } from './index.ts';
@@ -211,5 +211,36 @@ describe('the rest of it', () => {
     await post(body());
     const left = readdirSync(dir).sort();
     expect(left).toEqual([`events-${recent}.ndjson`, `events-${today()}.ndjson`].sort());
+  });
+});
+
+describe('what the drill broke (§3.3.269)', () => {
+  /** The status line of a request whose target no `fetch` would send. */
+  const target = (t: string): Promise<string> =>
+    new Promise((resolve) => {
+      const s = connect(Number(new URL(base).port), '127.0.0.1', () => s.write(`GET ${t} HTTP/1.1\r\nhost: x\r\n\r\n`));
+      s.once('data', (d) => {
+        resolve(d.toString().split('\r\n')[0]);
+        s.destroy();
+      });
+    });
+
+  it.each([
+    ['//', 404],
+    ['//a:99999/', 404],
+    ['http://', 400],
+  ])('answers a request for %s, which once stopped the process', async (t, status) => {
+    expect(await target(t)).toContain(` ${status} `);
+    expect((await read('/health')).status).toBe(200);
+  });
+
+  it('says 500 when the folder cannot be listed, and lists it again after', async () => {
+    rmSync(dir, { recursive: true });
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await read('/days')).status).toBe(500);
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+    mkdirSync(dir);
+    expect((await read('/days')).status).toBe(200);
   });
 });

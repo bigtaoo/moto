@@ -39,6 +39,20 @@ export function countryOf(req: IncomingMessage): string | undefined {
 }
 
 /**
+ * Where a request is going, or null when its target is not an address at all. A path is put behind the host as it
+ * stands: `//` read against a base is a host name of its own, an empty one, and that throws -- one such request
+ * used to stop the whole process, every race with it (§3.3.269).
+ */
+export function targetOf(req: IncomingMessage): URL | null {
+  const to = req.url ?? '/';
+  try {
+    return to.startsWith('/') ? new URL(`http://server${to}`) : new URL(to, 'http://server');
+  } catch {
+    return null;
+  }
+}
+
+/**
  * A minute's budget per address, in requests and in bytes. In memory and nowhere else: it is a filter
  * against one page in a loop, not abuse prevention, and it costs a restart to forget -- which is the
  * right trade for never having an address on disk.

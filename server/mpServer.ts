@@ -9,7 +9,7 @@
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { type Peer, say } from './lobby.ts';
-import { addressOf, Budget } from './limits.ts';
+import { addressOf, Budget, targetOf } from './limits.ts';
 import { type Clock, realClock } from './mpClock.ts';
 import { CLIENT_MAX, parseClient, parseVersion } from './mpProtocol.ts';
 import { type RoomOptions, RoomManager } from './roomManager.ts';
@@ -74,7 +74,8 @@ export class Relay {
 
   /** An HTTP upgrade on the collector's port: /ws?v=<SIM_VERSION> becomes a socket, anything else is refused. */
   upgrade(req: IncomingMessage, socket: Duplex, head: Buffer): void {
-    const url = new URL(req.url ?? '/', 'http://relay');
+    const url = targetOf(req);
+    if (!url) return refuse(socket, 400, 'Bad Request');
     if (url.pathname !== '/ws') return refuse(socket, 404, 'Not Found');
     const v = parseVersion(url.searchParams.get('v'));
     if (v === null) return refuse(socket, 400, 'Bad Request');

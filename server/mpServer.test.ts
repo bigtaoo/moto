@@ -208,3 +208,14 @@ describe('wsock framing', () => {
     expect(closeCode(await rawFrame(frame))).toBe(code);
   });
 });
+
+describe('what the drill broke (§3.3.269)', () => {
+  it.each([
+    ['//', '404 Not Found'],
+    ['http://', '400 Bad Request'],
+  ])('refuses an upgrade to %s, which once stopped the process', async (path, status) => {
+    await start();
+    expect(await upgradeStatus(path)).toBe(`HTTP/1.1 ${status}`);
+    expect((await fetch(`http://${base}/health`)).status).toBe(200);
+  });
+});
