@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { backPlan, cashIn, cashNext, type LabBack, labMayTell, newDay, nextPlan, tomorrowAt, worth } from './back';
 import { type LabTakes, noteDay, takeBack, takeTwice } from './backTake';
 import { gameNow, resetClock } from './clock';
-import { lab } from './lab/core/run';
+import { allRules } from './lab/testRules';
 import { coreOf } from './lab/core/state';
 import { closeWeek, labBack, takeIdle } from './lab/lobby/back';
 import { finish } from './lab/league/rules';
@@ -57,7 +57,7 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(T);
   resetClock();
-  await lab.preload();
+  await allRules();
 });
 afterEach(() => {
   vi.useRealTimers();

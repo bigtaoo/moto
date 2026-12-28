@@ -40,7 +40,8 @@ export async function relay(port) {
   let said = '';
   p.stdout.on('data', (d) => (said += d));
   p.stderr.on('data', (d) => (said += d));
-  for (let i = 0; i < 200 && !said.includes('collector on'); i++) await sleep(50);
+  // until it is up or gone; a minute because on a busy machine reading its modules alone took over ten seconds (§3.3.264)
+  for (let i = 0; i < 1200 && !said.includes('collector on') && p.exitCode === null; i++) await sleep(50);
   return {
     up: said.includes('collector on'),
     said: () => said,
@@ -208,6 +209,9 @@ export async function online(b, c) {
         `${who}: the other's prize is theirs`,
         `document.querySelectorAll('.overlay.mpres .mprow .mptheirs').length === 1`,
       );
+      // the save is written once the race's counts are in, or `OWED_MS` (src/raceEnd.ts, 1 s) after the results without
+      // them; ten seconds because on a busy machine that timer fires late (§3.3.264)
+      for (const to = Date.now() + 10000; Date.now() < to && !((await x.evaluate(CASH)) > cash); ) await sleep(50);
       const now = await x.evaluate(CASH);
       k.mark(`${who}: paid into its own save`, now > cash, `${cash} -> ${now}`);
       await k.fact(`${who}: back on the title under it`, `__game.state === 'title'`);

@@ -5,7 +5,7 @@ import { bayOf } from '../../lab/box/bay';
 import { envOf } from '../../lab/box/draw';
 import { oddsOf, owedIn, whoseOdds } from '../../lab/box/odds';
 import { PITY } from '../../lab/box/table';
-import { lab } from '../../lab/core/run';
+import { allRules } from '../../lab/testRules';
 import { BOX_KINDS } from '../../lab/core/state';
 import { parseSave, type Save } from '../../meta';
 
@@ -16,7 +16,7 @@ vi.mock('../thumbs', () => ({ rideThumb: () => '', weaponThumb: () => '' }));
 vi.mock('../rivalsLoad', () => ({ rivals: () => null, loadRivals: () => Promise.resolve() }));
 vi.mock('../subpage', () => ({ openPage: () => ({}) }));
 const { chance, oddsHtml } = await import('./oddsPage');
-await Promise.all([loadWords('box'), lab.preload()]);
+await Promise.all([loadWords('box'), allRules()]);
 
 const NOW = 1_766_000_000_000;
 const career = (more: object = {}): Save =>

@@ -1,16 +1,20 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { connect as raw } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { collector, type Options } from './index.ts';
-import { Bot, connect } from './mpBot.ts';
+import { Bot, connect, FakeClock } from './mpBot.ts';
+import { type Clock, realClock } from './mpClock.ts';
 import { FRAMES_PER_BATCH } from './mpProtocol.ts';
 
 // The relay on a real port, through the collector, with Node's own WebSocket client (T15, §3.3.139).
 // Timings are shrunk -- a 300 ms lobby, a 20 ms metronome -- so a whole race takes a second or two;
 // rooms.test.ts runs them at full length on a fake clock.
+//
+// §3.3.264: nothing here races the machine. What a test needs to have happened first it waits for, however long that
+// takes; where time itself matters (who sits down before the room opens, how long a client is away) the test holds it.
 
 let dir = '';
 let server: ReturnType<typeof collector> | null = null;
@@ -32,13 +36,16 @@ afterEach(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-const until = async (what: () => boolean, ms = 5_000): Promise<void> => {
-  const end = Date.now() + ms;
-  while (!what()) {
-    if (Date.now() > end) throw new Error('timed out');
-    await new Promise((r) => setTimeout(r, 5));
-  }
-};
+/** Until it has happened. The limit is no measure of anything, only the end of a wait for what never comes, just
+ *  inside the 30 s a test has on CI (vite.config.ts): the old 5 s were once shorter than the race waited for. */
+const until = (what: () => boolean): Promise<unknown> => vi.waitUntil(what, { timeout: 25_000, interval: 5 });
+
+/** The real clock, but a room whose time is up opens only once `ready`: its 300 ms were sometimes over before the
+ *  second player had sat down. */
+const opensWhen = (ready: Promise<unknown>): Clock => ({
+  now: realClock.now,
+  after: (ms, fn) => realClock.after(ms, ms === FAST.lobbyMs ? () => void ready.then(fn) : fn),
+});
 
 /** The status line an upgrade to `path` is answered with. */
 function upgradeStatus(path: string, key = 'dGhlIHNhbXBsZSBub25jZQ=='): Promise<string> {
@@ -58,8 +65,8 @@ function upgradeStatus(path: string, key = 'dGhlIHNhbXBsZSBub25jZQ=='): Promise<
 
 describe('relay over real sockets', () => {
   it('two clients race a whole game through the collector', async () => {
-    await start();
     const [a, b] = [new Bot({ endAt: 150 }), new Bot({ endAt: 150 })];
+    await start({ ...FAST, clock: opensWhen(until(() => a.last('lobby')?.tags.length === 2)) });
     const ca = await connect(`ws://${base}/ws?v=53`, a);
     const cb = await connect(`ws://${base}/ws?v=53`, b);
     a.send({ type: 'quick' });
@@ -78,20 +85,33 @@ describe('relay over real sockets', () => {
   });
 
   it('a client that drops comes back on a new socket and agrees', async () => {
-    await start({ ...FAST, graceMs: 5_000 });
+    const clock = new FakeClock();
+    await start({ ...FAST, graceMs: 5_000, clock });
     const [a, b] = [new Bot({ endAt: 300 }), new Bot({ endAt: 300 })];
     await connect(`ws://${base}/ws?v=53`, a);
     const cb = await connect(`ws://${base}/ws?v=53`, b);
     a.send({ type: 'create' });
     await until(() => a.code !== '');
     b.send({ type: 'join', code: a.code });
-    await until(() => b.tick >= 60);
+    await until(() => a.last('lobby')?.tags.length === 2);
+    clock.advance(FAST.lobbyMs);
+    /** One beat of the relay's, and everybody who is on has it. */
+    const beat = async (...on: Bot[]): Promise<void> => {
+      clock.advance(FAST.batchMs);
+      const { tick } = on[0];
+      await until(() => on.every((x) => x.tick > tick));
+    };
+    while (b.tick < 60) await beat(a, b);
     cb.ws.close();
     await until(() => a.last('seat')?.state === 'off');
-    await new Promise((r) => setTimeout(r, 200));
+    // the race goes on without it for ten beats
+    for (let i = 0; i < 10; i++) await beat(a);
+    expect(b.tick).toBe(60);
     const key = b.start?.key ?? '';
     await connect(`ws://${base}/ws?v=53`, b);
     b.send({ type: 'resume', code: a.code, key, last: b.tick });
+    await until(() => b.tick === 70);
+    while (b.tick < 300) await beat(a, b);
     await until(() => a.over !== undefined && b.over !== undefined);
     expect(a.last('seat')?.state).toBe('back');
     expect(b.over).toMatchObject({ reason: 'finish', tick: 300 });

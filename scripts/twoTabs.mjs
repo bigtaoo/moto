@@ -33,6 +33,8 @@ const IN_RACE = `!!(window.__game && __game.world && __game.state === 'race')`;
 /** A race over is stored once its counts are in, or a second later without them (OWED_MS in src/raceEnd.ts): its
  *  results are on the page before that, and on a busy machine a save read at once is a race short. */
 const STORED_MS = 1300;
+/** A tab with the lock and nobody writing is back after `LIE_MS` (src/pen.ts, 3 s) and perhaps a load of the page. */
+const BACK_MS = 20000;
 const settle = async (t) => {
   for (let i = 0; i < 6; i++) await t.beats(20), await sleep(30);
   await sleep(STORED_MS);
@@ -48,6 +50,15 @@ const wait = async (t, f, ms) => {
   for (const to = Date.now() + ms; Date.now() < to; await sleep(50))
     if (await t.evaluate(f).catch(() => false)) return true;
   return false;
+};
+/** Until the lock of a tab that is gone is `t`'s, which stood in line for it, and how long that took. It is Chrome that
+ *  lets go of it, when it gets round to it: seconds, and once past 35 on a busy machine (§3.3.264). What the game does
+ *  about it is timed from here on. The two minutes are for a Chrome that never lets go. */
+const inherits = async (t) => {
+  const from = Date.now();
+  const mine = `navigator.locks.query().then((q) => q.held.length === 1 && !q.pending.length)`;
+  const ok = await wait(t, mine, 120000);
+  return { ok, took: `the lock after ${((Date.now() - from) / 1000).toFixed(1)} s` };
 };
 /** The two tabs, on the save the parts begin with once the new game has had its first look at it. */
 async function begin(r) {
@@ -191,14 +202,13 @@ const PARTS = {
     await a.evaluate('void (window.__same = __game.world)');
     await visit(b, NEW, how);
     c.mark('gone: the race stands', await wait(a, AWAY, 10000));
-    // Chrome lets go of a closed tab's lock when it gets round to it, on a busy machine seconds later
-    const shut = Date.now();
     await b.close();
-    const on = await wait(a, HERE, 45000);
+    const shut = await inherits(a);
+    const on = Date.now();
     c.mark(
       'gone: the other tab closed, this one goes on by itself',
-      on,
-      `${((Date.now() - shut) / 1000).toFixed(1)} s`,
+      shut.ok && (await wait(a, HERE, BACK_MS)),
+      `${shut.took}, then ${((Date.now() - on) / 1000).toFixed(1)} s`,
     );
     c.mark(
       'gone: in the same race, at its pause menu',
@@ -215,11 +225,11 @@ const PARTS = {
     await visit(b2, NEW, how);
     await wait(a, AWAY, 10000);
     void b2.cdp('Page.crash').catch(() => {});
-    // Chrome lets go of a crashed tab's lock once its process is gone: 0.2 to 6 s here, longer on a busy machine
+    const crash = await inherits(a);
     const from = Date.now();
-    const back = await wait(a, `document.readyState === 'complete' && ${HERE}`, 45000);
+    const back = crash.ok && (await wait(a, `document.readyState === 'complete' && ${HERE}`, BACK_MS));
     const locks = await a.evaluate('navigator.locks.query().then((q) => [q.held.length, q.pending.length].join())');
-    const took = `${((Date.now() - from) / 1000).toFixed(1)} s, locks held and waited for ${locks}`;
+    const took = `${crash.took}, then ${((Date.now() - from) / 1000).toFixed(1)} s, locks held and waited for ${locks}`;
     c.mark('gone: the other tab crashed, this one comes back', back, took);
     await a.blank();
     const rode = (await race(a, NEW, how)).save;
@@ -352,8 +362,9 @@ const at = process.argv.indexOf('--only');
 const only = at > 0 ? process.argv[at + 1].split(',') : Object.keys(PARTS);
 const dist = process.argv[2]?.startsWith('--') ? 'dist' : (process.argv[2] ?? 'dist');
 
-/** A part takes under a minute; one that hangs is a failure, not a check that never ends. */
-const LIMIT = 180000;
+/** A part takes under a minute; one that hangs is a failure, not a check that never ends. Seven minutes, as `gone` alone
+ *  may wait twice two for Chrome's locks, and took over three on a busy machine with nothing wrong (§3.3.264). */
+const LIMIT = 420000;
 async function part(name) {
   const from = Date.now();
   const r = await both(null, dist);

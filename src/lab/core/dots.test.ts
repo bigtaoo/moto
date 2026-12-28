@@ -6,6 +6,7 @@ import { weekEnd, weekOf } from '../../weekly';
 import { finish as rode, setOff, start } from '../rally/rules';
 import { rallyOf, type Run } from '../rally/run';
 import { STAGES } from '../rally/table';
+import { allRules } from '../testRules';
 import { lab } from './run';
 import { SHELLS } from './registry';
 import { can } from './wallet';
@@ -25,7 +26,7 @@ const lit = (s: Save, now: number): string[] => SHELLS.map((d) => d.id).filter((
 /** The ways to race: open every week, and never a thing to take because of it. */
 const RACES = ['rally', 'tower', 'league', 'hunt'];
 
-beforeAll(() => lab.preload());
+beforeAll(allRules);
 
 describe('the red dot', () => {
   it('says something is there to take or to better, never that a mode is open or a week is new', async () => {

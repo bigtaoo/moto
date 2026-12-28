@@ -4,6 +4,7 @@ import { num } from '../../i18n';
 import { loadWords } from '../../i18n/lab';
 import { power } from '../../lab/core/power';
 import { lab } from '../../lab/core/run';
+import { allRules } from '../../lab/testRules';
 import { shares } from '../../lab/core/share';
 import { parseSave } from '../../meta';
 
@@ -14,7 +15,7 @@ vi.mock('../thumbs', () => ({ rideThumb: () => '', weaponThumb: () => '' }));
 vi.mock('../rivalsLoad', () => ({ rivals: () => null, loadRivals: () => Promise.resolve() }));
 vi.mock('../subpage', () => ({ openPage: () => ({}) }));
 const { powerHtml } = await import('./powerPage');
-await Promise.all([loadWords('box'), lab.preload()]);
+await Promise.all([loadWords('box'), allRules()]);
 
 const NOW = 1_766_000_000_000;
 /** Every number set in bold on the page, in the order they stand. */

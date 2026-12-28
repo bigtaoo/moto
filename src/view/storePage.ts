@@ -23,7 +23,7 @@ import { STARTER, isPack, packCash, type Pack } from '../paidGoods';
 import * as funnel from '../funnel';
 import { cue } from '../cues';
 import type { Save } from '../meta';
-import type { Via } from './storeSeen';
+import { storeSeen, type Via } from './storeSeen';
 import '../style.store.css';
 
 /** No ads: a screen with a red stroke through it, drawn here so it stays out of the first screen's icon set. */
@@ -80,6 +80,8 @@ const SAYS = { no: 'payNo', busy: 'payBusy', held: 'payHeld' } as const;
 
 /** Open the store over `app`; `changed` redraws the page under it once something was bought or given back. */
 export function openStore(app: HTMLElement, save: Save, changed: () => void, via: Via = 'title'): void {
+  // §3.3.264: who presses a way in has seen it; the lazy chunk that says so may still be on its way
+  storeSeen(via);
   let prices: Prices | null | undefined; // undefined: the catalog is still on its way
   let busy = false;
   let page: { el: HTMLElement; close: () => void } | null = null;
