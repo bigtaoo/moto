@@ -203,3 +203,24 @@ describe('a box still on the Dockerfile from before T12', () => {
     }
   }, 15_000);
 });
+
+describe('many runs at once (§3.3.269)', () => {
+  it('replays them one at a time, with room for everything else in between', async () => {
+    const seen: string[] = [];
+    await restart({
+      ghosts: {
+        verify: () => {
+          seen.push('replay');
+          for (const end = performance.now() + 20; performance.now() < end; );
+          return { ok: false, why: 'score' };
+        },
+      },
+    });
+    const tick = setInterval(() => seen.push('tick'), 1);
+    const all = await Promise.all(Array.from({ length: 10 }, (_, i) => send(run, `player${i}`)));
+    clearInterval(tick);
+    expect(all.map((r) => r.status)).toEqual(Array(10).fill(422));
+    expect(seen.filter((s) => s === 'replay')).toHaveLength(10);
+    expect(seen.some((s, i) => s === 'replay' && seen[i + 1] === 'replay')).toBe(false);
+  });
+});

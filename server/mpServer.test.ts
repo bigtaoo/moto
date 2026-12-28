@@ -2,12 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { connect as raw } from 'node:net';
 import type { AddressInfo } from 'node:net';
+import { Duplex } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { collector, type Options } from './index.ts';
 import { Bot, connect, FakeClock } from './mpBot.ts';
 import { type Clock, realClock } from './mpClock.ts';
 import { FRAMES_PER_BATCH } from './mpProtocol.ts';
+import { WebSock } from './wsock.ts';
 
 // The relay on a real port, through the collector, with Node's own WebSocket client (T15, §3.3.139).
 // Timings are shrunk -- a 300 ms lobby, a 20 ms metronome -- so a whole race takes a second or two;
@@ -226,5 +228,47 @@ describe('wsock framing', () => {
   ])('closes on a %s frame', async (_, frame, code) => {
     await start();
     expect(closeCode(await rawFrame(frame))).toBe(code);
+  });
+});
+
+describe('what the drill broke (§3.3.269)', () => {
+  it.each([
+    ['//', '404 Not Found'],
+    ['http://', '400 Bad Request'],
+  ])('refuses an upgrade to %s, which once stopped the process', async (path, status) => {
+    await start();
+    expect(await upgradeStatus(path)).toBe(`HTTP/1.1 ${status}`);
+    expect((await fetch(`http://${base}/health`)).status).toBe(200);
+  });
+
+  it('cuts off a flood of pings like a flood of messages', async () => {
+    await start();
+    const pings = Buffer.concat(Array.from({ length: 5_000 }, () => clientFrame(9, Buffer.alloc(0))));
+    const got = await new Promise<Buffer>((resolve) => {
+      let all = Buffer.alloc(0);
+      const [host, port] = base.split(':');
+      const s = raw(Number(port), host, () => {
+        s.write(
+          'GET /ws?v=53 HTTP/1.1\r\nhost: x\r\nupgrade: websocket\r\nconnection: Upgrade\r\nsec-websocket-version: 13\r\nsec-websocket-key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n',
+        );
+      });
+      s.once('data', () => s.write(pings));
+      s.on('data', (d: Buffer) => {
+        all = Buffer.concat([all, d]);
+      });
+      s.on('error', () => {});
+      s.on('close', () => resolve(all));
+    });
+    expect(got.subarray(-4)).toEqual(Buffer.from([0x88, 2, 1008 >> 8, 1008 & 255]));
+  });
+
+  it('gives a slow line time for one long resync, and still cuts off a client that reads nothing', () => {
+    const stuck = new Duplex({ read() {}, write() {} }); // takes the first bytes and never comes back for more
+    const ws = new WebSock(stuck, Buffer.alloc(0), 256);
+    ws.send('x'.repeat(2 << 20));
+    for (let i = 0; i < 100; i++) ws.send('{"type":"frames"}');
+    expect(ws.open).toBe(true);
+    for (let i = 0; i < 3; i++) ws.send('x'.repeat(1 << 20));
+    expect(ws.open).toBe(false);
   });
 });

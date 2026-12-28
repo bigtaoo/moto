@@ -44,6 +44,11 @@ is the whole of what `limits.ts` reads — nothing else can reach the port to se
 | `POST /forget` | a player's own records deleted, `{uid}` (P10, below). 202 whether the ID is known or not, 400 (not an ID), 413 (over 200 bytes), 429 (five an hour per address, or over the minute's budget), 503 (2000 people waiting already, or this box's image predates `forget.ts`) |
 | `GET /ops/status`, `/ops/digest?day=`, `/ops/backup?day=` | for the watcher outside (P14, below). Bearer `EXPORT_TOKEN`; 503 when this box's image predates `ops.ts` |
 
+Whatever a single request throws is that request's 500 (a target that is no address at all: 400), never the end of
+the process and of the races in it. A line is never written onto half a line: a full disk or a sudden death leaves
+one, and then the next starts on a line of its own (`LineFile` in `limits.ts`), so whoever reads a day skips what
+does not parse. All of this at once, on a server of its own: `npx tsx scripts/serverDrill.mjs` (§3.3.269).
+
 ### The ghost board (`/g`, T12)
 
 The daily race chases one of the day's best runs, and this is where they come from. `ghosts.ts` keeps the
@@ -53,7 +58,8 @@ bundled by `npm run gen:verify` (`check:verify` in `npm run check` goes red when
 must be this build's version and one day's race exactly, end on the tick it claims, land on the hash it
 claims and score what it claims; then the score stored is the one this server found. A replay costs 30–70
 ms, so on top of `limits.ts` there are six an address and thirty in all a minute, and a run too low for the
-board is turned away before it is replayed.
+board is turned away before it is replayed. They are replayed one at a time, and after each the process is free for
+as long as it took: back to back they held every race and every batch up (§3.3.269).
 
 Kept: the inputs, the day's options, the score and the anonymous `uid` the telemetry already carries (one
 place per player on a board). Never kept: a name, the address, the country. A fetch hands out `s` and `g`
@@ -189,7 +195,7 @@ the clients report. `mpProtocol.ts` is the wire both ends import, like `wire.ts`
   minutes, so this is cheaper than anything that would survive a restart.
 
 `wsock.ts` is a small WebSocket server of its own (text frames, ping/pong, close; no compression, no
-fragments), so the image still has no `node_modules`. `index.ts` loads the relay lazily like the ghost
+fragments; a ping costs what a message costs), so the image still has no `node_modules`. `index.ts` loads the relay lazily like the ghost
 board: on an image from before T15 `/ws` answers 503 and the rest runs as before.
 
 No Caddy change is needed. The way in is still the tunnel: cloudflared passes WebSocket upgrades on to

@@ -174,7 +174,7 @@ export class MatchRoom {
    * A client that dropped comes back with its key and the last tick it saw. Returns the seat, or an
    * error; the caller closes the socket the seat had, if it still had one.
    */
-  resume(peer: Peer, key: string, last: number): { seat: number; old: Peer | null } | 'gone' | 'nope' {
+  resume(peer: Peer, key: string): { seat: number; old: Peer | null } | 'gone' | 'nope' {
     if (this.over) return 'gone';
     const seat = this.seats.findIndex((s) => s.key === key);
     if (seat < 0) return 'nope';
@@ -184,9 +184,16 @@ export class MatchRoom {
     s.peer = peer;
     s.grace?.();
     s.grace = null;
-    peer.send(say({ type: 'resync', ...this.raceStart(seat), ...this.fb.since(Math.min(last, this.fb.frame)) }));
-    if (!old) this.notice(seat, 'back');
     return { seat, old };
+  }
+
+  /** What the seat's new line has missed, and word to the others that it is back when it was gone. Apart from
+   *  `resume`, after the room manager has written the line down: one that dies on this very message is then
+   *  dropped like any other (§3.3.269). */
+  resync(seat: number, last: number, wasOff: boolean): void {
+    const missed = this.fb.since(Math.min(last, this.fb.frame));
+    this.seats[seat].peer?.send(say({ type: 'resync', ...this.raceStart(seat), ...missed }));
+    if (wasOff && this.seats[seat].peer) this.notice(seat, 'back');
   }
 
   /** The server is shutting down: stop without a verdict. */

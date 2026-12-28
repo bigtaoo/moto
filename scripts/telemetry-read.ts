@@ -16,12 +16,22 @@ export interface Session {
   evs: WireEvent[];
 }
 
-/** The stored lines of one or more days, joined into sessions. Blank and error lines are skipped. */
+/** A stored line, or null for one that is not whole: a full disk or a sudden death leaves half of one. */
+export function storedOf(line: string): Stored | null {
+  try {
+    return JSON.parse(line) as Stored;
+  } catch {
+    return null;
+  }
+}
+
+/** The stored lines of one or more days, joined into sessions. Blank, error and half lines are skipped. */
 export function sessions(lines: Iterable<string>): Session[] {
   const by = new Map<string, Session>();
   for (const line of lines) {
     if (!line.trim() || line.startsWith('{"error"')) continue;
-    const b = JSON.parse(line) as Stored;
+    const b = storedOf(line);
+    if (!b) continue;
     let s = by.get(b.sid);
     if (!s) by.set(b.sid, (s = { sid: b.sid, v: b.v, batches: new Set(), evs: [] }));
     // The uid arrives once the save has been read (src/telemetry.ts's `begin`), and the country with
