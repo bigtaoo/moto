@@ -172,7 +172,7 @@
 @media (orientation: landscape) and (max-height: 400px) {
   /* the place and the money on the left, the route and the way on to their right, the small buttons in one
      row under all of it: the head and the side give up their boxes so the card can put their parts on a grid */
-  #results.road { padding-block: 10px; }
+  #results.road { padding-block: 10px max(10px, env(safe-area-inset-bottom)); }
   #results.road > .card {
     display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr); gap: 6px 14px; align-items: start; max-width: 760px;
   }

@@ -4,6 +4,9 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// the load note's reload waits for it (§3.3.265), and it brings the telemetry and its timers along
+vi.mock('../raceEnd', () => ({ paidUp: async () => {} }));
+
 class El {
   className = '';
   innerHTML = '';

@@ -8,12 +8,12 @@
 // `quit` ends the process this file started, by the number Firefox itself gives for it.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { createServer } from 'node:http';
-import { createReadStream, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { sleep, TYPES } from '../smoke/browser.mjs';
+import { sleep } from '../smoke/browser.mjs';
 import { shim } from '../smoke/shim.mjs';
+import { Site } from './site.mjs';
 
 const FIREFOXES = [
   process.env.FIREFOX,
@@ -46,8 +46,6 @@ const PREFS = {
 const BRIDGE = 'bridge.playgama.com';
 const COLLECTOR = 'dx.gamestao.com';
 
-const globRe = (g) => new RegExp(`^${g.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
-
 /** A value as BiDi writes it, back to a plain one. */
 function plain(v) {
   if (v.type === 'number') return typeof v.value === 'string' ? Number(v.value) : v.value;
@@ -57,23 +55,13 @@ function plain(v) {
   return v.value;
 }
 
-export class Firefox {
+export class Firefox extends Site {
   /** As in the smoke test's Browser. */
   errors = [];
   /** Every console warning: read by a person, not judged. */
   warnings = [];
-  /** The addresses refused because `block` said to. */
-  refused = [];
-  asked = [];
-  delay = 0;
-  hold = null;
-  /** How our server refuses what `block` names: the connection dropped, or a status (503). */
-  how = 'drop';
   /** What the game sent its collector, event by event. */
   sent = [];
-  #held = [];
-  #blocked = [];
-  #server = null;
   #proc = null;
   #pid = 0;
   #profile = '';
@@ -84,12 +72,11 @@ export class Firefox {
   #runs = 0;
   #tab = '';
   ctx = '';
-  origin = '';
   version = '';
 
   /** `prefs`: more of Firefox's settings, for a check about them. */
   constructor(dir, w, h, { prefs = {} } = {}) {
-    this.dir = dir;
+    super(dir);
     this.w = w;
     this.h = h;
     this.prefs = prefs;
@@ -98,7 +85,7 @@ export class Firefox {
   async start() {
     const exe = FIREFOXES.find((p) => p && existsSync(p));
     if (!exe) throw new Error('no Firefox found (set FIREFOX=)');
-    await this.#serve();
+    await this.serve();
     this.#profile = mkdtempSync(join(tmpdir(), 'fx-smoke-'));
     const prefs = Object.entries({ ...PREFS, ...this.prefs });
     writeFileSync(
@@ -142,48 +129,6 @@ export class Firefox {
         phases: ['beforeRequestSent'],
         urlPatterns: [{ type: 'pattern', hostname }],
       });
-  }
-
-  async #serve() {
-    const dir = this.dir;
-    this.#server = createServer((req, res) => {
-      const rel = decodeURIComponent((req.url || '/').split('?')[0]).replace(/^\/+/, '') || 'index.html';
-      if (rel === 'favicon.ico') return void res.writeHead(204).end();
-      if (rel === 'blank' || rel === 'host')
-        return void res
-          .writeHead(200, { 'content-type': 'text/html' })
-          .end(rel === 'host' ? this.#host() : '<!doctype html>');
-      const path = join(dir, rel);
-      if (!path.startsWith(dir) || !existsSync(path)) return void res.writeHead(404).end();
-      const send = () => {
-        res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'application/octet-stream' });
-        createReadStream(path).pipe(res);
-      };
-      if (extname(path) !== '.js') return send();
-      const name = rel.slice(rel.lastIndexOf('/') + 1);
-      this.asked.push({ name, at: Date.now(), mark: (req.url || '').split('?')[1] });
-      const url = `${this.origin}${req.url}`;
-      if (this.#blocked.some((g) => g.test(url))) {
-        this.refused.push(url);
-        if (this.how === 'drop') req.socket.destroy();
-        else res.writeHead(this.how).end();
-      } else if (this.hold?.test(name)) this.#held.push(send);
-      else if (this.delay) setTimeout(send, this.delay);
-      else send();
-    });
-    await new Promise((r) => this.#server.listen(0, '127.0.0.1', r));
-    this.origin = `http://127.0.0.1:${this.#server.address().port}`;
-  }
-
-  /** A portal's page: the game in a frame of another site (127.0.0.1 is one to `localhost`), with what a portal allows it. */
-  #host() {
-    return `<!doctype html><title>host</title><body style="margin:0"><input id="search" autofocus>
-      <iframe src="${this.origin}/blank" allow="autoplay; fullscreen; gamepad" style="display:block;border:0;width:1200px;height:660px"></iframe>`;
-  }
-
-  /** The portal's page: our server by its other name, so that the game in its frame is another site's. */
-  get portal() {
-    return this.origin.replace('127.0.0.1', 'localhost');
   }
 
   /** To the portal's page: every call after this one is to the frame in it. */
@@ -328,17 +273,6 @@ export class Firefox {
     writeFileSync(path, Buffer.from(data, 'base64'));
   }
 
-  /** Refuse our own files that match (the Bridge and the collector are always off). */
-  block(more) {
-    this.#blocked = more.map(globRe);
-    return Promise.resolve();
-  }
-
-  release() {
-    this.hold = null;
-    for (const send of this.#held.splice(0)) send();
-  }
-
   /** The page's size. The pointer stays a mouse's, so what `(pointer: coarse)` styles is not seen here. */
   async view({ w, h, dsf = 1 }) {
     const context = this.ctx;
@@ -412,8 +346,7 @@ export class Firefox {
   async quit() {
     if (this.#ws?.readyState === 1) await Promise.race([this.bidi('browser.close').catch(() => {}), sleep(3000)]);
     this.#ws?.close();
-    this.#server?.closeAllConnections();
-    this.#server?.close();
+    this.shut();
     const gone = () => {
       if (!this.#pid) return this.#proc?.exitCode !== null;
       try {

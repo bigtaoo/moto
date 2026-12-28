@@ -40,6 +40,9 @@ const ROAD = `!!document.querySelector('#results.road') && !document.querySelect
   && ${CLEAR}
   && [...document.querySelectorAll('#results .home')].every((h) => !!h.closest('details.more'))`;
 
+/** §3.3.265: the second note about one chunk has a reload for a button. */
+const OVER = `!!document.querySelector('.loadnote.on button.over')`;
+
 export class Checks {
   passed = [];
   failed = [];
@@ -146,6 +149,23 @@ export class Checks {
     if (!(await this.b.evaluate(`!!(${MORE})`)) && !(await this.click('#titleinfo .morego'))) return false;
     if (!(await this.until(`!!(${on})`, { tries: 60 }))) return false;
     return this.click(tile, MORE);
+  }
+
+  /** §3.3.265: what was refused and is there again does not come by a second tap in an engine that keeps a failed
+   *  dependency (`b.keeps`: WebKit). The note offers a reload there; taken, true once the title card is back. False
+   *  where `open` came true by itself: a chunk that stands alone does come. */
+  async startedOver(name, open) {
+    if (!this.b.keeps) return false;
+    const either = await this.until(`${OVER} || (${open})`, { n: 1, tries: 400, real: 25 });
+    if (either && (await this.b.evaluate(`!!(${open})`))) return false;
+    if (!(await this.startOver(name))) return false;
+    const up = `!!window.__game && !!__game.state && !document.querySelector('.loadnote')`;
+    if (!(await this.reach(`${name}: the page starts over`, up, { n: 2, tries: 600, real: 50 }))) return false;
+    return (await this.raceToResults(name)) && (await this.resultsHome(name)); // the bot's race at boot
+  }
+  async startOver(name) {
+    if (!(await this.reach(`${name}: a reload is offered`, OVER, { n: 1, tries: 400, real: 25 }))) return false;
+    return this.press(`${name}: reload`, '.loadnote.on button.over');
   }
 
   async lit(name, floor = 0.05) {

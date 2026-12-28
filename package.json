@@ -27,6 +27,7 @@
     "check:verify": "node scripts/genVerify.mjs --check",
     "smoke": "node scripts/smoke.mjs dist",
     "smoke:firefox": "node scripts/firefox/check.mjs dist",
+    "smoke:webkit": "node scripts/webkit/check.mjs dist",
     "check:tabs": "node scripts/twoTabs.mjs dist",
     "check:web": "node scripts/webapp/check.mjs dist",
     "build:playgama": "npm run build && (python3 scripts/pack_playgama.py || python scripts/pack_playgama.py)",

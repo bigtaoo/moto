@@ -40,7 +40,7 @@ const OPENS = `new Promise((done) => {
 })`;
 const LOAD_ERR = (e) => /^log: Failed to load resource/.test(e) || /net::ERR_BLOCKED_BY_CLIENT/.test(e);
 
-/** `again`: what must hold once "try again" has been pressed, before the network is back. */
+/** `again`: what must hold once the note's button has been pressed; where nothing answers, before the network is back. */
 export async function without(b, c, how, off, on, again) {
   const kind = `rules ${how}`;
   await b.cdp('Network.setCacheDisabled', { cacheDisabled: true });
@@ -55,11 +55,15 @@ export async function without(b, c, how, off, on, again) {
   await c.closePage(`${kind}: More`);
   await c.press(`${kind}: Race`, '#title button');
   await c.reach(`${kind}: Race says it again`, `${NOTE} && ${TITLE}`, { n: 2, tries: 900, real: 25 });
-  if (!again) await on();
   const had = b.asked.filter((a) => RULES.test(a.name)).length;
-  const pressed = await c.press(`${kind}: try again`, '.loadnote.on button');
+  // §3.3.265: what was refused twice is asked for by a page that starts over, what hangs by a second request in this one
+  const hangs = how === 'stalled';
+  if (!hangs) await on();
+  const pressed = hangs
+    ? await c.press(`${kind}: try again`, '.loadnote.on button:not(.over)')
+    : await c.startOver(kind);
   if (again) await again(had);
-  if (again) await on();
+  if (hangs) await on();
   if (pressed)
     await c.reach(`${kind}: the class-C race`, `${RACING} && !!__game.world.build`, { n: 10, tries: 400, real: 25 });
   await c.fact(`${kind}: the line is gone`, `!(${NOTE})`);
@@ -73,9 +77,9 @@ const LAB = /^(lab|\w+\.lab)/;
 const MARK_CARD = `(() => {
   const src = document.querySelector('script[type=module][src]').src;
   const card = document.querySelector('#results');
-  const idle = window.requestIdleCallback.bind(window);
+  const idle = window.requestIdleCallback?.bind(window); // WebKit has none, and the game a timer in its place
   let mark = null;
-  window.requestIdleCallback = (f, o) => idle((d) => (mark ? void mark.then(() => f(d)) : f(d)), o);
+  if (idle) window.requestIdleCallback = (f, o) => idle((d) => (mark ? void mark.then(() => f(d)) : f(d)), o);
   const seen = new MutationObserver(() => {
     if (card.classList.contains('hidden')) return;
     seen.disconnect();
@@ -101,7 +105,10 @@ async function newcomer(b, c) {
   const lab = before.filter((n) => LAB.test(n));
   c.mark(`${kind}: none of its chunks asked for before the card`, mark() > 0 && !lab.length, lab.join(' '));
   await c.fact(`${kind}: and nothing said of it`, `!document.querySelector('#results .labbase') && !(${NOTE})`);
-  for (let i = 0; i < 200 && !names().some((n) => RULES.test(n)); i++) await sleep(25);
+  for (let i = 0; i < 200 && !names().some((n) => RULES.test(n)); i++) {
+    await sleep(25);
+    await c.beats(4);
+  }
   c.mark(
     `${kind}: fetched behind the card`,
     names().some((n) => RULES.test(n)),
