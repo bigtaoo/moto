@@ -49,10 +49,12 @@ export function openFree(app: HTMLElement, save: Save, go: (f: Free) => void): v
   const page = openPage(app, t('freeRace'), body);
   const grid = page.el.querySelector('.scenes') as HTMLElement;
   const wire = (): void => wirePicks(page, (i) => go({ ...track(list[i]), stake: bet }));
-  for (const b of page.el.querySelectorAll<HTMLButtonElement>('.bet')) {
+  // the stakes alone: the challenge code's button (freeGhost.ts) looks the same, and staked NaN (3.3.267)
+  const chips = page.el.querySelectorAll<HTMLButtonElement>('.bets .bet');
+  for (const b of chips) {
     b.onclick = () => {
       bet = Number(b.dataset.b);
-      for (const o of page.el.querySelectorAll<HTMLButtonElement>('.bet')) o.classList.toggle('on', o === b);
+      for (const o of chips) o.classList.toggle('on', o === b);
       // with nothing at stake the odds mean nothing: the tiles go back to quoting the stage's purse
       grid.innerHTML = tiles();
       wire();
