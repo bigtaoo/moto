@@ -20,4 +20,4 @@
 /* what a player may want to copy */
 .about .abver, .about .abmail, .about .ptip, .abtext, .ablegal { user-select: text; -webkit-user-select: text; }
 .about .abmail { margin: 6px 0 0; font-weight: 800; overflow-wrap: anywhere; }
-.abtext { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 12px/1.45 inherit; font-family: inherit; }
+.abtext { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 500; font-size: 12px; line-height: 1.45; font-family: inherit; }

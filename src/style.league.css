@@ -1,6 +1,6 @@
 /* G20: the league's page (src/view/lab/leaguePage.ts): the group and the green button in .lglead, the board and the
    prizes in .lginfo. Upright one stands on the other; on a wide screen they are side by side. */
-.lgpage { display: grid; gap: 12px; }
+.lgpage { display: grid; gap: 12px; padding-right: 4px; } /* Firefox lays its scroll bar over the last 6 px (§3.3.263) */
 .lglead, .lginfo { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .lgpage .cuphead { margin: 2px 0 -3px; opacity: 1; color: var(--blue); }
 .lgpage .cuphead small { color: var(--green); opacity: 1; font-size: 12px; text-transform: none; }
