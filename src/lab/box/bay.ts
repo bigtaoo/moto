@@ -7,7 +7,7 @@ import { isCard } from '../core/cards';
 import { price } from '../core/price';
 import { BOX_KINDS, type BoxKind, type CardId, count, isRec, part } from '../core/state';
 import { unpack } from '../gear/piece';
-import { CARDS, CASH, DATA, EVERY, GEAR } from './table';
+import { CARDS, CARDS_WAS, CASH, DATA, EVERY, GEAR } from './table';
 
 /** The weapons by their card's number (`w0` is the pan). */
 export const WEAPONS = Object.keys(WEAPON) as WeaponKind[];
@@ -55,7 +55,7 @@ export interface Bay {
  *  (src/lab/research/tree.ts, `boxCards`). */
 const EXTRA = 1;
 
-/** One thing out of a crate of `kind`, with no more in it than ./draw.ts can put there. */
+/** One thing out of a crate of `kind`, with no more in it than ./draw.ts can put there, or could before X05. */
 function thing(v: unknown, save: Save, kind: BoxKind): Thing | null {
   if (!isRec(v)) return null;
   const size = CARDS[kind] / CARDS.paper;
@@ -67,7 +67,7 @@ function thing(v: unknown, save: Save, kind: BoxKind): Thing | null {
   if (cash === null || data === null) return null;
   // cards and gear are all there is in theirs
   if (v.is === 'cards') {
-    const n = most(v.n, CARDS[kind] + EXTRA);
+    const n = most(v.n, Math.max(CARDS[kind], CARDS_WAS[kind]) + EXTRA);
     return n && isCard(v.id) ? { is: 'cards', cash: 0, data: 0, id: v.id, n } : null;
   }
   if (v.is === 'gear') {
