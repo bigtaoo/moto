@@ -15,11 +15,10 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { sleep } from '../smoke/browser.mjs';
-import { Checks, RESULTS } from '../smoke/checks.mjs';
+import { Checks } from '../smoke/checks.mjs';
 import { CURRENT } from '../smoke/shim.mjs';
 import { auditArgs } from './flow.mjs';
-import { ShotBrowser, VIEWS } from './session.mjs';
+import { REST, resultsWith, ShotBrowser, still, VIEWS } from './session.mjs';
 
 const SAVE = JSON.stringify({
   ...JSON.parse(CURRENT),
@@ -32,7 +31,6 @@ const SAVE = JSON.stringify({
   cup: { race: 1, pts: [8, 10, 6, 5, 4, 3, 2, 1] },
 });
 const ROWS = `document.querySelector('#results .labrows')`;
-const REST = `document.getAnimations().forEach((a) => { try { a.finish(); } catch {} })`;
 
 /** Read in the page: what is wrong with the rows, and where the next race's button is. */
 function read(reach) {
@@ -74,9 +72,15 @@ async function picture(name) {
   writeFileSync(join(OUT, `${name}.png`), Buffer.from(data, 'base64'));
 }
 
+function fail(tag, why) {
+  n++;
+  bad++;
+  console.log(`BAD  ${tag} ${why}`);
+}
+
 async function take(tag, reach) {
-  await sleep(150);
-  const p = await b.evaluate(`(${read})(${reach})`);
+  if (!(await still(c, '#results'))) return fail(tag, 'never came to rest');
+  const p = await b.evaluate(`(${REST}, (${read})(${reach}))`);
   await picture(tag);
   const wrong = !p.gap || !p.next || !p.clear || p.over.length > 0 || p.font < 11 || p.small > 0;
   n++;
@@ -90,27 +94,16 @@ async function one(lang, view) {
   const tag = `${lang}_${view.w}x${view.h}`;
   b.dsf = view.dsf;
   await b.open(`bot&lang=${lang}&len=500&fakeads`, SAVE, view);
-  let up = false;
-  for (let i = 0; i < 1500 && !up; i++) {
-    up = await b.evaluate(RESULTS).catch(() => false);
-    if (!up) await c.beats(30).catch(() => undefined);
-  }
-  if (up) up = await c.until(`!!${ROWS}`, { tries: 200, real: 20 });
-  if (!up) {
-    n++;
-    bad++;
-    return console.log(`BAD  ${tag} no rows on the results card`);
-  }
+  if (!(await resultsWith(c, '.labrows'))) return fail(tag, 'no rows on the results card');
   await c.armResults();
   await b.evaluate('document.fonts.ready.then(() => true)');
   await c.beats(30);
-  await b.evaluate(REST);
   await take(`${tag}_shut`, false);
   await b.evaluate(`${ROWS}.querySelectorAll('details').forEach((d) => { d.open = true; })`);
   await take(`${tag}_open`, true);
   // and a picture of the rows themselves, which start under the fold on a phone on its side
   await b.evaluate(`${ROWS}.scrollIntoView({ block: 'end' })`);
-  await sleep(150);
+  await still(c, '#results');
   await picture(`${tag}_rows`);
 }
 

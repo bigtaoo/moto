@@ -21,6 +21,23 @@ const RULES = /^labRules-/;
 const NOTE = `!!document.querySelector('.loadnote.on button')`;
 /** Real time a tap on More may take to open the lobby, ms. */
 const LOBBY_MS = 2000;
+/** In the page: a tap on More, and how long until the departments stand there; -1 if they never came, or there is no
+ *  More to tap. Timed in the page and with no frame stepped (§3.3.264): the lobby needs none to open, and one frame of
+ *  the scene under it, drawn without a graphics card, took CI a second, which was read as the lobby's. */
+const OPENS = `new Promise((done) => {
+  const more = document.querySelector('#titleinfo .morego');
+  if (!more) return done(-1);
+  const from = Date.now();
+  const look = () => {
+    if (!(${MORE})?.querySelector('.dept')) return;
+    seen.disconnect();
+    done(Date.now() - from);
+  };
+  const seen = new MutationObserver(look);
+  seen.observe(document.body, { childList: true, subtree: true });
+  setTimeout(() => done(-1), 20000);
+  more.click();
+})`;
 const LOAD_ERR = (e) => /^log: Failed to load resource/.test(e) || /net::ERR_BLOCKED_BY_CLIENT/.test(e);
 
 /** `again`: what must hold once "try again" has been pressed, before the network is back. */
@@ -32,11 +49,8 @@ export async function without(b, c, how, off, on, again) {
   await b.open('bot&lang=en&len=500', CLASS_C);
   await c.reach(`${kind}: told, with a way to ask again`, `${NOTE} && ${TITLE}`, { n: 2, tries: 900, real: 25 });
   await c.fact(`${kind}: no class-D race instead`, `__game.state === 'title'`);
-  const t0 = Date.now();
-  await c.press(`${kind}: More`, '#titleinfo .morego');
-  const open = await c.until(`!!(${MORE}) && !!${MORE}.querySelector('.dept')`, { n: 1, tries: 1200, real: 10 });
-  const ms = Date.now() - t0;
-  c.mark(`${kind}: lobby inside ${LOBBY_MS} ms`, open && ms <= LOBBY_MS, `${ms} ms`);
+  const ms = await b.evaluate(OPENS);
+  c.mark(`${kind}: lobby inside ${LOBBY_MS} ms`, ms >= 0 && ms <= LOBBY_MS, `${ms} ms`);
   await c.fact(`${kind}: the line is off the lobby`, `!(${NOTE})`);
   await c.closePage(`${kind}: More`);
   await c.press(`${kind}: Race`, '#title button');

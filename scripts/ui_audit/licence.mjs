@@ -12,12 +12,11 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { sleep } from '../smoke/browser.mjs';
 import { Checks, SHOWN } from '../smoke/checks.mjs';
 import { CURRENT } from '../smoke/shim.mjs';
 import { toTitle } from '../smoke/veteran.mjs';
 import { auditArgs } from './flow.mjs';
-import { ShotBrowser, VIEWS } from './session.mjs';
+import { REST, resultsWith, ShotBrowser, still, VIEWS } from './session.mjs';
 
 const ALL = Array(15).fill(5);
 /** A career in class `cls` with `lab` on top; its first races in the lab are long over. */
@@ -47,7 +46,6 @@ const STATES = {
   passed: [save(2, TITLED, { licence: { earned: 2, passed: true } }), 1, true],
 };
 const GARAGE = `${SHOWN('#garage')} && !!document.querySelector('#garage .gback')`;
-const REST = `document.getAnimations().forEach((a) => { try { a.finish(); } catch {} })`;
 const PAGE = '.overlay.licpage:not(.licup)';
 const UP = '.overlay.licup';
 const SIGN = '.overlay.signpage';
@@ -103,11 +101,9 @@ let n = 0;
 
 async function take(tag, sel, green, both = false) {
   await b.evaluate('document.fonts.ready.then(() => true)');
-  await c.whole(); // it is drawn a part to a frame (X06)
-  await c.beats(10);
-  await b.evaluate(REST);
-  await sleep(150);
-  const p = await b.evaluate(`(${read})(${JSON.stringify(sel)})`);
+  // a page is drawn a part to a frame (X06), and the results card counts up
+  if (!(await still(c, sel))) return fail(tag, 'never came to rest');
+  const p = await b.evaluate(`(${REST}, (${read})(${JSON.stringify(sel)}))`);
   const { data } = await b.cdp('Page.captureScreenshot', { format: 'png', fromSurface: true });
   writeFileSync(join(OUT, `${tag}.png`), Buffer.from(data, 'base64'));
   const wrong = p.over.length > 0 || p.font < 11 || p.small.length > 0 || p.green !== green || (both && !p.both);
@@ -154,12 +150,7 @@ async function one(lang, view) {
 async function row(lang, view, query) {
   const tag = `${lang}_${view.w}x${view.h}_row`;
   await b.open(query, STATES.due[0], view);
-  let up = false;
-  for (let i = 0; i < 1500 && !up; i++) {
-    up = await b.evaluate(HAS('#results .lablic')).catch(() => false);
-    if (!up) await c.beats(30).catch(() => undefined);
-  }
-  if (!up) return fail(tag, 'no line on the results card');
+  if (!(await resultsWith(c, '.lablic'))) return fail(tag, 'no line on the results card');
   await c.armResults();
   await b.evaluate(`document.querySelector('#results .lablic').scrollIntoView({ block: 'center' })`);
   await take(tag, '#results', 1);

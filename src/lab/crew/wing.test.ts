@@ -12,7 +12,7 @@ vi.mock('../../funnel', () => ({ event: () => {} }));
 const { rules, wingPower } = await import('./rules');
 const { CREW, STYLE } = await import('./table');
 
-await lab.preload();
+await (await import('../testRules')).allRules();
 
 let mine = 1000;
 /** The lab with nothing in it but the player's own strength and the crew. */

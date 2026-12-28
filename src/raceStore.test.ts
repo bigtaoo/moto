@@ -26,11 +26,11 @@ vi.mock('./lazy', async (orig) => {
     h.stuck && what === 'raceTally' ? new Promise(() => {}) : m.load(what, imp, o);
   return { ...m, load };
 });
-const { settleWorld } = await import('./raceEnd');
+const { paidUp, settleWorld } = await import('./raceEnd');
 const { finishDaily, finishFree, finishShift } = await import('./sideRaces');
 const { sideOver } = await import('./lab/core/sideEnd');
-const { lab } = await import('./lab/core/run');
-await Promise.all([lab.preload(), import('./raceTally')]);
+const { allRules } = await import('./lab/testRules');
+await Promise.all([allRules(), import('./raceTally')]);
 
 const w = new World({ seed: 7 });
 while (!w.over && w.tick < 400 * C.TICK_HZ) {
@@ -61,9 +61,15 @@ afterEach(() => vi.useRealTimers());
 describe('a race that is over', () => {
   for (const [kind, over] of Object.entries(races))
     it(`${kind}: writes the save once, with the counts and the departments in it`, async () => {
+      // §3.3.264: until it is stored, however long the counts take; the second it would be stored without them after
+      // is the test's own, and once that is over too nothing more is written
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       const s = old();
       over(s);
-      await new Promise((r) => setTimeout(r, 150));
+      expect(h.saved.length).toBe(0);
+      await paidUp();
+      expect(h.saved.length).toBe(1);
+      await vi.advanceTimersByTimeAsync(1500);
       expect(h.saved.length).toBe(1);
       expect(h.saved[0]).toBe(JSON.stringify(parseSave(h.saved[0])));
       const back = parseSave(h.saved[0]);
