@@ -27,6 +27,8 @@
  *  - `spill` (§3.3.254): words that run out over the edge of the painted box they are written on (a plate, a
  *    button; its edge is the inside of its frame), or that a box without an ellipsis cuts off. What a list scrolls away is not counted, nor what is
  *    there for a screen reader only (a box of a pixel or two, or words indented out of their own box).
+ *  - `kinsoku` (§3.3.263): lines that start with what may not start one in Japanese or Chinese: a small kana, the
+ *    long mark, a closing mark or a full stop.
  *  - `unnamed`: buttons with no words in them and no aria-label or title -- a sign nobody can read out.
  */
 export function probe() {
@@ -335,6 +337,25 @@ export function probe() {
   const board = (e) => !isBtn(e) && buttons.filter((b) => b !== e && e.contains(b)).length >= 2;
   const things = cands.filter((e) => !board(e) && !cands.some((o) => o !== e && !board(o) && o.contains(e)));
 
+  // ---- lines that start with what may not start one
+  const kinsokuEx = [];
+  const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const at = document.createRange();
+  const lineOf = (t, i) => {
+    at.setStart(t, i);
+    at.setEnd(t, i + 1);
+    return at.getBoundingClientRect();
+  };
+  for (let t = texts.nextNode(); t; t = texts.nextNode())
+    if (shows(t.parentElement))
+      for (const m of t.data.matchAll(
+        /(?<=\S)[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー々、。，．・：；？！％）」』】〉》〕…]/gu,
+      )) {
+        const [was, is] = [lineOf(t, m.index - 1), lineOf(t, m.index)];
+        if (was.width && is.width && is.top > was.top + was.height / 2)
+          kinsokuEx.push(`${t.data.slice(Math.max(0, m.index - 8), m.index)}/${t.data.slice(m.index, m.index + 4)}`);
+      }
+
   const scrolls = (e) => {
     const cs = getComputedStyle(e);
     return /auto|scroll/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 1;
@@ -366,6 +387,8 @@ export function probe() {
     subCut: !!sub && subEl.scrollWidth > subEl.clientWidth + 1,
     spill: spillEx.length,
     spillEx,
+    kinsoku: kinsokuEx.length,
+    kinsokuEx,
     unnamed: unnamed.length,
     unnamedEx: unnamed.map((b) => b.className),
   };

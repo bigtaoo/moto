@@ -28,6 +28,8 @@
 
 * { box-sizing: border-box; }
 
+/* no small kana and no ー at the head of a line (§3.3.263) */
+:lang(ja) { line-break: strict; }
 html, body {
   margin: 0;
   height: 100%;

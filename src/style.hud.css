@@ -313,8 +313,24 @@
   .league small { font-size: 11px; }
 }
 
+/* Wider than high: the division plate rides in the top row's middle. Under the rail it lay where the big words come up
+   (24% of a 720 px page), and they covered its lower half; a phone held sideways had it up here since S20 (§3.3.147,
+   §3.3.263). Centred over the row, a full row (nine pips, a six-figure balance) ran under it; now it is one of the
+   row's own items, centred in what the place, the pips and the money leave, and it is the one that gives way -- an
+   ellipsis, never a pip or a button. Its second line hangs under the row, centred on the page. */
+@media (orientation: landscape) {
+  .top .league {
+    position: static; transform: none; margin: 0 auto; flex: 0 1 auto; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .top .grow { display: none; }
+  /* static, so the second line hangs off the row (and the ellipsis cannot clip it), over the rail's middle
+     for its six seconds -- everyone is still at the left end -- and clear of the road */
+  .top .league small { top: calc(100% - 8px); z-index: 3; }
+}
+
 /* A phone held sideways (the short landscape of style.landscape.css): the place and the speed sign come down a
-   size, the division plate rides in the top row's middle, and the brake stands beside the speed sign. */
+   size, the division plate too, and the brake stands beside the speed sign. */
 @media (orientation: landscape) and (max-height: 500px) {
   .place b { width: 44px; height: 44px; font-size: 24px; }
   .place b::before { inset: 7px; }
@@ -325,18 +341,7 @@
   /* a third of 241 px is the slap disc's own band: the incoming-car plate stands inward of it, not on it */
   .inc.l { left: calc(max(14px, env(safe-area-inset-left)) + 70px); }
   .inc.r { right: calc(max(14px, env(safe-area-inset-right)) + 70px); }
-  /* S20 (§3.3.147): at 18% of a 241 px page the plate sat over the GO banner, so it went up into the top row.
-     Centred over the row, a full row (nine pips, a six-figure balance) ran under it; now it is one of the
-     row's own items, centred in what the place, the pips and the money leave, and it is the one that gives
-     way -- an ellipsis, never a pip or a button. Its second line hangs under the row, centred on the page. */
-  .top .league {
-    position: static; transform: none; margin: 0 auto; flex: 0 1 auto; min-width: 0; font-size: 12px; padding: 2px 8px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .top .grow { display: none; }
-  /* static, so the second line hangs off the row (and the ellipsis cannot clip it), over the rail's middle
-     for its six seconds -- everyone is still at the left end -- and clear of the road */
-  .top .league small { top: calc(100% - 8px); z-index: 3; }
+  .top .league { font-size: 12px; padding: 2px 8px; }
   .brakebtn { width: 64px; height: 64px; font-size: 11px; bottom: max(14px, env(safe-area-inset-bottom)); left: calc(max(14px, env(safe-area-inset-left)) + 70px); }
 }
 

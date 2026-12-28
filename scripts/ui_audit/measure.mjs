@@ -62,6 +62,7 @@ function line(tag, screen, m) {
     `things ${m.things ?? '-'}`,
     `sub ${m.sub ?? '-'}`,
     `spill ${m.spill}`,
+    m.kinsoku ? `kinsoku ${m.kinsoku} "${m.kinsokuEx[0]}"` : '',
     `unnamed ${m.unnamed ?? '-'}`,
   ].join('  ');
 }
@@ -99,4 +100,11 @@ const empty = rows.filter((r) => !r.font).map((r) => `${r.tag} ${r.screen}`);
 console.log(
   `\n${rows.length} screens measured, ${empty.length} with nothing to read ${empty.join(', ')}; ${join(OUT, 'measure.md')}`,
 );
-if (empty.length) process.exitCode = 1;
+const heads = rows.filter((r) => r.kinsoku).map((r) => `${r.tag} ${r.screen}`);
+if (heads.length) console.log(`${heads.length} with a line that may not begin as it does: ${heads.join(', ')}`);
+// the friends' lobby is a first-level screen: the lowest page shows all of it, its buttons whole (§3.3.263)
+const low = rows
+  .filter((r) => r.screen === 'mp_lobby' && (r.scroll || r.small) && r.tag.endsWith('748x241'))
+  .map((r) => r.tag);
+if (low.length) console.log(`mp_lobby scrolls, or a button in it is under 44 px: ${low.join(', ')}`);
+if (empty.length || heads.length || low.length) process.exitCode = 1;

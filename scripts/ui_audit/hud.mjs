@@ -4,6 +4,8 @@
 //  - `plates`: border width and corner radius of the top bar's plates and round signs;
 //  - `ring` (§3.3.254): the brake's word on its round sign, and the room inside the sign's white inner ring; the speed's
 //    unit on its own sign, whose red ring closes in under the number;
+//  - `banner` (§3.3.263): the longest of the big words over the road (a knock-out, a bill paid, somebody landing on
+//    you) against the green division plate, which stays up all race: how far one lies on the other;
 //  - `font`: the smallest text that shows, and `buttons`: the short side of every button;
 //  - with --dump, every HUD element's box and computed style, for a before/after diff (`--diff a b`).
 // With --png it also saves a picture of each moment, and --races 2 rides on into the next race, taking a
@@ -137,6 +139,33 @@ export function hudProbe(dump) {
   return out;
 }
 
+/** In the page: the big words put up as hud.ts's flash() does, at rest; how much of the division plate they cover. */
+function banner(text) {
+  const el = document.querySelector('#hud .banner');
+  el.textContent = text;
+  el.className = 'banner show ko';
+  for (const a of el.getAnimations()) {
+    a.pause();
+    a.currentTime = 500;
+  }
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const [w, p] = [range, document.querySelector('#hud .league')].map((e) => e.getBoundingClientRect());
+  // the letters themselves: the line's box starts a third of their height above them
+  const pen = document.createElement('canvas').getContext('2d');
+  pen.font = getComputedStyle(el).font;
+  const ink = pen.measureText(text);
+  const top = w.top + ink.fontBoundingBoxAscent - ink.actualBoundingBoxAscent;
+  const over = Math.min(w.bottom, p.bottom) - Math.max(top, p.top);
+  const beside = w.right <= p.left || w.left >= p.right;
+  return {
+    text,
+    words: [top, w.bottom].map(Math.round),
+    plate: [p.top, p.bottom].map(Math.round),
+    over: beside ? 0 : Math.max(0, Math.round(over)),
+  };
+}
+
 /** Elements that ride the race (rivals, tags, call-outs): their place differs run to run. */
 const MOVES = /(^|>)(dot|tag|pop|labels|fill)\b|>svg|>path/;
 
@@ -201,19 +230,29 @@ const WORST_ROW = argv.includes('--worst');
 // mid-cup, the smoke test's save in today's format (as scripts/ui_audit/flow.mjs's MAIN)
 const MAIN = JSON.stringify({ ...JSON.parse(CURRENT), cup: { race: 1, pts: [8, 10, 6, 5, 4, 3, 2, 1] } });
 mkdirSync(OUT, { recursive: true });
+/** The longest big words of a language, filled in. */
+async function longest(lang) {
+  const words = Object.values(await import(`../../src/i18n/${lang}.ts`))[0];
+  const all = ['firstKo', 'grudgeSettled', 'landedOn', 'caught'].map((k) =>
+    words[k].replace('{name}', 'Crumple').replace('{n}', '1,240'),
+  );
+  return all.sort((x, y) => y.length - x.length)[0];
+}
 
 const b = new ShotBrowser(DIST, 1280, 720);
 const c = new Checks(b, '');
 const rows = {};
 const FREEZE = `document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 300; })`;
 
+async function picture(name) {
+  const { data } = await b.cdp('Page.captureScreenshot', { format: 'png', fromSurface: true });
+  writeFileSync(join(OUT, `${name}.png`), Buffer.from(data, 'base64'));
+}
+
 async function moment(tag, at) {
   await b.evaluate('document.fonts.ready.then(() => true)').catch(() => false);
   await sleep(300);
-  if (PNG) {
-    const { data } = await b.cdp('Page.captureScreenshot', { format: 'png', fromSurface: true });
-    writeFileSync(join(OUT, `${tag}_${at}.png`), Buffer.from(data, 'base64'));
-  }
+  if (PNG) await picture(`${tag}_${at}`);
   if (DUMP) await b.evaluate(FREEZE);
   const m = await b.evaluate(`(${hudProbe})(${DUMP})`);
   rows[`${tag} ${at}`] = m;
@@ -276,6 +315,12 @@ try {
           `document.querySelectorAll('#hud .league small').forEach((e) => e.getAnimations().forEach((a) => a.finish()))`,
         );
         await moment(tag, `r${race}_race`);
+        const over = await b.evaluate(`(${banner})(${JSON.stringify(await longest(lang))})`);
+        console.log(
+          `   banner: "${over.text}" ${over.words.join('-')}, plate ${over.plate.join('-')}${over.over ? `  COVERS ${over.over} px OF THE PLATE` : ''}`,
+        );
+        if (PNG) await picture(`${tag}_banner`);
+        await b.evaluate(`document.querySelector('#hud .banner').className = 'banner'`);
         if (RACES === 1) break;
         for (let i = 1; i < 30 && !(await b.evaluate(RESULTS)); i++) {
           await c.beats(EVERY);

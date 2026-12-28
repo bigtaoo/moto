@@ -149,6 +149,24 @@ async function sound(b, c) {
   );
 }
 
+/** In the page: the words that lie under a scroll bar. Firefox lays a thin bar over the last 6 px of what scrolls,
+ * where Chrome sets the words aside for its own (§3.3.263). */
+function underBar(top) {
+  const under = [];
+  for (const box of top.querySelectorAll('*')) {
+    if (!/auto|scroll/.test(getComputedStyle(box).overflowY) || box.scrollHeight <= box.clientHeight + 1) continue;
+    const edge = box.getBoundingClientRect().right - 6;
+    const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      const r = n.data.trim() && range.getBoundingClientRect();
+      if (r?.width && r.right > edge) under.push(`"${n.data.trim().slice(0, 24)}" ${(r.right - edge).toFixed(1)}`);
+    }
+  }
+  return under;
+}
+
 /** The lobby and every department's page, for a player twenty hours in. */
 async function depts(b, c) {
   const args = ['--import', 'tsx', 'scripts/ui_audit/lives.ts', '20'];
@@ -173,6 +191,8 @@ async function depts(b, c) {
     if (!up) return;
     await still();
     if (c.shots) await b.png(join(c.shots, `dept_${id}.png`));
+    const under = await b.evaluate(`(${underBar})(${TOP})`);
+    c.mark(`${id}: no words under the scroll bar`, !under.length, under.join(', '));
     await c.press(`${id}: back`, '.back', TOP);
     if (!(await c.until(lobby))) return c.mark(`${id}: back in the lobby`, false);
   }

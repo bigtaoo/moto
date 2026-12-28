@@ -80,6 +80,13 @@ const WRONG = `(() => {
     if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') wrong.push('wide: ' + who);
     if (e.matches('button') && e.scrollHeight > e.clientHeight + 1) wrong.push('tall: ' + who);
   }
+  // §3.3.263: a font shorthand that is not legal is dropped whole, and nobody sees it
+  const texts = page.querySelector('.abtext');
+  if (texts) {
+    const { fontWeight, fontSize, lineHeight } = getComputedStyle(texts);
+    const is = [fontWeight, fontSize, lineHeight].join(' ');
+    if (is !== '500 12px 17.4px') wrong.push('the texts are set in ' + is);
+  }
   return wrong;
 })()`;
 

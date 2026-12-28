@@ -118,3 +118,13 @@
   .mpedge.row1 { margin-top: 32px; }
   .mpedge.row2, .mpedge.row3, .mpedge.row4, .mpedge.row5, .mpedge.row6 { margin-top: 64px; }
 }
+/* 241 px high: the way out joins the first row too, so the line about sharing the code shows without a scroll (§3.3.263) */
+@media (orientation: landscape) and (max-height: 300px) {
+  .mplobby { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  /* .card: style.landscape.css puts a card's small buttons in its second column */
+  .mppage .card .mplobby > .mpleave { grid-area: 1 / 4; margin: 0; }
+  .mplobby > .mpgonow { min-height: 54px; padding: 0 8px; font-size: 18px; }
+  .mppeople .ic { display: none; }
+  .mplobby > .mpclock { margin: 0; }
+  .mplobby > .ptip:nth-child(2) { margin: 0 12px; } /* clear of the sign's bolts */
+}
