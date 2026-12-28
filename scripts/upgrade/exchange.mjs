@@ -4,6 +4,7 @@
 import { sleep } from '../smoke/browser.mjs';
 import { SHOWN } from '../smoke/checks.mjs';
 import { NEW, OLD } from './tab.mjs';
+import { R65 } from './versions.mjs';
 import { unkept } from './server.mjs';
 
 const AWAY = `!(${SHOWN('#title')}) && !(${SHOWN('#results')}) && !document.querySelector('.overlay.subpage')`;
@@ -46,7 +47,7 @@ const list = (rows) => rows.map((r) => `${r.how} ${r.path} ${r.status}`).join(',
 /** r65 against `srv`: its events, and one whole daily run's ghost (a short one is no run of the day's road). */
 export async function oldClient(tab, srv, store, how = {}) {
   const { c } = tab;
-  const n = 'r65 to the new server';
+  const n = `${(how.from ?? R65).name} to the new server`;
   const to = { ...how, collector: srv.url };
   await tab.restore(store);
   await ride(tab, OLD, to, `${n}, free race`, FREE);

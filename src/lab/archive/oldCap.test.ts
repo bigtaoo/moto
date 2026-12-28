@@ -108,3 +108,36 @@ describe('the paints a career had from its levels', () => {
     expect(ahead.length).toBeGreaterThan(0);
   });
 });
+
+describe('a race run in the version before, in between (§3.3.266)', () => {
+  /** What its settle() writes: it pays up to its own level and no further, and what it does not know stays. */
+  const raced = (s: Save): Save => {
+    const r = s.lab.archive as { xp: number; got: number };
+    let lv = 1;
+    while (was(lv + 1) <= r.xp) lv++;
+    r.got = Math.min(lv, r.got);
+    return parseSave(JSON.stringify(s));
+  };
+
+  for (const lv of [38, 87, 278])
+    it(`the levels past ${lv} were paid here once and are not paid again`, () => {
+      const s = old(lv);
+      expect(payAll(s)).not.toBeNull();
+      const back = raced(s);
+      expect((back.lab.archive as { got: number }).got).toBe(lv);
+      const had = JSON.stringify([back.cash, back.lab.core]);
+      expect(waiting(back)).toBe(0);
+      expect(payAll(back)).toBeNull();
+      expect(JSON.stringify([back.cash, back.lab.core])).toBe(had);
+    });
+
+  it('and the next level is still paid', () => {
+    const s = old(87);
+    payAll(s);
+    const back = raced(s);
+    (back.lab.archive as { xp: number }).xp += 1000;
+    expect(waiting(back)).toBe(1);
+    expect(payAll(back)).not.toBeNull();
+    expect(waiting(back)).toBe(0);
+  });
+});

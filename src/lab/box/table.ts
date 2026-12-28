@@ -4,6 +4,8 @@ import type { BoxKind } from '../core/state';
 
 /** Cards in one, all of one thing. The cash and the data beside them go up with this. */
 export const CARDS: Record<BoxKind, number> = { paper: 4, iron: 10, safe: 25 };
+/** ... and before X05 (§3.3.247). A crate opened under these and not emptied yet keeps what it showed (§3.3.266). */
+export const CARDS_WAS: Record<BoxKind, number> = { paper: 6, iron: 15, safe: 40 };
 /** G12: pieces of gear in one, all alike, in the place of the cash or the data: three make a better one at once. */
 export const GEAR: Record<BoxKind, number> = { paper: 0, iron: 1, safe: 3 };
 /** ... and what a title won brings by itself: from class C on for the slot that needs it most and of a quality

@@ -20,7 +20,7 @@ vi.mock('../../funnel', () => ({ event: (n: string, m: Record<string, unknown>) 
 const { Lab } = await import('../core/run');
 const { bayOf } = await import('./bay');
 const { draw, envOf } = await import('./draw');
-const { CARDS, CASH, DATA } = await import('./table');
+const { CARDS, CARDS_WAS, CASH, DATA } = await import('./table');
 const { bench, collect, progress, rules, take, waiting } = await import('./rules');
 
 const BOX: Shell = { id: 'box', rules: () => Promise.resolve({ rules }) };
@@ -339,7 +339,7 @@ describe('a crate on the bench with more in it than crates hold (§3.3.206)', ()
         const size = CARDS[kind] / CARDS.paper;
         const got = bayOf(s).out?.things;
         expect(got?.map((t) => [t.cash, t.data, t.n])).toEqual([
-          [0, 0, CARDS[kind] + 1],
+          [0, 0, CARDS_WAS[kind] + 1], // more than now: src/lab/box/oldOut.test.ts
           [price(s, CASH * size), 0, undefined],
           [0, DATA * size, undefined],
         ]);
