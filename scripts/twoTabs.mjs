@@ -1,7 +1,8 @@
-// §3.3.261: the built game open in two tabs of one real Chrome, on one storage. About a minute.
+// §3.3.261: the built game open in two tabs of one real browser, on one storage. About a minute.
 //
 //   npm run check:tabs                                   the build in dist
 //   node scripts/twoTabs.mjs <dist> [--only race,back]   a part of it
+//   node scripts/twoTabs.mjs <dist> --webkit             in WebKit (§3.3.265, scripts/webkit/find.mjs)
 //
 //   race     both tabs ride: neither race is lost, and one tab at a time writes
 //   back     a tab left on its title, or frozen, while the other rides
@@ -20,7 +21,9 @@ import { sleep } from './smoke/browser.mjs';
 import { freePort, relay } from './smoke/online.mjs';
 import { race as ride, visit } from './upgrade/cross.mjs';
 import { PG } from './upgrade/page.mjs';
-import { NEW, both } from './upgrade/tab.mjs';
+import { NEW } from './upgrade/tab.mjs';
+
+const { both } = await import(process.argv.includes('--webkit') ? './webkit/tab.mjs' : './upgrade/tab.mjs');
 
 const MIDDLE = JSON.parse(readFileSync('src/saveVersions.r65.json', 'utf8')).middle;
 const how = { shift: JSON.parse(MIDDLE[`${PG}save`]).at + 60000 - Date.now() };

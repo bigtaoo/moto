@@ -86,7 +86,7 @@
    the stand up (src/view/showcase.ts) the scene behind is the dummy on its turntable, so the card steps
    aside: to the right on a wide screen, to the bottom on a tall one, and its body scrolls inside it so the
    head and the foot button stay put. The camera frames the model into whatever the card leaves free. */
-#garage.showcase { background: none; padding: 10px; }
+#garage.showcase { background: none; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
 /* align-items: the short-landscape `.overlay .card` grid sets `start`, which on this flex column shrank the
    tabs and rows to their content and wrapped a tab name onto two lines (A16, 3.3.115) */
 #garage.showcase .card { display: flex; flex-direction: column; align-items: stretch; max-height: 100%; text-align: left; }

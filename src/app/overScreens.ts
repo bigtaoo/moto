@@ -143,7 +143,7 @@ export class OverScreens {
   short(again: () => void): boolean {
     const save = this.c.save();
     if (labHook.block || save.races < LAB_FROM || !classOf(save)) return false;
-    loadNote(again, tl('labShort'));
+    loadNote(again, tl('labShort'), 'lab');
     return true;
   }
 
