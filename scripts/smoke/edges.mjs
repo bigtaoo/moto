@@ -68,7 +68,8 @@ export async function fresh(b, c) {
       real: 50,
     },
   );
-  await c.reach('new player 1: on by itself', `!(${RESULTS})`, { n: 30, tries: 40 });
+  // §3.3.268: the countdown runs beside the beats now and keeps its last second until they are told: in real time
+  await c.reach('new player 1: on by itself', `!(${RESULTS})`, { n: 30, tries: 600, real: 50 });
   console.log(
     `      the card went on to: ${await b.evaluate(`__game.state + (document.querySelector('#garage:not(.hidden)') ? ' (the garage stop)' : '')`)}`,
   );

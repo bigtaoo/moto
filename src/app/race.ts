@@ -11,7 +11,6 @@
 
 import { World } from '../sim/world';
 import * as C from '../sim/config';
-import { botInput } from '../sim/bot';
 import { Recorder } from '../sim/replay';
 import { BOSS } from '../sim/fun';
 import { TIERS } from '../sim/ladder';
@@ -59,6 +58,9 @@ export const ghostHook: {
   make?: (run: RaceRun, opts: WorldOpts, daily: boolean) => GhostRide | null;
   keep?: (run: RaceRun, daily: boolean) => void;
 } = {};
+
+/** ?bot: who rides for the player. Its chunk is only fetched by a page that asked for it, before the first race. */
+export const botHook: { ride?: typeof import('../sim/bot').botInput } = {};
 
 /** What a race is run with. */
 export interface RaceParts {
@@ -323,7 +325,7 @@ export class RaceRun {
     const live = this.live;
     const inp = live.input;
     if (flow.screen === 'race' && bot) {
-      botInput(live, 0.8);
+      botHook.ride?.(live, 0.8);
     } else this.hands(inp, flow.screen === 'race');
     // whole centimetres (S15): a ghost's rows pack to the very number the world was fed (src/ghostCode.ts)
     if (inp.targetX !== null) inp.targetX = Math.round(inp.targetX * 100) / 100 + 0; // + 0: never -0

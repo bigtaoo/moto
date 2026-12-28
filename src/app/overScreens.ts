@@ -5,7 +5,6 @@
 
 import type { Stage } from '../view/stage';
 import type { Hud } from '../view/hud';
-import { openGarage } from '../view/garageOpen';
 import { MOTION } from '../view/motion';
 import type { World } from '../sim/world';
 import type { Replay } from '../sim/replay';
@@ -13,7 +12,7 @@ import { HATS, BACKS } from '../shop';
 import type { RaceRun } from './race';
 import type { GameFlow, Over } from '../gameFlow';
 import type { Save } from '../meta';
-import type { shopActions } from '../shopping';
+import type { Unlocked } from '../rewards';
 import * as funnel from '../funnel';
 import { cold, load } from '../lazy';
 import { tl, withLate } from '../i18n/late';
@@ -156,8 +155,8 @@ export class OverScreens {
     this.c.flow.leave(o);
   }
 
-  /** The garage over the card that asked for it, and the stop before a race (src/view/garageOpen.ts). */
-  garage(acts: ReturnType<typeof shopActions>, back: () => void, from: 'results' | 'title' | 'stop'): void {
+  /** The garage over the card that asked for it, and the stop before a race (src/view/garageShow.ts). */
+  garage(got: (won: Unlocked[]) => void, back: () => void, from: 'results' | 'title' | 'stop'): void {
     const { flow, hud } = this.c;
     const screen = flow.screen;
     // a chunk that failed to load leaves the player where they were rather than on a dead button
@@ -176,7 +175,7 @@ export class OverScreens {
           () => flow.over === 'garage',
           () => g.redraw(),
         );
-      openGarage(g, this.c.save(), { ...acts, licence }, shut, from, screen);
+      g.enter(this.c.save(), got, licence, shut, from, screen);
     });
   }
 

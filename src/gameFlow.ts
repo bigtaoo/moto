@@ -2,6 +2,7 @@
 // out of main.ts, where they were a dozen loose variables). No view in here: what a screen looks like is
 // the app layer's (src/app/), which hears of every move through `onScreen`.
 
+import { facts } from './health';
 import { storeSave, type Save } from './meta';
 import * as funnel from './funnel';
 import type { Free } from './free';
@@ -88,6 +89,7 @@ export class GameFlow {
       return false;
     }
     this.screen = to;
+    delete facts.over;
     this.over = null; // a new screen: whatever stood over the old one has gone with it
     this.onScreen(to);
     return true;
@@ -100,12 +102,15 @@ export class GameFlow {
       return false;
     }
     this.over = o;
+    facts.over = o; // §3.3.268: `session_end` says whether they left in the replay, on the podium or on the card
     return true;
   }
 
   /** `o` has closed (nothing, if it is not the one up). */
   leave(o: Over): void {
-    if (this.over === o) this.over = null;
+    if (this.over !== o) return;
+    this.over = null;
+    delete facts.over;
   }
 
   /** Tell `onScreen` the screen it is on (the boot's first, once a race waits behind the card). */

@@ -110,8 +110,10 @@ describe('the early-session funnel', () => {
     f.returned();
     f.setScreen('results');
     f.leave();
-    expect(names()).toEqual(['session_end', 'session_end']);
-    expect(sent.map((e) => e.data.reason)).toEqual(['race', 'results']);
+    expect(names()).toEqual(['session_end', 'session_back', 'session_end']);
+    expect(sent.map((e) => e.data.nth)).toEqual([1, 1, 2]);
+    expect(first('session_back')).toMatchObject({ screen: 'race', away: 0 });
+    expect(sent.filter((e) => e.name === 'session_end').map((e) => e.data.reason)).toEqual(['race', 'results']);
   });
 
   it('is on a page while it is up, and back on the screen under it however it went (§3.3.209)', async () => {

@@ -10,6 +10,8 @@ import * as C from '../sim/config';
 import * as RC from '../sim/roadConfig';
 import { DESKTOP } from '../device';
 import type { World } from '../sim/world';
+import { count } from '../health';
+import { track } from '../platform';
 import { mine } from './me';
 
 const TAP_MS = 230;
@@ -146,6 +148,7 @@ export class Controls {
   }
   onAny: (() => void) | null = null;
   private drag: Touch | null = null;
+  private dragAt = 0;
   private readonly keys = new Set<string>();
 
   /**
@@ -169,10 +172,11 @@ export class Controls {
     el.addEventListener('pointerdown', this.down);
     window.addEventListener('pointermove', this.move);
     window.addEventListener('pointerup', this.up);
-    window.addEventListener('pointercancel', this.up);
+    window.addEventListener('pointercancel', this.cut);
     window.addEventListener('keydown', this.key);
     window.addEventListener('keyup', this.key);
     window.addEventListener('blur', () => {
+      this.drag = null; // §3.3.268: the finger's going up is not heard from another window
       this.keys.clear();
       this.syncKeys();
     });
@@ -210,11 +214,23 @@ export class Controls {
     this.onAny?.();
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     sawKind(e.pointerType === 'touch' ? 'touch' : 'mouse');
+    // §3.3.268: the first finger on an empty screen is `isPrimary`. One that comes while we still hold a drag means
+    // that drag's finger went up unheard (another window, a system gesture): it steers, it is no second finger. Before,
+    // every touch after that was a slap and the bike could not be steered until the next race.
+    if (this.drag && e.isPrimary) {
+      this.drag = null;
+      if (count('touch_lost') <= 3)
+        track('touch_fix', {
+          held: Math.round(performance.now() - this.dragAt),
+          kind: e.pointerType,
+        });
+    }
     if (this.drag) {
       // second finger: slap right away
       this.attack = true;
       return;
     }
+    this.dragAt = performance.now();
     const [lo, hi] = this.reach();
     const anchor = Math.max(lo, Math.min(hi, this.targetX ?? this.playerX()));
     this.drag = {
@@ -249,6 +265,13 @@ export class Controls {
     if (!d || e.pointerId !== d.id) return;
     if (!d.moved && performance.now() - d.t0 < TAP_MS) this.attack = true;
     this.drag = null;
+  };
+
+  /** The system took the finger (a swipe from the edge, an alert): the drag is over, and it was no tap. */
+  private readonly cut = (e: PointerEvent): void => {
+    if (e.pointerId !== this.drag?.id) return;
+    this.drag = null;
+    count('touch_cut');
   };
 
   private readonly key = (e: KeyboardEvent): void => {

@@ -12,6 +12,9 @@ const h = vi.hoisted(() => ({
   log: [] as string[],
   payload: undefined as string | undefined,
   fetched: [] as string[],
+  /** §3.3.268: why the Bridge is not there, and what was reported of the boot. */
+  initFail: null as { why: string; ms: number } | null,
+  told: [] as string[],
 }));
 
 vi.mock('../saveStore', async (orig) => {
@@ -63,14 +66,17 @@ vi.mock('../shopping', () => ({ counted: () => [] }));
 vi.mock('../haptics', () => ({ setHaptics: () => undefined }));
 vi.mock('../i18n', () => ({ loadLang: () => Promise.resolve(), t: (k: string) => k, getLang: () => 'en' }));
 vi.mock('../lazy', () => ({
-  load: (what: string) => {
+  load: (what: string, get: () => Promise<unknown>) => {
     h.fetched.push(what);
-    return Promise.resolve(null);
+    return what === 'bot' ? get() : Promise.resolve(null);
   },
 }));
 vi.mock('../platform', () => ({
   live: () => ({ platform: { payload: h.payload } }),
   initPlatform: () => Promise.resolve(),
+  get initFail() {
+    return h.initFail;
+  },
   language: () => 'en',
   audioEnabled: () => true,
   payOn: () => false,
@@ -86,6 +92,8 @@ vi.mock('../errorReport', () => ({
   bootMark: (m: string) => h.log.push(`mark:${m}`),
   noWebgl: () => h.log.push('noWebgl'),
   bootDone: () => h.log.push('bootDone'),
+  bootStep: (s: string) => h.told.push(s),
+  bridgeFailed: (why: string, ms: number) => h.told.push(`bridge_init:${why}:${ms}`),
 }));
 
 vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
@@ -131,6 +139,8 @@ beforeEach(() => {
   h.log.length = 0;
   h.payload = undefined;
   h.fetched.length = 0;
+  h.initFail = null;
+  h.told.length = 0;
 });
 
 describe('boot', () => {
@@ -144,6 +154,18 @@ describe('boot', () => {
     expect(hidden.has('hidden')).toBe(true);
     expect(d.save).toBeNull();
     expect(frame).not.toHaveBeenCalled();
+  });
+
+  it('only ?bot fetches the rider that plays by itself, and has it before the first race is built (§3.3.262)', async () => {
+    const { botHook } = await import('./race');
+    const { d, b } = parts();
+    await boot(d as never, b as never);
+    expect([h.fetched.includes('bot'), botHook.ride]).toEqual([false, undefined]);
+    let had: unknown;
+    d.race.build = () => ((had = botHook.ride), 0);
+    await boot(d as never, { ...b, bot: true } as never);
+    expect(h.fetched).toContain('bot');
+    expect(had).toBeTypeOf('function');
   });
 
   it("builds the first race behind the card, frees its button and starts a new player's first race", async () => {
@@ -176,6 +198,16 @@ describe('boot', () => {
     expect(frame).toHaveBeenCalled();
     expect(h.saved).toBe(1);
     expect(d.bootAch).toEqual([]);
+    // §3.3.268: the steps inside the stages, for telling which one was slow
+    expect(h.told).toEqual(['lang', 'gl', 'sky', 'built', 'warm']);
+  });
+
+  it('a Bridge that never came up is reported, and the game starts all the same (§3.3.268)', async () => {
+    h.initFail = { why: 'late', ms: 8001 };
+    const { d, b } = parts();
+    await boot(d as never, b as never);
+    expect(h.told[0]).toBe('bridge_init:late:8001');
+    expect(h.log).toContain('bootDone');
   });
 
   it('leaves a returning player on the title card, and writes nothing on a save it could not read', async () => {

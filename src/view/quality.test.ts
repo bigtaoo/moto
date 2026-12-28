@@ -26,7 +26,7 @@ function until(g: Governor, fps: number, done: () => boolean): number {
 }
 
 /** Shrink the buffer all the way down and stop there, so the next slow spell has to move the tier. */
-const floored = (g: Governor): Governor => (until(g, 30, () => g.scale <= SCALE.min), g);
+const floored = (g: Governor): Governor => (until(g, 35, () => g.scale <= SCALE.min), g);
 
 describe('Governor', () => {
   it('holds steady at a good frame rate', () => {
@@ -36,18 +36,18 @@ describe('Governor', () => {
 
   it('shrinks the drawing buffer before it touches the tier', () => {
     const g = new Governor(TOP);
-    expect(runRes(g, 30, 2.5)).toEqual([]); // not yet: 3 s of it is a trend, less is a hiccup
-    expect(runRes(g, 30, 2)).toEqual([0.9]);
+    expect(runRes(g, 35, 2.5)).toEqual([]); // not yet: 3 s of it is a trend, less is a hiccup
+    expect(runRes(g, 35, 2)).toEqual([0.9]);
     expect(g.tier).toBe(TOP); // nothing visible has been given up yet
-    expect(runRes(g, 30, 11)).toEqual([0.8, 0.7, 0.6]);
-    expect(g.tier).toBe(TOP); // fifteen seconds of 30 fps and the picture is whole, only smaller
+    expect(runRes(g, 35, 11)).toEqual([0.8, 0.7, 0.6]);
+    expect(g.tier).toBe(TOP); // fifteen seconds of 35 fps and the picture is whole, only smaller
   });
 
   it('steps down one tier once the buffer is at its smallest, and keeps stepping while it stays slow', () => {
     const g = floored(new Governor(TOP));
-    expect(run(g, 30, 2.5)).toEqual([]);
-    expect(run(g, 30, 2)).toEqual([TOP - 1]);
-    expect(run(g, 30, 4)).toEqual([TOP - 2]);
+    expect(run(g, 35, 2.5)).toEqual([]);
+    expect(run(g, 35, 2)).toEqual([TOP - 1]);
+    expect(run(g, 35, 4)).toEqual([TOP - 2]);
     expect(g.scale).toBe(SCALE.min); // a step down does not hand the pixels back
   });
 
@@ -105,7 +105,7 @@ describe('Governor', () => {
     // a screen at pixel ratio 1: every cap from 1 up is the same picture
     const caps = [0.5, 0.75, 1, 1, 1, 1];
     const g = floored(new Governor(TOP, (a, b) => caps[a] === caps[b]));
-    expect(run(g, 30, 4)).toEqual([1]);
+    expect(run(g, 35, 4)).toEqual([1]);
     until(g, 60, () => g.scale >= 1); // the buffer comes back first, then the tier - and tier 2 is the next one that differs
     expect(run(g, 60, 31)).toEqual([2]);
   });
@@ -147,5 +147,60 @@ describe('tiers', () => {
   it('leaves the bottom tier somewhere to go: the smallest buffer is a ninth of a plain screen', () => {
     expect(TIERS[0].dpr * SCALE.min).toBeCloseTo(0.3, 5);
     expect(SCALE.min).toBeGreaterThan(0.5); // ...and no further: the toon outlines fall apart below that
+  });
+});
+
+// §3.3.268: Safari's Low Power Mode and its like draw 30 a second whatever the picture costs
+describe('a browser that draws no more than 30 a second', () => {
+  /** A device: `cap` frames at the most, and `pixels(scale)` what the picture alone would run at. */
+  function play(g: Governor, secs: number, cap: number, pixels: (scale: number) => number): number[] {
+    const seen: number[] = [];
+    for (let t = 0; t < secs * 1000; ) {
+      const ms = 1000 / Math.min(cap, pixels(g.scale));
+      t += ms;
+      if (g.frame(ms, true)) seen.push(Number(g.scale.toFixed(2)));
+    }
+    return seen;
+  }
+  const quick = (): number => 120;
+
+  it('keeps its tier and its whole picture after one short try', () => {
+    const g = new Governor(3);
+    expect(play(g, 300, 30, quick)).toEqual([SCALE.min, 1]);
+    expect(g.tier).toBe(3);
+    expect(g.capped).toBe(true);
+  });
+
+  it('has the small picture back within three seconds', () => {
+    const g = new Governor(3);
+    until(g, 30, () => g.scale === SCALE.min);
+    expect(until(g, 30, () => g.scale === 1)).toBeLessThanOrEqual(3);
+  });
+
+  it('goes down as before when it is the pixels that hold it at 30', () => {
+    const g = new Governor(3);
+    // 30 a second whole, 48 at the smallest: worth it
+    play(g, 30, 60, (s) => 30 / Math.max(s, 0.62));
+    expect(g.capped).toBe(false);
+    expect(g.scale).toBeLessThan(1);
+  });
+
+  it('goes on by the ordinary rules when it falls under the cap as well', () => {
+    const g = new Governor(3);
+    play(g, 20, 30, quick);
+    expect(g.capped).toBe(true);
+    play(g, 60, 30, () => 20);
+    expect(g.capped).toBe(false);
+    expect(g.tier).toBe(0);
+  });
+
+  it('knows when the cap is gone, and may meet it again', () => {
+    const g = new Governor(3);
+    play(g, 20, 30, quick);
+    play(g, 5, 60, quick);
+    expect(g.capped).toBe(false);
+    play(g, 20, 30, quick);
+    expect(g.capped).toBe(true);
+    expect([g.tier, g.scale]).toEqual([3, 1]);
   });
 });

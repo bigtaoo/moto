@@ -55,7 +55,6 @@ vi.mock('./overScreens', () => ({
 }));
 vi.mock('../raceEnd', () => ({}));
 vi.mock('../sideRaces', () => ({}));
-vi.mock('../shopping', () => ({ shopActions: () => ({}) }));
 vi.mock('../view/titleCard', () => ({ drawTitle: () => h.log.push('title') }));
 vi.mock('../view/garageOpen', () => ({ garageStop: () => false }));
 vi.mock('../view/wiring', () => ({ menuSettings: () => ({}) }));

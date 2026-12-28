@@ -68,7 +68,7 @@ it('says where each player was last', () => {
 });
 
 it('knows every purchase the shops send', () => {
-  const said = ['src/shopping.ts', 'src/view/pitTab.ts'].flatMap((f) =>
+  const said = ['src/shopActions.ts', 'src/view/pitTab.ts'].flatMap((f) =>
     [...readFileSync(f, 'utf8').matchAll(/'([a-z]+_(?:purchased|chosen|bought|signed))'/g)].map((m) => m[1]),
   );
   expect([...new Set(said)].sort()).toEqual(Object.keys(SHOPS).sort());

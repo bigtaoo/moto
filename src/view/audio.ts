@@ -46,7 +46,11 @@ const mutes = { host: false, player: false };
 /** The player's music and effects switches (the pause menu), apart from the mute button. */
 const channels = { music: true, sfx: true };
 let wanted: Track | null = null;
-let playing: { track: Track; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+let playing: {
+  track: Track;
+  src: AudioBufferSourceNode;
+  gain: GainNode;
+} | null = null;
 
 /** Create or resume the audio context; needs a user gesture the first time. */
 export function unlockAudio(): void {
@@ -82,6 +86,10 @@ export function unlockAudio(): void {
     // §3.3.163: the interface's sounds (a sign landing, a button by its kind) start listening now
     void load('uiSounds', () => import('./uiSounds'), { loud: false }).then((m) => m?.wireUi(sfx));
     apply();
+    const c = ctx; // §3.3.268: whether the sound really runs
+    void load('audioWatch', () => import('./audioWatch'), { loud: false }).then((m) =>
+      m?.watchAudio(c, () => holds.size > 0),
+    );
     if (wanted) music(wanted);
   } catch {
     ctx = null;

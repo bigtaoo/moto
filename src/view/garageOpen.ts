@@ -1,11 +1,8 @@
-// Opening the garage, and the stop that puts it in front of the next race. Lifted out of main.ts in
+// The stop that puts the garage in front of the next race (its opening is src/view/garageShow.ts). Lifted out of main.ts in
 // 3.3.69, which was sitting on the 500-line cap with the free race still to wire in.
 
-import { buyable, gearGap, stopPick, upLevels } from './garage';
-import type { Garage } from './garageScreen';
+import { stopPick } from './garage';
 import { rung } from '../sim/ladder';
-import * as funnel from '../funnel';
-import type { shopActions } from '../shopping';
 import type { Save } from '../meta';
 
 /** The rung of the ladder the garage stop has already come up for this session; -1 before any (3.3.83). */
@@ -35,50 +32,7 @@ let stoppedAt = -1;
  */
 export const garageStop = (save: Save): boolean => stoppedAt !== rung(save.div, save.tier) && stopPick(save) !== null;
 
-/**
- * The garage over the card that asked for it; `back` puts that card up again when it closes (3.3.40).
- * `from` says which way in it was (analytics, 3.3.62); `stop`: it stands before the next race, and `back`
- * starts that race. `screen` is the funnel's screen to go back to.
- */
-export function openGarage(
-  g: Garage,
-  save: Save,
-  acts: ReturnType<typeof shopActions> & { licence?: () => void },
-  back: () => void,
-  from: 'results' | 'title' | 'stop',
-  screen: string,
-): void {
-  const t0 = performance.now();
-  const cash = save.cash;
-  const ups = upLevels(save);
-  if (from === 'stop') stoppedAt = rung(save.div, save.tier);
-  funnel.event('garage_opened', {
-    from,
-    cash,
-    can_buy: buyable(save),
-    ups,
-    up_top: save.up.top,
-    div: save.div,
-    gap: gearGap(save),
-    career_race: save.races,
-  });
-  funnel.setScreen('garage');
-  g.show(save, {
-    ...acts,
-    next: from === 'stop',
-    close: () => {
-      funnel.event('garage_closed', {
-        from,
-        sec: Math.round((performance.now() - t0) / 1000),
-        spent: cash - save.cash,
-        ups: upLevels(save) - ups,
-        up_top: save.up.top,
-        div: save.div,
-        cash: save.cash,
-      });
-      funnel.setScreen(screen);
-      g.hide();
-      back();
-    },
-  });
-}
+/** The garage stands before the next race: not again on this rung. */
+export const stopAt = (save: Save): void => {
+  stoppedAt = rung(save.div, save.tier);
+};

@@ -32,7 +32,8 @@ vi.mock('./telemetry', () => ({
   },
 }));
 
-const { counted, shopActions, streakDouble } = await import('./shopping');
+const { counted, streakDouble } = await import('./shopping');
+const { shopActions } = await import('./shopActions');
 // the coin is a cue (src/cues.ts): the test listens where the view's audio would
 const { hear } = await import('./cues');
 hear((c) => {

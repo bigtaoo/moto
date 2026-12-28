@@ -50,13 +50,17 @@ export function chooseSave(read: { ok: boolean; data: string | null; backup: str
 /** Read the save through the platform and settle the session on one. `off`: saves are off this session. */
 export async function loadSave(): Promise<{ save: Save; off: boolean }> {
   store.onWriteFailed = errs.saveWriteFailed;
+  const t0 = performance.now();
   const read = await store.load();
+  const ms = Math.round(performance.now() - t0);
+  errs.bootNote('read_ms', ms);
+  errs.bootNote('read_tries', store.reads);
   const c = chooseSave(read);
-  if (!read.ok) errs.saveReadFailed();
+  if (!read.ok) errs.saveReadFailed(read.why, ms);
   if (c.broken !== undefined) store.slot('broken', c.broken);
   if (c.backup !== undefined) store.slot('bak', c.backup);
   if (c.corrupt) errs.saveCorrupt(c.restored, c.broken?.length ?? 0);
   if (c.off) store.hold();
-  if (!read.ok) store.readLater(errs.saveReadLate);
+  if (!read.ok) store.readLater(errs.saveReadLate, errs.saveReadNever);
   return { save: c.save, off: c.off };
 }

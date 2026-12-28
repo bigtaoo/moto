@@ -10,9 +10,10 @@ import { track, flushEarly } from './platform';
 import * as funnel from './funnel';
 import { loadErrors } from './loadErrors';
 import { errInfo } from './errInfo';
-import type { Props } from './metrics';
+import { facts, count, hiddenMs, ear } from './health';
+import { osOf, type Props } from './metrics';
 
-const now = () => performance.now();
+const now = () => Math.round(performance.now());
 
 type ErrKind =
   | 'js_error'
@@ -26,10 +27,14 @@ type ErrKind =
   | 'save_corrupt'
   | 'save_write'
   | 'save_read_late'
+  | 'save_read_never'
+  | 'bridge_init'
   | 'frame_crash'
   | 'board_cap'
   | 'lazy_load';
 const reported = new Map<ErrKind, number>();
+/** The system and its version, on whatever has to be told apart by it (§3.3.268). */
+const OS = typeof navigator === 'undefined' ? '' : osOf(navigator.userAgent, navigator.maxTouchPoints || 0);
 /** Counts since the last performance_sample (the guide wants them per window). */
 const win = { js: 0, rej: 0, gl: 0, lt: 0, ltMs: 0, ltMax: 0, assets: loadErrors.n };
 /** A player's race is on screen, unpaused: long tasks count only then, as the sample's window is the race's. */
@@ -55,13 +60,32 @@ export function report(kind: ErrKind, extra: Props = {}): void {
   const n = reported.get(kind) ?? 0;
   if (n >= 3) return;
   reported.set(kind, n + 1);
-  track('error_report', { kind, screen: funnel.currentScreen(), stage, n: n + 1, ...extra });
+  track('error_report', {
+    kind,
+    screen: funnel.currentScreen(),
+    stage,
+    n: n + 1,
+    os: OS,
+    ...ear.trail(),
+    ...extra,
+  });
 }
 
-/** The canvas lost its WebGL context. */
+/** The canvas lost its WebGL context. §3.3.268: and got it back, `ms` later; until then session_end says it is gone. */
+let glAt = 0;
 export function glLost(): void {
   win.gl++;
+  glAt = performance.now();
+  facts.gl_gone = true;
   report('webgl_lost');
+}
+export function glBack(): void {
+  delete facts.gl_gone;
+  if (count('gl_back') <= 3)
+    track('webgl_restored', {
+      ms: Math.round(performance.now() - glAt),
+      screen: funnel.currentScreen(),
+    });
 }
 
 /**
@@ -104,30 +128,62 @@ if (typeof PerformanceObserver === 'function' && PerformanceObserver.supportedEn
 
 /** Where the boot is: script (this file ran), bridge (the Bridge is up), save (the save is read), ready. */
 let stage = 'script';
-const boot: Record<string, number> = { script_ms: Math.round(now()) };
+const boot: Record<string, number> = { script_ms: now() };
 
 export const bootStage = (): string => stage;
 
 /** The boot reached a stage; ms since the page started loading. */
 export function bootMark(to: 'bridge' | 'save'): void {
   stage = to;
-  boot[`${to}_ms`] = Math.round(now());
+  bootStep(to);
 }
-const slow = setTimeout(() => report('boot_slow'), 20_000);
+/**
+ * §3.3.268: a step inside a stage, on the same clock: `lang` (the words are in), `gl` (the WebGL stage is up), `sky`
+ * (the scenery is in, or no longer waited for), `built` (the first race stands), `warm` (its shaders are built; what is left is two animation frames, which a page out of sight does not get).
+ */
+let step = 'script';
+export function bootStep(to: 'lang' | 'gl' | 'sky' | 'built' | 'warm' | 'bridge' | 'save'): void {
+  step = to;
+  boot[`${to}_ms`] = now();
+}
+/** A number worth having beside the steps: how many reads the save took. */
+export const bootNote = (k: string, v: number): void => {
+  boot[k] = v;
+};
+/** Where the boot has got to, for whatever reports one that has not finished. */
+const bootSoFar = (): Props => ({
+  step,
+  step_ms: boot[`${step}_ms`] ?? 0,
+  hid_ms: hiddenMs(),
+});
+const slow = setTimeout(() => report('boot_slow', bootSoFar()), 20_000);
+
+/** The page went before the game was up. */
+export const bootLeft = (): Props => ({
+  stage,
+  ms: now(),
+  os: OS,
+  ...bootSoFar(),
+  ...boot,
+});
 
 /** The game is up: the boot's stages go on game_loaded. */
 export function bootDone(): void {
   stage = 'ready';
   clearTimeout(slow);
-  funnel.loaded({ ...boot, ready_ms: Math.round(now()) });
+  funnel.loaded({ ...boot, ready_ms: now(), hid_ms: hiddenMs() }, OS);
 }
 /** The browser has no WebGL: the game can't run here. */
 export function noWebgl(): void {
   report('no_webgl');
   flushEarly();
 }
-/** The save couldn't be read (so this session won't write over it). */
-export const saveReadFailed = (): void => report('save_read');
+/** §3.3.268: the Bridge never came up (`why`: `late`, `error`, or `missing` where its script did not load). */
+export const bridgeFailed = (why: string, ms: number): void => report('bridge_init', { why, ms });
+/** The save couldn't be read (so this session won't write over it): no answer in time, or an error. */
+export const saveReadFailed = (why = 'late', ms = 0): void => report('save_read', { why, ms });
+/** §3.3.268: and none of the reads behind the game answered either. */
+export const saveReadNever = (tries: number, ms: number): void => report('save_read_never', { tries, ms });
 /**
  * §3.3.131: after a `save_read`, a read behind the game answered: `had` a save there (saves stay off) or not
  * (saves back on), after `tries` reads, `ms` after the boot gave up.

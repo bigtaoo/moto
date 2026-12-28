@@ -50,8 +50,8 @@ export class ResultsScreen {
   private roll = 0;
   /** The result whose fireworks already went up (S13). */
   private boomed: RaceResult | null = null;
-  /** S19: the cup card's countdown to the next race; it waits while the total counts up and the beats run,
-   *  and under a page. */
+  /** S19: the cup card's countdown to the next race; it waits while the total counts up and under a page, and
+   *  does not run out while a beat is up. */
   private readonly auto: AutoNext;
   private rollEnd = 0;
   private races = 0;
@@ -62,11 +62,8 @@ export class ResultsScreen {
     this.beats = new Beats(el);
     this.auto = new AutoNext(
       // §3.3.177: nor while a page stands over the card (a friend's challenge, read without a tap)
-      () =>
-        !this.open ||
-        performance.now() < this.rollEnd ||
-        this.beats.busy ||
-        !!document.querySelector('.overlay.subpage'),
+      () => !this.open || performance.now() < this.rollEnd || !!document.querySelector('.overlay.subpage'),
+      () => this.beats.busy,
       () => this.again?.(),
       () => this.races,
     );
@@ -235,7 +232,8 @@ export class ResultsScreen {
     }
     const wait = this.count(res, card);
     this.beats.tell(res, wait);
-    // S19: after the total and the beats, the next race starts by itself unless the player touches anything
+    // S19: after the total, and not before the beats are told, the next race starts by itself unless the player
+    // touches anything
     this.rollEnd = performance.now() + wait;
     this.races = save.races;
     this.auto.arm(res, btn);

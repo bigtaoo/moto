@@ -18,6 +18,7 @@ import { isOpen } from '../opens';
 import type { Save } from '../meta';
 import { pitHtml, bindPit } from './pitTab';
 import { tl, lateReady, loadLate, type LateKey } from '../i18n/late';
+import { openGarage } from './garageShow';
 import { classLetter } from './licenceName';
 import { adTuneHtml, adRideHtml, bindAds } from './adButtons';
 import { tabHint } from './tabHint';
@@ -125,6 +126,9 @@ export class Garage {
   private save: Save | null = null;
   private on: GarageActions | null = null;
 
+  /** Over the card that asked for it (src/view/garageShow.ts). */
+  readonly enter = openGarage.bind(null, this);
+
   constructor(private readonly el: HTMLElement) {
     el.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('button[data-tab]');
@@ -167,7 +171,7 @@ export class Garage {
     if (!k) return;
     // the stack still goes through one level at a time, so each lands in the funnel as its own
     // `upgrade_purchased` (the r53 read could not tell speed from toughness: only `up_total` was on the
-    // wire), but it pays, saves and redraws once (src/shopping.ts)
+    // wire), but it pays, saves and redraws once (src/shopActions.ts)
     if (k === 'top') on.buyLevels('top', stopStack(save).n);
     else on.buy(k);
     on.close();

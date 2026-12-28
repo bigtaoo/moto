@@ -21,7 +21,6 @@ import { countAd } from '../adCap';
 import { FIRST_CUP, isFinale } from '../cup';
 import { pickDiv } from '../garageRules';
 import { raceOver, settleWorld } from '../raceEnd';
-import { shopActions } from '../shopping';
 import { finishFree, finishShift, finishDaily, type SideCtx } from '../sideRaces';
 import { hintNeed, type SlapCoach, type StartCoach } from '../coach';
 import type { KeyWait } from '../keyWait';
@@ -287,13 +286,13 @@ export class Director {
       hud.results.show(res, save, {
         garage: () => {
           hud.results.hide();
-          this.over.garage(shop, show, 'results');
+          this.over.garage(won, show, 'results');
         },
         double,
         again: () => {
           if (!garageStop(save)) return this.nextRace('race_end');
           hud.results.hide();
-          this.over.garage(shop, () => this.nextRace('race_end'), 'stop');
+          this.over.garage(won, () => this.nextRace('race_end'), 'stop');
         },
         shift: () => this.nextRace('race_end', true),
         home: this.home,
@@ -313,11 +312,7 @@ export class Director {
         else if (paid) sfx.coin();
       });
     };
-    const shop = shopActions(
-      save,
-      () => hud.garage?.redraw(),
-      (u) => res.ach.push(...u),
-    );
+    const won = (u: Unlocked[]) => void res.ach.push(...u);
     const after = () => this.over.celebrate(w, place, show);
     if (this.parts.bot || this.race.moments.score < HIGHLIGHT.min) return after();
     this.over.replay(this.race.recorder.finish(w), after);
@@ -365,14 +360,9 @@ export class Director {
       app,
       onTitle: () => this.flow.screen === 'title',
       garage: () => {
-        const acts = shopActions(
-          save,
-          () => hud.garage?.redraw(),
-          (u) => (this.bootAch = [...this.bootAch, ...u]),
-        );
         titleEl.classList.add('hidden');
         this.over.garage(
-          acts,
+          (u) => void (this.bootAch = [...this.bootAch, ...u]),
           () => {
             titleEl.classList.remove('hidden');
             this.showTitle();

@@ -85,6 +85,11 @@ export class Stage {
   }
 
   /** What the tier's pixel ratio is being multiplied by right now (1 whole): the governor's fast lever. */
+  /** §3.3.268: for the telemetry: the buffer's scale, and `cap` while the browser holds the game at 30 fps. */
+  get look(): Record<string, number | boolean> {
+    return { res: this.gov.scale, cap: this.gov.capped };
+  }
+
   get resScale(): number {
     return this.gov.scale;
   }
@@ -141,8 +146,13 @@ export class Stage {
    *  drawing buffer's size in auto mode; `applyTier` picks up both. */
   frame(ms: number, active: boolean): void {
     if (this.mode !== 'auto' || this.forced !== null) return;
+    const was = this.gov.capped;
     if (this.gov.frame(ms, active)) this.applyTier();
+    if (this.gov.capped !== was) this.onCap?.(this.gov.capped, this.gov.fps);
   }
+
+  /** §3.3.268: the browser holds the game at 30 frames a second (or no longer does). */
+  onCap: ((on: boolean, fps: number) => void) | null = null;
 
   /** A race begins: the governor may step up once again. */
   raceStart(): void {

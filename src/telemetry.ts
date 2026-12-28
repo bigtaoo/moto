@@ -22,12 +22,13 @@ import type { Save } from './meta';
 import { CUP_RACES } from './cup';
 import { upgradePrice, type UpKey } from './garageRules';
 import type { Settlement } from './career';
+import { count } from './health';
 import { track, setCommonFields, flushEarly, deviceType, interstitialOpen } from './platform';
 import { identify } from './collect';
 import * as funnel from './funnel';
 import { getLang } from './i18n';
 import { labHook } from './raceOpts';
-import { report, glLost, countLongTasks, takeWindow, bootStage, on } from './errorReport';
+import { report, glLost, glBack, countLongTasks, takeWindow, bootStage, bootLeft, on } from './errorReport';
 import {
   PerfSampler,
   RunStutter,
@@ -56,8 +57,12 @@ let canvas: HTMLCanvasElement | null = null;
  * The save is read: counts this session in it (the caller stores it), sets the fields every event carries,
  * and lets out the events held since the page started.
  */
-export function begin(s: Save, c: HTMLCanvasElement, gfx: () => number): void {
+/** §3.3.268: how the picture stands: the buffer's scale, and whether the browser caps the frames. */
+let look: () => Props = () => ({});
+
+export function begin(s: Save, c: HTMLCanvasElement, gfx: () => number, picture: () => Props = () => ({})): void {
   save = s;
+  look = picture;
   canvas = c;
   s.sessions++;
   const today = dayOf(Date.now());
@@ -79,6 +84,7 @@ export function begin(s: Save, c: HTMLCanvasElement, gfx: () => number): void {
     ...labHook.fields?.(s), // once its rules are in (§3.3.209)
   }));
   c.addEventListener('webglcontextlost', glLost);
+  c.addEventListener('webglcontextrestored', glBack);
   // The id our own collector joins a returning player's sessions on; the batches sent before this
   // (the boot marks, a boot error) carry the session id alone and join by that.
   identify(s.uid);
@@ -271,15 +277,24 @@ export function raceRestart(): void {
   if (!r) return;
   race = null;
   sendSample(sampler.flush());
-  track('progression_failed', { ...raceFields(r), reason: 'restart', started: r.world.countdown <= 0 });
+  track('progression_failed', {
+    ...raceFields(r),
+    reason: 'restart',
+    started: r.world.countdown <= 0,
+  });
+}
+
+/** The renderer's quality tier moved (the governor, or the player's setting). */
+export function qualityChanged(tier: number, prev: number, mode: string): void {
+  track('quality_changed', { tier, prev, mode, ...look() });
+}
+
+/** §3.3.268: the browser holds the game at 30 frames a second, or no longer does (src/view/quality.ts). */
+export function fpsCap(on: boolean, fps: number, tier: number): void {
+  if (count('caps') <= 6) track('fps_cap', { on, fps: Math.round(fps * 10) / 10, tier });
 }
 
 /** The player crashed (the sim's crash event): counted by cause on the race's progression event. */
-/** The renderer's quality tier moved (the governor, or the player's setting). */
-export function qualityChanged(tier: number, prev: number, mode: string): void {
-  track('quality_changed', { tier, prev, mode });
-}
-
 export function crashed(cause: CrashCause): void {
   if (race) race.by[cause]++;
 }
@@ -391,8 +406,12 @@ function sendSample(p: Props | null): void {
     extra.memory_used_mb = Math.round(mem.usedJSHeapSize / 1048576);
     extra.memory_measurement_type = 'js_heap';
   }
-  if (race) Object.assign(extra, { step_id: race.step.step_id, racers: race.world.racers });
-  track('performance_sample', { ...p, ...extra });
+  if (race)
+    Object.assign(extra, {
+      step_id: race.step.step_id,
+      racers: race.world.racers,
+    });
+  track('performance_sample', { ...p, ...look(), ...extra });
 }
 
 // ---- leaving -----------------------------------------------------------------------------------
@@ -408,10 +427,10 @@ if (typeof document !== 'undefined')
 
 // what the player was in the middle of goes on session_end; a race left half-run is an abandon
 funnel.onLeave(() => {
-  if (bootStage() !== 'ready') return { boot_stage: bootStage() };
+  if (bootStage() !== 'ready') return { boot_stage: bootStage(), step: bootLeft().step };
   const s = save;
   if (!s) return {};
-  const out: Props = { cash: s.cash };
+  const out: Props = { cash: s.cash, ...look() };
   if (interstitialOpen()) out.ad_open = true; // gone with an ad on screen (3.3.71)
   const scr = funnel.currentScreen();
   if (scr === 'results')
@@ -431,9 +450,12 @@ funnel.onLeave(() => {
   }
   return out;
 });
+// gone out of sight before the save was read: a phone may close it there without another word
+on('visibilitychange', () => document.hidden && bootStage() !== 'ready' && flushEarly(true));
 on('pagehide', () => {
   if (bootStage() !== 'ready') {
-    track('boot_left', { stage: bootStage(), ms: Math.round(now()) });
+    track('boot_left', bootLeft());
+    flushEarly(); // §3.3.268: held until the save is read, and a page that goes before that took them with it
     return;
   }
   sendSample(sampler.flush());

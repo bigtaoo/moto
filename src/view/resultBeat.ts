@@ -100,7 +100,7 @@ export class Beats {
     );
   }
 
-  /** S19: a beat is up or waiting to come (the next race's countdown holds meanwhile). */
+  /** S19: a beat is up or waiting to come (the next race's countdown does not run out meanwhile). */
   get busy(): boolean {
     return this.running;
   }

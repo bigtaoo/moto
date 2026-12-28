@@ -16,6 +16,11 @@
 // tier instead; 3 s averaging under 15 fps goes straight to the smallest buffer at the bottom tier. Over
 // 57 fps for 5 s gives a notch back, and once the buffer is whole again, 30 s steps up a tier, at most once
 // a race; if after a step up it can't hold 54 fps it steps back and never steps up again.
+//
+// §3.3.268: a steady 30 fps is not always a slow machine. Safari draws no more than that in Low Power Mode, and other
+// browsers in their own battery savers; no picture is small enough to beat it, and the rules above took those players
+// to the smallest buffer at the bottom tier for nothing. So the first time three slow seconds all sit at 30 the buffer
+// goes to its smallest for a moment: if that buys no frames the picture comes back whole and 30 is what there is.
 
 export interface Tier {
   /** Highest pixel ratio drawn (the screen's own is used when lower). */
@@ -42,6 +47,19 @@ export const TOP = TIERS.length - 1;
 export type QualityMode = 'auto' | 'low' | 'high';
 
 /** Frame rates (fps) and spans (ms) of the rules above. */
+const CAP = {
+  /** The band a 30 fps cap is seen in, window by window. */
+  low: 28,
+  high: 31.5,
+  /** How long the smallest buffer is tried for, and what it has to beat for the pixels to have been the trouble. */
+  tryFor: 1500,
+  beat: 32.5,
+  /** While capped: slower than this is trouble of our own again, faster than this and the cap is gone. */
+  slow: 27,
+  gone: 45,
+  /** Tries a session. */
+  most: 3,
+};
 const RULE = {
   down: 40,
   floor: 15,
@@ -87,6 +105,16 @@ export class Governor {
   private probeT = -1;
   private probeBad = 0;
   private from = 0;
+  /** §3.3.268: the browser draws 30 a second here and no picture is small enough to change it. */
+  capped = false;
+  /** The frame rate of the last window judged. */
+  fps = 0;
+  /** Every slow window so far sat in the band; tries made; the try under way (ms, frames, the scale to go back to). */
+  private inBand = true;
+  private tries = 0;
+  private tryT = -1;
+  private tryN = 0;
+  private whole = 1;
   /** Skip the first window after a change: resizing the drawing buffer costs a frame of its own. */
   private settle = false;
 
@@ -111,7 +139,8 @@ export class Governor {
     this.tier = tier;
     this.scale = 1;
     this.sinceScale = SCALE.gap;
-    this.probeT = -1;
+    this.probeT = this.tryT = -1;
+    this.capped = false;
     this.clear();
   }
 
@@ -136,6 +165,9 @@ export class Governor {
   }
 
   private judge(fps: number, t: number, n: number): Change {
+    this.fps = fps;
+    if (this.tryT >= 0) return this.trying(t, n);
+    if (this.capped && fps > CAP.gone) this.capped = false;
     if (this.probeT >= 0) {
       this.probeT += t;
       this.probeBad = fps < RULE.hold ? this.probeBad + t : 0;
@@ -146,7 +178,8 @@ export class Governor {
       }
       if (this.probeT >= RULE.probe) this.probeT = -1;
     }
-    if (fps < RULE.down) {
+    if (fps < (this.capped ? CAP.slow : RULE.down)) {
+      this.inBand = (this.inBand || !this.slowT) && fps >= CAP.low && fps <= CAP.high;
       this.slowT += t;
       this.slowN += n;
       this.fastT = 0;
@@ -156,6 +189,18 @@ export class Governor {
     }
     if (this.slowT >= RULE.slowFor) {
       const avg = (this.slowN * 1000) / this.slowT;
+      if (this.capped) {
+        // under the cap as well: ours to mend after all, and by the ordinary rules from here on
+        this.capped = false;
+        this.tries = CAP.most;
+      }
+      if (this.inBand && this.tries < CAP.most && this.scale > SCALE.min) {
+        this.tries++;
+        this.whole = this.scale;
+        this.resize(SCALE.min);
+        this.tryT = this.tryN = 0;
+        return 'scale';
+      }
       // a slide show: no notch is going to save it, so the smallest buffer and the bottom tier at once
       if (avg < RULE.floor) {
         const shrank = this.resize(SCALE.min);
@@ -182,6 +227,20 @@ export class Governor {
       return 'tier';
     }
     return '';
+  }
+
+  /** The smallest buffer is being tried: did it buy any frames? */
+  private trying(t: number, n: number): Change {
+    this.tryT += t;
+    this.tryN += n;
+    if (this.tryT < CAP.tryFor) return '';
+    const fps = (this.tryN * 1000) / this.tryT;
+    this.tryT = -1;
+    // it did: the pixels were the trouble, and the ordinary rules give back what the machine can carry
+    if (fps > CAP.beat) return '';
+    if (fps < CAP.slow) return ''; // slower still: something else is going on, and small is right for it
+    this.capped = true;
+    return this.resize(this.whole) ? 'scale' : '';
   }
 
   /** The buffer at `s` of the tier's pixel ratio, rounded to a notch and kept in range; true when it moved. */
