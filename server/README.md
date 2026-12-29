@@ -373,7 +373,7 @@ CI does not send yet, and the unpack fails (the old containers keep running).
 
 ### T15: moving the box from six files to fourteen (once)
 
-Not done yet: the main session asks the user first, then does it. The same dance as T12, because the
+Done 2026-12-16. The same dance as T12, because the
 Dockerfile and `ci-deploy.sh` on the box again name more files (the eight relay files). No Caddy file and
 no compose change: `docker-compose.yml` is unchanged and `/ws` comes in through the tunnel like `/c`.
 
@@ -390,7 +390,7 @@ yet) while the old containers keep running.
 
 ### P07: moving the box from fourteen files to fifteen (once)
 
-Not done yet: the main session asks the user first, then does it. The same dance as T15 with two differences:
+Done 2026-12-29 (§3.3.271), for P10 and P14 as well: the box now has all eighteen files. The same dance as T15 with two differences:
 `docker-compose.yml` changes too (it hands `IAP_VERIFY_URL` on), and `.env` gets a line. If T15 has not been
 done by then, one pass does both.
 
@@ -493,7 +493,7 @@ watcher itself is dead.** If the box gives no figures by 10:00 UTC the digest go
    deploy again; if P07's has not been done yet, one pass does both. P14 itself changes nothing in the compose file
    and puts no new secret on the box; the collector's memory limit stays 128 MB.
 
-Steps 2 and 3 go in either order. Until step 3 `/ops/*` answers 503 and the watcher uses `/health`: it knows up
+Step 3 is done (2026-12-29, §3.3.271); 1 and 2 are not. Steps 2 and 3 go in either order. Until step 3 `/ops/*` answers 503 and the watcher uses `/health`: it knows up
 from down and a full disk, the digest says what is missing, and there is no off-site backup yet.
 
 ### The off-site backup
