@@ -45,6 +45,9 @@ const PREFS = {
  *  with what the real one says (the smoke test's shim takes its calls before they get that far). */
 const BRIDGE = 'bridge.playgama.com';
 const COLLECTOR = 'dx.gamestao.com';
+/** §3.3.272: and their names lead nowhere but this machine. The last `sendBeacon` of a page that goes away slips past
+ *  the intercepts, and every run left two made-up visits in the live log. */
+const NOWHERE = { 'network.dns.localDomains': `${BRIDGE},${COLLECTOR}` };
 
 /** A value as BiDi writes it, back to a plain one. */
 function plain(v) {
@@ -87,7 +90,7 @@ export class Firefox extends Site {
     if (!exe) throw new Error('no Firefox found (set FIREFOX=)');
     await this.serve();
     this.#profile = mkdtempSync(join(tmpdir(), 'fx-smoke-'));
-    const prefs = Object.entries({ ...PREFS, ...this.prefs });
+    const prefs = Object.entries({ ...PREFS, ...NOWHERE, ...this.prefs });
     writeFileSync(
       join(this.#profile, 'user.js'),
       prefs.map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});\n`).join(''),

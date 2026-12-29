@@ -37,6 +37,8 @@ export const TYPES = {
 
 /** The Bridge and the collector never reach the network: the game must stand without both. */
 export const OFFLINE = ['*bridge.playgama.com*', '*dx.gamestao.com*'];
+/** §3.3.272: the same for whatever `OFFLINE` does not see (a socket, a worker, a page on its way out): no such name. */
+const NOWHERE = 'MAP bridge.playgama.com ~NOTFOUND, MAP dx.gamestao.com ~NOTFOUND';
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -114,6 +116,7 @@ export class Browser {
         '--no-first-run',
         '--no-default-browser-check',
         '--mute-audio',
+        `--host-resolver-rules=${NOWHERE}`,
         ...(this.scrollbars ? [] : ['--hide-scrollbars']),
         `--window-size=${this.w},${this.h}`,
         '--force-device-scale-factor=1',
