@@ -31,9 +31,11 @@ export async function looks(b, c) {
     const other = `!!${NOTE} && ${NOTE} !== ${said} && ${TITLE} && !(${MORE})`;
     await c.reach('looks refused: More says so', other, { n: 2, tries: 400, real: 25 });
     await b.block([]);
-    if (await c.press('looks back: More', '#titleinfo .morego'))
+    if (await c.press('looks back: More', '#titleinfo .morego')) {
+      if (await c.startedOver('looks back', MORE)) await c.press('looks back: More again', '#titleinfo .morego');
       if (await c.reach('looks back: More opens', MORE, { n: 2, tries: 400, real: 25 }))
         await c.closePage('looks back: More');
+    }
     if (await c.press('looks back: garage', '#titleinfo .garagego'))
       await c.reach('looks back: garage opens', SHOWN('#garage'), { n: 2, tries: 400, real: 25 });
   } finally {

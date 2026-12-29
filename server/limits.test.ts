@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { IncomingMessage } from 'node:http';
-import { addressOf, Budget, countryOf, RATE } from './limits.ts';
+import { PassThrough } from 'node:stream';
+import { addressOf, Budget, countryOf, LineFile, RATE, readBody } from './limits.ts';
 
 // Budget and the two header readers, on their own: index.test.ts walks a real socket through them, but
 // the window rolling over and the byte budget are the parts a test would otherwise have to wait out.
@@ -79,5 +80,49 @@ describe('a minute of budget', () => {
     expect(b.size).toBe(1);
     b.sweep(1_000_000 + 2 * RATE.window + 1);
     expect(b.size).toBe(0);
+  });
+});
+
+describe('what a body costs (§3.3.269)', () => {
+  const read = async (body: string, headers: Record<string, string>): Promise<number> => {
+    const r = Object.assign(new PassThrough(), { headers });
+    let charged = 0;
+    const got = readBody(r as unknown as IncomingMessage, 1000, (n) => {
+      charged += n;
+    });
+    r.write(body.slice(0, 4));
+    r.end(body.slice(4));
+    expect(await got).toBe(body);
+    return charged;
+  };
+
+  it('is not charged again for the bytes its content-length was charged for', async () => {
+    expect(await read('ten bytes!', { 'content-length': '10' })).toBe(0);
+  });
+
+  it('is charged for what no length announced', async () => {
+    expect(await read('ten bytes!', {})).toBe(10);
+    expect(await read('ten bytes!', { 'content-length': '3' })).toBe(7);
+  });
+});
+
+describe('a file of lines (§3.3.269)', () => {
+  it('starts a new line after a write that got half way', () => {
+    let disk = '';
+    let full = false;
+    const file = new LineFile(
+      (_, text) => {
+        disk += full ? text.slice(0, text.length / 2) : text;
+        if (full) throw new Error('ENOSPC');
+      },
+      () => disk.slice(-1) || '\n',
+    );
+    file.append('day', '{"n":1}');
+    full = true;
+    expect(() => file.append('day', '{"n":2}')).toThrow('ENOSPC');
+    full = false;
+    file.append('day', '{"n":3}');
+    file.append('day', '{"n":4}');
+    expect(disk).toBe('{"n":1}\n{"n"\n{"n":3}\n{"n":4}\n');
   });
 });

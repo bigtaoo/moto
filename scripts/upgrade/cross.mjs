@@ -1,27 +1,14 @@
 // §3.3.257: the ways a save crosses between the two versions. Each returns what it saw, and marks what must hold
-// as checkpoints on the tab's own `Checks`.
+// as checkpoints on the tab's own `Checks`. `how.from` is the version it comes from (./versions.mjs, r65 unless
+// said); what is asked of the lab of one that has it already is in ./web.mjs (§3.3.266).
 
 import { sleep } from '../smoke/browser.mjs';
 import { SHOWN } from '../smoke/checks.mjs';
-import { LAUNCH, STEP, beyond, diff, say } from './diff.mjs';
+import { LAUNCH, beyond, diff, say } from './diff.mjs';
 import { PG } from './page.mjs';
 import { edit } from './saves.mjs';
 import { NEW, OLD } from './tab.mjs';
-
-/** The doors of the version before (r65's src/opens.ts OPEN_AT): a save past one keeps it open in the new one. */
-export const WAS_OPEN = {
-  daily: 2,
-  rides: 3,
-  shift: 4,
-  launch: 5,
-  free: 6,
-  week: 7,
-  looks: 8,
-  pit: 9,
-  book: 10,
-  track: 11,
-  events: 12,
-};
+import { NOW_OPEN, R65 } from './versions.mjs';
 
 const BOT = 'bot&len=500';
 const DEPTS = `document.querySelector('.overlay.morepage .dept')`;
@@ -55,16 +42,17 @@ export async function lobby(tab, how) {
   return { there, save: await tab.save('', how?.bridge !== false), errors: tab.errors.slice(from) };
 }
 
-const same = (c, name, a, b, ...ok) => {
+export const same = (c, name, a, b, ...ok) => {
   const left = beyond(a, b, ...ok);
   c.mark(name, a !== null && b !== null && !left.length, say(left));
   return left;
 };
 
-/** r65 -> new: nothing of the player's is gone, what the lab owes comes once, the backup is good. */
+/** old -> new: nothing of the player's is gone, what the lab owes comes once, the backup is good. */
 export async function forward(tab, name, store, how = {}) {
   const { c } = tab;
-  const n = `${name}, r65 to new`;
+  const from = how.from ?? R65;
+  const n = `${name}, ${from.name} to new`;
   const bridge = how.bridge !== false;
   await tab.restore(store);
   const stay = await visit(tab, OLD, how); // what one more visit to the old one would have changed
@@ -73,8 +61,8 @@ export async function forward(tab, name, store, how = {}) {
   c.mark(`${n}: the title stands`, came.there && stay.there);
   c.mark(`${n}: no page error`, !came.errors.length, came.errors.join(' | ').slice(0, 300));
   // a pack that was owed is given by both; the new one also keeps the order's number (`mon.paid`)
-  same(c, `${n}: every field as r65 left it`, stay.save, came.save, LAUNCH, STEP, /^mon\.paid$/);
-  const shut = Object.entries(WAS_OPEN).filter(([k, at]) => stay.save.races >= at && !came.save.open.includes(k));
+  same(c, `${n}: every field as ${from.name} left it`, stay.save, came.save, LAUNCH, ...from.may);
+  const shut = Object.entries(from.open).filter(([k, at]) => stay.save.races >= at && !came.save.open.includes(k));
   const { races } = stay.save;
   c.mark(
     `${n}: every door that was open still is`,
@@ -86,7 +74,10 @@ export async function forward(tab, name, store, how = {}) {
   const lost = Object.keys(store).filter((k) => !own(k) && all[k] !== store[k]);
   c.mark(`${n}: the keys beside the save are as they were`, !lost.length, lost.join(' '));
   const bak = await tab.save('_bak', bridge);
-  c.mark(`${n}: the backup reads and is no newer`, !!bak && bak.at <= came.save.at);
+  // a clock that was ahead and is right again (scripts/upgrade/webSaves.mjs, `upper`): the web version's own backup
+  // is the newer of the two already, and stays (T01, src/saveBoot.ts)
+  const stays = from.lab && all[bridge ? 'pg:save_bak' : 'dummy-brawl-v1-bak'] === store['pg:save_bak'];
+  c.mark(`${n}: the backup reads and is no newer`, !!bak && (bak.at <= came.save.at || stays));
 
   const again = await visit(tab, NEW, how);
   const third = await visit(tab, NEW, how);
@@ -108,7 +99,7 @@ export async function forward(tab, name, store, how = {}) {
   );
   if (medals.length) same(c, `${n}: and that once`, back.save, (await visit(tab, NEW, how)).save, LAUNCH);
   let hall = null;
-  if (back.save.races >= 4) {
+  if (!from.lab && back.save.races >= 4) {
     hall = await lobby(tab, how);
     c.mark(`${n}: the lab opens`, hall.there);
     const { played, data, cards } = hall.save.lab.core;
@@ -129,22 +120,7 @@ export async function forward(tab, name, store, how = {}) {
   return { stay: stay.save, came: came.save, raced: raced.save, hall: hall?.save ?? null };
 }
 
-/** The new version's own table (src/opens.ts OPEN_AT). */
-export const NOW_OPEN = {
-  daily: 1,
-  rides: 3,
-  shift: 7,
-  looks: 9,
-  pit: 10,
-  launch: 11,
-  week: 12,
-  free: 16,
-  book: 18,
-  track: 20,
-  events: 22,
-};
-
-/** The main slot r65 left is broken off half way: the new one opens the backup r65 kept. */
+/** The main slot the old one left is broken off half way: the new one opens the backup it kept. */
 export async function broken(tab, name, store, how = {}) {
   const { c } = tab;
   const bridge = how.bridge !== false;
@@ -153,18 +129,20 @@ export async function broken(tab, name, store, how = {}) {
     : ['dummy-brawl-v1', 'dummy-brawl-v1-bak', 'dummy-brawl-v1-broken'];
   await tab.restore({ ...store, [key]: store[key].slice(0, 200) });
   const came = await visit(tab, NEW, how);
+  const from = how.from ?? R65;
   const n = `${name}, a broken slot`;
   c.mark(
-    `${n}: opens from r65's backup`,
+    `${n}: opens from ${from.name}'s backup`,
     came.there && came.save?.races === JSON.parse(store[bak]).races,
     `races ${came.save?.races}`,
   );
   c.mark(`${n}: the broken text is kept aside`, (await tab.store())[bad] === store[key].slice(0, 200));
   c.mark(`${n}: no page error`, !came.errors.length, came.errors.join(' | ').slice(0, 300));
+  return came.save;
 }
 
 /** What only the new version has, on a save it wrote: put there by hand, then read and written by it. */
-const NEW_THINGS = `(s) => ({ ...s,
+export const NEW_THINGS = `(s) => ({ ...s,
   cash: 2_000_000,
   garage: { cur: 6, owned: [...new Set([...s.garage.owned, 6, 10])] },
   paint: { cur: 60, owned: [...new Set([...s.paint.owned, 5, 60, 100, 109, 128])] },
@@ -232,7 +210,8 @@ export async function sideBySide(one, two, name, store, first, how = {}) {
     `${n}: the save reads in the new one`,
     last.there && last.save.races >= JSON.parse(store[how.bridge === false ? 'dummy-brawl-v1' : `${PG}save`]).races,
   );
-  if (other === NEW) same(c, `${n}: the lab is the backup's`, theirs.save.lab, last.save.lab);
+  // r65 has no lab to write: the new one takes it from the backup (src/saveBoot.ts)
+  if (other === NEW && !(how.from ?? R65).lab) same(c, `${n}: the lab is the backup's`, theirs.save.lab, last.save.lab);
   c.mark(
     `${n}: no page error`,
     !one.errors.length && !two.errors.length,

@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import type { AddressInfo } from 'node:net';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mkdirSync, mkdtempSync, ReadStream, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { type AddressInfo, connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { collector, type Options } from './index.ts';
@@ -252,5 +252,58 @@ describe('the rest of it', () => {
     await post(body());
     const left = readdirSync(dir).sort();
     expect(left).toEqual([`events-${recent}.ndjson`, `events-${today()}.ndjson`].sort());
+  });
+});
+
+describe('what the drill broke (§3.3.269)', () => {
+  /** The status line of a request whose target no `fetch` would send. */
+  const target = (t: string): Promise<string> =>
+    new Promise((resolve) => {
+      const s = connect(Number(new URL(base).port), '127.0.0.1', () => s.write(`GET ${t} HTTP/1.1\r\nhost: x\r\n\r\n`));
+      s.once('data', (d) => {
+        resolve(d.toString().split('\r\n')[0]);
+        s.destroy();
+      });
+    });
+
+  it.each([
+    ['//', 404],
+    ['//a:99999/', 404],
+    ['http://', 400],
+  ])('answers a request for %s, which once stopped the process', async (t, status) => {
+    expect(await target(t)).toContain(` ${status} `);
+    expect((await read('/health')).status).toBe(200);
+  });
+
+  it('says 500 when the folder cannot be listed, and lists it again after', async () => {
+    rmSync(dir, { recursive: true });
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await read('/days')).status).toBe(500);
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+    mkdirSync(dir);
+    expect((await read('/days')).status).toBe(200);
+  });
+
+  it('does not lose the batch that comes after half a line', async () => {
+    writeFileSync(dayFile(), '{"sid":"ab12cd34ef5","v":"0.0.'); // what a full disk or a sudden death leaves
+    expect((await post(body({ n: 7 }))).status).toBe(204);
+    expect((await post(body({ n: 8 }))).status).toBe(204);
+    const all = readFileSync(dayFile(), 'utf8').split('\n');
+    expect(all.slice(1, 3).map((l) => (JSON.parse(l) as Stored).n)).toEqual([7, 8]);
+  });
+
+  it('lets go of the day file when whoever asked for it hangs up', async () => {
+    writeFileSync(dayFile(), 'x'.repeat(30 << 20));
+    const closed = vi.spyOn(ReadStream.prototype, 'destroy');
+    const stop = new AbortController();
+    const r = await fetch(`${base}/export?day=${today()}`, {
+      headers: { authorization: `Bearer ${TOKEN}` },
+      signal: stop.signal,
+    });
+    expect(r.status).toBe(200);
+    stop.abort();
+    await vi.waitUntil(() => closed.mock.calls.length > 0, { timeout: 5_000 });
+    closed.mockRestore();
   });
 });

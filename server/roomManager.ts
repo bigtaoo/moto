@@ -197,7 +197,7 @@ export class RoomManager {
     if (now && !('match' in now && now.match === match)) return this.refuse(peer, 'busy');
     if (!match) return this.refuse(peer, this.lobbies.has(code) ? 'nope' : 'gone');
     if (match.v !== peer.v) return this.refuse(peer, 'version');
-    const got = match.resume(peer, key, last);
+    const got = match.resume(peer, key);
     if (typeof got === 'string') return this.refuse(peer, got);
     this.where.set(peer, { match, seat: got.seat });
     if (got.old && got.old !== peer) {
@@ -205,5 +205,6 @@ export class RoomManager {
       this.where.delete(got.old);
       got.old.close(4001);
     }
+    match.resync(got.seat, last, !got.old);
   }
 }

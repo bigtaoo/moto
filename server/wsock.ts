@@ -13,7 +13,8 @@ import type { Duplex } from 'node:stream';
 
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 const KEY = /^[A-Za-z0-9+/]{22}==$/;
-/** Queued for one client past this and it is not reading: drop it. */
+/** Queued for one client past this and it is not reading: drop it. A message sent on an idle line may be longer (a
+ *  resync after minutes of a full race is) and does not count: a phone needs seconds for it, and frames follow. */
 const MAX_QUEUED = 1024 * 1024;
 
 const TEXT = 0x1;
@@ -57,6 +58,8 @@ export function accept(req: IncomingMessage, socket: Duplex, head: Buffer, maxPa
 export class WebSock {
   /** One whole text message from the client. */
   onText: (text: string) => void = () => {};
+  /** A ping came in; false when it is one too many and the socket has been closed for it. */
+  onPing: () => boolean = () => true;
   /** The socket is gone, whichever side ended it. Called once. */
   onClose: (code: number) => void = () => {};
   private readonly socket: Duplex;
@@ -64,6 +67,8 @@ export class WebSock {
   private buf: Buffer = Buffer.alloc(0);
   private closed = false;
   private alive = true;
+  /** The length of the last message that found the line idle. */
+  private long = 0;
 
   constructor(socket: Duplex, head: Buffer, maxPayload: number) {
     this.socket = socket;
@@ -111,12 +116,13 @@ export class WebSock {
 
   private frame(op: number, payload: Buffer): void {
     if (this.closed || !this.socket.writable) return;
-    if (this.socket.writableLength > MAX_QUEUED) {
+    if (this.socket.writableLength > MAX_QUEUED + this.long) {
       this.gone(1008);
       this.socket.destroy();
       return;
     }
     const n = payload.length;
+    if (this.socket.writableLength === 0) this.long = n;
     const head = n < 126 ? Buffer.alloc(2) : n < 65536 ? Buffer.alloc(4) : Buffer.alloc(10);
     head[0] = 0x80 | op;
     if (n < 126) head[1] = n;
@@ -177,8 +183,9 @@ export class WebSock {
         return this.fail(1007);
       }
       this.onText(text);
-    } else if (op === PING) this.frame(PONG, payload);
-    else if (op === CLOSE) this.close(1000);
+    } else if (op === PING) {
+      if (this.onPing()) this.frame(PONG, payload);
+    } else if (op === CLOSE) this.close(1000);
     return at + 4 + n;
   }
 

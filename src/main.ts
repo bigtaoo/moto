@@ -36,7 +36,7 @@ installIconCss();
 // T02: a chunk that fails twice is reported, and told on screen when the player asked for it (src/lazy.ts)
 onLazyFail((what, loud, retry) => {
   errs.report('lazy_load', { what });
-  if (loud) loadNote(retry);
+  if (loud) loadNote(retry, undefined, what);
 });
 // no long-press menu, text selection callout or drag ghost on a phone (Playgama 1.4.5)
 document.addEventListener('contextmenu', (e) => e.preventDefault());

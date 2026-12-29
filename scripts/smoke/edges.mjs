@@ -242,8 +242,9 @@ async function pages(b, c) {
     await c.reach('blocked: settings say so', `${NOTE} && !(${SHOWN('#paused')})`);
     await b.block([]);
     await c.beats(400); // the note's own timer
-    if ((await c.press('unblocked: book', '#titleinfo .achsgo')) && (await c.reach('unblocked: book opens', SUBPAGE)))
-      await c.closePage('unblocked: book');
+    await c.press('unblocked: book', '#titleinfo .achsgo');
+    if (await c.startedOver('unblocked', SUBPAGE)) await c.press('started over: book', '#titleinfo .achsgo');
+    if (await c.reach('unblocked: book opens', SUBPAGE)) await c.closePage('unblocked: book');
     if (
       (await c.press('unblocked: settings', '#titleinfo .optsgo')) &&
       (await c.reach('unblocked: settings open', SHOWN('#paused')))

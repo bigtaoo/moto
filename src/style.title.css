@@ -7,7 +7,7 @@
    Every rule for the title lives here, short landscape included (§5 rule 5); style.landscape.css,
    style.garage.css and style.ui.css keep none. Imported last of style.css's sheets. */
 
-#title.overlay { padding: max(10px, env(safe-area-inset-top)) 12px 0; }
+#title.overlay { padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
 /* the board is gone; what is left is a column as tall as the screen, so the gantry's legs can run to its
    foot and be cut off there (overflow-y: clip makes no scroller, and the probe counts none) */
 #title .card {

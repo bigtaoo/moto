@@ -37,11 +37,14 @@ const FREE: readonly WeaponKind[] = ['chicken', 'cone', 'pan'];
 
 const rec = (save: LabSave) => part(save, 'archive');
 
-/** The highest level paid. Gone or broken: every level reached has been, so a broken save gains nothing. */
+/** The highest level paid. Gone or broken: every level reached has been, so a broken save gains nothing.
+ *  `paid` says the same as `got` and is there for the version before X05, whose levels cost more: a race in it writes
+ *  `got` down to the lower level it makes of the same xp, and those levels were paid again here (§3.3.266). */
 export function paidTo(save: LabSave): number {
   const lv = levelOf(save);
-  const got = count(rec(save).got);
-  return got === null ? lv : Math.min(lv, Math.max(1, got));
+  const { got, paid } = rec(save);
+  const to = count(got);
+  return to === null ? lv : Math.min(lv, Math.max(1, to, count(paid) ?? 0));
 }
 /** Levels reached and not paid yet. */
 export const waiting = (save: LabSave): number => levelOf(save) - paidTo(save);
@@ -124,6 +127,7 @@ export function payAll(save: LabSave): Loot | null {
     marks: [],
   };
   rec(save).got = to;
+  rec(save).paid = to;
   for (let lv = from + 1; lv <= to; lv++) one(save, lv, loot);
   lend(save);
   return to > from ? loot : null;

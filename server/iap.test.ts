@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -259,5 +259,33 @@ describe('the purchase check (P07)', () => {
     await restart({ load: () => Promise.reject(new Error('no iap.ts')) });
     expect((await post()).status).toBe(503);
     expect((await fetch(`${base}/health`)).status).toBe(200);
+  });
+});
+
+describe('what the drill broke (§3.3.269)', () => {
+  it('still knows an order claimed right after half a line', async () => {
+    mkdirSync(join(dir, 'iap'));
+    writeFileSync(claims(), '{"o":["abc'); // what a full disk or a sudden death leaves
+    expect(await verdict()).toBe('ok');
+    await restart();
+    expect(await verdict({ who: 'player2' })).toBe('used');
+  });
+
+  it('hears "late" from an answer without end, and does not hold it', async () => {
+    let sent = 0;
+    reply = (res) => {
+      res.writeHead(200);
+      const more = (): void => {
+        while (!res.destroyed && sent < 64 << 20) {
+          sent += 1 << 16;
+          if (!res.write(Buffer.alloc(1 << 16, 32))) return;
+        }
+        res.end();
+      };
+      res.on('drain', more);
+      more();
+    };
+    expect(await verdict()).toBe('late');
+    expect(sent).toBeLessThan(16 << 20);
   });
 });

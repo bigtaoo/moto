@@ -2,14 +2,16 @@
 // leaves a slot in the More page's tiles; `fillMp` asks the relay once whether it answers (a socket that says
 // `list` and hears `rooms` back) and only then puts the tile in it, so a player whose network or browser
 // cannot reach the relay never sees a door that leads nowhere. A no is asked again on the next visit; a yes
-// holds for the page's life. The page itself (src/net/mpPage.ts) comes with the tap.
+// holds for the page's life, however late it comes (§3.3.264). The page itself (src/net/mpPage.ts) comes with the tap.
 
 import { relayBase, relayUrl } from '../net/relay';
 import { loadLate, tl } from '../i18n/late';
 import { icon } from './icons';
 
-/** How long the relay has to answer before the door stays shut. */
-const PROBE_MS = 4000;
+/** How long the relay has to answer before the door stays shut, ms. Nobody waits for it: a refused connection says so
+ *  itself, and this is only for one that never says anything. At 4 s a slow phone lost the door (§3.3.264): with the
+ *  page busy that long, the timer ran out ahead of the answer that was already there. */
+const PROBE_MS = 30000;
 
 let asked: Promise<boolean> | null = null;
 

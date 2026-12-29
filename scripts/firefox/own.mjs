@@ -247,11 +247,19 @@ const retry = (way) => async (b, c) => {
     const had = asked(PAGE_JS);
     if (how) await on();
     await c.press(`${way}: the door again`, door, MORE);
+    if (how && (await c.startedOver(way, `!${TOP}.matches('.morepage')`))) {
+      await c.press(`${way}: More again`, '#titleinfo .morego');
+      await c.until(`!!${MORE}?.querySelector('${door}')`);
+      await c.press(`${way}: the door once more`, door, MORE);
+    }
     await more(`${way}: the page`, PAGE_JS, had);
     if (!how) await on();
-    await c.reach(`${way}: its sign`, `${TOP}.matches('.signpage')`, SOON);
-    await c.press(`${way}: past the sign`, 'button.primary', TOP);
-    await c.reach(`${way}: and it opens`, `!${TOP}.matches('.signpage, .morepage') && !!${TOP}.querySelector('.card')`);
+    // an engine that keeps the sign's failure opens the page without it, as the game means it to (src/lab/core/open.ts)
+    const sign = `${TOP}.matches('.signpage')`;
+    const page = `!${TOP}.matches('.signpage, .morepage') && !!${TOP}.querySelector('.card')`;
+    await c.reach(`${way}: its sign`, b.keeps ? `${sign} || (${page})` : sign, SOON);
+    if (!b.keeps || (await b.evaluate(sign))) await c.press(`${way}: past the sign`, 'button.primary', TOP);
+    await c.reach(`${way}: and it opens`, page);
   }
   b.forgive(0, REFUSED);
 };
@@ -285,7 +293,7 @@ async function full(b, c) {
 async function denied(b, c) {
   await b.open(QUERY, null);
   c.mark(
-    'denied: Firefox refuses it',
+    'denied: the browser refuses it',
     await b.evaluate(
       `(() => { try { localStorage.length; return false; } catch (e) { return e.name === 'SecurityError'; } })()`,
     ),

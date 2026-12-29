@@ -12,6 +12,7 @@
 // pulled again. Read what lands here with scripts/telemetry-trace.ts.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { storedOf } from './telemetry-read.ts';
 
 const OUT = 'telemetry-archive/self';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -68,7 +69,7 @@ for (const day of days) {
   // The export streams: it answers 200 before it has read anything, so a failure arrives as a line.
   const broken = lines.filter((l) => l.startsWith('{"error"'));
   writeFileSync(file, lines.length ? `${lines.join('\n')}\n` : '');
-  const sessions = new Set(lines.map((l) => (JSON.parse(l) as { sid?: string }).sid).filter(Boolean)).size;
+  const sessions = new Set(lines.map((l) => storedOf(l)?.sid).filter(Boolean)).size;
   console.log(
     `${day}  ${lines.length} batches, ${sessions} sessions -> ${file}${broken.length ? `  ${broken[0]}` : ''}`,
   );

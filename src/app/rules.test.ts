@@ -168,7 +168,7 @@ it('above class D each start asks anew and waits its fill, and without them ther
     expect(await settled(p)).toBe(true);
     expect(o.short(again)).toBe(true);
   }
-  expect(note.said).toEqual(Array(3).fill([again, 'labShort']));
+  expect(note.said).toEqual(Array(3).fill([again, 'labShort', 'lab']));
   hook.block = block;
   expect(o.short(again)).toBe(false);
 });

@@ -8,6 +8,7 @@ import { Pen } from '../pen';
 import { store } from '../saveStore';
 import { storeSave } from '../meta';
 import { paidUp } from '../raceEnd';
+import { inRoom } from '../startOver';
 import { within } from '../within';
 import { hold } from '../view/audio';
 import { loadLate, tl } from '../i18n/late';
@@ -46,9 +47,6 @@ export function samePlay(a: string | null, b: string | null): boolean {
     return false;
   }
 }
-
-/** In a room, or in a race out of one: other people are waiting there. */
-const inRoom = (): boolean => !!document.querySelector('.mppage, .mpon');
 
 /**
  * Before the save is read: this page takes the pen, or finds that pens are not to be had here. `late`: this chunk

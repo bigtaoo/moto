@@ -209,7 +209,10 @@ export default defineConfig({
     // suite at once (docs/养成开发计划.md §1.4) a test of three seconds has taken thirty-three, and four runs in a row
     // each failed on a different one (G02): the clock was measuring the neighbours. So a desk gets 120, and half
     // the cores a run; CI still says when a test has really grown slow.
+    // §3.3.264: a hook gets what a test gets. Vitest gives it 10 s, and what the hooks here do is read modules (the
+    // lab's rules, the words): under two seconds alone, over ten when other sessions have the cores.
     testTimeout: process.env.CI ? 30_000 : 120_000,
+    hookTimeout: process.env.CI ? 30_000 : 120_000,
     maxWorkers: process.env.CI ? undefined : '50%',
     // A parallel session works in its own checkout under .claude/worktrees/, with its own copy of every
     // test. Picked up from here, the whole suite ran twice on one CPU and seven sim loops blew their

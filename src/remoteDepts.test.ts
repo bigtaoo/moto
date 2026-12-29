@@ -9,6 +9,7 @@ import { waysOf } from './lab/core/gap';
 import { power } from './lab/core/power';
 import { SHELLS } from './lab/core/registry';
 import { lab, type LabEnd } from './lab/core/run';
+import { allRules } from './lab/testRules';
 import { parseSave, type Save } from './meta';
 import { DEPT_AT } from './opens';
 import { setRemote } from './remote';
@@ -55,7 +56,7 @@ function dice(): void {
 }
 
 beforeAll(async () => {
-  await Promise.all([lab.preload(), loadLate(), ...SHELLS.map((s) => loadWords(s.id))]);
+  await Promise.all([allRules(), loadLate(), ...SHELLS.map((s) => loadWords(s.id))]);
 });
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] });

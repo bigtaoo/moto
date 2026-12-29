@@ -65,6 +65,52 @@ export class ShotBrowser extends Browser {
   }
 }
 
+/** In the page: every CSS motion at its end. Put it in the same call as the reading (§3.3.264): in a call of its own,
+ *  a motion that begins between the two is read half way. */
+export const REST = `document.getAnimations().forEach((a) => { try { a.finish(); } catch {} })`;
+
+/** The results card up, and `sel` on it. The rows of the lab come from chunks that are given up after eight seconds
+ *  (src/lazy.ts), for good: the clock is stepped to the card and no further, because every frame of the scene keeps the
+ *  page from taking them in, and on a busy machine thirty frames are longer than that (§3.3.264). */
+export async function resultsWith(c, sel) {
+  let up = false;
+  for (let i = 0; i < 1500 && !up; i++) {
+    up = await c.b.evaluate(RESULTS).catch(() => false);
+    if (!up) await c.beats(30).catch(() => undefined);
+  }
+  return up && (await c.until(`!!document.querySelector('#results ${sel}')`, { n: 0, tries: 1000, real: 20 }));
+}
+
+/** Until `sel` stands still: its fonts and pictures in, its words and the place of everything on it the same fifteen
+ *  frames running (§3.3.264; `Checks.whole` looks at pages only, and to it a results card is always at rest). The seconds
+ *  on a cup card's button (src/view/autoNext.ts) are not looked at: they run until the card leaves by itself. So that
+ *  it does not leave while a picture is waited for, no time passes on the page then. Nor is the place of what moves for
+ *  ever (the rays behind a new licence). False if it never did. */
+export async function still(c, sel) {
+  let was = '';
+  let same = 0;
+  let wait = 0;
+  for (let i = 0; i < 400 && same < 15; i++) {
+    if (wait) await c.b.evaluate('__clock.beat(0)');
+    else await c.beats(1);
+    await sleep(10);
+    const [is, more] = await c.b.evaluate(`(() => {
+      ${REST};
+      const p = document.querySelector(${JSON.stringify(sel)});
+      if (!p) return ['', 1];
+      const turns = document.getAnimations().filter((a) => a.effect.getComputedTiming().endTime === Infinity).map((a) => a.effect.target);
+      const at = [...p.querySelectorAll('*:not(.autonext)')].filter((e) => !turns.some((t) => t?.contains(e))).map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); });
+      const art = [...p.querySelectorAll('[data-art]')].filter((e) => !e.querySelector('img')).length;
+      const words = p.innerHTML.replace(/--auto:[^;"]*;?/g, '').replace(/(class="autonext">)[^<]*/g, '$1');
+      return [words + at.join(';'), art + (document.fonts.status === 'loaded' ? 0 : 1)];
+    })()`);
+    wait = more;
+    same = is === was && !wait ? same + 1 : 0;
+    was = is;
+  }
+  return same >= 15;
+}
+
 const CLEAN_ON = `(() => { const s = document.createElement('style'); s.id = 'audit-clean';
   s.textContent = '#app > :not(#c), body > :not(#app) { opacity: 0 !important; }'; document.head.append(s); })()`;
 const CLEAN_OFF = `document.getElementById('audit-clean')?.remove()`;

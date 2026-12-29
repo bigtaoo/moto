@@ -335,3 +335,18 @@ describe('drops', () => {
     expect(bots[1].bot.over).toBeUndefined();
   });
 });
+
+it('a socket that dies on the very resync leaves the seat to its grace, not to a dead line (§3.3.269)', () => {
+  const { net, bots } = race(2, {}, () => new Bot({ endAt: 3_000 }));
+  net.run(2_000);
+  const key = bots[1].bot.start?.key ?? '';
+  bots[1].bye();
+  const back = net.join(bots[1].bot);
+  back.peer.send = () => {
+    back.peer.send = () => {}; // a socket says once that it is gone
+    back.bye();
+  };
+  back.say({ type: 'resume', code: bots[0].bot.code, key, last: 0 });
+  net.run(GRACE_MS + 100);
+  expect(bots[0].bot.last('seat')).toEqual({ type: 'seat', seat: 1, state: 'gone' });
+});

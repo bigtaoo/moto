@@ -24,7 +24,6 @@
 //   GET  /ops/...       what the watcher outside asks (bearer EXPORT_TOKEN; ops.ts, P14)
 //   GET  /              one line saying what this is
 import {
-  appendFileSync,
   createReadStream,
   existsSync,
   mkdirSync,
@@ -36,7 +35,8 @@ import {
 } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
-import { addressOf, Budget, countryOf, readBody } from './limits.ts';
+import { pipeline } from 'node:stream';
+import { addressOf, Budget, countryOf, LineFile, readBody, targetOf } from './limits.ts';
 import { LIMITS, parseBatch, type Stored } from './wire.ts';
 import type { GhostBoard, GhostOptions } from './ghosts.ts';
 import type { IapOptions } from './iap.ts';
@@ -158,6 +158,7 @@ export function collector({
   }, RATE_SWEEP_MS);
   sweeper.unref();
 
+  const lines = new LineFile();
   let prunedOn = '';
   /** Delete the day files from before the window, once per UTC day. */
   function prune(today: string): void {
@@ -201,7 +202,7 @@ export function collector({
     if (c) stored.c = c;
     // One line per batch, and a line that cannot hold a newline of its own: JSON.stringify escapes
     // every one it finds, so a day stays readable with `wc -l` and `sed -n` whatever the client sent.
-    appendFileSync(file, `${JSON.stringify(stored)}\n`);
+    lines.append(file, JSON.stringify(stored));
     return { ok: true };
   }
 
@@ -261,13 +262,11 @@ export function collector({
     }
     res.writeHead(200, { 'content-type': 'application/x-ndjson' });
     const stream = createReadStream(file);
-    stream.on('error', (e) => {
-      // The status line is long gone, so the only way to say it is to stop short; the log is where
-      // this is actually noticed.
-      console.error(`export ${day}: ${String(e)}`);
-      res.end();
+    // `pipeline`, not `pipe`: it closes the file when the client hangs up half way. A read that fails breaks the
+    // connection off, the only way left to say it: the status line is long gone, and a clean end would pass for a day.
+    pipeline(stream, res, (e) => {
+      if (e && e.code !== 'ERR_STREAM_PREMATURE_CLOSE') console.error(`export ${day}: ${String(e)}`);
     });
-    stream.pipe(res);
   }
 
   function days(res: ServerResponse): void {
@@ -327,8 +326,19 @@ export function collector({
     });
   }
 
+  /** Whatever one request throws is that request's 500, never the end of the process and of every race in it. */
   const server = createServer((req, res) => {
-    const url = new URL(req.url ?? '/', 'http://collector');
+    try {
+      route(req, res);
+    } catch (e) {
+      console.error(`${req.method} failed: ${String(e)}`);
+      if (res.headersSent) res.destroy();
+      else text(res, 500, 'sorry\n');
+    }
+  });
+  function route(req: IncomingMessage, res: ServerResponse): void {
+    const url = targetOf(req);
+    if (!url) return text(res, 400, 'bad target\n');
     const path = url.pathname;
     if (req.method === 'OPTIONS') {
       res.writeHead(204, cors(req));
@@ -393,18 +403,23 @@ export function collector({
     }
     if (req.method === 'GET' && path === '/') return text(res, 200, 'dummy brawl telemetry collector\n');
     text(res, 404, 'not found\n');
-  });
+  }
   server.on('close', () => {
     clearInterval(sweeper);
     forget?.close();
   });
   server.on('upgrade', (req, socket, head) => {
     socket.on('error', () => socket.destroy());
-    void relayReady.then(() => {
-      if (mp) return mp.upgrade(req, socket, head);
-      // Written out here, not taken from wsock.ts: on an image without the relay that file is not there.
-      socket.end('HTTP/1.1 503 Service Unavailable\r\nconnection: close\r\ncontent-length: 0\r\n\r\n');
-    });
+    void relayReady
+      .then(() => {
+        if (mp) return mp.upgrade(req, socket, head);
+        // Written out here, not taken from wsock.ts: on an image without the relay that file is not there.
+        socket.end('HTTP/1.1 503 Service Unavailable\r\nconnection: close\r\ncontent-length: 0\r\n\r\n');
+      })
+      .catch((e: unknown) => {
+        console.error(`upgrade failed: ${String(e)}`);
+        socket.destroy();
+      });
   });
   // An upgraded socket is not the HTTP server's any more, so `close()` alone would wait on every race
   // socket for as long as it stays open: closing the server closes the relay first.

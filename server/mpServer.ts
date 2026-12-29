@@ -9,7 +9,7 @@
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { type Peer, say } from './lobby.ts';
-import { addressOf, Budget } from './limits.ts';
+import { addressOf, Budget, targetOf } from './limits.ts';
 import { type Clock, realClock } from './mpClock.ts';
 import { CLIENT_MAX, parseClient, parseVersion } from './mpProtocol.ts';
 import { type RoomOptions, RoomManager } from './roomManager.ts';
@@ -74,7 +74,8 @@ export class Relay {
 
   /** An HTTP upgrade on the collector's port: /ws?v=<SIM_VERSION> becomes a socket, anything else is refused. */
   upgrade(req: IncomingMessage, socket: Duplex, head: Buffer): void {
-    const url = new URL(req.url ?? '/', 'http://relay');
+    const url = targetOf(req);
+    if (!url) return refuse(socket, 400, 'Bad Request');
     if (url.pathname !== '/ws') return refuse(socket, 404, 'Not Found');
     const v = parseVersion(url.searchParams.get('v'));
     if (v === null) return refuse(socket, 400, 'Bad Request');
@@ -87,20 +88,25 @@ export class Relay {
     this.socks.add(ws);
     this.perAddr.set(addr, held + 1);
     const peer: Peer = { v, send: (text) => ws.send(text), close: (code) => ws.close(code) };
-    // A token bucket per socket: `msgPerSec` a second on average, twice that at once.
+    // A token bucket per socket: `msgPerSec` a second on average, twice that at once. A ping is answered, so it costs one too.
     const burst = this.msgPerSec * 2;
     let tokens = burst;
     let at = this.clock.now();
-    ws.onText = (text) => {
+    const spend = (): boolean => {
       const now = this.clock.now();
       tokens = Math.min(burst, tokens + ((now - at) * this.msgPerSec) / 1000);
       at = now;
       if (tokens < 1) {
         ws.send(say({ type: 'error', code: 'rate' }));
         ws.close(CLOSE_RATE);
-        return;
+        return false;
       }
       tokens -= 1;
+      return true;
+    };
+    ws.onPing = spend;
+    ws.onText = (text) => {
+      if (!spend()) return;
       const msg = parseClient(text);
       if (!msg) ws.send(say({ type: 'error', code: 'bad' }));
       else this.rooms.handle(peer, msg);

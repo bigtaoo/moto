@@ -3,6 +3,7 @@
 // about telemetry -- it is the part that would be the same for any public POST endpoint -- which is why
 // it is here rather than in index.ts, and why it is the part most worth testing on its own.
 
+import { appendFileSync, closeSync, fstatSync, openSync, readSync } from 'node:fs';
 import type { IncomingMessage } from 'node:http';
 
 /**
@@ -36,6 +37,62 @@ export function countryOf(req: IncomingMessage): string | undefined {
   const c = req.headers['cf-ipcountry'];
   if (typeof c !== 'string' || !/^[A-Z]{2}$/.test(c) || c === 'XX' || c === 'T1') return undefined;
   return c;
+}
+
+/**
+ * Where a request is going, or null when its target is not an address at all. A path is put behind the host as it
+ * stands: `//` read against a base is a host name of its own, an empty one, and that throws -- one such request
+ * used to stop the whole process, every race with it (§3.3.269).
+ */
+export function targetOf(req: IncomingMessage): URL | null {
+  const to = req.url ?? '/';
+  try {
+    return to.startsWith('/') ? new URL(`http://server${to}`) : new URL(to, 'http://server');
+  } catch {
+    return null;
+  }
+}
+
+/** What a file ends with; a newline for one that is empty or not there yet. */
+function lastOf(file: string): string {
+  let fd: number;
+  try {
+    fd = openSync(file, 'r');
+  } catch {
+    return '\n';
+  }
+  try {
+    const { size } = fstatSync(fd);
+    const end = Buffer.alloc(1);
+    return size && readSync(fd, end, 0, 1, size - 1) ? end.toString('latin1') : '\n';
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/**
+ * One line at a time onto the end of a file. A disk that fills up takes half a line, and a sudden death leaves one:
+ * the next line must not be written onto it, or it is as unreadable as the half (§3.3.269). So after a failure, and
+ * the first time a file is written, its last byte is looked at.
+ */
+export class LineFile {
+  private readonly write: (file: string, text: string) => void;
+  private readonly last: (file: string) => string;
+  /** The file whose end is known to be the end of a line. */
+  private whole = '';
+
+  constructor(write: (file: string, text: string) => void = appendFileSync, last = lastOf) {
+    this.write = write;
+    this.last = last;
+  }
+
+  /** Throws when the disk does. */
+  append(file: string, line: string): void {
+    const cut = this.whole !== file && this.last(file) !== '\n';
+    this.whole = '';
+    this.write(file, `${cut ? '\n' : ''}${line}\n`);
+    this.whole = file;
+  }
 }
 
 /**
@@ -94,7 +151,8 @@ export class Budget {
  * The body as text, or null once it is over `max` bytes or takes too long. The declared length is a
  * hint that can be missing or a lie, so it is the running count that decides, and what arrives past
  * the cap is never held: `request.text()`-shaped code buffers every byte of a gigabyte post first,
- * and one of those is all it takes on a 4 GB box.
+ * and one of those is all it takes on a 4 GB box. `onBytes` hears of the bytes past the declared length only:
+ * the declared ones were charged before the body was read.
  */
 export function readBody(req: IncomingMessage, max: number, onBytes?: (n: number) => void): Promise<string | null> {
   return new Promise((resolve) => {
@@ -104,6 +162,7 @@ export function readBody(req: IncomingMessage, max: number, onBytes?: (n: number
       return;
     }
     const chunks: Buffer[] = [];
+    const paid = Number.isFinite(declared) ? declared : 0;
     let seen = 0;
     let done = false;
     const finish = (value: string | null): void => {
@@ -118,8 +177,9 @@ export function readBody(req: IncomingMessage, max: number, onBytes?: (n: number
       req.destroy();
     }, BODY_MS);
     req.on('data', (c: Buffer) => {
+      const extra = Math.min(c.length, seen + c.length - paid);
       seen += c.length;
-      onBytes?.(c.length);
+      if (extra > 0) onBytes?.(extra);
       if (seen > max) {
         finish(null);
         req.destroy();

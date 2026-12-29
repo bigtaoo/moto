@@ -49,7 +49,7 @@ interface Entry {
 }
 
 type Verdict = { ok: true; day: number; score: number; ghost: unknown } | { ok: false; why: string };
-const verify = verifyDaily as (g: unknown, day: number) => Verdict;
+const replayed = verifyDaily as (g: unknown, day: number) => Verdict;
 
 const dateOf = (day: number): string => new Date(day * MS_DAY).toISOString().slice(0, 10);
 
@@ -62,6 +62,8 @@ export interface GhostOptions {
   perMin?: number;
   /** ...and the server's day, so a test can play a fixed day's ghost. */
   now?: () => number;
+  /** ...and the replay itself, so a test can see when it runs. */
+  verify?: (g: unknown, day: number) => Verdict;
 }
 
 export class GhostBoard {
@@ -71,12 +73,15 @@ export class GhostBoard {
   private readonly replays: Budget;
   private readonly perMin: number;
   private readonly now: () => number;
+  private readonly verify: (g: unknown, day: number) => Verdict;
+  private line: Promise<unknown> = Promise.resolve();
   private minute = { until: 0, n: 0 };
   private prunedOn = -1;
   /** The boards read this run, by file: the file is the truth, this saves reading it on every fetch. */
   private readonly boards = new Map<string, Entry[]>();
 
-  constructor({ dir, budget, perAddr = PER_ADDR, perMin = PER_MIN, now = Date.now }: GhostOptions) {
+  constructor({ dir, budget, perAddr = PER_ADDR, perMin = PER_MIN, now = Date.now, verify = replayed }: GhostOptions) {
+    this.verify = verify;
     this.root = join(dir, 'ghosts');
     this.budget = budget;
     this.replays = new Budget(perAddr);
@@ -204,7 +209,7 @@ export class GhostBoard {
     }
     let v: Verdict;
     try {
-      v = verify(sent.g, today);
+      v = await this.replay(sent.g, today);
     } catch (e) {
       console.error(`ghost replay threw: ${String(e)}`);
       return say(res, 422, 'unplayable', head);
@@ -223,6 +228,23 @@ export class GhostBoard {
       return say(res, 500, 'sorry', head);
     }
     say(res, 201, 'kept', head);
+  }
+
+  /** One replay at a time, and after each the process is free for as long as it took: it is 60-100 ms on the only
+   *  thread there is, and a burst of them back to back held every race and every batch up for seconds (§3.3.269). */
+  private replay(g: unknown, today: number): Promise<Verdict> {
+    let took = 0;
+    const turn = this.line.then(() => {
+      const from = performance.now();
+      try {
+        return this.verify(g, today);
+      } finally {
+        took = performance.now() - from;
+      }
+    });
+    const rest = (): Promise<unknown> => new Promise((go) => setTimeout(go, took));
+    this.line = turn.then(rest, rest);
+    return turn;
   }
 
   private takeMinute(now: number): boolean {

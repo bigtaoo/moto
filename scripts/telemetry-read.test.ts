@@ -217,3 +217,8 @@ describe('the numbers under the summary', () => {
     expect(secs(95)).toBe('1m35');
   });
 });
+
+it('skips half a line, which a full disk or a sudden death leaves, and reads the rest of the day', () => {
+  const whole = JSON.stringify({ sid: 'aaaaaaaaaaaaa', v: '0.0.1', n: 0, evs: [], t: 1 });
+  expect(sessions(['{"sid":"bbbbbbbbbbbbb","v":"0.', whole]).map((s) => s.sid)).toEqual(['aaaaaaaaaaaaa']);
+});

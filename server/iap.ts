@@ -18,10 +18,10 @@
 // Storage: COLLECT_DIR/iap/claims.ndjson, a line per claim: hashes of the order and of the id, the product and
 // the time. The purchase itself, the order number, the id and the address are neither kept nor logged.
 import { createHash } from 'node:crypto';
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
-import { addressOf, Budget, readBody } from './limits.ts';
+import { addressOf, Budget, LineFile, readBody } from './limits.ts';
 
 /** ok: Playgama stands by it. bad: it does not. used: another player's. off: no IAP_VERIFY_URL. late: Playgama
  *  gave no answer. other: not a platform the endpoint knows. */
@@ -45,6 +45,8 @@ const PER_ADDR = 10;
 const PER_MIN = 60;
 /** How long Playgama may take. The game waits 8 s for the whole trip. */
 const ASK_MS = 5_000;
+/** Playgama's answer is a few hundred bytes. One without end would fill this process within its five seconds. */
+const SAID = 64 * 1024;
 const UID = /^[a-z0-9]{1,40}$/;
 /** Answers that say something about us or about Playgama's day, not about the purchase. */
 const NOT_ABOUT_IT = new Set([401, 403, 404, 408, 429]);
@@ -65,6 +67,7 @@ export interface IapOptions {
 
 export class IapDesk {
   private readonly file: string;
+  private readonly lines = new LineFile();
   private readonly budget: Budget;
   private readonly url: string;
   private readonly askMs: number;
@@ -182,7 +185,7 @@ export class IapDesk {
         redirect: 'error',
         signal: AbortSignal.timeout(this.askMs),
       });
-      const v: unknown = await r.json();
+      const v: unknown = JSON.parse(await short(r));
       if (r.status >= 500 || NOT_ABOUT_IT.has(r.status) || !v || typeof v !== 'object') return null;
       const said = v as Record<string, unknown>;
       return said.success === false || (said.success === true && r.ok) ? said : null;
@@ -202,11 +205,23 @@ export class IapDesk {
     const fresh = keys.filter((k) => !this.claims.has(k));
     if (fresh.length) {
       mkdirSync(join(this.file, '..'), { recursive: true });
-      appendFileSync(this.file, `${JSON.stringify({ o: fresh, w, id, t: Date.now() })}\n`);
+      this.lines.append(this.file, JSON.stringify({ o: fresh, w, id, t: Date.now() }));
       for (const k of fresh) this.claims.set(k, w);
     }
     return 'ok';
   }
+}
+
+/** An answer's text, or a throw once it is over `SAID`; leaving the loop hangs up on whoever is still sending. */
+async function short(r: Response): Promise<string> {
+  const got: Uint8Array[] = [];
+  let n = 0;
+  for await (const part of r.body ?? []) {
+    n += part.length;
+    if (n > SAID) throw new Error('too long');
+    got.push(part);
+  }
+  return Buffer.concat(got).toString('utf8');
 }
 
 /** What this purchase is known by: the order as Playgama names it, never as the player's own copy does -- that

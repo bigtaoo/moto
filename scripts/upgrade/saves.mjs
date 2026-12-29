@@ -68,7 +68,7 @@ export async function home(tab, build, how) {
 }
 
 /** Press each selector in turn, stepping the page until the next is there. */
-async function presses(tab, name, list) {
+export async function presses(tab, name, list) {
   for (const sel of list) {
     if (!(await tab.c.until(`!!document.querySelector(${JSON.stringify(sel)})`, { tries: 200 })))
       return (tab.c.mark(`${name}: ${sel}`, false, `no ${sel}`), false);
@@ -80,7 +80,7 @@ async function presses(tab, name, list) {
 }
 
 /** A race nobody bots, from the card to its results: its ghost and its telemetry are a player's. */
-async function sideRace(tab, name, how, door) {
+export async function sideRace(tab, name, how, door) {
   if (!(await home(tab, OLD, how))) return (tab.c.mark(`${name}: the title`, false), false);
   if (!(await presses(tab, name, door))) return false;
   if (!(await tab.c.until(AWAY, { n: 30, tries: 200 }))) return (tab.c.mark(`${name}: the start`, false), false);
