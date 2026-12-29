@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GameFlow, MOVES, OVER_ON } from './gameFlow';
+import { facts } from './health';
 import type { World } from './sim/world';
 
 describe('GameFlow', () => {
@@ -32,14 +33,17 @@ describe('GameFlow', () => {
     expect(f.enter('garage')).toBe(false); // launch mode is up
     f.leave('garage'); // not the one up: nothing
     expect(f.over).toBe('launch');
+    expect(facts.over).toBe('launch'); // §3.3.268: for session_end
     f.leave('launch');
     expect(f.enter('garage')).toBe(true);
     f.go('race'); // the garage went with the title card
     expect(f.over).toBeNull();
+    expect(facts).not.toHaveProperty('over');
     expect(f.enter('garage')).toBe(false); // never over a race
     f.go('results');
     expect(f.enter('replay')).toBe(true);
     f.leave('replay');
+    expect(facts).not.toHaveProperty('over');
     expect(f.enter('podium')).toBe(true);
     f.leave('podium');
     expect(f.enter('garage')).toBe(true); // the results' garage, and the stop before the next race

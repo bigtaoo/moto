@@ -30,16 +30,52 @@ export const host = {
   onAudio: (_enabled: boolean) => {},
 };
 
+/** §3.3.268: why the Bridge is not there: `missing` (its script did not load), `late` or `error`; null while all is well. */
+export let initFail: { why: 'missing' | 'late' | 'error'; ms: number } | null = null;
+/**
+ * §3.3.268: a Bridge that answers after the game stopped waiting for it carries the telemetry, and nothing else: the
+ * saves and the ads stay on the fallbacks they started on. Until it answers the events wait in `held`; without this the
+ * very sessions that need explaining were the ones that sent nothing.
+ */
+let voice: Bridge | null = null;
+let held: [string, Props][] | null = null;
+function listenLate(b: Bridge, up: Promise<unknown>): void {
+  held = [];
+  void up.then(
+    () => {
+      voice = b;
+      const q = held ?? [];
+      held = null;
+      for (const [n, d] of q) send(n, d);
+    },
+    () => {
+      held = null;
+    },
+  );
+}
+/** Hand an event to the Bridge; what it does with it is its own business. */
+function send(name: string, data: Props): void {
+  try {
+    (bridge ?? voice)?.analytics?.send(name, data);
+  } catch {
+    /* not supported here */
+  }
+}
+
 const INIT_MS = 8000;
 const READ_MS = 5000;
 
 /** Set up the Bridge if it loaded. Never rejects: on any failure the game runs on the fallbacks. */
 export async function initPlatform(): Promise<void> {
   const b = (window as unknown as { bridge?: Bridge }).bridge;
+  if (!b) initFail = { why: 'missing', ms: 0 };
   if (b) {
+    const t0 = performance.now();
+    let up: Promise<unknown> | null = null;
     try {
       // a Bridge that never answers must not hold the game on a blank page: past this it runs on the fallbacks
-      await within(b.initialize(), INIT_MS, 'init');
+      up = b.initialize();
+      await within(up, INIT_MS, 'init');
       bridge = b;
       store.attach(b);
       const E = b.EVENT_NAME;
@@ -66,17 +102,25 @@ export async function initPlatform(): Promise<void> {
       console.warn('Bridge failed to start, running without it', e);
       bridge = null;
       store.attach(null);
+      const ms = Math.round(performance.now() - t0);
+      initFail = { why: ms >= INIT_MS - 50 ? 'late' : 'error', ms };
+      if (up) listenLate(b, up);
     }
   }
   const mock = !bridge || bridge.platform.id === 'mock';
   fake = mock && (import.meta.env.DEV || params.has('fakeads')) && !params.has('noads');
 }
 
-/** The Bridge is up and the save is read: the common fields can be filled, the held events go out. */
-export function flushEarly(): void {
-  const q = early ?? [];
+/**
+ * The Bridge is up and the save is read: the common fields can be filled, the held events go out. §3.3.268: `hold`
+ * for a page that goes out of sight before that: what is held goes now, for it may never be back, and later ones wait on.
+ */
+export function flushEarly(hold = false): void {
+  if (!early) return; // let go already: a page hidden after that must not shut the queue again
+  const q = early;
   early = null;
   for (const [n, d] of q) track(n, d);
+  if (hold) early = [];
 }
 
 /** S15: the Bridge itself, for the ghosts' own storage keys (src/ghostStore.ts, a chunk of its own). */
@@ -124,11 +168,8 @@ export function track(name: string, data?: Props): void {
   }
   const all = { ...common(), ...data };
   if (params.has('trace')) console.info('track', name, all);
-  try {
-    bridge?.analytics?.send(name, all);
-  } catch {
-    /* not supported here */
-  }
+  if (held && held.length < 200) held.push([name, all]);
+  else send(name, all);
   // ...and a copy to our own collector, which is the only one that hears it on a host with no Bridge
   // (CrazyGames collects no custom events at all). Unconfigured, `collect` returns at its first line.
   collect(name, all);

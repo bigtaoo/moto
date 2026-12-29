@@ -20,6 +20,8 @@ async function recount(): Promise<void> {
 }
 
 export function after(d: Director): void {
+  // §3.3.268: what the player plays on, once a session
+  void load('deviceInfo', () => import('../deviceInfo'), { loud: false }).then((m) => m?.sayDevice(d.stage.gpu));
   // P13: what our server has switched off, and the event's days
   void fetchRemote().then((came) => (came ? recount() : undefined));
   // §3.3.177: the game came in by a friend's challenge link: the card that takes it on (src/app/dareOffer.ts)

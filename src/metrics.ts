@@ -186,5 +186,22 @@ export function deviceFields(ua: string, touchPoints: number, bridgeType: string
   return { device, form, touch: touchPoints > 0 };
 }
 
+/**
+ * §3.3.268: the system and its version, `ios18.6`, `android14`, `win10`: one short word. An iPad's Safari calls itself
+ * a Mac, so there the browser's own version stands in (Safari's is the system's); and since iOS 26 the user agent's
+ * system version is frozen, so Safari's goes first on an iPhone too. No version where the page cannot tell.
+ */
+export function osOf(ua: string, touchPoints: number): string {
+  const v = (re: RegExp): string =>
+    (re.exec(ua)?.slice(1).filter(Boolean).join('.') ?? '').replace(/_/g, '.').slice(0, 6);
+  const mac = /Macintosh/.test(ua);
+  if (/iPhone|iPad|iPod/.test(ua) || (mac && touchPoints > 1))
+    return `ios${v(/Version\/(\d+\.\d+)/) || (mac ? '' : v(/ OS (\d+_\d+)/))}`;
+  if (/Android/.test(ua)) return `android${v(/Android (\d+)/)}`;
+  if (/Windows/.test(ua)) return `win${v(/Windows NT (\d+(?:\.[1-9])?)/)}`;
+  if (mac) return `mac${v(/Version\/(\d+\.\d+)/)}`;
+  return /CrOS/.test(ua) ? 'cros' : /Linux/.test(ua) ? 'linux' : 'other';
+}
+
 /** UTC day number (days since 1970), for days since the first session. */
 export const dayOf = (ms: number): number => Math.floor(ms / 86_400_000);

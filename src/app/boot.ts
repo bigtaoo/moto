@@ -54,12 +54,14 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   const onePage = load('onePage', penCode, { loud: false });
   const penReady = Promise.race([onePage, new Promise<null>((ok) => setTimeout(ok, PEN_WAIT, null))]);
   await platform.initPlatform();
+  if (platform.initFail) errs.bridgeFailed(platform.initFail.why, platform.initFail.ms);
   errs.bootMark('bridge');
   // §3.3.145: the platform's loading bar, at each step below; game_ready takes it to 100
   platform.loadProgress(10);
   // the language's words are their own chunk (3.3.39): fetch it before the first screen is drawn
   await loadLang(params.get('lang') ?? platform.language());
   localize();
+  errs.bootStep('lang');
   platform.loadProgress(20);
   try {
     d.stage = new Stage(canvas);
@@ -71,6 +73,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
     return;
   }
   const stage = d.stage;
+  errs.bootStep('gl');
   platform.loadProgress(35);
   // the sky and the landmarks are a chunk of their own (S07), fetched alongside the save and the rest
   const sceneryReady = loadScenery(stage);
@@ -104,6 +107,7 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   }
   const pen = await penReady;
   await pen?.takePen(d);
+  errs.bootStep('pen');
   const read = await loadSave(); // src/saveBoot.ts: a broken save is set aside, the backup slot kept fresh
   const save = (d.save = read.save);
   // the player's own pick beats the platform's language; ?lang=xx beats both (3.3.38)
@@ -113,9 +117,15 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
   }
   errs.bootMark('save');
   platform.loadProgress(50);
-  tele.begin(save, canvas, () => stage.tier);
+  tele.begin(
+    save,
+    canvas,
+    () => stage.tier,
+    () => stage.look,
+  );
   stage.setQualityMode(save.quality);
   stage.onQuality = (tier, prev) => tele.qualityChanged(tier, prev, stage.qualityMode);
+  stage.onCap = (on, fps) => tele.fpsCap(on, fps, stage.tier);
   // the day's visit: the streak goes on or starts over; a new player's first is their tutorial and pays nothing
   const streakPay = visit(
     save.streak,
@@ -165,13 +175,16 @@ export async function boot(d: Director, b: BootParts): Promise<void> {
     Promise.all([sceneryReady, fxReady, rivalsReady, loadRoads(save.reborn, save.races)]),
     new Promise((ok) => setTimeout(ok, SCENERY_WAIT)),
   ]);
+  errs.bootStep('sky');
   // ?bot: the rider the capture scripts watch, waited for in full: a race it joins late is another race
   if (bot) botHook.ride = (await load('bot', () => import('../sim/bot'), { loud: false }))?.botInput;
   platform.loadProgress(65);
   d.race.build(save);
+  errs.bootStep('built');
   platform.loadProgress(75);
   // every shader built before the first frame, so the race doesn't hitch on its first hits
   await d.race.view.prewarm();
+  errs.bootStep('warm');
   platform.loadProgress(90);
   d.flow.announce();
   need<HTMLButtonElement>(titleEl, 'button').removeAttribute('disabled'); // a race is ready: the card's button works now

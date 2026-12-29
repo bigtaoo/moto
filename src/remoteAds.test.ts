@@ -149,19 +149,22 @@ describe('a product switched off', () => {
     const pp = await import('./platformPay');
     const shelf = await import('./storeShelf');
     vi.doMock('./remoteLoad', () => ({ fetchRemote: () => (setRemote(gone), Promise.resolve(true)) }));
+    // §3.3.268: `after` says what the player plays on as well, which takes a browser and a stage
+    vi.doMock('./deviceInfo', () => ({ sayDevice: () => undefined }));
     const { after } = await import('./app/afterReady');
     const redraw = vi.fn();
     const later = () => new Promise((r) => setTimeout(r, 20));
     await shelf.setReader(() => pp.catalog().then((c) => !!c), 0);
     shelf.onSelling(redraw);
     let gone = off('products', ['no_ads']);
-    after({} as never);
+    after({ stage: {} } as never);
     await later();
     expect([shelf.selling(), redraw.mock.calls.length]).toEqual([true, 0]); // two are left: there is a store
     gone = off('products', pp.PRODUCTS);
-    after({} as never);
+    after({ stage: {} } as never);
     await later();
     expect([shelf.selling(), redraw.mock.calls.length]).toEqual([false, 0]);
     vi.doUnmock('./remoteLoad');
+    vi.doUnmock('./deviceInfo');
   });
 });

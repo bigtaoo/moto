@@ -272,4 +272,29 @@ describe('in-app purchases', () => {
     expect(save.cash).toBe(cash + packCash(save, 'cash_pack_large'));
     expect(iap().map((d) => `${d.product}:${d.step}`)).toEqual(['cash_pack_large:restore', 'cash_pack_large:consume']);
   });
+
+  // §3.3.268: one real purchase failed on 12-26 and nothing said why
+  it('a failed purchase says why: refused with the words, or closed with nothing', async () => {
+    const no = await boot({
+      buy: () => Promise.reject({ message: 'Card declined' }),
+    });
+    await no.pp.purchase(no.save, 'no_ads');
+    expect(no.iap().pop()).toMatchObject({
+      step: 'fail',
+      why: 'error',
+      err: 'Card declined',
+      sec: 0,
+    });
+    const shut = await boot({ buy: () => Promise.resolve(null) });
+    await shut.pp.purchase(shut.save, 'no_ads');
+    expect(shut.iap().pop()).toMatchObject({ step: 'fail', why: 'empty' });
+  });
+
+  it('a catalog that cannot be read says so, three times at the most', async () => {
+    const t = await boot({ catalog: () => Promise.reject(new Error('503')) });
+    for (let i = 0; i < 5; i++) await t.pp.catalog();
+    const e = t.iap().filter((d) => d.step === 'read_fail');
+    expect(e.length).toBeLessThanOrEqual(3);
+    expect(e[0]).toMatchObject({ what: 'catalog', why: 'error', err: '503' });
+  });
 });

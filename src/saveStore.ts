@@ -17,6 +17,8 @@ export interface SaveRead {
   ok: boolean;
   data: string | null;
   backup: string | null;
+  /** §3.3.268: why it failed: `late` (no answer in time) or `error`. */
+  why?: string;
 }
 
 const LOCAL_KEY = 'dummy-brawl-v1';
@@ -188,17 +190,20 @@ export class SaveStore {
    */
   async load(): Promise<SaveRead> {
     const b = this.bridge;
+    let why = '';
     let got: SaveRead | null = null;
     if (b) {
       let failed = false;
       for (let i = 0; i < 2; i++) {
         const t0 = performance.now();
+        this.reads = i + 1;
         try {
           got = await this.read(b, READ_MS);
           failed = false;
           break;
         } catch (e) {
           failed = true;
+          why = performance.now() - t0 >= READ_MS - 50 ? 'late' : 'error';
           console.warn('Bridge storage read failed', e);
           // §3.3.131: a timeout is not tried again here (readLater does, behind the game); a quick error is, once
           if (performance.now() - t0 > QUICK_FAIL_MS) break;
@@ -208,7 +213,7 @@ export class SaveStore {
       if (failed && !this.own()) {
         this.writable = false;
         this.main.stop();
-        return { ok: false, data: null, backup: null };
+        return { ok: false, data: null, backup: null, why };
       }
     }
     if (!this.own()) return got ?? { ok: true, data: null, backup: null };
@@ -237,9 +242,12 @@ export class SaveStore {
    * save here (a new player on a slow storage), so this session's career is the save: writes go back on and
    * the newest snapshot goes now. A save there: saves stay off, as they were, so nothing goes over it. Either
    * way `late` is told what was found (`had`), after how many reads (`tries`) and how long after the boot gave
-   * up (`ms`); nothing is told if no read answers.
+   * up (`ms`); `never` if no read answers (§3.3.268).
    */
-  readLater(late: (had: boolean, tries: number, ms: number) => void): void {
+  readLater(
+    late: (had: boolean, tries: number, ms: number) => void,
+    never: (tries: number, ms: number) => void = () => {},
+  ): void {
     if (!this.bridge || this.own()) return;
     this.blind = true;
     const t0 = performance.now();
@@ -264,9 +272,12 @@ export class SaveStore {
           console.warn('Bridge storage read failed again', e);
         }
       }
+      never(LATE_READ_WAITS.length, Math.round(performance.now() - t0));
     })();
   }
 
+  /** §3.3.268: how many reads the last `load` took. */
+  reads = 0;
   get off(): boolean {
     return !this.writable || this.quiet;
   }

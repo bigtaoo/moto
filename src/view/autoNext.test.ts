@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const sent: { name: string; data?: Record<string, unknown> }[] = [];
 vi.mock('../funnel', () => ({ event: (name: string, data?: Record<string, unknown>) => sent.push({ name, data }) }));
 
-import { AUTO_MS, AutoNext } from './autoNext';
+import { AUTO_MS, AutoNext, HOLD_MS } from './autoNext';
+import { facts } from '../health';
 
 let frames: ((t: number) => void)[] = [];
 let now = 0;
@@ -51,10 +52,11 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-function setup(waiting = { v: false }) {
+function setup(waiting = { v: false }, telling = { v: false }) {
   const go = vi.fn();
   const a = new AutoNext(
     () => waiting.v,
+    () => telling.v,
     go,
     () => 1,
   );
@@ -68,9 +70,11 @@ describe('AutoNext', () => {
     const { go, btn, waiting } = setup({ v: true });
     step(600); // ten seconds of the total counting up: nothing yet
     expect(btn.has('auto')).toBe(false);
+    expect(facts.auto).toBe('wait'); // §3.3.268: for whoever leaves meanwhile
     waiting.v = false;
     step(2);
     expect(btn.has('auto')).toBe(true);
+    expect(facts.auto).toBe('run');
     step(Math.ceil(AUTO_MS / (1000 / 60)) - 2);
     expect(go).not.toHaveBeenCalled();
     step(3);
@@ -79,6 +83,29 @@ describe('AutoNext', () => {
     expect(go).toHaveBeenCalledTimes(1);
     expect(sent).toEqual([{ name: 'auto_next', data: { how: 'auto', ms: AUTO_MS, n: 1 } }]);
     expect(listeners.size).toBe(0);
+    expect(facts).not.toHaveProperty('auto');
+  });
+
+  it('runs while the beats are told, and keeps its last second for when they are done (§3.3.268)', () => {
+    const telling = { v: true };
+    const { go, btn } = setup({ v: false }, telling);
+    step(2);
+    expect(btn.has('auto')).toBe(true);
+    step(900); // 15 s of beats: far past AUTO_MS
+    expect(go).not.toHaveBeenCalled();
+    telling.v = false;
+    step(Math.floor(HOLD_MS / (1000 / 60)) - 2);
+    expect(go).not.toHaveBeenCalled();
+    step(4);
+    expect(go).toHaveBeenCalledTimes(1);
+
+    // beats that end inside the first five seconds cost it nothing
+    const short = { v: true };
+    const b = setup({ v: false }, short);
+    step(200);
+    short.v = false;
+    step(Math.ceil(AUTO_MS / (1000 / 60)) - 200 + 2);
+    expect(b.go).toHaveBeenCalledTimes(1);
   });
 
   it('stops for good on a tap or a key, and says whether the countdown had begun', () => {

@@ -1,15 +1,20 @@
 // S19 (§3.3.146): a cup race's results card goes on to the next race by itself. Once the total has counted up
-// and the beats have been told, the main button fills over AUTO_MS with the seconds left under its label; at
-// the end it is pressed for the player (so the garage stop, §3.3.64/§3.3.72, still comes first where it
-// applies). Any tap, key or wheel while the card is up stops it for that result for good (a tap on the main
-// button itself too: the event's "stop" counts both). It runs on frames,
-// so a hidden tab (no frames) holds it, and a long gap between two frames counts as one short one.
+// the main button fills over AUTO_MS with the seconds left under its label. The beats are told meanwhile, and
+// the last second waits for them (§3.3.268: it used to start only after them, five seconds and more into a new
+// player's first card, and half of those who left it untouched were gone by then). At the end it is pressed for
+// the player (so the garage stop, §3.3.64/§3.3.72, still comes first where it applies). Any tap, key or wheel
+// while the card is up stops it for that result for good (a tap on the main button itself too: the event's
+// "stop" counts both). It runs on frames, so a hidden tab (no frames) holds it, and a long gap between two
+// frames counts as one short one.
 
 import { tl } from '../i18n/late';
 import * as funnel from '../funnel';
+import { facts } from '../health';
 
 /** The countdown, once it starts. */
 export const AUTO_MS = 6000;
+/** What is left of it while a beat is still up: nothing the card has to tell is cut off by the next race. */
+export const HOLD_MS = 1000;
 /** The most one frame may take off it: a tab that comes back from the background resumes, not ends. */
 const MAX_STEP = 100;
 const INPUTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
@@ -31,11 +36,13 @@ export class AutoNext {
   };
 
   /**
-   * `wait`: while true the countdown has not started yet (the total counting up, a beat on the card).
+   * `wait`: while true the countdown stands (the total counting up, a page over the card).
+   * `hold`: while true it runs, but not into its last second (a beat on the card).
    * `go`: the main button's action. `races`: the save's race count, for the event.
    */
   constructor(
     private readonly wait: () => boolean,
+    private readonly hold: () => boolean,
     private readonly go: () => void,
     private readonly races: () => number,
   ) {}
@@ -51,6 +58,7 @@ export class AutoNext {
     this.drop();
     this.key = key;
     this.over = false;
+    facts.auto = 'wait'; // §3.3.268: on `session_end`: the total still counts up, or the countdown runs
     this.left = AUTO_MS;
     this.began = 0;
     this.btn = btn;
@@ -72,8 +80,10 @@ export class AutoNext {
       this.frame = requestAnimationFrame(this.tick);
       return;
     }
-    if (!this.began) this.began = now;
-    else this.left -= dt;
+    if (!this.began) {
+      this.began = now;
+      facts.auto = 'run';
+    } else this.left = Math.max(this.left - dt, this.hold() ? Math.min(this.left, HOLD_MS) : 0);
     if (this.left <= 0) {
       this.end('auto');
       this.go();
@@ -100,6 +110,7 @@ export class AutoNext {
   private end(how: AutoHow): void {
     if (this.over) return;
     this.over = true;
+    delete facts.auto;
     cancelAnimationFrame(this.frame);
     for (const e of INPUTS) document.removeEventListener(e, this.onInput, { capture: true });
     const b = this.btn;

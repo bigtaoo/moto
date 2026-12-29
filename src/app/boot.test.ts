@@ -15,6 +15,9 @@ const h = vi.hoisted(() => ({
   /** What `load` gives for the code that shares the save between two tabs. */
   pen: (_get: () => Promise<unknown>): Promise<unknown> => Promise.resolve(null),
   took: [] as boolean[],
+  /** §3.3.268: why the Bridge is not there, and what was reported of the boot. */
+  initFail: null as { why: string; ms: number } | null,
+  told: [] as string[],
 }));
 
 vi.mock('../saveStore', async (orig) => {
@@ -88,6 +91,9 @@ vi.mock('../remoteLoad', () => ({
 vi.mock('../platform', () => ({
   live: () => ({ platform: { payload: h.payload } }),
   initPlatform: () => Promise.resolve(),
+  get initFail() {
+    return h.initFail;
+  },
   language: () => 'en',
   audioEnabled: () => true,
   payOn: () => false,
@@ -103,6 +109,8 @@ vi.mock('../errorReport', () => ({
   bootMark: (m: string) => h.log.push(`mark:${m}`),
   noWebgl: () => h.log.push('noWebgl'),
   bootDone: () => h.log.push('bootDone'),
+  bootStep: (s: string) => h.told.push(s),
+  bridgeFailed: (why: string, ms: number) => h.told.push(`bridge_init:${why}:${ms}`),
 }));
 
 vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
@@ -150,6 +158,8 @@ beforeEach(() => {
   h.fetched.length = 0;
   h.pen = (get) => get();
   h.took.length = 0;
+  h.initFail = null;
+  h.told.length = 0;
 });
 
 describe('boot', () => {
@@ -207,6 +217,16 @@ describe('boot', () => {
     expect(frame).toHaveBeenCalled();
     expect(h.saved).toBe(1);
     expect(d.bootAch).toEqual([]);
+    // §3.3.268: the steps inside the stages, for telling which one was slow
+    expect(h.told).toEqual(['lang', 'gl', 'pen', 'sky', 'built', 'warm']);
+  });
+
+  it('a Bridge that never came up is reported, and the game starts all the same (§3.3.268)', async () => {
+    h.initFail = { why: 'late', ms: 8001 };
+    const { d, b } = parts();
+    await boot(d as never, b as never);
+    expect(h.told[0]).toBe('bridge_init:late:8001');
+    expect(h.log).toContain('bootDone');
   });
 
   it('leaves a returning player on the title card, and writes nothing on a save it could not read', async () => {

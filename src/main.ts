@@ -23,6 +23,7 @@ import { setLang, t } from './i18n';
 import { SlapCoach, StartCoach } from './coach';
 import { KeyWait } from './keyWait';
 import { load, onLazyFail } from './lazy';
+import { count, facts } from './health';
 import type { DeptId } from './lab/core/dept';
 import { mine } from './view/me';
 import { loadNote } from './view/loadNote';
@@ -97,7 +98,14 @@ const d = new Director({
   len: LEN,
 });
 
+let heldAt = 0;
 platform.host.onPause = (on) => {
+  // §3.3.268: how long the platform held the game, and where
+  if (on) heldAt ||= performance.now();
+  else if (heldAt && count('held') <= 12)
+    platform.track('host_pause', { screen: d.flow.screen, sec: Math.round((performance.now() - heldAt) / 100) / 10 });
+  if (!on) heldAt = 0;
+  facts.held_now = on;
   d.flow.hostPaused = on;
   hold('host', on);
   // the ad is closing: this, not the showInterstitial() call, is the moment the keyboard can be asked back

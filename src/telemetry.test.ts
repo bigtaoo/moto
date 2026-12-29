@@ -41,8 +41,16 @@ const tele = await import('./telemetry');
 const errs = await import('./errorReport');
 const funnel = await import('./funnel');
 const { labHook } = await import('./raceOpts');
+const { facts, tapped } = await import('./health');
+const { deviceInfo } = await import('./deviceInfo');
 
-const canvas = { width: 1280, height: 720, addEventListener: () => {} } as unknown as HTMLCanvasElement;
+/** What the stage says of the picture (its `look`). */
+const look = { p: {} as Record<string, number | boolean> };
+const canvas = {
+  width: 1280,
+  height: 720,
+  addEventListener: () => {},
+} as unknown as HTMLCanvasElement;
 const named = (name: string) => host.sent.filter((e) => e.name === name);
 const one = (name: string) => {
   const es = named(name);
@@ -82,7 +90,12 @@ let save: Save;
 beforeEach(() => {
   host.sent.length = 0;
   save = parseSave(null);
-  tele.begin(save, canvas, () => 2);
+  tele.begin(
+    save,
+    canvas,
+    () => 2,
+    () => look.p,
+  );
   host.sent.length = 0;
 });
 
@@ -270,7 +283,39 @@ describe('a race, start to finish', () => {
       };
       run(5, (w) => tele.raceEnd(settled(save, w)));
       run(6, () => tele.raceRestart());
+      // §3.3.268: the session's own state, at its fullest: gone in the middle of a race with every fact standing
+      look.p = { res: 0.65, cap: true };
+      Object.assign(facts, {
+        audio: 'interrupted',
+        audio_ok: true,
+        gl_gone: true,
+        gl_back: 3,
+        held: 4,
+        held_now: false,
+      });
+      Object.assign(facts, { touch_lost: 2, touch_cut: 5, caps: 2, over: 'podium', auto: 'wait' });
+      for (let i = 0; i < 12; i++) {
+        const b = {
+          id: '',
+          tagName: 'BUTTON',
+          classList: ['btn', `a-long-class-${i % 9}`],
+          dataset: { k: 'speed' },
+        };
+        tapped({ closest: () => b } as unknown as Element);
+      }
+      funnel.setScreen('race');
+      tele.raceStart(raced(7));
+      funnel.leave('pagehide');
+      tele.qualityChanged(1, 2, 'auto');
+      tele.fpsCap(true, 29.97, 3);
+      errs.saveReadNever(4, 200_000);
+      errs.bridgeFailed('late', 8000);
+      Object.assign(globalThis, { screen: { width: 390, height: 844 } });
+      host.sent.push({ name: 'device_info', data: deviceInfo('Apple GPU') });
+      host.sent.push({ name: 'boot_left', data: errs.bootLeft() });
       const common = host.common!();
+      for (const name of ['session_end', 'fps_cap', 'error_report', 'device_info', 'boot_left'])
+        expect(named(name).length, name).toBeGreaterThan(0);
       for (const name of ['progression_started', 'performance_sample', 'progression_failed'])
         expect(named(name).length, name).toBeGreaterThan(0);
       for (const { name, data } of host.sent) {
@@ -286,6 +331,8 @@ describe('a race, start to finish', () => {
         ).toEqual([]);
       }
     } finally {
+      look.p = {};
+      for (const k of Object.keys(facts)) delete facts[k];
       labHook.fields = undefined;
       Reflect.deleteProperty(performance, 'memory');
     }

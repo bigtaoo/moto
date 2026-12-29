@@ -17,6 +17,7 @@
 // the console has them the catalog does not price them, and they are simply not on the shelf.
 
 import { payHost } from './platform';
+import { errInfo } from './errInfo';
 import * as funnel from './funnel';
 import { storeSave, type Save } from './meta';
 import { PACK_IDS, STARTER, isPack, keepPaid, packCash, type Pack } from './paidGoods';
@@ -42,18 +43,48 @@ const FAKE_PRICE: Record<Product, string> = {
   cash_pack_large: '$7.99',
 };
 
+/** Hears why a call gave nothing (§3.3.268): `late`, or `error` and what the platform said. */
+type Miss = (why: 'late' | 'error', said?: unknown) => void;
+
 /** `p`, or null after `ms` or on a rejection. */
-function soft<T>(p: Promise<T>, ms = READ_MS): Promise<T | null> {
+function soft<T>(p: Promise<T>, ms = READ_MS, miss?: Miss): Promise<T | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let over = false; // its time was up: what comes after that is no second miss
   const late = new Promise<null>((ok) => {
-    timer = setTimeout(() => ok(null), ms);
+    timer = setTimeout(() => {
+      over = true;
+      miss?.('late');
+      ok(null);
+    }, ms);
   });
   const read = Promise.resolve(p).then(
     (v) => v,
-    () => null,
+    (e: unknown) => {
+      if (!over) miss?.('error', e);
+      return null;
+    },
   );
   return Promise.race([read, late]).finally(() => clearTimeout(timer));
 }
+
+/** What the platform said, as an event may carry it: an Error's words, or those of a plain object with a message. */
+const words = (e: unknown): string =>
+  errInfo(e && typeof e === 'object' && !(e instanceof Error) ? String((e as { message?: unknown }).message ?? '') : e)
+    .msg;
+
+/** §3.3.268: a call beside the purchase itself that gave nothing: three a session, or a dead store floods. */
+let missed = 0;
+const missing =
+  (what: 'catalog' | 'purchases' | 'consume'): Miss =>
+  (why, said) => {
+    if (missed++ < 3)
+      funnel.event('iap', {
+        step: 'read_fail',
+        what,
+        why,
+        ...(said !== undefined && { err: words(said) }),
+      });
+  };
 
 const isProduct = (id: unknown): id is Product => PRODUCTS.includes(id as Product);
 /** The product id a catalog or purchase entry names, whichever field this Bridge puts it in. */
@@ -99,7 +130,11 @@ async function spendPacks(save: Save, id: Pack, got: unknown[]): Promise<void> {
   // without order numbers one at a time, as only one of them was paid
   const n = Math.max(1, got.filter((x) => keysOf(x).length).length);
   for (let i = 0; i < n; i++) {
-    const r = await soft(Promise.resolve().then(() => pay.consumePurchase?.(id)));
+    const r = await soft(
+      Promise.resolve().then(() => pay.consumePurchase?.(id)),
+      READ_MS,
+      missing('consume'),
+    );
     if (r === null) return; // failed or no answer: still listed, spent on the next launch
   }
   settled(save, id);
@@ -134,7 +169,11 @@ export async function catalog(): Promise<Prices | null> {
   if (fake) return onSale(FAKE_PRICE);
   const pay = bridge?.payments;
   if (!pay?.isSupported) return null;
-  const list = await soft<unknown[]>(Promise.resolve().then(() => pay.getCatalog()));
+  const list = await soft<unknown[]>(
+    Promise.resolve().then(() => pay.getCatalog()),
+    READ_MS,
+    missing('catalog'),
+  );
   if (!Array.isArray(list)) return null;
   const out: Partial<Record<Product, string>> = {};
   for (const x of list) {
@@ -177,8 +216,8 @@ export function purchase(save: Save, id: Product, tell?: (why: Why) => void, via
 
 async function buy(save: Save, id: Product, tell: ((why: Why) => void) | undefined, from: From): Promise<boolean> {
   const { bridge, fake } = payHost();
-  const fail = (why: string, say: Why = 'no'): false => {
-    funnel.event('iap', { product: id, step: 'fail', why, ...from });
+  const fail = (why: string, say: Why = 'no', more: Record<string, string | number> = {}): false => {
+    funnel.event('iap', { product: id, step: 'fail', why, ...more, ...from });
     tell?.(say);
     return false;
   };
@@ -200,19 +239,24 @@ async function buy(save: Save, id: Product, tell: ((why: Why) => void) | undefin
     if (packHeld.has(id)) return fail('held', 'held');
     if (isDue(save, id)) return fail('busy', 'busy');
   }
-  let late = true;
+  let why = 'empty'; // §3.3.268: the window closed with nothing to show for it
+  let err: Record<string, string> = {};
+  const asked = performance.now();
   // T01: a window that never answers is a failure, not a store stuck for the session
   const got = await soft(
-    Promise.resolve()
-      .then(() => pay.purchase(id))
-      .finally(() => {
-        late = false;
-      }),
+    Promise.resolve().then(() => pay.purchase(id)),
     PAY_MS,
+    (w, said) => {
+      why = w;
+      if (w === 'error') err = { err: words(said) };
+    },
   );
   if (got === false || got === null) {
     whenOnline(save); // it may have been paid all the same: the purchase list will say
-    return fail(late ? 'late' : 'no');
+    return fail(why, 'no', {
+      ...err,
+      sec: Math.round((performance.now() - asked) / 1000),
+    });
   }
   const c = owns(save, id) ? 'none' : await check(save, id, got);
   if (refused(c)) {
@@ -250,7 +294,11 @@ async function giveBack(save: Save, tell?: (why: Why) => void): Promise<Product[
   const { bridge, fake } = payHost();
   const pay = bridge?.payments;
   if (fake || !pay?.isSupported) return [];
-  const list = await soft<unknown[]>(Promise.resolve().then(() => pay.getPurchases()));
+  const list = await soft<unknown[]>(
+    Promise.resolve().then(() => pay.getPurchases()),
+    READ_MS,
+    missing('purchases'),
+  );
   if (!Array.isArray(list)) {
     whenOnline(save);
     return [];

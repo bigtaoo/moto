@@ -4,6 +4,7 @@
 // level_*) are counted by Bridge already and are not repeated here.
 
 import { track } from './platform';
+import { hiddenMs, screenIn, standing, where } from './health';
 
 const t0 = performance.now();
 const sec = () => Math.round((performance.now() - t0) / 1000);
@@ -15,9 +16,22 @@ let screen = 'title';
 let tutorial = false;
 const steps = new Set<string>();
 
-/** The first frame is up and the game can be played; `boot` the boot's stages (src/telemetry.ts). */
-export function loaded(boot: Record<string, number> = {}): void {
-  track('game_loaded', { ms: Math.round(performance.now() - t0), ...boot });
+/** The first frame is up and the game can be played; `boot` the boot's stages (src/errorReport.ts). */
+export function loaded(boot: Record<string, number> = {}, os = ''): void {
+  track('game_loaded', { ms: Math.round(performance.now() - t0), ...boot, ...(os && { os }) });
+  beats();
+}
+
+/** §3.3.268: a page the browser closed without a word sends no session_end: at these seconds in sight a `beat` says
+ *  where the player was, so the last one stands in for it. */
+const BEATS = [60, 120, 240, 480, 960, 1920, 3840];
+function beats(): void {
+  let n = 0;
+  const timer = setInterval(() => {
+    if (document.hidden || performance.now() - hiddenMs() < BEATS[n] * 1000) return;
+    track('beat', { n: ++n, screen: currentScreen(), played: Math.round(played), ...standing() });
+    if (n >= BEATS.length) clearInterval(timer);
+  }, 10_000);
 }
 
 /** Any tap or key; only the first one of the session is sent. */
@@ -29,12 +43,14 @@ export function input(): void {
 
 /** The screen the player is on (for the leave reason). */
 export function setScreen(s: string): void {
+  if (s !== screen) screenIn();
   screen = s;
 }
 /** What the lab lays over that screen, once it has (§3.3.209, src/lab/core/pages.ts): the page's name, and how
  *  long there was one since the last race ended. */
 export const over: { name?: () => string | undefined; ms: number } = { ms: 0 };
 export const currentScreen = (): string => over.name?.() ?? screen;
+where.screen = currentScreen;
 
 /** Seconds of actual racing (not paused); sends play_30s, play_60s ... as they pass. */
 export function playing(dt: number): void {
@@ -82,19 +98,31 @@ export const onLeave = (f: typeof leaveFields): void => {
 // Guarded, because this is module scope: without it importing this file outside a browser throws, and
 // it is imported by most of the game's flow (doc 3.3.32).
 let left = false;
-export function leave(): void {
+let leaves = 0;
+let leftAt = 0;
+export function leave(how: 'hidden' | 'pagehide' = 'hidden'): void {
   if (left) return;
   left = true;
+  leftAt = performance.now();
   track('session_end', {
     reason: currentScreen(),
     sec: sec(),
     races: racesThisSession,
     played: Math.round(played),
+    how,
+    nth: ++leaves,
+    ...standing(),
     ...leaveFields(),
   });
 }
-/** Visible again after a leave: the next leave is sent too. */
+/** Visible again after a leave: the next leave is sent too. §3.3.268: and that the player came back is (10 a session). */
 export function returned(): void {
+  if (left && leaves <= 10)
+    track('session_back', {
+      screen: currentScreen(),
+      nth: leaves,
+      away: Math.round((performance.now() - leftAt) / 1000),
+    });
   left = false;
 }
 if (typeof addEventListener === 'function') {
@@ -106,5 +134,7 @@ if (typeof addEventListener === 'function') {
     },
     true,
   );
-  addEventListener('pagehide', () => leave());
+  addEventListener('pagehide', () => leave('pagehide'));
+  // back out of the browser's own page cache: iOS Safari's back button, a swipe between apps
+  addEventListener('pageshow', (e) => e.persisted && returned());
 }
