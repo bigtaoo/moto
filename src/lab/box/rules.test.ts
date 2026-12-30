@@ -206,9 +206,9 @@ describe('a crate on the bench', () => {
   it('has cards only once the mod bay is built and open', async () => {
     const s = await two();
     const now = (l: InstanceType<typeof Lab>) => envOf(s, 1, l).cards;
-    expect([now(lab), now(new Lab([BOX]))]).toEqual([false, false]); // it opens with the fourth race
-    await race(await race(s));
-    expect([now(lab), now(new Lab([BOX]))]).toEqual([true, false]);
+    expect([now(lab), now(new Lab([BOX]))]).toEqual([true, false]); // it opens with the second race, as the crate does (§3.3.273)
+    s.races = 1;
+    expect(now(lab)).toBe(false);
   });
 
   it('takes the extra cards of the departments', async () => {

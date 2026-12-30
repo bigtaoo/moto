@@ -22,7 +22,16 @@ describe('the doors a race opened', () => {
     expect(MOST_NEW).toBe(2);
   });
 
-  it('leave out what opened before there was a lobby', () => {
+  it('are not named on the card the lobby comes on: that is the crate’s (§3.3.273)', () => {
+    const s = at(2);
+    expect(newDoors(s, ['box', 'mods'])).toEqual([]);
+    s.races = 3;
+    expect(newDoors(s, ['box', 'mods'])).toEqual(['mods']);
+    s.races = 4;
+    expect(newDoors(s, ['archive', 'box', 'mods'])).toEqual(['archive']);
+  });
+
+  it('leave out the crate bay, which speaks for itself', () => {
     const s = at(4);
     expect(newDoors(s, ['archive', 'box'])).toEqual(['archive']);
     expect(doorsOf(s).told).toEqual(['box', 'archive']);

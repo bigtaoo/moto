@@ -2,7 +2,7 @@
 // and a chunk the network will not give.
 
 import { CURRENT, VETERAN } from './shim.mjs';
-import { MORE, ON_FIRST, PAGE, RESULTS, SHOWN, SUBPAGE, TITLE } from './checks.mjs';
+import { BOOTED, MORE, ON_FIRST, PAGE, RACING, RESULTS, SHOWN, SUBPAGE, TITLE } from './checks.mjs';
 import { QUERY, toTitle } from './veteran.mjs';
 import { labLoad } from './labLoad.mjs';
 import { looks } from './looks.mjs';
@@ -11,12 +11,14 @@ import { looks } from './looks.mjs';
  *  tab in the garage and the looks and the pit are the garage's too, so they are not here. */
 const SYS_DOORS = ['dailygo', 'shiftgo', 'launchgo', 'freego', 'wkgo', 'achsgo', 'trkgo', 'evgo'];
 /** The race after which each first shows (OPEN_AT in src/opens.ts). */
-const OPENS_AFTER = { dailygo: 1, shiftgo: 7, launchgo: 11, freego: 16, wkgo: 12, achsgo: 18, trkgo: 20, evgo: 22 };
+const OPENS_AFTER = { dailygo: 1, shiftgo: 7, launchgo: 11, freego: 16, wkgo: 12, achsgo: 5, trkgo: 20, evgo: 22 };
 /** The doors (their `…go` class) on the card, and on the More page while it is open. */
 const ON_CARD = `[...document.querySelectorAll('#title button, #titleinfo button, #titleinfo [role=button]')]
   .map((e) => [...e.classList].find((k) => k.endsWith('go'))).filter(Boolean)`;
 const IN_MORE = `[...document.querySelectorAll('.overlay.morepage .pbody button, .overlay.morepage [role=button]')]
   .map((e) => [...e.classList].find((k) => k.endsWith('go'))).filter(Boolean)`;
+/** The lab's own chunks: its rules, words, pages and the crate's row. */
+const LAB_FILES = /^(lab|box|mods|lobbyPage|[a-z]{2}\.lab)/;
 /** The title card without the bot (`__game` is not on the page then), once the game has drawn it: index.html
  *  has a card of its own from the first byte, its button disabled until the boot is done. */
 const TITLE_DOM = `${SHOWN('#title')} && !!document.querySelector('#title button:not([disabled])') && !document.querySelector('.overlay.subpage')`;
@@ -29,9 +31,17 @@ const TITLE_DOM = `${SHOWN('#title')} && !!document.querySelector('#title button
  */
 export async function fresh(b, c) {
   await b.open(QUERY, null);
+  b.asked = [];
   if (!(await c.booted('new player'))) return;
   await coachUp(b, c);
+  // §3.3.273: the lab opens with race 2. Race 1 fetches nothing of it (what a race fetches ahead it asks for at its
+  // start; the lab's files come with race 1's results), and its card does not speak of it
+  if (!(await c.reach('new player 1: well on the road', `${RACING} && __game.world.time > 8`, { n: 30, tries: 100 })))
+    return;
+  const early = b.asked.map((a) => a.name).filter((n) => LAB_FILES.test(n));
+  c.mark('new player 1: nothing of the lab fetched yet', b.asked.length > 0 && !early.length, early.join(' '));
   if (!(await c.raceToResults('new player 1'))) return;
+  await c.fact('new player 1: no crate on its card', `!document.querySelector('#results .labbox')`);
   await c.fact('new player 1: no Home on the first results', `!document.querySelector('#results .home')`);
   // S19 (§3.3.146): tomorrow's gift and the day's races on race 1's card, and with no input the next race
   // starts by itself once the total, the beats and the countdown are done (or the garage stop, first)
@@ -82,6 +92,7 @@ export async function fresh(b, c) {
     const on = await b.evaluate(ON_CARD);
     let more = [];
     if (on.includes('morego') && (await c.click('#titleinfo .morego')) && (await c.until(`!!(${MORE})`))) {
+      await c.until(`(${IN_MORE}).includes('profgo')`, { tries: 60 }); // the departments first, the other tiles a task later
       more = await b.evaluate(IN_MORE);
       // U05: More is always on a veteran's card, so race 1's card (booted without the bot) opens it too
       await c.closePage(`new player ${n}: More`, title);
@@ -104,6 +115,7 @@ export async function fresh(b, c) {
     !(
       (await c.booted('new player 2')) &&
       (await c.raceToResults('new player 2')) &&
+      (await firstCrate(b, c)) &&
       (await c.resultsHome('new player 2')) &&
       (await card(2, TITLE))
     )
@@ -113,6 +125,7 @@ export async function fresh(b, c) {
     if (
       !(
         (await c.press(`new player ${n}`, '#title button')) &&
+        (n !== 3 || (await starCounts(b, c))) &&
         (await c.raceToResults(`new player ${n}`)) &&
         (await c.resultsHome(`new player ${n}`)) &&
         (await card(n, TITLE))
@@ -120,6 +133,48 @@ export async function fresh(b, c) {
     )
       return;
   }
+}
+
+/**
+ * §3.3.273: race 2 brings the first crate, whose cards are always enough for the ride's second star, and the same
+ * page fits it: four taps from the results to a tougher ride, and Next race is still the card's main button.
+ */
+async function firstCrate(b, c) {
+  const name = 'new player 2: the crate';
+  await c.armResults();
+  const cash = () => b.evaluate('__game.save.cash');
+  if (!(await c.reach(`${name} on the card`, `!!document.querySelector('#results .labbox.got button')?.offsetParent`)))
+    return false;
+  await c.fact(
+    `${name}: the next race is still the main button`,
+    `!!document.querySelector('#results .again.primary, #results button.again')`,
+  );
+  if (!(await c.press(`${name}: opened`, '#results .labbox.got button'))) return false;
+  // the department's sign, the first time in
+  if (!(await c.reach(`${name}: the sign`, `!!${PAGE}?.querySelector('.signgo')`))) return false;
+  if (!(await c.press(`${name}: in`, '.signgo', PAGE))) return false;
+  if (!(await c.reach(`${name}: three to pick from`, `document.querySelectorAll('.boxes [data-pick]').length === 3`)))
+    return false;
+  if (!(await c.press(`${name}: the cards`, '.boxes [data-pick="0"]'))) return false;
+  if (!(await c.reach(`${name}: a star to fit`, `!!document.querySelector('.boxes .boxfit')?.offsetParent`)))
+    return false;
+  const was = await cash();
+  if (!(await c.press(`${name}: fitted`, '.boxes .boxfit'))) return false;
+  await c.reach(
+    `${name}: star 2 is on`,
+    `__game.save.lab.mods?.stars?.r0 === 2 && !document.querySelector('.boxes .boxfit')`,
+  );
+  c.mark(`${name}: for $250`, was - (await cash()) === 250, `$${was} before`);
+  await c.press(`${name}: back`, '.back', PAGE);
+  return c.reach(`${name}: closed`, `!(${PAGE})`);
+}
+
+/** And the next race is ridden with it. */
+async function starCounts(b, c) {
+  if (!(await c.reach('new player 3: on the road', BOOTED))) return false;
+  const taken = await b.evaluate('__game.world.riders.find((r) => r.isPlayer)?.taken');
+  c.mark('new player 3: the star takes the edge off a blow', taken < 1e6, `taken ${taken}`);
+  return true;
 }
 
 /** §3.3.145: the start card, up with its widest line (Russian, src/i18n/ru.ts steerNowKeys), in the page as it is sized now: its box, the

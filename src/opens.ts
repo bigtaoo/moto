@@ -9,6 +9,10 @@
 // §3.3.212: the day's tasks come with race 1 (nothing else did) and the flea market with race 21, between the
 // ramp-up's last systems and the gear store: something new in each of the first twelve races, within the hour after.
 //
+// §3.3.273: the lobby and the mod bay came with race 4, and more than half of those who finished race 2 were gone by
+// then. Both are open from race 2, where the first crate has the cards for a star; the book took the place of what
+// used to be new in race 5.
+//
 // The races counted are cup races finished (`save.races`), which a rebuild keeps.
 
 import type { Save } from './meta';
@@ -18,20 +22,25 @@ import type { DeptId } from './lab/core/dept';
 export const OPEN_AT = {
   daily: 1,
   rides: 3,
+  book: 5,
   shift: 7,
   looks: 9,
   pit: 10,
   launch: 11,
   week: 12,
   free: 16,
-  book: 18,
   track: 20,
   events: 22,
 } as const;
 
 /** From here on the title's More button is the lab's lobby (src/view/lab/lobbyPage.ts): not before, a new
- *  player's first races are results and the next race, and nothing in between. */
-export const LOBBY_AT = 4;
+ *  player's first race is its results and the next race, and nothing in between. */
+export const LOBBY_AT = 2;
+
+/** A career with this many races behind it when the lab first came is older than the lab: it is eased into it
+ *  (src/lab/core/build.ts) and has news to read (src/lab/lobby/rules.ts). A count of its own (§3.3.273): the doors
+ *  opening earlier made nobody's career older. */
+export const OLD_FROM = 4;
 
 /** Whether the More button is the lab's door for this save. */
 export const labOpen = (save: Pick<Save, 'races'>): boolean => save.races >= LOBBY_AT;
@@ -42,7 +51,7 @@ export const DEPT_AT: Partial<Record<DeptId, number>> = {
   box: 2,
   lobby: LOBBY_AT,
   archive: 4,
-  mods: 4,
+  mods: 2,
   research: 6,
   sponsor: 8,
   crew: 14,

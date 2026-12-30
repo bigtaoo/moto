@@ -47,7 +47,7 @@ button.oddsgo { display: block; min-height: 44px; margin: 4px auto 0; padding: 0
 .fresh .boxthing:nth-child(3) { animation-delay: 500ms; }
 @keyframes boxrise { from { visibility: hidden; opacity: 0; transform: translateY(-26px) scale(0.7); } }
 .boxall { justify-self: center; min-height: 44px; padding-inline: 18px; font-size: 14px; }
-button.boxnext { min-height: 48px; margin: 0 0 5px; padding-block: 8px; font-size: 20px; }
+button.boxnext, button.boxfit { min-height: 48px; margin: 0 0 5px; padding-block: 8px; font-size: 20px; }
 
 .boxway { display: grid; gap: 6px; text-align: center; }
 .boxway .boxbar { width: 100%; height: 14px; box-sizing: border-box; border-radius: 7px; }
@@ -76,7 +76,7 @@ button.boxnext { min-height: 48px; margin: 0 0 5px; padding-block: 8px; font-siz
 @media (orientation: landscape) and (max-height: 400px) {
   /* the crate beside its things */
   .boxes:has(> .boxhead) { grid-template-columns: 128px minmax(0, 1fr); gap: 6px 12px; align-items: center; }
-  .boxes > .boxhead { grid-row: 1 / span 2; }
+  .boxes > .boxhead { grid-row: 1 / span 3; }
   .boxes > :not(.boxhead) { grid-column: 2; }
   .boxhead > b { font-size: 14px; }
   .boxes > .boxhead > p { font-size: 13px; }
@@ -84,7 +84,7 @@ button.boxnext { min-height: 48px; margin: 0 0 5px; padding-block: 8px; font-siz
   .boxthings > :is(.opt, .got:not(:only-child)) { min-height: 0; padding: 4px 6px; gap: 0; }
   .boxthings > :is(.opt, .got:not(:only-child)) > .boxart { height: 28px; }
   .boxsay > b { font-size: 16px; }
-  button.boxnext { min-height: 44px; padding-block: 4px; font-size: 17px; }
+  button.boxnext, button.boxfit { min-height: 44px; padding-block: 4px; font-size: 17px; }
   .boxes > p.boxhow { margin: 0; }
   .boxfrom > li { padding: 0; border: 0; line-height: 1.2; }
   .boxfrom i.crate { margin-block: 12px 0; }

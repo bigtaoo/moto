@@ -58,13 +58,13 @@ export interface Deal {
   /** Everything with a star for them to go to, each as likely as the next. */
   open: readonly CardId[];
 }
-export function dealt(save: Save, b: Pick<Bay, 'dry' | 'arm'>, kind: BoxKind, crew: readonly CardId[]): Deal {
+export function dealt(save: Save, b: Pick<Bay, 'dry' | 'arm' | 'no'>, kind: BoxKind, crew: readonly CardId[]): Deal {
   const ride = rideCard(save);
   const arm = save.carry ?? b.arm;
   const w = arm ? WEAPONS.indexOf(arm) : -1;
   return {
-    // owed until the ride in use can take them
-    owed: kind === 'paper' && b.dry >= PITY - 1 && takes(save, ride) ? ride : null,
+    // owed until the ride in use can take them. §3.3.273: and in the first crate ever, which is a star for it
+    owed: kind === 'paper' && (b.no === 0 || b.dry >= PITY - 1) && takes(save, ride) ? ride : null,
     mine: w >= 0 ? [`w${w}`, ride] : [ride],
     open: [...pool(save), ...crew].filter((id) => takes(save, id)),
   };

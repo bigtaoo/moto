@@ -29,4 +29,7 @@ export const WORDS: Record<BoxKey, string> = {
   quality: '장비 등급',
   eachSlot: '부위 {n}곳: 각각 {p}',
   eachSet: '세트 {n}종: 각각 {p}',
+  // §3.3.273
+  rideFit: '별 {n} 장착 완료. 이제 탈것이 더 잘 버팁니다.',
+  armFit: '별 {n} 장착 완료. 이제 더 세게 때립니다.',
 };

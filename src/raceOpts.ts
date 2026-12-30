@@ -18,8 +18,9 @@ import type { OverScreens } from './app/overScreens';
 /** The most heat a bribed race can reach (LAW.HEAT): T07 made it none, so every fine is the no-star one and the buggies never come sooner or keener for a fight. */
 export const PIT_HEAT = 0;
 
-/** Races before the crash lab counts for anything: they are the tutorial's. */
-export const LAB_FROM = 4;
+/** Races before the crash lab counts for anything: they are the tutorial's. §3.3.273: 4 before; the star a new player
+ *  fits after race 2 is ridden with in race 3. */
+export const LAB_FROM = 2;
 
 /** What the crash lab puts into a race of the career (G03): the player's numbers and the rivals' class. */
 export type LabBlock = Pick<WorldOpts, 'build' | 'cls' | 'arms' | 'mate'>;

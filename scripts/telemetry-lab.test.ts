@@ -71,7 +71,7 @@ describe('the lab over many sessions', () => {
     expect(all.events.get('open research')).toEqual({ times: 3, sessions: 2, players: 1 });
     expect(all.events.get('res_buy')).toEqual({ times: 1, sessions: 1, players: 1 });
     const text = labReport([player, twin, rookie, old]).join('\n');
-    expect(text).toContain('lab: opened by 1 of the 1 players with 4 races or more (2 sessions), median power');
+    expect(text).toContain('lab: opened by 1 of the 1 players with 2 races or more (2 sessions), median power');
     expect(text).toMatch(/research\.buy\s+cash -900\s+data -30/);
     expect(text).toContain('1 race(s) went without the rules');
     expect(labReport([rookie, old])).toEqual([]);

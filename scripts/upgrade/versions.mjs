@@ -30,7 +30,7 @@ export const R65 = {
   may: [STEP, /^mon\.paid$/],
 };
 
-/** The new version's own table, and the web page's. */
+/** The new version's own table. */
 export const NOW_OPEN = {
   daily: 1,
   rides: 3,
@@ -40,7 +40,7 @@ export const NOW_OPEN = {
   launch: 11,
   week: 12,
   free: 16,
-  book: 18,
+  book: 5, // §3.3.273: race 5 was left with nothing new once the first star moved up to race 2
   track: 20,
   events: 22,
 };
@@ -50,7 +50,7 @@ export const WEB = {
   name: 'the web version',
   lab: true,
   saves: 'saveVersions.web.json',
-  open: NOW_OPEN,
+  open: { ...NOW_OPEN, book: 18 },
   // what the new version writes down besides: orders by number, and the looks an older version would forget
   may: [/^mon\.paid$/, /^lab\.owned(\..*)?$/],
 };

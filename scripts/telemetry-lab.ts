@@ -128,7 +128,7 @@ export interface LabAll {
   /** Sessions a page of the lab was opened in, and the players behind them. */
   sessions: number;
   players: number;
-  /** Players who could have: the lab is there from the fourth race on (LOBBY_AT, src/opens.ts). */
+  /** Players who could have: the lab is there from the second race on (LOBBY_AT, src/opens.ts; the fourth before §3.3.273). */
   could: number;
   events: Map<string, Tally>;
   purse: Record<string, Purse>;
@@ -137,7 +137,7 @@ export interface LabAll {
 /** §3.3.219: opened, not paid by. `wallet` and the levels come to everyone who rides, so counting any event of
  *  the lab's put players in it who had never seen a page. */
 const used = (s: Session): boolean => s.evs.some((e) => e.e === 'lab_open');
-const LAB_AT = 4;
+const LAB_AT = 2;
 const players = (ss: Session[]): number => new Set(ss.map((s) => s.uid ?? s.sid)).size;
 
 /** Its events over every session, and how many of the players who could have been inside were. */

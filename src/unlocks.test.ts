@@ -18,7 +18,7 @@ const after = (races: number) => {
 
 describe('what a race opened', () => {
   it('opens nothing on most races', () => {
-    const s = after(5);
+    const s = after(4);
     expect(newsOf(s, shelf(s))).toEqual([]);
     const late = after(40);
     expect(newsOf(late, shelf(late))).toEqual([]);
@@ -35,13 +35,13 @@ describe('what a race opened', () => {
     expect(seen).toEqual([
       'daily',
       'rides',
+      'book',
       'shift',
       'looks',
       'pit',
       'launch',
       'week',
       'free',
-      'book',
       'track',
       'events',
     ]);
@@ -53,13 +53,13 @@ describe('what a race opened', () => {
     const gates: Record<(typeof SYSTEMS)[number], number> = {
       daily: 1,
       rides: 3,
+      book: 5,
       shift: 7,
       looks: 9,
       pit: 10,
       launch: 11,
       week: 12,
       free: 16,
-      book: 18,
       track: 20,
       events: 22,
     };
@@ -78,14 +78,14 @@ describe('what a race opened', () => {
     }
   });
 
-  it('opens the lab at four races, and its departments one by one', () => {
-    expect(labOpen(after(3))).toBe(false);
-    expect(labOpen(after(4))).toBe(true);
+  it('opens the lab at two races, and its departments one by one', () => {
+    expect(labOpen(after(1))).toBe(false);
+    expect(labOpen(after(2))).toBe(true);
     expect(DEPT_AT).toEqual({
       box: 2,
-      lobby: 4,
+      lobby: 2,
       archive: 4,
-      mods: 4,
+      mods: 2,
       research: 6,
       sponsor: 8,
       crew: 14,
@@ -159,7 +159,7 @@ describe('the lab’s doors (G09)', () => {
     expect([Math.min(...at), Math.max(...at)]).toEqual([2, 60]);
   });
 
-  it('stand behind the More button from race 4', () => {
+  it('stand behind the More button from race 2', () => {
     expect(labOpen({ races: LOBBY_AT - 1 })).toBe(false);
     expect(labOpen({ races: LOBBY_AT })).toBe(true);
   });

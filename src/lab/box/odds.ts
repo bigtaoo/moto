@@ -26,7 +26,7 @@ export interface Odds {
 }
 
 /** The bay as the next crate finds it: the one on the bench has been emptied. */
-const next = (save: Save, b: Bay): Bay => (b.out ? { ...b, dry: dryAfter(save, b, b.out) } : b);
+const next = (save: Save, b: Bay): Bay => (b.out ? { ...b, no: b.no + 1, dry: dryAfter(save, b, b.out) } : b);
 
 /** What a crate of `kind` has in it, now. */
 export function oddsOf(save: Save, b: Bay, kind: BoxKind, env: Env): Odds {
@@ -65,5 +65,6 @@ export function whoseOdds(save: Save, b: Bay, kind: BoxKind, env: Env): { id: Ca
 /** In how many cardboard crates at the latest the ride in use has its cards; null when it needs none. */
 export function owedIn(save: Save, b: Bay, env: Env): number | null {
   if (!env.cards || !takes(save, rideCard(save))) return null;
-  return Math.max(1, PITY - next(save, b).dry);
+  const { no, dry } = next(save, b);
+  return no === 0 ? 1 : Math.max(1, PITY - dry);
 }

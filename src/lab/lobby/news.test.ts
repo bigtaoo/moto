@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseSave, type Save } from '../../meta';
 import { NEWS_N, newsRead, newsWaits, readNews } from '../core/doors';
 import { hasPart, part } from '../core/state';
-import { LOBBY_AT } from '../../opens';
+import { LOBBY_AT, OLD_FROM } from '../../opens';
 import { rules } from './rules';
 
 /** A career of `races`, `played` of them before the lab, that has just been in the lobby for the first time. */
@@ -20,12 +20,12 @@ const withNews = (news: unknown): Save => parseSave(JSON.stringify({ v: 7, races
 describe('the news dot', () => {
   it('is on for a career older than the lab', () => {
     expect(newsWaits(career(120, 120))).toBe(true);
-    expect(newsWaits(career(LOBBY_AT, LOBBY_AT))).toBe(true);
+    expect(newsWaits(career(OLD_FROM, OLD_FROM))).toBe(true);
   });
 
   it('is off for a new player, and for one who had hardly begun', () => {
     expect(newsWaits(career(LOBBY_AT, 0))).toBe(false);
-    expect(newsWaits(career(LOBBY_AT, LOBBY_AT - 1))).toBe(false);
+    expect(newsWaits(career(OLD_FROM, OLD_FROM - 1))).toBe(false);
   });
 
   it('is on for that player too when the next version comes', () => {

@@ -5,7 +5,7 @@ import { parseSave, type Save } from '../../meta';
 import { type BoxKind, type CardId, coreOf, part } from '../core/state';
 import { unpack } from '../gear/piece';
 import { SETS, SLOTS } from '../gear/table';
-import { MOST_STARS } from '../mods/stars';
+import { MOST_STARS, STAR_CARDS } from '../mods/stars';
 import { type Bay, bayOf, type Thing } from './bay';
 import { draw, type Env, pool, rideCard } from './draw';
 import { oddsOf, owedIn, whoseOdds } from './odds';
@@ -19,8 +19,10 @@ const near = (p: number, n: number): number => 5 * Math.sqrt((p * (1 - p)) / n) 
 const fill = (s: Save, ids: readonly CardId[]): void => {
   part(s, 'mods').stars = Object.fromEntries(ids.map((id) => [id, MOST_STARS]));
 };
+/** One crate behind it: the first there is goes by a rule of its own (§3.3.273). */
 const career = (f: (s: Save, b: Bay) => void = () => {}): Save => {
   const s = parseSave(null);
+  bayOf(s).no = 1;
   f(s, bayOf(s));
   return s;
 };
@@ -29,6 +31,7 @@ const ALL: Env = { cards: true, extra: 2, gear: true, crew: ['m0', 'm3', 'm5'] }
 
 const CAREERS: [string, Save, Env][] = [
   ['a new one', career(), OPEN],
+  ['one that has opened none', career((_, b) => (b.no = 0)), OPEN],
   ['one with the mod bay shut', career(), { cards: false, extra: 0 }],
   ['one with the weapon it last rode with', career((_, b) => (b.arm = 'cone')), OPEN],
   [
@@ -69,7 +72,9 @@ const CAREERS: [string, Save, Env][] = [
 /** `N` next crates of `kind`, as many careers alike but for the seed. */
 function opened(s: Save, kind: BoxKind, env: Env): Thing[][] {
   const b = bayOf(s);
-  return Array.from({ length: N }, (_, i) => draw(s, { ...b, seed: 1000 + i * 7919, no: i % 50 }, kind, env));
+  return Array.from({ length: N }, (_, i) =>
+    draw(s, { ...b, seed: 1000 + i * 7919, no: b.no && 1 + (i % 50) }, kind, env),
+  );
 }
 const share = (all: Thing[][], ok: (t: Thing) => boolean): number => all.filter((x) => x.some(ok)).length / all.length;
 
@@ -142,6 +147,24 @@ describe('the ride in use', () => {
       return until(s);
     });
     expect(Math.max(...waits)).toBe(PITY);
+  });
+
+  it('has the first crate ever, and no more than that for it (§3.3.273)', () => {
+    let second = 0;
+    for (let seed = 0; seed < 300; seed++) {
+      const s = career((x, b) => {
+        Object.assign(b, { seed, no: 0 });
+        b.have.paper = 2;
+        x.garage.owned = [0, 1, 2, 3, 4, 5];
+      });
+      const got = () => bench(s, OPEN)?.out.things.find((t) => t.is === 'cards');
+      expect(owedIn(s, bayOf(s), OPEN)).toBe(1);
+      expect(got()).toMatchObject({ id: rideCard(s), n: STAR_CARDS[0] }); // and enough of them for its star
+      take(s, 1);
+      expect(owedIn(s, bayOf(s), OPEN)).toBe(PITY);
+      if (got()?.id === rideCard(s)) second++;
+    }
+    expect(second).toBeLessThan(200);
   });
 
   it('is owed as many crates less as have been opened, the one on the bench too', () => {

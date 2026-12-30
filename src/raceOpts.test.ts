@@ -82,7 +82,7 @@ describe('§3.3.209: a race built without the lab rules', () => {
     expect(bare(save, { ...c, chase: true })).toBe(true);
     expect(bare(save, { ...c, daily: true })).toBe(false);
     expect(bare(save, { ...c, free: { div: 0, tier: 0, stake: 0 } })).toBe(false);
-    expect(bare(parseSave(JSON.stringify({ v: 7, races: 3 })), c)).toBe(false);
+    expect(bare(parseSave(JSON.stringify({ v: 7, races: 1 })), c)).toBe(false);
   });
 
   it('has no examiner, so the licence office does not mark a race that was not its exam', () => {

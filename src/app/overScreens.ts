@@ -113,7 +113,7 @@ export class OverScreens {
 
   /** §3.3.209: what a race has to wait for before it is built; null when there is nothing. X02: every kind of race
    *  the lab settles comes through here, also one its numbers do not count in (`side`): without the rules it would pay
-   *  its base only. Races 2 and 3, which only the crate bay settles, do not wait: they have the race to fetch in. */
+   *  its base only. Race 2, which only the crate bay settles, does not wait: it has the race to fetch in. */
   rules(side = false): Promise<void> | null {
     const save = this.c.save();
     if (labHook.block || save.races < LAB_FROM) return null;

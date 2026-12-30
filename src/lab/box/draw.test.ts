@@ -152,7 +152,7 @@ describe('whose cards', () => {
     for (let seed = 0; seed < 4000; seed++) {
       const s = at(seed);
       s.garage.owned = [0, 1, 2, 3, 4, 5];
-      bayOf(s).arm = 'cone';
+      Object.assign(bayOf(s), { arm: 'cone', no: 1 }); // the first crate ever is the ride's (§3.3.273)
       const id = cards(draw(s, bayOf(s), 'paper', OPEN));
       n++;
       if (id === rideCard(s)) ride++;

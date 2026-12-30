@@ -150,7 +150,8 @@ async function sound(b, c) {
 }
 
 /** In the page: the words that lie under a scroll bar. Firefox lays a thin bar over the last 6 px of what scrolls,
- * where Chrome sets the words aside for its own (§3.3.263). */
+ * where Chrome sets the words aside for its own (§3.3.263). A tenth of a pixel is let go: words set flush against the
+ * bar came out 0.00003 px over it (§3.3.273). */
 function underBar(top) {
   const under = [];
   for (const box of top.querySelectorAll('*')) {
@@ -161,7 +162,8 @@ function underBar(top) {
       const range = document.createRange();
       range.selectNodeContents(n);
       const r = n.data.trim() && range.getBoundingClientRect();
-      if (r?.width && r.right > edge) under.push(`"${n.data.trim().slice(0, 24)}" ${(r.right - edge).toFixed(1)}`);
+      if (r?.width && r.right > edge + 0.1)
+        under.push(`"${n.data.trim().slice(0, 24)}" ${(r.right - edge).toFixed(1)}`);
     }
   }
   return under;

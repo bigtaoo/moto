@@ -6,16 +6,21 @@
 import '../../style.box.css';
 import { gameNow } from '../../clock';
 import { cue } from '../../cues';
+import { money } from '../../i18n';
 import { loadWords, wordsOf } from '../../i18n/lab';
 import type { BoxKey } from '../../i18n/lab/box/en.box';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
+import type { ModsKey } from '../../i18n/lab/mods/en.mods';
 import { bayOf, type Out } from '../../lab/box/bay';
 import { envOf, worth } from '../../lab/box/draw';
 import { bench, collect, progress, take, waiting } from '../../lab/box/rules';
 import { EVERY } from '../../lab/box/table';
 import type { Host } from '../../lab/core/dept';
-import type { BoxKind } from '../../lab/core/state';
+import { lab } from '../../lab/core/run';
+import type { BoxKind, CardId } from '../../lab/core/state';
 import type { Purse } from '../../lab/core/wallet';
+import { costOf, raisable, raise } from '../../lab/mods/rules';
+import { starsOf } from '../../lab/mods/stars';
 import { load } from '../../lazy';
 import type { Save } from '../../meta';
 import { drawn } from '../drawn';
@@ -110,20 +115,43 @@ export function open(host: Host): void {
     soon(() => kept(kind, paid));
   }
 
-  function kept(kind: BoxKind, paid: Purse[]): void {
+  /** What a purse just brought the cards for: its next star, if there is the cash for it as well (§3.3.273). */
+  const ripe = (paid: Purse[]): CardId | undefined =>
+    lab.open(save, 'mods', gameNow())
+      ? paid.flatMap((p) => Object.keys(p.cards ?? {}) as CardId[]).find((id) => raisable(save, id))
+      : undefined;
+
+  /** `said`: the line in the place of "Yours now:", once a star is on. */
+  function kept(kind: BoxKind, paid: Purse[], said = w('got')): void {
     if (!body) return;
     const left = waiting(save);
-    const html = `${head(kind, 'open', w('got'))}<div class="boxthings">${paid
+    const id = ripe(paid);
+    const to = id ? starsOf(save, id) + 1 : 0;
+    const fits = id
+      ? `<button class="primary boxfit">${icon('star')} ${wordsOf<ModsKey>('mods')('raise', { n: to })} · ${money(costOf(id, to).cash ?? 0)}</button>`
+      : '';
+    // one big button to a page: the next crate waits its turn
+    const on = left ? `<button class="${id ? 'x2' : 'primary'} boxnext">${w('next', { n: left })}</button>` : way();
+    const html = `${head(kind, 'open', said)}<div class="boxthings">${paid
       .map((p) => `<div class="boxthing got">${thingHtml(save, p, true)}</div>`)
-      .join('')}</div>${left ? `<button class="primary boxnext">${w('next', { n: left })}</button>` : way()}`;
+      .join('')}</div>${fits}${on}`;
     back();
     let was: HTMLElement | null = null;
     void paint(html, false, () => {
+      const fit = body.querySelector<HTMLButtonElement>('.boxfit');
       const next = body.querySelector<HTMLButtonElement>('.boxnext');
-      if (!next || next === was) return;
-      was = next;
-      tap(next, show);
-      drawn(next);
+      if (next) tap(next, show);
+      if (fit && id)
+        tap(fit, () => {
+          if (!raise(save, id)) return;
+          host.changed();
+          cue('coin');
+          soon(() => kept(kind, paid, w(id[0] === 'r' ? 'rideFit' : 'armFit', { n: to })));
+        });
+      const first = id ? fit : next;
+      if (!first || first === was) return;
+      was = first;
+      drawn(first);
     });
   }
 

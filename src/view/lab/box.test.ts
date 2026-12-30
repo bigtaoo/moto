@@ -93,7 +93,7 @@ vi.stubGlobal('document', { createElement: () => new El(), getElementById: () =>
 const { bayOf } = await import('../../lab/box/bay');
 const { open } = await import('./boxPage');
 const { row } = await import('./boxRow');
-await Promise.all([loadWords('box'), loadWords('core'), loadWords('lobby'), loadLate()]);
+await Promise.all([loadWords('box'), loadWords('mods'), loadWords('core'), loadWords('lobby'), loadLate()]);
 
 const flush = () => new Promise((r) => setTimeout(r));
 /** A save past its first races with `paper` crates waiting. */
@@ -118,6 +118,7 @@ const tap = (sel: string, n = 0): void => {
 const count = (sel: string): number => body.querySelectorAll(sel).length;
 
 beforeEach(() => {
+  vi.restoreAllMocks();
   h.events.length = 0;
   h.opened.length = 0;
   h.ready = true;
@@ -186,6 +187,53 @@ describe('the crates’ page', () => {
     expect(body.innerHTML).not.toContain('A cone');
     await flush();
     expect(body.querySelectorAll('[data-pick]')[0].innerHTML).toContain('A cone');
+  });
+});
+
+describe('the star a crate brought the cards for (§3.3.273)', () => {
+  /** A new player on the card of race 2, the crate's first cards taken. */
+  const first = (more: object = {}, paper = 1): Save => {
+    const s = parseSave(JSON.stringify({ v: 7, races: 2, cash: 2600, lab: { core: { played: 0 } }, ...more }));
+    bayOf(s).have.paper = paper;
+    page(s);
+    tap('[data-pick]', 0);
+    return s;
+  };
+  const stars = (s: Save): unknown => (s.lab.mods as { stars?: object } | undefined)?.stars;
+
+  it('is fitted there with one tap, for its cards and $250', () => {
+    vi.spyOn(lab, 'open').mockReturnValue(true);
+    const s = first();
+    expect(coreOf(s).cards).toEqual({ r0: 4 });
+    expect(body.innerHTML).toContain('Fit star 2');
+    expect([count('.primary'), count('.boxnext')]).toEqual([1, 0]);
+    const was = stored;
+    tap('.boxfit');
+    expect([s.cash, stars(s), stored]).toEqual([2350, { r0: 2 }, was + 1]);
+    expect(coreOf(s).cards.r0 ?? 0).toBe(0);
+    expect(body.innerHTML).toContain('Star 2 is on. Your ride takes hits better now.');
+    expect(count('button')).toBe(0); // the third star is twenty cards away
+  });
+
+  it('comes before the next crate, which can still be opened without it', () => {
+    vi.spyOn(lab, 'open').mockReturnValue(true);
+    const s = first({}, 2);
+    expect(body.querySelectorAll('.primary').map((b) => b.cls)).toEqual(['primary boxfit']);
+    tap('.boxfit');
+    expect(body.querySelectorAll('.primary').map((b) => b.cls)).toEqual(['primary boxnext']);
+    tap('.boxnext');
+    expect([count('[data-pick]'), stars(s)]).toEqual([3, { r0: 2 }]);
+  });
+
+  it('is not offered without the cash, nor while the mod bay is shut', () => {
+    const open = vi.spyOn(lab, 'open').mockReturnValue(true);
+    first({ cash: 200 });
+    expect(count('.boxfit')).toBe(0);
+    first();
+    expect(count('.boxfit')).toBe(1);
+    open.mockReturnValue(false);
+    first();
+    expect(count('.boxfit')).toBe(0);
   });
 });
 

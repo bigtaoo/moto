@@ -1,4 +1,5 @@
-// The fourth race's results card (§3.3.210): the race that opens two departments and pays several levels at once.
+// The fourth race's results card (§3.3.210): the race that opens the archive (and, up to
+// §3.3.273, the mod bay with it) and pays several levels at once.
 // Three pictures of it: at rest, with an achievement's banner up, with a system's banner up. Bad when
 //  - `rows`: on a phone held upright the lab's rows do not all end on the first screen;
 //  - `gifts`: what the levels gave takes more than one line while its plate is closed;

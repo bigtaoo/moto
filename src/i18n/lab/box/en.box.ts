@@ -29,6 +29,9 @@ export const WORDS = {
   quality: 'Gear quality',
   eachSlot: 'Each of the {n} slots: {p}',
   eachSet: 'Each of the {n} sets: {p}',
+  // §3.3.273
+  rideFit: 'Star {n} is on. Your ride takes hits better now.',
+  armFit: 'Star {n} is on. It hits harder now.',
 };
 
 export type BoxKey = keyof typeof WORDS;

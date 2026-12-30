@@ -6,6 +6,7 @@
 
 import { gameNow } from '../../clock';
 import type { Save } from '../../meta';
+import { OLD_FROM } from '../../opens';
 import { LAB_FROM, type LabBlock, type RaceIn } from '../../raceOpts';
 import { sitting } from '../../rebirthRule';
 import { capped, type Knacks, PLAIN, RIDE_PERKS, through, type Build } from '../../sim/build';
@@ -144,7 +145,7 @@ export const EASING = 24;
 export function raceClass(lab: Lab, save: Save): number | undefined {
   const { played } = coreOf(save);
   if (sitting(save)) return classOf(save);
-  if (played >= LAB_FROM && save.races - played < SETTLING) return undefined;
+  if (played >= OLD_FROM && save.races - played < SETTLING) return undefined;
   if (lab.shell('licence')) return heldBack(save) ? metClass(lab, save) : classOf(save);
   return lab.shell('research') ? 0 : undefined;
 }
@@ -199,7 +200,7 @@ const full = (save: Save, cls: number, tier: number): number =>
 export function eased(save: Save, cls: number, tier: number): number {
   const { played } = coreOf(save);
   const n = Math.max(0, save.races - played - SETTLING) + 1;
-  if (played < LAB_FROM || n >= EASING) return 1;
+  if (played < OLD_FROM || n >= EASING) return 1;
   return (full(save, cls, tier) / 1000) ** (n / EASING - 1);
 }
 

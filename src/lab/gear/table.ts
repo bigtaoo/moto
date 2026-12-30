@@ -98,8 +98,8 @@ export const LINES = [
 export type LineId = (typeof LINES)[number]['id'];
 
 /** Rolling one line again, at the player's class price; each time on the same piece it costs this much more. */
-export const REROLL = 900;
-export const REROLL_GROWS = 1.25;
+export const REROLL = 800;
+export const REROLL_GROWS = 1.4;
 
 // ---- where it comes from and where it goes
 

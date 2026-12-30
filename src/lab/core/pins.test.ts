@@ -42,7 +42,9 @@ describe('the seeded numbers', () => {
     const all = upTo(60, (no) =>
       (['paper', 'iron', 'safe'] as const).map((k) => draw(at(1), { seed: 77, no, dry: 0, arm: null } as Bay, k, env)),
     );
-    expect(mark(all)).toBe(182268159);
+    // §3.3.273, on purpose: the first cardboard crate ever has the cards of the ride in use. It was 182268159; the
+    // other 179 crates are what they were (checked against the old code).
+    expect(mark(all)).toBe(1620802114);
   });
 
   it('give the market what it gave', () => {
@@ -74,8 +76,9 @@ describe('the seeded numbers', () => {
 describe('the prices that grow', () => {
   it('are what they were', () => {
     const cls = upTo(7, (c) => at(c));
+    // §3.3.273, on purpose: a line's first roll is $800, each one after it 40% dearer. It was $900 and 25%.
     expect(upTo(6, (n) => rollPrice(cls[2], { washes: n * 4 } as Piece))).toEqual([
-      2925, 7141, 17434, 42564, 103917, 253703,
+      2600, 9988, 38371, 147404, 566268, 2175375,
     ]);
     expect(upTo(6, (n) => redrawCost(cls[2], { paid: n * 20 } as never))).toEqual([
       325, 5319, 87056, 1424800, 23319036, 94338506,
@@ -96,7 +99,8 @@ describe('the prices that grow', () => {
     ]);
     // §3.3.259, on purpose: new goods get 17% dearer each time in Legend, 15% everywhere else. It was 3155325516, and
     // still is with that one class put back to 15%.
-    expect(mark([all, upTo(400, (n) => basicCost(n + 1)), upTo(30, (n) => swapPrice(1234, n))])).toBe(432592946);
+    // §3.3.273, on purpose: rolling a line again, above. It was 432592946, and still is with that price put back.
+    expect(mark([all, upTo(400, (n) => basicCost(n + 1)), upTo(30, (n) => swapPrice(1234, n))])).toBe(3359688436);
   });
 });
 

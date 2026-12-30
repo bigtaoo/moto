@@ -51,7 +51,7 @@ const examButton = (save: Save): string =>
     ? `<button class="shift examgo has"><span>${icon('up')} ${t('rbTitle')}</span><small>${t('rbTitleTip')}</small></button>`
     : '';
 
-/** T06: the way to the More page, from race 4 the crash lab's lobby (G09); it names the system this race opened
+/** T06: the way to the More page, from race 2 the crash lab's lobby (G09); it names the system this race opened
  *  if that is in there, and carries a dot when something in there does (put on by src/view/titleCard.ts once the code that
  *  knows is there: the departments' and the book's). */
 function moreButton(save: Save): string {

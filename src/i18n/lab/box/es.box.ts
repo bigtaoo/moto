@@ -29,4 +29,7 @@ export const WORDS: Record<BoxKey, string> = {
   quality: 'Calidad del equipo',
   eachSlot: 'Cada uno de los {n} huecos: {p}',
   eachSet: 'Cada uno de los {n} conjuntos: {p}',
+  // §3.3.273
+  rideFit: 'Estrella {n} puesta. Tu vehículo aguanta mejor los golpes.',
+  armFit: 'Estrella {n} puesta. Ahora pega más fuerte.',
 };

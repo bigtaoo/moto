@@ -49,6 +49,8 @@ it('shows every chance there is, and none that is made up', () => {
 
 it('says how far off the ride’s cards are at the most, and that they are next once they are', () => {
   const s = career();
+  expect(oddsHtml(s, NOW)).toContain('Your next cardboard crate is sure'); // §3.3.273: the first there is
+  bayOf(s).no = 1;
   expect(owedIn(s, bayOf(s), envOf(s, NOW))).toBe(PITY);
   expect(oddsHtml(s, NOW)).toContain(`the next ${PITY} cardboard crates`);
   bayOf(s).dry = PITY - 1;

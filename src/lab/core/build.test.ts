@@ -9,6 +9,7 @@ vi.mock('../../funnel', () => ({ event: () => {} }));
 const { capped, PLAIN } = await import('../../sim/build');
 const { CLASSES } = await import('../../sim/classes');
 const { LAB_FROM, labHook, raceOpts } = await import('../../raceOpts');
+const { OLD_FROM } = await import('../../opens');
 const { blockOf, EASING, felt, foeNow, foeOf, raceClass, SETTLING, steep, toBuild, total } = await import('./build');
 const { asked, power, powerOf, recommended } = await import('./power');
 const { gapOf, shortOf } = await import('./gap');
@@ -139,7 +140,7 @@ describe('a career older than the lab', () => {
 
   it('is asked for no more than the table when it is a new career', async () => {
     const l = await labOf(make('research', {}));
-    const s = old(LAB_FROM + SETTLING, { tier: 2 });
+    const s = old(OLD_FROM + SETTLING, { tier: 2 });
     expect([foeNow(s, raceClass(l, s), 2), asked(l, s)]).toEqual([foeOf(0, 2), recommended(0, 2)]);
   });
 
@@ -161,8 +162,8 @@ describe('a career older than the lab', () => {
 
   it('is not a new one, nor one that had hardly begun', async () => {
     const l = await labOf(make('research', {}));
-    for (const played of [0, LAB_FROM - 1])
-      expect(blockOf(l, old(LAB_FROM, { lab: { core: { played } } }), 0, 1)?.cls).toBe(0);
+    for (const played of [0, OLD_FROM - 1])
+      expect(blockOf(l, old(OLD_FROM, { lab: { core: { played } } }), 0, 1)?.cls).toBe(0);
   });
 });
 

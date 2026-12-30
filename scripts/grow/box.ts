@@ -10,7 +10,7 @@ const TAKES_CARDS = 0.6;
 
 interface Mine {
   toward: number;
-  /** Cardboard ones with cards in since one had the ride's in use. */
+  /** Cardboard ones with cards in since one had the ride's in use; the first of all has them (§3.3.273). */
   dry: number;
   opened: Record<Box, number>;
   seed: number;
@@ -25,7 +25,7 @@ export const box: Dept = {
     // the race that opens this counts as one below: a crate with the second, and one three races after it
     s.at.box = {
       toward: EVERY - 1,
-      dry: 0,
+      dry: PITY - 1,
       opened: { paper: 0, iron: 0, safe: 0 },
       seed: s.who.perDay,
     } satisfies Mine;

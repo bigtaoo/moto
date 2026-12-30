@@ -29,4 +29,7 @@ export const WORDS: Record<BoxKey, string> = {
   quality: '装备品质',
   eachSlot: '{n} 个位置，每个 {p}',
   eachSet: '{n} 套装备，每套 {p}',
+  // §3.3.273
+  rideFit: '第 {n} 颗星装好了，你的车更耐打了。',
+  armFit: '第 {n} 颗星装好了，打人更狠了。',
 };

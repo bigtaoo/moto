@@ -74,7 +74,7 @@ beforeEach(() => {
 });
 
 it('a player the lab does not count for yet waits for nothing, and asks for nothing', async () => {
-  const { o } = await over(3);
+  const { o } = await over(1);
   expect(o.rules()).toBeNull();
   expect(h.asks).toBe(0);
 });
@@ -175,6 +175,6 @@ it('above class D each start asks anew and waits its fill, and without them ther
 
 it('class D races without them as before, and nobody hears of a lab that is not open', async () => {
   expect((await over(60, 0)).o.short(() => {})).toBe(false);
-  expect((await over(3, 1)).o.short(() => {})).toBe(false);
+  expect((await over(1, 1)).o.short(() => {})).toBe(false);
   expect(note.said).toEqual([]);
 });

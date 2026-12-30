@@ -34,8 +34,8 @@ it('says who is on the road as a race begins (§3.3.219)', () => {
   const lab = { shell: () => true } as unknown as Lab;
   const at = (more: object, races = 200) =>
     startOf(lab, parseSave(JSON.stringify({ v: 7, races, lab: { core: { played: 0 } }, ...more })));
-  expect(at({}, 4)).toEqual({ foe_cls: 0, foe_x: 1, lab_races: 0 });
-  expect(at({ tier: 1 }, 31)).toEqual({ foe_cls: 0, foe_x: 1.13, lab_races: 27 });
+  expect(at({}, 2)).toEqual({ foe_cls: 0, foe_x: 1, lab_races: 0 });
+  expect(at({ tier: 1 }, 31)).toEqual({ foe_cls: 0, foe_x: 1.13, lab_races: 29 });
   expect(at({ reborn: 2, lab: { core: { played: 0 }, licence: { earned: 2 } } })).toMatchObject({
     foe_cls: 2,
     foe_x: 2.54,
