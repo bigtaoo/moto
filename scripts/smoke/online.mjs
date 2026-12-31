@@ -61,6 +61,12 @@ const SECS = `Number((${MP}.querySelector('.mpsecs') || {}).textContent)`;
 const PEOPLE = `${MP}.querySelectorAll('.mppeople li:not(.ai)').length`;
 const RESULTS = `!!document.querySelector('.overlay.mpres .mprow')`;
 const CASH = `JSON.parse(localStorage.getItem('dummy-brawl-v1')).cash`;
+const WHY = `(async () => JSON.stringify({
+  rows: [...document.querySelectorAll('.overlay.mpres .mprow')].map((r) => r.innerText.replace(/\\s+/g, ' ')),
+  cash: __game.save?.cash,
+  notice: document.querySelector('.overlay.blocker')?.innerText ?? null,
+  pen: ((q) => [q.held.length, q.pending.length])(await navigator.locks.query()),
+}))()`;
 const NO_SIDEWAYS = 'document.documentElement.scrollWidth <= innerWidth + 1';
 // §3.3.144: each side wears its own paint (src/shop.ts' PAINTS 1 and 2), and must see the other's in the race
 const HOST_SAVE = JSON.stringify({ ...JSON.parse(VETERAN), paint: { cur: 1, owned: [0, 1] } });
@@ -213,7 +219,9 @@ export async function online(b, c) {
       // them; ten seconds because on a busy machine that timer fires late (§3.3.264)
       for (const to = Date.now() + 10000; Date.now() < to && !((await x.evaluate(CASH)) > cash); ) await sleep(50);
       const now = await x.evaluate(CASH);
-      k.mark(`${who}: paid into its own save`, now > cash, `${cash} -> ${now}`);
+      // §3.3.276: and why not, when not: what the card says, what the page itself holds, whether it may write
+      const why = now > cash ? '' : ` (${await x.evaluate(WHY)})`;
+      k.mark(`${who}: paid into its own save`, now > cash, `${cash} -> ${now}${why}`);
       await k.fact(`${who}: back on the title under it`, `__game.state === 'title'`);
       // §3.3.255: the relay takes eight sockets from an address, so a race that kept its own would use them up
       await k.fact(`${who}: no connection left open`, '__sockets.every((s) => s.readyState > 1)');
