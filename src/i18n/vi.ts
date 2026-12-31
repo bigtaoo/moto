@@ -182,7 +182,7 @@ export const VI: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Đua tự do',
-  freeStake: 'Tiền cược',
+  freeStake: 'Phí',
   stopPick: 'Chặng tiếp theo',
   nextStop: 'Chặng tiếp theo',
   swap: 'Đổi',

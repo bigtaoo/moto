@@ -182,7 +182,7 @@ export const TH: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'แข่งอิสระ',
-  freeStake: 'เดิมพัน',
+  freeStake: 'ค่าสมัคร',
   stopPick: 'จุดต่อไป',
   nextStop: 'จุดต่อไป',
   swap: 'เปลี่ยน',

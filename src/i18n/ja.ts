@@ -182,7 +182,7 @@ export const JA: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'フリーレース',
-  freeStake: '賭け金',
+  freeStake: '参加費',
   stopPick: '次の開催地',
   nextStop: '次の開催地',
   swap: '変更',

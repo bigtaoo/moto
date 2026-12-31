@@ -182,7 +182,7 @@ export const TR: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Serbest yarış',
-  freeStake: 'Bahis',
+  freeStake: 'Ücret',
   stopPick: 'Sonraki durak',
   nextStop: 'Sonraki durak',
   swap: 'Değiştir',

@@ -182,7 +182,7 @@ export const ZH: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: '自由赛',
-  freeStake: '赌注',
+  freeStake: '报名费',
   stopPick: '下一站',
   nextStop: '下一站',
   swap: '更换',

@@ -182,7 +182,7 @@ export const PL: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Wyścig dowolny',
-  freeStake: 'Stawka',
+  freeStake: 'Wpisowe',
   stopPick: 'Następny przystanek',
   nextStop: 'Następny przystanek',
   swap: 'Zmień',

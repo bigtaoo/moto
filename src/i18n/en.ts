@@ -188,7 +188,7 @@ export const EN = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Free race',
-  freeStake: 'Stake',
+  freeStake: 'Entry fee',
   stopPick: 'Next stop',
   nextStop: 'Next stop',
   swap: 'Change',

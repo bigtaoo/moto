@@ -182,7 +182,7 @@ export const RU: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Свободный заезд',
-  freeStake: 'Ставка',
+  freeStake: 'Взнос',
   stopPick: 'Следующая остановка',
   nextStop: 'Следующая остановка',
   swap: 'Сменить',

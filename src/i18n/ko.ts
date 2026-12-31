@@ -183,7 +183,7 @@ export const KO: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: '자유 레이스',
-  freeStake: '판돈',
+  freeStake: '참가비',
   stopPick: '다음 무대',
   nextStop: '다음 무대',
   swap: '변경',

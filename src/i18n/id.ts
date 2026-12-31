@@ -182,7 +182,7 @@ export const ID: Table = {
 
   // 3.3.69: the free race (pick a track, back yourself) and where the next cup runs
   freeRace: 'Balapan bebas',
-  freeStake: 'Taruhan',
+  freeStake: 'Biaya',
   stopPick: 'Perhentian berikutnya',
   nextStop: 'Perhentian berikutnya',
   swap: 'Ganti',

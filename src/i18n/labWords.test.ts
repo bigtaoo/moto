@@ -8,6 +8,7 @@ type Words = Record<string, string>;
 const labs = import.meta.glob<Words>('./lab/*/*.ts', { import: 'WORDS', eager: true });
 const mains = import.meta.glob<Record<string, Words>>('./??.ts', { eager: true });
 const rides = import.meta.glob<Record<string, Words>>('./late/*.gear.ts', { eager: true });
+const lates = import.meta.glob<Record<string, Words>>('./late/*.late.ts', { eager: true });
 const main = (l: Lang): Words => mains[`./${l}.ts`][l.toUpperCase()];
 /** The ride words; English is the table the others are typed after, under a name of its own. */
 const ride = (l: Lang): Words => {
@@ -96,27 +97,45 @@ it('German says what the two odd words meant', () => {
 
 // §3.3.275: Playgama takes no simulated gambling, and a bet with the game's own cash counts (its rule 4.1.11). The rally
 // asks a fee and pays a bonus, in every language. `runCash` in French is "Gains": only the words of a wager are here.
+const WAGER: Record<Lang, RegExp> = {
+  de: /wett|einsatz/i,
+  en: /\bbets?\b|betting|stake|wager|gambl/i,
+  es: /apuest|apost/i,
+  fr: /\bpar(i|is|ie|ies|ier|iez)\b|\bmises?\b/i,
+  id: /taruh|\bpasang\b/i,
+  it: /scomm|\bposta\b|\bpunta su\b/i,
+  ja: /賭|配当/,
+  ko: /베팅|배팅|(?<!끝)내기|판돈|도박|에게? 걸기|배당/,
+  pl: /zakład|stawk|postaw/i,
+  pt: /apost/i,
+  ru: /ставк|(?<!\p{L})(ставь|пари)(?!\p{L})/iu,
+  th: /พนัน|เดิมพัน/,
+  tr: /bahi?s|kendine oyna/i,
+  vi: /cược/i,
+  zh: /赌|押|下注|加注|赔率/,
+};
+/** The strings of a table that speak of a bet, as `key: text`. */
+const bets = (l: Lang, t: Words, keys = Object.keys(t)): string[] =>
+  keys.filter((k) => WAGER[l].test(t[k])).map((k) => `${k}: ${t[k]}`);
+
 describe('the rally', () => {
-  const WAGER: Record<Lang, RegExp> = {
-    de: /wett|einsatz/i,
-    en: /\bbets?\b|betting|stake|wager|gambl/i,
-    es: /apuest|apost/i,
-    fr: /\bpar(i|is|ie|ies|ier|iez)\b|\bmises?\b/i,
-    id: /taruh/i,
-    it: /scomm|\bposta\b/i,
-    ja: /賭/,
-    ko: /베팅|배팅|(?<!끝)내기|판돈|도박|에 걸기/,
-    pl: /zakład|stawk|postaw/i,
-    pt: /apost/i,
-    ru: /ставк|\bпари\b/i,
-    th: /พนัน/,
-    tr: /bahi?s/i,
-    vi: /cược/i,
-    zh: /赌|押|下注|加注/,
+  for (const l of CODES)
+    it(`${l}: no word of a bet`, () => {
+      expect(bets(l, word('rally', l))).toEqual([]);
+    });
+});
+
+// §3.3.280: the same for the free race, which asks a fee and gives back more or less of it by place, and for the sponsor's
+// deal in the pit, which holds a deposit. Named keys: elsewhere "stake" is a peloton (pl) and "Einsatz" a job (de).
+describe('the free race and the sponsor’s deal', () => {
+  const LATE = 'dealTip dealTerms wkRideTip freeRules freeNoStake sceneOdds tip_free freeEase'.split(' ');
+  const late = (l: Lang): Words => {
+    const m = lates[`./late/${l}.late.ts`];
+    return m.LATE ?? m.LATE_EN;
   };
   for (const l of CODES)
     it(`${l}: no word of a bet`, () => {
-      const words = Object.entries(word('rally', l)).map(([k, s]) => `${k}: ${s}`);
-      expect(words.filter((s) => WAGER[l].test(s.slice(s.indexOf(':'))))).toEqual([]);
+      expect(LATE.filter((k) => !late(l)[k])).toEqual([]);
+      expect([...bets(l, main(l), ['freeStake']), ...bets(l, late(l), LATE)]).toEqual([]);
     });
 });
