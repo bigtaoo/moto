@@ -5,6 +5,8 @@
 // The stand-in Bridge is the portal's: storage of its own (under `pg:` in localStorage, answered late, as a real one
 // is), and a till that remembers what was paid for between visits. No money and no network anywhere.
 
+import { CLOCK } from '../smoke/shim.mjs';
+
 /** Where the stand-in Bridge keeps the game's keys, and its own till. */
 export const PG = 'pg:';
 export const TILL = 'test:till';
@@ -16,16 +18,7 @@ export const TILL = 'test:till';
  * wall clock is set by. `lang`: the player's own language, as the Bridge says it.
  */
 export const page = ({ bridge = true, spend = true, collector = null, shift = 0, lang = 'en' } = {}) => `(() => {
-  let t = 0;
-  let q = [];
-  window.requestAnimationFrame = (cb) => { q.push(cb); return q.length; };
-  window.cancelAnimationFrame = () => {};
-  Object.defineProperty(performance, 'now', { value: () => t, configurable: true });
-  window.__clock = {
-    get t() { return t; },
-    beat(ms) { t += ms; const due = q; q = []; for (const cb of due) { try { cb(t); } catch (e) { reportError(e); } } },
-    beats(n, ms) { for (let i = 0; i < n; i++) this.beat(ms); },
-  };
+  ${CLOCK}
   const SHIFT = ${shift};
   if (SHIFT) {
     const D = Date;

@@ -38,10 +38,9 @@ export const CURRENT = JSON.stringify({
   mon: { starter: true },
 });
 
-/** The script run in every new document: the fake clock, the save seeded once per run, the collector and the
- *  relay off. */
-export const shim = (save, run) => `(() => {
-  let t = 0;
+/** The fake clock, as source to stand first in a page's script: the upgrade check's page has it too (scripts/upgrade/
+ *  page.mjs). Its own copy of it went without `go`, and that check stopped at its first frame (§3.3.279). */
+export const CLOCK = `let t = 0;
   let q = [];
   window.requestAnimationFrame = (cb) => { q.push(cb); return q.length; };
   window.cancelAnimationFrame = () => {};
@@ -74,7 +73,12 @@ export const shim = (save, run) => `(() => {
       g.bindFramebuffer(g.READ_FRAMEBUFFER, was[0]);
       g.bindBuffer(g.PIXEL_PACK_BUFFER, was[1]);
     },
-  };
+  };`;
+
+/** The script run in every new document: the fake clock, the save seeded once per run, the collector and the
+ *  relay off. */
+export const shim = (save, run) => `(() => {
+  ${CLOCK}
   try {
     if (sessionStorage.getItem('smoke-run') !== ${JSON.stringify(run)}) {
       localStorage.clear();
