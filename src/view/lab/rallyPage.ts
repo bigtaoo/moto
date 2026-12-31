@@ -14,7 +14,7 @@ import { className, coreWord, loadWords, wordsOf } from '../../i18n/lab';
 import type { BoxKey } from '../../i18n/lab/box/en.box';
 import type { LobbyKey } from '../../i18n/lab/lobby/en.lobby';
 import type { RallyKey } from '../../i18n/lab/rally/en.rally';
-import { loadLate, tl } from '../../i18n/late';
+import { loadLate } from '../../i18n/late';
 import { purse } from '../../lab/core/around';
 import type { Host } from '../../lab/core/dept';
 import { power } from '../../lab/core/power';
@@ -93,7 +93,7 @@ export function levelHtml(save: Save, lv: number, bet: number): string {
       <div class="rapower ${mine >= asks ? 'ok' : 'short'}"><span>${w('asks')} <b>${num(asks)}</b></span><span>${w('yours')} <b>${num(mine)}</b></span></div>
       ${
         bets.length > 1
-          ? `<div class="bets">${bets.map((b) => `<button class="bet${b === bet ? ' on' : ''}" data-b="${b}">${b ? money(b) : tl('freeNoStake')}</button>`).join('')}</div>
+          ? `<div class="bets">${bets.map((b) => `<button class="bet${b === bet ? ' on' : ''}" data-b="${b}">${b ? money(b) : w('noFee')}</button>`).join('')}</div>
       <div class="ranote rabet">${bet ? w('pays', { n: money(Math.round(bet * backFor(mine, lv))) }) : w('stake')}</div>`
           : ''
       }

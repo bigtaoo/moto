@@ -8,7 +8,7 @@ export const WORDS = {
   cleared: 'cleared',
   asks: 'Needs',
   yours: 'You have',
-  stake: 'Bet on clearing this level',
+  stake: 'Pay a fee, clear the level, get a bonus',
   pays: 'Clear it and you get {n}',
   go: 'Start the rally',
   route: "This week's route",
@@ -38,7 +38,7 @@ export const WORDS = {
   over: 'The run is over',
   ridden: 'Stages',
   runCash: 'Prize money',
-  back: 'Bet paid out',
+  back: 'Level bonus',
   score: 'Score',
   rank: 'No. {n} of your week',
   again: 'Ride again',
@@ -70,10 +70,12 @@ export const WORDS = {
   slipWhat: '<b>+1</b> repair slip',
   crate: 'Found a box',
   crateWhat: 'A cardboard crate, yours to keep',
-  sidebet: 'Side bet',
+  sidebet: 'Extra pay',
   sidebetWhat: 'Stages pay <b>+50%</b> from here on',
   glass: 'Glass jaw',
   foamy: 'Foam suit',
   stripped: 'Stripped down',
+  // §3.3.275
+  noFee: 'No fee',
 };
 export type RallyKey = keyof typeof WORDS;

@@ -93,3 +93,30 @@ describe('a list', () => {
 it('German says what the two odd words meant', () => {
   expect(every('de').filter((s) => /Anhängsel|Kegelweite/.test(s))).toEqual([]);
 });
+
+// §3.3.275: Playgama takes no simulated gambling, and a bet with the game's own cash counts (its rule 4.1.11). The rally
+// asks a fee and pays a bonus, in every language. `runCash` in French is "Gains": only the words of a wager are here.
+describe('the rally', () => {
+  const WAGER: Record<Lang, RegExp> = {
+    de: /wett|einsatz/i,
+    en: /\bbets?\b|betting|stake|wager|gambl/i,
+    es: /apuest|apost/i,
+    fr: /\bpar(i|is|ie|ies|ier|iez)\b|\bmises?\b/i,
+    id: /taruh/i,
+    it: /scomm|\bposta\b/i,
+    ja: /賭/,
+    ko: /베팅|배팅|(?<!끝)내기|판돈|도박|에 걸기/,
+    pl: /zakład|stawk|postaw/i,
+    pt: /apost/i,
+    ru: /ставк|\bпари\b/i,
+    th: /พนัน/,
+    tr: /bahi?s/i,
+    vi: /cược/i,
+    zh: /赌|押|下注|加注/,
+  };
+  for (const l of CODES)
+    it(`${l}: no word of a bet`, () => {
+      const words = Object.entries(word('rally', l)).map(([k, s]) => `${k}: ${s}`);
+      expect(words.filter((s) => WAGER[l].test(s.slice(s.indexOf(':'))))).toEqual([]);
+    });
+});
