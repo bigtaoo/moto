@@ -298,7 +298,7 @@
 
 /* A phone held upright, narrower than the top row with the money in it (above): */
 @media (max-width: 559px) {
-  .top .cash { position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 76px); font-size: 15px; }
+  .top .cash { position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 76px); font-size: 15px; line-height: 1.2; } /* 28 px tall: the division plate begins 4 px under it (§3.3.279) */
   /* a size down, so the stack under the rail -- money, division, its second line -- ends above the middle
      of the road on a 320x568 phone too */
   .place b { width: 48px; height: 48px; font-size: 26px; }

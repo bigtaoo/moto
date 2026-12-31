@@ -6,6 +6,7 @@ import { BOOTED, MORE, ON_FIRST, PAGE, RACING, RESULTS, SHOWN, SUBPAGE, TITLE } 
 import { QUERY, toTitle } from './veteran.mjs';
 import { labLoad } from './labLoad.mjs';
 import { looks } from './looks.mjs';
+import { plates, UPRIGHT } from './plates.mjs';
 
 /** The doors a system opens (T06, src/opens.ts), by class, on the card or on its More page. The rides are a
  *  tab in the garage and the looks and the pit are the garage's too, so they are not here. */
@@ -228,6 +229,17 @@ async function coachUp(b, c) {
     !!go && go.lb <= go.gt,
     go ? `ribbon bottom ${go.lb}px, GO top ${go.gt}px` : 'no ribbon',
   );
+  // §3.3.279: on a phone held upright no plate lies on another, with the longest words the division plate has
+  for (const [w, h] of UPRIGHT) {
+    await b.cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+    await c.beats(4);
+    const r = await b.evaluate(`(${plates})('Cao thủ nghiệp dư · Cuộc đua 4/4', 'Tuần này: Bảo vệ càn quét')`);
+    c.mark(
+      `HUD plates apart (${w}x${h})`,
+      r.n === 10 && !r.hits.length && r.gap >= 3 && r.low <= 0.3,
+      `${r.n} plates, ${r.hits.join('; ') || 'none touch'}, money to division ${r.gap.toFixed(1)}px, ends at ${(r.low * 100).toFixed(1)}%`,
+    );
+  }
   await b.cdp('Emulation.setDeviceMetricsOverride', { width: b.w, height: b.h, deviceScaleFactor: 1, mobile: false });
 }
 
