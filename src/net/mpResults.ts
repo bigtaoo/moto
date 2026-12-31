@@ -4,8 +4,6 @@
 // title card the race went back to, so closing it leaves the player where every other result leaves them.
 
 import type { RaceStart } from '../../server/mpProtocol';
-import type { World } from '../sim/world';
-import { seatRider } from '../sim/seats';
 import { mpPay } from '../mpPrize';
 import type { Save } from '../meta';
 import { openPage } from '../view/subpage';
@@ -23,14 +21,21 @@ export interface MpRow {
   beat: number;
 }
 
-/** The humans' standings at the end of `w` (the race, not the picture), the best first, the ones out last. */
-export function standings(w: World, start: RaceStart, out: ReadonlySet<number>): MpRow[] {
+/**
+ * The humans' standings, the best first, the ones out last. `placeOf`: where the human in a seat came as the
+ * race (not the picture) ended (NetRace.placeOf).
+ */
+export function standings(
+  placeOf: (seat: number) => number,
+  start: Pick<RaceStart, 'humans' | 'tags' | 'seat'>,
+  out: ReadonlySet<number>,
+): MpRow[] {
   const rows = start.humans.map((seat) => {
     const left = out.has(seat);
     return {
       seat,
       tag: start.tags[seat] ?? 0,
-      place: left ? 0 : w.placeOf(seatRider(w, seat)),
+      place: left ? 0 : placeOf(seat),
       me: seat === start.seat,
       beat: 0,
     };

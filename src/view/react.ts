@@ -260,7 +260,8 @@ export function react(e: SimEvent, w: World, view: RaceView, hud: Hud, feel: Fee
       break;
     case 'finish':
       if (e.rider === me()) {
-        hud.flash(t('finished', { o: ord(e.place) }), e.place === 1 ? 'go' : '');
+        // over the line after the race was called: placed already, not "9th" of eight (§3.3.277)
+        if (!w.over || e.place <= w.racers) hud.flash(t('finished', { o: ord(e.place) }), e.place === 1 ? 'go' : '');
         sfx.coin();
         // a photo finish: someone right on the player's wheel as they cross
         if (w.riders.some((r) => r.id !== me() && !r.finished && mine(w).z - r.z < 5)) feel.slow = 0.6;

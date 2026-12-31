@@ -111,6 +111,9 @@ export class Mp implements NetDrive {
     return this.net?.hashes ?? [];
   }
 
+  /** §3.3.277: where the human in `seat` came, as the race ended (0 with no race). */
+  readonly placeOf = (seat: number): number => this.net?.placeOf(seat) ?? 0;
+
   on(fn: (s: MpStatus) => void): () => void {
     this.listeners.push(fn);
     return () => (this.listeners = this.listeners.filter((f) => f !== fn));

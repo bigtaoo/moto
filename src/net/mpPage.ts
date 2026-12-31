@@ -275,7 +275,7 @@ export class MpRoom {
   private results(end: 'finish' | 'cap'): void {
     const start = this.start;
     if (!start) return this.host.home();
-    const rows = standings(this.host.race.live, start, this.out);
+    const rows = standings(this.mp.placeOf, start, this.out);
     const paid = ownPay(rows, this.host.save());
     const place = rows.find((r) => r.me)?.place ?? 0;
     this.end(place, end);

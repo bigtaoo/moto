@@ -324,7 +324,9 @@ export class Hud {
     const place = w.chase
       ? `${icon('target')}<b>${w.caught}</b><span>/${w.racers - 1}</span>`
       : `<b>${w.standing}</b><span>/${w.racers}</span>`;
-    if (place !== this.last.place) {
+    // over the line after the race was called, a straggler is counted in again: never show 9/8 (§3.3.277)
+    const past = !w.chase && w.over && w.standing > w.racers;
+    if (place !== this.last.place && !past) {
       this.placeEl.innerHTML = place;
       this.last.place = place;
     }

@@ -51,6 +51,8 @@ export class NetRace {
   readonly hashes: { tick: number; h: string }[] = [];
   /** The live tick the race ended on (it sent `done`), or -1. */
   liveOver = -1;
+  /** §3.3.277: each human seat's place at that tick, or null before it (see `placeOf`). */
+  private places: Map<number, number> | null = null;
   private readonly myId: number;
 
   constructor(
@@ -85,6 +87,16 @@ export class NetRace {
     return this.src.to;
   }
 
+  /**
+   * Where the human in `seat` came. §3.3.277: read the moment the race ended, not when the results open: the
+   * race steps on for the 2.5 s between, and one placed by distance who rolls over the line in them is counted
+   * in again behind everybody (9th of eight, which pays nothing). Before the end, where they are now.
+   */
+  placeOf(seat: number): number {
+    const live = this.race.live;
+    return this.places?.get(seat) ?? live.placeOf(seatRider(live, seat));
+  }
+
   /** Step the race itself through every tick confirmed so far (up to PUMP_MAX of them). */
   pump(): void {
     const live = this.race.live;
@@ -97,6 +109,7 @@ export class NetRace {
         if (e.type === 'swing' && e.rider === this.myId) this.swungLive = true;
         if (e.type === 'over' && this.liveOver < 0) {
           this.liveOver = live.tick;
+          this.places = new Map(this.start.humans.map((k) => [k, live.placeOf(seatRider(live, k))]));
           this.wire.done(live.tick, hashState(live));
         }
       }
