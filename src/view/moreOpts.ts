@@ -1,5 +1,5 @@
 // The settings card's second page (S11), in its own chunk: music and effects volume, colour-blind shapes,
-// full screen where the page may have it, the key preset, deleting the save behind a second ask, and the way to
+// full screen on our own site where the page may have it, the key preset, deleting the save behind a second ask, and the way to
 // the About page (P11).
 // The card is the menu's (view/menu.ts); its Back is the menu's data-a="back", everything else here is data-m.
 
@@ -14,13 +14,16 @@ import type { Save } from '../meta';
 import { changeMore } from '../settingsMore';
 import { store } from '../saveStore';
 import { load } from '../lazy';
+import { hosted } from '../platform';
 
 const KEYSETS = ['A D J', 'Z X C'];
 
 /** The listeners of the page last drawn: the card is the menu's own element, reused for every page. */
 let live: AbortController | null = null;
 
-const canFull = (): boolean => !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
+/** §3.3.274: only on our own site. A platform has its own full-screen button and wants no second one in the game. */
+const canFull = (): boolean =>
+  !hosted() && !!document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
 
 /** Draw the page into `card`. `offRoad`: opened from the title (only there: the About page, deleting the save). */
 export async function drawMore(card: HTMLElement, save: Save, offRoad: boolean): Promise<void> {

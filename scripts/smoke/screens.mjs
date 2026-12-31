@@ -85,6 +85,11 @@ export async function screens(b, c) {
       (await c.press('settings: more', '#paused [data-a="more"]')) &&
       (await c.reach('settings: page 2', `!!document.querySelector('#paused [data-m]')`))
     ) {
+      // §3.3.274: our own site has no platform button for it, so the game's own stays (where the browser allows)
+      await c.fact(
+        'settings: full screen offered on our own site',
+        `!!document.querySelector('#paused [data-m="full"]') === !!(document.fullscreenEnabled && document.documentElement.requestFullscreen)`,
+      );
       await c.press('settings: page 2 back', '#paused [data-a="back"]');
       await c.reach('settings: page 1 again', `!!document.querySelector('#paused [data-a="more"]')`);
     }

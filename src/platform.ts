@@ -125,6 +125,8 @@ export function flushEarly(hold = false): void {
 
 /** S15: the Bridge itself, for the ghosts' own storage keys (src/ghostStore.ts, a chunk of its own). */
 export const live = (): Bridge | null => bridge;
+/** §3.3.274: a platform's page holds the game (not our own site, not a local run), so what it has a button for is its to offer. */
+export const hosted = (): boolean => !!bridge && bridge.platform.id !== 'mock';
 /** Bridge's device type (`mobile`, `tablet`, `desktop`), or null where it does not say. */
 export const deviceType = (): string | null => (bridge?.device?.type ? String(bridge.device.type) : null);
 export const audioEnabled = (): boolean => (bridge ? bridge.platform.isAudioEnabled !== false : true);

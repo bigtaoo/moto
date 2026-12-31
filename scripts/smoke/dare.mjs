@@ -80,10 +80,27 @@ const AWAY = `!(${SHOWN('#title')}) && !(${SHOWN('#results')}) && !document.quer
 const DONE = `${SHOWN('#results')} && !!document.querySelector('#results .dareme')`;
 const LONG = { n: 120, tries: 600, real: 2 };
 
+/** §3.3.274: on a platform's page the settings offer no full screen of the game's own (the platform has the button). */
+async function noFull(c) {
+  if (
+    (await c.press('hosted: settings', '#titleinfo .optsgo')) &&
+    (await c.reach('hosted: settings open', SHOWN('#paused'))) &&
+    (await c.press('hosted: more', '#paused [data-a="more"]')) &&
+    (await c.reach('hosted: page 2', `!!document.querySelector('#paused [data-m="keys"]')`))
+  ) {
+    await c.fact('hosted: no full screen of our own', `!document.querySelector('#paused [data-m="full"]')`);
+    await c.press('hosted: page 2 back', '#paused [data-a="back"]');
+    await c.reach('hosted: page 1 again', `!!document.querySelector('#paused [data-a="more"]')`);
+  }
+  await c.press('hosted: settings close', '#paused [data-a=resume]');
+  return c.reach('hosted: settings closed', `${HOME} && !(${SHOWN('#paused')})`);
+}
+
 async function sender(b, c) {
   await b.open('lang=en&len=500', VETERAN);
   if (
     !(await c.reach('dare sender: the title', HOME, { tries: 400 })) ||
+    !(await noFull(c)) ||
     !(await c.press('dare sender: free race', '#titleinfo .freego')) ||
     !(await c.reach('dare sender: the picker', SUBPAGE)) ||
     !(await c.press('dare sender: the first stage', '.pick', PAGE)) ||
