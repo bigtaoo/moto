@@ -51,6 +51,29 @@ export const shim = (save, run) => `(() => {
     // a frame that throws is reported as uncaught, as the browser would, and the rest of the frame still runs
     beat(ms) { t += ms; const due = q; q = []; for (const cb of due) { try { cb(t); } catch (e) { reportError(e); } } },
     beats(n, ms) { for (let i = 0; i < n; i++) this.beat(ms); },
+    // §3.3.278: up to n frames, until a second of real time has gone; how many it did. The pictures asked for pile up
+    // unseen (a hundred frames of them, then one call that waits for them all), so every tenth frame waits for its own
+    go(n, ms) {
+      const end = Date.now() + 1000;
+      let k = 0;
+      while (k < n) {
+        this.beat(ms);
+        if (++k % 10) continue;
+        this.drawn();
+        if (Date.now() >= end) break;
+      }
+      return k;
+    },
+    drawn() {
+      const g = window.__game && __game.view && document.getElementById('c').getContext('webgl2');
+      if (!g || g.isContextLost()) return;
+      const was = [g.getParameter(g.READ_FRAMEBUFFER_BINDING), g.getParameter(g.PIXEL_PACK_BUFFER_BINDING)];
+      g.bindFramebuffer(g.READ_FRAMEBUFFER, null);
+      g.bindBuffer(g.PIXEL_PACK_BUFFER, null);
+      g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4));
+      g.bindFramebuffer(g.READ_FRAMEBUFFER, was[0]);
+      g.bindBuffer(g.PIXEL_PACK_BUFFER, was[1]);
+    },
   };
   try {
     if (sessionStorage.getItem('smoke-run') !== ${JSON.stringify(run)}) {

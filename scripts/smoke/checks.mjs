@@ -53,8 +53,13 @@ export class Checks {
     this.shots = shots;
   }
 
-  beats(n) {
-    return this.b.evaluate(`__clock.beats(${n}, ${BEAT})`);
+  /** §3.3.278: `n` frames, about a second of real time at a go. A slow runner took eight over 120 of them, and the
+   *  game gives up on a chunk it has waited 8 s for (src/lazy.ts), also on one that came while the page stood still. */
+  async beats(n) {
+    for (let left = n; left > 0; ) {
+      left -= await this.b.evaluate(`__clock.go(${left}, ${BEAT})`);
+      if (left > 0) await sleep(5);
+    }
   }
 
   /** Step the clock `n` frames at a time, with real time in between for chunks and promises, until `expr`

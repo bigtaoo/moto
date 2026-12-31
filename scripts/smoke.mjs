@@ -25,6 +25,7 @@
 //   node scripts/smoke.mjs dist                 (npm run smoke, after a build)
 //   node scripts/smoke.mjs dist --shots shots   (and a PNG at every checkpoint)
 //   node scripts/smoke.mjs dist --only screens  (one run)
+//   node scripts/smoke.mjs dist --part 2/6      (the second of six shares of the runs: CI has a machine for each)
 //
 // CHROME=/path/to/chrome picks the browser.
 
@@ -32,6 +33,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Browser, sleep } from './smoke/browser.mjs';
 import { Checks } from './smoke/checks.mjs';
+import { part } from './smoke/parts.mjs';
 import { RUNS } from './smoke/runs.mjs';
 
 const argv = process.argv.slice(2);
@@ -47,13 +49,19 @@ if (only && !RUNS[only]) {
   console.error(`no run called ${only} (${Object.keys(RUNS).join(', ')})`);
   process.exit(2);
 }
+const share = argv.includes('--part') ? part(Object.keys(RUNS), flag('part')) : null;
+if (argv.includes('--part') && (!share || only)) {
+  console.error(`--part wants 1/6 to 6/6, at most ${Object.keys(RUNS).length} parts, and no --only`);
+  process.exit(2);
+}
+if (share) console.log(`part ${flag('part')}: ${share.join(', ')}`);
 
 const b = new Browser(DIR, 1280, 720);
 const c = new Checks(b, SHOTS);
 try {
   await b.start();
   for (const [name, run] of Object.entries(RUNS)) {
-    if (only && name !== only) continue;
+    if ((only && name !== only) || (share && !share.includes(name))) continue;
     console.log(`\n-- ${name}`);
     try {
       await run(b, c);

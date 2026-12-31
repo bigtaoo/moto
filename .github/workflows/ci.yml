@@ -1,8 +1,8 @@
 # Every push and pull request runs `npm run check` (typecheck, lint, file length, the tests with
-# their coverage floors, the build and the bundle gate), then the headless smoke test on that build
-# (scripts/smoke.mjs: a race, the results, the garage and every door on the title card) and the web
-# build's service worker (scripts/webapp/check.mjs), and keeps the Playgama zip as a run artifact, for uploading on the portal by
-# hand. A push to main that passes then publishes the web build to Cloudflare at
+# their coverage floors, the build and the bundle gate) with the web build's service worker
+# (scripts/webapp/check.mjs), and beside it the headless smoke test (scripts/smoke.mjs: a race, the results,
+# the garage and every door on the title card) in six parts, a machine each. When all of that is green it keeps
+# the Playgama zip as a run artifact, for uploading on the portal by hand. A push to main that passes then publishes the web build to Cloudflare at
 # dummybrawl.gamestao.com (wrangler/web.jsonc), which is the URL gamestao.com links.
 #
 # The deploy needs, in Settings -> Secrets and variables -> Actions:
@@ -43,10 +43,42 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      # the runner image ships Chrome at /usr/bin/google-chrome; the smoke drives it headless
-      - run: npm run smoke
       # the web build's service worker, on the same build: offline, over a deploy, switched off (P06)
       - run: npm run check:web
+
+  # No graphics card here: the CPU draws every frame, and the fourteen runs one after the other took an hour
+  # (§3.3.278). scripts/smoke/parts.mjs deals all of them out to as many parts as this matrix has, so a new run needs
+  # no line here; parts.test.ts holds the matrix to 1, 2, 3... Each part builds for itself, which takes seconds and
+  # gives the same bytes. A red part does not stop the others: one go shows everything that is wrong.
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # the runner image ships Chrome at /usr/bin/google-chrome; the smoke drives it headless
+      - run: npm run smoke -- --part ${{ matrix.part }}/${{ strategy.job-total }}
+
+  # the zip for the portal, only from a commit that passed everything
+  pack:
+    needs: [check, smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -63,7 +95,7 @@ jobs:
   # The forced command on the box takes them out of this tar.gz and restarts the containers; the
   # Dockerfile and compose file there stay as they were installed by hand (server/ci-deploy.sh).
   deploy-collector:
-    needs: check
+    needs: [check, smoke, pack]
     runs-on: ubuntu-latest
     if: ${{ vars.COLLECTOR_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     concurrency:
@@ -114,7 +146,7 @@ jobs:
           exit 1
 
   deploy-web:
-    needs: check
+    needs: [check, smoke, pack]
     runs-on: ubuntu-latest
     if: ${{ vars.WEB_DEPLOY_ENABLED == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     concurrency:
