@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import type { World } from '../sim/world';
 import { place } from './road';
+import { CarLights } from './carLights';
 import { makeWeapon, stale } from './rider';
 import { ACCESS } from './access';
 import type { WeaponKind } from '../sim/config';
@@ -131,6 +132,7 @@ export class Traffic {
   private readonly meshes: THREE.InstancedMesh[];
   private readonly n: number[];
   private readonly col = new THREE.Color();
+  private readonly lights = new CarLights(MAX_CARS);
 
   constructor(own?: OwnCars) {
     this.meshes = CAR_KITS.map((_, i) => {
@@ -144,20 +146,25 @@ export class Traffic {
       return mesh;
     });
     this.n = this.meshes.map(() => 0);
+    this.group.add(this.lights.mesh);
   }
 
   update(w: World, alpha: number): void {
     this.n.fill(0);
+    this.lights.begin();
     for (const c of w.cars) {
       const t = carType(c.id);
       const i = this.n[t];
       if (i >= MAX_CARS) continue;
       this.n[t]++;
-      place(o, c.x, 0, lerp(c.pz, c.z, alpha), c.speed < 0 ? Math.PI : 0);
+      const z = lerp(c.pz, c.z, alpha);
+      place(o, c.x, 0, z, c.speed < 0 ? Math.PI : 0);
       o.updateMatrix();
       this.meshes[t].setMatrixAt(i, o.matrix);
       this.meshes[t].setColorAt(i, this.col.set(c.color));
+      this.lights.car(c, this.meshes[t].geometry, z, Math.abs(z - w.player.z), w.tick);
     }
+    this.lights.end();
     for (let t = 0; t < this.meshes.length; t++) {
       const m = this.meshes[t];
       m.count = this.n[t];

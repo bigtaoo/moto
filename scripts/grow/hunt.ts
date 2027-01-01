@@ -20,14 +20,14 @@ import { type Dept, give, news, own } from './model';
 import { measured } from './stamp';
 
 /** The points of a run by the player's strength next to the boss's: ./huntProbe.ts, all levels. */
-const WORTH = measured<readonly [ratio: number, pts: number][]>(58, 'scripts/grow/huntProbe.ts', [
-  [0.6, 1200],
-  [0.8, 3000],
-  [0.9, 6600],
-  [1, 12_500],
-  [1.1, 22_500],
-  [1.25, 46_000],
-  [1.45, 92_000],
+const WORTH = measured<readonly [ratio: number, pts: number][]>(59, 'scripts/grow/huntProbe.ts', [
+  [0.6, 1100],
+  [0.8, 2800],
+  [0.9, 6200],
+  [1, 11_700],
+  [1.1, 21_000],
+  [1.25, 45_400],
+  [1.45, 101_500],
 ]);
 function worth(ratio: number): number {
   const i = WORTH.findIndex(([r]) => r >= ratio);

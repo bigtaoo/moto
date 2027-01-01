@@ -92,11 +92,11 @@ const stars = (kind: C.WeaponKind, fx: ArmBuild['fx'], dealt = 1000): Arms => ({
 
 // hash after 60 s of a bot race with the weapon in hand from the start, at SIM_VERSION 56 (57 moved none)
 const GOLDEN: Record<NewArm, string> = {
-  plunger: '54314b47',
-  baguette: '9141497b',
-  hammer: 'bb43096f',
-  mop: 'fd105aa3',
-  sign: 'dd92981e',
+  plunger: 'e0481544',
+  baguette: '4c7e0272',
+  hammer: '47a68b84',
+  mop: '67f1fb0f',
+  sign: '791c32c1',
 };
 
 describe('the classes’ weapons', () => {

@@ -330,6 +330,12 @@ p(...head('项', '值'));
 p(row('每局数量', `${LAW.PATROL.count[0]}–${LAW.PATROL.count[1]}（+ 站的 patrol）`));
 p(
   row(
+    '拦谁',
+    `身边 ${LAW.PATROL.pack} m 内有对手时，玩家和他们里随机挑一个，每颗通缉星玩家多算一份；身边没人、或由头目招来的找玩家`,
+  ),
+);
+p(
+  row(
     '罚款（第一个级别的钱）',
     `靠边 $${LAW.PATROL.fine} + $${LAW.PATROL.fineStar}/星；逃跑 $${LAW.PATROL.ticket} + $${LAW.PATROL.ticketStar}/星，× 奖金倍数`,
   ),

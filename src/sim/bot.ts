@@ -39,6 +39,7 @@ export function botInput(w: World, skill = 1, fight = true, comply = false, seat
   if (
     comply &&
     pt.active &&
+    pt.target < 0 &&
     (pt.mode === 'squeeze' || pt.mode === 'block' || pt.mode === 'halt') &&
     Math.abs(pt.z - p.z) < 15
   ) {

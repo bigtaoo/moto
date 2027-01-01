@@ -49,6 +49,21 @@ const TAG_OUT = 0.5;
 const TAG_SOFT = 0.82;
 const TAG_PLAIN = 0.62;
 
+/**
+ * §3.3.281: a name over the head of a rider ahead is drawn over the far road. From the camera's height the row above
+ * a head 8 m up is the road 40 m away, where the next car appears. So a tag slides from the head to the wheels as its
+ * rider gets from TAG_LOW to TAG_LOW_FULL metres ahead, and hangs there like a number plate, TAG_DROP px under the
+ * ground line, on road the rider's own body already covers. Beside the player and behind, it stays over the head.
+ */
+const TAG_LOW = 2;
+const TAG_LOW_FULL = 3.5;
+const TAG_DROP = 12;
+/** A plain name is not shown at all on the player's own line: gone at TAG_LINE metres off it, whole at TAG_LINE_OFF. */
+const TAG_LINE = 0.8;
+const TAG_LINE_OFF = 1.8;
+
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+
 /** Set a class only when it would change: a no-op `toggle` still dirties the element's style. (hud.ts has the twin.) */
 const cls = (el: HTMLElement, name: string, on: boolean) => {
   if (el.classList.contains(name) !== on) el.classList.toggle(name, on);
@@ -74,6 +89,7 @@ export class Tags {
   /** The HUD's width: a tag is kept inside it, so a name never hangs off the screen. */
   private roomW = 0;
   private readonly pt = { x: 0, y: 0 };
+  private readonly foot = { x: 0, y: 0 };
   /**
    * The call-outs' lane while one is up (hud.ts pop), in this layer's pixels, or `on` false. §3.3.120: a
    * "KO! +$60" printed over a rival's name garbled both, as the banner did before 3.3.66 hid the tags.
@@ -119,6 +135,13 @@ export class Tags {
     this.tagX.fill(NaN);
   }
 
+  /** The row rider `i`'s tag stands on, `dz` metres ahead: `top` over the head, or down by the wheels. */
+  private row(view: RaceView, i: number, dz: number, top: number): number {
+    const k = clamp((dz - TAG_LOW) / (TAG_LOW_FULL - TAG_LOW));
+    if (k === 0 || !view.projectRider(i, 0, this.foot)) return top;
+    return top + (this.foot.y + TAG_DROP - top) * k;
+  }
+
   /** `tellT`: per rider, the clock hud.ts keeps on a swing of theirs that has been telegraphed. */
   update(w: World, view: RaceView, tellT: number[]): void {
     const p = mine(w);
@@ -158,7 +181,9 @@ export class Tags {
         // Pinned rather than reset: standing in reach and swinging once does not buy a fresh hold.
         else if (flag) this.tagSince[i] = Math.max(this.tagSince[i], w.time - (TAG_HOLD - TAG_OUT));
         const age = near ? w.time - this.tagSince[i] : 0;
-        const worth = flag || (near && age < TAG_HOLD);
+        // how clear of the player's own line it rides: a plain name on that line would be a name on the road
+        const beside = dz < TAG_LOW ? 1 : clamp((Math.abs(r.x - p.x) - TAG_LINE) / (TAG_LINE_OFF - TAG_LINE));
+        const worth = flag || (near && age < TAG_HOLD && beside > 0);
         const show = worth && r.state === 'ride' && dz > -6 && dz < 45 && view.projectRider(i, 2.55, this.pt);
         cls(l, 'on', show);
         if (!show) {
@@ -178,7 +203,7 @@ export class Tags {
         // Full strength is for a name the player has to act on now; everything else reads through (3.3.86),
         // and a plain name fades out of the frame as its clock runs down rather than blinking off.
         const cap = nem || tell ? 1 : flag ? TAG_SOFT : TAG_PLAIN;
-        const out = flag ? 1 : Math.max(0, Math.min(1, (TAG_HOLD - age) / TAG_OUT));
+        const out = flag ? 1 : clamp((TAG_HOLD - age) / TAG_OUT) * beside;
         const step = Math.round(fade * cap * out * 20);
         const refade = step !== this.tagA[i];
         if (refade) {
@@ -194,7 +219,7 @@ export class Tags {
         // the road, where a name that is both smaller and fainter falls back into the distance with its
         // rider. The chip starts shrinking at TAG_WIDE, well before the fade starts at TAG_NEAR, because it
         // outgrows its rider long before it is far enough to be worth dimming.
-        const sized = Math.max(0, Math.min(1, (TAG_WIDE_FULL - dz) / (TAG_WIDE_FULL - TAG_WIDE)));
+        const sized = clamp((TAG_WIDE_FULL - dz) / (TAG_WIDE_FULL - TAG_WIDE));
         const s = TAG_SMALL + (1 - TAG_SMALL) * Math.min(fade, sized);
         // an icon class adds its 1em badge in front of the name, which the measured width predates. Scaled,
         // because that width was measured at full size and the chip is drawn at `s`: against the unscaled
@@ -208,7 +233,7 @@ export class Tags {
         const lo = half + 4,
           hi = this.roomW - half - 4;
         let x = hi > lo ? Math.max(lo, Math.min(hi, this.pt.x)) : this.pt.x,
-          y = this.pt.y;
+          y = this.row(view, i, dz, this.pt.y);
         // No name goes over the player's own dummy. A rival a metre or two behind is drawn below and in
         // front of them, so its tag -- which hangs above its head -- lands square on the player's chest,
         // and the player loses sight of the one thing on the screen they steer by. The tag steps up to just

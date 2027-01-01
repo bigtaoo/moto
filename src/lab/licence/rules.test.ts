@@ -260,14 +260,14 @@ describe('the promotion', () => {
     expect(takeLicence(s, 1)).toBeNull();
   });
 
-  it('brings a piece of gear of its quality from class B on, for the slot that needs it most (§3.3.220, X05)', () => {
+  it('brings gear of its quality for the slots that need it most, two from class B to S and one after (§3.3.220, §3.3.284)', () => {
     for (const from of [0, 1, 2, 3, 4, 5]) {
       const s = champion(from);
       s.lab.gear = {};
       officeOf(s).passed = true;
       const n = takeLicence(s, 1)?.n ?? 0;
       const got = storeOf(s).bag.map((x) => unpack(x)?.q ?? -1);
-      expect(got, `${n}`).toHaveLength(n >= 2 ? 1 : 0);
+      expect(got, `${n}`).toHaveLength([0, 0, 2, 2, 2, 1, 1][n]);
       for (const q of got) expect(q).toBeGreaterThanOrEqual(Math.min(5, n));
     }
   });

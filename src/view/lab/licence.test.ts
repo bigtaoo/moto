@@ -147,7 +147,7 @@ describe('the page', () => {
     for (const x of [
       'Bronze nameplate frame',
       'A safe to open',
-      'A fine piece of gear for the weakest slot',
+      'A fine piece of gear for the weakest slot ×2',
       'Starts over: the season and the three upgrades',
     ])
       expect(html).toContain(x);

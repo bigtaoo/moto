@@ -8,7 +8,7 @@ import { type Arm, NEW_ARMS, type NewArm } from './arms';
  * Bump on any change to the race rules that alters what a seed plus inputs produce, and record the new
  * golden hash in world.test.ts. Replays and (later) online rooms only mix the same version.
  */
-export const SIM_VERSION = 58;
+export const SIM_VERSION = 59;
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
@@ -253,6 +253,12 @@ export const TRAFFIC = {
   wall: 34,
   sway: 0.5,
   swayS: 7,
+  /** Seconds a car's indicator is on before it starts to change lane, and what moving over then takes (§3.3.284). */
+  signal: 3,
+  shift: 1.5,
+  /** Metres it keeps to the car in front, middle to middle, and how it slows to it: m/s per metre to go. */
+  follow: 9,
+  ease: 0.8,
 };
 
 /**
@@ -383,8 +389,12 @@ export const AI = {
    * half of it back in 10 s and all of it in 30-45 s, so on a 160 s race the brawling bought no places at
    * all -- a bot that fought finished no better than the same bot that only drove. A rider who comes off now
    * rides `downSecs` with no catch-up: the ground they lost is theirs to make up.
+   * 3.3.282: nobody catches up faster than the player's own top speed any more (`fairTop`), so a rival behind
+   * goes flat out from `upPer` m back, one ahead waits sooner, and a fall costs 10 s of catch-up instead of 20.
+   * scripts/overtakes.ts over 450 races: passes above the player's top 1.65 -> 0.02 a race, with the rivals within
+   * 20 m, the KOs and the finishing place all about a tenth or less from what they were.
    */
-  band: { catchUp: 0.2, dropBack: 0.22, per: 100, downSecs: 20 },
+  band: { catchUp: 0.2, upPer: 25, dropBack: 0.22, per: 50, downSecs: 10 },
   /**
    * A new player's first cup (`w.rookie` 0 .. `races`-1) rubber-bands harder on the way down only: a rival
    * ahead of them eases off up to `dropBack` over `per` metres. The catch-up side is untouched.
@@ -395,8 +405,9 @@ export const AI = {
    * while race 1's walkouts under the band had moved into the middle of the pack, 2 of 6). Headless
    * beginner, 300 races each: 6th or worse at 15 s, race 2 48% -> 11%, race 3 54% -> 19%; top three at the
    * line 40% -> 67%, 26% -> 61%.
+   * Its falls keep the 20 s without catch-up that 3.3.282 halved for everyone else.
    */
-  firstCupBand: { dropBack: 0.5, per: 40, races: 3 },
+  firstCupBand: { dropBack: 0.5, per: 40, downSecs: 20, races: 3 },
   calmStart: 3, // seconds after the start with no picking fights
   /** Ticks of the others' past positions each rider remembers (longest reaction it can have). */
   memory: 24,

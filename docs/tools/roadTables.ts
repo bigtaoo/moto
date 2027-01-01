@@ -68,7 +68,7 @@ export function roadTables(
       `水里操控 × ${n(PUDDLE.grip)}，横移超过 ${n(PUDDLE.side)} m/s 连着 ${PUDDLE.hold} 拍（${n(PUDDLE.hold / C.TICK_HZ)} s）就摔，车速低于 ${PUDDLE.minSpeed} m/s 不会。`,
     '',
     `夜战 \`NIGHT\`：开赛 ${NIGHT.openAt} s 起混混成对埋伏，爬起来 ${NIGHT.settle} s 后可能有下一对；` +
-      `比玩家快 ${n(NIGHT.top)} m/s，hp ${NIGHT.hp}，伤害 × ${n(NIGHT.hit)}，都带球棒；对手里每 ${NIGHT.armed} 个有 1 个从起跑就带球棒。`,
+      `极速和玩家一样（自己更快就用自己的），hp ${NIGHT.hp}，伤害 × ${n(NIGHT.hit)}，都带球棒；对手里每 ${NIGHT.armed} 个有 1 个从起跑就带球棒。`,
     '',
     `双头目：杯赛最后一场（只有一场的考试和跳级赛不算）多一个头目，赏金各算各的（每个 $${BOSS.pay} × 级别奖金）。` +
       `第二个的招和第一个不同：${Object.entries(BOSS_MOVE.twin)

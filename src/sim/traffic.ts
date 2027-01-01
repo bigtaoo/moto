@@ -30,12 +30,17 @@ function wallsRoad(w: World, lane: number, z: number): boolean {
   return true;
 }
 
+/** How far ahead of a closure a car at `speed` needs to see it: the indicator's three seconds, then moving over. */
+const notice = (speed: number): number =>
+  Math.max(RC.WORKS.carMerge, speed * (C.TRAFFIC.signal + C.TRAFFIC.shift) + 14);
+
 export function spawnCar(w: World, z: number): void {
   const lane = w.traffic.int(4);
   const x = C.LANE_X[lane];
   for (const c of w.cars) if (c.lane === lane && Math.abs(c.z - z) < C.TRAFFIC.gap) return;
-  // not in a coned-off lane or on a ramp
-  if (w.road.blockAhead(lane, z - C.CAR.halfL - 3, 2 * C.CAR.halfL + 6) < Infinity) return;
+  // not in a coned-off lane or on a ramp, nor too near one to indicate and get out of the lane in time (§3.3.284)
+  const clear = lane === C.ONCOMING_LANE ? C.CAR.halfL + 3 : notice(C.CAR.maxSpeed + w.div.flow);
+  if (w.road.blockAhead(lane, z - C.CAR.halfL - 3, C.CAR.halfL + 3 + clear) < Infinity) return;
   // never park a wall across the road: there is always a lane to take instead of a car to hit
   if (lane !== C.ONCOMING_LANE && wallsRoad(w, lane, z)) return;
   // nor on top of (or right on the tail of) the security buggy
@@ -75,6 +80,58 @@ function sway(w: World, c: Car): number {
  *  little wide but keeps to its lane. */
 const wide = (w: World, c: Car): number => bendDrift(w, c.z, Math.abs(c.speed), 0) * C.BEND.car;
 
+/**
+ * Car `c` wants over to `side` (0: it does not). Its indicator comes on, and only when it has been on for
+ * TRAFFIC.signal seconds is the answer yes (§3.3.284): nobody on the road is ever turned on out of the blue.
+ */
+function indicate(c: Car, side: number): boolean {
+  if ((c.turn ?? 0) !== side) {
+    c.turn = side;
+    c.turnT = 0;
+  }
+  if (!side) return false;
+  c.turnT = (c.turnT ?? 0) + 1;
+  return c.turnT > C.TRAFFIC.signal * C.TICK_HZ;
+}
+
+/** It goes: into lane `to`, the indicator on until it is there (`settle`). */
+function goOver(c: Car, to: number): void {
+  c.lane = to;
+  c.turnT = -1;
+}
+function settle(c: Car, x: number): void {
+  if (c.turnT === -1 && Math.abs(x - c.x) < 0.05) c.turn = c.turnT = 0;
+}
+
+/**
+ * The lane closes ahead (cones, a ramp) at `block`: a car indicates, then merges over when there's room (cars and
+ * buggy). Returns the speed it may do meanwhile: down to a stop short of the closure if nobody lets it in.
+ */
+function merge(w: World, c: Car, look: number, block: number): number {
+  const [R, pt] = [w.road, w.patrol];
+  const opts = c.lane === 3 ? [2] : c.lane === 2 ? [1, 3] : [2];
+  const open = (l: number, d: number) => R.blockAhead(l, c.z - 10, d + 20) === Infinity;
+  const room = (l: number) =>
+    open(l, RC.WORKS.carMerge) &&
+    w.cars.every((o) => o === c || o.lane !== l || Math.abs(o.z - c.z) > C.TRAFFIC.gap) &&
+    !(
+      pt.active &&
+      Math.abs(pt.x - C.LANE_X[l]) < C.CAR.halfW + LAW.PATROL.halfW + 0.15 &&
+      Math.abs(pt.z - c.z) < C.TRAFFIC.gap
+    );
+  const late = (c.turnT ?? 0) >= C.TRAFFIC.signal * C.TICK_HZ;
+  let to = c.lane + (c.turn ?? 0);
+  // no side picked yet, or the three seconds are up and only the other side has room: the best one now
+  if (to === c.lane) to = opts.find((l) => open(l, look) && room(l)) ?? opts.find((l) => open(l, look)) ?? opts[0];
+  else if (late && !room(to)) to = opts.find(room) ?? to;
+  if (indicate(c, Math.sign(to - c.lane)) && room(to)) {
+    goOver(c, to);
+    return Infinity;
+  }
+  // still nobody lets it in: it drops back to get in behind them, and stops short of the closure at the last
+  return Math.min(late ? c.cruise * 0.7 : Infinity, Math.max(0, (block - 8 - c.z) * C.TRAFFIC.ease));
+}
+
 export function updateTraffic(w: World): void {
   const p = w.player;
   const progress = clamp(p.z / w.length, 0, 1);
@@ -84,45 +141,38 @@ export function updateTraffic(w: World): void {
   for (const c of w.cars) {
     if (c.speed > 0 || c.cruise > 0) {
       let cap = c.cruise;
-      // the lane closes ahead (cones, a ramp): merge over when there's room (cars and buggy), else stop short of it
-      const block = R.blockAhead(c.lane, c.z, RC.WORKS.carMerge);
-      if (block < Infinity) {
-        const opts = c.lane === 3 ? [2] : c.lane === 2 ? [1, 3] : [2];
-        const to = opts.find(
-          (l) =>
-            R.blockAhead(l, c.z - 10, RC.WORKS.carMerge + 20) === Infinity &&
-            w.cars.every((o) => o === c || o.lane !== l || Math.abs(o.z - c.z) > C.TRAFFIC.gap) &&
-            !(
-              pt.active &&
-              Math.abs(pt.x - C.LANE_X[l]) < C.CAR.halfW + LAW.PATROL.halfW + 0.15 &&
-              Math.abs(pt.z - c.z) < C.TRAFFIC.gap
-            ),
-        );
-        if (to !== undefined) c.lane = to;
-        else cap = Math.min(cap, Math.max(0, (block - 8 - c.z) * 0.8));
-      }
-      // Same-direction cars brake behind slower cars in their lane instead of driving through them.
+      const T = C.TRAFFIC;
+      const look = notice(c.cruise);
+      const block = c.turnT === -1 ? Infinity : R.blockAhead(c.lane, c.z, look);
+      if (block < Infinity) cap = Math.min(cap, merge(w, c, look, block));
+      else if (c.turnT !== -1) c.turn = c.turnT = 0;
+      // Same-direction cars brake behind slower cars in their lane instead of driving through them, easing
+      // down to their speed as the gap closes.
       for (const o of w.cars) {
-        if (o !== c && o.lane === c.lane && o.z > c.z && o.z - c.z < 9 && o.speed < cap) cap = Math.max(0, o.speed);
+        const gap = o.z - c.z - T.follow;
+        if (o === c || o.lane !== c.lane || o.z <= c.z || (o.speed < 0 && gap >= 0)) continue;
+        cap = Math.min(cap, Math.max(0, o.speed) + Math.max(0, gap) * T.ease);
       }
       // ...and behind the security buggy when it is in their lane
-      if (
-        pt.active &&
-        Math.abs(pt.x - c.x) < C.CAR.halfW + LAW.PATROL.halfW + 0.15 &&
-        pt.z > c.z &&
-        pt.z - c.z < 10 &&
-        pt.speed < cap
-      )
-        cap = pt.speed;
+      if (pt.active && Math.abs(pt.x - c.x) < C.CAR.halfW + LAW.PATROL.halfW + 0.15 && pt.z > c.z)
+        cap = Math.min(cap, pt.speed + Math.max(0, pt.z - c.z - 10) * T.ease);
+      const was = c.speed;
       c.speed = c.speed < cap ? Math.min(cap, c.speed + 3 * C.DT) : cap;
+      // slowing by more than a car does with its foot off, or held where it is
+      c.brake = c.speed < was - C.DT || (c.speed < 1 && cap < 1);
       // the wander gives way to the security buggy: that one has its own way round traffic, and nothing
       // in it expects a car to drift onto it
       const mid = C.LANE_X[c.lane];
       const reach = C.CAR.halfL + LAW.PATROL.halfL + 4 + Math.abs(c.speed - pt.speed) * 0.6;
       const near = pt.active && Math.abs(pt.z - c.z) < reach;
-      c.x += clamp((near ? mid : mid + sway(w, c) + wide(w, c)) - c.x, -3 * C.DT, 3 * C.DT);
+      const to = near ? mid : mid + sway(w, c) + wide(w, c);
+      c.x += clamp(to - c.x, -3 * C.DT, 3 * C.DT);
+      settle(c, to);
     } else if (c.speed < 0) {
-      if (c.wrong) c.lane = classParts().wrongLane(w, c);
+      if (c.wrong && c.turnT !== -1) {
+        const l = classParts().wrongLane(w, c);
+        if (indicate(c, Math.sign(l - c.lane))) goOver(c, l);
+      }
       // an oncoming car squeezes over onto its own shoulder for a security buggy across its path (the buggy can
       // be boxed in by the car it is passing and the rider it is pulling over), then goes back to its lane
       const clear = C.CAR.halfW + LAW.PATROL.halfW + 0.2;
@@ -132,6 +182,9 @@ export function updateTraffic(w: World): void {
       const edge = C.ROAD_HALF - C.CAR.halfW;
       const to = inPath ? clamp(pt.x + (c.x <= pt.x ? -clear : clear), -edge, edge) : C.LANE_X[c.lane] + wide(w, c);
       c.x += clamp(to - c.x, -3 * C.DT, 3 * C.DT);
+      // getting out of a siren's way can't wait three seconds: the indicator says where to while it does
+      if (!c.wrong) c.turn = Math.abs(to - c.x) > 0.2 ? Math.sign(to - c.x) : 0;
+      else settle(c, to);
     }
     c.z += c.speed * C.DT;
   }

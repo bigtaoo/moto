@@ -21,6 +21,6 @@ export const PRICE = { cards: 175, gear: 1100, iron: 1325, look: 350 } as const;
 /** New goods for money: the day's first time, and how much dearer every time after it is, by licence class. Legend's
  *  climbs a little faster: half of what that class pays went here, and nothing was left to grow by (§3.3.259). */
 export const REDRAW = 100;
-export const REDRAW_GROWS: readonly number[] = [1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.17];
+export const REDRAW_GROWS: readonly number[] = [1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.16];
 /** Past this many times the price stays: far beyond any purse, and still a number. */
 export const REDRAW_TOP = 90;

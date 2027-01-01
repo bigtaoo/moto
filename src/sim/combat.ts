@@ -16,6 +16,7 @@ import { ARM, armFx, armReach, loaded, spend, strikeExtra, swung } from './armKn
 import { HABITS } from './wingman';
 import { GIVE, hunted, hunting, pack } from './hunting';
 import { knack, seatOf, type Seat } from './seats';
+import { firstCup } from './traits';
 
 /** The player and the teammate they hired never land a blow on each other (src/sim/wingman.ts). */
 const friends = (w: World, a: Rider, b: Rider): boolean =>
@@ -291,7 +292,7 @@ export function crash(w: World, r: Rider, c: CrashCause, vx: number, arm?: C.Wea
   if (hunted(w, r)) return hunting.rules?.shrug(w, r, c, vx);
   r.state = 'down';
   r.downT = C.DOWN.lie[c];
-  r.bandT = Math.round(C.AI.band.downSecs * C.TICK_HZ);
+  r.bandT = Math.round((firstCup(w) ? C.AI.firstCupBand : C.AI.band).downSecs * C.TICK_HZ);
   r.runT = 0;
   r.vx = vx;
   r.bikeX = r.bikePX = r.x;

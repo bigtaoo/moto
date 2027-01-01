@@ -46,6 +46,7 @@ export const floorOpts = (save: Save, f: Floor, adds: readonly Add[], length?: n
   weapon: f.weapon,
   mutator: f.mutator,
   boss: f.kind === 'boss',
+  wanted: f.kind === 'shake', // nobody shakes off a buggy that is after somebody else
   build: blockAt(adds, f),
   cls: f.cls,
 });

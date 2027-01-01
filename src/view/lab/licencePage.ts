@@ -90,8 +90,10 @@ function layersLine(cls: number, lcls = ''): string {
 }
 
 const safeLine = (lcls = ''): string => (lab.shell('box') ? line(deptIcon('box'), w('safe'), lcls) : '');
-const pieceLine = (cls: number): string =>
-  lab.shell('gear') && licencePieces(cls) ? line(deptIcon('gear'), w('piece')) : '';
+const pieceLine = (cls: number): string => {
+  const n = lab.shell('gear') ? licencePieces(cls) : 0;
+  return n ? line(deptIcon('gear'), n > 1 ? `${w('piece')} ×${n}` : w('piece')) : '';
+};
 
 /** What does not go with a promotion, by number: the player's own money and rides, not a promise. */
 const keeps = (save: Save): string =>

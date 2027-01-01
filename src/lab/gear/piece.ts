@@ -148,5 +148,5 @@ export function levelPrice(n: number): number {
   const cls = levelClass(n);
   const from = cls ? LEVELS[cls - 1] : 0;
   const share = 0.1 + (1.8 * (n - from)) / (LEVELS[cls] - from);
-  return Math.max(1, priceAt(((ENHANCE * n * (1 + n / 1000)) / 16) * share, cls));
+  return Math.max(1, priceAt(((ENHANCE * n * (1 + n / 700)) / 16) * share, cls));
 }

@@ -38,7 +38,7 @@ function upPrice(k: (typeof KEYS)[number], at: number, reborn: number, tier: num
 }
 
 /** Podiums a ride loses with none of a line on it that the ladder counts on: the `part` rows of the probe table. */
-const WITHOUT = measured(58, 'scripts/grow/measure.ts', { top: 0.75, steer: 0.09, hp: 0.06 });
+const WITHOUT = measured(59, 'scripts/grow/measure.ts', { top: 0.57, steer: 0.07, hp: 0.05 });
 
 /** Share of the podiums left with the upgrades that are on the bike; 1 with what the ladder counts on. */
 export function dressed(s: State): number {

@@ -89,8 +89,8 @@ export const ROAD_HAZARD = {
 
 /**
  * Night (threats.ts): seconds into the race before the first pair may be out, and from getting up to the next;
- * their pace over the rider they wait for, m/s, their eye for the traffic, what they can take, how much
- * harder they hit, and the ticks they wait unseen before they pull out.
+ * their eye for the traffic, what they can take, how much harder they hit, and the ticks they wait unseen
+ * before they pull out.
  * And every `armed`th rival of the field has a bat from the grid (field.ts).
  */
-export const NIGHT = { openAt: 5, settle: 2, top: 1.5, aware: 1, hp: 5, hit: 1.6, hid: 90, armed: 2 };
+export const NIGHT = { openAt: 5, settle: 2, aware: 1, hp: 5, hit: 1.6, hid: 90, armed: 2 };

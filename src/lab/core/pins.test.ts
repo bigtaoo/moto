@@ -61,7 +61,7 @@ describe('the seeded numbers', () => {
     expect(routeOf(2912, 5).map((s) => s.div)).toEqual([4, 2, 4, 1, 4, 0, 2, 0]);
     expect(mark(upTo(30, (lv) => upTo(20, (w) => routeOf(2900 + w, lv + 1))))).toBe(2407462036);
     expect(mark(upTo(10, (g) => [fieldOf(2912, g + 1), upTo(6, (n) => meetOf(2912, g + 1, n))]))).toBe(1229465375);
-    expect(mark(upTo(210, (n) => floorOf(n + 1, 2912)))).toBe(1201418878);
+    expect(mark(upTo(210, (n) => floorOf(n + 1, 2912)))).toBe(690732344);
   });
 
   it('give the day its twist, the event its road and the band its tune', () => {
@@ -84,7 +84,7 @@ describe('the prices that grow', () => {
       325, 5319, 87056, 1424800, 23319036, 94338506,
     ]);
     expect(upTo(6, (n) => redrawCost(cls[6], { paid: n * 20 } as never))).toEqual([
-      2500, 57764, 1334672, 30838391, 712539506, 3425055126,
+      2500, 48652, 946803, 18425503, 358574290, 1581827200,
     ]);
     expect(upTo(6, (n) => plateCash(cls[2], 1 + n * 20))).toEqual([
       13000, 212765, 3482226, 56991984, 932761432, 15266074859,
@@ -100,7 +100,9 @@ describe('the prices that grow', () => {
     // §3.3.259, on purpose: new goods get 17% dearer each time in Legend, 15% everywhere else. It was 3155325516, and
     // still is with that one class put back to 15%.
     // §3.3.273, on purpose: rolling a line again, above. It was 432592946, and still is with that price put back.
-    expect(mark([all, upTo(400, (n) => basicCost(n + 1)), upTo(30, (n) => swapPrice(1234, n))])).toBe(3359688436);
+    // §3.3.284, on purpose: new goods in Legend get 16% dearer each time, not 17%. It was 3359688436, and still is with
+    // that one put back.
+    expect(mark([all, upTo(400, (n) => basicCost(n + 1)), upTo(30, (n) => swapPrice(1234, n))])).toBe(4267388680);
   });
 });
 

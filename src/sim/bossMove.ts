@@ -71,6 +71,6 @@ function act(w: World, b: Rider, move: BossMove): void {
       t: 0,
     });
   else if (move === 'foam') for (const o of marks(w, b, move)) o.blindT = C.GEAR.blind;
-  else if (!w.patrol.active) sendPatrol(w);
+  else if (!w.patrol.active) sendPatrol(w, true);
   w.events.push({ type: 'bossMove', rider: b.id, move, x: b.x, z });
 }

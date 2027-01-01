@@ -1,6 +1,6 @@
 // The crash tower: two hundred floors of short tests and ten new ones a week past the top (docs/养成系统方案.md §6.3),
 // by the game's own numbers (src/lab/tower). How often a floor's condition is met comes from the bot's climbs
-// (./towerClear.ts): it clears a floor in some 58 rides of 100 at the power asked for.
+// (./towerClear.ts): it clears a floor in some 59 rides of 100 at the power asked for.
 
 import { type Floor, floorOf } from '../../src/lab/tower/floors';
 import { floorPay, prizeOf } from '../../src/lab/tower/rules';
@@ -10,9 +10,9 @@ import { type Dept, give, news, own, power, type State, strength } from './model
 import { measured } from './stamp';
 
 /** Of the rides that end high enough, those that met the condition too; a floor that only asks for a place has none. */
-const MEETS = measured(58, 'scripts/grow/towerClear.ts', 0.6);
+const MEETS = measured(59, 'scripts/grow/towerClear.ts', 0.63);
 /** Of the floors cleared, those with few falls and those with enough riders down. */
-const STARS = measured(58, 'scripts/grow/towerClear.ts', [0.64, 0.55]);
+const STARS = measured(59, 'scripts/grow/towerClear.ts', [0.62, 0.57]);
 /** The next floor is tried from this part of the power it asks for on. */
 const READY = 1;
 

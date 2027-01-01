@@ -3,8 +3,9 @@
 // of config.ts.
 
 /**
- * The test-site security buggies want the player to pull over. None ever rams anyone, and none sticks
- * around: each one makes a single go at the player, then pulls off and leaves the race. One that catches
+ * The test-site security buggies want somebody to pull over: the player, or a rival riding with them
+ * (§3.3.283, `pack`). None ever rams anyone, and none sticks
+ * around: each one makes a single go at its rider, then pulls off and leaves the race. One that catches
  * up from behind draws level and shoves them onto the shoulder, grinding their speed off; one waiting
  * ahead either does the same or cuts in front, slows down and shadows their line. The way out is the
  * traffic: a buggy won't shove anyone into a car (it backs off and leaves a gap), and it can't follow
@@ -22,6 +23,14 @@ export const PATROL = {
   busyGap: [1.7, 0.35] as const, // ... gap scale for the fewest and for the most
   pairChance: 0.2, // sometimes the next one is right behind the last ...
   pairGap: [1.5, 4] as const, // ... this many seconds later
+  /**
+   * Who it is after: the player or any rival within this many metres of them, all as likely as each other;
+   * each star of heat counts the player once more. A blow the buggy sees is still what heat is for.
+   */
+  pack: 30,
+  /** A rival it is after pulls over once it has been pressed this many seconds, unless it is one of those that run. */
+  yieldAfter: 0.8,
+  runs: 0.25,
   spawnBack: [45, 70] as const, // one from behind starts this far back (off camera) ...
   chaseGain: 8, // ... and closes in this much faster than the player
   spawnAhead: [120, 190] as const, // a waiting one starts this far ahead ...

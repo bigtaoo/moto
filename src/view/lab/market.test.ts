@@ -236,7 +236,7 @@ describe('the flea market page', () => {
     for (const [reborn, n] of [
       [0, 15],
       [5, 15],
-      [6, 17],
+      [6, 16],
     ]) {
       const s = career();
       s.reborn = reborn;

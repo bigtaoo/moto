@@ -313,10 +313,10 @@ describe('new goods today', () => {
       return redrawCost(s, { ...stock, paid: 10 }) / redrawCost(s, stock);
     };
     for (let cls = 0; cls < REDRAW_GROWS.length; cls++) {
-      expect(grows(cls), String(cls)).toBeCloseTo((cls === 6 ? 1.17 : 1.15) ** 10, 2);
+      expect(grows(cls), String(cls)).toBeCloseTo((cls === 6 ? 1.16 : 1.15) ** 10, 2);
     }
     // endless seasons are Legend still
-    expect(grows(9)).toBeCloseTo(1.17 ** 10, 2);
+    expect(grows(9)).toBeCloseTo(1.16 ** 10, 2);
   });
 
   it('costs nothing for an ad, and leaves the price alone', () => {

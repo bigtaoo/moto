@@ -12,11 +12,12 @@ import type { Stage } from './stage';
 
 /**
  * Camera framing per orientation: portrait sees more road ahead from higher up. §3.3.162 took portrait down
- * from 8.6 m, which looked down on the rider at 37 degrees, to 6.4 m and 28.
+ * from 8.6 m, which looked down on the rider at 37 degrees, to 6.4 m and 28. §3.3.281 took landscape up from
+ * 3.8 m to 4.6, so the rider ahead hides less of the road behind them.
  */
 const CAM = {
   portrait: { fov: 66, h: 6.4, back: 10, look: 12, lookY: 0.4, follow: 0.45 },
-  landscape: { fov: 54, h: 3.8, back: 6.6, look: 12, lookY: 0.8, follow: 0.6 },
+  landscape: { fov: 54, h: 4.6, back: 6.6, look: 12, lookY: 0.8, follow: 0.6 },
 };
 
 /**

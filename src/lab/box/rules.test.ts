@@ -150,12 +150,12 @@ describe('the piece a title brings (§3.3.212)', () => {
     expect((await won(2, [0, 0, 0, null, 0, 0]))[0].slot).toBe(3);
   });
 
-  it('is as many as the class and the season say, the second for the next slot (§3.3.220, §3.3.247)', async () => {
+  it('is as many as the class and the season say, the second for the next slot (§3.3.220, §3.3.247, §3.3.284)', async () => {
     const counts = [
       [1, 1, 1],
-      [1, 2, 3],
-      [3, 3, 2],
-      [5, 3, 3],
+      [1, 2, 5],
+      [4, 3, 3],
+      [6, 3, 4],
       [4, 3, 2],
       [2, 1, 1],
       [2, 5, 6],

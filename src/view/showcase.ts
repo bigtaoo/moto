@@ -12,10 +12,14 @@ import * as THREE from 'three';
 import type { WeaponKind } from '../sim/config';
 import type { Save } from '../meta';
 import { HATS, BACKS, paintOf } from '../shop';
+import { fitted } from '../tune';
+import { PLAYER_BASE } from '../sim/config';
+import { UPGRADE_STEP, VEHICLES } from '../sim/ladder';
 import type { Stage } from './stage';
 import type { Env } from './env';
 import { RiderView, rbox, TARGET } from './rider';
 import { makeHat } from './hats';
+import { Exhaust } from './exhaust';
 import { wearBack } from './wardrobeModels';
 import { Kit, cached, kitMaterial, isShared } from './toon';
 import { sfx } from './audio';
@@ -97,6 +101,8 @@ export class Showcase {
   private readonly puffs: THREE.Mesh[] = [];
   private readonly puffMat = new THREE.MeshBasicMaterial({ color: 0xd8dade, transparent: true, depthWrite: false });
   private puffAt = 0;
+  /** §3.3.282: the ride's flame, by the top speed it would race with; it roars while an upgrade shakes the ride. */
+  private readonly fire = new Exhaust(1);
   private drag: { x: number; a: number } | null = null;
   private readonly card: HTMLElement | null;
   /** What the stand put away, to be shown again when it closes. */
@@ -127,6 +133,7 @@ export class Showcase {
       this.puffs.push(p);
       this.table.add(p);
     }
+    this.table.add(this.fire.mesh);
     this.build();
     stage.scene.add(this.group);
     this.clear();
@@ -202,6 +209,10 @@ export class Showcase {
     r.rotation.y += wag * 0.3;
     this.rider.update(dt, 0, wag * 4);
     this.exhaust(dt);
+    const top = PLAYER_BASE.top + VEHICLES[this.save.garage.cur].top + fitted(this.save, false).top * UPGRADE_STEP.top;
+    this.fire.begin(dt);
+    this.fire.add(this.rider, top, top * (0.6 + 0.6 * k), 0);
+    this.fire.end();
     this.table.rotation.y = this.angle;
     this.frameCamera();
     this.clear();

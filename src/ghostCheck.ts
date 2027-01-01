@@ -55,6 +55,7 @@ const OPTS: { [K in keyof WorldOpts]-?: (v: unknown) => boolean } = {
   mate: () => false,
   mutator: (v) => (MUTATORS as readonly unknown[]).includes(v),
   heatCap: (v) => num(v, 0, 1000),
+  wanted: () => false, // the crash tower's (§3.3.283), and a ghost is never a floor's
   wingman: (v) => typeof v === 'boolean',
   // a ghost is one rider's run: a multiplayer race (§3.3.138) is never one
   seats: () => false,

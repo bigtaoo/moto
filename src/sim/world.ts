@@ -57,6 +57,8 @@ export class World {
   readonly pickups: Pickup[] = [];
   readonly patrol: Patrol = {
     active: false,
+    target: -1,
+    runs: false,
     mode: 'leave',
     t: 0,
     side: 1,
@@ -136,6 +138,8 @@ export class World {
   heat = 0;
   /** The most heat this race can reach: lower when security was bribed (WorldOpts.heatCap). */
   readonly heatCap: number;
+  /** WorldOpts.wanted: no buggy goes for a rival. Only there when it is asked for: every other race's state is as it was. */
+  declare readonly wanted?: true;
   /** Dice for blows (weapons knocked loose): their own stream. */
   readonly combatRng: Prng;
   nextId = 1;
@@ -245,6 +249,7 @@ export class World {
     this.nemesis =
       !multi && opts.nemesis !== undefined && opts.nemesis >= 1 && opts.nemesis <= C.ROSTER.length ? opts.nemesis : -1;
     this.heatCap = opts.heatCap ?? LAW.HEAT.max;
+    if (opts.wanted) this.wanted = true;
     const more = lineUp(this, opts, rk, bats);
     this.gridX = this.player.x;
     if (lab) arm(this, opts);

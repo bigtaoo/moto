@@ -278,7 +278,7 @@ export const VEHICLES: readonly Vehicle[] = [
   },
   {
     name: 'Toilet Rocket',
-    price: 45000,
+    price: 40000,
     rung: 9,
     top: 5,
     steer: 0,
@@ -289,7 +289,7 @@ export const VEHICLES: readonly Vehicle[] = [
   },
   {
     name: 'Jet Bathtub',
-    price: 55000,
+    price: 45000,
     rung: 12,
     top: 6.7,
     steer: 1,

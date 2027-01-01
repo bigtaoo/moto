@@ -16,16 +16,17 @@ export const titleQuality = (cls: number): number => Math.min(5, cls);
  *  everything, so most of what a class needs comes this way (X05). */
 export const TITLE_PIECES: readonly (readonly [number, number, number])[] = [
   [1, 1, 1],
-  [1, 2, 3],
-  [3, 3, 2],
-  [5, 3, 3],
+  [1, 2, 5],
+  [4, 3, 3],
+  [6, 3, 4],
   [4, 3, 2],
   [2, 1, 1],
   [2, 5, 6],
 ];
 export const titlePieces = (cls: number, tier: number): number => TITLE_PIECES[cls][Math.min(2, Math.max(0, tier))];
-/** ... and what a new licence brings, `cls` the class it is for: one from class B on. */
-export const licencePieces = (cls: number): number => (cls >= 2 ? 1 : 0);
+/** ... and what a new licence brings, `cls` the class it is for: two from class B to S and one after: races are won
+ *  more often since the rivals ride fair (§3.3.282), so a class is reached with less money made on the way (§3.3.284). */
+export const licencePieces = (cls: number): number => (cls < 2 ? 0 : cls < 5 ? 2 : 1);
 /** The cash and the crash data in a cardboard one. */
 export const CASH = 900;
 export const DATA = 32;

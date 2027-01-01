@@ -40,7 +40,7 @@ const twist = (cls: number): Partial<WorldOpts> => ({
 });
 
 // If one of these changes, either the change was meant (bump SIM_VERSION and update them) or something broke.
-const GOLDEN: Record<number, string> = { 3: '43c735e0', 4: '4ad32da7', 5: '5591ba44', 6: '4fe0014c' };
+const GOLDEN: Record<number, string> = { 3: '89240c9c', 4: 'a89f178f', 5: '84c7a9f9', 6: '4d91416e' };
 
 describe('a race in the last classes', () => {
   it.each([3, 4, 5, 6])('of class %i has its golden hash', (cls) => {
@@ -269,7 +269,8 @@ function beside(id: number, foes: number[] = [], more?: (w: World) => void) {
   const rest = w.riders.filter((r) => !r.isPlayer && r !== m);
   const p = w.player;
   p.hitBy = -1;
-  Object.assign(m, { x: p.x + 2.5, z: p.z + 2, state: 'ride' });
+  // on the side it has settled on: put on the other, it leans on the player to get across (3.3.284)
+  Object.assign(m, { x: p.x + m.foeSide * 2.5, z: p.z + 2, state: 'ride' });
   more?.(w);
   const seen = { lead: 0, side: 0, xs: [] as number[], after: -1 };
   for (let i = 0; i < 150; i++) {
@@ -342,8 +343,9 @@ describe('the crew as teammates', () => {
     const got = ALL.filter((id) => {
       const drop = (w: World) => {
         const p = w.player;
+        const m = w.riders.find((r) => r.ally) as Rider;
         w.pickups.length = 0;
-        w.pickups.push({ id: w.nextId++, kind: 'bat', x: 2.5, z: p.z + 28 });
+        w.pickups.push({ id: w.nextId++, kind: 'bat', x: m.foeSide * 2.5, z: p.z + 28 });
       };
       return beside(id, [], drop).m.weapon === 'bat';
     });

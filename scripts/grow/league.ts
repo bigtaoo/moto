@@ -12,12 +12,12 @@ import { measured } from './stamp';
 
 /** What a race is worth by its place, next to the group's `PAR`, at so many times the power the group is about: the
  *  bot's own, all eight groups (./leagueRace.ts prints them). Past the last row more power brings nothing more. */
-const WORTH = measured<readonly { at: number; by: readonly number[] }[]>(58, 'scripts/grow/leagueRace.ts', [
-  { at: 0.8, by: [0.62, 0.52, 0.51, 0.4, 0.27, 0.27, 0.21, 0.18] },
-  { at: 1, by: [1.09, 0.99, 0.81, 0.73, 0.73, 0.6, 0.51, 0.49] },
-  { at: 1.15, by: [1.45, 1.35, 1.28, 1.14, 1.14, 1.1, 0.8, 0.8] },
-  { at: 1.3, by: [1.68, 1.61, 1.39, 1.39, 1.3, 1.3, 1.1, 1.1] },
-  { at: 1.6, by: [1.85, 1.79, 1.67, 1.62, 1.34, 1.34, 1.2, 1.2] },
+const WORTH = measured<readonly { at: number; by: readonly number[] }[]>(59, 'scripts/grow/leagueRace.ts', [
+  { at: 0.8, by: [0.64, 0.53, 0.45, 0.33, 0.32, 0.32, 0.22, 0.22] },
+  { at: 1, by: [1.04, 0.99, 0.79, 0.77, 0.77, 0.77, 0.68, 0.68] },
+  { at: 1.15, by: [1.35, 1.27, 1.15, 1.15, 1.15, 1.09, 1.09, 1.09] },
+  { at: 1.3, by: [1.56, 1.43, 1.42, 1.36, 1.36, 1.02, 0.96, 0.96] },
+  { at: 1.6, by: [1.67, 1.65, 1.48, 1.44, 1.44, 1.44, 1.44, 1.11] },
 ]);
 function worth(place: number, times: number): number {
   const i = WORTH.findIndex((w) => w.at >= times);

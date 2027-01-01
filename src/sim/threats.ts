@@ -87,8 +87,8 @@ export function startAmbush(w: World, prog: number): boolean {
     r.vx = r.latV = 0;
     r.speed = r.pace = p.speed * G.lurk;
     if (w.night) {
-      // quick enough for whoever they wait for
-      r.top = Math.max(r.top, p.top + NIGHT.top);
+      // quick enough to stay with whoever they wait for, no quicker (3.3.282)
+      r.top = Math.max(r.top, p.top);
     }
     r.hp = r.maxHp;
     r.invT = r.atkT = r.atkCd = r.hitT = r.downT = r.runT = r.rubT = r.gangT = r.intentT = r.escT = r.bandT = 0;

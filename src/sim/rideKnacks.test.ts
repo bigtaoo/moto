@@ -25,12 +25,12 @@ function on(perk: string, more = 1000): World {
 
 // hash after 60 s of a class C bot race on each ride, at SIM_VERSION 56
 const GOLDEN: Record<string, string> = {
-  mow: 'd1414704',
-  bags: 'dadefd84',
-  drip: '9a680251',
-  bumper: '3bff232c',
-  bounce: '5c00f326',
-  launch: 'cdf76a1e',
+  mow: '75784f44',
+  bags: '2f2ef296',
+  drip: '582775cc',
+  bumper: 'f48a4a37',
+  bounce: '46b2e1ef',
+  launch: 'a321d3e7',
 };
 
 describe('the classes’ rides', () => {

@@ -1,6 +1,6 @@
 // The longest words the garage's and the store's price buttons can be asked to hold, in each language
 // (U06, §3.3.157), for scripts/ui_audit/garage.mjs --words. The garage the ruler opens shows today's
-// prices; a later season's are wider ($17,180 for the last speed level, $55,000 for the last ride), and a
+// prices; a later season's are wider ($17,180 for the last speed level, $45,000 for the last ride), and a
 // row that fits today may not fit then.
 //
 //   npx tsx scripts/ui_audit/garageWords.ts > words.json

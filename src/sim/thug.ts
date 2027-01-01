@@ -5,7 +5,7 @@ import * as LAW from './law';
 import type { World } from './world';
 import type { Rider } from './types';
 import { avoid, clampEdge, nearestLane } from './lanes';
-import { maybeSwing, shadow } from './pursuit';
+import { fairTop, maybeSwing, shadow } from './pursuit';
 
 /**
  * Shoulder thugs: wait, pull out as the leader arrives and work them over. A pair works together: from
@@ -48,6 +48,7 @@ export function thugThink(w: World, r: Rider): void {
         r.foeSide = r.x >= p.x ? 1 : -1;
       }
     } else want = shadow(w, r, p);
+    r.pace = Math.min(r.pace, fairTop(r, p));
     maybeSwing(w, r, 1);
   } else if (r.gang === 'back') {
     const s = w.seen(p, r.react);

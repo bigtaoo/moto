@@ -9,7 +9,8 @@ import type { World } from './world';
 import type { Rider } from './types';
 import { avoid, clampEdge, cutLine, laneClearance, nearestLane } from './lanes';
 import { hunting } from './hunting';
-import { harass, maybeSwing, rest, roll, shadow } from './pursuit';
+import { pulledOver } from './patrolMark';
+import { fairTop, harass, maybeSwing, rest, roll, shadow } from './pursuit';
 import { thugThink } from './thug';
 import { wingThink } from './wingman';
 import { picksFights, traitKeen, traitPace, traitReact, traitWant } from './traits';
@@ -26,7 +27,7 @@ function rubber(w: World, r: Rider): number {
   const F = C.AI.firstCupBand; // a new player's first cup: harder on the way down (3.3.71, 3.3.92)
   const cup = !w.chase && w.rookie >= 0 && w.rookie < F.races;
   const dropBack = cup ? F.dropBack : B.dropBack;
-  const per = cup ? F.per : B.per;
+  const per = cup ? F.per : gap > 0 ? B.upPer : B.per;
   // just off the tarmac: no catch-up, so the fall actually costs them the road they lost
   const up = r.bandT > 0 ? 0 : B.catchUp;
   return r.top * (1 + Math.max(-dropBack, Math.min(up, gap / per)));
@@ -100,7 +101,7 @@ export function rivalThink(w: World, r: Rider): void {
       // one more blow and it's off: drop back and out of their reach for a moment
       r.intent = 'back';
       r.intentT = Math.round(C.AI.backTime * C.TICK_HZ);
-    } else want = shadow(w, r, f, 0, r.huntT > 0 ? Infinity : undefined); // a hunter keeps up whatever it takes
+    } else want = shadow(w, r, f, 0, r.huntT > 0 ? Infinity : undefined); // a hunter keeps up as best it can (`fairTop`)
   }
   if (r.intent === 'back') {
     const f = w.riders[r.foe];
@@ -161,6 +162,9 @@ export function rivalThink(w: World, r: Rider): void {
     if (r.intent === 'race' && r.huntT === 0 && side === 0 && !r.finished && !calm(w)) want = traitWant(w, r, want);
     if ((r.intent === 'race' && r.huntT === 0) || side !== 0) want = cutLine(w, r, want);
   }
+  r.pace = Math.min(r.pace, fairTop(r, r.huntT > 0 ? p : w.nearHuman(r)));
   r.wantX = w.road.clampWant(Math.abs(want) > C.EDGE ? want : avoid(w, r, want), r.z, r.speed * 0.5);
-  if (!calm(w)) maybeSwing(w, r, keen * traitKeen(w, r));
+  // a buggy has it: it brakes on its own line and waits to be waved on (§3.3.283)
+  r.braking = pulledOver(w, r);
+  if (!calm(w) && !r.braking) maybeSwing(w, r, keen * traitKeen(w, r));
 }

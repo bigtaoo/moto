@@ -3,8 +3,8 @@ import { Sight } from './sight';
 import type { Stage } from './stage';
 import type { World } from '../sim/world';
 
-// Only the `pack` rule is tested here. The other two measure projected screen pixels and camera pose,
-// where an assertion in jsdom would be an ornament (doc 3.3.84); this one is worked out in the sim's own
+// Only the `pack` and `line` rules are tested here. The other two measure projected screen pixels and camera
+// pose, where an assertion in jsdom would be an ornament (doc 3.3.84); these are worked out in the sim's own
 // metres, so the numbers the doc quotes are numbers a test can hold on to.
 
 /** A world of rivals at (x, z) metres, with the player at the origin. `away` ones ride nowhere. */
@@ -97,5 +97,35 @@ describe('the pack in front', () => {
         1,
       ),
     ).toBe(0);
+  });
+});
+
+/** How far one rival `dz` metres up and `dx` to the side is thinned. The camera is far back, so `blocking` is small. */
+function lineHide(dx: number, dz: number): number {
+  const sight = new Sight({ cssH: 600 } as unknown as Stage, () => false);
+  sight.begin(world([{ x: dx, z: dz }]), 0, [], 0, 0, 1, 1000);
+  return sight.hide(1, dx, dz, 0, 0);
+}
+
+describe('one rival on the line the player is on (3.3.281)', () => {
+  it('is see-through from a few metres up to near the horizon', () => {
+    for (const dz of [3, 5, 8, 12, 20]) expect(lineHide(0, dz)).toBeCloseTo(0.65, 2);
+  });
+
+  it('stays solid in the fight, a lane over, behind, and far away', () => {
+    for (const [dx, dz] of [
+      [0, 1.4],
+      [0, 0],
+      [0, -5],
+      [2, 5],
+      [-2, 12],
+      [0, 31],
+    ])
+      expect(lineHide(dx, dz)).toBeLessThan(0.01);
+  });
+
+  it('has no step in it at any edge', () => {
+    for (let dz = 0; dz < 35; dz += 0.05) expect(Math.abs(lineHide(0, dz + 0.05) - lineHide(0, dz))).toBeLessThan(0.03);
+    for (let dx = -3; dx < 3; dx += 0.05) expect(Math.abs(lineHide(dx + 0.05, 8) - lineHide(dx, 8))).toBeLessThan(0.03);
   });
 });

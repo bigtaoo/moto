@@ -59,19 +59,19 @@ glance what the game is, which is dummies knocking each other off silly vehicles
 
 ## Screenshots
 
-`screenshots/` has nine real frames: five landscape at 1920x1080 and four portrait at 1080x1920. Seven are races the bot drove, with the HUD; two are pages of the crash lab. All in English. The 2026-12-26 re-shoot ([§3.3.248](../docs/轮次/3.3.241-250.md)) replaced all nine, under new names, to show the lab, four of the five new roads and the new rides. Six of them were taken again on 12-27, after the growth curve changed (X05): both lab pages, and the four races that use a grown player's save:
+`screenshots/` has nine real frames: five landscape at 1920x1080 and four portrait at 1080x1920. Six are races the bot drove, with the HUD; three are pages of the crash lab. All in English. All nine were taken again on 2027-01-01, after §3.3.281–284 changed the camera, the riders in front, the exhaust flames and the lights on the traffic; the crash tower took the place of the car park:
 
 | File | Road or page | Ride | Time of day | Moment |
 |---|---|---|---|---|
-| `landscape_1_meadow` | Rookie Meadow | Test Scooter | noon | A slap lands on a rival by the wall, comic star on the hit |
-| `landscape_2_funfair` | Dizzy Funfair | Inflatable Duck | noon | INTO THE WALL! +$100: a rival flies over a security car, a dodgem alongside, the striped tent behind |
-| `landscape_3_harbour` | Crane Harbour | Hospital Bed | dusk | INTO TRAFFIC! +$100: a baseball bat puts a rival into an orange car, containers and a crane behind |
+| `landscape_1_meadow` | Rookie Meadow | Test Scooter | noon | INTO THE WALL! +$100 and a 2x KO chain: a rival upside down by the wall |
+| `landscape_2_funfair` | Dizzy Funfair | Inflatable Duck | noon | INTO THE WALL! +$100 and a 3x KO chain, the big wheel behind |
+| `landscape_3_harbour` | Crane Harbour | Hospital Bed | dusk | KO +$60 and a 3x KO chain with a baseball bat, a security car alongside, containers and a crane behind |
 | `landscape_4_lab` | The crash lab's front page | | | All fifteen departments, sponsor money to take, what to spend on next |
-| `landscape_5_airport` | Runway Nine | Luggage Trolley | noon | INTO TRAFFIC! +$100 and a 4x KO chain: a rival thrown over an airport car |
-| `portrait_1_meadow` | Rookie Meadow | Test Scooter | noon | A fight of five: one rider down, a bat coming in from the right |
-| `portrait_2_carpark` | Trolley Park | Shopping Cart | noon | INTO THE WALL! +$100, a frying pan in hand, two more rivals ahead |
-| `portrait_3_lab` | The Workshop, in the crash lab | | | The baguette, ready for its fifth star |
-| `portrait_4_snow` | Frost Pass | Bumper Car | noon | INTO THE WALL! +$100 and a 3x KO chain |
+| `landscape_5_airport` | Runway Nine | Luggage Trolley | noon | INTO TRAFFIC! +$100 and a 3x KO chain: a rival thrown over a tanker |
+| `portrait_1_meadow` | Rookie Meadow | Test Scooter | noon | A fight of four, a slap landing, comic star on the hit |
+| `portrait_2_tower` | The crash tower, in the crash lab | | | Floor 128, class S: what each of the three stars asks for |
+| `portrait_3_lab` | The Workshop, in the crash lab | | | The traffic cone at six stars, ready for its next plate |
+| `portrait_4_snow` | Frost Pass | Bumper Car | noon | FIRST KO! +$310 and a 2x KO chain |
 
 To make them again:
 
@@ -88,7 +88,7 @@ node scripts/store_shots.mjs dist --scout <dir> --near   every 0.2 s round the m
 - The lab pages, and the races of class C and up, use the save of a player the growth model has played for 32, 52 or 60 hours (`scripts/ui_audit/lives.ts`), always in the first season: later seasons put other names on the roads. A change to the economy changes the numbers in those pictures, and a change to `src/sim` can change what happens at the chosen second: look at them again after either.
 - Look at each one at full size, and at 448 pixels wide, which is about what the catalog shows.
 
-Earlier sets: [§3.3.106](../docs/轮次/3.3.101-110.md) (2026-12-09), [§3.3.130](../docs/轮次/3.3.121-130.md) (12-14), [§3.3.173](../docs/轮次/3.3.171-180.md) (12-22, the one on Playgama now). The covers and the trailers were left as they are: the staged meadow still looks like the game, and it is the road a new player sees first.
+Earlier sets: [§3.3.106](../docs/轮次/3.3.101-110.md) (2026-12-09), [§3.3.130](../docs/轮次/3.3.121-130.md) (12-14), [§3.3.173](../docs/轮次/3.3.171-180.md) (12-22, the one in the Playgama catalog now), [§3.3.248](../docs/轮次/3.3.241-250.md) (12-26 and 12-27, never uploaded). The covers and the trailers were left as they are: the staged meadow still looks like the game, and it is the road a new player sees first.
 
 ## Trailers
 
@@ -110,7 +110,9 @@ Earlier sets: [§3.3.106](../docs/轮次/3.3.101-110.md) (2026-12-09), [§3.3.13
 
 ## Putting it on Playgama (R12)
 
-Nothing here has been uploaded. The form was read, not changed, on 2026-12-26: it holds one title, one description and
+The English texts and the nine screenshots went into the form on 2027-01-01 (ids in [发布记录](../docs/发布记录.md)). **The
+catalog has not been updated since**, so the game page still shows the old ones; step 4 is what is left, and it goes best with
+the next build. The form holds one title, one description and
 one how-to-play text, all in English, and has no place for the other languages. `store/<lang>/` for the other fourteen
 is kept for a platform that asks for them; if the console turns out to have a field per language, that is where they go
 (to be checked by whoever has the console open).
@@ -122,8 +124,8 @@ Each step below changes the listing, so ask the user first, as the R12 card says
    | Field of the form | From |
    |---|---|
    | Title (`title`) | `en/name.txt`; it already says this |
-   | Description (`description`) | the whole of `en/description.txt`. What is there now says six rides, five roads, and "back on your scooter a second later", which is not true |
-   | How to play (`howToPlayText`) | the sentence below, then the whole of `en/controls.txt`. The field asks for the aim of the game as well as the keys |
+   | Description (`description`) | the whole of `en/description.txt`. Done 2027-01-01 |
+   | How to play (`howToPlayText`) | the sentence below, then the whole of `en/controls.txt`. Done 2027-01-01. The field asks for the aim of the game as well as the keys |
    | Languages (`supportedLanguages`) | nothing to do. All sixteen codes are ticked: our fifteen languages, with Portuguese under two codes, `PT_PT` and `PT_BR` |
    | Story (`story`), category, engine, devices, orientation | leave |
 
@@ -133,7 +135,7 @@ Each step below changes the listing, so ask the user first, as the R12 card says
    `short_description.txt` has no field on this form. It is for a platform that asks for one line.
 2. **Screenshots.** Upload the nine in the order `landscape_1` to `landscape_5`, then `portrait_1` to `portrait_4`, all
    to the one Screenshots field: `start_media_upload` with kind `screenshot`, the PUT, then `confirm_media_upload`. The
-   tools can only add. The user then deletes the nine of 2026-12-23 in the console by hand; the list of their ids is in
+   tools can only add. The nine were added on 2027-01-01. The user still has to delete the nine of 2026-12-23 in the console by hand; the list of their ids is in
    the 12-23 19:08 row of [发布记录](../docs/发布记录.md).
 3. **Covers and videos.** Nothing: the ones in the form stay.
 4. **Send it.** `send_playgama_catalog_update` with the new build, after the user's yes to that question alone. It goes

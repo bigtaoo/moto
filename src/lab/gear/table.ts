@@ -39,9 +39,9 @@ export const LEVELS = [30, 90, 190, 255, 310, 340, TOP_LEVEL];
 /** ... and how far it let one go until X05. What a career had bought by then it keeps (./store.ts); it buys no more
  *  until its class lets it go past that. */
 export const LEVELS_WAS = [40, 100, 175, 240, 310, 380, TOP_LEVEL];
-/** Level n costs a sixteenth of this times n, up to 1.4 times that at the top, at the price of the class the level is
+/** Level n costs a sixteenth of this times n, up to 1.57 times that at the top, at the price of the class the level is
  *  in; and a tenth of it at the first of a class's levels, 1.9 times at its last (./piece.ts `levelPrice`). */
-export const ENHANCE = 26;
+export const ENHANCE = 29;
 /** What a level adds to the main number of the first four slots, permille of it. */
 export const PER_LEVEL = 3.2;
 /** The motor's and the tyres' main numbers are capped: their levels go to attack and defence, this much in all. */

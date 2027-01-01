@@ -16,7 +16,7 @@ import { cellPrize } from './pay';
 
 const RIVALS = 7;
 /** How often the examiner is behind a rider in each place, all six exams of the bot together (./examRace.ts). */
-const AHEAD = measured(58, 'scripts/grow/examRace.ts', [1, 0.76, 0.56, 0.41, 0.31, 0.18, 0.09, 0]);
+const AHEAD = measured(59, 'scripts/grow/examRace.ts', [1, 0.74, 0.53, 0.38, 0.25, 0.16, 0.07, 0]);
 /** The exam is passed in front of him, wherever that is (src/lab/licence/rules.ts). */
 export const passes = (place: number, u: number): boolean => u < AHEAD[place - 1];
 /** The game's own: past this much more strength than a cup asks for, one race settles it, for this share of the pay. */

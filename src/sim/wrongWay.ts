@@ -21,6 +21,8 @@ export const WRONG = {
   first: 8,
   /** Metres ahead it looks for something in its lane, and how much room it wants in the one it moves to. */
   look: 75,
+  /** ...and to change lane: room for the indicator first (§3.3.284), at the two cars' closing speed. */
+  see: 130,
   room: 14,
   color: 0xc0392b,
 };
@@ -83,7 +85,7 @@ export function sendWrongWay(w: World, s: WrongWay): void {
 
 /** The lane car `c` drives in from here: its own while it is clear, else the nearest that is, else the far one. */
 export function wrongLane(w: World, c: Car): number {
-  const bad = (l: number) => shut(w, l, c.z, WRONG.look) || meets(w, c, l, c.z) < WRONG.look;
+  const bad = (l: number) => shut(w, l, c.z, WRONG.see) || meets(w, c, l, c.z) < WRONG.see;
   if (!bad(c.lane)) return c.lane;
   for (const l of c.lane === 2 ? [1, 3] : [2, c.lane === 1 ? 3 : 1])
     if (Math.abs(l - c.lane) === 1 && !bad(l)) return l;

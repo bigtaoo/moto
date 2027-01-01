@@ -24,6 +24,7 @@ import { Kit, cached, kitMaterial } from './toon';
 import { sfx, bed } from './audio';
 import { gearText } from './talk';
 import { mine } from './me';
+import { Exhaust } from './exhaust';
 
 const UP: [number, number, number] = [0, 0, 0];
 const ALONG: [number, number, number] = [Math.PI / 2, 0, 0];
@@ -185,6 +186,8 @@ export class GearFx {
   private readonly seen = new Set<number>();
   private readonly wind = new Windup();
   private wind2: Windup | null = null;
+  /** §3.3.282: every ride's flame, by its top speed. */
+  private readonly fire: Exhaust;
   private flights: { mesh: THREE.Mesh; from: [number, number]; to: number; t: number; miss: boolean }[] = [];
   private readonly foam: HTMLDivElement;
   /** G17: the licence classes' weapons at work, once their chunk is here. */
@@ -195,7 +198,7 @@ export class GearFx {
     private readonly heads: readonly { readonly root: THREE.Object3D }[],
     private readonly k: Tables,
   ) {
-    this.group.add(this.wind.group);
+    this.group.add(this.wind.group, (this.fire = new Exhaust(w.riders.length)).mesh);
     const f = (this.foam = document.createElement('div'));
     f.style.cssText =
       'position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;' +
@@ -267,6 +270,9 @@ export class GearFx {
       if (this.arms) this.group.add(this.arms.group);
     }
     this.arms?.update(dt);
+    this.fire.begin(dt);
+    for (const r of w.riders) if (r.state === 'ride') this.fire.add(this.heads[r.id], r.top, r.speed, r.id);
+    this.fire.end();
     // a boss' cones on the road
     const seen = this.seen;
     seen.clear();

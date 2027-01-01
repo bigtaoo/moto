@@ -52,8 +52,8 @@ describe('the places of an online race', () => {
       .map((r) => mpPay(CAREER, r.place, r.beat));
 
   it.each([
-    [19, [1, 8]],
-    [21, [7, 8]],
+    [230, [4, 8]],
+    [29, [7, 8]],
   ])('stay what they were as the race ended (seed %i)', (seed, places) => {
     const c = client(seed, 1);
     c.ride(() => c.net.liveOver >= 0);

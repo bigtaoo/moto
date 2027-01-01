@@ -1,13 +1,14 @@
-// The test-site security buggy: when one is sent, how it chases, blocks, squeezes or waves the player
-// on, and how it keeps out of traffic and pushes riders aside.
+// The test-site security buggy: when one is sent, how it chases, blocks, squeezes or waves its rider (the
+// player, or a rival riding with them: patrolMark.ts) on, and how it keeps out of traffic and pushes riders aside.
 
 import * as C from './config';
 import * as LAW from './law';
-import { clamp, type Side, type Patrol } from './types';
+import { clamp, type Side, type Patrol, type Rider } from './types';
 import type { World } from './world';
 import { nearestLane } from './lanes';
 import { addHeat } from './combat';
 import { by, seatOf } from './seats';
+import { marked, pickMark } from './patrolMark';
 import { patrolContacts, patrolTraffic } from './patrolBody';
 
 /**
@@ -21,9 +22,9 @@ function bill(w: World, base: number, star: number): number {
 
 export function updatePatrol(w: World): void {
   const pt = w.patrol;
-  // the buggy is for the leading human, and the next one once they are home (src/sim/seats.ts); the heat is
-  // the whole race's, and so it stays one number on the World
-  const p = w.lead;
+  // the buggy is for the leading human, and the next one once they are home (src/sim/seats.ts), or for a rival
+  // riding with them (§3.3.283); the heat is the whole race's, and so it stays one number on the World
+  const p = pt.active ? marked(w) : w.lead;
   const P = LAW.PATROL;
   const riding = p.state === 'ride';
   w.heat = Math.max(0, w.heat - LAW.HEAT.decay * C.DT);
@@ -46,9 +47,15 @@ export function updatePatrol(w: World): void {
     const x = s.x + side * off;
     return x <= roadHi && x >= -C.EDGE ? x : clamp(s.x - side * off, -C.EDGE, roadHi);
   };
+  const warn = () => {
+    // the siren is the player's; a rival's is there to be seen on the road
+    if (pt.target < 0) w.events.push({ type: 'patrolWarn', ...by(w, p) });
+  };
   const leave = () => {
-    // it had them and they never pulled over: word gets round
-    if ((pt.mode === 'squeeze' || pt.mode === 'block') && pt.hold > C.TICK_HZ / 2 && riding && !p.finished) {
+    const mine = pt.target < 0;
+    // done with a rival: from here on it is the player it keeps out of the way of, and out of the sight of
+    pt.target = -1;
+    if (mine && (pt.mode === 'squeeze' || pt.mode === 'block') && pt.hold > C.TICK_HZ / 2 && riding && !p.finished) {
       // it had them and they never pulled over: the ticket comes anyway, and it is dearer than stopping was
       const fine = bill(w, P.ticket, P.ticketStar);
       seatOf(w, p).fines += fine;
@@ -85,12 +92,12 @@ export function updatePatrol(w: World): void {
       // shoulder, unless they're out in the oncoming lane
       pt.side = s.x < -3.5 ? 1 : -1;
       want = beside(pt.side);
-      if (gap > P.outrun) return patrolGone(w); // too quick for it: it never catches up
-      if (pt.t > P.giveUp * C.TICK_HZ || p.finished) leave();
+      if (gap > P.outrun && pt.target < 0) return patrolGone(w); // too quick for it: it never catches up
+      if (gap > P.outrun || pt.t > P.giveUp * C.TICK_HZ || p.finished) leave();
       else if (riding && gap < P.warnAt) {
         pt.mode = 'squeeze';
         pt.t = pt.hold = 0;
-        w.events.push({ type: 'patrolWarn', ...by(w, p) });
+        warn();
       }
       break;
     case 'lurk': {
@@ -105,11 +112,11 @@ export function updatePatrol(w: World): void {
         if (pt.move === 'block') toBlock();
         else pt.mode = 'squeeze';
         pt.t = pt.hold = 0;
-        w.events.push({ type: 'patrolWarn', ...by(w, p) });
+        warn();
       } else if (gap > P.halfL + 2)
         leave(); // got past it while down
       else if (pt.t > P.giveUp * C.TICK_HZ) {
-        if (-gap > 60) return patrolGone(w); // never came: it turns off far up the road
+        if (-gap > 60 && pt.target < 0) return patrolGone(w); // never came: it turns off far up the road
         leave();
       }
       break;
@@ -161,7 +168,7 @@ export function updatePatrol(w: World): void {
         // never into a car: with one on the shoulder side coming up, it eases off and leaves them a gap
         // (unless the heat is up: then it's their own lookout)
         want =
-          w.heat < LAW.HEAT.rough && carOnShoulder(w, pt.push)
+          w.heat < LAW.HEAT.rough && carOnShoulder(w, pt.push, p)
             ? f.x + pt.side * (wide + 1)
             : f.x + pt.side * (wide - P.squeezeIn);
         steer = P.pushSteer;
@@ -177,10 +184,12 @@ export function updatePatrol(w: World): void {
       speed = clamp(s.speed + (s.z + P.halfL + 3 - pt.z) * 1.2, 0, pt.top);
       if (!riding) leave();
       else if (pt.haltT > P.letHold * C.TICK_HZ) {
-        const fine = bill(w, P.fine, P.fineStar);
-        seatOf(w, p).fines += fine;
-        addHeat(w, -LAW.HEAT.comply);
-        w.events.push({ type: 'patrolLetGo', fine, ...by(w, p) });
+        if (pt.target < 0) {
+          const fine = bill(w, P.fine, P.fineStar);
+          seatOf(w, p).fines += fine;
+          addHeat(w, -LAW.HEAT.comply);
+          w.events.push({ type: 'patrolLetGo', fine, ...by(w, p) });
+        }
         leave();
       } else if (s.speed > P.haltSpeed + 5) {
         // took off again before the warning: back at it
@@ -225,11 +234,10 @@ export function updatePatrol(w: World): void {
 }
 
 /**
- * Is there a car the player would be shoved into: on their `push` side (alongside or within
+ * Is there a car the rider it is after would be shoved into: on their `push` side (alongside or within
  * LAW.PATROL.carWarn seconds ahead, oncoming ones included)?
  */
-export function carOnShoulder(w: World, push: Side): boolean {
-  const p = w.lead;
+export function carOnShoulder(w: World, push: Side, p: Rider = w.lead): boolean {
   for (const c of w.cars) {
     const off = (c.x - p.x) * push;
     if (off < 0.3 || off > 3.5 + C.CAR.halfW) continue;
@@ -257,11 +265,15 @@ export function roll(w: World, r: readonly [number, number]): number {
   return r[0] + (r[1] - r[0]) * w.patrolRng.float();
 }
 
-/** A fresh buggy with its own dice: from behind or waiting ahead, blocking or squeezing, never the same plan twice running. */
-export function sendPatrol(w: World): void {
+/**
+ * A fresh buggy with its own dice: from behind or waiting ahead, blocking or squeezing, never the same plan
+ * twice running. `mine`: a boss called it, and it is for the player.
+ */
+export function sendPatrol(w: World, mine = false): void {
   const pt = w.patrol;
-  const p = w.lead;
   const P = LAW.PATROL;
+  const target = mine ? -1 : pickMark(w);
+  const p = target < 0 ? w.lead : w.riders[target];
   const plans = (['behind squeeze', 'ahead block', 'ahead squeeze'] as const).filter(
     (k) => pt.units === 0 || k !== `${pt.from} ${pt.move}`,
   );
@@ -269,7 +281,7 @@ export function sendPatrol(w: World): void {
   let side: Side = w.patrolRng.float() < 0.5 ? -1 : 1;
   // never turns up in the oncoming lane: it comes from behind in the player's direction of travel
   let x = Math.max(p.x, C.LANE_X[1]);
-  let z = p.z - roll(w, P.spawnBack);
+  let z = Math.min(p.z, w.lead.z) - roll(w, P.spawnBack);
   // no car near the spot it turns up on
   const clear = (cx: number, cz: number) =>
     w.cars.every((c) => Math.abs(c.x - cx) > C.CAR.halfW + P.halfW || Math.abs(c.z - cz) > C.CAR.halfL + P.halfL + 6);
@@ -282,7 +294,7 @@ export function sendPatrol(w: World): void {
     x = cx;
   } else {
     // a same-direction side lane (lane 0 is oncoming)
-    const z0 = p.z + roll(w, P.spawnAhead);
+    const z0 = Math.max(p.z, w.lead.z) + roll(w, P.spawnAhead);
     let spot: { x: number; z: number; side: Side } | null = null;
     for (let dz = 0; dz <= 60 && !spot; dz += 15) {
       for (const s of move === 'squeeze' ? ([-1, 1] as Side[]) : [side, -side as Side]) {
@@ -303,6 +315,8 @@ export function sendPatrol(w: World): void {
   const pace = roll(w, P.lurkPace);
   Object.assign(pt, {
     active: true,
+    target,
+    runs: target >= 0 && w.patrolRng.float() < P.runs,
     mode: from === 'ahead' ? 'lurk' : 'chase',
     t: 0,
     side,

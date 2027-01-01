@@ -33,6 +33,16 @@ export function rest(w: World, r: Rider): void {
 }
 
 /**
+ * The fastest an AI rider goes round the human `h` (3.3.282): its own top speed, or theirs if that is higher.
+ * Whatever it is up to -- catching up, hunting, fighting, a habit's burst -- it can come level with a bike that
+ * outruns its own, never ride away past it: a player who has bought every speed upgrade is passed only while they
+ * are below the speed they paid for.
+ */
+export function fairTop(r: Rider, h: Rider): number {
+  return Math.max(r.top, h.top);
+}
+
+/**
  * Riding alongside someone it's after: on its chosen side at its chosen distance (drifting a little so it
  * never sits dead still), level with where it last saw them. Returns the line it wants.
  */

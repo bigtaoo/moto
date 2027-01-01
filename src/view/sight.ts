@@ -1,7 +1,7 @@
 // What a rival is allowed to hide.
 //
-// Three rules, all raised by the same player from the same seat, each one a case the rule before it did
-// not cover (doc 3.3.66, 3.3.78, 3.3.84):
+// Four rules, all raised by the same player from the same seat, each one a case the rule before it did
+// not cover (doc 3.3.66, 3.3.78, 3.3.84, 3.3.281):
 //
 // - `blocking`: a rival standing on the stretch of road the player is reading, worse the nearer the
 //   camera it is -- the original rule, which asks how much road one body covers.
@@ -9,6 +9,9 @@
 //   several times their size, so a metre of road between the two is enough for it to sit on top of them.
 // - `pack`: several rivals abreast ten or fifteen metres up. Each hides almost nothing on its own and
 //   the first rule rightly leaves each alone; together they wall off the lane and whatever comes down it.
+// - `line`: one rival on the player's own line, from a few metres up to the horizon. It takes a small part
+//   of the screen, but the camera sits right behind the two of them, so that part is the lane the player is in:
+//   a head at 5 m stands in front of the road from there to 17 m, and the car coming down it.
 //
 // Whichever is worst decides how far that rival is drawn see-through (`RiderView.ghost`). None of them
 // ever takes a rival off the screen: the rivals are what the race is about, and a wall you can read the
@@ -71,7 +74,7 @@ const PACK_FAR = 30;
 const PACK_FADE = 6;
 /**
  * How much of that band the pack has to cover before it is thinned at all, where the thinning tops out,
- * and how far it goes. One rival dead ahead covers 0.23 of the band and is left alone; two abreast 0.46;
+ * and how far it goes. One rival dead ahead covers 0.23 of the band and is `line`'s to thin, not this one's; two abreast 0.46;
  * the three the player reported, 0.69. PACK_MAX is half of what `ghost` allows -- far enough that the
  * lane and the oncoming car read through the wall, not so far that the wall stops being riders.
  */
@@ -79,7 +82,21 @@ const PACK_LO = 0.3;
 const PACK_HI = 0.75;
 const PACK_MAX = 0.5;
 
-/** The three rules above: measured once a frame, then asked once per rival. */
+/**
+ * One rival on the player's own line. Drawn LINE_MAX of `ghost` see-through while it is within LINE_IN metres of
+ * that line, not at all past LINE_OUT, where the player sees past it. The rider they are fighting stays solid: the
+ * thinning comes in from LINE_NEAR to LINE_FULL metres ahead, and goes again over the LINE_FADE before LINE_FAR,
+ * where a body is a speck.
+ */
+const LINE_MAX = 0.65;
+const LINE_IN = 0.7;
+const LINE_OUT = 1.9;
+const LINE_NEAR = 1.5;
+const LINE_FULL = 3;
+const LINE_FAR = 30;
+const LINE_FADE = 8;
+
+/** The four rules above: measured once a frame, then asked once per rival. */
 export class Sight {
   /** The player's own drawn body, measured at the top of the rider loop; `ok` false until it has been. */
   readonly pbox: Box = box();
@@ -143,6 +160,7 @@ export class Sight {
     return Math.max(
       this.blocking(x, z, pz, playerX),
       this.packHide * (this.packW[i] ?? 0),
+      this.line(x, z - pz, playerX),
       // only a rival nearer the camera than the player is drawn over them
       z < pz ? Math.min(1, this.cover(i) / COVER_FULL) : 0,
     );
@@ -180,6 +198,13 @@ export class Sight {
     const oy = Math.min(foot, b.bot) - Math.max(p.top, b.top);
     if (ox <= 0 || oy <= 0) return 0;
     return (ox / (p.half * 2)) * (oy / (foot - p.top));
+  }
+
+  /** How far a rival `dz` metres up is thinned for standing on the player's own line. Every edge is a ramp. */
+  private line(x: number, dz: number, playerX: number): number {
+    const side = clamp((LINE_OUT - Math.abs(x - playerX)) / (LINE_OUT - LINE_IN));
+    const near = clamp((dz - LINE_NEAR) / (LINE_FULL - LINE_NEAR));
+    return LINE_MAX * side * near * clamp((LINE_FAR - dz) / LINE_FADE);
   }
 
   /** How much of the road ahead a rival at (x, z) covers, 0 to 1. */

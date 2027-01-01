@@ -231,6 +231,11 @@ export interface Car {
   brushed: boolean;
   /** Coming the wrong way up the riders' own lanes (wrongWay.ts); absent on every other car. */
   wrong?: true;
+  /** The side its indicator is on for (-1, 1 along x; none: off), and the ticks it has been on; -1: moving over. */
+  turn?: number;
+  turnT?: number;
+  /** Its brake lights are on. */
+  brake?: boolean;
 }
 
 export interface Pickup {
@@ -241,11 +246,16 @@ export interface Pickup {
 }
 
 /**
- * The security buggy on the road right now, if any. Each one makes a single go at the player and then
- * leaves the race; the next one is a different buggy, from behind or waiting ahead.
+ * The security buggy on the road right now, if any. Each one makes a single go at one rider and then
+ * leaves the race; the next one is a different buggy, from behind or waiting ahead. "The player" below is
+ * whoever it is after (§3.3.283).
  */
 export interface Patrol {
   active: boolean;
+  /** The rival it is after, by id; -1: the leading human. */
+  target: number;
+  /** After a rival: this one makes a run for it instead of pulling over. */
+  runs: boolean;
   /**
    * chase: ride up from behind. lurk: cruise slowly in a side lane ahead, waiting. block: sit in front of
    * the player, slowing and shadowing their line. squeeze: draw level and shove them toward the shoulder.
@@ -436,6 +446,8 @@ export interface WorldOpts {
   mutator?: Mutator;
   /** Security was bribed (src/pit.ts): the heat never climbs past this (LAW.HEAT.max when absent). */
   heatCap?: number;
+  /** Every security buggy is after the player: a race that asks for one to be shaken off (patrolMark.ts). */
+  wanted?: boolean;
   /** A teammate hired at the pit rides with the player and blocks for them (src/sim/wingman.ts). */
   wingman?: boolean;
   /** Which of the crew that is, by roster number: he rides his own way (wingman.ts HABITS). Absent: plain Mate. */

@@ -39,12 +39,12 @@ const hunt = (w: World) => {
 
 // If one of these changes, either the change was meant (bump SIM_VERSION and update them) or something broke.
 const GOLDEN: Record<number, [who: number, hash: string, score: number]> = {
-  0: [1, '7f6aee40', 15100],
-  1: [3, '6d164ef1', 13003],
-  2: [4, '428a29da', 20300],
-  3: [7, '7139dfce', 11503],
-  4: [6, '88099068', 10900],
-  9: [5, '4289ebe8', 13200],
+  0: [1, 'bef85772', 17200],
+  1: [3, 'e66645fa', 13400],
+  2: [4, '1406a629', 18100],
+  3: [7, '961bfb6e', 12800],
+  4: [6, 'cee1c7da', 11300],
+  9: [5, 'fcdbcfd0', 10200],
 };
 const over = (d: string): Partial<WorldOpts> => (+d > 4 ? { div: 0, road: +d } : { div: +d });
 

@@ -83,7 +83,7 @@ export default defineConfig({
             // the first screen and becomes an initial chunk itself
             {
               name: 'rivals',
-              test: /[\\/]src[\\/]view[\\/](looks|talk|gear)\.ts$/,
+              test: /[\\/]src[\\/]view[\\/](looks|talk|gear|exhaust)\.ts$/,
               includeDependenciesRecursively: false,
             },
             // §3.3.262: every look there is, what draws them, and the two things that hand them out or count them (the

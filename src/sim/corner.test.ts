@@ -96,7 +96,7 @@ describe('bends carry riders outward (3.3.114)', () => {
       try {
         let sum = 0;
         let n = 0;
-        for (const seed of [11, 29]) {
+        for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
           const w = new World({ seed, div: 3 });
           for (let t = 0; t < C.TICK_HZ * 90; t++) {
             w.cars.length = 0;
